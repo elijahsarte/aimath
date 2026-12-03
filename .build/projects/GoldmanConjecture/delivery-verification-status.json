@@ -1,0 +1,12 @@
+{
+  "revision": 44,
+  "status": "PARTIAL_LOCAL_CHECKS_ONLY",
+  "manifest_validated": false,
+  "changed_hashes_validated": true,
+  "audit_names_validated": 411,
+  "new_arithmetic_checks": 30080,
+  "prior_group_replayed": 21939,
+  "lean_verified": false,
+  "conjecture_proved": false,
+  "blocker": "Lake unavailable locally; full checkout not present"
+}

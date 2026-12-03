@@ -1,0 +1,29 @@
+=== HADAMARD RESEARCH / REVISION 18 ===
+PASS: 100 Lean sources match the manifest; no forbidden shortcuts
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR18/tests/exact_checks.py
+Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
+Order 23 witness determinant: 2779447296000000; normalized 662671875
+Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
+Order 23 classical lattice upper: 4569515069276160; normalized 1089457290 (certified by R08 host build)
+Order 23 projected lattice upper: 4475393650196480; normalized 1067016995 (certified by R08 host build)
+Pure Ehlich template modular moment exclusions: 16/16; admissible profiles checked: 374; Python exact only
+R09 exact block-projected lattice target: 4475389816602624; normalized 1067016081 (certified by R09 host build)
+R09: 386070 full-domain modular implications and 8464 scaled inverse entries checked; not Lean certification
+R10 conditional exceptional-correlation lattice target: 4441601858338816; normalized 1058960404 (not unrestricted)
+R10 exact (5,5,5,8) template quadratic bridge checks passed; new Lean proofs pending
+R11: all 16 concrete template inverse/moment bridges checked; exceptional/global dichotomy arithmetic checked (not Lean certification)
+R12 complementary energy bound target: 4358144083886080; normalized 1039062520 (Lean proof pending host verification)
+R13: scalar lattice classification 1255 partitions, 16 above-record square-compatible; audited in R13
+R13 strengthened energy target: 4341624607866880; normalized 1035123970 (certified by R13 host build)
+R14: all 1255 concrete template determinants checked by independent Bareiss and reduced determinant; energy cutoff 1047, congruent cap 1039 (Lean pending)
+R15: single-pair perturbation cases 544203; above record 64566; lattice square-compatible 365; maximum normalized square root 703125000; exact Python only
+R16: 72 edited-template representatives; 1682416 sign-reversal-reduced profiles, 2199 admissible, 7 empty; all 72 modulo-3 exclusions independently checked (not Lean)
+R17: 8 additional edited-template proof candidates, 77520 full-domain polynomial comparisons; total-Gram cutoff 86 gives normalized 662527823 (Lean pending)
+R18: 8 additional edited-template proof candidates, 103112 full-domain polynomial comparisons; high total-Gram cutoff 1585 gives normalized 662588352 (Lean pending)
+PASS: 3317324 cumulative independent exact checks (not a Lean build)
+EXIT CODE: 0 (13.55s)
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR18/tests/build_flow_checks.py
+PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
+EXIT CODE: 0 (0.81s)
+UNVERIFIED: Lean was not run. No kernel-certified result.
+FINAL STATUS: PYTHON_CHECKS_ONLY

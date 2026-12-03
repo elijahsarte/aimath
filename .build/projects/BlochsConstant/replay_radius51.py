@@ -1,0 +1,60 @@
+"""Independent complete radius-.590 replay with exact box/ellipsoid residuals and local subdivisions."""
+from replay_radius49 import *
+from ellipsoid50 import point_lower50
+from moment_curvature48 import cell_lower48
+from cover27 import verify_partition
+T=Q('.44855148')
+
+def record50(r):return point_lower50(r,R)
+def score50(task):
+    c,p=task;return max(cell_lower(c,p),cell_lower48(c,p))
+
+def certify(check_source=True):
+    assert __debug__
+    d=read('radius_cover47_data.json');delta=read('radius_delta50.json');assert Q(delta['target'])==Q('.44855145'); newest=read('radius_delta51.json');assert Q(newest['target'])==T
+    prev={key(r):r for r in d['records']}
+    for n in (48,49):prev.update({key(r):r for r in read(f'radius_delta{n}.json')['records']})
+    old=old_records();A=antipodal49()
+    cells,red,slabs,keys,existing,merged,V,scores,caps=replay(list(prev.values()),d)
+    assert sorted(cells)==sorted(parse_cells(d['certified'])) and not d['uncovered']
+    assert lean_cells(cells) in (ROOT/'BlochFresh/VariableRadius47.lean').read_text()
+    parents=parse_cells(delta['parents']);children=parse_cells(delta['children']);assert set(parents)<=set(cells)
+    verify_partition(parents,children,[])
+    assert all(sum(p[0]<=c[0] and c[1]<=p[1] and p[2]<=c[2] and c[3]<=p[3] for p in parents)==1 for c in children)
+    allcells=[c for c in cells if c not in parents]+children
+    partition(allcells+red,[]);newslabs=closed_sweep(allcells+red)
+    allkeys=sorted({k for c in allcells for k in corners(c)}|set(keys))
+    extra={key(r):r for r in delta['records']};assert len(extra)==len(delta['records']) and set(extra)<=set(allkeys)
+    select={tuple(map(Q,k)) for k in delta['strengthen']};assert select<=set(allkeys)
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        av=list(pool.map(analytic49,allkeys,chunksize=8))
+    V={k:max(V.get(k,Q(-1)),v) for k,v in zip(allkeys,av)}
+    baseline=V.copy();pairs=[(k,r) for k in sorted(select) for r in (old.get(k),prev.get(k)) if r is not None]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        for (k,r),v in zip(pairs,pool.map(record50,[r for k,r in pairs],chunksize=4)):V[k]=max(V[k],v)
+        strong=sum(V[k]>baseline[k] for k in select)
+        improved=0
+        for k,v in zip(extra,pool.map(record50,extra.values(),chunksize=4)):
+            improved+=int(v>V[k]);V[k]=max(V[k],v)
+    newer={key(r):r for r in newest['records']};assert len(newer)==len(newest['records']) and set(newer)<=set(allkeys)
+    sel51={tuple(map(Q,k)) for k in newest['strengthen']};assert sel51<=set(allkeys)
+    prior=V.copy()
+    candidates=[(k,r) for k in sorted(sel51) for r in (old.get(k),prev.get(k),extra.get(k)) if r is not None]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        for (k,r),v in zip(candidates,pool.map(record50,[r for k,r in candidates],chunksize=4)):V[k]=max(V[k],v)
+        added=0
+        for k,v in zip(newer,pool.map(record50,newer.values(),chunksize=4)):
+            added+=int(v>V[k]);V[k]=max(V[k],v)
+    count51=sum(V[k]>prior[k] for k in V)
+    scores=[(cell_lower(c,V),c) for c in allcells];weak=[c for v,c in scores if v<T]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        z=dict(zip(weak,pool.map(score50,[(c,{k:V[k] for k in corners(c)}) for c in weak],chunksize=2)))
+    result=sorted((max(v,z.get(c,v)),c) for v,c in scores)
+    print('new records:',len(newer),'strict improvements:',added,'improved corners:',count51,flush=True)
+    print('weakest:',[(float(v),tuple(map(str,c))) for v,c in result[:8]],flush=True)
+    assert result[0][0]>=T,float(result[0][0])
+    if check_source:
+        src=(ROOT/'BlochFresh/BlendedCover51.lean').read_text();assert f'({T} : ℝ) ≤ jointProjectionRadius47 (59/100)' in src and f'global_lower51 : Guaranteed ({T})' in src
+        assert 'radiusCovered47' in src and 'radius_partition47 s w' in src
+    return {'radius':str(R),'target':str(T),'minimum_all_cells':float(result[0][0]),'antipodal_lower':float(A),'all_corner_checks':len(allkeys),'certified_parent_cells':len(cells),'certified_leaf_cells':len(allcells),'redundant_cells':len(red),'closed_slabs':newslabs,'uncovered_cells':0,'ellipsoid_rechecks':len(pairs),'ellipsoid_improved_corners':strong,'new_record_checks':len(extra),'new_record_improvements':improved,'subdivided_parents':len(parents),'new_leaves':len(children),'moment_curvature_cells':len(weak),'unchanged_lean_partition':True,'new_dual_checks51':len(newer),'additional_rechecks51':len(candidates),'new_dual_improvements51':added,'improved_corners51':count51}
+if __name__=='__main__':print(json.dumps(certify(),indent=2))

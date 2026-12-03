@@ -1,0 +1,24 @@
+# Revision 12: critical-point topology via locally univalent bounds
+
+## What is new
+The restriction to a noncircular source domain transfers a bound for the locally univalent Bloch constant to classical Bloch candidates, even when they have critical points. This gives numerical necessary conditions on critical-point geometry for a potential extremizer. No improvement of the universal lower bound is asserted.
+
+### Derivation
+Let f be normalized, holomorphic in the unit disk, and let T map the unit disk conformally into a critical-point-free subdomain, with T(0)=0. Then g=(f composed with T)/T'(0) has g'(0)=1 and nonvanishing derivative throughout the disk. Wikström's Theorem 1.1 (https://arxiv.org/html/2609.23236v1) gives B_infty > 0.51. Rescaling its inverse disk and composing the inverse with T yields an inverse disk for f at every radius below 0.51 |T'(0)|. This does NOT use Landau's constant for the classical Bloch problem.
+
+For 0<d<R<=1 and a unit complex direction u, remove the radial segment {tu : d<=t<R} from |z|<R. For a positive-axis slit in the unit disk use k(z)=z/(1+z)^2, the Koebe function reflected in the real axis direction, mapping the disk conformally onto C minus [1/4,infinity). The domain with slit [q,1), q=d/R, maps onto C minus [k(q),infinity). Hence T(z)=R u k^{-1}(4 k(q) k(z)) is a conformal chart onto the slit disk, T(0)=0 and |T'(0)|=4d/(1+d/R)^2. The Koebe slit formula is classical; see e.g. https://www.math.uchicago.edu/~fcale/papers/L2chi.pdf equation (A.3.2) (discovered via the indexed source), or derive directly from the stated Koebe map.
+
+For opposite radial slits use the squaring map. Let S be the unit single-slit chart for q^2, S(0)=0 with derivative 4q^2/(1+q^2)^2. The function S(z^2)/z^2 extends holomorphically and never vanishes on the disk. Its holomorphic square root exists, so T(z)=R u z sqrt(S(z^2)/z^2) maps conformally onto the disk with two opposite slits. Indeed, it maps into the correct set, its square in rotated/dilated coordinates equals S(z^2), and injectivity follows from injectivity of S and oddness of T. Surjectivity follows by taking both square roots of S^{-1}((w/(R u))^2). Its derivative modulus at the origin is 2d/(1+(d/R)^2).
+
+Exact Fraction checks: single ray d=0.577, R=0.95 gives strict limit 0.455590979912...; for R=0.996 the limit is 0.471918727574...; opposite rays d=0.63, R=0.99 give 0.45738. Bonk positivity (Wikström https://arxiv.org/html/2608.17660v1 theorem 2.2, radius 1/sqrt(3)) excludes critical points inside 0.577. Thus a normalized candidate with cap <=0.455 needs two distinct critical points inside |z|<0.95 on different radial directions. A candidate competitive with the known upper bound needs two distinct points inside |z|<0.996 on different radial directions. The pair count is not the number of roots with multiplicity. A candidate with cap <=0.455 also cannot have all its critical points in |z|<0.99 on two opposite rays starting at 0.63. These are new project-derived restrictions, not claims of novelty in the literature.
+
+## External mathematics and proof status
+The three explicit axioms are the published local-univalence theorem, Bonk's critical-free radius (rounded down), and the elementary Koebe chart construction above. The new Lean theorems derive the inverse-disk transfer and numerical exclusions. Local Lean is unavailable; candidate source has not been kernel checked yet. The independent arithmetic checks do not verify the full analytic proofs. No additional software dependencies.
+
+## Wider literature and next application
+- Wikström, Landau's constant: https://arxiv.org/html/2609.23236v1. Toeplitz moment constraints on log derivatives can be applied on critical-free charts, rather than incorrectly using a global logarithm for a function with critical points.
+- Xiong and Chen, *Bloch Functions and Bloch Constants*, 2004, DOI 10.1016/j.camwa.2003.05.006. Multiplicity-dependent bounds and rigidity of nearest zeros. Useful for separating critical configurations. The PDF text was accessible, but its page image returned HTTP 403; no new axiom based on its numerical formulas was added.
+- Rettinger, *On the Computability of Bloch's Constant*, 2008: https://www.sciencedirect.com/science/article/pii/S1571066108001291. Critical-point neighborhoods, finite cover, and inverse radius computations support the covering strategy.
+- Van Staden, *An Improved Upper Bound for the Univalent Bloch-Landau Constant*: https://www.preprints.org/manuscript/202610.1936. Boundary spectral solvers and comparison functions for conformal radii motivate a new search on branched surfaces. Its numerical bound concerns the univalent constant, NOT B. No competitive upper witness has been generated in revision 12.
+
+Global paper-derived interval from revision 10 remains unchanged. All 30 existing submodules are preserved.

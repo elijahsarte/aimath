@@ -1,0 +1,112 @@
+=== GOODMAN RESEARCH / REVISION 44 ===
+PASS: 93 Lean sources match the manifest; no forbidden shortcuts
+> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 "C:\Users\elija\Documents\Math Problems\Goldman\tests\exact_checks.py"
+PASS: 2600 exact product, determinant, recurrence comparisons; boundary and obstruction checks
+PASS: 1980 exact rational regular-fiber exclusion samples
+PASS: 361 exact Koebe identity and injectivity samples
+PASS: 336 exact finite critical-value avoidance samples
+PASS: 81 repeated-root perturbation samples
+PASS: 1377 conditional cubic transfer-row inequalities
+PASS: 576 exact radial substitutions; 192 persistent strict violations; 192 finite-jet invariance checks
+PASS: 780 exact radial uniform-majorant samples; 351 finite Taylor representation checks
+PASS: 192 exact boundary factor checks; 480 quotient domination checks; 480 limiting collision checks
+PASS: 363 exact cluster partitions; 1815 cluster product cases; 216 local power-coordinate model checks
+PASS: 119 exterior cardinality checks; 42 normalized factor checks; 448 exterior product checks
+PASS: 3168 exact rotational common-fiber obstruction checks
+PASS: 10815 exact exterior-root binomial coefficient checks (including repeated and complex roots)
+PASS: 35532 exact exterior division checks; 24633 finite-degree envelope checks
+PASS: 106596 weighted exterior division checks; 73899 weighted envelope checks; 100 radius optimization checks
+PASS: 28728 coefficientwise exterior envelope checks; 750 closed-form identities; 30 zero-fiber obstruction checks
+PASS: 32670 joint exterior-root bounds; 245700 exact Horner identities; 357 forbidden-fiber constructions; 4 Goodman constants
+PASS: 21600 three-root coefficient bounds; 75960 exact second divided-difference and elimination identities; 2 Goodman constants
+PASS: 6915 repeated-root derivative identities; 6840 scaled factor identities/majorants; 3600 sparse leading dominance checks; 1326 balanced quintic comparisons
+PASS: 14580 centered quintic identities; 324 critical factorizations; 4868 saturated fiber coefficient checks; 180 odd quintic identities
+PASS: 80 quadratic small-root certificates; 2205 opposite-pair identities; 175 conditional third-coefficient bounds; 4590 saturated tuple identities
+PASS: 152 sixth-radius root certificates; 37877 general pair coefficient identities; 17433 small-pair quotient bounds; 350 conditional sextic third bounds; 108 sextic envelope comparisons; 105 exact power-fiber nodes
+PASS: 27756 paired-block exterior product bounds; 620 unit-jet envelope comparisons; 97 sextic row comparisons
+PASS: 7136 reciprocal derivative identities; 892 sparse exterior quartic inequalities; 6244 missing-fifth saturated-pair comparisons; 2954 power-valence budget comparisons
+PASS: 16875 zero-pair polynomial identities; 2500 annular-zero fourth bounds; 1989 sparse sextic comparisons; 800 diagonal weight bounds; 1520 power coefficient transfers
+PASS: 20400 polar coefficient/evaluation and envelope checks; 850 small disk cubic checks; 2932 exterior small-cubic quartic checks; 2280 missing-fifth conditional fourth comparisons
+PASS: 850 small disk cubic row checks; 5864 exterior quartic row checks; 27788 small-fifth pair comparisons; 4608 polar gap comparisons
+PASS: 430 two-thirds disk cubic rows; 2236 exterior quartic rows; 9480 conditional small-fifth fourth comparisons; 7488 Goodman scaling comparisons
+PASS: 31399 medium-fifth opposite-pair comparisons; 33722 medium polar implications; 756 sparse power row comparisons
+PASS: 526 three-quarter disk cubic checks; 4614 exterior quartic rows; 14480 conditional medium-fifth zero-fiber comparisons; 5808 general weight comparisons; 1056 two-root row comparisons
+PASS: 3950 three-root weight comparisons; 1032 second moment identities; 58821 exact Gaussian Newton comparisons; 33614 simple-zero sextic comparisons
+PASS: 54670 zero-pair Newton identities and inequalities; 5000 outer-zero sextic comparisons; 6930 sparse-leading weight comparisons
+PASS: 2892 exact cubic Newton checks; 13122 simple-zero degree-eight comparisons; 1440 saturated-origin weight comparisons; 14085 relative-zero comparisons; 400 sparse power lift comparisons
+PASS: 5098 fourth Newton and scaled third checks; 7294 simple-zero degree-nine comparisons; 45920 polar gap weight checks
+PASS: 9472 zero-pair fourth Newton identities and root comparisons; 22 relative-zero fourth comparisons; 25550 small-polar degree-independent comparisons
+PASS: 2625 target-index weights; 4410 sparse two-tail row comparisons; 794 fourth Newton linear comparisons; 26784 seven-polar comparisons
+PASS: 4610 zero-pair ratio comparisons; 560 restricted sextic comparisons; 288 expanded row comparisons
+PASS: 2790 target recurrence identities; 2700 quadratic weight comparisons; 5400 three-tail rows; 8800 adaptive sextic comparisons; 38160 degree-eight zero-pair comparisons
+PASS: 3465 four-block moment identities; 16170 general four-row weight comparisons; 22680 four-exterior-root comparisons; 28000 degree-nine zero-pair comparisons
+PASS: 4308 trivalent row comparisons; 11800 degree-ten zero-pair comparisons; 1955 adaptive localization comparisons
+PASS: 3240 polar budget steps; 17397 iterated sparse polar comparisons; 7722 trivalent simple-zero rows; 4394 trivalent pair comparisons; 630 small-radius fourth rows
+PASS: 3960 cubic recurrence cross checks; 3960 cubic weight comparisons; 9900 four sparse rows; 9052 fourth-region comparisons; 15337 triple-zero comparisons
+PASS: 4363 five-block moment comparisons; 1244 first/second weight identities; 3075 five-row weights; 36 low-valence tail weights; 4235 exterior-factor comparisons; 1196 centered saturated rows; 42 exact crossing/obstruction checks
+PASS: 3750 exact five-row deficit identities; 2881 balanced-jet implications; 771 parametric sextic crossing checks
+PASS: 126 six-factor weight comparisons; 9477 six-factor jet comparisons; 12336 uniform perturbation crossing comparisons
+PASS: 173 finite seven/six-factor weights; 4830 closed-form six-factor identities; 9300 uniform weight comparisons; 6561 balanced jet identities; 9216 full-radius crossing checks
+EXIT CODE: 0 (50.84s)
+> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 "C:\Users\elija\Documents\Math Problems\Goldman\tests\build_flow_checks.py"
+PASS: 13 simulated build-flow and audit checks (not a real Lake build)
+EXIT CODE: 0 (0.21s)
+> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
+info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
+EXIT CODE: 0 (0.02s)
+> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
+Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+EXIT CODE: 0 (2.32s)
+BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
+> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
+✔ [18427/18477] Built Goodman.Global.RealCrossings (37s)
+✖ [18467/18477] Building Goodman.Global.FiveNearDegree (43s)
+trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\Math Problems\Goldman\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\Math Problems\Goldman\Goodman\Global\FiveNearDegree.lean -o C:\Users\elija\Documents\Math Problems\Goldman\.lake\build\lib\lean\Goodman\Global\FiveNearDegree.olean -i C:\Users\elija\Documents\Math Problems\Goldman\.lake\build\lib\lean\Goodman\Global\FiveNearDegree.ilean -c C:\Users\elija\Documents\Math Problems\Goldman\.lake\build\ir\Goodman\Global\FiveNearDegree.c --setup C:\Users\elija\Documents\Math Problems\Goldman\.lake\build\ir\Goodman\Global\FiveNearDegree.setup.json --json
+error: Goodman/Global/FiveNearDegree.lean:421:2: linarith failed to find a contradiction
+case neg
+p k r : ℕ
+hp : 10 ≤ p
+hk : 0 < k
+hkp : k ≤ p
+hr : r + k = p + 1
+R : ℝ := ↑r
+hr1 : 1 ≤ r
+hR : 0 < R
+hk' : 1 ≤ ↑k
+hrel : R * D p k (p + 1) = 2 * ↑k * ↑((2 * p + 1).choose (r - 1))
+hsmall : ¬r ≤ 7
+hR8 : 8 ≤ R
+hc : ∀ (j : ℕ), 6 ≤ j → j ≤ p → (2 * p + 1).choose 6 ≤ (2 * p + 1).choose j
+hC : ↑((2 * r + 1).choose 6) ≤ ↑((2 * p + 1).choose (r - 1))
+hmul : 1 * ↑((2 * r + 1).choose 6) ≤ ↑k * ↑((2 * p + 1).choose (r - 1))
+hpoly :
+  720 * ↑((2 * r + 1).choose 6) =
+    (2 * R + 1) * (2 * R + 1 - 1) * (2 * R + 1 - 2) * (2 * R + 1 - 3) * (2 * R + 1 - 4) * (2 * R + 1 - 5)
+hdiff :
+  0 ≤
+    122 * (R - 8) ^ 6 + 5190 * (R - 8) ^ 5 + 89090 * (R - 8) ^ 4 + 778410 * (R - 8) ^ 3 + 3545348 * (R - 8) ^ 2 +
+        7422960 * (R - 8) +
+      4199040
+a✝ :
+  2 * ↑k * ↑((2 * p + 1).choose (r - 1)) <
+    R *
+      match 1 with
+      | 1 => R ^ 5 / 120 + R ^ 4 / 8 + 73 * R ^ 3 / 24 - R ^ 2 / 8 + 79 * R / 20 - 1
+      | 2 => R ^ 5 / 24 + 7 * R ^ 4 / 12 + 103 * R ^ 3 / 24 + 77 * R ^ 2 / 12 + 11 * R / 3
+      | 3 => R ^ 5 / 12 + 13 * R ^ 4 / 12 + 21 * R ^ 3 / 4 + 107 * R ^ 2 / 12 + 14 * R / 3
+      | 4 => R ^ 5 / 12 + R ^ 4 + 49 * R ^ 3 / 12 + 13 * R ^ 2 / 2 + 10 * R / 3
+      | 5 => R ^ 5 / 24 + 11 * R ^ 4 / 24 + 41 * R ^ 3 / 24 + 61 * R ^ 2 / 24 + 5 * R / 4
+      | 6 => R ^ 5 / 120 + R ^ 4 / 12 + 7 * R ^ 3 / 24 + 5 * R ^ 2 / 12 + R / 5
+      | x => 0
+⊢ False
+failed
+Some required targets logged failures:
+- Goodman.Global.FiveNearDegree
+error: build failed
+EXIT CODE: 1 (75.37s)
+BUILD ARTIFACTS: 1 new/updated, 91 unchanged, 1 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Goodman.Global.RealCrossings
+ABSENT: Goodman.Global.FiveNearDegree
+BUILD WALL TIME: 75.43s
+VERIFICATION FAILED: Command failed: C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE (1)
+FINAL STATUS: FAILED

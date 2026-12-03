@@ -1,0 +1,8 @@
+.ci-work/
+.ci-results/
+__pycache__/
+.lake/
+*.olean
+*.ilean
+*.pyc
+/.workspaces/

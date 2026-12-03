@@ -1,0 +1,6 @@
+/.lake/
+/lake-manifest.json
+/verification-build-log.txt
+/verification-status.json
+/__pycache__/
+**/__pycache__/

@@ -1,0 +1,1927 @@
+"""Independent integer/rational checks; not substitutes for Lean proofs."""
+from fractions import Fraction as Q
+from math import factorial as F, comb, prod
+
+
+def d(p, k, n):
+    assert 1 <= k <= p < n
+    return Q(2*k*F(n+p), F(p+k)*F(p-k)*F(n-p-1)*(n*n-k*k))
+
+
+def extended(p, k, n):
+    # Grinshpan boundary conventions, for n >= p+1.
+    if k == 0:
+        return Q(0)
+    if k == p+1:
+        return Q(n == p+1)
+    if k == p+2:
+        return Q(-1 if n == p+2 else 0)
+    return d(p,k,n)
+
+
+def row(p,k,n):
+    return Q(n,k)*prod(Q(n*n-j*j,k*k-j*j) for j in range(1,p+1) if j!=k)
+
+
+def det(a):
+    a = [list(map(Q,r)) for r in a]
+    out = Q(1)
+    for i in range(len(a)):
+        pivot = next((j for j in range(i,len(a)) if a[j][i]),None)
+        if pivot is None: return Q(0)
+        if pivot != i:
+            a[i],a[pivot]=a[pivot],a[i];out=-out
+        v=a[i][i];out*=v
+        for j in range(i+1,len(a)):
+            m=a[j][i]/v
+            for k in range(i+1,len(a)): a[j][k]-=m*a[i][k]
+    return out
+
+
+def power_coeff(m,n):
+    return comb(n+m-1,2*m-1) if n>=m else 0
+
+
+def run():
+    count=0
+    for p in range(1,11):
+        for k in range(1,p+1):
+            for n in range(p+1,p+21):
+                target=d(p,k,n)
+                assert row(p,k,n)==(-1)**(p-k)*target
+                count+=1
+                if p>=2:
+                    assert target==sum((n-j)*(extended(p-1,k-1,j)+2*extended(p-1,k,j)+extended(p-1,k+1,j)) for j in range(p,n))
+                    count+=1
+                if p<=6:
+                    matrix=[[power_coeff(m,r) for m in range(k,p+1)] for r in [n,*range(k+1,p+1)]]
+                    assert det(matrix)==(-1)**(p-k)*target
+                    count+=1
+                assert target>0
+    assert d(2,1,3)==5 and d(2,2,3)==4
+    assert [d(4,k,5) for k in range(1,5)]==[42,48,27,8]
+    # Coefficientwise Bieberbach bounds alone cannot control the determinant.
+    c2,c3=Q(2),Q(-3)
+    assert abs(c2)<=2 and abs(c3)<=3 and abs(c3-2*c2*c2)>5
+    print(f'PASS: {count} exact product, determinant, recurrence comparisons; boundary and obstruction checks')
+    # Exact rational samples for the generalized dominance lemma on real points.
+    # This checks the algebraic certificate, not the existence of regular fibers.
+    fiber_count = 0
+    for p in range(1, 13):
+        for t in range(-5, 6):
+            a = [Q((j+1)*t, p+2) for j in range(p+1)]
+            lower = sum(map(abs, a))
+            for delta in [Q(1, 7), Q(1), Q(7, 3)]:
+                leading = lower + delta
+                for z in [Q(-3), Q(-1), Q(1), Q(4, 3), Q(3)]:
+                    value = sum(a[j]*z**j for j in range(p+1)) + leading*z**(p+1)
+                    assert abs(value) >= delta
+                    fiber_count += 1
+    print(f'PASS: {fiber_count} exact rational regular-fiber exclusion samples')
+    # Koebe cross multiplication identity and nonzero denominators on rational disk points.
+    koebe_count = 0
+    for i in range(-9, 10):
+        x = Q(i, 10)
+        for j in range(-9, 10):
+            y = Q(j, 10)
+            assert x*(1-y)**2-y*(1-x)**2 == (x-y)*(1-x*y)
+            assert (x/(1-x)**2 == y/(1-y)**2) == (x == y)
+            koebe_count += 1
+    print(f'PASS: {koebe_count} exact Koebe identity and injectivity samples')
+
+def revision3_checks():
+    # Construct a nonzero small value avoiding a finite set, including zero.
+    # The radius construction is the same as the Lean induction, with rationals.
+    cases = 0
+    for p in range(1, 13):
+        for radius in [Q(1, 100), Q(1, 3), Q(2), Q(17, 2)]:
+            for offset in range(-3, 4):
+                forbidden = {Q(j+offset, p+1) for j in range(-p, p+1)} | {Q(0)}
+                cap = min([radius] + [abs(v) for v in forbidden if v])
+                w = cap/2
+                assert 0 < abs(w) < radius and w not in forbidden
+                cases += 1
+    print(f'PASS: {cases} exact finite critical-value avoidance samples')
+    # Repeated-zero example: F(z)=(z-r)^m; F(r)=Fprime(r)=0.
+    # At w=t^m, the explicit real root r+t is regular. This is not an FTA proof.
+    cases = 0
+    for m in range(2, 11):
+        for r in [Q(-1, 3), Q(0), Q(1, 4)]:
+            for t in [Q(1, 100), Q(1, 10), Q(1, 3)]:
+                z, w = r+t, t**m
+                assert (z-r)**m == w and m*(z-r)**(m-1) != 0
+                cases += 1
+    print(f'PASS: {cases} repeated-root perturbation samples')
+    # Conditional composition bounds; real coefficient samples, not univalence claims.
+    cases = 0
+    for i in range(-8, 9):
+        c2 = Q(i, 4)
+        for j in range(-4, 5):
+            c3 = c2*c2+Q(j, 4)
+            for c4 in [Q(-4), Q(0), Q(4)]:
+                assert abs(c4-5*c2*c3+5*c2**3) <= 14
+                assert abs(2*c3-5*c2*c2) <= 14
+                assert abs(3*c2) <= 6
+                cases += 3
+    print(f'PASS: {cases} conditional cubic transfer-row inequalities')
+
+
+def revision5_checks():
+    radial, violation, jet = 0, 0, 0
+    for p in range(1, 9):
+        for n in range(p+1, p+7):
+            b = [Q(0)] + [Q((-1)**j*(j+1), 3) for j in range(1,n+1)]
+            B = sum(d(p,k,n)*abs(b[k]) for k in range(1,p+1))
+            for r in [Q(1,4), Q(1,2), Q(3,4), Q(99,100)]:
+                for z in [Q(-3,4), Q(0), Q(2,3)]:
+                    assert sum(b[j]*(r*z)**j for j in range(n+1)) == sum(b[j]*r**j*z**j for j in range(n+1))
+                    assert abs(r*z) < 1
+                    radial += 1
+                # Build a deliberately violating coefficient vector (not an admissible function).
+                # Its violation must persist at some radius strictly below one.
+                bad = b.copy(); bad[n] = B + 1
+                for m in range(1, 50):
+                    t = 1-Q(1,2**m)
+                    if abs(bad[n])*t**n > sum(d(p,k,n)*abs(bad[k])*t**k for k in range(1,p+1)):
+                        break
+                else:
+                    raise AssertionError('strict violation did not persist')
+                violation += 1
+                c = b + [Q(7), Q(-11), Q(9)]
+                assert c[n] == b[n] and sum(d(p,k,n)*abs(c[k]) for k in range(1,p+1)) == B
+                jet += 1
+    print(f'PASS: {radial} exact radial substitutions; {violation} persistent strict violations; {jet} finite-jet invariance checks')
+
+def revision6_checks():
+    # Uniform radial majorant: all rational points here lie in |z| <= S.
+    majorants = 0
+    for r in [Q(1, 5), Q(1, 2), Q(3, 4), Q(19, 20)]:
+        S = (1+1/r)/2
+        assert 1 < S and r*S < 1
+        for j in range(0, 13):
+            for b in [Q(-7, 3), Q(0), Q(5, 2)]:
+                for z in [-S, -S/2, Q(0), S/3, S]:
+                    assert abs(b*r**j*z**j) <= abs(b*(r*S)**j)
+                    majorants += 1
+    # Exact finite Taylor representation and equality of the required jet.
+    truncations = 0
+    for n in range(2, 15):
+        for N in [n+1, n+2, n+7]:
+            for r in [Q(1, 4), Q(3, 5), Q(99, 100)]:
+                b = lambda j: Q(0) if j == 0 else Q((-1)**j*(j+1), 7)
+                c = lambda j: b(j)*r**j
+                t = lambda j: c(j) if j < N else Q(0)
+                assert all(t(j)==c(j) for j in range(n+1))
+                assert all(t(j)==0 for j in range(N,N+5))
+                for z in [Q(-3, 4), Q(0), Q(4, 5)]:
+                    assert sum(t(j)*z**j for j in range(N+5)) == sum(b(j)*(r*z)**j for j in range(N))
+                    truncations += 1
+    print(f'PASS: {majorants} exact radial uniform-majorant samples; {truncations} finite Taylor representation checks')
+
+def revision7_checks():
+    # Exact rational root-factor bounds for collapsing root families.
+    # This tests finite algebra only, not the maximum modulus principle or
+    # the analytic multiplicity-to-valence theorem.
+    sep = dom = collisions = 0
+    for m in range(1, 9):
+        for t in [Q(5,4), Q(3,2), Q(2), Q(3)]:
+            for N in [2, 5, 13]:
+                roots = [Q(j, m*N) for j in range(m)]
+                assert len(set(roots)) == m
+                for z in [-t, t]:
+                    assert prod(abs(z-a) for a in roots) >= (t-1)**m
+                    sep += 1
+                # P(z)-w = product(z-a)*Q(z), Q(z)=1+z².
+                # Uniform circle bound for complex z: (t+1)^m (1+t²).
+                M = (t+1)**m * (1+t*t)
+                C = M/(t-1)**m
+                for z in [-t/2, Q(-1,3), Q(0), Q(1,3), t/2]:
+                    factor = prod(z-a for a in roots)
+                    assert abs(factor*(1+z*z)) <= C*abs(factor)
+                    dom += 1
+                    # The limiting polynomial has a root of multiplicity m.
+                    assert abs(z**m*(1+z*z)) <= C*abs(z)**m
+                    collisions += 1
+    print(f'PASS: {sep} exact boundary factor checks; {dom} quotient domination checks; {collisions} limiting collision checks')
+
+def revision8_checks():
+    # Exact finite cluster partition and product inequalities; these do not test
+    # the analytic inverse function theorem or certify the limiting argument.
+    from itertools import product
+    partitions = estimates = models = 0
+    for m in range(1, 6):
+        for centers in product([Q(-1), Q(0), Q(1)], repeat=m):
+            clusters = {a: [i for i in range(m) if centers[i] == a] for a in set(centers)}
+            assert sorted(i for inds in clusters.values() for i in inds) == list(range(m))
+            partitions += 1
+            for z in [Q(-3,2), Q(-1,2), Q(0), Q(1,2), Q(3,2)]:
+                full = prod(abs(z-a) for a in centers)
+                for a, inds in clusters.items():
+                    q = len(inds)
+                    assert full <= abs(z-a)**q * Q(3)**(m-q)
+                estimates += 1
+    for q in range(1, 9):
+        for a in [Q(-1,2), Q(0), Q(1,2)]:
+            for A in [Q(-2), Q(1), Q(3)]:
+                for d in [Q(-1,4), Q(0), Q(1,4)]:
+                    z = a+d
+                    h = (z-a)*(1+z-a)
+                    assert (z-a)**q * A*(1+z-a)**q == A*h**q
+                    models += 1
+    print(f'PASS: {partitions} exact cluster partitions; {estimates} cluster product cases; {models} local power-coordinate model checks')
+
+
+def revision9_checks():
+    # Exact finite arithmetic, not certification of analytic valence or density.
+    from itertools import combinations
+    counts = factors = products = 0
+    for d in range(1, 8):
+        for interior in range(d+1):
+            for p in range(interior, d+1):
+                assert d-interior >= d-p
+                counts += 1
+    # Real rational exterior roots are a subset of complex exterior roots.
+    pool = [Q(-3), Q(-2), Q(-1), Q(1), Q(3,2), Q(2)]
+    for z in [Q(-1), Q(-3,4), Q(-1,2), Q(0), Q(1,3), Q(3,4), Q(1)]:
+        for a in pool:
+            assert 1-abs(z) <= abs(1-z/a) <= 1+abs(z)
+            factors += 1
+        for k in range(len(pool)+1):
+            for roots in combinations(pool, k):
+                value = prod(abs(1-z/a) for a in roots)
+                assert (1-abs(z))**k <= value <= (1+abs(z))**k
+                products += 1
+    print(f'PASS: {counts} exterior cardinality checks; {factors} normalized factor checks; {products} exterior product checks')
+
+def revision10_checks():
+    # Exact polynomial remainders modulo X^m-u: if B(u)=0, every
+    # m-th root shares A(u). No numerical root finder or valence inference.
+    cases = 0
+    for m in range(2, 13):
+        for k in range(1, m):
+            for b in [Q(-2), Q(-1,3), Q(1,2), Q(2)]:
+                for c in [Q(-5), Q(-3), Q(3), Q(5)]:
+                    u = -b/c
+                    assert 0 < abs(u) < 1
+                    assert b+c*u == 0
+                    for A in [[Q(0), Q(1)], [Q(1), Q(-2), Q(3)], [Q(-1), Q(0), Q(2), Q(4)]]:
+                        coeff = {m*j: a for j,a in enumerate(A)}
+                        coeff[k] = b
+                        coeff[m+k] = c
+                        remainder = [Q(0)]*m
+                        for j,a in coeff.items():
+                            remainder[j % m] += a*u**(j//m)
+                        assert remainder[0] == sum(a*u**j for j,a in enumerate(A))
+                        assert all(v == 0 for v in remainder[1:])
+                        cases += 1
+    print(f'PASS: {cases} exact rotational common-fiber obstruction checks')
+
+def revision11_checks():
+    # Exact Gaussian-rational arithmetic: root moduli and coefficients
+    # are compared by squared norms, avoiding floating-point square roots.
+    from itertools import combinations_with_replacement
+    def add(x,y): return (x[0]+y[0],x[1]+y[1])
+    def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+    def nsq(x): return x[0]**2+x[1]**2
+    pool=[(Q(-1),Q(0)),(Q(1),Q(0)),(Q(0),Q(1)),(Q(0),Q(-1)),
+          (Q(3,5),Q(4,5)),(Q(-3,2),Q(1,2)),(Q(2),Q(0))]
+    cases=0
+    for d in range(7):
+        for roots in combinations_with_replacement(pool,d):
+            coeff=[(Q(1),Q(0))]
+            for a in roots:
+                assert nsq(a)>=1
+                new=[(Q(0),Q(0))]*(len(coeff)+1)
+                for j,c in enumerate(coeff):
+                    new[j]=add(new[j],mul(c,(-a[0],-a[1])))
+                    new[j+1]=add(new[j+1],c)
+                coeff=new
+            for j,c in enumerate(coeff):
+                assert nsq(c)<=comb(d,j)**2*nsq(coeff[0])
+                cases+=1
+    # Equality for repeated unit roots; this is sharp for the root constraint,
+    # not asserted sharp for all p-valent two-residue functions.
+    for d in range(1,13):
+        for j in range(d+1):
+            assert abs((-1)**(d-j)*comb(d,j))==comb(d,j)
+            cases+=1
+    print(f'PASS: {cases} exact exterior-root binomial coefficient checks (including repeated and complex roots)')
+
+def revision12_checks():
+    # Finite-degree envelope for factorized polynomials; repeated roots,
+    # cancellation, zero coefficients and boundary exterior roots included.
+    from itertools import combinations_with_replacement, product
+    def mul_factor(poly, a):
+        new = [Q(0)]*(len(poly)+1)
+        for j,c in enumerate(poly):
+            new[j] -= a*c
+            new[j+1] += c
+        return new
+    divcases = envcases = 0
+    pool = [Q(-3), Q(-1), Q(1), Q(3,2)]
+    for p in range(1,4):
+        for low in product([Q(-1),Q(0),Q(1)], repeat=p+1):
+            for r in range(4):
+                for roots in combinations_with_replacement(pool,r):
+                    P=list(low)
+                    for a in roots:
+                        R=P; P=mul_factor(R,a)
+                        M=max(abs(x) for x in P[:p+1])
+                        for j in range(p+1):
+                            assert abs(R[j])*abs(a)<=(j+1)*M
+                            divcases+=1
+                    M=max(abs(x) for x in P[:p+1])
+                    for c in P:
+                        assert abs(c)<=(2*(p+1))**r*M
+                        envcases+=1
+    print(f'PASS: {divcases} exact exterior division checks; {envcases} finite-degree envelope checks')
+
+def revision13_checks():
+    # Geometric weighted norms; test actual factor convolution, not assumed valence.
+    from itertools import combinations_with_replacement, product
+    divcases = envcases = 0
+    for p in range(1,4):
+        for low in product([Q(-1),Q(0),Q(1)], repeat=p+1):
+            for count in range(4):
+                for roots in combinations_with_replacement([Q(-2),Q(-1),Q(1),Q(3,2)],count):
+                    for r in [Q(1,5),Q(1,2),Q(4,5)]:
+                        P=list(low)
+                        for a in roots:
+                            R=P; P=[Q(0)]*(len(R)+1)
+                            for j,c in enumerate(R):
+                                P[j]-=a*c; P[j+1]+=c
+                            M=max(abs(c)*r**j for j,c in enumerate(P[:p+1]))
+                            for j in range(p+1):
+                                assert abs(R[j])*r**j*abs(a)*(1-r)<=M
+                                divcases+=1
+                            L=max(abs(c)*r**j for j,c in enumerate(R))
+                            for j,c in enumerate(P):
+                                assert abs(c)*r**j <= (1+r)*L*abs(a)
+                        M=max(abs(c)*r**j for j,c in enumerate(P[:p+1]))
+                        for j,c in enumerate(P):
+                            assert abs(c)*r**j <= ((1+r)/(1-r))**count*M
+                            envcases+=1
+    for count in range(1,101):
+        r=Q(1,2*count+1)
+        assert ((1+r)/(1-r))**count == (1+Q(1,count))**count < 3
+    print(f'PASS: {divcases} weighted exterior division checks; {envcases} weighted envelope checks; 100 radius optimization checks')
+
+def revision14_checks():
+    # Full coefficient jet: exact rational exterior-factor convolutions and
+    # independent closed form of the recursive majorant.
+    from itertools import combinations_with_replacement, product
+    def envelope(p,s,b,n):
+        if s==0:
+            return b[n] if n<=p else Q(0)
+        pref=[sum(b[:j+1]) for j in range(p+1)]
+        return envelope(p,s-1,pref,n)+(envelope(p,s-1,pref,n-1) if n else 0)
+    def formula(p,s,b,n):
+        if s==0: return b[n] if n<=p else Q(0)
+        return sum(b[j]*comb(s+l-j-1,l-j)*comb(s,n-l)
+                   for j in range(p+1) for l in range(j,p+1) if 0<=n-l<=s)
+    cases=0; identities=0
+    for p in range(1,4):
+        for low in product([Q(-1),Q(0),Q(1)],repeat=p+1):
+            for s in range(4):
+                for roots in combinations_with_replacement([Q(-2),Q(-1),Q(1),Q(3,2)],s):
+                    P=list(low)
+                    for a in roots:
+                        R=P; P=[Q(0)]*(len(R)+1)
+                        for j,c in enumerate(R):
+                            P[j]-=a*c; P[j+1]+=c
+                    b=list(map(abs,P[:p+1]))
+                    for n in range(len(P)+1):
+                        v=envelope(p,s,b,n)
+                        assert (abs(P[n]) if n<len(P) else 0)<=v
+                        assert v==formula(p,s,b,n)
+                        cases+=1
+    for s in range(1,16):
+        for p in range(1,5):
+            for n in range(p+s+2):
+                b=[Q(j) for j in range(p+1)]
+                # Independent iteration without the recursive evaluator.
+                x=b[:]
+                for _ in range(s): x=[sum(x[:j+1]) for j in range(p+1)]
+                for _ in range(s): x=[(x[j] if j<len(x) else 0)+(x[j-1] if j else 0) for j in range(len(x)+1)]
+                assert (x[n] if n<len(x) else 0)==formula(p,s,b,n)
+                identities+=1
+    assert formula(2,13,[Q(0),Q(1),Q(1)],3)==260
+    for s in range(3,33):
+        coeff=[0]+[(-1)**j*comb(s,j) for j in range(s+1)]
+        assert coeff[1]==1 and abs(coeff[2])==s>2
+    print(f'PASS: {cases} coefficientwise exterior envelope checks; {identities} closed-form identities; 30 zero-fiber obstruction checks')
+
+def revision15_checks():
+    # Construct exact rational polynomials with two distinct exterior roots.
+    # Test the divided-difference identities independently of the majorants.
+    from itertools import combinations, product
+    cases=0; identities=0; criterion=0
+    def horner(b,n,x):
+        v=b[0]
+        for j in range(1,n+1): v=x*v+b[j]
+        return v
+    def diff(b,n,x,y):
+        v=Q(0)
+        for j in range(n): v=x*v+horner(b,j,y)
+        return v
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for p in range(1,6):
+        for low in product([Q(-1),Q(0),Q(1)],repeat=p+1):
+            for a,c in combinations([Q(-3),Q(-2),Q(-1),Q(1),Q(3,2),Q(3)],2):
+                b=mul(mul(list(low),[-a,Q(1)]),[-c,Q(1)])
+                x,y=1/a,1/c
+                d0=diff(b,p+1,x,y)
+                assert horner(b,p+2,x)==horner(b,p+2,y)==0
+                assert b[p+1]==-(x*d0+y*horner(b,p,y))
+                assert b[p+2]==x*y*d0
+                for n in range(p+3):
+                    assert horner(b,n,x)-horner(b,n,y)==(x-y)*diff(b,n,x,y)
+                    assert horner(b,n,x)*a**n==sum(b[j]*a**j for j in range(n+1))
+                    identities+=2
+                M=sum(abs(b[j]) for j in range(p+1))
+                W=sum((p+1-j)*abs(b[j]) for j in range(p+1))
+                assert abs(b[p+1])<=W+M
+                assert abs(b[p+2])<=W
+                cases+=2
+    # Construct positive examples of forbidden fibers and verify exact equality.
+    for p in range(1,6):
+        for nodes in combinations([Q(-3,4),Q(-1,2),Q(-1,4),Q(0),Q(1,4),Q(1,2),Q(3,4)],p+1):
+            for w in [Q(-2),Q(0),Q(3,2)]:
+                b=[Q(1),Q(2)]
+                for a in nodes: b=mul(b,[-a,Q(1)])
+                b[0]+=w
+                assert all(sum(c*a**j for j,c in enumerate(b))==w for a in nodes)
+                criterion+=1
+    assert d(2,1,3)==5 and d(2,2,3)==4 and d(2,1,4)==16 and d(2,2,4)==10
+    print(f'PASS: {cases} joint exterior-root bounds; {identities} exact Horner identities; {criterion} forbidden-fiber constructions; 4 Goodman constants')
+
+def revision16_checks():
+    from itertools import combinations, product
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    def horner(b,n,x):
+        v=b[0]
+        for j in range(1,n+1): v=x*v+b[j]
+        return v
+    def diff(b,n,x,y):
+        v=Q(0)
+        for j in range(n): v=x*v+horner(b,j,y)
+        return v
+    def second(b,n,x,y,z):
+        v=Q(0)
+        for j in range(n): v=x*v+diff(b,j,y,z)
+        return v
+    bounds=identities=0
+    for p in range(1,5):
+        for low in product([Q(-1),Q(0),Q(1)],repeat=p+1):
+            for roots in combinations([Q(-3),Q(-2),Q(-1),Q(1),Q(3,2),Q(3)],3):
+                b=list(low)
+                for a in roots: b=mul(b,[-a,Q(1)])
+                x,y,z=(1/a for a in roots)
+                K=second(b,p+1,x,y,z); J=diff(b,p+1,y,z); H=horner(b,p,z)
+                assert b[p+1]==-(x*x*K+(x+y)*J+z*H)
+                assert b[p+2]==x*x*(y+z)*K+(x*y+x*z+y*z)*J
+                assert b[p+3]==-x*y*z*(x*K+J)
+                identities+=3
+                for n in range(p+4):
+                    assert diff(b,n,x,y)-diff(b,n,x,z)==(y-z)*second(b,n,x,y,z)
+                    identities+=1
+                M=sum(abs(b[j]) for j in range(p+1))
+                W=sum((p+1-j)*abs(b[j]) for j in range(p+1))
+                V=sum(comb(p+1-j,2)*abs(b[j]) for j in range(p+1))
+                assert abs(b[p+1])<=V+2*W+M
+                assert abs(b[p+2])<=2*V+3*W
+                assert abs(b[p+3])<=V+W
+                bounds+=3
+    assert d(2,1,5)==35 and d(2,2,5)==20
+    print(f'PASS: {bounds} three-root coefficient bounds; {identities} exact second divided-difference and elimination identities; 2 Goodman constants')
+
+def revision17_checks():
+    from itertools import combinations_with_replacement, product
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    def ev(a,x):
+        return sum(c*x**j for j,c in enumerate(a))
+    def derivative(a):
+        return [j*a[j] for j in range(1,len(a))]
+    repeated=scaled=dominant=balanced=0
+    nodes=[Q(-3,4),Q(-1,2),Q(0),Q(1,4),Q(3,4)]
+    for m in range(2,7):
+        for a in combinations_with_replacement(nodes,m):
+            for w in [Q(-1),Q(0),Q(2)]:
+                q=[Q(2),Q(-1),Q(3)]
+                f=q[:]
+                for x in a: f=mul(f,[-x,Q(1)])
+                f[0]+=w
+                for x in set(a):
+                    g=f[:];g[0]-=w
+                    for _ in range(a.count(x)):
+                        assert ev(g,x)==0
+                        g=derivative(g)
+                        repeated+=1
+                delta=min(1-abs(x) for x in a); r=1-delta/2
+                c=[x/r for x in a]
+                assert all(abs(x)<=1 for x in c)
+                for z in [Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]:
+                    assert ev(f,r*z)-w == r**m*prod(z-x for x in c)*ev(q,r*z)
+                    assert abs(ev(f,r*z)-w)<=prod(abs(z-x) for x in c)*abs(ev(q,r*z))
+                    scaled+=1
+    for p in range(1,5):
+        for n in range(p+1,p+6):
+            for low in product([Q(-1),Q(0),Q(1)],repeat=p):
+                mass=sum(map(abs,low)); lead=mass+1
+                for z in [Q(-3),Q(-2),Q(-1),Q(1),Q(2),Q(3)]:
+                    val=sum(a*z**(j+1) for j,a in enumerate(low))+lead*z**n
+                    assert abs(val)>= (lead-mass)*abs(z)**n
+                    dominant+=1
+    for a in range(51):
+        for b in range(a,51):
+            assert 6*a+3*b<=5*a+4*b
+            balanced+=1
+    print(f'PASS: {repeated} repeated-root derivative identities; {scaled} scaled factor identities/majorants; {dominant} sparse leading dominance checks; {balanced} balanced quintic comparisons')
+
+def revision18_checks():
+    from itertools import product, combinations_with_replacement
+    centered=saturated=odd=critical=0
+    vals=[Q(-1),Q(0),Q(1)]
+    def ev(a,z): return sum(x*z**j for j,x in enumerate(a))
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for a in product(vals,repeat=6):
+        if not a[5]: continue
+        for c in [Q(-1,2),Q(0),Q(1,2)]:
+            for r in [Q(1,4),Q(1,2)]:
+                b=[Q(0)]+[sum(comb(j,k)*a[j]*c**(j-k) for j in range(k,6))*r**k for k in range(1,6)]
+                for z in [Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]:
+                    assert ev(b,z)==ev(a,c+r*z)-ev(a,c)
+                    centered+=1
+                if b[1]==0:
+                    # Only check exact factorization, not the valence inequality for arbitrary polynomials.
+                    assert b[:2]==[0,0] and ev(b,Q(1))==ev(b[2:],Q(1))
+                    critical+=1
+    for d0 in range(1,7):
+        for roots in combinations_with_replacement([Q(-3),Q(-1),Q(1),Q(2)],d0):
+            q=[Q(2)]
+            for a in roots: q=mul(q,[-a,Q(1)])
+            for p0 in range(1,5):
+                f=[Q(0)]*p0+q
+                for j in range(d0+1):
+                    assert abs(f[p0+j])<=comb(d0,j)*abs(f[p0])
+                    saturated+=1
+    for x,y in product([Q(-4),Q(-2),Q(-1),Q(1),Q(2),Q(4)],repeat=2):
+        B=mul([-x,Q(1)],[-y,Q(1)])
+        assert abs(B[1])<=2*abs(B[0]) and abs(B[2])<=abs(B[0])
+        for z in [Q(-2),Q(-1),Q(0),Q(1),Q(2)]:
+            f=[Q(0),B[0],Q(0),B[1],Q(0),B[2]]
+            assert ev(f,z)==z*ev(B,z*z) and ev(f,-z)==-ev(f,z)
+            odd+=1
+    print(f'PASS: {centered} centered quintic identities; {critical} critical factorizations; {saturated} saturated fiber coefficient checks; {odd} odd quintic identities')
+
+def revision19_checks():
+    from itertools import product, combinations_with_replacement
+    quadratic=pair=boundcases=tuplecases=0
+    vals=[Q(-6),Q(-3),Q(-1),Q(-1,3),Q(0),Q(1,3),Q(1),Q(3),Q(6)]
+    def ev(a,z): return sum(x*z**j for j,x in enumerate(a))
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for a,x,y in product(vals,repeat=3):
+        if not a: continue
+        b=-(x+y); c=x*y/a
+        if abs(b)>3*abs(a)+abs(c)/3:
+            v=max([x,y],key=abs)
+            assert abs(v)>3*abs(a)
+            t=a/v
+            assert abs(t)<Q(1,3) and a+b*t+c*t*t==0
+            quadratic+=1
+    # Opposite fibers from exact factorized polynomials; no assertion
+    # of global bivalence on these samples. Impose the separately certified
+    # three-root fifth-coefficient estimate when testing the final bound.
+    exterior=[Q(-3),Q(-1),Q(1),Q(2),Q(5)]
+    for roots in combinations_with_replacement(exterior,3):
+        q=[Q(1)]
+        for r in roots: q=mul(q,[-r,Q(1)])
+        for s in [Q(-3,4),Q(-1,2),Q(-1,4),Q(0),Q(1,4),Q(1,2),Q(3,4)]:
+            t=s*s; a=mul([-t,0,1],q); a[0]+=t*q[0]
+            assert a[0]==0 and a[1]+a[3]*t+a[5]*t*t==0
+            assert q[0]==a[2]+t*a[4] and q[1]==a[3]+t*a[5]
+            assert ev(a,s)==ev(a,-s)==t*q[0]
+            for z in vals:
+                assert ev(a,z)-t*q[0]==(z-s)*(z+s)*ev(q,z)
+                pair+=1
+            assert abs(q[1])<=3*abs(q[0]) and abs(q[2])<=3*abs(q[0]) and abs(q[3])<=abs(q[0])
+            if abs(t)<=Q(1,3) and abs(a[5])<=3*abs(a[1])+abs(a[2]):
+                assert abs(q[1])<=3*(abs(a[1])+abs(a[2]))
+                assert abs(a[3])<=4*abs(a[1])+Q(10,3)*abs(a[2])
+                boundcases+=1
+    # Arbitrary saturated tuples including coincident interior nodes.
+    for p in range(1,5):
+        for nodes in combinations_with_replacement([Q(-1,2),Q(0),Q(1,2)],p):
+            f=[Q(1)]
+            for r in nodes: f=mul(f,[-r,Q(1)])
+            for roots in combinations_with_replacement(exterior,2):
+                q=[Q(1)]
+                for r in roots: q=mul(q,[-r,Q(1)])
+                g=mul(f,q)
+                for z in vals:
+                    assert ev(g,z)==prod(z-r for r in nodes)*ev(q,z)
+                    tuplecases+=1
+    print(f'PASS: {quadratic} quadratic small-root certificates; {pair} opposite-pair identities; {boundcases} conditional third-coefficient bounds; {tuplecases} saturated tuple identities')
+
+def revision20_checks():
+    from itertools import product, combinations_with_replacement
+    from functools import lru_cache
+    loc=identities=jetcases=sexticcases=orbits=weights=0
+    vals=[Q(-12),Q(-6),Q(-3),Q(-1),Q(-1,3),Q(0),Q(1,3),Q(1),Q(3),Q(6),Q(12)]
+    for a,x,y in product(vals,repeat=3):
+        if not a: continue
+        b=-(x+y); c=x*y/a
+        if abs(b)>6*abs(a)+abs(c)/6:
+            v=max([x,y],key=abs)
+            assert abs(v)>6*abs(a)
+            t=a/v
+            assert abs(t)<Q(1,6) and a+b*t+c*t*t==0
+            loc+=1
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    def ev(a,z): return sum(x*z**j for j,x in enumerate(a))
+    for deg in range(1,8):
+        for roots in combinations_with_replacement([Q(-3),Q(-1),Q(1),Q(2),Q(5)],deg):
+            q=[Q(1)]
+            for r in roots: q=mul(q,[-r,Q(1)])
+            for s in [Q(-3,4),Q(-1,3),Q(-1,5),Q(0),Q(1,5),Q(1,3),Q(3,4)]:
+                t=s*s; a=mul([-t,0,1],q); w=t*q[0]; a[0]+=w
+                get=lambda j: q[j] if j<len(q) else Q(0)
+                assert a[1]==-t*get(1) and a[0]==0
+                for j in range(deg+1):
+                    assert a[j+2]==get(j)-t*get(j+2)
+                    identities+=1
+                assert ev(a,s)==ev(a,-s)==w
+                C2=comb(deg,2)
+                if C2*abs(t)<=1:
+                    for j in range(deg+1):
+                        assert (1-C2*abs(t))*abs(get(j))<=comb(deg,j)*abs(a[2])
+                        jetcases+=1
+                    assert abs(get(1))<=C2*abs(a[1])+deg*abs(a[2])
+                    if deg==4 and abs(t)<=Q(1,6):
+                        assert abs(a[3])<=6*abs(a[1])+4*abs(a[2])+abs(a[5])/6
+                        sexticcases+=1
+    # Compare the certified recursive envelope against the stated sextic rows.
+    @lru_cache(None)
+    def env(s,b,n):
+        if not s: return b[n] if n<=2 else Q(0)
+        pref=tuple(sum(b[:j+1]) for j in range(len(b)))
+        return env(s-1,pref,n)+(env(s-1,pref,n-1) if n else 0)
+    for a,b in product([Q(0),Q(1,3),Q(1),Q(2),Q(3),Q(5)],repeat=2):
+        u=(Q(0),a,b)
+        for n,v in [(4,28*a+6*b),(5,17*a+4*b),(6,4*a+b)]:
+            assert env(4,u,n)==v
+            if n>=5 or b>=3*a:
+                assert v<=d(2,1,n)*a+d(2,2,n)*b
+            weights+=1
+    # Exact Gaussian rational orbits (powers 1,2,4): distinct nonzero
+    # powered values have disjoint sets of all their preimages in the disk.
+    def cmul(a,b): return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def cpow(a,m):
+        out=(Q(1),Q(0))
+        for _ in range(m): out=cmul(out,a)
+        return out
+    for m in (1,2,4):
+        units=[(Q(1),Q(0))] if m==1 else [(Q(1),Q(0)),(Q(-1),Q(0))] if m==2 else [(Q(1),Q(0)),(Q(-1),Q(0)),(Q(0),Q(1)),(Q(0),Q(-1))]
+        for k in range(1,6):
+            nodes=[(Q(i,8),Q(0)) for i in range(1,k+1)]
+            preimages=[cmul(z,u) for z in nodes for u in units]
+            assert len(set(preimages))==k*m
+            assert all(x*x+y*y<1 for x,y in preimages)
+            for i,z in enumerate(nodes):
+                assert all(cpow(v,m)==cpow(z,m) for v in preimages[i*m:(i+1)*m])
+                orbits+=m
+    print(f'PASS: {loc} sixth-radius root certificates; {identities} general pair coefficient identities; {jetcases} small-pair quotient bounds; {sexticcases} conditional sextic third bounds; {weights} sextic envelope comparisons; {orbits} exact power-fiber nodes')
+
+def revision21_checks():
+    """Joint two-root block: test bounds against exact exterior products and
+    compare the two majorant operators on individual unit jets."""
+    from itertools import combinations, product
+    from functools import lru_cache
+    @lru_cache(None)
+    def block(p,k,b,n):
+        if not k:
+            if n<=p: return b[n]
+            M=sum(b)
+            W=sum((p+1-j)*v for j,v in enumerate(b))
+            return W+M if n==p+1 else W if n==p+2 else Q(0)
+        pref=tuple(sum(b[:j+1]) for j in range(p+1))
+        return block(p,k-1,pref,n)+(block(p,k-1,pref,n-1) if n else 0)
+    @lru_cache(None)
+    def old(p,k,b,n):
+        if not k: return b[n] if n<=p else Q(0)
+        pref=tuple(sum(b[:j+1]) for j in range(p+1))
+        return old(p,k-1,pref,n)+(old(p,k-1,pref,n-1) if n else 0)
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    checks=cmp=rows=0
+    roots=[Q(-1),Q(-2,3),Q(-1,3),Q(1,4),Q(1,2),Q(1)]
+    for p in range(1,5):
+        for k in range(5):
+            for r in combinations(roots,k+2):
+                E=[Q(1)]
+                for x in r: E=mul(E,[Q(1),-x])
+                for u,v in product((Q(-2),Q(0),Q(1)),repeat=2):
+                    for constant in (Q(0),Q(1,3)):
+                        A=mul(E,[constant]+[u if j%2 else v for j in range(1,p+1)])
+                        b=tuple(abs(x) for x in A[:p+1])
+                        for n,a in enumerate(A):
+                            assert abs(a)<=block(p,k,b,n)
+                            checks+=1
+            for j in range(p+1):
+                b=tuple(Q(i==j) for i in range(p+1))
+                for n in range(p+k+4):
+                    assert block(p,k,b,n)<=old(p,k+2,b,n)
+                    cmp+=1
+    for a,b in product([Q(0),Q(1,4),Q(1),Q(2),Q(3),Q(5)],repeat=2):
+        u=(Q(0),a,b)
+        assert block(2,2,u,4)==20*a+6*b
+        assert block(2,2,u,5)==15*a+4*b
+        if b>=a: assert block(2,2,u,4)<=d(2,1,4)*a+d(2,2,4)*b
+        rows+=2+(b>=a)
+    for n in range(3,7):
+        assert comb(4,n-2)<=d(2,2,n)
+        rows+=1
+    print(f'PASS: {checks} paired-block exterior product bounds; {cmp} unit-jet envelope comparisons; {rows} sextic row comparisons')
+
+def revision22_checks():
+    from fractions import Fraction as Q
+    from itertools import product
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    def ev(a,x):
+        return sum(v*x**j for j,v in enumerate(a))
+    identities=quartics=pairs=counts=0
+    grid=[Q(-1),Q(-2,3),Q(-1,2),Q(-1,3),Q(1,4),Q(1,2),Q(2,3),Q(1)]
+    for a,b,c in product(grid,repeat=3):
+        den=a*b+a*c+b*c
+        if not den: continue
+        e=-a*b*c/den
+        if not e or abs(e)>1: continue
+        v=[Q(1)]
+        for r in (a,b,c,e): v=mul(v,[Q(1),-r])
+        assert v[3]==0 and v[4]!=0
+        assert 3*abs(v[1])<=8*abs(v[0])
+        assert abs(v[2])<=2*abs(v[0])
+        quartics+=2
+        R=v[::-1]
+        derivative=[j*R[j] for j in range(1,len(R))]
+        S=[4*v[0],3*v[1],2*v[2]]
+        for x in grid:
+            assert ev(v,1/x)*x**4==ev(R,x)
+            assert ev(derivative,1/x)*x**3==ev(S,x)
+            identities+=2
+        for t in [Q(-3,4),Q(-1,2),Q(-1,4),Q(0),Q(1,5),Q(1,2),Q(3,4)]:
+            P=mul([-t,Q(0),Q(1)],v)
+            assert P[5]==0
+            assert P[1]==-t*v[1] and P[3]==v[1]
+            assert 3*abs(P[3])<=6*abs(P[1])+8*abs(P[2])
+            assert abs(P[3])<=5*abs(P[1])+4*abs(P[2])
+            pairs+=2
+    # Finite power fiber cardinality and budget: zero has one root, while
+    # nonzero labels may contribute up to m; test every occupancy vector.
+    for m in range(1,6):
+        for q in range(5):
+            for occ in product(range(m+1),repeat=q):
+                assert sum(occ)<=q*m
+                counts+=1
+                if occ: assert min(occ[0],1)+sum(occ[1:])<=q*m
+        for p in range(25):
+            q=p//m
+            assert q*m<=p<(q+1)*m
+            counts+=1
+    print(f'PASS: {identities} reciprocal derivative identities; {quartics} sparse exterior quartic inequalities; {pairs} missing-fifth saturated-pair comparisons; {counts} power-valence budget comparisons')
+
+
+def revision23_checks():
+    from fractions import Fraction as Q
+    from itertools import product
+    grid = [Q(-1), Q(-1,2), Q(0), Q(1,2), Q(1)]
+    radii = [Q(-3,4),Q(-1,2),Q(-5,12),Q(-1,4),Q(0),Q(1,4),Q(5,12),Q(1,2),Q(3,4)]
+    ids=annular=sparse=weights=transfer=0
+    for roots in product(grid,repeat=4):
+        q=[Q(1)]
+        for r in roots:
+            q=[(q[j] if j<len(q) else 0)-r*(q[j-1] if j else 0) for j in range(len(q)+1)]
+        for u in radii:
+            a=[Q(0),-u*q[0]]+[q[j]-u*(q[j+1] if j<4 else 0) for j in range(5)]
+            for x in (Q(-1),Q(1,2),Q(2)):
+                assert sum(v*x**j for j,v in enumerate(a)) == x*(x-u)*sum(v*x**j for j,v in enumerate(q))
+                ids+=1
+            if abs(u)>=Q(1,2):
+                assert abs(a[4])<=16*abs(a[1])
+                annular+=1
+            if a[3]==a[5]==0:
+                assert abs(a[4])<=16*abs(a[1])+10*abs(a[2])
+                sparse+=1
+    for t in [Q(j,120) for j in range(120)]:
+        for A,B in product([Q(0),Q(1,2),Q(1),Q(3)], repeat=2):
+            if t<=Q(5,12):
+                assert 6*B+37*t*A<=16*A+10*B
+            else:
+                assert (6/t+1)*A<=16*A+10*B
+            sparse+=1
+    for p in range(1,21):
+        for n in range(p+1,p+41):
+            assert d(p,p,n)>=Q(n,p)
+            weights+=1
+        for k in range(2,21):
+            for a in [Q(0),Q(1,5),Q(1),Q(10)]:
+                assert k*a<=d(p,p,p*k)*a
+                transfer+=1
+    print(f'PASS: {ids} zero-pair polynomial identities; {annular} annular-zero fourth bounds; {sparse} sparse sextic comparisons; {weights} diagonal weight bounds; {transfer} power coefficient transfers')
+
+def revision24_checks():
+    from itertools import product
+    from random import Random
+    rng=Random(24)
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    def ev(a,x): return sum(v*x**j for j,v in enumerate(a))
+    grid=[Q(-1),Q(-3,4),Q(-1,2),Q(-1,4),Q(0),Q(1,4),Q(1,2),Q(3,4),Q(1)]
+    polar=small=quartic=sextic=0
+    # Arbitrary-degree exterior polynomials from exact reciprocal roots.
+    for degree in range(1,13):
+        for _ in range(100):
+            q=[Q(1)]
+            for j in range(degree): q=mul(q,[Q(1),rng.choice([x for x in grid if x])])
+            R=q[::-1]
+            derivative=[(j+1)*R[j+1] for j in range(degree)]
+            S=derivative[::-1]
+            e=max(j for j,x in enumerate(S) if x)
+            for j in range(degree):
+                assert S[j]==(degree-j)*q[j]
+                assert abs(S[j])<=comb(e,j)*abs(S[0])
+                polar+=2
+            for x in (Q(-2),Q(-1,2),Q(1,3),Q(2)):
+                assert ev(S,x)==ev(derivative,1/x)*x**(degree-1)
+                polar+=1
+    for a,b,c in product(grid,repeat=3):
+        if abs(a*b*c)<=Q(1,8):
+            assert min(map(abs,(a,b,c)))<=Q(1,2)
+            assert abs(a*b+a*c+b*c)<=2
+            small+=2
+    for roots in product(grid,repeat=4):
+        if 0 in roots: continue
+        q=[Q(1)]
+        for r in roots: q=mul(q,[Q(1),-r])
+        if abs(q[3])<=Q(1,2)*abs(q[0]):
+            assert abs(q[2])<=4*abs(q[0]);quartic+=1
+        u=q[3]/q[4]
+        if abs(u)>=1:continue
+        a=mul([Q(0),-u,Q(1)],q)
+        assert a[5]==0
+        A,B,C=map(abs,a[1:4]);T=abs(u)
+        # The third row is an explicit premise, certified for bivalent sextics.
+        # Constructed polynomials are not assumed bivalent.
+        if 3*C<=6*A+8*B:
+            assert abs(a[4])<=16*A+10*B;sextic+=1
+    for T,A0,B0 in product([Q(j,120) for j in range(120)], [Q(0),Q(1,3),Q(1),Q(5)], [Q(0),Q(1,3),Q(1),Q(5)]):
+        A=T*A0;B=B0
+        C=2*A+Q(8,3)*B
+        if T<=Q(1,3):
+            if A0<=B+T*C+4*T*A:
+                assert 4*A0+T*A<=16*A+10*B;sextic+=1
+        elif T<=Q(1,2):
+            assert 4*A0+T*A<=16*A+10*B;sextic+=1
+        else:
+            assert 6*A0+T*A<=16*A+10*B;sextic+=1
+    print(f'PASS: {polar} polar coefficient/evaluation and envelope checks; {small} small disk cubic checks; {quartic} exterior small-cubic quartic checks; {sextic} missing-fifth conditional fourth comparisons')
+
+def revision25_checks():
+    from itertools import product
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    grid=[Q(-1),Q(-3,4),Q(-1,2),Q(-1,4),Q(0),Q(1,4),Q(1,2),Q(3,4),Q(1)]
+    cubic=quartic=pair=gap=0
+    for a,b,c in product(grid,repeat=3):
+        if abs(a*b*c)<=Q(1,8):
+            assert abs(a+b+c)<=Q(5,2)
+            assert abs(a*b+a*c+b*c)<=2
+            cubic+=2
+    for roots in product(grid,repeat=4):
+        if 0 in roots: continue
+        q=[Q(1)]
+        for r in roots: q=mul(q,[Q(1),-r])
+        if abs(q[3])<=abs(q[0])/2:
+            assert 3*abs(q[1])<=10*abs(q[0])
+            assert abs(q[2])<=4*abs(q[0])
+            quartic+=2
+        for t in [Q(-3,4),Q(-1,3),Q(-1,4),Q(-1,8),Q(0),Q(1,8),Q(1,4),Q(1,3),Q(3,4)]:
+            a=mul([-t,Q(0),Q(1)],q)
+            A,B,C,E=map(abs,(a[1],a[2],a[3],a[5]))
+            # Constructed factors need not be bivalent; exterior quotient
+            # roots ensure the premises of the algebraic pair argument.
+            if E<=B/5:
+                assert C<=4*A+Q(53,15)*B
+                assert C<=5*A+4*B
+                pair+=2
+    # Products of 1-r*z^k with 0<|r|<=1 have only exterior roots.
+    for k,l,r,s in product(range(1,7),range(1,7),[Q(-1),Q(-1,2),Q(1,2),Q(1)], [Q(-1),Q(-1,2),Q(1,2),Q(1)]):
+        q=mul([Q(1)]+[Q(0)]*(k-1)+[-r], [Q(1)]+[Q(0)]*(l-1)+[-s])
+        d0=len(q)-1
+        m=max(j for j in range(d0) if q[j]!=0)
+        polar=[(d0-j)*q[j] for j in range(d0)]
+        assert max(j for j,x in enumerate(polar) if x!=0)==m
+        gap+=1
+        for j in range(d0):
+            assert (d0-j)*abs(q[j])<=d0*comb(m,j)*abs(q[0])
+            gap+=1
+    print(f'PASS: {cubic} small disk cubic row checks; {quartic} exterior quartic row checks; {pair} small-fifth pair comparisons; {gap} polar gap comparisons')
+
+def revision26_checks():
+    from itertools import product
+    cubic=quartic=sextic=scale=0
+    grid=[Q(-1),Q(-2,3),Q(-1,2),Q(0),Q(1,2),Q(2,3),Q(1)]
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for a,b,c in product(grid,repeat=3):
+        if abs(a*b*c)<=Q(8,27):
+            assert abs(a*b+a*c+b*c)<=Q(7,3)
+            assert abs(a+b+c)<=Q(8,3)
+            cubic+=2
+    for roots in product(grid,repeat=4):
+        if 0 in roots: continue
+        q=[Q(1)]
+        for r in roots: q=mul(q,[Q(1),-r])
+        if abs(q[3])<=Q(32,27)*abs(q[0]):
+            assert abs(q[2])<=Q(14,3)*abs(q[0])
+            assert 3*abs(q[1])<=Q(32,3)*abs(q[0])
+            quartic+=2
+        for u in [Q(i,16) for i in range(-15,16)]:
+            a=mul([Q(0),-u,Q(1)],q)
+            A,B,C,E=map(abs,(a[1],a[2],a[3],a[5]))
+            # Conditional on the third row, not an assertion of bivalence.
+            if E<=B/5 and C<=4*A+Q(53,15)*B:
+                assert abs(a[4])<=16*A+10*B
+                sextic+=1
+    for m,p in product(range(1,7),range(1,13)):
+        for k in range(1,p+1):
+            for n in range(p+1,p+9):
+                assert d(p,k,n)==Q(2*k*(n-p),n*n-k*k)*comb(n+p,p+k)*comb(n-k,p-k)
+                assert d(p,k,n)<=d(m*p,m*k,m*n)
+                scale+=2
+    print(f'PASS: {cubic} two-thirds disk cubic rows; {quartic} exterior quartic rows; {sextic} conditional small-fifth fourth comparisons; {scale} Goodman scaling comparisons')
+
+def revision27_checks():
+    from itertools import product
+    pair=ineq=lift=0
+    grid=[Q(-1),Q(-2,3),Q(-1,2),Q(0),Q(1,2),Q(2,3),Q(1)]
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for roots in product(grid,repeat=4):
+        q=[Q(1)]
+        for r in roots: q=mul(q,[Q(1),-r])
+        for t in [Q(i,42) for i in range(-14,15)]:
+            a=mul([-t,Q(0),Q(1)],q)
+            A,B,C,E=map(abs,(a[1],a[2],a[3],a[5]))
+            if E<=A+B/7:
+                assert C<=5*A+4*B
+                pair+=1
+                if abs(t)<=Q(3,14):
+                    assert abs(q[3])<=Q(32,27)*abs(q[0])
+                    assert abs(q[1])<=Q(14,3)*A+Q(32,9)*B
+                    ineq+=2
+    for m,p in product(range(1,7),range(1,7)):
+        for n in range(p+1,p+7):
+            b=[Q(j+1,j+2) for j in range(p)]
+            row=sum(d(p,k,n)*b[k-1] for k in range(1,p+1))
+            for r in range(m):
+                N=m*n+r
+                c={m*k:b[k-1] for k in range(1,p+1)}
+                lifted=sum(d(m*p,j,N)*c.get(j,0) for j in range(1,m*p+1))
+                assert (row if r==0 else 0)<=lifted
+                lift+=1
+    print(f'PASS: {pair} medium-fifth opposite-pair comparisons; {ineq} medium polar implications; {lift} sparse power row comparisons')
+
+def revision28_checks():
+    from itertools import product
+    cubic=quartic=zero=weights=rows=0
+    grid=[Q(-1),Q(-3,4),Q(-1,2),Q(0),Q(1,2),Q(3,4),Q(1)]
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for a,b,c in product(grid,repeat=3):
+        if abs(a*b*c)<=Q(27,64):
+            assert abs(a*b+a*c+b*c)<=Q(5,2)
+            assert abs(a+b+c)<=Q(11,4)
+            cubic+=2
+    for roots in product(grid,repeat=4):
+        q=[Q(1)]
+        for r in roots: q=mul(q,[Q(1),-r])
+        if abs(q[3])<=Q(27,16):
+            assert abs(q[2])<=5
+            assert 3*abs(q[1])<=11
+            quartic+=2
+        for u in [Q(i,20) for i in range(-19,20)]:
+            a=mul([Q(0),-u,Q(1)],q)
+            A,B,C,E=map(abs,(a[1],a[2],a[3],a[5]))
+            if E<=A+B/7 and C<=5*A+4*B and B<=A:
+                assert abs(a[4])<=16*A+10*B
+                if abs(u)<=Q(3,8): assert abs(q[3])<=Q(32,27)
+                elif abs(u)<=Q(1,2): assert abs(q[3])<=Q(27,16)
+                zero+=1
+    for p in range(1,33):
+        for k in range(1,p+1):
+            assert d(p,k,p+1)==Q(2*k*comb(2*p+1,p-k+1),p+k+1)
+            assert d(p,k,p+1)>=p+2-k
+            weights+=2
+            for n in range(p+1,p+10):
+                assert d(p,k,n)<=d(p,k,n+1)
+                weights+=1
+        for j in range(1,p+1):
+            u=[Q(int(i==j)) for i in range(p+1)]
+            M=W=u[0]
+            for x in u[1:]:
+                M+=x; W+=M
+            assert M==sum(u) and W==sum((p+1-i)*x for i,x in enumerate(u))
+            assert W+M<=d(p,j,p+1) and W<=d(p,j,p+2)
+            rows+=2
+    print(f'PASS: {cubic} three-quarter disk cubic checks; {quartic} exterior quartic rows; {zero} conditional medium-fifth zero-fiber comparisons; {weights} general weight comparisons; {rows} two-root row comparisons')
+
+def revision29_checks():
+    from itertools import product
+    weights=rows=newton=simple=0
+    for p in range(2,45):
+        for k in range(1,p+1):
+            assert 2*d(p,k,p+1)<=d(p,k,p+2)
+            weights+=1
+            if p>=3:
+                r=p+1-k
+                assert Q((r+1)*(r+2),2)<=d(p,k,p+1)
+                assert r*r+2*r<=d(p,k,p+2)
+                assert Q(r*(r+1),2)<=d(p,k,p+3)
+                weights+=3
+        for k in range(p+1):
+            u=[Q(int(j==k)) for j in range(p+1)]
+            M=W=u[0]; V=Q(0)
+            for x in u[1:]:
+                V+=W; M+=x; W+=M
+            assert V==sum(Q((p-j)*(p+1-j),2)*x for j,x in enumerate(u))
+            rows+=1
+    # Gaussian rational arithmetic, normalized inverse-root factors.
+    def add(x,y): return (x[0]+y[0],x[1]+y[1])
+    def neg(x): return (-x[0],-x[1])
+    def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+    def sq(x): return x[0]**2+x[1]**2
+    grid=[(Q(1),Q(0)),(Q(-1),Q(0)),(Q(0),Q(1)),(Q(0),Q(-1)),(Q(3,5),Q(4,5)),(Q(1,2),Q(0)),(Q(-1,2),Q(1,2))]
+    for degree in range(1,6):
+        for roots in product(grid,repeat=degree):
+            b=[(Q(1),Q(0))]
+            for r in roots:
+                c=[(Q(0),Q(0))]*(len(b)+1)
+                for j,x in enumerate(b):
+                    c[j]=add(c[j],x); c[j+1]=add(c[j+1],neg(mul(r,x)))
+                b=c
+            b=b+[(Q(0),Q(0))]*max(0,3-len(b))
+            v=add(add(b[2],b[2]),neg(mul(b[1],b[1])))
+            power=(Q(0),Q(0))
+            for r in roots: power=add(power,mul(r,r))
+            assert v==neg(power)
+            assert sq(v)<=degree**2
+            X=4*sq(b[2])-degree**2*(1+sq(b[1]))
+            assert X<=0 or X*X<=4*degree**4*sq(b[1])
+            newton+=3
+            if degree==5:
+                X=sq(b[2])-25-16*sq(b[1])
+                assert X<=0 or X*X<=1600*sq(b[1])
+                assert sq(b[3])<=100
+                simple+=2
+    print(f'PASS: {weights} three-root weight comparisons; {rows} second moment identities; {newton} exact Gaussian Newton comparisons; {simple} simple-zero sextic comparisons')
+
+def revision30_checks():
+    from itertools import product
+    identities=annular=weights=0
+    grid=[Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]
+    # Normalized exterior factors, allowing a zero reciprocal as a degree drop.
+    for degree in range(1,6):
+        for roots in product(grid,repeat=degree):
+            q=[Q(1)]
+            for r in roots:
+                c=[Q(0)]*(len(q)+1)
+                for j,x in enumerate(q):
+                    c[j]+=x; c[j+1]-=r*x
+                q=c
+            q += [Q(0)]*max(0,3-len(q))
+            for u in [Q(-9,10),Q(-2,3),Q(-1,3),Q(0),Q(1,3),Q(2,3),Q(9,10)]:
+                a1=-u*q[0]; a2=q[0]-u*q[1]; a3=q[1]-u*q[2]
+                N=2*q[0]*q[2]-q[1]**2
+                assert 2*q[0]*a3==q[1]*(q[0]+a2)-u*N
+                assert 2*abs(a3)<=degree*(abs(q[0])+abs(a1)+abs(a2))
+                identities+=2
+                if degree==4 and abs(u)>=Q(2,3):
+                    a4=q[2]-u*q[3]
+                    assert abs(a3)<=5*abs(a1)+2*abs(a2)
+                    assert abs(a4)<=16*abs(a1)+10*abs(a2)
+                    annular+=2
+    for p in range(1,36):
+        for k in range(1,p+1):
+            for n in range(p+1,p+12):
+                assert d(p,k,n)>=1
+                weights+=1
+    print(f'PASS: {identities} zero-pair Newton identities and inequalities; {annular} outer-zero sextic comparisons; {weights} sparse-leading weight comparisons')
+
+def revision31_checks():
+    from itertools import product
+    newton=rows=weights=relative=lift=0
+    # Exact Gaussian rationals; squared moduli avoid floating-point comparisons.
+    def add(x,y): return (x[0]+y[0],x[1]+y[1])
+    def neg(x): return (-x[0],-x[1])
+    def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+    def scale(k,x): return (k*x[0],k*x[1])
+    def sq(x): return x[0]**2+x[1]**2
+    def cube(x): return mul(mul(x,x),x)
+    grid=[(Q(1),Q(0)),(Q(-1),Q(0)),(Q(0),Q(1)),(Q(0),Q(-1)),(Q(1,2),Q(1,2))]
+    zero=(Q(0),Q(0)); one=(Q(1),Q(0))
+    for degree in range(1,5):
+        for roots in product(grid,repeat=degree):
+            b=[one]
+            for x in roots:
+                c=[zero]*(len(b)+1)
+                for j,y in enumerate(b):
+                    c[j]=add(c[j],y); c[j+1]=add(c[j+1],neg(mul(x,y)))
+                b=c
+            b += [zero]*max(0,4-len(b))
+            N2=add(scale(2,b[2]),neg(mul(b[1],b[1])))
+            N3=add(add(cube(b[1]),scale(-3,mul(b[1],b[2]))),scale(3,b[3]))
+            target=zero
+            for x in roots: target=add(target,neg(cube(x)))
+            assert N3==target and sq(N3)<=degree**2
+            assert scale(6,b[3])==add(add(scale(2,N3),cube(b[1])),scale(3,mul(b[1],N2)))
+            newton+=3
+            if sq(b[1])<=4:
+                v=36*sq(b[3])-4*degree**2-(3*degree+4)**2*sq(b[1])
+                assert v<=0 or v*v<=16*degree**2*(3*degree+4)**2*sq(b[1])
+                newton+=1
+    # Exact real factors of degree seven, including repeated roots.
+    for roots in product([Q(-1),Q(1,2),Q(1)],repeat=7):
+        b=[Q(1)]
+        for x in roots:
+            c=[Q(0)]*(len(b)+1)
+            for j,y in enumerate(b): c[j]+=y; c[j+1]-=x*y
+            b=c
+        for n in range(3,9):
+            assert abs(b[n-1])<=d(2,1,n)+d(2,2,n)*abs(b[1])
+            rows+=1
+    for p in range(1,31):
+        for n in range(p+1,p+13):
+            assert d(p,p,n)==comb(n+p-1,n-p)
+            for degree in [0,p,3*p,n+2*p-1]:
+                assert comb(max(0,degree-p),n-p)<=d(p,p,n)
+                weights+=1
+    for roots in product([Q(-1),Q(0),Q(1,2),Q(1)],repeat=4):
+        b=[Q(1)]
+        for x in roots:
+            c=[Q(0)]*(len(b)+1)
+            for j,y in enumerate(b): c[j]+=y; c[j+1]-=x*y
+            b=c
+        for u in [Q(i,20) for i in range(-19,20) if i]:
+            A=abs(u); B=abs(b[0]-u*b[1]); C=abs(b[1]-u*b[2]); H=abs(b[2]-u*b[3])
+            if 2*A<=abs(u)*(3*A+2*B):
+                assert C<=5*A+4*B
+                relative+=1
+                # The balanced fourth bound requires bivalence.
+                if abs(u)>=Q(1,2):
+                    assert H<=16*A+10*B
+                    relative+=1
+    for m in range(1,9):
+        for p in range(2,12):
+            b=[Q(j*j-2*j) for j in range(p+4)]
+            c=[Q(0)]*(m*(len(b)-1)+1)
+            for j,x in enumerate(b): c[m*j]=x
+            assert [c[m*j] for j in range(len(b))]==b
+            assert all(c[j]==0 for j in range(len(c)) if j%m)
+            lift+=2
+            for n in range(p+1,p+4):
+                assert sum(d(p,k,n)*abs(b[k]) for k in range(1,p+1))<=sum(d(m*p,k,m*n)*abs(c[k]) for k in range(1,m*p+1))
+                lift+=1
+    print(f'PASS: {newton} exact cubic Newton checks; {rows} simple-zero degree-eight comparisons; {weights} saturated-origin weight comparisons; {relative} relative-zero comparisons; {lift} sparse power lift comparisons')
+
+def revision32_checks():
+    from itertools import product
+    newton=rows=polar=0
+    def add(x,y): return (x[0]+y[0],x[1]+y[1])
+    def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+    def scale(k,x): return (k*x[0],k*x[1])
+    def power(x,k):
+        a=(Q(1),Q(0))
+        for _ in range(k): a=mul(a,x)
+        return a
+    def sq(x): return x[0]**2+x[1]**2
+    zero=(Q(0),Q(0)); one=(Q(1),Q(0))
+    grid=[(Q(1),Q(0)),(Q(-1),Q(0)),(Q(0),Q(1)),(Q(0),Q(-1)),(Q(1,2),Q(1,2))]
+    # Multisets avoid redundant permutations of the same polynomial.
+    from itertools import combinations_with_replacement
+    for degree in range(1,9):
+        for roots in combinations_with_replacement(grid,degree):
+            b=[one]
+            for x in roots:
+                c=[zero]*(len(b)+1)
+                for j,y in enumerate(b):
+                    c[j]=add(c[j],y); c[j+1]=add(c[j+1],scale(-1,mul(x,y)))
+                b=c
+            b += [zero]*max(0,5-len(b))
+            a,c,e,f=b[1:5]
+            N=add(scale(2,c),scale(-1,power(a,2)))
+            M=add(add(power(a,3),scale(-3,mul(a,c))),scale(3,e))
+            K=add(add(add(add(scale(4,f),scale(-4,mul(a,e))),scale(-2,power(c,2))),scale(4,mul(power(a,2),c))),scale(-1,power(a,4)))
+            target=zero
+            for x in roots: target=add(target,scale(-1,power(x,4)))
+            assert K==target and sq(K)<=degree**2
+            rhs=add(add(add(add(power(a,4),scale(6,mul(power(a,2),N))),scale(3,power(N,2))),scale(8,mul(a,M))),scale(6,K))
+            assert scale(24,f)==rhs
+            newton+=3
+            if sq(a)<=4:
+                assert sq(f)<=24**2
+                newton+=1
+            if sq(a)<=16:
+                v=36*sq(e)-4*degree**2-(3*degree+16)**2*sq(a)
+                assert v<=0 or v*v<=16*degree**2*(3*degree+16)**2*sq(a)
+                newton+=1
+            for n in range(3,degree+2):
+                A=d(2,1,n); B=d(2,2,n)
+                v=sq(b[n-1])-A*A-B*B*sq(a)
+                assert v<=0 or v*v<=4*A*A*B*B*sq(a)
+                rows+=1
+    for p in range(1,21):
+        for m in range(2*p):
+            for degree in (m+1,m+2,m+10,m+100):
+                for j in range(1,m+1):
+                    assert comb(m,j)*degree<=(degree-j)*comb(m+1,j)
+                    assert comb(m+1,j)<=d(p,p,p+j)
+                    polar+=2
+                assert 1<=d(p,p,p+degree)
+                polar+=1
+    print(f'PASS: {newton} fourth Newton and scaled third checks; {rows} simple-zero degree-nine comparisons; {polar} polar gap weight checks')
+
+def revision33_checks():
+    from itertools import combinations_with_replacement
+    def add(x,y): return (x[0]+y[0],x[1]+y[1])
+    def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+    def scale(k,x): return (k*x[0],k*x[1])
+    def power(x,k):
+        out=(Q(1),Q(0))
+        for _ in range(k): out=mul(out,x)
+        return out
+    def sq(x): return x[0]**2+x[1]**2
+    zero=(Q(0),Q(0)); one=(Q(1),Q(0))
+    grid=[one,(-Q(1),Q(0)),(Q(0),Q(1)),(Q(0),-Q(1)),(Q(1,2),Q(1,2))]
+    us=[zero,(Q(1,4),Q(0)),(Q(2,5),Q(0)),(Q(1,2),Q(1,2)),(Q(-3,4),Q(0))]
+    identity=relative=polar=0
+    for degree in range(1,7):
+        for roots in combinations_with_replacement(grid,degree):
+            b=[one]
+            for x in roots:
+                c=[zero]*(len(b)+1)
+                for j,y in enumerate(b):
+                    c[j]=add(c[j],y); c[j+1]=add(c[j+1],scale(-1,mul(x,y)))
+                b=c
+            b += [zero]*max(0,4-len(b))
+            q1,q2,q3=b[1:4]
+            N=add(scale(2,q2),scale(-1,power(q1,2)))
+            M=add(add(power(q1,3),scale(-3,mul(q1,q2))),scale(3,q3))
+            for u in us:
+                a2=add(one,scale(-1,mul(u,q1)))
+                a4=add(q2,scale(-1,mul(u,q3)))
+                rhs=add(add(mul(add(scale(2,one),a2),power(q1,2)),scale(3,mul(a2,N))),scale(-2,mul(u,M)))
+                assert scale(6,a4)==rhs
+                assert sq(q1)<=degree**2 and sq(N)<=degree**2 and sq(M)<=degree**2
+                identity+=4
+                if u[1]==a2[1]==a4[1]==0:
+                    A=abs(u[0]); B=abs(a2[0]); C=abs(a4[0])
+                    assert 6*C<=degree**2*(2+B)+3*degree*B+2*degree*A
+                    identity+=1
+                    if degree==4 and A>0 and 2*A<=A*(3*A+2*B):
+                        assert C<=16*A+10*B
+                        relative+=1
+    for degree in range(8,81):
+        for m in range(7):
+            assert m*degree<=10*(degree-2)
+            assert m*(degree-1)<=8*(degree-2)
+            assert 2*m*degree<=96*(degree-3)
+            assert (3*m+4)*(degree-1)<=60*(degree-3)
+            polar+=4
+            for j in range(1,m+1):
+                assert degree*comb(m,j)<=(degree-j)*35
+                polar+=1
+            b=[Q(0)]*(degree+1); b[0]=Q(1); b[degree]=Q(1,4)
+            for j in range(1,m+1): b[j]=Q((-1)**j,4*max(1,m))
+            assert sum(map(abs,b[1:]))<=1
+            for n in range(3,degree+2):
+                assert abs(b[n-1])<=d(2,1,n)+d(2,2,n)*abs(b[1])
+                polar+=1
+    print(f'PASS: {identity} zero-pair fourth Newton identities and root comparisons; {relative} relative-zero fourth comparisons; {polar} small-polar degree-independent comparisons')
+
+def revision34_checks():
+    from itertools import combinations_with_replacement
+    weights=rows=newton=polar=0
+    for p in range(1,15):
+        for k in range(1,p+1):
+            for n in range(p+1,p+26):
+                assert d(p,k,n)>=n
+                weights+=1
+            for N in range(p+2,p+23):
+                assert N-k<=d(p,k,N-1)
+                assert N-1-k<=d(p,k,N)
+                rows+=2
+    # Exact rational exterior factors, with repetitions and sign cancellations.
+    grid=[Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]
+    for deg in range(1,9):
+        for roots in combinations_with_replacement(grid,deg):
+            b=[Q(1)]
+            for x in roots:
+                c=[Q(0)]*(len(b)+1)
+                for j,v in enumerate(b): c[j]+=v; c[j+1]-=x*v
+                b=c
+            b += [Q(0)]*max(0,5-len(b))
+            B=abs(b[1])
+            if B<=2:
+                assert abs(b[4])<=10+7*B
+                newton+=1
+    # Exact majorant implications; not assertions of valence for test polynomials.
+    for deg in range(9,81):
+        for m in range(8):
+            assert m*deg<=10*(deg-2)
+            assert m*(deg-1)<=8*(deg-2)
+            assert 2*m*deg<=96*(deg-3)
+            assert (3*m+16)*(deg-1)<=60*(deg-3)
+            assert 10*deg<=35*(deg-4)
+            assert 7*(deg-1)<=20*(deg-4)
+            polar+=6
+            for n in range(6,deg+2):
+                assert comb(m+1,n-1)<=d(2,1,n)
+                polar+=1
+    print(f'PASS: {weights} target-index weights; {rows} sparse two-tail row comparisons; {newton} fourth Newton linear comparisons; {polar} seven-polar comparisons')
+
+def revision35_checks():
+    from itertools import combinations_with_replacement
+    ratio=sextic=lift=0
+    grid=[Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]
+    for degree in range(1,7):
+        for roots in combinations_with_replacement(grid,degree):
+            b=[Q(1)]
+            for x in roots:
+                z=[Q(0)]*(len(b)+1)
+                for j,v in enumerate(b): z[j]+=v; z[j+1]-=x*v
+                b=z
+            b += [Q(0)]*max(0,4-len(b))
+            c=abs(b[1])
+            for u in [Q(-3,4),Q(-1,4),Q(0),Q(1,4),Q(3,4)]:
+                A=abs(u*b[0]); B=abs(b[0]-u*b[1]); C=abs(b[1]-u*b[2]); F=abs(b[2]-u*b[3])
+                assert 2*C<=(c*c+degree)*A+2*c*B
+                assert 6*F<=(2*c**3+2*degree)*A+(3*c*c+3*degree)*B
+                ratio+=2
+                if degree==4 and c<=Q(12,5):
+                    assert C<=5*A+4*B and F<=16*A+10*B
+                    sextic+=2
+    # Weight transfer for the two initial coefficients in the sextic and
+    # arbitrary-degree polar lift. No sample is asserted to be multivalent.
+    for m in range(1,9):
+        for n in range(3,21):
+            for k in (1,2):
+                assert d(2,k,n)<=d(2*m,k*m,n*m)
+                lift+=1
+    print(f'PASS: {ratio} zero-pair ratio comparisons; {sextic} restricted sextic comparisons; {lift} expanded row comparisons')
+
+def revision36_checks():
+    recurrence=quadratic=three_tail=adaptive=two_zero=0
+    for p in range(2,14):
+        for k in range(1,p+1):
+            for n in range(p+1,p+32):
+                assert d(p,k,n+1)*(n-p)*((n+1)**2-k*k)==d(p,k,n)*(n+p+1)*(n*n-k*k)
+                recurrence+=1
+                if n>=p+2:
+                    assert (n-k)*(n+1-k)<=d(p,k,n)
+                    quadratic+=1
+            for q in range(p+1,p+21):
+                r=q+1-k
+                assert Q((r+1)*(r+2),2)<=d(p,k,q+1)
+                assert r*(r+2)<=d(p,k,q+2)
+                assert Q(r*(r+1),2)<=d(p,k,q+3)
+                three_tail+=3
+    # Sufficient adaptive threshold and the fourth-row case split.
+    for c in (Q(i,12) for i in range(49)):
+        for A in (Q(i,4) for i in range(9)):
+            for B in (Q(i,4) for i in range(13)):
+                if (c*c-6)*A<=(8-2*c)*B:
+                    assert (c*c+4)*A+2*c*B<=2*(5*A+4*B)
+                    if B>=A:
+                        assert 20*A+6*B<=16*A+10*B
+                    else:
+                        assert c<=3
+                        assert (2*c**3+8)*A+(3*c*c+12)*B<=6*(16*A+10*B)
+                    adaptive+=2
+    # Exact exterior reciprocal products. Real rational roots here are
+    # sampled independently of the earlier complex Newton identity tests.
+    from itertools import combinations_with_replacement
+    roots=[Q(-1),Q(-2,3),Q(-1,3),Q(0),Q(1,3),Q(2,3),Q(1)]
+    for degree in range(7):
+        for xs in combinations_with_replacement(roots,degree):
+            b=[Q(1)]
+            for x in xs:
+                a=[Q(0)]*(len(b)+1)
+                for j,z in enumerate(b):
+                    a[j]+=z; a[j+1]-=x*z
+                b=a
+            b += [Q(0)]*(9-len(b))
+            if abs(b[1])>2*abs(b[0]): continue
+            for u in (Q(-1),Q(-1,3),Q(0),Q(1,3),Q(1)):
+                A=abs(u*b[0]); B=abs(b[0]-u*b[1])
+                assert abs(b[0])<=B+2*A
+                for n in range(3,9):
+                    an=b[n-2]-u*b[n-1]
+                    assert abs(an)<=d(2,1,n)*A+d(2,2,n)*B
+                    two_zero+=1
+    print(f'PASS: {recurrence} target recurrence identities; {quadratic} quadratic weight comparisons; {three_tail} three-tail rows; {adaptive} adaptive sextic comparisons; {two_zero} degree-eight zero-pair comparisons')
+
+def revision37_checks():
+    from itertools import combinations_with_replacement, product
+    moment=weights=four_root=two_zero=0
+    def prefix(b): return [sum(b[:i+1]) for i in range(len(b))]
+    def mass(b): return sum(b)
+    def first(b): return sum((len(b)-j)*x for j,x in enumerate(b))
+    def second(b): return sum(Q((len(b)-j)*(len(b)-j-1),2)*x for j,x in enumerate(b))
+    def row_weights(r):
+        K=Q(r*(r+1)*(r+2),6); V=Q(r*(r-1),2)
+        return (K+V+4*r-1,3*K+2*V+3*r,3*K+V+r,K)
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for p in range(1,31):
+        for k in range(p+1):
+            b=[Q(0)]*(p+1); b[k]=Q(1)
+            v=prefix(prefix(b)); M=mass(b); W=first(b); V=second(b); K=first(v)
+            assert first(prefix(b))==V+W and mass(prefix(b))==W
+            assert K==sum(Q((p+1-j)*(p+2-j)*(p+3-j),6)*x for j,x in enumerate(b))
+            moment+=3
+            base=v+[first(v)+mass(v),first(v),Q(0),Q(0)]
+            restore=lambda x:[x[0]]+[x[i-1]+x[i] for i in range(1,len(x))]
+            result=restore(restore(base))
+            assert tuple(result[p+1:p+5])==row_weights(p+1-k)
+            moment+=4
+    for p in range(4,81):
+        for k in range(1,p+1):
+            r=p+1-k
+            assert d(p,k,p+2)>=3*d(p,k,p+1)
+            weights+=1
+            for i,w in enumerate(row_weights(r),1):
+                assert w<=d(p,k,p+i)
+                weights+=1
+    # Exact products with four nonzero reciprocal exterior roots and a
+    # polynomial factor of degree p. These verify the four-row majorant
+    # independently of any numerical multivalence classification.
+    roots=[Q(-1),Q(-2,3),Q(-1,3),Q(1,3),Q(2,3),Q(1)]
+    for xs in combinations_with_replacement(roots,4):
+        E=[Q(1)]
+        for x in xs: E=mul(E,[Q(1),-x])
+        for p in (2,3,4,5,7):
+            for a,c in product((Q(-1),Q(0),Q(1)),repeat=2):
+                R=[Q(0)]*(p+1);R[1]=a;R[p]=c
+                P=mul(E,R)
+                for l in range(1,5):
+                    majorant=sum(row_weights(p+1-j)[l-1]*abs(P[j]) for j in range(p+1))
+                    assert abs(P[p+l])<=majorant
+                    if p>=4: assert majorant<=sum(d(p,j,p+l)*abs(P[j]) for j in range(1,p+1))
+                    four_root+=1
+    # Test the complete degree-nine two-zero structural class with exact
+    # rational reciprocal products, independently of a valence hypothesis.
+    for degree in range(8):
+        for xs in combinations_with_replacement(roots,degree):
+            b=[Q(1)]
+            for x in xs: b=mul(b,[Q(1),-x])
+            b += [Q(0)]*(10-len(b))
+            if abs(b[1])>Q(3,2)*abs(b[0]): continue
+            for u in (Q(-1),Q(-1,3),Q(0),Q(1,3),Q(1)):
+                A=abs(u*b[0]);B=abs(b[0]-u*b[1])
+                for n in range(3,10):
+                    assert abs(b[n-2]-u*b[n-1])<=d(2,1,n)*A+d(2,2,n)*B
+                    two_zero+=1
+    print(f'PASS: {moment} four-block moment identities; {weights} general four-row weight comparisons; {four_root} four-exterior-root comparisons; {two_zero} degree-nine zero-pair comparisons')
+
+def revision38_checks():
+    from itertools import combinations_with_replacement, product
+    trivalent=ten=localized=0
+    # Exact four-block weights, including the conditional first row.
+    weights=((24,12,4),(45,20,6),(36,15,4),(10,4,1))
+    for A,B,C in product(range(11),repeat=3):
+        for n,w in enumerate(weights,4):
+            if n==4 and 5*A>B+C: continue
+            assert sum(x*y for x,y in zip(w,(A,B,C)))<=sum(d(3,k,n)*v for k,v in enumerate((A,B,C),1))
+            trivalent+=1
+    # Exact real-rational quotient factors. Complex Newton identities were
+    # separately tested in earlier revisions.
+    roots=[Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]
+    def mul(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for degree in range(9):
+        for xs in combinations_with_replacement(roots,degree):
+            q=[Q(1)]
+            for x in xs: q=mul(q,[Q(1),-x])
+            q += [Q(0)]*(11-len(q))
+            if abs(q[1])>Q(1,2): continue
+            assert abs(q[3])<=5 and abs(q[4])<=Q(27,2)
+            for u in (Q(-1),Q(-1,3),Q(0),Q(1,3),Q(1)):
+                A=abs(u*q[0]);B=abs(q[0]-u*q[1])
+                for n in range(3,11):
+                    assert abs(q[n-2]-u*q[n-1])<=d(2,1,n)*A+d(2,2,n)*B
+                    ten+=1
+    # Test the numerical exclusions used in the localization, not valence.
+    for c0 in range(41):
+        c=Q(c0,10)
+        for a,b in product(range(8),repeat=2):
+            if (c*c-6)*a<=(8-2*c)*b:
+                assert (c*c+4)*a/2+c*b<=5*a+4*b
+                if b<a:
+                    assert (2*c**3+8)*a/6+(3*c*c+12)*b/6<=16*a+10*b
+                localized+=1
+    print(f'PASS: {trivalent} trivalent row comparisons; {ten} degree-ten zero-pair comparisons; {localized} adaptive localization comparisons')
+
+def revision39_checks():
+    from itertools import product, combinations_with_replacement
+    def choose(n,k): return comb(n,k) if 0<=k<=n else 0
+    budget=gap=triv=pair=radius=0
+    # Each polar step consumes one unit of budget, uniformly in degree.
+    for m in range(12):
+        for j in range(1,16):
+            for degree in range(m+j+2,m+j+20):
+                assert degree*choose(m+j,j)<=(degree-j)*choose(m+j+1,j)
+                budget+=1
+    # Exterior polynomials from strictly dominant constants, with gaps.
+    # The polar sequence removes exactly one nonzero leading term per step.
+    for p in range(2,8):
+        for r in range(1,2*p):
+            m=2*p-1-r
+            for stride in (2,5,11):
+                for delta in (1,3,7):
+                    a=[Q(1)]+[Q((-1)**j,4*(m+r+2)) for j in range(1,m+2)]
+                    for i in range(r):
+                        k=m+1+(i+1)*stride+delta
+                        a += [Q(0)]*(k+1-len(a));a[k]=Q(1,4*(m+r+2))
+                    assert sum(map(abs,a[1:]))<1
+                    s=a[:]
+                    for _ in range(r):
+                        s=[(len(s)-1-i)*x for i,x in enumerate(s[:-1])]
+                        while len(s)>1 and not s[-1]:s.pop()
+                    assert len(s)-1<=m+1
+                    for j in range(1,len(a)):
+                        assert abs(a[j])<=choose(m+r+j,j)*abs(a[0])
+                        assert abs(a[j])<=d(p,p,p+j)*abs(a[0])
+                        gap+=1
+    # Exact comparisons for the simple-zero third Newton and higher rows.
+    for degree in range(9):
+        for xs in combinations_with_replacement((Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)),degree):
+            a=[Q(1)]
+            for x in xs:
+                b=[Q(0)]*(len(a)+1)
+                for i,v in enumerate(a): b[i]+=v;b[i+1]-=x*v
+                a=b
+            a += [Q(0)]*(10-len(a))
+            for n in range(4,10):
+                assert abs(a[n-1])<=sum(d(3,k,n)*abs(a[k-1]) for k in range(1,4))
+                triv+=1
+    # Numerical domination in both trivalent zero-pair regions.
+    for A,B,C in product(range(13),repeat=3):
+        assert ((2*Q(13,4)**3+10)*A+(3*Q(13,4)**2+15)*B)/6<=14*A+14*B+6*C
+        assert (50*Q(37,25)*A+40*B+10*A)/6<=14*A+14*B+6*C
+        pair+=2
+    # Verify the small-radius fourth-row comparison including equality.
+    for U in range(1,31):
+        for t in range(21):
+            T=Q(t,140);A=T*U
+            B=max(Q(0),U-4*A)
+            assert 6*U+4*A<=16*A+10*B
+            radius+=1
+    print(f'PASS: {budget} polar budget steps; {gap} iterated sparse polar comparisons; {triv} trivalent simple-zero rows; {pair} trivalent pair comparisons; {radius} small-radius fourth rows')
+
+def revision40_checks():
+    cubic = sparse = cross = fourth = triple = 0
+    for p in range(4,19):
+        for k in range(1,p+1):
+            for n in range(p+2,p+26):
+                x=n-k; y=n+k; t=n-p; v=n+p+1
+                assert t*(x+1)*(x+3)*(y+1)<=v*x*x*y
+                assert Q(x*(x+1)*(x+2),2)<=d(p,k,n)
+                cubic+=1; cross+=1
+            for q in range(p+1,p+16):
+                r=q+1-k; K=Q(r*(r+1)*(r+2),6); V=Q(r*(r-1),2)
+                for j,w in enumerate((K+V+4*r-1,3*K+2*V+3*r,3*K+V+r,K),1):
+                    assert w<=d(p,k,q+j)
+                    sparse+=1
+    for U in range(1,13):
+        for a in range(0,25):
+            A=Q(a,7)
+            for b in range(0,20):
+                B=Q(b,5)
+                if 4*U<=11*A+4*B:
+                    assert 32*U+28*B+8*A<=6*(16*A+10*B)
+                    fourth+=1
+                assert (2*Q(7,2)**3+8)*A+(3*Q(7,2)**2+12)*B<=6*(16*A+10*B)
+                fourth+=1
+    # Exact real rational reciprocal roots; exterior products can have repeated roots.
+    from itertools import combinations_with_replacement
+    vals=[Q(i,4) for i in range(-4,5)]
+    for roots in combinations_with_replacement(vals,4):
+        q=[Q(1)]
+        for x in roots:
+            q=[(q[j] if j<len(q) else Q(0))-(x*q[j-1] if j else Q(0)) for j in range(len(q)+1)]
+        U=abs(q[0]); L=abs(q[1]); c=Q(13,10)
+        if L>c*U: continue
+        assert 2*abs(q[2])<=(c*c+4)*U
+        for u in vals[1:-1]:
+            for v in vals[1:-1]:
+                a1=u*v*q[0]; a2=-(u+v)*q[0]+u*v*q[1]
+                a3=q[0]-(u+v)*q[1]+u*v*q[2]
+                a4=q[1]-(u+v)*q[2]+u*v*q[3]
+                A,B,C=map(abs,(a1,a2,a3))
+                assert abs(u+v)*U<=B+c*A
+                assert U<=C+c*B+Q(907,200)*A
+                assert abs(a4)<=14*A+14*B+6*C
+                triple+=1
+    print(f'PASS: {cross} cubic recurrence cross checks; {cubic} cubic weight comparisons; {sparse} four sparse rows; {fourth} fourth-region comparisons; {triple} triple-zero comparisons')
+
+def revision41_checks():
+    weights = previous = moments = envelopes = tail = centers = crossings = 0
+    def prefix(b):
+        out=[]; t=Q(0)
+        for a in b: t+=a; out.append(t)
+        return out
+    def restore(b): return [b[0]]+[b[i-1]+b[i] for i in range(1,len(b))]
+    def five_rows(p,b):
+        v=b[:]
+        for _ in range(3): v=prefix(v)
+        M=sum(v[:p+1]); W=sum((p+1-j)*v[j] for j in range(p+1))
+        z=v[:p+1]+[W+M,W,0,0,0]
+        for _ in range(3): z=restore(z)
+        return z[p+1:p+6]
+    def row_weights(r):
+        M=1; W=r; V=Q(r*(r-1),2); K=Q(r*(r+1)*(r+2),6); H=Q(r*(r+1)*(r+2)*(r+3),24)
+        return (H+K+7*V+2*W+M,4*H+3*K+4*V+3*W,6*H+3*K+V+W,4*H+K,H)
+    for p in range(2,36):
+        for k in range(p+1):
+            b=[Q(j==k) for j in range(p+6)]
+            r=p+1-k; ws=row_weights(r)
+            assert five_rows(p,b)==list(ws); moments+=5
+            vv=prefix(prefix(prefix(b)))
+            assert sum((p+1-j)*vv[j] for j in range(p+1))==comb(r+3,4); moments+=1
+            if k==0: continue
+            assert r*d(p,k,p+1)==2*k*comb(2*p+1,r-1); previous+=1
+            if p>=6:
+                assert 6*d(p,k,p+1)<=d(p,k,p+2); previous+=1
+                for i,w in enumerate(ws,1):
+                    assert w<=d(p,k,p+i); weights+=1
+            elif p in (4,5):
+                for i,w in enumerate(ws[1:],2):
+                    assert w<=d(p,k,p+i); tail+=1
+    for p in range(2,9):
+        for pattern in range(1,12):
+            b=[Q((j*pattern+3)%11,7) for j in range(p+1)]+[Q(0)]*5
+            exp=[sum(row_weights(p+1-k)[i]*b[k] for k in range(p+1)) for i in range(5)]
+            assert five_rows(p,b)==exp; moments+=5
+            # Construct polynomials with five exterior reciprocal factors and arbitrary initial quotient.
+            for t in range(1,12):
+                q=[Q((j*t+pattern)%9-4,5) for j in range(p+1)]
+                for x in [Q(((t+i*pattern)%9)-4,4) for i in range(5)]:
+                    q=[(q[j] if j<len(q) else Q(0))-(x*q[j-1] if j else Q(0)) for j in range(len(q)+1)]
+                env=five_rows(p,list(map(abs,q)))
+                for i,w in enumerate(env,1):
+                    assert abs(q[p+i])<=w; envelopes+=1
+    # Exact centered saturated jets. P(z)-P(c) has a double root at c,
+    # and all remaining zeros of that fiber are exterior to the original disk.
+    for c in [Q(i,8) for i in range(-6,7)]:
+        rad=1-abs(c)
+        for pattern in range(1,24):
+            # local normalized exterior roots (original roots at ±1, ±2)
+            roots=[Q([1,-1,2,-2][(pattern+i)%4]) for i in range(4)]
+            q=[Q(1)]
+            for a in roots:
+                v=(a-c)/rad
+                assert abs(v)>=1
+                q=[(q[j] if j<len(q) else Q(0))-(q[j-1]/v if j else Q(0)) for j in range(len(q)+1)]
+            for j in range(1,5):
+                assert abs(q[j])<=comb(4,j)*abs(q[0]); centers+=1
+    g=lambda x:x*(x-Q(1,4))*(1+x)**4
+    nodes=[Q(-3,4),Q(-1,2),Q(0),Q(1,2)]; level=Q(1,256)
+    for a,b in zip(nodes,nodes[1:]):
+        assert -1<a<b<1 and (g(a)-level)*(g(b)-level)<0; crossings+=1
+    # The same explicit exterior-zero configuration violates two Goodman
+    # rows, so the full fiber test is essential.
+    a=[Q(0),-Q(1,4),Q(0),Q(5,2),Q(5),Q(15,4),Q(1)]
+    for x in nodes+[Q(i,16) for i in range(-16,17)]:
+        assert sum(v*x**j for j,v in enumerate(a))==g(x); crossings+=1
+    for n in (3,4):
+        assert abs(a[n])>sum(d(2,k,n)*abs(a[k]) for k in (1,2)); crossings+=1
+    print(f'PASS: {moments} five-block moment comparisons; {previous} first/second weight identities; {weights} five-row weights; {tail} low-valence tail weights; {envelopes} exterior-factor comparisons; {centers} centered saturated rows; {crossings} exact crossing/obstruction checks')
+
+def revision42_checks():
+    from itertools import product
+    deficits = {4:(64,5,-6,-3),5:(54,-59,-57,-23,-5)}
+    weights = lambda r: Q(r*(r+1)*(r+2)*(r+3),24)+Q(r*(r+1)*(r+2),6)+7*Q(r*(r-1),2)+2*r+1
+    identities=balanced=crossings=0
+    for p, delta in deficits.items():
+        w=[weights(p+1-k) for k in range(1,p+1)]
+        target=[d(p,k,p+1) for k in range(1,p+1)]
+        assert tuple(x-y for x,y in zip(w,target))==delta
+        for a in product(range(5),repeat=p):
+            gap=sum(x*y for x,y in zip(delta,a))
+            assert sum(x*y for x,y in zip(w,a))-sum(x*y for x,y in zip(target,a))==gap
+            identities+=1
+            if gap<=0:
+                assert sum(x*y for x,y in zip(w,a))<=sum(x*y for x,y in zip(target,a))
+                balanced+=1
+    for i in range(257):
+        u=Q(i,1024)
+        g=lambda x:x*(x-u)*(1+x)**4
+        nodes=[Q(-3,4),Q(-1,2),Q(0),Q(1,2)]
+        for a,b in zip(nodes,nodes[1:]):
+            assert (g(a)-Q(1,256))*(g(b)-Q(1,256))<0
+            crossings+=1
+    print(f'PASS: {identities} exact five-row deficit identities; {balanced} balanced-jet implications; {crossings} parametric sextic crossing checks')
+
+def revision43_checks():
+    from itertools import product
+    from math import comb
+    deficits={6:(473,-72,-181,-104,-32,-6),7:(74,-1100,-1138,-662,-246,-57,-8)}
+    def six_rows(p,b):
+        v=b[:p+1]
+        for _ in range(4): v=[sum(v[:j+1]) for j in range(len(v))]
+        M=sum(v); W=sum((p+1-j)*v[j] for j in range(p+1))
+        v=v+[W+M,W,0,0,0,0]
+        for _ in range(4): v=[v[0]]+[v[j-1]+v[j] for j in range(1,len(v))]
+        return v[p+1:]
+    weights=balanced=perturb=0
+    for p in (6,7,8):
+        rows=[six_rows(p,[Q(j==k) for j in range(p+1)]) for k in range(1,p+1)]
+        for k,row in enumerate(rows,1):
+            for i,w in enumerate(row,1):
+                if i==1 and p in deficits:
+                    assert w-d(p,k,p+i)==deficits[p][k-1]
+                else: assert w<=d(p,k,p+i)
+                weights+=1
+        for b in product(range(3),repeat=p):
+            actual=six_rows(p,[Q(0)]+list(map(Q,b)))
+            target=[sum(d(p,k,p+i)*b[k-1] for k in range(1,p+1)) for i in range(1,7)]
+            if p in deficits:
+                gap=sum(x*y for x,y in zip(deficits[p],b))
+                assert actual[0]-target[0]==gap
+                if gap<=0: assert actual[0]<=target[0]
+            else: assert actual[0]<=target[0]
+            assert all(x<=y for x,y in zip(actual[1:],target[1:]))
+            balanced+=1
+    nodes=[Q(-3,4),Q(-1,2),Q(0),Q(1,2)]
+    w=Q(1,256); eps=Q(1,2048)
+    for i in range(257):
+        u=Q(4*i,11*256)
+        vals=[x*(x-u)*(1+x)**4 for x in nodes]
+        for signs in product((-1,1),repeat=4):
+            v=[a+s*eps for a,s in zip(vals,signs)]
+            assert v[0]<w<v[1] and v[2]<w<v[1] and v[2]<w<v[3]
+            perturb+=3
+    print(f'PASS: {weights} six-factor weight comparisons; {balanced} six-factor jet comparisons; {perturb} uniform perturbation crossing comparisons')
+
+
+def revision44_checks():
+    from itertools import product
+    def envelope(p,t,k):
+        v=[Q(j==k) for j in range(p+1)]
+        for _ in range(t-2): v=[sum(v[:j+1]) for j in range(len(v))]
+        M=sum(v); W=sum((p+1-j)*v[j] for j in range(p+1))
+        v=v+[W+M,W]+[Q(0)]*(t-2)
+        for _ in range(t-2): v=[v[0]]+[v[j-1]+v[j] for j in range(1,len(v))]
+        return v[p+1:]
+    def six_weight(r):
+        r=Q(r)
+        return [r**5/120+r**4/8+73*r**3/24-r**2/8+79*r/20-1,
+                r**5/24+7*r**4/12+103*r**3/24+77*r**2/12+11*r/3,
+                r**5/12+13*r**4/12+21*r**3/4+107*r**2/12+14*r/3,
+                r**5/12+r**4+49*r**3/12+13*r**2/2+10*r/3,
+                r**5/24+11*r**4/24+41*r**3/24+61*r**2/24+5*r/4,
+                r**5/120+r**4/12+7*r**3/24+5*r**2/12+r/5]
+    finite=identity=uniform=balance=crossings=0
+    deficit=(3041,-2486,-3714,-2596,-1180,-360,-71,-9)
+    for p,t in [(9,6),(9,7),(8,7)]:
+        for k in range(1,p+1):
+            for i,w in enumerate(envelope(p,t,k),1):
+                if (p,t,i)==(8,7,1): assert w-d(p,k,p+i)==deficit[k-1]
+                else: assert w<=d(p,k,p+i)
+                finite+=1
+    for p in range(6,41):
+        for k in range(1,p+1):
+            weights=six_weight(p+1-k)
+            assert weights==envelope(p,6,k)
+            identity+=6
+            if p>=10:
+                assert 10*d(p,k,p+1)<=d(p,k,p+2)
+                assert all(w<=10*weights[0] for w in weights[1:])
+                assert all(w<=d(p,k,p+i) for i,w in enumerate(weights,1))
+                uniform+=12
+    w=[envelope(8,7,k)[0] for k in range(1,9)]
+    targets=[d(8,k,9) for k in range(1,9)]
+    for a in product(range(3),repeat=8):
+        gap=sum(x*y for x,y in zip(deficit,a))
+        assert sum(x*y for x,y in zip(w,a))-sum(x*y for x,y in zip(targets,a))==gap
+        if gap<=0: assert sum(x*y for x,y in zip(w,a))<=sum(x*y for x,y in zip(targets,a))
+        balance+=1
+    # Boundary crossing works for the entire radius, arbitrary positive power,
+    # and factors with additional exterior real roots (positive on (-1,1)).
+    for j in range(128):
+        u=Q(j,128); t=(1+u)/2
+        for m in range(1,9):
+            for c in (Q(0),Q(1,2),Q(1)):
+                g=lambda x:x*(x-u)*(1+x)**m*(1-c*x)
+                vals=[g(x) for x in (-Q(1),-Q(1,2),Q(0),t)]
+                level=min(vals[1],vals[3])/2
+                assert vals[0]<level<vals[1] and vals[2]<level<vals[1] and vals[2]<level<vals[3]
+                crossings+=3
+    print(f'PASS: {finite} finite seven/six-factor weights; {identity} closed-form six-factor identities; {uniform} uniform weight comparisons; {balance} balanced jet identities; {crossings} full-radius crossing checks')
+
+if __name__=='__main__':
+    run()
+    revision3_checks()
+    revision5_checks()
+    revision6_checks()
+    revision7_checks()
+    revision8_checks()
+    revision9_checks()
+    revision10_checks()
+    revision11_checks()
+    revision12_checks()
+    revision13_checks()
+    revision14_checks()
+    revision15_checks()
+    revision16_checks()
+    revision17_checks()
+    revision18_checks()
+    revision19_checks()
+    revision20_checks()
+    revision21_checks()
+    revision22_checks()
+    revision23_checks()
+    revision24_checks()
+    revision25_checks()
+    revision26_checks()
+    revision27_checks()
+    revision28_checks()
+    revision29_checks()
+    revision30_checks()
+    revision31_checks()
+    revision32_checks()
+    revision33_checks()
+    revision34_checks()
+    revision35_checks()
+    revision36_checks()
+    revision37_checks()
+    revision38_checks()
+    revision39_checks()
+    revision40_checks()
+    revision41_checks()
+    revision42_checks()
+    revision43_checks()
+    revision44_checks()

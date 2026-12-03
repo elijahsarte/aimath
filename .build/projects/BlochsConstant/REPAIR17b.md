@@ -1,0 +1,3 @@
+# Revision 17b: explicit real-to-complex coercion
+
+The supplied revision 17 build failed at `near_winding17`, line 68. The radial winding theorem uses a real source radius coerced to a complex number, but the affine certificate states the same rational radius using complex division. The original `linarith` did not identify these terms. The repair explicitly proves the cast equality with `norm_num`, rewrites it, and composes the center and projection inequalities using `le_trans` and `sub_le_sub_right`. No theorem statement, axiom, certificate, threshold, or upper-bound module is changed. No local Lean installation is available; a successful Windows Lake build is still required.

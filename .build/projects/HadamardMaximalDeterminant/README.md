@@ -1,0 +1,83 @@
+# HadamardResearch — R15 incremental update
+
+Research objective: solve the real ±1 maximal determinant problem, including the Hadamard existence conjecture at multiples of four and exact maxima for all other orders. Immediate concrete target: certify or improve the published order-23 lower record, the first unresolved exact determinant order in Wikipedia/OEIS. Merely proving a finite maximum exists is not a solution.
+
+## Build
+Extract the ZIP directly into your chosen project directory (no enclosing root folder), then run:
+
+```powershell
+python -X utf8 verify_build.py
+```
+
+Python standard library only; use global Python. Lean/Elan, Git and Mathlib are checked. Lean and Mathlib are pinned to `v4.37.0-rc1`, matching Goodman R16. The first build may install missing global Elan/Git and fetch compatible dependencies. No project-local virtual environment or local dependency installation. Shared dependencies live at `%LOCALAPPDATA%\MathGPT\Lean\v4.37.0-rc1\packages` on Windows (or `MATHGPT_LEAN_SHARED` override); `.lake/packages` is a verified directory junction, not a separate installation. Existing compatible Bloch/Goodman checkouts are reused by a one-time copy if necessary. To point to another reusable checkout, set `MATHGPT_LEAN_REUSE` to its project root. Never replace or delete another project's packages. Project-specific build artifacts stay under `.lake/build`. Avoid running multiple first-time setups against the same store concurrently.
+
+The verifier is adapted directly from the actual `GoodmanResearch_R16_Patch.zip` verifier, not a replacement approximation: default two Lean threads, automatic single-thread retry on memory errors, then dependency-aware sequential recovery. `--threads N`, `--offline`, `--sequential-recovery`, and `--check-only` supported. Ordinary proof failures/warnings are never concealed as resource failures. Subsequent revisions preserve caches and don't intentionally rebuild unchanged modules. `verification-build-log.txt` and `verification-status.json` are emitted; send the full log back. `--check-only` never certifies Lean proofs.
+
+## Research tracks
+- `Algebra`: exact sign encoding, Gram identities, parity/congruence and finite maximum existence.
+- `Construction`: Sylvester product closure; later Paley, Goethals-Seidel, Williamson, Miyamoto and group divisible families.
+- `Bounds`: Barba/Ehlich/Wojtas scalar formulas, triple Gram cuts, necessary order, scalar recurrence and order-23 block template.
+- `Certificates`: order-23 explicit published witness with exact rational LU factorization. Verify the product and triangular determinants without enumerating 23! permutations.
+- `Reports/Audit.lean`: named theorem axiom audits, with standard classical axioms only; forbidden local proof shortcuts fail source scan.
+
+## Status
+Lean was not available in the delivery environment. The R03 host build compiled nine modules, including the exact order-23 witness and lower-bound theorem. The full audit failed because of an unrelated recurrence proof and a deprecated import. R04 changes are not yet kernel checked. The exact Python witness determinant and the template sweep are independently checked. No new global determinant upper bound or conjecture solution is asserted. The order-23 global upper proof is the next priority, in parallel with general upper bounds and constructive families. The source-defined `Order23Target` is a proposition, not a theorem. The only theorem of that type takes the missing upper bound explicitly as a hypothesis.
+
+Later revisions: incremental ZIPs of changed/new source and complete manifest, applied over this root. Drive: `MathGPT/Hadamard`.
+
+R02 is an incremental overlay on R01. Apply it without deleting the existing `.lake` directory or shared dependencies, then run the same verify_build.py command. All Lean source headers are changed once for module migration.
+
+R03 repairs the invalid Mathlib notation import, adds a direct-import preflight, and extends two-row Gram minor constraints and the constructive seed. No dependency reinstalls or cache deletions are requested. The same build command applies.
+
+R04 fixes the recurrence monotonicity expression and the deprecated Real import. New modules prove candidates for the determinant lattice, Sylvester powers of two, and a square obstruction for the balanced order-23 template. The existing certificate data and proof are unchanged. Core import changes may invalidate downstream artifacts once; do not delete caches.
+
+R05 fixes the R04 tensor reindexing elaboration using explicit Matrix.submatrix and Equiv.sum_comp. It adds the bordered-binary determinant bridge and normalized three-row Gram minor upper bound. R04 compiled ten of thirteen modules, with no warnings except in the failing Tensor module. R05 is uncompiled locally. Apply over R04; do not delete existing build artifacts.
+
+## R06
+Apply over the fully certified R05. New isolated normalization and spectral modules, plus the audit and arithmetic regressions. No dependency changes or cache clearing. R06 Lean compilation is pending.
+
+## R07
+Apply over R06. Repair missing local real star-order instance and both warnings. New Projection and Optimal modules use spectral trace bounds for a stronger unrestricted order-23 bound and exact power-of-two maxima. Host Lean certification pending; prior R05 remains the last complete audited build. No shared dependencies or build controls changed.
+
+## R08
+Apply over R07. Remove the unused fallback star-order proof and fix the integer distributivity mismatch in the projection trace argument. Add exact binary maximum equivalence and pure-template modular moment certificates. The Python sieve excludes all sixteen above-record square-compatible pure Ehlich partitions, not arbitrary Gram matrices. The general matrix-to-column-profile inverse identity and all sixteen kernel-level finite checks remain open. Only the (5,5,5,8) scalar finite certificate is implemented in Lean in this revision. R08 has not been compiled in the delivery environment.
+
+## R09
+Apply over the fully verified R08 build (21 modules, 95 audited declarations, no warnings, exit 0). No changes to previously certified mathematical modules, shared dependencies, or build threading. New ProjectionBlock and TemplateInverse modules, plus 15 independent scalar certificate modules and expanded audit. All R09 Lean sources remain uncompiled in the delivery environment. The new block-projected order-23 upper target is 4475389816602624 (normalized 1067016081); the R08 audited upper remains 4475393650196480 until host verification. The other fifteen conditional template certificates are implemented with exact finite kernel computations; these can be relatively expensive, especially Profile04 and Profile05. The full matrix-to-profile bridge and non-template search remain open. Neither an improved literature bound nor a solution is claimed.
+
+## R10
+R09 host build passed all 38 modules and 136 audits without warnings. R10 adds general label-sum inverse/column moment bridge, a complete nonsingular (5,5,5,8) template exclusion proof candidate, and conditional exceptional-pair residual trace budget. No change to the R09 unrestricted bounds until stronger global theorem is compiled. All previously certified mathematical sources preserved. Apply over R09.
+
+## R11
+Apply over R10. R10 compiled TemplateBridge (one unused simp warning) and Template5558, but failed ProjectionBudget on two integer numeral elaboration mismatches. R11 fixes these and generates all fifteen remaining concrete matrix exclusions using the R10 proof pattern, with a general relabeling transport. ExceptionalGlobal attempts an exhaustive dichotomy giving normalized upper 1058960404; no new result is certified until the host completes the build and audit. The R09 audited interval remains [662671875,1067016081].
+
+## R12
+Apply over R11. Repair parity simplification, missing GramCuts import and deprecated conditional rewrites. Add rank-one boost / full-column-energy dichotomy and aggregated finite template exclusion. New unrestricted target 1039062520 normalized; Lean verification pending. No cache reset or dependency reinstallation.
+
+## R13
+Apply over R12. R12 compiled ExceptionalGlobal and TemplateAggregate without reported warnings, but EnergyGlobal failed on seven elaboration/sum/cast errors. R13 repairs those errors, strengthens the unrestricted energy split to normalized 1035123970, and adds the complete sorted-partition scalar lattice classification in thirteen finite chunks. The full template determinant formula and relabeling bridge for arbitrary partitions remain to be proved. All new Lean code requires host compilation and audit; last fully audited bound remains R09. No dependencies, caches, or prior successful mathematical files modified.
+
+## R14 — determinant bridge and record-level pruning
+R13 host: 75/75 modules, 219/219 audited, zero warnings/errors, 126.91s, 57 unchanged. Certified global D(23) interval [2779447296000000,4341624607866880], normalized [662671875,1035123970].
+R14 adds a rectangular incidence factorization G=20(I+UV) over rationals and applies det(I+UV)=det(I+VU) twice to obtain the exact pure-template determinant formula. Equal block-size lists give fiber equivalences; the sorted positive block-size theorem combines the R13 square sieve and the sixteen audited exclusions. Sorting arbitrary block labels into ascending order is still a separate formal step. The non-template track adds an equivalence-relation versus induced-path/out-of-alphabet dichotomy and an exact record-level projection pruning theorem: E_j>=1047 gives residual trace <=255760, hence normalized determinant <=660238716 (the Lean theorem uses the weaker record bound 662671875). Every above-record matrix has E_j<=1046 and E_j=7 mod 8, hence E_j<=1039. No new unrestricted global upper bound claimed. All R14 Lean proofs pending host compilation, no Lean executable here.
+
+## R15
+Apply over R14. R14 compiled NonTemplate without warnings, but TemplateDeterminant failed on an untyped rational sum and an ambiguous rectangular determinant rewrite. R15 repairs those failures, implements occupied-label sorting and equivalence-class reduction, and adds local defect bounds and an exact non-template single-pair perturbation search. R13 remains the last fully audited global interval. New Lean proofs need host compilation.
+
+### Revision 16
+
+Repairs the final monadic list coercion in the pure template determinant formula. Adds a general grouped inverse quadratic identity and an end-to-end Lean proof candidate for an above-record, non-template single-pair edit. All 365 R15 square-compatible cases fall into 72 equal-size-block permutation representatives; exact inverse-column and moment certificates exclude all 72 in Python. These are restricted-family results; arbitrary non-template Gram matrices remain open. No new global upper bound is claimed.
+
+
+## Revision 17
+
+R16 host: grouped inverse and EditedTemplate01 compiled; determinant formula compiled with one unused simp argument. TemplateSortedUpper failed at sixteen definitional equalities between pureGram23 labels and concrete excluded templates. R17 supplies explicit reflexivity proofs and removes the unused simp argument.
+
+Eight more full matrix-level certificate implementations (R16 representative IDs 2, 4, 5, 6, 7, 9, 14, 15) reuse the compiled grouped inverse proof. These are independently compilable; the remaining 63 representatives have exact Python certificates only. The new RecordTotal module uses T=15I+J, det T=38*15^22 and tr(T G T^T)=225*529+53*S. For S<=86, the normalized determinant upper bound is 662527823, strictly below the known record 662671875. Any above-record sign matrix must have S>=87. This is a conditional pruning theorem, not a global bound. No new Lean compilation took place in the delivery environment.
+
+
+## Revision 18
+
+R17 host: all eight new edited-template exclusions, the sorted template upper theorem and RecordTotal compiled without warnings; TemplateClassUpper alone failed. R18 fixes the Fin successor order, explicitly types the two finite casts in congrArg, uses a proposition-local let for the Fintype instance and replaces deprecated push_neg.
+
+Eight more edited-template matrix exclusions (IDs 3, 8, 10, 11, 12, 13, 17, 23) are generated from the independently checked R16 certificates. The 17 matrix-level implementations leave 55 other representatives with Python-only checks. RecordAttenuation introduces T=50I-J, det T=27*50^22, tr(TGT^T)=2500*529-77*S. If S>=1585, the normalized determinant ceiling is 662588352, below the record. Since S is the sum of 23 odd squares, S≡7 mod 8. Combined with R17 the proposed above-record necessary interval is 87<=S<=1583. These are conditional restrictions, not a stronger global upper bound. New Lean proofs require host compilation.

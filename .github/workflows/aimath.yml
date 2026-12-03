@@ -1,0 +1,75 @@
+name: AIMath Lean compilation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        run: python3 build_research.py plan "$BEFORE" "$GITHUB_SHA"
+        env:
+          BEFORE: ${{ github.event.before }}
+  compile:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
+    name: Compile ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruct isolated Lake workspace
+        run: python build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }} ${{ github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: .ci-work/${{ matrix.name }}
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - uses: actions/cache@v4
+        with:
+          path: .ci-work/${{ matrix.name }}/.lake
+          key: aimath-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ github.sha }}
+          restore-keys: aimath-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
+      - name: Retrieve Mathlib precompiled cache when applicable
+        shell: bash
+        working-directory: .ci-work/${{ matrix.name }}
+        run: |
+          if grep -qi mathlib lake-manifest.json lakefile.lean lakefile.toml 2>/dev/null; then
+            lake exe cache get || echo 'Mathlib cache unavailable; continuing with normal build'
+          fi
+      - name: Execute project verifier and capture output
+        run: python build_research.py build ${{ matrix.name }}
+      - name: Upload result even if Lean fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aimath-${{ matrix.name }}-${{ github.run_attempt }}
+          path: |
+            .ci-results/${{ matrix.name }}/identity.json
+            .ci-results/${{ matrix.name }}/output.txt
+            .ci-results/${{ matrix.name }}/result.zip
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

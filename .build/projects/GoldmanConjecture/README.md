@@ -1,0 +1,241 @@
+# GoodmanResearch — revision 44 (incremental patch)
+
+**Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
+
+## Start
+For this incremental patch, overlay the ZIP contents directly onto the existing R43 project directory, preserving unchanged files. From that directory:
+
+```powershell
+python -X utf8 verify_build.py
+```
+
+Uses global Python (standard library only), global Elan/Lake and Git; no venv. Pinned Lean and Mathlib `v4.37.0-rc1`, matching the Bloch toolchain. On first setup the verifier resolves existing global tools, attempts Elan installation through winget if necessary, installs the pinned toolchain, resolves Lake packages, and downloads Mathlib cache. Git must already be installed. If winget cannot install Elan, install from https://github.com/leanprover/elan/releases and rerun. This archive is an incremental source patch, not a full checkout or offline distribution of Lean/Mathlib binaries. Internet is needed for first setup unless dependencies are already present. Do not remove `.lake` or `lake-manifest.json` between revisions. `--offline` disables downloading; `--check-only` runs only Python tests and integrity checks, and is explicitly not certification.
+
+A build failure is a failure, not a research success. The verifier emits `verification-build-log.txt` and `verification-status.json`; send the log back verbatim. Lake handles incremental dependencies and the audit replay only elaborates the small audit module without overwriting build artifacts. Strict build/audit warning and error checks, SHA256 manifest, no local proof shortcuts, standard-axiom allowlist. `Ctrl+C` aborts verification; subprocess termination is best effort. Future patches overwrite changed sources and manifest only, preserving existing timestamps of files not included in the patch.
+
+## Layout
+- `Goodman/Core.lean`: actual analytic function, full-disk series, finite valence, factorial target.
+- `Goodman/Algebra/Weights.lean`: three symbolic identities from Grinshpan 1995, recurrence uniqueness.
+- `Goodman/Algebra/Interpolation.lean`: odd Lagrange basis and node identities.
+- `Goodman/Algebra/Transfer.lean`: arbitrary-order coefficient operator inequality and entrywise equivalence.
+- `Goodman/Composition/LowOrder.lean`: exact quadratic/cubic elimination, conditional low-order estimates.
+- `Goodman/Global/Reduction.lean`: full conjecture and first nontrivial global target, explicit analytic transfer hypothesis.
+- `Goodman/Global/Cubic.lean`: direct root-localization and nondegenerate cubic zero-fiber result (not general bivalence).
+- `Goodman/Reports/Audit.lean`: axiom and statement audit.
+- `tests/exact_checks.py`: independent rational checks, not kernel proofs.
+- `RESEARCH.md`: source mapping, open obligations and next steps.
+
+## Status at delivery
+Python exact checks passed. No Lean executable was available in the delivery environment, and network DNS for GitHub failed. None of the Lean declarations have been compiled here. The first local run may reveal elaboration/API issues. The verifier must be run successfully before any formal result is credited. No claim of new global bounds.
+
+## Revision 2 incremental update
+
+Extract `GoodmanResearch_R02_Patch.zip` directly into the existing Revision 1 project root, overwriting its changed files. Do not delete `.lake`, `lake-manifest.json`, the toolchain, or shared packages. Run `python -X utf8 verify_build.py` as before. All local Lean files changed because they now use module syntax. No Lake dependency configuration changed. New source modules: `Goodman/Global/RegularFiber.lean` and `Goodman/Composition/Koebe.lean`. The verifier continues to reject all warnings and errors; Python checks alone do not imply Lean certification.
+
+## Revision 3
+Apply over Revision 2 without deleting `.lake` or `lake-manifest.json`. Only three existing proof modules were corrected; two new modules and the audit were added/updated. Run `python -X utf8 verify_build.py`.
+- `Goodman/Global/PolynomialFibers.lean`: finite critical-value avoidance, separable fibers via algebraic closure, enumeration of distinct roots, leading coefficient bound for all polynomials of degree at most p+1.
+- `Goodman/Composition/CubicRows.lean`: three conditional p=3,n=4 determinant row bounds from classical univalent estimates.
+- No new unrestricted Goodman inequality claimed. User-side Revision 2 built Core, Interpolation, Koebe and Cubic cleanly; Weights built with warnings. Revision 3 is not kernel-verified in the delivery environment.
+
+## Revision 5 incremental patch (base: uploaded manifest revision 4)
+
+Apply over the exact user-supplied R04 project, preserving `.lake`, shared Mathlib, and the toolchain. The two new modules are `Goodman/Global/RadialReduction.lean` and `Goodman/Global/FiniteJet.lean`. The existing proof modules, including the user's KoebeSeries and InterpolationWeights, are unchanged. The audit imports the new modules and retains every prior audited declaration.
+
+Run the usual `python -X utf8 verify_build.py`. The default is now sequential project-module Lake invocations with `LEAN_NUM_THREADS=1`, to address the four allocation failures in the R04 log. Lake handles incremental reuse; no forced rebuild or cache deletion is requested. Use `--parallel-build` only if you have enough available memory and want to restore parallel builds. `--check-only` runs the manifest and exact arithmetic checks without claiming Lean verification. If a single-worker allocation failure persists, check Windows Task Manager's Memory / Committed value and page-file configuration before changing mathematical code.
+
+The final verifier still reports that Goodman's conjecture is open. Read the R05 section of RESEARCH.md for the radial equivalence and the detailed mathematical route to the finite-jet approximation bridge. The bridge is explicitly conditional in Lean, and the polynomial conjecture remains open.
+
+## Revision 6 (incremental over R05)
+
+The R05 log confirms all 13 prior mathematics modules build without reported warnings. The RadialReduction failure is fixed by passing an endpoint disequality to closure_Ioo. The new TaylorApproximation module supplies exact truncated coefficient representation, analyticity, and uniform convergence on an enlarged closed disk via the norm majorant. Its final reduction requires CompactValenceStability and FiniteSeriesConjecture, both explicitly open. Keep the sequential memory-conservative verifier. No prior mathematical module other than RadialReduction is changed; the audit imports the new module. Run `python -X utf8 verify_build.py`.
+
+
+## Revision 7 (incremental over R06)
+
+Apply directly over R06. The R06 host log confirms 15 preceding math modules built without reported warnings, including RadialReduction and FiniteJet. TaylorApproximation is corrected at the two deprecated conditional simplifications, the two function-valued analytic induction steps, and the radial radius arithmetic. New `Goodman/Global/CollisionFactors.lean` implements simultaneous polynomial fiber factorization, a uniform maximum-modulus estimate, compact tuple extraction and passage of the estimate through collisions. The general analytic multiplicity-to-distinct-valence argument is still open in Lean. No new unrestricted Goodman inequality is certified. Preserve the Lake cache; use the same strict `python -X utf8 verify_build.py` command.
+
+## Revision 8 (incremental over R07)
+
+Apply over R07, keeping the Lake cache and shared dependencies. Fixes the nonnegative product comparison and Topology notation in CollisionFactors. Adds LocalBranches, CollisionOrders, FiberMultiplicity, CollisionContradiction and PolynomialStability, targeting the full finite-series equivalence without a separate compact-stability hypothesis. This is a candidate Lean implementation; no local Lean executable is available, and the new files require host compilation. The unrestricted polynomial coefficient inequality remains open. Run `python -X utf8 verify_build.py`.
+
+
+## Revision 9
+Apply this incremental ZIP over R08 in the same project directory. Run `python -X utf8 verify_build.py`. The R08 host log confirms all 17 mathematical modules preceding CollisionOrders built without reported warnings, including CollisionFactors. Correct the unavailable multiplication-cancellation lemma using explicit positive multiplication and contradiction, and use `have` rather than `haveI` for the local NeBot proof. No warning suppression. ExteriorFibers adds five audited declarations for exterior root counting, regular fiber factorization and normalized exterior product bounds. The sequential verifier continues independent modules after any failed module, skips its blocked dependents, and still returns failure on any compilation error or warning. No existing build artifacts are deleted. The complete polynomial-series equivalence still needs kernel verification. All 12,981 exact arithmetic checks pass locally; this is not a substitute for Lean verification.
+
+
+## Revision 10
+Apply over R09, preserving `.lake`, the manifest of Lake dependencies, and the shared toolchain. The R09 host log confirms 18 mathematical modules compiled without warnings; LocalBranches and ExteriorFibers failed. Explicit function equality in the derivative proof and typed finite-index projections in ExteriorFibers and FiberMultiplicity address the two reported failures and a duplicate latent error. RotationalFibers adds a separate coefficient research path, and FiberMultiplicity adds a one-center analytic order bound. Run `python -X utf8 verify_build.py`. No local Lean toolchain is available; new declarations are not kernel-certified. The full conjecture is open.
+
+## Revision 11
+Apply over R10 without deleting `.lake` or shared dependencies. The R10 host log confirms 20 mathematical modules built without warnings, including ExteriorFibers and RotationalFibers. LocalBranches failed at the rewrite of `id`; use the explicit lambda derivative rule (`fun_mul`) with a direct difference quotient proof as an alternative. New independent module `Goodman/Global/ResidueCoefficients.lean` extends the exterior-root and rotational-residue constraints to all coefficients of a finite residue polynomial, including repeated roots. Run `python -X utf8 verify_build.py`. Exact regression tests pass; local Lean remains unavailable. No unrestricted coefficient inequality is claimed.
+
+## Revision 12
+Apply over R11 without deleting `.lake`. The R11 host log shows LocalBranches compiled, but warnings on unreachable fallback tactics blocked three dependent modules. R12 retains the successful lambda product derivative proof only and explicitly handles the constant polynomial coefficient in the empty multiset base case of ResidueCoefficients. New independent DegreeEnvelope module derives a coarse finite-degree coefficient inequality for arbitrary nonconstant p-valent polynomials, using exactly d-p exterior linear factors (natural subtraction). All four new declarations are audited. Run `python -X utf8 verify_build.py`. No warning suppressions; the full conjecture is open and new scripts require Lean verification.
+
+## Revision 13
+Apply over R12. Fix CollisionContradiction subtype sum and two redundant tactics in DegreeEnvelope. New `Goodman/Global/WeightedEnvelope.lean` uses radius-weighted division and multiplication. See RESEARCH.md for limitations.
+
+## Revision 14
+Apply directly over R13; preserve existing Lake artifacts. The R13 host log confirms 26 warning-free mathematical modules. PolynomialStability is corrected by replacing `push_neg` with `push Not` and explicitly instantiating the intermediate radius and uniform bound in bounded_polynomial_stability. New independent `Goodman/Global/JetEnvelope.lean` derives a coefficientwise exterior-root majorant and a single-fiber obstruction. Run `python -X utf8 verify_build.py`. All 297,232 exact checks passed locally; Lean is unavailable in the delivery environment, so the new scripts and final axiom audit are not certified here. The full conjecture remains open.
+
+## Revision 15 (incremental over certified R14)
+Apply over R14 without cleaning `.lake` or changing shared dependencies. R14 host build exited 0 with 30 sources and all 124 declared audits passing under standard Lean axioms; its polynomial-series equivalence is certified. No R14 mathematical module is changed. New `Goodman/Global/PolynomialCriterion.lean` expresses the residual conjecture directly on `Polynomial ℂ` coefficients and gives the all-fiber forbidden-factor equivalence. New `Goodman/Global/TwoExteriorRoots.lean` uses simultaneous reciprocal-root Horner elimination to bound the last two coefficients of a degree-(p+2) polynomial; it also attempts the resulting stronger bivalent quartic inequalities and the Goodman corollary for exact degree four. The 13 new declarations are scheduled for audit. Run `python -X utf8 verify_build.py`. No local Lean/Lake available; R15 proof scripts are candidates, not certified results. Exact arithmetic is independent regression coverage only. The full conjecture remains open.
+
+
+## Revision 16 — normal single incremental build, three exterior roots
+
+Apply over R15, preserving `.lake` and the shared dependencies. The normal `python -X utf8 verify_build.py` now runs one `lake build Goodman`, with `LEAN_NUM_THREADS=2` (or 1 on a single-thread host). `--threads 4` requests four Lean runtime threads; this is not a guaranteed hard cap on child-process memory. `--threads 1` requests a conservative single-thread runtime within one Lake invocation. The compatibility flag `--parallel-build` no longer needs to be supplied. On recognized allocation failures only, retry the whole incremental build with one thread, then fall back to sequential module requests if needed. `--sequential-recovery` explicitly selects that emergency path. Normal proof errors and warnings fail immediately without module-by-module retries. No cache deletion or force rebuild is used. The verifier reports wall time and `.olean` file changes by timestamp/size (not a perfect measurement of source elaboration); uses complete successful build audit output, or one direct audit if Lake did not emit all audit messages. The SHA256 checks, no-shortcut checks, strict warning/error check and allowed-axiom verification are retained. Thirteen simulated build-control/audit tests exercise the new logic. They are not a benchmark or real Windows/Lake execution.
+
+R15 host log confirms TwoExteriorRoots compiled, including bivalent_quartic_goodman; aggregate audit blocked by three reported errors in PolynomialCriterion. R16 explicitly exposes eval applications for rewriting and uses explicit negated natural inequalities for omega. New ThreeExteriorRoots module implements the next order divided difference and joint cancellation for degree p+3, including bivalent quintic estimates and Goodman inequalities from n=4 onward. The bivalent quintic n=3 inequality is not proved. All new Lean scripts and the revised actual Lake execution remain pending host verification. See RESEARCH.md.
+
+## Revision 17
+Apply over R16. The Windows log confirms a single 125.09-second Lake build, 31 unchanged artifacts, and successful PolynomialCriterion compilation. Preserve the optimized verifier. ThreeExteriorRoots now uses explicit left-associated triangle inequalities to resolve both reported errors. New MultiplicityCriterion, SparseLeading, and QuinticRegion modules implement the all-fiber repeated-factor obstruction, a degree-independent sparse leading coefficient bound, and the balanced bivalent quintic region. New Lean scripts require host verification; no claim of a proof of the full conjecture. Run `python -X utf8 verify_build.py`.
+
+## Revision 18 incremental patch (base: certified R17)
+
+Apply over R17. Keep the normal single-invocation incremental build (`python -X utf8 verify_build.py`) and all cached artifacts. R17 host log: PASS, 36 Lean sources, 152 audited declarations, 79.08 seconds build wall time, 30 unchanged artifacts. R18 adds three proof modules without changing prior mathematical modules:
+- `SaturatedFiber`: arbitrary-center saturated fiber quotient exclusion; binomial coefficient bounds when the first p coefficients (including constant) vanish.
+- `CenteredQuintic`: exact affine shift and necessary coefficient inequalities for every interior subdisk; critical-center constraints.
+- `RootedRotational`: nonzero rotational factor cannot have an interior nonzero zero when m >= p and the origin is another zero; odd bivalent quintic Goodman inequalities.
+
+R18 local verifier: 712158 exact checks, 13 simulated build-flow checks, manifest and forbidden-shortcut checks passed; Lean stage unavailable (Elan/Lake absent). All new statements pending host verification. No general conjecture proof claimed.
+
+
+## Revision 19
+Apply over R18 without deleting `.lake`. Fix the CenteredQuintic unnecessary sequencing linter and RootedRotational evaluation at zero via the explicit coefficient-zero identity. R18 host build had a successful SaturatedFiber module, a warning-bearing CenteredQuintic module and one RootedRotational error. New independent SaturatedTuple generalizes the saturated-fiber argument to any p interior nodes with multiplicity. QuinticPairs uses opposite-point fibers to attempt a complete proof of the Goodman inequalities for arbitrary degree-five bivalent polynomials, including the previously unresolved unbalanced nonodd case. See RESEARCH.md for the proof and limitations. Build command unchanged: `python -X utf8 verify_build.py`. No local Lake; new Lean declarations require host compilation and axiom audit.
+
+## Revision 20 — apply over certified R19
+
+R19 passed the full warning-free build and 172-declaration audit in 76.10 seconds. Apply this patch over R19 and run `python -X utf8 verify_build.py`. The single incremental parallel Lake build remains unchanged. New modules `PairConstraints`, `PowerFiberCount`, and `SexticRegion` generalize the opposite-pair quotient constraints, count disjoint complete rotational fibers, and establish candidate sextic coefficient bounds. The general sextic Goodman inequality remains open for coefficients 3 and 4. No new Lean result is claimed certified until the host audit passes.
+
+## Revision 21
+R20 host build passed (185 audited declarations, 125.28 s). R21 adds paired-block exterior envelopes and analytic pure-power valence descent. Apply the patch over R20; run `python -X utf8 verify_build.py`. No dependency or parallel build changes. New declarations await kernel verification.
+
+
+## Revision 22 — apply over R21
+R21 host log: 803,706 counted arithmetic checks and 13 simulated build-control checks passed. PowerValenceDescent compiled with one unused-tactic warning. PairBlockEnvelope failed at five locations. R22 replaces deprecated conditional lemmas with explicitly instantiated `ite_eq_left` / `ite_eq_right`, introduces typed degree/evaluation equalities for finite products, supplies an explicit pointwise continuity witness, and removes the unused `change`. No warning suppression or change to build scheduling.
+
+New independent modules: `Goodman/Global/ReciprocalDerivative.lean` (Gauss–Lucas applied to a reciprocal quartic; missing-fifth sextic third coefficient), `Goodman/Global/PowerValenceExact.lean` (exact power valence, including the zero fiber). Both are pending kernel verification. Full conjecture remains open. Local verifier: 820,932 counted arithmetic checks plus 13 simulated build-control checks passed; stopped at missing Lake in offline mode. Run `python -X utf8 verify_build.py` as before.
+
+## Revision 23 — apply over R22
+R22 host: paired-block envelope and power-valence descent compiled without warnings. ReciprocalDerivative had two errors and one unused simp argument; PowerValenceExact had a subtype cardinality mismatch. R23 fixes those and adds zero-fiber sextic inequalities and a degree-independent conditional diagonal power-coefficient transfer. Single incremental build architecture retained. No new unrestricted coefficient bound is claimed.
+
+## Revision 24
+Apply over R23; keep all existing build artifacts. R23 host verification passed with 215 audited declarations. New modules `ExteriorPolar.lean` and `SexticMissingFifth.lean` develop arbitrary-degree reciprocal differentiation and a complete restricted sextic case when a5=0. R24 requires host verification. Run `python -X utf8 verify_build.py`.
+
+## Revision 25 — apply over R24
+R24 host build: ExteriorPolar compiled with one style warning; SexticMissingFifth failed at the root-cardinality application, polynomial monomial expansion and positive-factor cancellation, with one unused simp warning. R25 uses a typed cardinality equality, the actual C_mul_X_pow_eq_monomial rewrite, direct strict-inequality contradiction for cancellation, and a local let binding. No linter suppression. New modules SexticSmallFifth and PolarGap supply a small nonzero fifth-coefficient third-row theorem and general polar gap bounds. Nine new audit declarations. Local verification: 910,188 counted arithmetic checks and 13 simulated build-flow checks passed; stopped at missing Lake. All new Lean statements remain pending host build. Run `python -X utf8 verify_build.py`; retain `.lake` and shared dependencies.
+
+## Revision 26 — apply over certified R25
+R25 host: 54 sources, 234 audited declarations, 910,188 counted arithmetic comparisons, 13 simulated build checks, 121.16s incremental Lake build, no errors/warnings. R26 preserves all prior mathematical sources.
+
+Track A: `SexticSmallFifthComplete.lean`. For a disk-root cubic with constant norm at most 8/27 of the leading norm, one root has norm at most 2/3. Its linear and quadratic coefficient norms are bounded by 7/3 and 8/3 times the leading norm. Gauss–Lucas on the reciprocal derivative gives the exterior quartic implication |q3|≤(32/27)|q0| ⇒ |q2|≤(14/3)|q0| and 3|q1|≤(32/3)|q0|. For bivalent sextics with E=|a5|≤B/5 and A=|a1|, B=|a2|, C=|a3|, the certified R25 bound C≤4A+53B/15 is available. In the saturated zero fiber P=X(X-u)Q, T=|u|, A=T|q0|, q3=a5+u q4. For T≤1/2, B≤3|q0| and |q3|≤E+A≤(11/10)|q0|, so the improved quartic inequality holds. For T≤5/16, |q0|≤B+TC+(14/3)TA; |a4|≤(14/3)|q0|+TE+TA. Substitution gives weights at most 16 and 10. For 5/16<T≤1/2, |q0|≤16A/5 and the same tail inequality implies the target. For T≥1/2 the ordinary binomial bound yields |a4|≤16A. The simple-zero case follows from the exterior quintic quotient. Combined with the R25 third row and R20 tail rows, every Goodman inequality follows under E≤B/5. General sextics remain unresolved.
+
+Track B: `PowerWeightScaling.lean`. Factor D(p,k,n) as 2k(n-p)/(n²-k²) times choose(n+p,p+k) times choose(n-k,p-k). Vandermonde's identity implies choose(N,K)≤choose(mN,mK) for positive integers m: the summand splitting off one block of N elements is choose((m-1)N,(m-1)K)*choose(N,K), and its first factor is at least one. The rational prefactor is scale invariant, so D(p,k,n)≤D(mp,mk,mn) for all valid indices. A reduced coefficient row transfers to a lifted coefficient sequence at multiple indices by embedding the reduced sum in the larger nonnegative sum. This is conditional on the reduced Goodman row, not a proof of unrestricted coefficient inequalities or the Bieberbach theorem. Combined with the certified analytic valence descent, it supplies a general-degree and general-valence route for pure-power precompositions with exact multiples of the reduced valence.
+
+Eight new audit declarations; 56 Lean sources. Local arithmetic and simulated build checks are not Lean kernel verification. Run `python -X utf8 verify_build.py`; retain `.lake` and all shared packages. Full conjecture remains open.
+
+R26 final local verification: 19,634 new exact comparisons, 929,822 cumulative, all 13 build-control tests passed; full offline verifier stopped at missing Lake. All eight new declarations await host kernel verification.
+
+## Revision 27
+R26 host: complete small-fifth sextic module compiled; weight scaling failed. R27 corrects the Vandermonde namespace collision and redundant tactics, adds medium-fifth sextic bounds and conditional all-index power lifts. Run `python -X utf8 verify_build.py`. New Lean declarations require host verification.
+
+## Revision 28 — apply over certified R27
+R27 passed the complete warning-free build and 248-declaration audit in 34.89 seconds. R28 adds complete medium-fifth sextic rows and general degree-p+2 Goodman rows; both are pending host Lean verification. Retain cached artifacts and run `python -X utf8 verify_build.py`.
+
+## R29
+R28 host: medium-fifth sextic module compiled cleanly; one Horner-mass induction error blocked the audit. R29 fixes its summation index, adds degree-p+3 Goodman rows for p>=3 and exterior Newton estimates with complete simple-zero sextic rows. Run `python -X utf8 verify_build.py`. New results require host kernel verification.
+
+R29 local regression: 97,417 added counted comparisons, 1,119,600 cumulative; 13 build-flow tests passed. Offline verification stopped at missing Lake. 62 Lean sources, 265 scheduled audit declarations.
+
+## Revision 30
+Apply over R29 in the existing project directory, preserving `.lake` and all shared dependencies. The R29 host compiled NearDegreeGoodman and ThreeNearDegree without warnings; ExteriorNewton failed only in the empty-product case. R30 explicitly rewrites the first two positive coefficients of the constant polynomial 1 to zero. New modules: `ZeroPairNewton.lean` (general Newton cancellation and complete outer-zero sextic case) and `NearDegreeComplete.lean` (sparse leading Goodman row, unified p>=2 and degree<=p+3 theorem, and minimum counterexample degree). All seven new declarations and the corrected module are pending host compilation/audit. Run `python -X utf8 verify_build.py`. No general conjecture proof claimed.
+
+## Revision 31 — apply over certified R30
+R30 host completed the warning-free 64-source build and 272-declaration audit in 74.37 seconds. R31 preserves all existing Lean proof modules and adds four research modules: `ExteriorThirdNewton` (third reciprocal power sum and simple-zero degree-eight Goodman rows), `SaturatedNearDegree` (saturated-origin pointwise degree threshold and full degree<=3p), `SexticZeroPairRegion` (relative annulus and balanced two-fifths radius), and `PowerNearDegree` (actual sparse polynomial contraction/expansion and lifted near-degree theorem). Run `python -X utf8 verify_build.py` in the existing project. New declarations are proof candidates pending Lean kernel verification. The full offline local verifier passed 1,218,139 counted arithmetic comparisons (31,939 new) and all 13 build-control tests, then stopped at missing Lake. 68 Lean source files; 284 scheduled audit declarations. No unrestricted conjecture proof claimed.
+
+## Revision 32 — apply over R31
+R31 host compiled all 68 sources and emitted axiom output for 284 declarations; strict verification failed on the deprecated `Polynomial.ext` warning in `PowerNearDegree`. R32 replaces it with `AddMonoidAlgebra.ext` and pointwise function extensionality. New research: `ExteriorFourthNewton` proves a candidate fourth reciprocal Newton sum estimate, a scaled third-row estimate, and all Goodman rows at valence two for P=XQ with exterior Q of degree <=8. `SaturatedPolarGap` derives a nonleading exterior coefficient bound by replacing the actual degree by one more than the polar degree, then proves all Goodman rows for saturated-origin P=X^p Q with polar degree <2p, without a total degree cap. The source changes are not yet kernel verified. The complete local arithmetic suite passed 1,276,451 counted comparisons (58,312 new) and 13 build-control checks; the offline verifier reported missing Lake. 70 Lean sources and 293 scheduled axiom declarations. General conjecture remains open. Run `python -X utf8 verify_build.py`.
+
+## Revision 33 — apply over R32
+R32 host: 70 sources, arithmetic and build-control tests passed; `SaturatedPolarGap` compiled without warnings. Two errors blocked the audit. R33 uses `AddMonoidAlgebra.ext` then `Finsupp.ext` (coefficients form a finitely supported function), and an explicit real comparison 56 <= 64 for the sixth row. New modules: `ZeroPairFourthNewton` (third Newton cancellation in a zero-pair fiber and full sextic relative-zero result without balance/half-radius requirement), and `SimpleZeroPolar` (arbitrary-degree exterior quotients of polar degree <=6 satisfy every valence-two row after multiplying by X). Both are restricted proof candidates pending host verification. Local manifest, 1,311,495 exact comparisons (35,044 new), and 13 build-control tests passed. Offline verifier stopped at missing Lake. 72 Lean sources and 299 audit declarations. Run `python -X utf8 verify_build.py`. No general conjecture proof claimed.
+
+## Revision 34 — apply over R33
+R33 host: three updated modules compiled without warnings (PowerNearDegree, ExteriorFourthNewton, ZeroPairFourthNewton). One cast in SimpleZeroPolar blocked the audit. R34 unfolds the real degree abbreviation before the cast and explicitly unfolds the polar polynomial abbreviation for its degree comparison. New modules: TwoSparseTail (target-index lower bound on every Goodman weight and full arbitrary-degree two-adjacent-tail coefficient inequalities), SimpleZeroSevenPolar (linear fourth Newton estimate and extension of simple-zero arbitrary-degree polar theorem from polar degree six to seven). These are proof candidates pending host kernel verification. Local arithmetic: 34,613 new comparisons, 1,346,108 cumulative, 13 build-control checks; all passed. Offline verifier stopped at missing Lake. 74 Lean sources, 304 audit declarations. Apply over R33, preserve cached compilation artifacts and shared dependencies, run `python -X utf8 verify_build.py`. General conjecture remains open.
+
+## Revision 35 — apply over R34
+R34 host: SimpleZeroPolar and SimpleZeroSevenPolar compiled without warnings; TwoSparseTail failed at the adjacent absolute-value/multiplication token. R35 fixes this parser error and uses a targeted cast rewrite. New modules ZeroPairRatio and PowerSexticRegions: general quotient-ratio Newton bounds, complete sextic inequalities when the exterior quotient first coefficient is at most 12/5 of its constant coefficient, and actual polynomial expansion lifts of medium-fifth and seven-polar classes. Five new audit declarations. All 5,458 new exact comparisons independently passed; full suite printed every PASS line (1,351,566 counted comparisons) before the execution interface timed out without an exit code. All 13 build-control checks passed separately. Lake is unavailable; no local kernel verification. Apply over R34 and run `python -X utf8 verify_build.py`.
+
+## Revision 36
+R35 host build and strict audit passed (91.98 s, 76 Lean sources, 309 audited declarations, 1,351,566 exact checks, 71 unchanged artifacts). R36 preserves the certified mathematical baseline. Two new modules, ThreeSparseTail and ZeroPairExtended, implement target-index recurrence, quadratic distance weights for p>=2, arbitrary-degree three-adjacent sparse tails, adaptive sextic quotient bounds, and all bivalent Goodman rows for degree-at-most-eight zero-pair exterior-quotient factorizations with small first quotient coefficient. No general conjecture claim. New 10 declarations pending host verification. Apply incrementally over R35 and execute `python -X utf8 verify_build.py`. Full arithmetic subprocess exited 0 (33.82 s); 57,850 new exact comparisons; 1,409,416 cumulative. Build-control tests separately exited 0. The verifier execution interface timed out after arithmetic; local Lake unavailable, so no R36 kernel certification. Actual evidence is in delivery-verification-log.txt/status.json.
+
+## Revision 37 — apply over R36
+R36 host: ZeroPairExtended compiled without warnings; ThreeSparseTail failed only at the redundant trailing `ring` following `field_simp`. R37 removes that tactic. New modules FourNearDegree and ZeroPairNine: exact four-exterior-factor moment envelope, arbitrary-valence degree-at-most-p+4 Goodman inequalities for p>=4, and complete degree-nine zero-pair exterior-quotient inequalities under |q1|<=3|q0|/2. All 12 new declarations are proof candidates pending host kernel verification. Local manifest passed; the foreground verifier timed out during arithmetic. All arithmetic tests subsequently passed in three separately completed batches (1,479,731 counted comparisons, 70,315 new), and all 13 build-control tests passed separately. Lake is unavailable locally. Apply over R36 and run `python -X utf8 verify_build.py`. Preserve existing compilation artifacts. No unrestricted conjecture proof claimed.
+
+## Revision 38 — apply over R37
+R37 host: all 1,479,731 exact checks passed; ThreeSparseTail and ZeroPairNine compiled. FourNearDegree had thirteen deprecated if_pos/if_neg references and four redundant dsimp calls. R38 replaces the deprecated names with ite_eq_left/ite_eq_right and removes the four no-progress simplifications. Three new modules: TrivalentSeven (degree-seven tail rows for p=3, balanced full rows and counterexample localization), ZeroPairTen (degree <=10 two-zero exterior class with |q1|<=|q0|/2), SexticCounterexample (combined necessary conditions for degree-six bivalent violations). Seven new declarations await kernel audit. Full arithmetic subprocess passed in 33.16 s with exit 0; 18,063 new and 1,497,794 cumulative counted checks. All 13 simulated build-flow checks passed independently. Combined verifier interrupted after arithmetic completion; Lake unavailable locally. Apply over R37 and run `python -X utf8 verify_build.py`. No warning suppression or new unrestricted conjecture claim.
+
+## Revision 39 — apply over R38
+
+R38 host: 1,497,794 exact checks and all 13 build-flow checks passed; FourNearDegree, TrivalentSeven and ZeroPairTen compiled. SexticCounterexample failed on a tactic-scoping error in the sparse-tail hypothesis. R39 substitutes j=3 explicitly in a multiline proof.
+
+New research modules: IteratedPolar (arbitrary-valence coefficient budget under successive reflected derivatives), TrivalentZeroFibers (simple-zero exterior class through degree nine and two restricted degree-seven zero-pair regions), and SexticSmallZero (small-radius fourth row and counterexample annulus). The strict verifier and incremental build remain unchanged.
+
+Local arithmetic tests: all functions passed in three independent batches, 1,531,177 cumulative exact comparisons; 13 build-flow checks passed independently. The combined verifier timed out after the source check. Lake is not available locally; eight new audited declarations and the repair remain pending host verification. No global conjecture proof is claimed.
+
+Run `python -X utf8 verify_build.py` from the existing project directory.
+
+## Revision 40 — apply over R39
+
+R39 host fully passed: 86 sources, 346 audited declarations (standard axioms only), 1,531,177 exact comparisons, 13 build-flow checks, 39.84 s incremental build; 80 unchanged compilation artifacts. No repairs required. R39 certifies the degree <= p+4 theorem for p>=4, the three-adjacent-tail theorem, combined sextic localization, iterated exterior polar budget, and restricted trivalent regions.
+
+R40 adds FourSparseTail, SexticFourthRegion and TrivalentTriple. The 11 new declarations are candidates pending host kernel verification. All 1,573,386 counted arithmetic comparisons completed in three batches (42,209 new) and all 13 build-flow checks passed independently. Source manifest validated. The full combined verifier was not rerun locally; Lake is not installed. The host build command is unchanged: `python -X utf8 verify_build.py`. No prior mathematical proof or build architecture changed.
+
+
+## Revision 41 — five-factor envelope, critical centers and crossing obstructions
+
+Host R40: PASS, 89 sources, 357 audited declarations, 1,573,386 arithmetic checks, 13 build-control checks, 85.15 s incremental build, 84 unchanged artifacts. All new R41 Lean declarations are candidates pending host verification.
+
+- `FiveNearDegree.lean`: explicit five-factor paired-block rows with quartic moment H. For r=p+1-k, H=r(r+1)(r+2)(r+3)/24, K=r(r+1)(r+2)/6, V=r(r-1)/2. Row weights are H+K+7V+2r+1, 4H+3K+4V+3r, 6H+3K+V+r, 4H+K, H. The first-row identity r D(p,k,p+1)=2k choose(2p+1,r-1) gives first-row domination for p>=6. For r<=5 use choose(13,r-1) and k>=7-r; for r>=6 use choose(2r+1,5), and the polynomial difference expanded in r-6 with nonnegative coefficients. The target recurrence gives D(p,k,p+2)>=6D(p,k,p+1) for p>=6. These comparisons yield a candidate theorem for every row and degree<=p+5, p>=6, with no additional coefficient hypotheses, and counterexample degree >=p+6.
+- `FiveNearTail.lean`: for p=4,5, the remaining rows n>=p+2 of degree p+5 are dominated by the same envelope, using exact finite row evaluation. Combined with the general theorem and prior degree range this gives a candidate tail theorem for all p>=4, degree<=p+5, n>=p+2.
+- `CriticalCenter.lean`: actual affine polynomial composition, its evaluation, degree cap, normalization, valence, and first-coefficient derivative identity. A saturated local jet at any admissible disk center has the original-degree exterior binomial envelope. In particular at every critical center of a bivalent sextic the normalized coefficients b_3,b_4,b_5,b_6 are bounded by 4,6,4,1 times |b_2|. This is a necessary all-center constraint, not yet an origin-row proof for arbitrary sextics.
+- `RealCrossings.lean`: a general valence budget for disjoint strict level crossings on an injective curve on which the values are real, using the intermediate value theorem. The explicit f(z)=z(z-1/4)(1+z)^4 is excluded from the bivalent class by crossings of the level 1/256 in (-3/4,-1/2), (-1/2,0), and (0,1/2). Its zero fiber alone has two interior roots, with the remaining four roots at -1. Its coefficients are (-1/4,0,5/2,5,15/4,1), giving row-three and row-four violations of 5/4 and 4 as target bounds. These coefficient comparisons were checked in exact rational arithmetic; the Lean declaration certifies non-bivalence once compiled, not a counterexample to Goodman.
+
+Local verification: 93 Lean sources matched manifest; 24 new declarations scheduled for audit (381 total). 14,191 new arithmetic comparisons and all prior arithmetic tests passed, 1,587,577 total, in three independent batches (16.07, 10.32, 10.85 s). 13/13 build-control tests passed. The combined verifier was not run, because batch execution avoids its prior timeout and Lake is not installed in the local environment. No new kernel verification is claimed. The user's normal incremental build command remains `python -X utf8 verify_build.py`. The general conjecture remains open.
+
+
+## Revision 42 — repair R41 and close balanced low-valence first rows
+
+Host R41: FAIL (181.35 s); all arithmetic and build-flow checks passed; 89 unchanged project artifacts and four absent. Last certified revision remains R40 (89 sources, 357 audited declarations).
+
+- Repair RealCrossings by projecting the complex equality to its real part and splitting hypothesis normalization from goal normalization to avoid acting on an already closed goal. Repair FiveNearDegree by retaining the original binomial equality in the arithmetic normalization and using the positive-factor multiplication order equivalence. No warning suppression or proof shortcuts.
+- FiveNearTail adds exact envelope-minus-target first-row deficits (64,5,-6,-3) for p=4 and (54,-59,-57,-23,-5) for p=5. Hence the corresponding weighted initial-jet balance conditions close the first row, and with the existing tail/degree results give conditional all-row theorems. These are not unconditional proofs for p=4,5.
+- RealCrossings generalizes the aligned sextic obstruction to z(z-u)(1+z)^4 for 0<=u<=1/4, using the same three crossings of 1/256. This excludes an entire parameter interval rather than a single test polynomial.
+- Audit schedules five additional declarations (386 total); source count remains 93. Replayed R41 arithmetic group (14,191 comparisons) and R42 group (7,402 comparisons: 3,750 deficits, 2,881 balance implications, 771 crossing checks). Earlier groups and build-flow tests passed on the R41 host; not rerun locally. Expected cumulative count: 1,594,979. Changed source hashes and audit list consistency checked; full project source validation and Lean build require the existing host checkout. No new kernel proof claimed.
+
+Apply over R41, then run `python -X utf8 verify_build.py` with the existing shared Lean packages and incremental cache. The conjecture remains open.
+
+
+## Revision 43 — warning repairs, six-factor finite-valence rows and robust crossing
+
+Host R42: Lake exit 0; 93/93 Lean artifacts present, 6 updated, 87 unchanged; 237.20 s build. All exact arithmetic and 13 build-flow checks passed; strict verifier rejected linter warnings in RealCrossings and FiveNearDegree. R42 mathematical declarations compiled and audit output reports only the standard axioms. R40 remains last strictly accepted revision. R43 removes reported unreachable omega/unused right branch and unnecessary sequence focus; no suppression, toolchain changes or forced recompilation. R43 candidate declarations require host kernel verification.
+
+- Six-exterior paired-block envelope: four prefix steps, one two-exterior block, four restoration steps. On basis jets at p=6,7,8 its six row weights are compared against exact Goodman weights. All six rows at p=8, degree <=14, are dominated; at p=6 degree <=12 and p=7 degree <=13 all n>=p+2 rows are dominated. First-row deficits respectively (473,-72,-181,-104,-32,-6) and (74,-1100,-1138,-662,-246,-57,-8); each nonpositive weighted deficit is sufficient for every row. This is finite-valence, not an arbitrary p>=8 theorem. A local heartbeat budget is raised for the five finite-weight proofs, not a linter change.
+- New exact counterexample localization for p=4,5 and degree <=p+5: any violation requires exact degree p+5, n=p+1, and the strict complement of the R42 balanced condition.
+- Robust real-diameter obstruction: for 0<=u<=4/11, the model x(x-u)(1+x)^4 has alternating strict signs relative to 1/256 at -3/4,-1/2,0,1/2, even under independent perturbations of magnitude <=1/2048. Any continuous real restriction with those four errors <1/2048 therefore forces three distinct interior common-fiber points. This excludes the aligned family throughout the earlier fourth-row radius interval, and a real-valued perturbation class; it does not exclude arbitrary complex perturbations or the whole remaining sextic region.
+- 9 additional named audits (395 total), 93 sources unchanged in count. Replayed R42 group (7,402); new tests passed: 126 exact basis weight comparisons, 9,477 exact jet comparisons, 12,336 perturbation crossing comparisons, total 21,939 new; expected cumulative 1,616,918. Earlier groups and build-flow tests passed on R42 host, not rerun locally. Changed file hashes and audit-list consistency checked. Local full checkout and Lake unavailable; host must establish zero-warning build and complete axiom audit.
+
+Apply over R42 using the existing dashboard; run `python -X utf8 verify_build.py`. No new kernel verification or general conjecture proof claimed.
+
+
+## Revision 44 — seven-factor finite-valence rows, general six-weight comparison, boundary crossing
+
+Host R43 strictly passed: 93/93 Lean modules, 5 rebuilt and 88 preserved, 190.97 s Lake wall time, all exact checks, 13 simulated build-flow checks, 395 named declarations using only standard Lean axioms, zero warnings/errors. R43 is the certified baseline. R44 candidates await host kernel verification.
+
+- The paired-block envelope proves candidate all-row bounds for p=9, degree <=15 and <=16. For p=8, degree <=15, all n>=10 are covered; n=9 is covered if 3041 A1 <= 2486 A2 + 3714 A3 + 2596 A4 + 1180 A5 + 360 A6 + 71 A7 + 9 A8, where A_j=|a_j|. The only remaining p=6 degree<=12, p=7 degree<=13 and p=8 degree<=15 counterexample regions are localized to the exact maximum degree, n=p+1, and strict complement of their balanced inequalities.
+- Six closed-form weight polynomials in R=p+1-k were derived from the basis-jet prefix/restore envelope. For p>=10 the first is bounded by the first Goodman target via choose_six_real and d_first_choose_previous. The second target is at least ten times the first; each of the remaining five envelope weight polynomials is at most ten times the first. The resulting general polynomial weight domination is implemented as candidate Lean lemmas. The general identity connecting the closed-form weights to pairBlockEnvelope has been checked exactly for finite basis jets but is NOT yet a Lean theorem. Consequently this revision does not claim the degree<=p+6 Goodman result for arbitrary p>=10; it separates the missing identity from the weight-comparison obligation.
+- The strict crossing budget is extended to permit boundary endpoints, requiring only the open interval image to lie inside the disk. For any continuous real restriction g with g(-1)=g(0)=0, g(-1/2)>0 and g(t)>0 for some 0<t<1, the level min(g(-1/2),g(t))/2 has three distinct interior preimages. In particular the entire aligned family z(z-u)(1+z)^m is excluded for 0<=u<1 and natural m>=1. More generally replace (1+x)^m by any continuous real factor q with q(-1)=0 and q(-1/2), q((1+u)/2)>0, retaining real-axis evaluations. This does not cover arbitrary complex perturbations or the unrestricted sextic region.
+- 16 additional named audits (411 total), 93 Lean sources (no new files), strict checker retained. Replayed R43 group: 21,939 comparisons. R44 exact checks: 173 finite six/seven-factor weights; 4,830 closed-form six-factor identities; 9,300 uniform weight comparisons; 6,561 balanced jet identities; 9,216 full-radius crossing checks; 30,080 new comparisons in total, expected cumulative 1,646,998. The full R43 suite passed on the host; the earlier groups were not repeated locally. Changed file hashes and audit names validated; local full checkout and Lake unavailable.
+
+Apply this incremental ZIP on top of R43, preserving all existing files, toolchains, packages and compiled artifacts. Run `python -X utf8 verify_build.py`. No new kernel verification or unrestricted conjecture proof claimed.

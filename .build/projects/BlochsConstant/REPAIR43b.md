@@ -1,0 +1,3 @@
+# Revision 43b - Explicit gradient beta reduction
+
+The revision 43 host build compiled EdgeCover43 and scalar_cartesian43. The gradient chain failed because the rewrite of the outer scalar derivative did not match beneath applied lambda abstractions. First rewrite the composition and inner derivative, then explicitly change the goal to its definitionally equal beta-reduced Cartesian form and rewrite the outer derivative. The final proof uses the already compiled scalar_cartesian43 theorem twice. No theorem statement, axiom, certificate, numerical target, build script or promotion rule changes. This is a repair, not a new numerical improvement. Lean/Lake is unavailable in the authoring environment; host compilation and full certificate replay are required.

@@ -1,0 +1,658 @@
+module
+
+public import Goodman.Global.Cubic
+public import Goodman.Algebra.Interpolation
+public import Goodman.Algebra.Weights
+public import Goodman.Composition.LowOrder
+public import Goodman.Global.Reduction
+public import Goodman.Global.RegularFiber
+public import Goodman.Global.PolynomialFibers
+public import Goodman.Composition.CubicRows
+public import Goodman.Composition.Koebe
+public import Goodman.Algebra.InterpolationWeights
+public import Goodman.Composition.KoebeSeries
+public import Goodman.Global.FiniteJet
+public import Goodman.Global.TaylorApproximation
+public import Goodman.Global.CollisionFactors
+public import Goodman.Global.PolynomialStability
+public import Goodman.Global.ExteriorFibers
+public import Goodman.Global.RotationalFibers
+public import Goodman.Global.ResidueCoefficients
+public import Goodman.Global.DegreeEnvelope
+public import Goodman.Global.WeightedEnvelope
+public import Goodman.Global.JetEnvelope
+public import Goodman.Global.TwoExteriorRoots
+public import Goodman.Global.PolynomialCriterion
+public import Goodman.Global.ThreeExteriorRoots
+public import Goodman.Global.MultiplicityCriterion
+public import Goodman.Global.SparseLeading
+public import Goodman.Global.QuinticRegion
+
+public import Goodman.Global.SaturatedFiber
+public import Goodman.Global.CenteredQuintic
+public import Goodman.Global.RootedRotational
+public import Goodman.Global.QuinticPairs
+public import Goodman.Global.SaturatedTuple
+
+public import Goodman.Global.PairConstraints
+public import Goodman.Global.PowerFiberCount
+public import Goodman.Global.SexticRegion
+public import Goodman.Global.PairBlockEnvelope
+public import Goodman.Global.PowerValenceDescent
+
+public import Goodman.Global.ReciprocalDerivative
+public import Goodman.Global.PowerValenceExact
+public import Goodman.Global.ZeroFiberSextic
+public import Goodman.Global.PowerCoefficientTransfer
+public import Goodman.Global.ExteriorPolar
+public import Goodman.Global.SexticMissingFifth
+public import Goodman.Global.SexticSmallFifth
+public import Goodman.Global.PolarGap
+
+public import Goodman.Global.SexticSmallFifthComplete
+public import Goodman.Global.PowerWeightScaling
+public import Goodman.Global.SexticMediumFifth
+public import Goodman.Global.PowerSparseLift
+
+public import Goodman.Global.SexticMediumFifthComplete
+public import Goodman.Global.NearDegreeGoodman
+
+public import Goodman.Global.ThreeNearDegree
+public import Goodman.Global.ExteriorNewton
+public import Goodman.Global.ZeroPairNewton
+public import Goodman.Global.NearDegreeComplete
+public import Goodman.Global.ExteriorThirdNewton
+public import Goodman.Global.SaturatedNearDegree
+public import Goodman.Global.SexticZeroPairRegion
+public import Goodman.Global.PowerNearDegree
+
+public import Goodman.Global.ExteriorFourthNewton
+public import Goodman.Global.SaturatedPolarGap
+public import Goodman.Global.ZeroPairFourthNewton
+public import Goodman.Global.SimpleZeroPolar
+public import Goodman.Global.TwoSparseTail
+public import Goodman.Global.SimpleZeroSevenPolar
+public import Goodman.Global.ZeroPairRatio
+public import Goodman.Global.PowerSexticRegions
+
+public import Goodman.Global.ThreeSparseTail
+public import Goodman.Global.ZeroPairExtended
+public import Goodman.Global.FourNearDegree
+public import Goodman.Global.ZeroPairNine
+public import Goodman.Global.TrivalentSeven
+public import Goodman.Global.ZeroPairTen
+public import Goodman.Global.SexticCounterexample
+public import Goodman.Global.IteratedPolar
+public import Goodman.Global.TrivalentZeroFibers
+public import Goodman.Global.SexticSmallZero
+
+public import Goodman.Global.FourSparseTail
+public import Goodman.Global.SexticFourthRegion
+public import Goodman.Global.TrivalentTriple
+public import Goodman.Global.FiveNearDegree
+public import Goodman.Global.FiveNearTail
+public import Goodman.Global.CriticalCenter
+public import Goodman.Global.RealCrossings
+
+#print axioms Goodman.atMostValent_one_of_injOn
+#print axioms Goodman.d_nonneg
+#print axioms Goodman.grinshpan_rational_step
+#print axioms Goodman.grinshpan_initial
+#print axioms Goodman.grinshpan_second
+#print axioms Goodman.integrate2_step
+#print axioms Goodman.recurrence_unique
+#print axioms Goodman.transfer_bound
+#print axioms Goodman.transfer_criterion
+#print axioms Goodman.quadratic_transfer3
+#print axioms Goodman.quadratic_transfer4
+#print axioms Goodman.cubic_transfer4
+#print axioms Goodman.quadratic_row3
+#print axioms Goodman.quadratic_bound3
+#print axioms Goodman.quadratic_row4_region
+#print axioms Goodman.conjecture_of_global_transfer
+#print axioms Goodman.conjecture_implies_first
+
+#print axioms Goodman.oddBasis_other
+#print axioms Goodman.oddBasis_at_self
+#print axioms Goodman.quadratic_root_inside
+#print axioms Goodman.no_triple
+#print axioms Goodman.cubic_bound_distinct_roots
+#check Goodman.Conjecture
+#check Goodman.GlobalTransfer
+#check Goodman.FirstNontrivial
+
+#print axioms Goodman.dominant_fiber_inside
+#print axioms Goodman.dominant_fiber_contradiction
+#print axioms Goodman.polynomial_bound_of_regular_fibers
+#print axioms Goodman.koebe_denominator_ne
+#print axioms Goodman.koebe_injOn
+#print axioms Goodman.koebe_atMostValent
+
+#print axioms Goodman.exists_small_avoiding
+#print axioms Goodman.small_separable_fiber
+#print axioms Goodman.enumerate_separable_fiber
+#print axioms Goodman.polynomial_regular_fibers
+#print axioms Goodman.polynomial_bound_of_degree
+#print axioms Goodman.coefficientPolynomial_eval
+#print axioms Goodman.coefficientPolynomial_degree
+#print axioms Goodman.polynomial_leading_bound
+#print axioms Goodman.cubic_row4_first
+#print axioms Goodman.cubic_row4_second
+#print axioms Goodman.cubic_row4_third
+
+#print axioms Goodman.oddBasis_eq_signed_D
+#print axioms Goodman.abs_oddBasis_eq_D
+#print axioms Goodman.koebe_choose_quadratic_step
+#print axioms Goodman.koebe_analyticOnNhd
+#print axioms Goodman.koebe_represents
+#print axioms Goodman.polynomial_comp_atMostValent
+#print axioms Goodman.koebePower_represents
+#print axioms Goodman.koebePower_atMostValent
+#print axioms Goodman.d_diagonal_eq_choose
+#print axioms Goodman.koebePower_goodman_equality
+#print axioms Goodman.koebePower_extremal
+
+#print axioms Goodman.radial_valence
+#print axioms Goodman.radial_analytic
+#print axioms Goodman.radial_represents
+#print axioms Goodman.radial_limit_bound
+#print axioms Goodman.conjecture_of_extended
+#print axioms Goodman.extended_of_conjecture
+#print axioms Goodman.extended_iff_conjecture
+#print axioms Goodman.bound_eq_of_jet
+#print axioms Goodman.conjecture_of_finite_series
+#print axioms Goodman.finite_series_of_conjecture
+#print axioms Goodman.finite_series_iff_conjecture
+#check Goodman.FiniteJetBridge
+#check Goodman.ExtendedConjecture
+
+#print axioms Goodman.truncCoeff_eq
+#print axioms Goodman.truncCoeff_zero
+#print axioms Goodman.taylorPartial_analytic
+#print axioms Goodman.taylorPartial_represents
+#print axioms Goodman.radial_term_le
+#print axioms Goodman.radial_taylor_uniform
+#print axioms Goodman.conjecture_of_compact_stability
+#check Goodman.CompactValenceStability
+
+#print axioms Goodman.factor_distinct_roots
+#print axioms Goodman.eval_linear_factors
+#print axioms Goodman.factor_fiber_tuple
+#print axioms Goodman.boundary_factor_lower
+#print axioms Goodman.polynomial_fiber_domination
+#print axioms Goodman.compact_fiber_subsequence
+#print axioms Goodman.polynomial_collision_limit
+#print axioms Goodman.polynomial_bad_fiber_certificate
+
+#print axioms Goodman.small_power_fiber
+#print axioms Goodman.analytic_local_power_coordinate
+#print axioms Goodman.local_power_coordinate_fibers
+#print axioms Goodman.finite_order_nearby_fibers
+#print axioms Goodman.cluster_product_bound
+#print axioms Goodman.collision_cluster_domination
+#print axioms Goodman.order_ge_of_local_power_bound
+#print axioms Goodman.collision_cluster_order
+#print axioms Goodman.finite_positive_radius
+#print axioms Goodman.disjoint_fiber_union
+#print axioms Goodman.finite_orders_le_valence
+#print axioms Goodman.finite_centers_neighborhoods
+#print axioms Goodman.valence_no_constant_germ
+#print axioms Goodman.collision_certificate_impossible
+#print axioms Goodman.bounded_polynomial_stability
+#print axioms Goodman.uniform_polynomial_stability
+#print axioms Goodman.taylorPartial_as_polynomial
+#print axioms Goodman.conjecture_of_polynomial_stability
+#print axioms Goodman.polynomial_series_iff_conjecture
+#check Goodman.polynomial_series_iff_conjecture
+
+#print axioms Goodman.interior_fiber_card_le
+#print axioms Goodman.exterior_fiber_card_ge
+#print axioms Goodman.small_fiber_exterior_factorization
+#print axioms Goodman.exterior_normalized_factor_bounds
+#print axioms Goodman.exterior_normalized_product_bounds
+
+#print axioms Goodman.local_order_le_valence
+#print axioms Goodman.power_fiber_disk
+#print axioms Goodman.rotational_fiber_obstruction
+#print axioms Goodman.rotational_residue_nonzero
+#print axioms Goodman.rotational_affine_bound
+
+#print axioms Goodman.exterior_root_product_coeff
+#print axioms Goodman.exterior_polynomial_coeff
+#print axioms Goodman.rotational_polynomial_roots_exterior
+#print axioms Goodman.rotational_polynomial_coeff
+#check Goodman.rotational_polynomial_coeff
+
+#print axioms Goodman.exterior_division_jet
+#print axioms Goodman.exterior_multiply_envelope
+#print axioms Goodman.exterior_factor_jet_envelope
+#print axioms Goodman.polynomial_degree_envelope
+#check Goodman.polynomial_degree_envelope
+
+#print axioms Goodman.weighted_exterior_division
+#print axioms Goodman.weighted_exterior_multiply
+#print axioms Goodman.weighted_factor_envelope
+#print axioms Goodman.polynomial_weighted_degree_envelope
+
+#print axioms Goodman.jetPrefix_nonneg
+#print axioms Goodman.scaled_exterior_division
+#print axioms Goodman.scaled_exterior_restore
+#print axioms Goodman.exterior_jet_envelope
+#print axioms Goodman.jetEnvelope_continuous
+#print axioms Goodman.polynomial_jet_envelope
+#print axioms Goodman.single_zero_fiber_family
+
+#print axioms Goodman.horner_difference_identity
+#print axioms Goodman.reverseHorner_norm_le
+#print axioms Goodman.horner_difference_norm_le
+#print axioms Goodman.two_horner_roots_bound
+#print axioms Goodman.reverseHorner_reciprocal
+#print axioms Goodman.horner_majorants_continuous
+#print axioms Goodman.polynomial_two_exterior_bound
+#print axioms Goodman.bivalent_quartic_two_exterior
+#print axioms Goodman.bivalent_quartic_goodman
+#print axioms Goodman.polynomial_coeff_represents
+#print axioms Goodman.finite_array_polynomial_coeff
+#print axioms Goodman.polynomial_coefficients_iff_conjecture
+#print axioms Goodman.polynomial_valence_iff_no_factor
+#check Goodman.polynomial_coefficients_iff_conjecture
+#check Goodman.polynomial_two_exterior_bound
+#check Goodman.bivalent_quartic_goodman
+
+#print axioms Goodman.horner_second_difference_identity
+#print axioms Goodman.horner_second_difference_norm_le
+#print axioms Goodman.three_horner_roots_bound
+#print axioms Goodman.horner_second_moment_continuous
+#print axioms Goodman.polynomial_three_exterior_bound
+#print axioms Goodman.bivalent_quintic_three_exterior
+#print axioms Goodman.bivalent_quintic_goodman_from_four
+#check Goodman.polynomial_three_exterior_bound
+#check Goodman.bivalent_quintic_goodman_from_four
+
+#print axioms Goodman.polynomial_eval_analytic_on
+#print axioms Goodman.polynomial_no_repeated_factor
+#print axioms Goodman.polynomial_valence_iff_no_repeated_factor
+#print axioms Goodman.bivalent_no_double_and_root
+#print axioms Goodman.valence_monotone
+#print axioms Goodman.arbitrary_degree_leading_bound
+#print axioms Goodman.sparse_tail_leading_bound
+#print axioms Goodman.bivalent_quintic_goodman_balanced
+
+#print axioms Goodman.saturated_fiber_quotient_exterior
+#print axioms Goodman.saturated_origin_quotient_bound
+#print axioms Goodman.saturated_origin_coeff_bound
+#print axioms Goodman.affine_valence
+#print axioms Goodman.quinticShift_eval
+#print axioms Goodman.quinticShift_polynomial
+#print axioms Goodman.bivalent_quintic_all_centers
+#print axioms Goodman.bivalent_quintic_critical_center
+#print axioms Goodman.rooted_rotational_nonzero
+#print axioms Goodman.rooted_rotational_coeff
+#print axioms Goodman.bivalent_odd_quintic_third
+#print axioms Goodman.bivalent_odd_quintic_goodman
+
+#print axioms Goodman.bivalent_pair_quotient_exterior
+#print axioms Goodman.quadratic_small_root_of_middle
+#print axioms Goodman.quintic_opposite_pair_bounds
+#print axioms Goodman.quintic_small_pair_third
+#print axioms Goodman.bivalent_quintic_third_uniform
+#print axioms Goodman.bivalent_quintic_goodman
+#print axioms Goodman.saturated_tuple_quotient_exterior
+#print axioms Goodman.saturated_tuple_quotient_coeff
+#check Goodman.bivalent_quintic_goodman
+
+#print axioms Goodman.opposite_pair_factor_exists
+#print axioms Goodman.opposite_factor_exterior
+#print axioms Goodman.opposite_factor_coefficients
+#print axioms Goodman.opposite_factor_low_jet
+#print axioms Goodman.opposite_factor_first_moment
+#print axioms Goodman.power_fiber_count
+#print axioms Goodman.residue_zero_fiber_count
+#print axioms Goodman.bivalent_sextic_tail
+#print axioms Goodman.bivalent_sextic_goodman_from_five
+#print axioms Goodman.bivalent_sextic_fourth_balanced
+#print axioms Goodman.bivalent_sextic_small_pair_third
+#print axioms Goodman.quadratic_sixth_root_of_middle
+#print axioms Goodman.bivalent_sextic_third_uniform
+#check Goodman.bivalent_sextic_third_uniform
+#check Goodman.power_fiber_count
+
+#print axioms Goodman.pair_block_base_bound
+#print axioms Goodman.exterior_pair_block_envelope
+#print axioms Goodman.pairBlockEnvelope_continuous
+#print axioms Goodman.polynomial_pair_block_envelope
+#print axioms Goodman.bivalent_sextic_pair_block
+#print axioms Goodman.bivalent_sextic_fourth_pair_region
+#print axioms Goodman.bivalent_sextic_goodman_critical_origin
+#print axioms Goodman.power_precomp_valence_mono
+#print axioms Goodman.analytic_power_precomp_valence_descent
+#print axioms Goodman.analytic_power_precomp_univalent
+#check Goodman.polynomial_pair_block_envelope
+#check Goodman.analytic_power_precomp_valence_descent
+
+#print axioms Goodman.derivative_roots_closed_disk
+#print axioms Goodman.exterior_quartic_missing_cubic
+#print axioms Goodman.sextic_missing_fifth_pair_third
+#print axioms Goodman.sextic_pair_quotient_degree
+#print axioms Goodman.bivalent_sextic_missing_fifth_third
+#print axioms Goodman.bivalent_sextic_missing_fifth_goodman_third
+#print axioms Goodman.valence_tuple_card_le
+#print axioms Goodman.power_tuple_card_le
+#print axioms Goodman.power_precomp_valence_ascent
+#print axioms Goodman.analytic_power_precomp_valence_iff
+#check Goodman.bivalent_sextic_missing_fifth_third
+#check Goodman.analytic_power_precomp_valence_iff
+
+#print axioms Goodman.bivalent_zero_fiber_split
+#print axioms Goodman.zero_pair_coefficients
+#print axioms Goodman.zero_pair_quotient_degree
+#print axioms Goodman.simple_zero_exterior_bound
+#print axioms Goodman.bivalent_sextic_fourth_annular_zeros
+#print axioms Goodman.bivalent_sextic_missing_third_fifth_fourth
+#print axioms Goodman.bivalent_sextic_missing_third_fifth_goodman
+#print axioms Goodman.diagonal_weight_ge_ratio
+#print axioms Goodman.power_sparse_bound_eq
+#print axioms Goodman.power_sparse_goodman_of_linear_bound
+#check Goodman.bivalent_sextic_missing_third_fifth_goodman
+#check Goodman.power_sparse_goodman_of_linear_bound
+
+#print axioms Goodman.reflect_coeff_in_range
+#print axioms Goodman.reflect_eval_reciprocal
+#print axioms Goodman.exterior_reflect_closed
+#print axioms Goodman.exterior_polar_coeff
+#print axioms Goodman.exterior_polar_roots
+#print axioms Goodman.exterior_polar_weighted_bound
+#print axioms Goodman.disk_cubic_small_constant
+#print axioms Goodman.exterior_quartic_small_cubic
+#print axioms Goodman.bivalent_sextic_missing_fifth_fourth
+#print axioms Goodman.bivalent_sextic_missing_fifth_goodman
+#check Goodman.exterior_polar_weighted_bound
+#check Goodman.bivalent_sextic_missing_fifth_goodman
+
+#print axioms Goodman.disk_cubic_small_constant_rows
+#print axioms Goodman.exterior_quartic_small_cubic_rows
+#print axioms Goodman.sextic_small_fifth_pair_third
+#print axioms Goodman.bivalent_sextic_small_fifth_third
+#print axioms Goodman.bivalent_sextic_small_fifth_goodman_third
+#print axioms Goodman.exterior_polar_degree_le
+#print axioms Goodman.exterior_polar_degree_gap
+#print axioms Goodman.exterior_gap_weighted_bound
+#print axioms Goodman.saturated_origin_gap_weighted_bound
+#check Goodman.bivalent_sextic_small_fifth_goodman_third
+#check Goodman.saturated_origin_gap_weighted_bound
+
+#print axioms Goodman.disk_cubic_two_thirds_rows
+#print axioms Goodman.exterior_quartic_medium_cubic_rows
+#print axioms Goodman.bivalent_sextic_small_fifth_fourth
+#print axioms Goodman.bivalent_sextic_small_fifth_goodman
+#print axioms Goodman.choose_positive_scale
+#print axioms Goodman.d_eq_binomial_product
+#print axioms Goodman.d_positive_scale
+#check Goodman.bivalent_sextic_small_fifth_goodman
+#check Goodman.d_positive_scale
+
+#print axioms Goodman.scaled_goodman_row_transfer
+#check Goodman.scaled_goodman_row_transfer
+
+#print axioms Goodman.sextic_medium_fifth_pair_third
+#print axioms Goodman.bivalent_sextic_medium_fifth_third
+#print axioms Goodman.bivalent_sextic_medium_fifth_goodman_third
+#print axioms Goodman.bivalent_sextic_medium_fifth_balanced_goodman
+#print axioms Goodman.scaled_sparse_goodman_all
+#print axioms Goodman.analytic_power_sparse_goodman
+#check Goodman.bivalent_sextic_medium_fifth_balanced_goodman
+#check Goodman.analytic_power_sparse_goodman
+
+#print axioms Goodman.disk_cubic_three_quarters_rows
+#print axioms Goodman.exterior_quartic_large_cubic_rows
+#print axioms Goodman.bivalent_sextic_medium_fifth_fourth
+#print axioms Goodman.bivalent_sextic_medium_fifth_goodman
+#print axioms Goodman.d_target_mono
+#print axioms Goodman.d_first_binomial
+#print axioms Goodman.d_first_ge_linear
+#print axioms Goodman.horner_majorants_sum
+#print axioms Goodman.polynomial_degree_p_add_two_goodman
+#check Goodman.bivalent_sextic_medium_fifth_goodman
+#check Goodman.polynomial_degree_p_add_two_goodman
+
+#print axioms Goodman.d_first_ge_triangle
+#print axioms Goodman.d_second_ge_double_first
+#print axioms Goodman.horner_second_moment_sum
+#print axioms Goodman.polynomial_degree_p_add_three_goodman
+#print axioms Goodman.exterior_product_second_newton
+#print axioms Goodman.exterior_second_newton
+#print axioms Goodman.exterior_second_two_coefficient_bound
+#print axioms Goodman.bivalent_sextic_simple_zero_goodman
+#check Goodman.polynomial_degree_p_add_three_goodman
+#check Goodman.bivalent_sextic_simple_zero_goodman
+
+#print axioms Goodman.zero_pair_newton_identity
+#print axioms Goodman.zero_pair_newton_third
+#print axioms Goodman.bivalent_sextic_zero_pair_annular_third
+#print axioms Goodman.bivalent_sextic_outer_zero_goodman
+#print axioms Goodman.polynomial_sparse_leading_goodman
+#print axioms Goodman.polynomial_degree_le_p_add_three_goodman
+#print axioms Goodman.polynomial_counterexample_degree_lower
+#check Goodman.bivalent_sextic_outer_zero_goodman
+#check Goodman.polynomial_counterexample_degree_lower
+
+#print axioms Goodman.exterior_product_third_newton
+#print axioms Goodman.exterior_third_newton
+#print axioms Goodman.exterior_third_two_coefficient_bound
+#print axioms Goodman.simple_zero_degree_eight_goodman
+#print axioms Goodman.saturated_origin_goodman_row
+#print axioms Goodman.saturated_origin_degree_three_p_goodman
+#print axioms Goodman.sextic_zero_pair_relative_third
+#print axioms Goodman.bivalent_sextic_relative_zero_goodman
+#print axioms Goodman.bivalent_sextic_balanced_two_fifths_goodman
+#print axioms Goodman.sparse_polynomial_expand_contract
+#print axioms Goodman.expanded_near_degree_goodman
+#print axioms Goodman.sparse_power_near_degree_goodman
+#check Goodman.simple_zero_degree_eight_goodman
+#check Goodman.saturated_origin_degree_three_p_goodman
+#check Goodman.bivalent_sextic_relative_zero_goodman
+#check Goodman.sparse_power_near_degree_goodman
+
+#print axioms Goodman.exterior_product_fourth_newton
+#print axioms Goodman.exterior_fourth_newton
+#print axioms Goodman.exterior_third_four_radius_bound
+#print axioms Goodman.exterior_fourth_small_first_bound
+#print axioms Goodman.simple_zero_degree_nine_goodman
+#print axioms Goodman.polar_choose_comparison
+#print axioms Goodman.exterior_polar_nonleading_bound
+#print axioms Goodman.saturated_origin_polar_gap_goodman
+#print axioms Goodman.saturated_origin_high_gap_goodman
+#check Goodman.simple_zero_degree_nine_goodman
+#check Goodman.saturated_origin_high_gap_goodman
+
+#print axioms Goodman.zero_pair_fourth_newton_identity
+#print axioms Goodman.zero_pair_fourth_newton_bound
+#print axioms Goodman.sextic_zero_pair_relative_fourth
+#print axioms Goodman.bivalent_sextic_relative_zero_complete
+#print axioms Goodman.exterior_small_polar_uniform
+#print axioms Goodman.simple_zero_small_polar_goodman
+#check Goodman.bivalent_sextic_relative_zero_complete
+#check Goodman.simple_zero_small_polar_goodman
+
+#print axioms Goodman.d_first_ge_target
+#print axioms Goodman.d_ge_target
+#print axioms Goodman.polynomial_two_sparse_tail_goodman
+#print axioms Goodman.exterior_fourth_small_first_linear
+#print axioms Goodman.simple_zero_seven_polar_goodman
+#check Goodman.polynomial_two_sparse_tail_goodman
+#check Goodman.simple_zero_seven_polar_goodman
+
+#print axioms Goodman.zero_pair_newton_ratio_bounds
+#print axioms Goodman.bivalent_sextic_small_quotient_first_goodman
+#print axioms Goodman.expanded_goodman_of_rows
+#print axioms Goodman.sparse_power_medium_fifth_goodman
+#print axioms Goodman.expanded_simple_zero_seven_polar_goodman
+#check Goodman.bivalent_sextic_small_quotient_first_goodman
+#check Goodman.sparse_power_medium_fifth_goodman
+#check Goodman.expanded_simple_zero_seven_polar_goodman
+
+#print axioms Goodman.d_target_step_identity
+#print axioms Goodman.quadratic_growth_cross
+#print axioms Goodman.d_ge_quadratic_distance
+#print axioms Goodman.d_ge_quadratic_distance_ge_two
+#print axioms Goodman.three_sparse_weight_rows
+#print axioms Goodman.polynomial_three_sparse_tail_goodman
+#print axioms Goodman.bivalent_sextic_adaptive_quotient_goodman
+#print axioms Goodman.bivalent_sextic_ratio_three_goodman
+#print axioms Goodman.zero_pair_constant_ratio
+#print axioms Goodman.zero_pair_degree_eight_goodman
+#check Goodman.d_ge_quadratic_distance_ge_two
+#check Goodman.polynomial_three_sparse_tail_goodman
+#check Goodman.bivalent_sextic_adaptive_quotient_goodman
+#check Goodman.zero_pair_degree_eight_goodman
+
+#print axioms Goodman.jetPrefix_eq_mass
+#print axioms Goodman.prefix_horner_moments
+#print axioms Goodman.double_prefix_horner_moment
+#print axioms Goodman.four_pair_block_rows
+#print axioms Goodman.d_first_ge_four_pair_weight
+#print axioms Goodman.d_second_ge_triple_first
+#print axioms Goodman.four_pair_weight_rows
+#print axioms Goodman.polynomial_degree_p_add_four_goodman
+#print axioms Goodman.polynomial_degree_le_p_add_four_goodman
+#print axioms Goodman.polynomial_counterexample_degree_five_lower
+#print axioms Goodman.zero_pair_transfer_row
+#print axioms Goodman.zero_pair_degree_nine_goodman
+#check Goodman.four_pair_block_rows
+#check Goodman.polynomial_degree_le_p_add_four_goodman
+#check Goodman.polynomial_counterexample_degree_five_lower
+#check Goodman.zero_pair_degree_nine_goodman
+
+#print axioms Goodman.trivalent_seven_pair_block
+#print axioms Goodman.trivalent_seven_goodman_from_five
+#print axioms Goodman.trivalent_seven_balanced_goodman
+#print axioms Goodman.polynomial_degree_le_p_add_four_goodman_tail
+#print axioms Goodman.trivalent_seven_counterexample_region
+#print axioms Goodman.zero_pair_degree_ten_goodman
+#print axioms Goodman.bivalent_sextic_counterexample_region
+#check Goodman.trivalent_seven_counterexample_region
+#check Goodman.zero_pair_degree_ten_goodman
+#check Goodman.bivalent_sextic_counterexample_region
+
+#print axioms Goodman.exterior_polar_budget_step
+#print axioms Goodman.exterior_iterated_polar_budget
+#print axioms Goodman.saturated_origin_iterated_polar_goodman
+#print axioms Goodman.trivalent_simple_zero_degree_nine_goodman
+#print axioms Goodman.trivalent_seven_zero_pair_goodman
+#print axioms Goodman.trivalent_seven_outer_pair_goodman
+#print axioms Goodman.sextic_zero_pair_small_radius_fourth
+#print axioms Goodman.sextic_fourth_counterexample_radius
+#check Goodman.saturated_origin_iterated_polar_goodman
+#check Goodman.trivalent_simple_zero_degree_nine_goodman
+#check Goodman.trivalent_seven_zero_pair_goodman
+#check Goodman.trivalent_seven_outer_pair_goodman
+#check Goodman.sextic_zero_pair_small_radius_fourth
+#check Goodman.sextic_fourth_counterexample_radius
+
+#print axioms Goodman.cubic_growth_cross
+#print axioms Goodman.d_ge_cubic_distance
+#print axioms Goodman.four_sparse_weight_rows
+#print axioms Goodman.polynomial_four_sparse_tail_goodman
+#print axioms Goodman.sextic_zero_pair_fourth_outer_relative
+#print axioms Goodman.sextic_zero_pair_fourth_ratio
+#print axioms Goodman.sextic_fourth_counterexample_refined
+#print axioms Goodman.exterior_second_ratio_bound
+#print axioms Goodman.triple_zero_coefficients
+#print axioms Goodman.trivalent_triple_zero_fourth
+#print axioms Goodman.trivalent_seven_triple_zero_goodman
+#check Goodman.polynomial_four_sparse_tail_goodman
+#check Goodman.sextic_fourth_counterexample_refined
+#check Goodman.trivalent_seven_triple_zero_goodman
+
+#print axioms Goodman.triple_prefix_horner_moment
+#print axioms Goodman.five_pair_block_rows
+#print axioms Goodman.d_first_choose_previous
+#print axioms Goodman.choose_five_real
+#print axioms Goodman.d_first_ge_five_pair_weight
+#print axioms Goodman.d_second_ge_six_first
+#print axioms Goodman.five_pair_weight_rows
+#print axioms Goodman.polynomial_degree_p_add_five_goodman
+#print axioms Goodman.polynomial_degree_le_p_add_five_goodman
+#print axioms Goodman.polynomial_counterexample_degree_six_lower
+#print axioms Goodman.quadrivalent_nine_goodman_tail
+#print axioms Goodman.pentavalent_ten_goodman_tail
+#print axioms Goodman.polynomial_degree_le_p_add_five_goodman_tail
+#print axioms Goodman.centeredPolynomial_eval
+#print axioms Goodman.centeredPolynomial_degree_le
+#print axioms Goodman.centeredPolynomial_valence
+#print axioms Goodman.centeredPolynomial_coeff_zero
+#print axioms Goodman.centeredPolynomial_coeff_one
+#print axioms Goodman.centered_degree_five_goodman
+#print axioms Goodman.centered_saturated_coeff_bound
+#print axioms Goodman.bivalent_sextic_critical_center_rows
+#print axioms Goodman.strict_level_crossing
+#print axioms Goodman.real_crossing_valence_budget
+#print axioms Goodman.aligned_sextic_not_bivalent
+#check Goodman.polynomial_degree_le_p_add_five_goodman
+#check Goodman.polynomial_degree_le_p_add_five_goodman_tail
+#check Goodman.bivalent_sextic_critical_center_rows
+#check Goodman.real_crossing_valence_budget
+#check Goodman.aligned_sextic_not_bivalent
+
+#print axioms Goodman.aligned_sextic_family_not_bivalent
+#print axioms Goodman.quadrivalent_nine_goodman_first_balanced
+#print axioms Goodman.pentavalent_ten_goodman_first_balanced
+#print axioms Goodman.quadrivalent_nine_goodman_balanced
+#print axioms Goodman.pentavalent_ten_goodman_balanced
+#check Goodman.aligned_sextic_family_not_bivalent
+#check Goodman.quadrivalent_nine_goodman_first_balanced
+#check Goodman.pentavalent_ten_goodman_first_balanced
+#check Goodman.quadrivalent_nine_goodman_balanced
+#check Goodman.pentavalent_ten_goodman_balanced
+
+#print axioms Goodman.aligned_sextic_perturbation_not_bivalent
+#print axioms Goodman.aligned_sextic_full_radius_not_bivalent
+#print axioms Goodman.valence_6_degree_12_goodman_tail
+#print axioms Goodman.valence_6_degree_12_goodman_balanced
+#print axioms Goodman.valence_7_degree_13_goodman_tail
+#print axioms Goodman.valence_7_degree_13_goodman_balanced
+#print axioms Goodman.valence_8_degree_14_goodman_all
+#print axioms Goodman.valence_4_degree_9_counterexample_region
+#print axioms Goodman.valence_5_degree_10_counterexample_region
+#check Goodman.aligned_sextic_perturbation_not_bivalent
+#check Goodman.aligned_sextic_full_radius_not_bivalent
+#check Goodman.valence_6_degree_12_goodman_tail
+#check Goodman.valence_6_degree_12_goodman_balanced
+#check Goodman.valence_7_degree_13_goodman_tail
+#check Goodman.valence_7_degree_13_goodman_balanced
+#check Goodman.valence_8_degree_14_goodman_all
+#check Goodman.valence_4_degree_9_counterexample_region
+#check Goodman.valence_5_degree_10_counterexample_region
+
+#print axioms Goodman.valence_9_degree_15_goodman_all
+#print axioms Goodman.valence_9_degree_16_goodman_all
+#print axioms Goodman.valence_8_degree_15_goodman_tail
+#print axioms Goodman.valence_8_degree_15_goodman_balanced
+#print axioms Goodman.valence_6_degree_12_counterexample_region
+#print axioms Goodman.valence_7_degree_13_counterexample_region
+#print axioms Goodman.valence_8_degree_15_counterexample_region
+#print axioms Goodman.real_open_crossing_valence_budget
+#print axioms Goodman.real_boundary_bump_not_bivalent
+#print axioms Goodman.real_boundary_factor_not_bivalent
+#print axioms Goodman.aligned_power_full_unit_radius_not_bivalent
+#print axioms Goodman.choose_six_real
+#print axioms Goodman.d_first_ge_six_pair_weight
+#print axioms Goodman.d_second_ge_ten_first
+#print axioms Goodman.six_pair_weight_le_ten_first
+#print axioms Goodman.six_pair_weight_rows_uniform
+#check Goodman.valence_9_degree_15_goodman_all
+#check Goodman.valence_9_degree_16_goodman_all
+#check Goodman.valence_8_degree_15_goodman_tail
+#check Goodman.valence_8_degree_15_goodman_balanced
+#check Goodman.valence_6_degree_12_counterexample_region
+#check Goodman.valence_7_degree_13_counterexample_region
+#check Goodman.valence_8_degree_15_counterexample_region
+#check Goodman.real_open_crossing_valence_budget
+#check Goodman.real_boundary_bump_not_bivalent
+#check Goodman.real_boundary_factor_not_bivalent
+#check Goodman.aligned_power_full_unit_radius_not_bivalent
+#check Goodman.choose_six_real
+#check Goodman.d_first_ge_six_pair_weight
+#check Goodman.d_second_ge_ten_first
+#check Goodman.six_pair_weight_le_ten_first
+#check Goodman.six_pair_weight_rows_uniform

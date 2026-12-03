@@ -1,0 +1,3 @@
+# Revision 19b — Raw shear constructor repair
+
+The revision 19 Windows build compiled JointCover19 but reported three redundant-tactic warnings at RawShear19.lean line 40 and a structure-literal parser error at line 68. Removed the unreachable `<;> ring`, replaced the structure literal with the positional constructor in the exact field order of ThreeAxisInputs15, and made the remaining logarithmic goal explicit. No theorem statements, assumptions, numerical certificates or bounds changed. No lint suppression or admitted proofs were added. The original 45 other Lean files are unchanged. Lean verification of this repair is pending on the Windows host.

@@ -1,4 +1,4 @@
-# HadamardResearch — R15 incremental update
+# HadamardResearch — R20 cumulative update
 
 Research objective: solve the real ±1 maximal determinant problem, including the Hadamard existence conjecture at multiples of four and exact maxima for all other orders. Immediate concrete target: certify or improve the published order-23 lower record, the first unresolved exact determinant order in Wikipedia/OEIS. Merely proving a finite maximum exists is not a solution.
 
@@ -81,3 +81,15 @@ Eight more full matrix-level certificate implementations (R16 representative IDs
 R17 host: all eight new edited-template exclusions, the sorted template upper theorem and RecordTotal compiled without warnings; TemplateClassUpper alone failed. R18 fixes the Fin successor order, explicitly types the two finite casts in congrArg, uses a proposition-local let for the Fintype instance and replaces deprecated push_neg.
 
 Eight more edited-template matrix exclusions (IDs 3, 8, 10, 11, 12, 13, 17, 23) are generated from the independently checked R16 certificates. The 17 matrix-level implementations leave 55 other representatives with Python-only checks. RecordAttenuation introduces T=50I-J, det T=27*50^22, tr(TGT^T)=2500*529-77*S. If S>=1585, the normalized determinant ceiling is 662588352, below the record. Since S is the sum of 23 odd squares, S≡7 mod 8. Combined with R17 the proposed above-record necessary interval is 87<=S<=1583. These are conditional restrictions, not a stronger global upper bound. New Lean proofs require host compilation.
+
+
+## Revision 19
+
+R18 host completed all 100 modules with zero reported warnings or errors and 329 audited declarations. The arbitrary pure-template exclusion is certified, as are the first 17 edited-template representatives and the total Gram interval. R19 adds eight representative exclusions (18,19,20,25,26,27,33,34), chosen by small profile-domain size. All earlier mathematical modules remain unchanged.
+
+SignedDirections transports the certified interval and congruence to every signed row direction s: if a sign matrix exceeds the record, 87 <= s^T G s <= 1583 and s^T G s = 7 mod 8, for every sign vector s. This is a necessary search constraint, not a new unconditional bound. PaleySeeds introduces concrete witnesses at orders 12 and 20 and a general seed-doubling theorem, establishing exact unrestricted maxima for the infinite families 12*2^k and 20*2^k upon compilation. All new Lean claims await host verification; no new order-23 global upper bound is claimed.
+
+Independent signed-direction sweep: 1,682,416 sign-reversal-reduced profiles over all 72 representatives; minimum 199, maximum 1087, no additional exclusion by the certified [87,1583] interval. This is a negative computational result, not a formal completeness theorem.
+
+## R20 deployment
+The ZIP contains all changes since R18, including the previously delivered R19 modules. Apply directly over R18 or R19. No dependency directories or setup script replacement are included; the successful Codespaces cache configuration is preserved. R18 passed the clean Codespaces build and 329-declaration audit. R19 and R20 additions await Lean verification. R20 targets the unrestricted normalized upper bound 997670379 (not yet certified).

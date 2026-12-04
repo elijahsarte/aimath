@@ -195,3 +195,18 @@ Eight more full matrix-level certificate implementations (R16 representative IDs
 R17 host: all eight new edited-template exclusions, the sorted template upper theorem and RecordTotal compiled without warnings; TemplateClassUpper alone failed. R18 fixes the Fin successor order, explicitly types the two finite casts in congrArg, uses a proposition-local let for the Fintype instance and replaces deprecated push_neg.
 
 Eight more edited-template matrix exclusions (IDs 3, 8, 10, 11, 12, 13, 17, 23) are generated from the independently checked R16 certificates. The 17 matrix-level implementations leave 55 other representatives with Python-only checks. RecordAttenuation introduces T=50I-J, det T=27*50^22, tr(TGT^T)=2500*529-77*S. If S>=1585, the normalized determinant ceiling is 662588352, below the record. Since S is the sum of 23 odd squares, S≡7 mod 8. Combined with R17 the proposed above-record necessary interval is 87<=S<=1583. These are conditional restrictions, not a stronger global upper bound. New Lean proofs require host compilation.
+
+
+## Revision 19
+
+R18 host completed all 100 modules with zero reported warnings or errors and 329 audited declarations. The arbitrary pure-template exclusion is certified, as are the first 17 edited-template representatives and the total Gram interval. R19 adds eight representative exclusions (18,19,20,25,26,27,33,34), chosen by small profile-domain size. All earlier mathematical modules remain unchanged.
+
+SignedDirections transports the certified interval and congruence to every signed row direction s: if a sign matrix exceeds the record, 87 <= s^T G s <= 1583 and s^T G s = 7 mod 8, for every sign vector s. This is a necessary search constraint, not a new unconditional bound. PaleySeeds introduces concrete witnesses at orders 12 and 20 and a general seed-doubling theorem, establishing exact unrestricted maxima for the infinite families 12*2^k and 20*2^k upon compilation. All new Lean claims await host verification; no new order-23 global upper bound is claimed.
+
+Independent signed-direction sweep: 1,682,416 sign-reversal-reduced profiles over all 72 representatives; minimum 199, maximum 1087, no additional exclusion by the certified [87,1583] interval. This is a negative computational result, not a formal completeness theorem.
+
+## Revision 20 — variance of the Gram spectrum
+The clean Linux Codespaces R18 build completed 100/100 modules and all 329 standard-axiom audits; the dashboard dependency override worked. R20 is cumulative from R18 and incorporates R19, whose compilation has not yet been observed. No dependency setup script is replaced.
+For any order-23 sign matrix A, the real positive semidefinite Gram G has trace 529, and trace(G^2) >= 23*551 because diagonal entries are 23 and all off-diagonal entries are odd. Its eigenvalues x_i are nonnegative, sum to 529, and satisfy sum (x_i-23)^2 >= 506.
+If all x_i <= 40, set y_i=sqrt(x_i/23). Then 0<=y_i<=4/3, sum y_i^2=23, and (x_i-23)^2 <= (529*49/9)*(y_i-1)^2. Consequently sum y_i <= 23-99/1127. AM-GM on y gives det G <= 23^23*(1-99/(23*1127))^46. Exact lattice rounding gives normalized ceiling 997670379. If some x_j >= 40, multiply that eigenvalue by 489/880 before AM-GM; the new sum is at most 23*489/22, so det G <= 40*(489/22)^22. This yields normalized ceiling 986547618. The maximum of the two is 997670379, or 4184532861321216 unnormalized, a proposed unrestricted improvement of 3.6% over R18, not a literature improvement.
+The scalar and matrix bridge modules separate the new spectral argument from existing proofs. Exact Python rational inequalities and sample Gram computations are checked independently. No new Lean result is certified until the remote audit passes.

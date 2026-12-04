@@ -318,11 +318,13 @@ def main():
         emit('All 16 conditional scalar modular-moment certificates audited; full nonsingular (5,5,5,8) Gram exclusion and general weighted-label inverse profile bridge audited.')
         emit('Order 23: certified unrestricted exceptional-dichotomy upper bound 4441601858338816 (normalized 1058960404).')
         emit('Order 23: certified unrestricted energy-dichotomy upper bound 4341624607866880 (normalized 1035123970).')
+        emit('Order 23: certified unrestricted spectral-variance upper bound 4184532861321216 (normalized 997670379).')
         emit('All 16 nonsingular concrete pure-template Gram exclusions and relabeling transport audited; sorted partition scalar square sieve audited; sorted pure-template determinant formula and record-level exclusion audited.')
         emit('Above-record matrices: every Gram column energy at most 1039; non-template structural dichotomy audited.')
-        emit('Pure-template bound for occupied equivalence-class labels audited; above-record parity-normalized matrices require a defect. Local three-row defect bounds audited. Grouped inverse compression and seventeen edited-template matrix exclusions audited; all 72 representative single-pair exclusions independently checked in Python, not all Lean-certified. Unrestricted non-template search remains open.')
+        emit('Pure-template bound for occupied equivalence-class labels audited; above-record parity-normalized matrices require a defect. Local three-row defect bounds audited. Grouped inverse compression and twenty-five edited-template matrix exclusions audited; all 72 representative single-pair exclusions independently checked in Python, not all Lean-certified. Unrestricted non-template search remains open.')
         emit('Record-level pruning: total Gram sum at most 86 forces normalized score at most 662527823; an above-record matrix has total Gram sum at least 87.')
         emit('Record-level total Gram interval: 87 <= S <= 1583 and S congruent to 7 modulo 8 for any above-record sign matrix.')
+        emit('Every signed Gram direction of an above-record matrix lies in [87,1583] and is 7 modulo 8; Paley seed families 12*2^k and 20*2^k attain the classical global bound.')
         emit('Verified: Gram identities, parity, necessary order, tensor closure, finite maxima, scalar upper-bound reductions, odd-order parity normalization, pentagonal cuts, row-sign determinant invariance, exact rational LU witness, two-row principal-minor restrictions, determinant divisibility, binary bordering, balanced-template square obstruction, Sylvester power-of-two construction, binary bordering determinant identity, normalized upper reduction, three-row Gram-minor bounds, reverse binary reduction, PSD trace/determinant inequality and the classical Hadamard bound.')
         return 0
     except KeyboardInterrupt:

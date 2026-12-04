@@ -1,6 +1,6 @@
-=== HADAMARD RESEARCH / REVISION 18 ===
-PASS: 100 Lean sources match the manifest; no forbidden shortcuts
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR18/tests/exact_checks.py
+=== HADAMARD RESEARCH / REVISION 20 ===
+PASS: 112 Lean sources match the manifest; no forbidden shortcuts
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR20/tests/exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -20,10 +20,12 @@ R15: single-pair perturbation cases 544203; above record 64566; lattice square-c
 R16: 72 edited-template representatives; 1682416 sign-reversal-reduced profiles, 2199 admissible, 7 empty; all 72 modulo-3 exclusions independently checked (not Lean)
 R17: 8 additional edited-template proof candidates, 77520 full-domain polynomial comparisons; total-Gram cutoff 86 gives normalized 662527823 (Lean pending)
 R18: 8 additional edited-template proof candidates, 103112 full-domain polynomial comparisons; high total-Gram cutoff 1585 gives normalized 662588352 (Lean pending)
-PASS: 3317324 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (13.55s)
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR18/tests/build_flow_checks.py
+R19: 8 new edited-template proofs, 129600 full-domain polynomial comparisons; 1682416 signed directions across 72 representatives, no additional cut exclusions; Paley seeds 12 and 20 checked (new Lean proofs pending)
+R20: exact rational spectral ceilings 997670379 and 986547618 normalized; full unrestricted variance target 997670379 (Lean pending)
+PASS: 5139123 cumulative independent exact checks (not a Lean build)
+EXIT CODE: 0 (17.88s)
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR20/tests/build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.81s)
+EXIT CODE: 0 (1.03s)
 UNVERIFIED: Lean was not run. No kernel-certified result.
 FINAL STATUS: PYTHON_CHECKS_ONLY

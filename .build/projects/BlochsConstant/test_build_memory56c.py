@@ -76,8 +76,9 @@ class BuildMemory56c(unittest.TestCase):
                            FakeProcess('Build completed successfully.\n'),
                            FakeProcess('Build completed successfully.\n'),
                            FakeProcess('error: final graph failure\n',1)],4)
-        self.assertEqual(calls[1].args[0], ['lake','build','+BlochFresh.GreenMeasurableCore56'])
-        self.assertEqual(calls[2].args[0], ['lake','build','+BlochFresh.ConditionalShift56'])
+        sources = set(v.project_lean_inventory(v.ROOT)[0])
+        self.assertEqual(calls[1].args[0], v.build_plan(sources, True)[0][1])
+        self.assertEqual(calls[2].args[0], v.build_plan(sources, True)[1][1])
         self.assertEqual(calls[3].args[0][:3], ['lake','build','BlochFresh'])
 
 if __name__ == '__main__':

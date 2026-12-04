@@ -688,6 +688,13 @@
       "kind": "external_exact_certificate",
       "scope": "Existing radiusCovered47 rectangles at R=59/100 only when all antipodal projections are at least 0.4485705; no global radius asserted."
     },
+    "BlochFresh.radius_projection57": {
+      "basis": "Full exact replay at 560701/1250000, 32 additional rational dual records, same threshold and shifted case; replay_radius57.py and RESEARCH57.md.",
+      "checker": "replay_radius57.py",
+      "file": "BlochFresh/ConditionalShift57.lean",
+      "kind": "external_exact_certificate",
+      "scope": "Existing radiusCovered47 rectangles at R=59/100 only when every antipodal projection is at least 0.4485705; no global radius asserted."
+    },
     "BlochFresh.regional09_circle_data": {
       "basis": "Exact rational arc covering with polynomial and derivative Lipschitz bounds; 415 certified arcs in revision 09",
       "checker": "regional_certificate09.py",
@@ -777,9 +784,9 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural56c-MemoryAwareIncrementalBuild",
+  "revision": "Structural57-TargetedDualAndAreaTransport",
   "sha256": {
-    "BlochFresh.lean": "ba7fb01b6a4a07c74fc47af5ba07d3339029512b6783e1c29c086739439a80d2",
+    "BlochFresh.lean": "4e9b01b26b53213d3cdfe478732ba2a00cb648ca8428c74a41cb27e702e61743",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
     "BlochFresh/AdaptiveMomentCover35.lean": "7c4f5a92c6782c353ce240b470630b678c5131127e6d4770c99bea306586cd15",
     "BlochFresh/AdaptiveMomentCover36.lean": "50dc57c3621d957e39fb418b696239dcbea0b4d81acf1f71b3092adb4f047cbb",
@@ -804,6 +811,7 @@
     "BlochFresh/ConditionalShift54.lean": "62e7edc501f1f67752fe174beb4cbd073a8e55b40016ac88405b36fcf38362f1",
     "BlochFresh/ConditionalShift55.lean": "0e5203c8847b381a2f10d54c9ecdfe0ec1a8cd9ff7b88b283488b5392ab50b55",
     "BlochFresh/ConditionalShift56.lean": "dd0ba1c24b201d48f7ebe8e687cc262217163beb7c0fa35572899145bc536d3b",
+    "BlochFresh/ConditionalShift57.lean": "3a9b4bf4a7cdb6c6cded948632767cc92a90ecd8e89bf5ae53200fa5bef51b0f",
     "BlochFresh/ContourCover.lean": "d7f04ccdcc1072ec81acefeeae3febf5060db68c6a666876a858756311f71dcf",
     "BlochFresh/ContourInverse.lean": "2d64b0f9aba1a87966e703bbe5452fd05ce5e19e9c784bac1e311765f26d84fe",
     "BlochFresh/Core.lean": "d725840329a18607d5b5d93fac842437af86f771db566a3143e34bff75f89a23",
@@ -834,6 +842,7 @@
     "BlochFresh/Frontier27.lean": "f5f22db78707086ded4ffe0fee2797daf6adbcbc61a72e5c4035876aaab8e384",
     "BlochFresh/GreenActualCorrection45.lean": "3bbb3808498053fbaaf67d91307d591c015c5659eae403f6b8244e88dee9c830",
     "BlochFresh/GreenActualTransport44.lean": "d4a4549ab0377793485de274079f9e7136e636dd4edfb7683014647c6835df55",
+    "BlochFresh/GreenAreaTransport57.lean": "31bfb7f20853a0c46a7f65f17f9bab3f10f500492d4d54528b79211839197f9d",
     "BlochFresh/GreenCoercivity33.lean": "129a0c9c647ec38491076ae55df44b68ed69f63f2251aa09bef028aeefa4aa99",
     "BlochFresh/GreenConformalSupport47.lean": "72dd5590523b36d9cd73d278ff9df4c09d5601b4a632bd1c718e17c7d93fe862",
     "BlochFresh/GreenCore55.lean": "829bd404e3c46784b94a6abc6a3fc30dc092bf8b2475acd07191734e6c7a237f",
@@ -968,6 +977,7 @@
     "RESEARCH54.md": "343cc08fb7bf4934ca927f8de77d3cd60cd00de05be9d5c4ae27122fa4c09e69",
     "RESEARCH55.md": "188a1b21fcab311db2b7ba361f3a0312137429fc9e041072b20db7c43addaf70",
     "RESEARCH56.md": "4e1afe881e6b91da695d5aed6033e2207f0f8a463c898994a6df841d7776b344",
+    "RESEARCH57.md": "acbb3d5aeb3365f4e7585d13f7bb7389f047eecd12caa57df82fc71922a66075",
     "adaptive_cover19.py": "cd90d406612db9572983fb30abcf0f0954d95c6733ad481b15d45d9f73c3e96e",
     "adaptive_cover20.py": "c0516dca12633c1da801bd7a4a225b8368bc6ca7cdf24ea54a3d957d00f8e2ed",
     "adaptive_cover21.py": "24567e1f1865d95b37e28cc2ade75cf1f6f484970cdcf665bb8722664c14d9ab",
@@ -985,6 +995,7 @@
     "conditional52.py": "3ff9f669c4bd767b86728ca4ddfb0ad9e526d9f39b09e67c0b6a14f786fb643d",
     "conditional54_data.json": "07066da516909ff05bc5795f29635969d78f3f134fad19f2f0d70e3c82a49bda",
     "conditional56_data.json": "3ac34c6f7b9d8a5a0359d9b294ef28e43326709d8b995d9116c0c758f125afcd",
+    "conditional57_data.json": "099b4761eb13db12c28636f287fe0a168f7ef7580fa5f020e059f72e88aa6b55",
     "conditional_coefficients52.json": "e3194cc6da375bd69f9b3e2465f905cacaf938eb4717a78f53e88eec4cf50025",
     "conditional_cover52.py": "8158df6e6dcf34dde0481869ca99f7cdfae6118e1dbf2ad4e658a8191f2edc12",
     "conditional_cover52_data.json": "37f36a9458b440dd528629da417c331ba70c5538c7a2a90478ead1a826034667",
@@ -1024,6 +1035,7 @@
     "discover44.py": "6dd2fc054b2aaecf043ed01bf0aa462dfcc322dadacc920d3731de588c196b0b",
     "discover54.py": "232e6b48cf991ad448bf0c0dd875908f6ddcfc0ae1ba751f6fdcb27badae25b4",
     "discover56.py": "436e0b2631b0cdda77d007ee88ae8f6802bb369b1c38a8389a2db20870662e4b",
+    "discover57.py": "d1019820a835fd5d92e1c6d28382eb09e9469c539c58867dfa010d28dc2fe668",
     "discover_antipodal41.py": "a84d3194098936731da2b3ac6db16bd942592f967cac36c6d6dfbbd147ef06d3",
     "discover_antipodal43.py": "a03c5f6dc12ec9941a8f85dc41e05d72a3ea657e2f7e803479b65c407277f511",
     "discover_conditional52.py": "1909c716d52db57cf1b4d559842a30a74b780917f40a4444439b2d94326d4d5e",
@@ -1054,6 +1066,7 @@
     "frontier36.json": "9a932191a6d2c16c7070fe54c27cf2423f75a69960126d580b829b988b84cfc4",
     "frontier54.json": "c49b46d44ad2cd10c0ff74b5c26a6077cb21b37cb8313e05ec057d5aa1d90257",
     "frontier56.json": "6cb318607da153b7e2aae193460e585ec30fba6bb2ff2df4cdf5bab1573401e6",
+    "frontier57.json": "f6d298a45ee23764912cc808eefceb82403ac54d3927e00576c59b8e6b4c6005",
     "joint18.py": "de2bfb2560493b4d05892821c9c54956c8707eb36e65c50593f88b586abf2166",
     "joint_canonical20.json": "588544af092cbdafebf7ad035d91168759d6a4bf20ae52aa016cefb688ec88f1",
     "joint_corners19.json": "54312a5497811b8afb4650fd9e29f138e8c32f0de95139844a3f29300ad1b9dc",
@@ -1130,6 +1143,7 @@
     "replay_radius53.py": "c8d92af6803157daeaa94bd2b2dc794e647797be0142ccc066c12b335cdf2876",
     "replay_radius54.py": "df1742e0a3299fe940b5c446c97c1a8b5f574bc27fb13b7d3ac483edfb2baa0e",
     "replay_radius56.py": "e0c5ae0aa61d6079ef5199a8a7ae34cc157470fbd25b8f793fe0af3628185892",
+    "replay_radius57.py": "925bb2ab45102f4d3fffdfe605337a15153da9603c20e9e85eefcf38289c3672",
     "research13.py": "b76b178c051907876eaf13445666d389d9eff614b58e5481c4e175a1ed647af7",
     "research14.py": "796518039d9ff318750fd46532ab72b872bc99113e25a9a52e4c7f8e642bd121",
     "research15.py": "007c7eb3490c5715eafca1a7672077dadb270d4046e0f4688c50121d3077e49a",
@@ -1176,7 +1190,7 @@
     "tensor50.py": "c59ffdd3009bf9b4b51f255c761dace02fc732ec3b1c494804324bb91b771576",
     "tensor52.py": "910ef9e8231ecb2afafac23e953f8e97cb9b718c4a235233055b5369d5e2a584",
     "test_bounds_report.py": "b7f601b894aaf6910b7e870d8dc6e14d0d94565efb0fad35ae3214a69b182709",
-    "test_build_memory56c.py": "10398e93083fd9f7bf558476bc53882df91ae09685c79ae63d0c32edc5d602fd",
+    "test_build_memory56c.py": "e09e3c35854ca324d46c3e59ead7a0a56a79e1cda0896276ab37b28395e1b056",
     "test_critical_slit12.py": "2210516d04b81293c5bc0ae19f4c5bba1d860bc7345f1d486ad68b0b384a9e36",
     "test_inventory13b.py": "4fc4fd2aac16736b2d3d9d8ad126c1f869717607de50fc37234ae72009805813",
     "test_replay16.py": "6d40e57afca0b8bcb81426559c774974792d973dd8b80fcec0daa6089305b398",
@@ -1223,9 +1237,10 @@
     "test_research54.py": "916c2df23bb5cb340e824a7d65270ab84e128be4b29d4e2b75109994f87ca253",
     "test_research55.py": "5e110031a02305619e1f32093b94f0de1958f0d673d2ef54888d8caa5af2235e",
     "test_research56.py": "c2650da62d036ffd4bd9d7f575067c361e3216ad6ddb62f47994a5d9c0ab9095",
+    "test_research57.py": "111a48ba8e56f02c9c1412bcbebcb7ff7f73b3ee8f5d17571374ef04553cd0f8",
     "three_shear15.py": "fb91cd7dd194f51b1c4f2d56f604e360cf8241746a8294d2c93a9b3925f7b303",
     "upper29.py": "2e70b66de7098a4a9357ceadae59e29faf2c969bca6133d1d9638e7ffec559c9",
-    "verify_build.py": "a79e5c7cec26d8af70a699ec19eec113fc5da8a6262b858ed5323630fd97cb25",
+    "verify_build.py": "fa3e894f666a3796878f83647dfd424f1b104b90fc93216316e41fe9489220a4",
     "wide_cover19.py": "3372b520ced84ef0af73b1dc7f37fab802f1953debb6d1dcb045a73acc932bb8"
   }
 }

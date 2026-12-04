@@ -118,6 +118,8 @@ public import BlochFresh.ConditionalShift55
 public import BlochFresh.GreenCore55
 public import BlochFresh.ConditionalShift56
 public import BlochFresh.GreenMeasurableCore56
+public import BlochFresh.GreenAreaTransport57
+public import BlochFresh.ConditionalShift57
 
 #print axioms BlochFresh.paper_interval
 #print axioms BlochFresh.scalar_gain

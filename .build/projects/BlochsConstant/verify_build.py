@@ -67,7 +67,7 @@ def validate_registry(manifest):
         if data['file'] not in manifest['sha256'] or not data['file'].endswith('.lean'):
             raise ValueError('External axiom source not hash-registered: ' + name)
         if data['kind'] == 'external_exact_certificate':
-            if data.get('checker') not in {'regional_certificate09.py', 'feasible11.py', 'radial15.py', 'radial17.py', 'joint18.py', 'joint_cover19.py', 'wide_cover19.py', 'canonical_cover20.py', 'moment21.py', 'cover21.py', 'envelope22.py', 'cover23.py', 'cover24.py', 'cover25.py', 'cover26.py', 'cover27.py', 'cover28.py', 'cover29.py', 'cover30.py', 'cover31.py', 'cover32.py', 'cover33.py', 'cover34.py', 'cover35.py', 'cover36.py', 'cover37.py', 'cover38.py', 'cover39.py', 'cover40.py', 'cover41.py', 'cover42.py', 'cover43.py', 'cover44.py', 'cover45.py', 'cover46.py', 'replay_radius47.py', 'replay_radius48.py', 'replay_radius49.py', 'replay_radius50.py', 'replay_radius51.py', 'replay_radius52.py', 'replay_radius53.py', 'replay_radius54.py', 'replay_radius56.py'} or data['checker'] not in manifest['sha256']:
+            if data.get('checker') not in {'regional_certificate09.py', 'feasible11.py', 'radial15.py', 'radial17.py', 'joint18.py', 'joint_cover19.py', 'wide_cover19.py', 'canonical_cover20.py', 'moment21.py', 'cover21.py', 'envelope22.py', 'cover23.py', 'cover24.py', 'cover25.py', 'cover26.py', 'cover27.py', 'cover28.py', 'cover29.py', 'cover30.py', 'cover31.py', 'cover32.py', 'cover33.py', 'cover34.py', 'cover35.py', 'cover36.py', 'cover37.py', 'cover38.py', 'cover39.py', 'cover40.py', 'cover41.py', 'cover42.py', 'cover43.py', 'cover44.py', 'cover45.py', 'cover46.py', 'replay_radius47.py', 'replay_radius48.py', 'replay_radius49.py', 'replay_radius50.py', 'replay_radius51.py', 'replay_radius52.py', 'replay_radius53.py', 'replay_radius54.py', 'replay_radius56.py', 'replay_radius57.py'} or data['checker'] not in manifest['sha256']:
                 raise ValueError('Exact certificate lacks a supported hash-registered checker: ' + name)
     return registry
 
@@ -132,6 +132,8 @@ def verify_external_certificates(registry):
             from cover37 import certify
         elif name == 'cover38.py':
             from cover38 import certify
+        elif name == 'replay_radius57.py':
+            from replay_radius57 import certify
         elif name == 'replay_radius56.py':
             from replay_radius56 import certify
         elif name == 'replay_radius54.py':
@@ -408,6 +410,22 @@ def lower42_audit(output, registry, verified):
                 'lp_projection42', 'moment_projection42', 'partition42'}
     required = {'BlochFresh.' + n for n in required}
     for m in re.finditer(r"'BlochFresh\.global_lower42' depends on axioms:\s*\[([^\]]*)\]", output):
+        names = {resolve_reported_axiom(n.strip(), theorem, registry) for n in m.group(1).split(',') if n.strip()}
+        if names - ALLOW_AXIOMS != required:
+            continue
+        if all(registry[n]['kind'] in {'classical_theorem','published_theorem','external_exact_certificate'} and
+               (registry[n]['kind'] != 'external_exact_certificate' or registry[n]['checker'] in verified) for n in required):
+            return True
+    return False
+
+
+def lower57_audit(output, registry, verified):
+    """Promotion needs the named theorem, no research hypotheses, and replayed certificates."""
+    theorem = 'BlochFresh.global_lower57'
+    required = {'canonical_representative20', 'center_from_radius47', 'radial_simple_fiber17',
+                'radius_projection57', 'radius_partition47', 'shifted_projection56', 'shifted_simple_fiber52'}
+    required = {'BlochFresh.' + n for n in required}
+    for m in re.finditer(r"'BlochFresh\.global_lower57' depends on axioms:\s*\[([^\]]*)\]", output):
         names = {resolve_reported_axiom(n.strip(), theorem, registry) for n in m.group(1).split(',') if n.strip()}
         if names - ALLOW_AXIOMS != required:
             continue
@@ -732,9 +750,10 @@ def build_plan(expected_lean, serial):
     if serial:
         # Separate invocations wait for process exit before loading the other
         # large import closure. Lake still performs dependency trace validation.
-        for rel in ('BlochFresh/GreenMeasurableCore56.lean',
-                    'BlochFresh/ConditionalShift56.lean'):
-            if rel in expected_lean:
+        for choices in (('BlochFresh/GreenAreaTransport57.lean', 'BlochFresh/GreenMeasurableCore56.lean'),
+                        ('BlochFresh/ConditionalShift57.lean', 'BlochFresh/ConditionalShift56.lean')):
+            rel = next((r for r in choices if r in expected_lean), None)
+            if rel is not None:
                 module = rel[:-5].replace('/', '.')
                 plan.append(('LOW-MEMORY STAGE: ' + module,
                              ['lake', 'build', '+' + module]))
@@ -982,6 +1001,7 @@ def main():
     print('\nBUILD GATE: PASS — all inventoried modules built or validated by Lake with zero warnings and errors; reported axiom audits passed.', flush=True)
     print('Explicit hypotheses and external axiom dependencies retain their recorded scope; build success alone does not certify a new global bound.')
     print('Exact target calculation:', json.dumps(targets_result, sort_keys=True), flush=True)
+    promoted57 = lower57_audit('\n'.join(build_logs), registry, verified)
     promoted56 = lower56_audit('\n'.join(build_logs), registry, verified)
     promoted55 = lower55_audit('\n'.join(build_logs), registry, verified)
     promoted54 = lower54_audit('\n'.join(build_logs), registry, verified)
@@ -1011,7 +1031,12 @@ def main():
     promoted30 = lower30_audit('\n'.join(build_logs), registry, verified)
     promoted29 = lower29_audit('\n'.join(build_logs), registry, verified)
     promoted = lower28_audit('\n'.join(build_logs), registry, verified)
-    if promoted56:
+    if promoted57:
+        report = report.replace('Global interval: 0.448312701892 <= B < 0.471861652113',
+                                'Global interval (project-derived lower, literature upper): 0.4485608 <= B < 0.471861652113')
+        report = report.replace('New independently established global improvement in this project: NONE',
+                                'New project-derived global lower bound: B >= 0.4485608 (Lean deductions + exact external certificates + classical dependencies; not kernel-only).')
+    elif promoted56:
         report = report.replace('Global interval: 0.448312701892 <= B < 0.471861652113',
                                 'Global interval (project-derived lower, literature upper): 0.4485596 <= B < 0.471861652113')
         report = report.replace('New independently established global improvement in this project: NONE',
@@ -1157,7 +1182,7 @@ def main():
         report = report.replace('New independently established global improvement in this project: NONE',
                                 'New project-derived global lower bound: B >= 0.448503 (Lean deductions + exact external certificates + classical dependencies; not kernel-only).')
     print('\n' + report, flush=True)
-    if not promoted and not promoted29 and not promoted30 and not promoted31 and not promoted32 and not promoted33 and not promoted34 and not promoted35 and not promoted36 and not promoted37 and not promoted38 and not promoted39 and not promoted40 and not promoted41 and not promoted42 and not promoted43 and not promoted44 and not promoted45 and not promoted46 and not promoted47 and not promoted48 and not promoted49 and not promoted50 and not promoted51 and not promoted52 and not promoted53 and not promoted54 and not promoted55 and not promoted56:
+    if not promoted and not promoted29 and not promoted30 and not promoted31 and not promoted32 and not promoted33 and not promoted34 and not promoted35 and not promoted36 and not promoted37 and not promoted38 and not promoted39 and not promoted40 and not promoted41 and not promoted42 and not promoted43 and not promoted44 and not promoted45 and not promoted46 and not promoted47 and not promoted48 and not promoted49 and not promoted50 and not promoted51 and not promoted52 and not promoted53 and not promoted54 and not promoted55 and not promoted56 and not promoted57:
         print('Revision 28 global lower not promoted: required theorem audit and certificate replay must both be present.', flush=True)
     print('Paper-derived project interval (published theorem dependencies): 0.448312701892 <= B <= 0.471861651863', flush=True)
     print('Not an independently reconstructed proof of the paper inputs; revision 10 upper gain is a scalar refinement only.', flush=True)
@@ -1200,6 +1225,7 @@ def main():
     print('Revision 30: antipodal even projection plus odd-moment bound; complete closed cover at 0.448510, promotion requires named audit and exact replay.', flush=True)
     print('Revision 30: central local factor derivative and tensor weak forcing trial estimate; global factorization and weak identities still conditional.', flush=True)
     print('Revision 31: sharper odd coefficient tail, complete closed cover at 0.448512; promotion requires named audit and exact replay.', flush=True)
+    print('Revision 57: 32 additional conditional angular duals; complete replay at 0.4485608; nonnegative area transport implies finite Jacobian mass, signed transport and correction/test energy.', flush=True)
     print('Revision 56: retuned antipodal threshold, 32 targeted duals and complete replay at 0.4485596; measurable actual Green fields and analytic factor core.', flush=True)
     print('Revision 55: stronger exact target 0.4485587 checked jointly with revision 54; analytic core correction energy.', flush=True)
     print('Revision 54: additional conditional angular duals at 0.4485575; named audit required.', flush=True)

@@ -1,0 +1,11 @@
+{
+  "build": "python -X utf8 verify_build.py",
+  "job": "82a756acc22447f38ee948edb5543d02",
+  "os": "windows-latest",
+  "project": "800e984de9ba41dda5d74694dcb0e85d",
+  "python_zip": false,
+  "report": "",
+  "report_on_failure": false,
+  "threads": 2,
+  "timeout": 60
+}

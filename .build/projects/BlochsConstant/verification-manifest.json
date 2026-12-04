@@ -777,7 +777,7 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural56-RetunedDualAndMeasurableFactorCore",
+  "revision": "Structural56b-ExplicitPolarDomain",
   "sha256": {
     "BlochFresh.lean": "ba7fb01b6a4a07c74fc47af5ba07d3339029512b6783e1c29c086739439a80d2",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
@@ -843,7 +843,7 @@
     "BlochFresh/GreenGradientChain43.lean": "0f4e90d5cf05748893935dde6acc6aafaa20452b7fd93e0aa144d18f22c5cce4",
     "BlochFresh/GreenIntegrable41.lean": "f39839c3e83189a256a9214a87e160480d76f439303d7b24c0b825567d2ebfd0",
     "BlochFresh/GreenIntegrals26.lean": "58bef5bb6136b779ac8f0b5ecbdadb04f7be6cb89d2c9cafc8e076fcf4d01a63",
-    "BlochFresh/GreenMeasurableCore56.lean": "0a066e7e4a0f3742d1d43523055f5d8778890e9792daead7f7157b9fcf01fe19",
+    "BlochFresh/GreenMeasurableCore56.lean": "a25c09b5458a1631ed0b4c23dc6b97fcf39f3fe319e196a50be923ad8554071e",
     "BlochFresh/GreenPolar49.lean": "80f98d07d64d9c6f2566114f6a5c0ffb83b547159f8a301560485b49faff7986",
     "BlochFresh/GreenPolarIntegrability52.lean": "d6d9a60b915937b4af09216ed0088df49f80a28745fa487477dd07a24f153fec",
     "BlochFresh/GreenPullback36.lean": "43c53976d6137034002e43c27acfa486275732e12e0a49aee11bd1cf73138b92",
@@ -921,6 +921,7 @@
     "REPAIR50b.md": "60b6c06c6f73ea1ea289f4892e0f638b9e281b759e258ae7856d89b1f16d7edf",
     "REPAIR52b.md": "4a8f3d80cc2ff0ee1d270f020dc75205f96d9a483974cf601174ce159cfd1d98",
     "REPAIR54b.md": "dcbad421f17807f6dfc5d07d8ecd1ab9311641a71d5132f8b8263340f56e4749",
+    "REPAIR56b.md": "27ca2ec9b198109c86f72f0a45c1507cb34e99d6ad829c362bcf1d5c0bc31790",
     "RESEARCH12.md": "f276f16e800a090f48cf76ede65f7444973bd6dad6acc9102190b6304d44c69c",
     "RESEARCH13.md": "36b8b1da0c69c22b4ce4219c74a436cabed7ff25c5a29511a18c66eaebcdb55a",
     "RESEARCH14.md": "ab9b3f7b0a893ff43ce2e3384f8854fee50b68823701e38e935e04c7089ec210",

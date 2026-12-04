@@ -146,12 +146,16 @@ theorem polar_fields_measurable56 (ψ : ℂ → ℝ) :
     Measurable (polarEnergy52 ψ) ∧
     Measurable (fun p : ℝ × ℝ => polarWeak50 ψ p.swap) := by
   have hu : Continuous polarUnit50 := by unfold polarUnit50; fun_prop
+  have hunit : Continuous (fun p : ℝ × ℝ => polarUnit50 p.1) :=
+    hu.comp continuous_fst
   have harg : Continuous (fun p : ℝ × ℝ => p.2 • polarUnit50 p.1) :=
-    continuous_snd.smul (hu.comp continuous_fst)
+    continuous_snd.smul hunit
   have hx := (gradX_measurable56 ψ).comp harg.measurable
   have hy := (gradY_measurable56 ψ).comp harg.measurable
-  have hr := (Complex.continuous_re.comp (hu.comp continuous_fst)).measurable
-  have hi := (Complex.continuous_im.comp (hu.comp continuous_fst)).measurable
+  have hr : Measurable (fun p : ℝ × ℝ => (polarUnit50 p.1).re) :=
+    (Complex.continuous_re.comp hunit).measurable
+  have hi : Measurable (fun p : ℝ × ℝ => (polarUnit50 p.1).im) :=
+    (Complex.continuous_im.comp hunit).measurable
   constructor
   · exact measurable_snd.mul ((actual_dot_measurable56 ψ ψ).comp harg.measurable)
   · exact ((hr.mul hx).add (hi.mul hy)).neg

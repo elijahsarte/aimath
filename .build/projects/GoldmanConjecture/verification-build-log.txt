@@ -1,4 +1,4 @@
-=== GOODMAN RESEARCH / REVISION 44 ===
+=== GOODMAN RESEARCH / REVISION 46 ===
 PASS: 93 Lean sources match the manifest; no forbidden shortcuts
 > C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -X utf8 D:\a\aimath\aimath\.ci-work\GoldmanConjecture\tests\exact_checks.py
 PASS: 2600 exact product, determinant, recurrence comparisons; boundary and obstruction checks
@@ -47,159 +47,182 @@ PASS: 4363 five-block moment comparisons; 1244 first/second weight identities; 3
 PASS: 3750 exact five-row deficit identities; 2881 balanced-jet implications; 771 parametric sextic crossing checks
 PASS: 126 six-factor weight comparisons; 9477 six-factor jet comparisons; 12336 uniform perturbation crossing comparisons
 PASS: 173 finite seven/six-factor weights; 4830 closed-form six-factor identities; 9300 uniform weight comparisons; 6561 balanced jet identities; 9216 full-radius crossing checks
-EXIT CODE: 0 (49.83s)
+PASS: 456 fifth moment checks; 5472 six-factor signed jet identities; 19272 general valence weight comparisons; 16900 exterior-root crossing comparisons
+PASS: 579 exact six-factor gap checks; 1875 separated exterior sample bounds; 42500 separated exterior crossing checks
+EXIT CODE: 0 (42.20s)
 > C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -X utf8 D:\a\aimath\aimath\.ci-work\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.61s)
+EXIT CODE: 0 (0.48s)
 > C:\Users\runneradmin\.elan\bin\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
 EXIT CODE: 0 (0.03s)
 > C:\Users\runneradmin\.elan\bin\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (2.49s)
+EXIT CODE: 0 (2.06s)
 > C:\Users\runneradmin\.elan\bin\lake.EXE exe cache get
 Current branch: HEAD
 Using cache from origin: (some leanprover-community/mathlib4)
 No files to download
 Already decompressed 9133 file(s)
-EXIT CODE: 0 (18.19s)
+EXIT CODE: 0 (15.84s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\runneradmin\.elan\bin\lake.EXE build Goodman
-✔ [18291/18477] Built Goodman.Core (9.6s)
-✔ [18293/18477] Built Goodman.Composition.Koebe (4.9s)
-✔ [18294/18477] Built Goodman.Global.RadialReduction (5.1s)
-✔ [18295/18477] Built Goodman.Algebra.Transfer (3.0s)
-✔ [18296/18477] Built Goodman.Algebra.Weights (4.4s)
-✔ [18298/18477] Built Goodman.Algebra.Interpolation (3.9s)
-✔ [18303/18477] Built Goodman.Global.Cubic (4.3s)
-✔ [18304/18477] Built Goodman.Global.FiniteJet (3.9s)
-✔ [18305/18477] Built Goodman.Composition.KoebeSeries (5.0s)
-✔ [18307/18477] Built Goodman.Composition.LowOrder (3.9s)
-✔ [18309/18477] Built Goodman.Global.Reduction (4.3s)
-✔ [18313/18477] Built Goodman.Global.RegularFiber (4.3s)
-✔ [18314/18477] Built Goodman.Algebra.InterpolationWeights (5.4s)
-✔ [18317/18477] Built Goodman.Global.TaylorApproximation (4.3s)
-✔ [18319/18477] Built Goodman.Composition.CubicRows (4.3s)
-✔ [18320/18477] Built Goodman.Global.PolynomialFibers (4.5s)
-✔ [18323/18477] Built Goodman.Global.CollisionFactors (4.6s)
-✔ [18324/18477] Built Goodman.Global.SparseLeading (4.2s)
-✔ [18326/18477] Built Goodman.Global.RotationalFibers (4.0s)
-✔ [18329/18477] Built Goodman.Global.LocalBranches (4.8s)
-✔ [18330/18477] Built Goodman.Global.ExteriorFibers (4.3s)
-✔ [18331/18477] Built Goodman.Global.CollisionOrders (4.3s)
-✔ [18335/18477] Built Goodman.Global.PowerFiberCount (4.2s)
-✔ [18337/18477] Built Goodman.Global.ResidueCoefficients (4.3s)
-✔ [18338/18477] Built Goodman.Global.FiberMultiplicity (4.4s)
-✔ [18339/18477] Built Goodman.Global.JetEnvelope (4.7s)
-✔ [18340/18477] Built Goodman.Global.TwoExteriorRoots (5.2s)
-✔ [18343/18477] Built Goodman.Global.WeightedEnvelope (4.8s)
-✔ [18347/18477] Built Goodman.Global.DegreeEnvelope (4.8s)
-✔ [18348/18477] Built Goodman.Global.CollisionContradiction (4.6s)
-✔ [18351/18477] Built Goodman.Global.ThreeExteriorRoots (5.2s)
-✔ [18353/18477] Built Goodman.Global.PowerValenceDescent (4.2s)
-✔ [18355/18477] Built Goodman.Global.PolynomialStability (4.3s)
-✔ [18357/18477] Built Goodman.Global.QuinticRegion (4.6s)
-✔ [18359/18477] Built Goodman.Global.PowerValenceExact (4.6s)
-✔ [18361/18477] Built Goodman.Global.PolynomialCriterion (4.3s)
-✔ [18363/18477] Built Goodman.Global.RealCrossings (7.3s)
-✔ [18365/18477] Built Goodman.Global.PowerCoefficientTransfer (6.1s)
-✔ [18366/18477] Built Goodman.Global.CenteredQuintic (4.5s)
-✔ [18369/18477] Built Goodman.Global.MultiplicityCriterion (4.6s)
-✔ [18371/18477] Built Goodman.Global.PowerWeightScaling (5.0s)
-✔ [18373/18477] Built Goodman.Global.SaturatedFiber (4.6s)
-✔ [18375/18477] Built Goodman.Global.NearDegreeGoodman (4.0s)
-✔ [18377/18477] Built Goodman.Global.PowerSparseLift (4.4s)
-✔ [18378/18477] Built Goodman.Global.RootedRotational (4.6s)
-✔ [18379/18477] Built Goodman.Global.SaturatedTuple (4.2s)
-✔ [18381/18477] Built Goodman.Global.QuinticPairs (5.5s)
-✔ [18385/18477] Built Goodman.Global.ThreeNearDegree (7.7s)
-✔ [18387/18477] Built Goodman.Global.PairConstraints (5.4s)
-✔ [18389/18477] Built Goodman.Global.NearDegreeComplete (4.8s)
-✔ [18391/18477] Built Goodman.Global.SexticRegion (6.0s)
-✔ [18392/18477] Built Goodman.Global.TwoSparseTail (6.3s)
-✔ [18394/18477] Built Goodman.Global.PowerNearDegree (4.7s)
-✔ [18397/18477] Built Goodman.Global.SaturatedNearDegree (4.6s)
-✔ [18398/18477] Built Goodman.Global.ReciprocalDerivative (7.3s)
-✔ [18399/18477] Built Goodman.Global.PairBlockEnvelope (6.7s)
-✔ [18403/18477] Built Goodman.Global.ExteriorPolar (5.8s)
-✔ [18405/18477] Built Goodman.Global.ThreeSparseTail (7.9s)
-✔ [18407/18477] Built Goodman.Global.PolarGap (5.5s)
-✔ [18408/18477] Built Goodman.Global.ZeroFiberSextic (7.2s)
-✔ [18411/18477] Built Goodman.Global.SaturatedPolarGap (7.1s)
-✔ [18412/18477] Built Goodman.Global.FourNearDegree (11s)
-✔ [18413/18477] Built Goodman.Global.ExteriorNewton (7.8s)
-✔ [18417/18477] Built Goodman.Global.SexticMissingFifth (10s)
-✔ [18418/18477] Built Goodman.Global.IteratedPolar (6.2s)
-✔ [18419/18477] Built Goodman.Global.FourSparseTail (15s)
-✖ [18420/18477] Building Goodman.Global.FiveNearDegree (25s)
-trace: .> LEAN_PATH=D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\Cli\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\batteries\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\Qq\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\aesop\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\proofwidgets\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\importGraph\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\LeanSearchClient\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\plausible\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\packages\mathlib\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean c:\Users\runneradmin\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe D:\a\aimath\aimath\.ci-work\GoldmanConjecture\Goodman\Global\FiveNearDegree.lean -o D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\FiveNearDegree.olean -i D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\FiveNearDegree.ilean -c D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\ir\Goodman\Global\FiveNearDegree.c --setup D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\ir\Goodman\Global\FiveNearDegree.setup.json --json
-error: Goodman/Global/FiveNearDegree.lean:421:2: linarith failed to find a contradiction
-case neg
-p k r : ℕ
-hp : 10 ≤ p
-hk : 0 < k
-hkp : k ≤ p
-hr : r + k = p + 1
-R : ℝ := ↑r
-hr1 : 1 ≤ r
-hR : 0 < R
-hk' : 1 ≤ ↑k
-hrel : R * D p k (p + 1) = 2 * ↑k * ↑((2 * p + 1).choose (r - 1))
-hsmall : ¬r ≤ 7
-hR8 : 8 ≤ R
-hc : ∀ (j : ℕ), 6 ≤ j → j ≤ p → (2 * p + 1).choose 6 ≤ (2 * p + 1).choose j
-hC : ↑((2 * r + 1).choose 6) ≤ ↑((2 * p + 1).choose (r - 1))
-hmul : 1 * ↑((2 * r + 1).choose 6) ≤ ↑k * ↑((2 * p + 1).choose (r - 1))
-hpoly :
-  720 * ↑((2 * r + 1).choose 6) =
-    (2 * R + 1) * (2 * R + 1 - 1) * (2 * R + 1 - 2) * (2 * R + 1 - 3) * (2 * R + 1 - 4) * (2 * R + 1 - 5)
-hdiff :
-  0 ≤
-    122 * (R - 8) ^ 6 + 5190 * (R - 8) ^ 5 + 89090 * (R - 8) ^ 4 + 778410 * (R - 8) ^ 3 + 3545348 * (R - 8) ^ 2 +
-        7422960 * (R - 8) +
-      4199040
-a✝ :
-  2 * ↑k * ↑((2 * p + 1).choose (r - 1)) <
-    R *
-      match 1 with
-      | 1 => R ^ 5 / 120 + R ^ 4 / 8 + 73 * R ^ 3 / 24 - R ^ 2 / 8 + 79 * R / 20 - 1
-      | 2 => R ^ 5 / 24 + 7 * R ^ 4 / 12 + 103 * R ^ 3 / 24 + 77 * R ^ 2 / 12 + 11 * R / 3
-      | 3 => R ^ 5 / 12 + 13 * R ^ 4 / 12 + 21 * R ^ 3 / 4 + 107 * R ^ 2 / 12 + 14 * R / 3
-      | 4 => R ^ 5 / 12 + R ^ 4 + 49 * R ^ 3 / 12 + 13 * R ^ 2 / 2 + 10 * R / 3
-      | 5 => R ^ 5 / 24 + 11 * R ^ 4 / 24 + 41 * R ^ 3 / 24 + 61 * R ^ 2 / 24 + 5 * R / 4
-      | 6 => R ^ 5 / 120 + R ^ 4 / 12 + 7 * R ^ 3 / 24 + 5 * R ^ 2 / 12 + R / 5
-      | x => 0
+✔ [18291/18477] Built Goodman.Core (14s)
+✔ [18293/18477] Built Goodman.Composition.Koebe (4.3s)
+✔ [18294/18477] Built Goodman.Global.RadialReduction (4.4s)
+✔ [18295/18477] Built Goodman.Algebra.Transfer (3.2s)
+✔ [18297/18477] Built Goodman.Algebra.Weights (3.6s)
+✔ [18298/18477] Built Goodman.Algebra.Interpolation (3.2s)
+✔ [18303/18477] Built Goodman.Global.Cubic (3.5s)
+✔ [18304/18477] Built Goodman.Composition.KoebeSeries (3.9s)
+✔ [18305/18477] Built Goodman.Global.FiniteJet (3.3s)
+✔ [18307/18477] Built Goodman.Composition.LowOrder (3.2s)
+✔ [18309/18477] Built Goodman.Global.Reduction (3.5s)
+✔ [18313/18477] Built Goodman.Global.RegularFiber (3.5s)
+✔ [18314/18477] Built Goodman.Algebra.InterpolationWeights (4.2s)
+✔ [18317/18477] Built Goodman.Global.TaylorApproximation (3.5s)
+✔ [18319/18477] Built Goodman.Composition.CubicRows (3.5s)
+✔ [18320/18477] Built Goodman.Global.PolynomialFibers (3.5s)
+✔ [18323/18477] Built Goodman.Global.CollisionFactors (3.6s)
+✔ [18324/18477] Built Goodman.Global.SparseLeading (3.3s)
+✔ [18326/18477] Built Goodman.Global.RotationalFibers (3.2s)
+✔ [18329/18477] Built Goodman.Global.LocalBranches (3.8s)
+✔ [18330/18477] Built Goodman.Global.ExteriorFibers (3.5s)
+✔ [18331/18477] Built Goodman.Global.CollisionOrders (3.6s)
+✔ [18335/18477] Built Goodman.Global.PowerFiberCount (3.4s)
+✔ [18337/18477] Built Goodman.Global.ResidueCoefficients (3.4s)
+✔ [18338/18477] Built Goodman.Global.FiberMultiplicity (3.5s)
+✔ [18339/18477] Built Goodman.Global.JetEnvelope (3.6s)
+✔ [18340/18477] Built Goodman.Global.TwoExteriorRoots (4.1s)
+✔ [18343/18477] Built Goodman.Global.WeightedEnvelope (3.9s)
+✔ [18347/18477] Built Goodman.Global.DegreeEnvelope (3.9s)
+✔ [18348/18477] Built Goodman.Global.CollisionContradiction (3.7s)
+✔ [18351/18477] Built Goodman.Global.ThreeExteriorRoots (4.0s)
+✔ [18353/18477] Built Goodman.Global.PowerValenceDescent (3.4s)
+✔ [18355/18477] Built Goodman.Global.PolynomialStability (3.6s)
+✔ [18357/18477] Built Goodman.Global.QuinticRegion (3.6s)
+✔ [18359/18477] Built Goodman.Global.PowerValenceExact (3.6s)
+✔ [18361/18477] Built Goodman.Global.PolynomialCriterion (3.5s)
+✖ [18363/18477] Building Goodman.Global.RealCrossings (6.9s)
+trace: .> LEAN_PATH=C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\Cli\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\batteries\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\Qq\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\aesop\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\proofwidgets\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\importGraph\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\LeanSearchClient\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\plausible\.lake\build\lib\lean;C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages\mathlib\.lake\build\lib\lean;D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean c:\Users\runneradmin\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe D:\a\aimath\aimath\.ci-work\GoldmanConjecture\Goodman\Global\RealCrossings.lean -o D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\RealCrossings.olean -i D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\RealCrossings.ilean -c D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\ir\Goodman\Global\RealCrossings.c --setup D:\a\aimath\aimath\.ci-work\GoldmanConjecture\.lake\build\ir\Goodman\Global\RealCrossings.setup.json --json
+error: Goodman/Global/RealCrossings.lean:380:10: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case ha
+u c : ℝ
+hu0 : 0 ≤ u
+hu1 : u ≤ 4 / 11
+hc0 : 3 / 4 ≤ c
+hc1 : c ≤ 1
+g : ℝ → ℝ := ⋯
+hg : Continuous g
+hpowA : (1 - c) ^ 4 ≤ (1 / 4) ^ 4
+hpowB : (1 / 2) ^ 4 ≤ (1 - c / 2) ^ 4
+hpowD : 1 ^ 4 ≤ (1 + c / 2) ^ 4
+⊢ g (-1) < 1 / 128
+error: Goodman/Global/RealCrossings.lean:385:4: linarith failed to find a contradiction
+case hb
+u c : ℝ
+hu0 : 0 ≤ u
+hu1 : u ≤ 4 / 11
+hc0 : 3 / 4 ≤ c
+hc1 : c ≤ 1
+g : ℝ → ℝ := fun x => x * (x - u) * (1 + c * x) ^ 4
+hg : Continuous g
+hpowA : (1 - c) ^ 4 ≤ (1 / 4) ^ 4
+hpowB : (1 / 2) ^ 4 ≤ (1 - c / 2) ^ 4
+hpowD : 1 ^ 4 ≤ (1 + c / 2) ^ 4
+h : (1 + u) * (1 - c) ^ 4 ≤ 15 / 11 * (1 / 4) ^ 4
+a✝ : -1 / 2 * (-1 / 2 - u) * (1 + c * (-1 / 2)) ^ 4 ≤ 1 / 128
 ⊢ False
 failed
-✔ [18421/18477] Built Goodman.Global.TrivalentSeven (5.7s)
-✔ [18423/18477] Built Goodman.Global.ExteriorThirdNewton (6.8s)
-✔ [18431/18477] Built Goodman.Global.ZeroPairNewton (7.1s)
-✔ [18434/18477] Built Goodman.Global.SexticSmallFifth (6.3s)
-✔ [18437/18477] Built Goodman.Global.SimpleZeroPolar (6.3s)
-✔ [18439/18477] Built Goodman.Global.ExteriorFourthNewton (6.1s)
-✔ [18440/18477] Built Goodman.Global.SexticZeroPairRegion (5.4s)
-✔ [18443/18477] Built Goodman.Global.SimpleZeroSevenPolar (7.2s)
-✔ [18444/18477] Built Goodman.Global.SexticSmallFifthComplete (8.2s)
-✔ [18447/18477] Built Goodman.Global.ZeroPairFourthNewton (5.6s)
-✔ [18449/18477] Built Goodman.Global.SexticMediumFifth (5.8s)
-✔ [18451/18477] Built Goodman.Global.ZeroPairRatio (6.6s)
-✔ [18453/18477] Built Goodman.Global.SexticMediumFifthComplete (8.4s)
-✔ [18455/18477] Built Goodman.Global.TrivalentZeroFibers (5.5s)
-✔ [18457/18477] Built Goodman.Global.ZeroPairExtended (6.1s)
-✔ [18458/18477] Built Goodman.Global.PowerSexticRegions (4.6s)
-✔ [18461/18477] Built Goodman.Global.TrivalentTriple (6.1s)
-✔ [18462/18477] Built Goodman.Global.SexticCounterexample (5.2s)
-✔ [18465/18477] Built Goodman.Global.SexticSmallZero (4.9s)
-✔ [18467/18477] Built Goodman.Global.ZeroPairNine (6.1s)
-✔ [18469/18477] Built Goodman.Global.SexticFourthRegion (4.7s)
-✔ [18471/18477] Built Goodman.Global.ZeroPairTen (5.7s)
+error: Goodman/Global/RealCrossings.lean:389:2: unsolved goals
+case hd
+u c : ℝ
+hu0 : 0 ≤ u
+hu1 : u ≤ 4 / 11
+hc0 : 3 / 4 ≤ c
+hc1 : c ≤ 1
+g : ℝ → ℝ := fun x => x * (x - u) * (1 + c * x) ^ 4
+hg : Continuous g
+hpowA : (1 - c) ^ 4 ≤ (1 / 4) ^ 4
+hpowB : (1 / 2) ^ 4 ≤ (1 - c / 2) ^ 4
+hpowD : 1 ^ 4 ≤ (1 + c / 2) ^ 4
+⊢ 1 / 128 < 1 / 2 * (1 / 2 - u) * (1 + c * (1 / 2)) ^ 4
+error: Goodman/Global/RealCrossings.lean:392:4: linarith failed to find a contradiction
+u c : ℝ
+hu0 : 0 ≤ u
+hu1 : u ≤ 4 / 11
+hc0 : 3 / 4 ≤ c
+hc1 : c ≤ 1
+g : ℝ → ℝ := fun x => x * (x - u) * (1 + c * x) ^ 4
+hg : Continuous g
+hpowA : (1 - c) ^ 4 ≤ (1 / 4) ^ 4
+hpowB : (1 / 2) ^ 4 ≤ (1 - c / 2) ^ 4
+hpowD : 1 ^ 4 ≤ (1 + c / 2) ^ 4
+h : 3 / 44 * 1 ^ 4 ≤ 1 / 2 * (1 / 2 - u) * (1 + c / 2) ^ 4
+⊢ False
+failed
+✔ [18365/18477] Built Goodman.Global.PowerCoefficientTransfer (5.2s)
+✔ [18366/18477] Built Goodman.Global.CenteredQuintic (3.6s)
+✔ [18369/18477] Built Goodman.Global.MultiplicityCriterion (3.6s)
+✔ [18371/18477] Built Goodman.Global.PowerWeightScaling (3.8s)
+✔ [18373/18477] Built Goodman.Global.SaturatedFiber (3.6s)
+✔ [18375/18477] Built Goodman.Global.NearDegreeGoodman (3.9s)
+✔ [18377/18477] Built Goodman.Global.PowerSparseLift (3.5s)
+✔ [18378/18477] Built Goodman.Global.SaturatedTuple (3.3s)
+✔ [18379/18477] Built Goodman.Global.RootedRotational (3.8s)
+✔ [18381/18477] Built Goodman.Global.QuinticPairs (4.5s)
+✔ [18385/18477] Built Goodman.Global.ThreeNearDegree (5.6s)
+✔ [18387/18477] Built Goodman.Global.PairConstraints (3.5s)
+✔ [18389/18477] Built Goodman.Global.NearDegreeComplete (3.6s)
+✔ [18391/18477] Built Goodman.Global.SexticRegion (4.2s)
+✔ [18392/18477] Built Goodman.Global.TwoSparseTail (4.4s)
+✔ [18394/18477] Built Goodman.Global.PowerNearDegree (3.5s)
+✔ [18397/18477] Built Goodman.Global.SaturatedNearDegree (3.3s)
+✔ [18398/18477] Built Goodman.Global.ReciprocalDerivative (5.1s)
+✔ [18399/18477] Built Goodman.Global.PairBlockEnvelope (4.3s)
+✔ [18403/18477] Built Goodman.Global.ExteriorPolar (4.1s)
+✔ [18405/18477] Built Goodman.Global.ThreeSparseTail (5.3s)
+✔ [18407/18477] Built Goodman.Global.PolarGap (3.4s)
+✔ [18408/18477] Built Goodman.Global.ZeroFiberSextic (4.6s)
+✔ [18411/18477] Built Goodman.Global.SaturatedPolarGap (4.1s)
+✔ [18412/18477] Built Goodman.Global.FourNearDegree (6.9s)
+✔ [18413/18477] Built Goodman.Global.SexticMissingFifth (6.4s)
+✔ [18417/18477] Built Goodman.Global.ExteriorNewton (4.5s)
+✔ [18418/18477] Built Goodman.Global.IteratedPolar (3.9s)
+✔ [18419/18477] Built Goodman.Global.FourSparseTail (8.8s)
+✔ [18420/18477] Built Goodman.Global.FiveNearDegree (13s)
+✔ [18422/18477] Built Goodman.Global.TrivalentSeven (3.0s)
+✔ [18427/18477] Built Goodman.Global.SexticSmallFifth (4.3s)
+✔ [18428/18477] Built Goodman.Global.ExteriorThirdNewton (4.3s)
+✔ [18429/18477] Built Goodman.Global.ZeroPairNewton (4.3s)
+✔ [18433/18477] Built Goodman.Global.CriticalCenter (3.6s)
+✔ [18435/18477] Built Goodman.Global.SexticSmallFifthComplete (10s)
+✔ [18436/18477] Built Goodman.Global.SimpleZeroPolar (8.9s)
+✔ [18437/18477] Built Goodman.Global.ExteriorFourthNewton (9.7s)
+✔ [18439/18477] Built Goodman.Global.SexticZeroPairRegion (7.2s)
+✔ [18443/18477] Built Goodman.Global.SexticMediumFifth (8.3s)
+✔ [18444/18477] Built Goodman.Global.SimpleZeroSevenPolar (9.5s)
+✔ [18446/18477] Built Goodman.Global.ZeroPairFourthNewton (8.2s)
+✔ [18449/18477] Built Goodman.Global.SexticMediumFifthComplete (11s)
+✔ [18451/18477] Built Goodman.Global.ZeroPairRatio (8.8s)
+✔ [18453/18477] Built Goodman.Global.PowerSexticRegions (6.4s)
+✔ [18454/18477] Built Goodman.Global.TrivalentZeroFibers (7.0s)
+✔ [18456/18477] Built Goodman.Global.ZeroPairExtended (8.2s)
+✔ [18459/18477] Built Goodman.Global.TrivalentTriple (8.9s)
+✔ [18460/18477] Built Goodman.Global.SexticCounterexample (7.8s)
+✔ [18461/18477] Built Goodman.Global.ZeroPairNine (8.6s)
+✔ [18465/18477] Built Goodman.Global.SexticSmallZero (7.6s)
+✔ [18466/18477] Built Goodman.Global.ZeroPairTen (7.2s)
+✔ [18469/18477] Built Goodman.Global.SexticFourthRegion (5.8s)
+✔ [18471/18477] Built Goodman.Global.FiveNearTail (650s)
 Some required targets logged failures:
-- Goodman.Global.FiveNearDegree
+- Goodman.Global.RealCrossings
 error: build failed
-EXIT CODE: 1 (276.92s)
-BUILD ARTIFACTS: 88 new/updated, 0 unchanged, 5 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Goodman.Core, Goodman.Global.Cubic, Goodman.Algebra.Interpolation, Goodman.Algebra.Weights, Goodman.Algebra.Transfer, Goodman.Composition.LowOrder, Goodman.Global.Reduction, Goodman.Global.RegularFiber, Goodman.Global.PolynomialFibers, Goodman.Composition.CubicRows, Goodman.Composition.Koebe, Goodman.Algebra.InterpolationWeights, Goodman.Composition.KoebeSeries, Goodman.Global.RadialReduction, Goodman.Global.FiniteJet, Goodman.Global.TaylorApproximation, Goodman.Global.CollisionFactors, Goodman.Global.CollisionOrders, Goodman.Global.LocalBranches, Goodman.Global.FiberMultiplicity, Goodman.Global.CollisionContradiction, Goodman.Global.PolynomialStability, Goodman.Global.ExteriorFibers, Goodman.Global.RotationalFibers, Goodman.Global.ResidueCoefficients, Goodman.Global.DegreeEnvelope, Goodman.Global.WeightedEnvelope, Goodman.Global.JetEnvelope, Goodman.Global.TwoExteriorRoots, Goodman.Global.PolynomialCriterion, Goodman.Global.ThreeExteriorRoots, Goodman.Global.MultiplicityCriterion, Goodman.Global.SparseLeading, Goodman.Global.QuinticRegion, Goodman.Global.SaturatedFiber, Goodman.Global.CenteredQuintic, Goodman.Global.RootedRotational, Goodman.Global.QuinticPairs, Goodman.Global.SaturatedTuple, Goodman.Global.PairConstraints, Goodman.Global.PowerFiberCount, Goodman.Global.SexticRegion, Goodman.Global.PairBlockEnvelope, Goodman.Global.PowerValenceDescent, Goodman.Global.ReciprocalDerivative, Goodman.Global.PowerValenceExact, Goodman.Global.ZeroFiberSextic, Goodman.Global.PowerCoefficientTransfer, Goodman.Global.ExteriorPolar, Goodman.Global.SexticMissingFifth, Goodman.Global.SexticSmallFifth, Goodman.Global.PolarGap, Goodman.Global.SexticSmallFifthComplete, Goodman.Global.PowerWeightScaling, Goodman.Global.SexticMediumFifth, Goodman.Global.PowerSparseLift, Goodman.Global.SexticMediumFifthComplete, Goodman.Global.NearDegreeGoodman, Goodman.Global.ThreeNearDegree, Goodman.Global.ExteriorNewton, Goodman.Global.ZeroPairNewton, Goodman.Global.NearDegreeComplete, Goodman.Global.ExteriorThirdNewton, Goodman.Global.SaturatedNearDegree, Goodman.Global.SexticZeroPairRegion, Goodman.Global.PowerNearDegree, Goodman.Global.ExteriorFourthNewton, Goodman.Global.SaturatedPolarGap, Goodman.Global.ZeroPairFourthNewton, Goodman.Global.SimpleZeroPolar, Goodman.Global.TwoSparseTail, Goodman.Global.SimpleZeroSevenPolar, Goodman.Global.ZeroPairRatio, Goodman.Global.PowerSexticRegions, Goodman.Global.ThreeSparseTail, Goodman.Global.ZeroPairExtended, Goodman.Global.FourNearDegree, Goodman.Global.ZeroPairNine, Goodman.Global.TrivalentSeven, Goodman.Global.ZeroPairTen, Goodman.Global.SexticCounterexample, Goodman.Global.IteratedPolar, Goodman.Global.TrivalentZeroFibers, Goodman.Global.SexticSmallZero, Goodman.Global.FourSparseTail, Goodman.Global.SexticFourthRegion, Goodman.Global.TrivalentTriple, Goodman.Global.RealCrossings
-ABSENT: Goodman.Global.FiveNearDegree, Goodman.Global.FiveNearTail, Goodman.Global.CriticalCenter, Goodman.Reports.Audit, Goodman
-BUILD WALL TIME: 276.94s
+EXIT CODE: 1 (821.42s)
+BUILD ARTIFACTS: 90 new/updated, 0 unchanged, 3 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Goodman.Core, Goodman.Global.Cubic, Goodman.Algebra.Interpolation, Goodman.Algebra.Weights, Goodman.Algebra.Transfer, Goodman.Composition.LowOrder, Goodman.Global.Reduction, Goodman.Global.RegularFiber, Goodman.Global.PolynomialFibers, Goodman.Composition.CubicRows, Goodman.Composition.Koebe, Goodman.Algebra.InterpolationWeights, Goodman.Composition.KoebeSeries, Goodman.Global.RadialReduction, Goodman.Global.FiniteJet, Goodman.Global.TaylorApproximation, Goodman.Global.CollisionFactors, Goodman.Global.CollisionOrders, Goodman.Global.LocalBranches, Goodman.Global.FiberMultiplicity, Goodman.Global.CollisionContradiction, Goodman.Global.PolynomialStability, Goodman.Global.ExteriorFibers, Goodman.Global.RotationalFibers, Goodman.Global.ResidueCoefficients, Goodman.Global.DegreeEnvelope, Goodman.Global.WeightedEnvelope, Goodman.Global.JetEnvelope, Goodman.Global.TwoExteriorRoots, Goodman.Global.PolynomialCriterion, Goodman.Global.ThreeExteriorRoots, Goodman.Global.MultiplicityCriterion, Goodman.Global.SparseLeading, Goodman.Global.QuinticRegion, Goodman.Global.SaturatedFiber, Goodman.Global.CenteredQuintic, Goodman.Global.RootedRotational, Goodman.Global.QuinticPairs, Goodman.Global.SaturatedTuple, Goodman.Global.PairConstraints, Goodman.Global.PowerFiberCount, Goodman.Global.SexticRegion, Goodman.Global.PairBlockEnvelope, Goodman.Global.PowerValenceDescent, Goodman.Global.ReciprocalDerivative, Goodman.Global.PowerValenceExact, Goodman.Global.ZeroFiberSextic, Goodman.Global.PowerCoefficientTransfer, Goodman.Global.ExteriorPolar, Goodman.Global.SexticMissingFifth, Goodman.Global.SexticSmallFifth, Goodman.Global.PolarGap, Goodman.Global.SexticSmallFifthComplete, Goodman.Global.PowerWeightScaling, Goodman.Global.SexticMediumFifth, Goodman.Global.PowerSparseLift, Goodman.Global.SexticMediumFifthComplete, Goodman.Global.NearDegreeGoodman, Goodman.Global.ThreeNearDegree, Goodman.Global.ExteriorNewton, Goodman.Global.ZeroPairNewton, Goodman.Global.NearDegreeComplete, Goodman.Global.ExteriorThirdNewton, Goodman.Global.SaturatedNearDegree, Goodman.Global.SexticZeroPairRegion, Goodman.Global.PowerNearDegree, Goodman.Global.ExteriorFourthNewton, Goodman.Global.SaturatedPolarGap, Goodman.Global.ZeroPairFourthNewton, Goodman.Global.SimpleZeroPolar, Goodman.Global.TwoSparseTail, Goodman.Global.SimpleZeroSevenPolar, Goodman.Global.ZeroPairRatio, Goodman.Global.PowerSexticRegions, Goodman.Global.ThreeSparseTail, Goodman.Global.ZeroPairExtended, Goodman.Global.FourNearDegree, Goodman.Global.ZeroPairNine, Goodman.Global.TrivalentSeven, Goodman.Global.ZeroPairTen, Goodman.Global.SexticCounterexample, Goodman.Global.IteratedPolar, Goodman.Global.TrivalentZeroFibers, Goodman.Global.SexticSmallZero, Goodman.Global.FourSparseTail, Goodman.Global.SexticFourthRegion, Goodman.Global.TrivalentTriple, Goodman.Global.FiveNearDegree, Goodman.Global.FiveNearTail, Goodman.Global.CriticalCenter
+ABSENT: Goodman.Global.RealCrossings, Goodman.Reports.Audit, Goodman
+BUILD WALL TIME: 821.50s
 VERIFICATION FAILED: Command failed: C:\Users\runneradmin\.elan\bin\lake.EXE (1)
 FINAL STATUS: FAILED

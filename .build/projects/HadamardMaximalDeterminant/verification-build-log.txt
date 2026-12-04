@@ -1,6 +1,6 @@
 === HADAMARD RESEARCH / REVISION 18 ===
 PASS: 100 Lean sources match the manifest; no forbidden shortcuts
-> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\exact_checks.py
+> /usr/bin/python3 -X utf8 /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/tests/exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -21,25 +21,219 @@ R16: 72 edited-template representatives; 1682416 sign-reversal-reduced profiles,
 R17: 8 additional edited-template proof candidates, 77520 full-domain polynomial comparisons; total-Gram cutoff 86 gives normalized 662527823 (Lean pending)
 R18: 8 additional edited-template proof candidates, 103112 full-domain polynomial comparisons; high total-Gram cutoff 1585 gives normalized 662588352 (Lean pending)
 PASS: 3317324 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (28.18s)
-> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\build_flow_checks.py
+EXIT CODE: 0 (17.22s)
+> /usr/bin/python3 -X utf8 /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/tests/build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.76s)
-> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain list
+EXIT CODE: 0 (0.61s)
+> /workspaces/.lean-dashboard/elan/bin/elan toolchain list
 leanprover/lean4:v4.37.0-rc1
-EXIT CODE: 0 (0.12s)
-SHARED DEPENDENCIES: C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\.lake\packages -> C:\Users\elija\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages
-> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE --version
+EXIT CODE: 0 (0.00s)
+SHARED DEPENDENCIES: /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/.lake/packages -> /workspaces/.lean-dashboard/dependencies/e742ec171417c92ad07efb93f1b81a12691858bee0e09392f23aadad40f31bbe/packages
+> /workspaces/.lean-dashboard/elan/bin/lake --version
 Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
-EXIT CODE: 0 (2.93s)
+EXIT CODE: 0 (9.72s)
 PASS: all 9 resolved dependency directories are present in the shared store
 PASS: 16 direct Mathlib import paths exist in the shared checkout
-> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
-Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (74.80s)
+> /workspaces/.lean-dashboard/elan/bin/lake env lean --version
+Lean (version 4.37.0-rc1, x86_64-unknown-linux-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+EXIT CODE: 0 (65.24s)
+> /workspaces/.lean-dashboard/elan/bin/lake exe cache get
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9133 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+
+Downloaded: 1 file(s) [attempted 1/9133 = 0%, 50 KB/s]
+Downloaded: 105 file(s) [attempted 105/9133 = 1%, 1677 KB/s]
+Downloaded: 221 file(s) [attempted 221/9133 = 2%, 367 KB/s]
+Downloaded: 332 file(s) [attempted 332/9133 = 3%, 5968 KB/s]
+Downloaded: 464 file(s) [attempted 464/9133 = 5%, 821 KB/s]
+Downloaded: 557 file(s) [attempted 557/9133 = 6%, 291 KB/s]
+Downloaded: 629 file(s) [attempted 629/9133 = 6%, 792 KB/s]
+Downloaded: 709 file(s) [attempted 709/9133 = 7%, 896 KB/s]
+Downloaded: 828 file(s) [attempted 828/9133 = 9%, 407 KB/s]
+Downloaded: 918 file(s) [attempted 918/9133 = 10%, 1351 KB/s]
+Downloaded: 1032 file(s) [attempted 1032/9133 = 11%, 1002 KB/s]
+Downloaded: 1136 file(s) [attempted 1136/9133 = 12%, 107 KB/s]
+Downloaded: 1245 file(s) [attempted 1245/9133 = 13%, 286 KB/s]
+Downloaded: 1351 file(s) [attempted 1351/9133 = 14%, 616 KB/s]
+Downloaded: 1465 file(s) [attempted 1465/9133 = 16%, 568 KB/s]
+Downloaded: 1586 file(s) [attempted 1586/9133 = 17%, 186 KB/s]
+Downloaded: 1704 file(s) [attempted 1704/9133 = 18%, 451 KB/s]
+Downloaded: 1813 file(s) [attempted 1813/9133 = 19%, 234 KB/s]
+Downloaded: 1908 file(s) [attempted 1908/9133 = 20%, 1152 KB/s]
+Downloaded: 1974 file(s) [attempted 1974/9133 = 21%, 464 KB/s]
+Downloaded: 2071 file(s) [attempted 2071/9133 = 22%, 1967 KB/s]
+Downloaded: 2181 file(s) [attempted 2181/9133 = 23%, 1367 KB/s]
+Downloaded: 2289 file(s) [attempted 2289/9133 = 25%, 131 KB/s]
+Downloaded: 2403 file(s) [attempted 2403/9133 = 26%, 625 KB/s]
+Downloaded: 2534 file(s) [attempted 2534/9133 = 27%, 782 KB/s]
+Downloaded: 2647 file(s) [attempted 2647/9133 = 28%, 1445 KB/s]
+Downloaded: 2765 file(s) [attempted 2765/9133 = 30%, 278 KB/s]
+Downloaded: 2869 file(s) [attempted 2869/9133 = 31%, 896 KB/s]
+Downloaded: 2990 file(s) [attempted 2990/9133 = 32%, 608 KB/s]
+Downloaded: 3085 file(s) [attempted 3085/9133 = 33%, 1152 KB/s]
+Downloaded: 3170 file(s) [attempted 3170/9133 = 34%, 2047 KB/s]
+Downloaded: 3251 file(s) [attempted 3251/9133 = 35%, 365 KB/s]
+Downloaded: 3365 file(s) [attempted 3365/9133 = 36%, 324 KB/s]
+Downloaded: 3471 file(s) [attempted 3471/9133 = 38%, 1578 KB/s]
+Downloaded: 3585 file(s) [attempted 3585/9133 = 39%, 2638 KB/s]
+Downloaded: 3689 file(s) [attempted 3689/9133 = 40%, 541 KB/s]
+Downloaded: 3789 file(s) [attempted 3789/9133 = 41%, 133 KB/s]
+Downloaded: 3897 file(s) [attempted 3897/9133 = 42%, 2389 KB/s]
+Downloaded: 4011 file(s) [attempted 4011/9133 = 43%, 182 KB/s]
+Downloaded: 4130 file(s) [attempted 4130/9133 = 45%, 1937 KB/s]
+Downloaded: 4260 file(s) [attempted 4260/9133 = 46%, 630 KB/s]
+Downloaded: 4364 file(s) [attempted 4364/9133 = 47%, 1542 KB/s]
+Downloaded: 4433 file(s) [attempted 4433/9133 = 48%, 633 KB/s]
+Downloaded: 4492 file(s) [attempted 4492/9133 = 49%, 95 KB/s]
+Downloaded: 4577 file(s) [attempted 4577/9133 = 50%, 1136 KB/s]
+Downloaded: 4710 file(s) [attempted 4710/9133 = 51%, 688 KB/s]
+Downloaded: 4842 file(s) [attempted 4842/9133 = 53%, 971 KB/s]
+Downloaded: 4960 file(s) [attempted 4960/9133 = 54%, 1453 KB/s]
+Downloaded: 5061 file(s) [attempted 5061/9133 = 55%, 615 KB/s]
+Downloaded: 5174 file(s) [attempted 5174/9133 = 56%, 475 KB/s]
+Downloaded: 5293 file(s) [attempted 5293/9133 = 57%, 3305 KB/s]
+Downloaded: 5423 file(s) [attempted 5423/9133 = 59%, 3305 KB/s]
+Downloaded: 5539 file(s) [attempted 5539/9133 = 60%, 291 KB/s]
+Downloaded: 5653 file(s) [attempted 5653/9133 = 61%, 3773 KB/s]
+Downloaded: 5766 file(s) [attempted 5766/9133 = 63%, 1055 KB/s]
+Downloaded: 5837 file(s) [attempted 5837/9133 = 63%, 126 KB/s]
+Downloaded: 5951 file(s) [attempted 5951/9133 = 65%, 273 KB/s]
+Downloaded: 6075 file(s) [attempted 6075/9133 = 66%, 1447 KB/s]
+Downloaded: 6174 file(s) [attempted 6174/9133 = 67%, 2067 KB/s]
+Downloaded: 6278 file(s) [attempted 6278/9133 = 68%, 1705 KB/s]
+Downloaded: 6384 file(s) [attempted 6384/9133 = 69%, 287 KB/s]
+Downloaded: 6485 file(s) [attempted 6485/9133 = 71%, 3036 KB/s]
+Downloaded: 6591 file(s) [attempted 6591/9133 = 72%, 10760 KB/s]
+Downloaded: 6711 file(s) [attempted 6711/9133 = 73%, 221 KB/s]
+Downloaded: 6816 file(s) [attempted 6816/9133 = 74%, 128 KB/s]
+Downloaded: 6936 file(s) [attempted 6936/9133 = 75%, 162 KB/s]
+Downloaded: 7029 file(s) [attempted 7029/9133 = 76%, 181 KB/s]
+Downloaded: 7098 file(s) [attempted 7098/9133 = 77%, 1169 KB/s]
+Downloaded: 7173 file(s) [attempted 7173/9133 = 78%, 824 KB/s]
+Downloaded: 7278 file(s) [attempted 7278/9133 = 79%, 1380 KB/s]
+Downloaded: 7398 file(s) [attempted 7398/9133 = 81%, 446 KB/s]
+Downloaded: 7495 file(s) [attempted 7495/9133 = 82%, 587 KB/s]
+Downloaded: 7619 file(s) [attempted 7619/9133 = 83%, 1942 KB/s]
+Downloaded: 7726 file(s) [attempted 7726/9133 = 84%, 249 KB/s]
+Downloaded: 7844 file(s) [attempted 7844/9133 = 85%, 218 KB/s]
+Downloaded: 7972 file(s) [attempted 7972/9133 = 87%, 2013 KB/s]
+Downloaded: 8082 file(s) [attempted 8082/9133 = 88%, 292 KB/s]
+Downloaded: 8213 file(s) [attempted 8213/9133 = 89%, 496 KB/s]
+Downloaded: 8320 file(s) [attempted 8320/9133 = 91%, 258 KB/s]
+Downloaded: 8410 file(s) [attempted 8410/9133 = 92%, 3416 KB/s]
+Downloaded: 8502 file(s) [attempted 8502/9133 = 93%, 1502 KB/s]
+Downloaded: 8613 file(s) [attempted 8613/9133 = 94%, 354 KB/s]
+Downloaded: 8722 file(s) [attempted 8722/9133 = 95%, 1616 KB/s]
+Downloaded: 8827 file(s) [attempted 8827/9133 = 96%, 379 KB/s]
+Downloaded: 8945 file(s) [attempted 8945/9133 = 97%, 527 KB/s]
+Downloaded: 9066 file(s) [attempted 9066/9133 = 99%, 318 KB/s]
+Downloaded: 9133 file(s) [attempted 9133/9133 = 100%, 318 KB/s]
+Still decompressing downloaded files...
+Decompressed 9133 file(s)
+Already decompressed 9133 file(s)
+EXIT CODE: 0 (95.26s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
-> C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Hadamard
-ℹ [5709/5713] Replayed Hadamard.Reports.Audit
+> /workspaces/.lean-dashboard/elan/bin/lake build Hadamard
+✔ [5513/5713] Built Hadamard.Core (144s)
+✔ [5515/5713] Built Hadamard.Bounds.Arithmetic (2.6s)
+✔ [5516/5713] Built Hadamard.Certificates.Order23Data (3.2s)
+✔ [5517/5713] Built Hadamard.Construction.Tensor (2.1s)
+✔ [5520/5713] Built Hadamard.Bounds.TemplateMoments (3.7s)
+✔ [5522/5713] Built Hadamard.Algebra.Parity (2.0s)
+✔ [5525/5713] Built Hadamard.Algebra.Maximum (1.4s)
+✔ [5526/5713] Built Hadamard.Bounds.Recurrence (1.3s)
+✔ [5528/5713] Built Hadamard.Bounds.BlockModel (2.0s)
+✔ [5531/5713] Built Hadamard.Certificates.TemplateProfiles.Profile15 (4.0s)
+✔ [5532/5713] Built Hadamard.Certificates.TemplateProfiles.Profile14 (2.9s)
+✔ [5533/5713] Built Hadamard.Certificates.TemplateProfiles.Profile13 (24s)
+✔ [5534/5713] Built Hadamard.Certificates.TemplateProfiles.Profile12 (8.3s)
+✔ [5535/5713] Built Hadamard.Certificates.Order23 (44s)
+✔ [5536/5713] Built Hadamard.Certificates.TemplateProfiles.Profile10 (4.8s)
+✔ [5537/5713] Built Hadamard.Certificates.TemplateProfiles.Profile11 (7.3s)
+✔ [5538/5713] Built Hadamard.Certificates.TemplateProfiles.Profile09 (6.0s)
+✔ [5539/5713] Built Hadamard.Certificates.TemplateProfiles.Profile08 (14s)
+✔ [5540/5713] Built Hadamard.Certificates.TemplateProfiles.Profile07 (8.6s)
+✔ [5541/5713] Built Hadamard.Certificates.TemplateProfiles.Profile06 (16s)
+✔ [5542/5713] Built Hadamard.Certificates.TemplateProfiles.Profile05 (44s)
+✔ [5543/5713] Built Hadamard.Certificates.TemplateProfiles.Profile03 (16s)
+✔ [5544/5713] Built Hadamard.Certificates.TemplateProfiles.Profile02 (14s)
+✔ [5545/5713] Built Hadamard.Certificates.TemplateProfiles.Profile01 (8.8s)
+✔ [5546/5713] Built Hadamard.Bounds.TemplateInverse (1.7s)
+✔ [5547/5713] Built Hadamard.Bounds.TripleMinor (2.5s)
+✔ [5548/5713] Built Hadamard.Bounds.GramCuts (3.2s)
+✔ [5549/5713] Built Hadamard.Algebra.Divisibility (1.7s)
+✔ [5569/5713] Built Hadamard.Bounds.PartitionSieve (1.8s)
+✔ [5571/5713] Built Hadamard.Bounds.TemplateBridge (2.6s)
+✔ [5572/5713] Built Hadamard.Certificates.TemplateProfiles.Profile04 (83s)
+✔ [5573/5713] Built Hadamard.Algebra.BinaryReduction (1.2s)
+✔ [5577/5713] Built Hadamard.Certificates.PartitionSieve.Chunk12 (1.4s)
+✔ [5578/5713] Built Hadamard.Certificates.PartitionSieve.Chunk11 (1.7s)
+✔ [5579/5713] Built Hadamard.Certificates.PartitionSieve.Chunk10 (1.0s)
+✔ [5580/5713] Built Hadamard.Certificates.PartitionSieve.Chunk09 (1.7s)
+✔ [5581/5713] Built Hadamard.Certificates.PartitionSieve.Chunk08 (2.0s)
+✔ [5582/5713] Built Hadamard.Certificates.PartitionSieve.Chunk07 (1.8s)
+✔ [5583/5713] Built Hadamard.Certificates.PartitionSieve.Chunk06 (1.9s)
+✔ [5584/5713] Built Hadamard.Certificates.PartitionSieve.Chunk05 (2.5s)
+✔ [5585/5713] Built Hadamard.Certificates.PartitionSieve.Chunk04 (2.0s)
+✔ [5586/5713] Built Hadamard.Certificates.PartitionSieve.Chunk03 (2.2s)
+✔ [5587/5713] Built Hadamard.Certificates.PartitionSieve.Chunk02 (2.3s)
+✔ [5588/5713] Built Hadamard.Certificates.PartitionSieve.Chunk01 (2.3s)
+✔ [5589/5713] Built Hadamard.Certificates.PartitionSieve.Chunk00 (3.1s)
+✔ [5603/5713] Built Hadamard.Bounds.GroupedInverse (1.6s)
+✔ [5604/5713] Built Hadamard.Bounds.TemplateRelabel (1.4s)
+✔ [5605/5713] Built Hadamard.Certificates.TemplateMatrices.Template15 (7.9s)
+✔ [5606/5713] Built Hadamard.Certificates.TemplateMatrices.Template14 (7.7s)
+✔ [5607/5713] Built Hadamard.Bounds.Spectral (51s)
+✔ [5608/5713] Built Hadamard.Certificates.TemplateMatrices.Template12 (15s)
+✔ [5609/5713] Built Hadamard.Certificates.TemplateMatrices.Template13 (19s)
+✔ [5610/5713] Built Hadamard.Certificates.TemplateMatrices.Template11 (15s)
+✔ [5611/5713] Built Hadamard.Certificates.TemplateMatrices.Template10 (15s)
+✔ [5612/5713] Built Hadamard.Certificates.TemplateMatrices.Template09 (14s)
+✔ [5613/5713] Built Hadamard.Certificates.TemplateMatrices.Template08 (18s)
+✔ [5614/5713] Built Hadamard.Certificates.TemplateMatrices.Template07 (18s)
+✔ [5615/5713] Built Hadamard.Certificates.TemplateMatrices.Template06 (22s)
+✔ [5616/5713] Built Hadamard.Certificates.TemplateMatrices.Template03 (18s)
+✔ [5617/5713] Built Hadamard.Certificates.TemplateMatrices.Template05 (28s)
+✔ [5618/5713] Built Hadamard.Certificates.TemplateMatrices.Template02 (23s)
+✔ [5619/5713] Built Hadamard.Certificates.TemplateMatrices.Template01 (23s)
+✔ [5620/5713] Built Hadamard.Certificates.Template5558 (9.2s)
+✔ [5621/5713] Built Hadamard.Algebra.Normalization (1.8s)
+✔ [5641/5713] Built Hadamard.Certificates.PartitionSieve.Aggregate (6.8s)
+✔ [5643/5713] Built Hadamard.Certificates.TemplateMatrices.Template04 (35s)
+✔ [5644/5713] Built Hadamard.Certificates.EditedTemplate23 (94s)
+✔ [5645/5713] Built Hadamard.Certificates.EditedTemplate17 (133s)
+✔ [5646/5713] Built Hadamard.Certificates.EditedTemplate12 (59s)
+✔ [5647/5713] Built Hadamard.Certificates.EditedTemplate13 (175s)
+✔ [5648/5713] Built Hadamard.Certificates.EditedTemplate11 (102s)
+✔ [5649/5713] Built Hadamard.Certificates.EditedTemplate08 (67s)
+✔ [5650/5713] Built Hadamard.Certificates.EditedTemplate03 (29s)
+✔ [5651/5713] Built Hadamard.Certificates.EditedTemplate15 (63s)
+✔ [5652/5713] Built Hadamard.Certificates.EditedTemplate10 (205s)
+✔ [5653/5713] Built Hadamard.Certificates.EditedTemplate09 (54s)
+✔ [5654/5713] Built Hadamard.Certificates.EditedTemplate14 (65s)
+✔ [5655/5713] Built Hadamard.Certificates.EditedTemplate06 (65s)
+✔ [5656/5713] Built Hadamard.Certificates.EditedTemplate07 (97s)
+✔ [5657/5713] Built Hadamard.Certificates.EditedTemplate04 (42s)
+✔ [5658/5713] Built Hadamard.Certificates.EditedTemplate02 (22s)
+✔ [5659/5713] Built Hadamard.Certificates.EditedTemplate05 (97s)
+✔ [5660/5713] Built Hadamard.Bounds.TemplateDeterminant (2.5s)
+✔ [5661/5713] Built Hadamard.Construction.Optimal (5.1s)
+✔ [5662/5713] Built Hadamard.Bounds.Projection (3.3s)
+✔ [5664/5713] Built Hadamard.Algebra.BinaryMaximum (1.3s)
+✔ [5685/5713] Built Hadamard.Certificates.TemplateAggregate (1.8s)
+✔ [5686/5713] Built Hadamard.Bounds.ProjectionBlock (2.6s)
+✔ [5689/5713] Built Hadamard.Certificates.TemplateSortedUpper (2.4s)
+✔ [5690/5713] Built Hadamard.Bounds.ProjectionBudget (2.2s)
+✔ [5693/5713] Built Hadamard.Bounds.ExceptionalGlobal (9.5s)
+✔ [5695/5713] Built Hadamard.Certificates.EditedTemplate01 (42s)
+✔ [5697/5713] Built Hadamard.Bounds.EnergyGlobal (3.5s)
+✔ [5699/5713] Built Hadamard.Bounds.NonTemplate (1.9s)
+✔ [5701/5713] Built Hadamard.Certificates.TemplateClassUpper (2.1s)
+✔ [5703/5713] Built Hadamard.Bounds.RecordTotal (3.7s)
+✔ [5705/5713] Built Hadamard.Bounds.DefectMinor (1.8s)
+✔ [5707/5713] Built Hadamard.Bounds.RecordAttenuation (2.5s)
+ℹ [5709/5713] Built Hadamard.Reports.Audit (1.2s)
 info: Hadamard/Reports/Audit.lean:89:0: 'Hadamard.sign_sq' depends on axioms: [propext, Quot.sound]
 info: Hadamard/Reports/Audit.lean:90:0: 'Hadamard.gram_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:91:0: 'Hadamard.gram_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -369,10 +563,12 @@ info: Hadamard/Reports/Audit.lean:434:0: 'Hadamard.editedQuad23_expansion' depen
 info: Hadamard/Reports/Audit.lean:435:0: 'Hadamard.editedProfile23_modular' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:436:0: 'Hadamard.editedInverse23' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:437:0: 'Hadamard.no_editedGram23' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [5711/5713] Built Hadamard (955ms)
 Build completed successfully (5713 jobs).
-EXIT CODE: 0 (190.61s)
-BUILD ARTIFACTS: 0 new/updated, 100 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-BUILD WALL TIME: 190.64s
+EXIT CODE: 0 (1269.00s)
+BUILD ARTIFACTS: 100 new/updated, 0 unchanged, 0 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Hadamard.Core, Hadamard.Algebra.Maximum, Hadamard.Algebra.Parity, Hadamard.Algebra.Divisibility, Hadamard.Algebra.BinaryReduction, Hadamard.Algebra.Normalization, Hadamard.Bounds.Spectral, Hadamard.Bounds.Projection, Hadamard.Bounds.TemplateMoments, Hadamard.Algebra.BinaryMaximum, Hadamard.Construction.Tensor, Hadamard.Construction.Optimal, Hadamard.Bounds.Arithmetic, Hadamard.Bounds.BlockModel, Hadamard.Bounds.GramCuts, Hadamard.Bounds.TripleMinor, Hadamard.Bounds.Recurrence, Hadamard.Certificates.Order23Data, Hadamard.Certificates.Order23, Hadamard.Bounds.ProjectionBlock, Hadamard.Bounds.TemplateInverse, Hadamard.Certificates.TemplateProfiles.Profile01, Hadamard.Certificates.TemplateProfiles.Profile02, Hadamard.Certificates.TemplateProfiles.Profile03, Hadamard.Certificates.TemplateProfiles.Profile04, Hadamard.Certificates.TemplateProfiles.Profile05, Hadamard.Certificates.TemplateProfiles.Profile06, Hadamard.Certificates.TemplateProfiles.Profile07, Hadamard.Certificates.TemplateProfiles.Profile08, Hadamard.Certificates.TemplateProfiles.Profile09, Hadamard.Certificates.TemplateProfiles.Profile10, Hadamard.Certificates.TemplateProfiles.Profile11, Hadamard.Certificates.TemplateProfiles.Profile12, Hadamard.Certificates.TemplateProfiles.Profile13, Hadamard.Certificates.TemplateProfiles.Profile14, Hadamard.Certificates.TemplateProfiles.Profile15, Hadamard.Bounds.TemplateBridge, Hadamard.Certificates.Template5558, Hadamard.Bounds.ProjectionBudget, Hadamard.Certificates.TemplateMatrices.Template01, Hadamard.Certificates.TemplateMatrices.Template02, Hadamard.Certificates.TemplateMatrices.Template03, Hadamard.Certificates.TemplateMatrices.Template04, Hadamard.Certificates.TemplateMatrices.Template05, Hadamard.Certificates.TemplateMatrices.Template06, Hadamard.Certificates.TemplateMatrices.Template07, Hadamard.Certificates.TemplateMatrices.Template08, Hadamard.Certificates.TemplateMatrices.Template09, Hadamard.Certificates.TemplateMatrices.Template10, Hadamard.Certificates.TemplateMatrices.Template11, Hadamard.Certificates.TemplateMatrices.Template12, Hadamard.Certificates.TemplateMatrices.Template13, Hadamard.Certificates.TemplateMatrices.Template14, Hadamard.Certificates.TemplateMatrices.Template15, Hadamard.Bounds.ExceptionalGlobal, Hadamard.Bounds.TemplateRelabel, Hadamard.Bounds.EnergyGlobal, Hadamard.Certificates.TemplateAggregate, Hadamard.Bounds.PartitionSieve, Hadamard.Certificates.PartitionSieve.Chunk00, Hadamard.Certificates.PartitionSieve.Chunk01, Hadamard.Certificates.PartitionSieve.Chunk02, Hadamard.Certificates.PartitionSieve.Chunk03, Hadamard.Certificates.PartitionSieve.Chunk04, Hadamard.Certificates.PartitionSieve.Chunk05, Hadamard.Certificates.PartitionSieve.Chunk06, Hadamard.Certificates.PartitionSieve.Chunk07, Hadamard.Certificates.PartitionSieve.Chunk08, Hadamard.Certificates.PartitionSieve.Chunk09, Hadamard.Certificates.PartitionSieve.Chunk10, Hadamard.Certificates.PartitionSieve.Chunk11, Hadamard.Certificates.PartitionSieve.Chunk12, Hadamard.Certificates.PartitionSieve.Aggregate, Hadamard.Bounds.TemplateDeterminant, Hadamard.Certificates.TemplateSortedUpper, Hadamard.Bounds.NonTemplate, Hadamard.Certificates.TemplateClassUpper, Hadamard.Bounds.DefectMinor, Hadamard.Bounds.GroupedInverse, Hadamard.Certificates.EditedTemplate01, Hadamard.Bounds.RecordTotal, Hadamard.Certificates.EditedTemplate02, Hadamard.Certificates.EditedTemplate04, Hadamard.Certificates.EditedTemplate05, Hadamard.Certificates.EditedTemplate06, Hadamard.Certificates.EditedTemplate07, Hadamard.Certificates.EditedTemplate09, Hadamard.Certificates.EditedTemplate14, Hadamard.Certificates.EditedTemplate15, Hadamard.Bounds.RecordAttenuation, Hadamard.Certificates.EditedTemplate03, Hadamard.Certificates.EditedTemplate08, Hadamard.Certificates.EditedTemplate10, Hadamard.Certificates.EditedTemplate11, Hadamard.Certificates.EditedTemplate12, Hadamard.Certificates.EditedTemplate13, Hadamard.Certificates.EditedTemplate17, Hadamard.Certificates.EditedTemplate23, Hadamard.Reports.Audit, Hadamard
+BUILD WALL TIME: 1269.05s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 329 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

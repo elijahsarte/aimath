@@ -39,7 +39,14 @@ def prepare(name,requested,commit):
     if not (root/'lean-toolchain').is_file(): raise ValueError('Missing pinned lean-toolchain')
     if not (root/'lakefile.lean').is_file() and not (root/'lakefile.toml').is_file(): raise ValueError('Missing Lake configuration')
 
+def utf8_console():
+    # The parent interpreter must be configured too; child env does not affect it.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='backslashreplace')
+
 def build(name):
+    utf8_console()
     out=ROOT/'.ci-results'/name; root=ROOT/'.ci-work'/name; meta=read_json(out/'meta.json'); baseline=read_json(out/'baseline.json'); identity=read_json(out/'identity.json')
     env={**os.environ,'LEAN_NUM_THREADS':str(meta.get('threads',2)),'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8:backslashreplace'}
     elan_bin=Path(env.get('ELAN_HOME',str(Path.home()/'.elan')))/'bin'
@@ -51,19 +58,24 @@ def build(name):
     # Resolve against the effective child PATH, not Windows CreateProcess parent PATH.
     lean=resolve('lean'); resolve('lake')
     subprocess.run([lean,'--version'],cwd=root,env=env,check=True)
-    with (out/'output.txt').open('w',encoding='utf-8') as f:
-        def log(s): print(s,flush=True); f.write(s+'\n'); f.flush()
+    with (out/'output.txt').open('w',encoding='utf-8',newline='') as f:
+        def emit(text):
+            f.write(text); f.flush()
+            # A broken live-console stream must not truncate the canonical log.
+            try: sys.stdout.write(text); sys.stdout.flush()
+            except (OSError, UnicodeError): pass
+        def log(s): emit(s+'\n')
         def run(args):
             args=[resolve(args[0]),*args[1:]]
             p=subprocess.Popen(args,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             import codecs
-            decoder=codecs.getincrementaldecoder('utf-8')('replace')
+            decoder=codecs.getincrementaldecoder('utf-8')('backslashreplace')
             with p.stdout:
                 while True:
                     data=p.stdout.read(4096)
                     if not data: break
-                    text=decoder.decode(data); f.write(text); f.flush(); print(text,end='',flush=True)
-            text=decoder.decode(b'',final=True); f.write(text+'\n'); f.flush(); print(text,flush=True)
+                    emit(decoder.decode(data))
+            emit(decoder.decode(b'',final=True)+'\n')
             return p.wait()
         def shell(command,stage):
             if os.name!='nt': return ['bash','-o','pipefail','-c',command]
@@ -88,6 +100,7 @@ def build(name):
     return 0 if rc==0 and report in (None,0) else 1
 
 if __name__=='__main__':
+    utf8_console()
     action=sys.argv[1]
     if action=='plan':
         matrix=plan(sys.argv[2],sys.argv[3]); print(json.dumps(matrix))

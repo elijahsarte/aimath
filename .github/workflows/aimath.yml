@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: 'utf-8:backslashreplace'
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -17,7 +20,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        run: python3 build_research.py plan "$BEFORE" "$GITHUB_SHA"
+        run: python3 -X utf8 build_research.py plan "$BEFORE" "$GITHUB_SHA"
         env:
           BEFORE: ${{ github.event.before }}
   compile:
@@ -37,7 +40,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Reconstruct isolated Lake workspace
-        run: python build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }} ${{ github.sha }}
+        run: python -X utf8 build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }} ${{ github.sha }}
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: .ci-work/${{ matrix.name }}
@@ -60,7 +63,7 @@ jobs:
             lake exe cache get || echo 'Mathlib cache unavailable; continuing with normal build'
           fi
       - name: Execute project verifier and capture output
-        run: python build_research.py build ${{ matrix.name }}
+        run: python -X utf8 build_research.py build ${{ matrix.name }}
       - name: Upload result even if Lean fails
         if: always()
         uses: actions/upload-artifact@v4

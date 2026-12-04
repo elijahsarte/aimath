@@ -98,6 +98,8 @@ public import Hadamard.Bounds.SignedDirections
 public import Hadamard.Construction.PaleySeeds
 
 public import Hadamard.Bounds.VarianceGlobal
+public import Hadamard.Bounds.VarianceRefinedGlobal
+public import Hadamard.Construction.PaleyProducts
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
 #print axioms Hadamard.gram_diag
@@ -497,3 +499,10 @@ public import Hadamard.Bounds.VarianceGlobal
 #print axioms Hadamard.hermitian23_trace_square
 #print axioms Hadamard.gram23_spectral_variance
 #print axioms Hadamard.order23_variance_global_upper
+
+#print axioms Hadamard.variance23_refined_small_spectrum
+#print axioms Hadamard.variance23_refined_large_spectrum
+#print axioms Hadamard.variance23_refined_product_ceiling
+#print axioms Hadamard.order23_refined_variance_global_upper
+#print axioms Hadamard.orthogonal_product_exists
+#print axioms Hadamard.paley240_family_maximum

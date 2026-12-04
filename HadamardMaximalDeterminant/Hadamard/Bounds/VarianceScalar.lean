@@ -45,7 +45,8 @@ theorem variance23_small_spectrum (x : Fin 23 → ℝ)
       _ = ∑ i, ((y i)^2 - 2*y i + 1) := Finset.sum_congr rfl (fun i _ => by ring)
       _ = _ := by
         rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hysq]
-        norm_num <;> ring
+        norm_num
+        ring
   have hmean : (∑ i, y i)/23 ≤ 1-99/(23*1127) := by linarith only [hvar, hsum]
   have hm0 : 0 ≤ (∑ i, y i)/23 := div_nonneg (Finset.sum_nonneg (fun i _ => hy i)) (by norm_num)
   have hp : (∏ i, y i) ≤ (1-99/(23*1127))^23 :=
@@ -57,7 +58,7 @@ theorem variance23_small_spectrum (x : Fin 23 → ℝ)
       _ = ∏ i, (23 * (y i)^2) := Finset.prod_congr rfl (fun i _ => hsq i)
       _ = _ := by
         simp only [pow_two, Finset.prod_mul_distrib]
-        norm_num <;> ring
+        norm_num
   rw [hprod]
   calc
     _ ≤ (23 : ℝ)^23 * ((1-99/(23*1127))^23)^2 :=
@@ -81,7 +82,7 @@ theorem variance23_large_spectrum (x : Fin 23 → ℝ)
         apply Finset.sum_congr rfl
         intro i _
         by_cases h : i=j
-        · subst i; simp [z,w] <;> ring
+        · subst i; simp [z,w]; ring
         · simp [z,w,h]
       _ = _ := by simp [Finset.sum_sub_distrib, hs]
   have hm : (∑ i, z i)/23 ≤ 489/22 := by linarith only [hsum,hj]

@@ -1,5 +1,5 @@
 {
-  "revision": 20,
+  "revision": 21,
   "files": {
     "Hadamard/Algebra/BinaryMaximum.lean": "5fc929c1238df46616525849f5ca5f064e910c7c57016281c335abefba02b165",
     "Hadamard/Algebra/BinaryReduction.lean": "693f22515ab6f269e1af479f379ce73e4a9ddaa6adc2d557b8887994afb80c0c",
@@ -30,8 +30,10 @@
     "Hadamard/Bounds/TemplateMoments.lean": "fd58d75e62fec89a743c055392a2ce32cd658fd167f93a3b3b9e22758753104c",
     "Hadamard/Bounds/TemplateRelabel.lean": "b9cf31e11a242ba4abb60337fbebcbb6b14568eb3157ab2c86062aa9663a05b0",
     "Hadamard/Bounds/TripleMinor.lean": "22522a5e6c0b37b16765598f1f5a87e875d359d25b58fb463a1774145a059bcc",
-    "Hadamard/Bounds/VarianceGlobal.lean": "f8a46749a0bc50258977d84ce928f80716befc4e6a9b4b2338b8b7079fedda16",
-    "Hadamard/Bounds/VarianceScalar.lean": "ad6a92f29bc624ff599ca136fd8787964d7616c672a8b10a21f8e4c1ea8000c8",
+    "Hadamard/Bounds/VarianceGlobal.lean": "506fc73450f04f69a242b7efbd2b12bf819c9618497f91296930875688442244",
+    "Hadamard/Bounds/VarianceRefinedGlobal.lean": "ac78b1e7afdd1381633f7e301ca2bd9085a3e14e4923ec621edcbeca8243e392",
+    "Hadamard/Bounds/VarianceRefinedScalar.lean": "7f41081a5c5958669a23dceaa070e5e8f8f3698e3bb908dd1d20c097c1fa39e8",
+    "Hadamard/Bounds/VarianceScalar.lean": "770249c26d1fd3e3563166ea1f6a49641ec610984200470d6161183c8454998e",
     "Hadamard/Certificates/EditedTemplate01.lean": "1bfaf1d290416957484afa076b8ea5fdeec90ac14ed378c4d5743650a8d4966f",
     "Hadamard/Certificates/EditedTemplate02.lean": "dfbade518f45b133a7264c4bcba084d4c54288bb44b485667c48c546b5dbe18e",
     "Hadamard/Certificates/EditedTemplate03.lean": "e88797c38fafde2fff691c238542822e306f3d1afa4f8286d8cc1f91532ea318",
@@ -108,10 +110,11 @@
     "Hadamard/Certificates/TemplateProfiles/Profile15.lean": "92c4cdd5bed640623c2dbfa7671451270eabc0342ad04eb85d2aeaabbbaef354",
     "Hadamard/Certificates/TemplateSortedUpper.lean": "a3130ba9982a31b3c0ac5bed198fcacb8151625b311bc0db4260a12b2af07a8c",
     "Hadamard/Construction/Optimal.lean": "8a32577e00f13dde0d4e3e680eae4d3be269cdd60811e1d7e722f4b8f64d49e9",
-    "Hadamard/Construction/PaleySeeds.lean": "d207eb9e4bd54c11f2ffa55667cdf4cabaaf49abde8c2124928588356ac8a837",
+    "Hadamard/Construction/PaleyProducts.lean": "0c06dcc0d04385e1ea0d3239ca9b549bccdaa03ca4a3c9caa271277fb350851b",
+    "Hadamard/Construction/PaleySeeds.lean": "d0c89c0344e5be04ab4e14b1152220c06efc8448ec760a7c1bb9e4549d3df0cf",
     "Hadamard/Construction/Tensor.lean": "99e0c04fe33767bcb5041e3877c5693cf662ab3db48036871b90d357958c8f39",
     "Hadamard/Core.lean": "f5fcd69bec0264e52f6ba23c91a7c05f579323e60fc25c67e6b7bc2b1f521ed0",
-    "Hadamard/Reports/Audit.lean": "8ef66d281c31fb27551c1feabbb308ea0352e119e55a5edbc4d946253e21c1d9",
+    "Hadamard/Reports/Audit.lean": "2d5d955d0899f40e1c200c53b299010ea6665ac88ed0c751b7b1bd970a8cf9d9",
     "Hadamard.lean": "3622f339948924cd9111f51b75015d134e50fdcf54c113acf06e3acc2257d04f"
   },
   "audit": [
@@ -491,6 +494,12 @@
     "Hadamard.gram23_frobenius_floor",
     "Hadamard.hermitian23_trace_square",
     "Hadamard.gram23_spectral_variance",
-    "Hadamard.order23_variance_global_upper"
+    "Hadamard.order23_variance_global_upper",
+    "Hadamard.variance23_refined_small_spectrum",
+    "Hadamard.variance23_refined_large_spectrum",
+    "Hadamard.variance23_refined_product_ceiling",
+    "Hadamard.order23_refined_variance_global_upper",
+    "Hadamard.orthogonal_product_exists",
+    "Hadamard.paley240_family_maximum"
   ]
 }

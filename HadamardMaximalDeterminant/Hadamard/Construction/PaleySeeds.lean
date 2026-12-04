@@ -44,7 +44,8 @@ theorem orthogonal_seed_doubling {n : ℕ} {A : ZMatrix n}
     ∃ B : ZMatrix (n*2^k), orthogonalSigns (Fin (n*2^k)) B := by
   induction k with
   | zero =>
-    simpa using (show ∃ B : ZMatrix n, orthogonalSigns (Fin n) B from ⟨A,hA⟩)
+    rw [pow_zero, Nat.mul_one]
+    exact ⟨A,hA⟩
   | succ k ih =>
     obtain ⟨B,hB⟩ := ih
     rw [pow_succ, ← Nat.mul_assoc]

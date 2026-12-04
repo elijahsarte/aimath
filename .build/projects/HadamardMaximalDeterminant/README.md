@@ -1,4 +1,4 @@
-# HadamardResearch — R20 cumulative update
+# HadamardResearch — R21 spectral bridge repair and refinement
 
 Research objective: solve the real ±1 maximal determinant problem, including the Hadamard existence conjecture at multiples of four and exact maxima for all other orders. Immediate concrete target: certify or improve the published order-23 lower record, the first unresolved exact determinant order in Wikipedia/OEIS. Merely proving a finite maximum exists is not a solution.
 
@@ -93,3 +93,7 @@ Independent signed-direction sweep: 1,682,416 sign-reversal-reduced profiles ove
 
 ## R20 deployment
 The ZIP contains all changes since R18, including the previously delivered R19 modules. Apply directly over R18 or R19. No dependency directories or setup script replacement are included; the successful Codespaces cache configuration is preserved. R18 passed the clean Codespaces build and 329-declaration audit. R19 and R20 additions await Lean verification. R20 targets the unrestricted normalized upper bound 997670379 (not yet certified).
+
+
+## R21
+R20 local build applied the ZIP commit comment correctly; 110 of 112 modules built, including all eight further edited-template exclusions and SignedDirections. VarianceScalar compiled with seven warnings; VarianceGlobal and PaleySeeds failed. R21 removes the unnecessary tactic combinators, uses a simplified real-valued trace identity and explicit diagonal-to-entry conversion, and rewrites the dependent zero-exponent goal before introducing the witness. It retains all 25 compiled edited-template exclusions. R21 adds an independent refined spectral argument with split 391/10, root cap 163/125, mean loss 171875/1907712, and large-eigenvalue weight 213/374. The exact normalized ceilings are 995418444 and 995315618. The unrestricted refined target is 995418444 (unnormalized 4175087561342976); neither R20 nor R21 global bound is yet Lean-certified. The mixed tensor construction adds exact maximality at orders 240*2^k, pending compilation. No dependency files are replaced. Apply directly over R20.

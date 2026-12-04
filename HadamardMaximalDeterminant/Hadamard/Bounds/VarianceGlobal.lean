@@ -62,13 +62,16 @@ theorem gram23_spectral_variance {A : ZMatrix 23} (hA : IsSign A) :
   have ht : G.trace = 529 := by
     unfold Matrix.trace
     change (∑ i : Fin 23, ((gram A i i : ℤ) : ℝ)) = _
-    simp [gram_diag hA]
+    norm_num [gram_diag hA]
   have hs : (∑ i, h.eigenvalues i) = 529 := by
-    rw [← h.trace_eq_sum_eigenvalues, ht]
+    have htrace : G.trace = ∑ i, h.eigenvalues i := by
+      simpa using h.trace_eq_sum_eigenvalues
+    rw [← htrace, ht]
   have hsq : (G*G).trace = ∑ i, ∑ j, ((gram A i j : ℤ) : ℝ)^2 := by
     unfold Matrix.trace
     apply Finset.sum_congr rfl
     intro i _
+    change (G*G) i i = ∑ j : Fin 23, ((gram A i j : ℤ) : ℝ)^2
     rw [Matrix.mul_apply]
     apply Finset.sum_congr rfl
     intro j _

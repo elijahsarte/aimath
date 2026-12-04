@@ -1,8 +1,20 @@
-name: AIMath Lean compilation
+name: Mathematics Lean compilation
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact published commit (blank = current branch)
+        required: false
+        type: string
+      project:
+        description: Research project (blank = all configured projects)
+        required: false
+        type: string
+      request:
+        description: Unique build request (blank = manual verification)
+        required: false
+        type: string
+run-name: Verification ${{ inputs.request || 'manual' }}
 permissions:
   contents: read
 env:
@@ -18,11 +30,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       - id: plan
-        run: python3 -X utf8 build_research.py plan "$BEFORE" "$GITHUB_SHA"
+        run: python3 -X utf8 build_research.py dispatch "$PROJECT" "$REQUEST"
         env:
-          BEFORE: ${{ github.event.before }}
+          PROJECT: ${{ inputs.project }}
+          REQUEST: ${{ inputs.request }}
   compile:
     needs: plan
     if: needs.plan.outputs.any == 'true'
@@ -35,12 +49,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Reconstruct isolated Lake workspace
-        run: python -X utf8 build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }} ${{ github.sha }}
+        run: python -X utf8 build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }}
       - name: Prepare shared Lean dependency store
         id: dependencies
         run: python -X utf8 build_research.py dependencies ${{ matrix.name }}
@@ -54,30 +69,40 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: false
       - name: Cache shared Lean dependencies (pinned revisions)
-        uses: actions/cache@v4
+        id: shared-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ steps.dependencies.outputs.packages }}
-          key: aimath-shared-v23-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}
+          key: research-shared-v23-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}
       - name: Cache project compilation artifacts only
         uses: actions/cache@v4
         with:
           path: .ci-work/${{ matrix.name }}/.lake/build
-          key: aimath-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ github.sha }}
-          restore-keys: aimath-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
+          key: research-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ inputs.revision || github.sha }}
+          restore-keys: research-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
       - name: Retrieve Mathlib precompiled cache when applicable
+        id: mathlib-cache
+        continue-on-error: true
+        if: steps.shared-cache.outputs.cache-hit != 'true'
         shell: bash
         working-directory: .ci-work/${{ matrix.name }}
         run: |
           if grep -qi mathlib lake-manifest.json lakefile.lean lakefile.toml 2>/dev/null; then
-            lake exe cache get || echo 'Mathlib cache unavailable; continuing with normal build'
+            lake exe cache get
           fi
+      - name: Save shared Lean dependency cache before verification
+        if: steps.shared-cache.outputs.cache-hit != 'true' && steps.mathlib-cache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.dependencies.outputs.packages }}
+          key: ${{ steps.shared-cache.outputs.cache-primary-key }}
       - name: Execute project verifier and capture output
         run: python -X utf8 build_research.py build ${{ matrix.name }}
       - name: Upload result even if Lean fails
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aimath-${{ matrix.name }}-${{ github.run_attempt }}
+          name: verification-${{ matrix.name }}-${{ github.run_attempt }}
           path: |
             .ci-results/${{ matrix.name }}/identity.json
             .ci-results/${{ matrix.name }}/output.txt

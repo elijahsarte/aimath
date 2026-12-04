@@ -1,4 +1,4 @@
-"""Run from the AIMath repository root. All build support stays outside source folders."""
+"""Run from the Mathematics repository root. All build support stays outside source folders."""
 import hashlib,json,os,re,shutil,subprocess,sys,zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent/'.build'))
@@ -13,7 +13,7 @@ def plan(before,after):
         try: changed=subprocess.check_output(['git','diff','--name-only','--no-renames','-z',before,after],cwd=ROOT).decode().split('\0')
         except subprocess.CalledProcessError: changed=None
     result=[]
-    shared=changed is None or any(x in ('build_research.py','.github/workflows/aimath.yml','.build/actions_repo.py','.build/cloud_files.py') for x in changed)
+    shared=changed is None or any(x in ('build_research.py','.github/workflows/verification.yml','.build/actions_repo.py','.build/cloud_files.py') for x in changed)
     for name in NAMES:
         cfg=ROOT/'.build/config'/f'{name}.json'
         if not cfg.exists(): continue
@@ -25,6 +25,21 @@ def plan(before,after):
         if data['os'] not in ('ubuntu-latest','windows-latest'): raise ValueError('Unsupported runner')
         result.append(dict(name=name,os=data['os'],requested=requested,timeout=max(1,min(350,int(data.get('timeout',60))))))
     return result
+
+def dispatch(project,request):
+    if project and project not in NAMES: raise ValueError('Unknown research project')
+    if request and (not project or not re.fullmatch('[a-f0-9]{32}',request)): raise ValueError('Invalid request identity')
+    rows=[]
+    for name in ([project] if project else NAMES):
+        cfg=ROOT/'.build/config'/f'{name}.json'
+        if not cfg.exists():
+            if project: raise ValueError('Missing project configuration')
+            continue
+        data=read_json(request_path(ROOT,name) if request else cfg)
+        if request and (data.get('job')!=request or data.get('backend','actions')!='actions'): raise ValueError('Request does not match published revision or is assigned to another backend')
+        if data['os'] not in ('ubuntu-latest','windows-latest'): raise ValueError('Unsupported runner')
+        rows.append(dict(name=name,os=data['os'],requested=bool(request),timeout=max(1,min(350,int(data.get('timeout',60))))))
+    return rows
 
 def prepare(name,requested,commit):
     root=ROOT/'.ci-work'/name; root.mkdir(parents=True,exist_ok=True)
@@ -95,7 +110,7 @@ def build(name):
             decoder=codecs.getincrementaldecoder('utf-8')('backslashreplace')
             with p.stdout:
                 while True:
-                    data=p.stdout.read(4096)
+                    data=p.stdout.read1(4096)
                     if not data: break
                     emit(decoder.decode(data))
             emit(decoder.decode(b'',final=True)+'\n')
@@ -125,12 +140,12 @@ def build(name):
 if __name__=='__main__':
     utf8_console()
     action=sys.argv[1]
-    if action=='plan':
-        matrix=plan(sys.argv[2],sys.argv[3]); print(json.dumps(matrix))
+    if action in ('plan','dispatch'):
+        matrix=(plan if action=='plan' else dispatch)(sys.argv[2],sys.argv[3]); print(json.dumps(matrix))
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f: f.write('matrix='+json.dumps({'include':matrix},separators=(',',':'))+'\nany='+str(bool(matrix)).lower()+'\n')
     else:
         name=sys.argv[2]; assert name in NAMES
-        if action=='prepare': prepare(name,sys.argv[3].lower()=='true',sys.argv[4])
+        if action=='prepare': prepare(name,sys.argv[3].lower()=='true',sys.argv[4] if len(sys.argv)>4 else subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip())
         elif action=='dependencies':
             target=link_dependencies(ROOT/'.ci-work'/name)
             if os.environ.get('GITHUB_OUTPUT'):

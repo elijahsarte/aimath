@@ -1,4 +1,4 @@
-"""AIMath repository layout and conservative serialized git publication."""
+"""Mathematics repository layout and conservative serialized git publication."""
 import json, os, shutil, subprocess, threading, hashlib, re, tempfile
 from pathlib import Path
 from cloud_files import snapshot, linked, filehash, allowed
@@ -58,7 +58,7 @@ def restore(repo,name,root,previous):
         for a in (p,*p.parents):
             if a==root: break
             if a.exists() and linked(a): raise ValueError('Linked workspace source: '+str(a))
-    with tempfile.TemporaryDirectory(prefix='aimath-sync-',dir=root.parent) as td:
+    with tempfile.TemporaryDirectory(prefix='research-sync-',dir=root.parent) as td:
         stage=Path(td); written=[]
         try:
             for k,h in changes.items():
@@ -90,29 +90,3 @@ def syncfile(data,name): return Path(data)/'actions-sync'/f'{name}.json'
 def request_path(repo,name): return Path(repo)/'.build/requests'/f'{name}.json'
 def patch_path(repo,name): return Path(repo)/'.build/requests'/f'{name}.zip'
 
-def preflight(s):
-    repo=Path(s['actions_root']); slug=s['actions_repo']
-    if not repo.is_dir() or not (repo/'.git').is_dir(): raise ValueError('Run Setup-Actions.ps1 first')
-    if gh(slug,'repo','view','--json','visibility','--jq','.visibility') not in ('PUBLIC','PRIVATE'): raise ValueError('Unknown repository visibility')
-    expected=(f'https://github.com/{slug}.git',f'https://github.com/{slug}',f'git@github.com:{slug}.git')
-    if git(repo,'remote','get-url','origin') not in expected or git(repo,'remote','get-url','--push','origin') not in expected: raise ValueError('Unexpected AIMath origin')
-    if git(repo,'branch','--show-current')!='main': raise ValueError('AIMath checkout must be on main')
-    return repo
-
-def pull(repo):
-    if git(repo,'status','--porcelain'): raise ValueError('AIMath contains uncommitted edits; commit/push them first (or let the dashboard source watcher do so)')
-    git(repo,'pull','--ff-only','origin','main')
-    if git(repo,'rev-parse','HEAD')!=git(repo,'rev-parse','origin/main'): raise ValueError('AIMath contains unpublished commits; push/reconcile before proceeding')
-
-def commit(repo,message,paths,before_push=None):
-    git(repo,'add','-f','-A','--',*paths)
-    if not git(repo,'diff','--cached','--name-only'): return git(repo,'rev-parse','HEAD')
-    git(repo,'commit','-m',message); sha=git(repo,'rev-parse','HEAD')
-    if before_push: before_push(sha)
-    git(repo,'push','origin','main'); return sha
-
-def settings_meta(c):
-    from cloud import portable,bash_command
-    # Preserve Windows verifier semantics if portability is not explicitly established.
-    linux=portable(c,{'item':{} } if c['zip_mode']=='extract' else {'item':{'zip':1}}) and (bool(c.get('cloud_build','').strip()) or c['build'].strip().startswith('lake build') or c.get('cloud_python_zip',False))
-    return dict(os='ubuntu-latest' if linux else 'windows-latest',build=bash_command(c) if linux else c['build'],report=c.get('cloud_report','') if linux else c['report'],report_on_failure=c['report_on_failure'])

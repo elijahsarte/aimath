@@ -1,13 +1,13 @@
-# AIMath
+# Mathematics
 
-Private research monorepository managed by Lean Proof Dashboard v16.
+Formal mathematical research in Lean. The repository contains independent research projects:
 
-- `BlochsConstant/`, `GoldmanConjecture/`, `HadamardMaximalDeterminant/`: Lean research source files only, preserving their module paths.
-- `.build/projects/<project>/`: separate toolchain, Lake configuration, verification scripts and supported input files for each project.
-- `.build/config/`: independent runner/build/report configuration.
-- `.build/requests/`: short-lived dashboard build requests, including executable patch ZIPs when applicable; completed requests are retired from the current tree (Git history retains them).
-- `build_research.py` and `.github/workflows/aimath.yml`: shared CI entry point and changed-project matrix.
+- `BlochsConstant/`, `GoldmanConjecture/`, `HadamardMaximalDeterminant/`: Lean source files.
+- `.build/projects/`: project-specific Lake configuration, verifiers and auxiliary research files.
+- `.build/config/`: pinned project build and report commands.
+- `.build/requests/`: temporary compilation inputs, including executable ZIPs where applicable.
+- `build_research.py` and `.github/workflows/verification.yml`: reproducible verification and parallel CI.
 
-Pushing to `main` triggers the planner; affected projects compile independently in standard hosted runners. A manual workflow run builds all configured projects. Each job reconstructs a separate Lake workspace and uploads its log and result artifact, including nonzero Lean exit codes. The dashboard downloads the exact matching artifact and uses its existing serialized Desktop Input Broker to submit results to the configured Chrome tab. The dashboard's optional source watcher commits and pushes clean, unstaged `.lean` edits in the three research folders. Other edits require a deliberate Git commit and push.
+Pushes to `main` do not trigger compilation. Explicit workflow dispatch selects a project and exact published revision, or builds all configured projects when no project is specified. Each job reconstructs its Lake workspace, resolves its pinned dependencies, executes the project verifier and uploads the complete UTF-8 output and verified result artifact, including nonzero exit codes.
 
-Cloud runner caches and local build workspaces are not part of this repository. Do not commit credentials, machine-specific cache directories, or compiled artifacts. Private Actions compute, artifact and cache usage are subject to your GitHub plan and spending limits.
+Local workspaces, credentials, build caches and compiled artifacts are excluded from Git. GitHub Actions usage is subject to the repository's billing and storage limits.

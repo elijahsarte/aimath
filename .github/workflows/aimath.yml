@@ -41,6 +41,9 @@ jobs:
           python-version: '3.12'
       - name: Reconstruct isolated Lake workspace
         run: python -X utf8 build_research.py prepare ${{ matrix.name }} ${{ matrix.requested }} ${{ github.sha }}
+      - name: Prepare shared Lean dependency store
+        id: dependencies
+        run: python -X utf8 build_research.py dependencies ${{ matrix.name }}
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: .ci-work/${{ matrix.name }}
@@ -50,11 +53,17 @@ jobs:
           lint: false
           use-github-cache: false
           use-mathlib-cache: false
-      - uses: actions/cache@v4
+      - name: Cache shared Lean dependencies (pinned revisions)
+        uses: actions/cache@v4
         with:
-          path: .ci-work/${{ matrix.name }}/.lake
-          key: aimath-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ github.sha }}
-          restore-keys: aimath-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
+          path: ${{ steps.dependencies.outputs.packages }}
+          key: aimath-shared-v23-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}
+      - name: Cache project compilation artifacts only
+        uses: actions/cache@v4
+        with:
+          path: .ci-work/${{ matrix.name }}/.lake/build
+          key: aimath-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ github.sha }}
+          restore-keys: aimath-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
       - name: Retrieve Mathlib precompiled cache when applicable
         shell: bash
         working-directory: .ci-work/${{ matrix.name }}

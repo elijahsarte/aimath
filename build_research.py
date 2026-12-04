@@ -1,5 +1,5 @@
 """Run from the AIMath repository root. All build support stays outside source folders."""
-import hashlib,json,os,shutil,subprocess,sys,zipfile
+import hashlib,json,os,re,shutil,subprocess,sys,zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent/'.build'))
 from actions_repo import NAMES,manifest,source_path,read_json,request_path,patch_path,write_json
@@ -38,6 +38,29 @@ def prepare(name,requested,commit):
     write_json(out/'baseline.json',baseline); write_json(out/'meta.json',meta)
     if not (root/'lean-toolchain').is_file(): raise ValueError('Missing pinned lean-toolchain')
     if not (root/'lakefile.lean').is_file() and not (root/'lakefile.toml').is_file(): raise ValueError('Missing Lake configuration')
+
+def shared_packages(root):
+    """Use the same toolchain-scoped dependency store as the Windows research verifier."""
+    toolchain=(root/'lean-toolchain').read_text(encoding='utf-8-sig').strip()
+    version=toolchain.rsplit(':',1)[-1]
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',version):
+        raise ValueError('Unsupported Lean toolchain name: '+toolchain)
+    base=Path(os.environ.get('LOCALAPPDATA') or Path.home()/'.local'/'share')
+    return base/'MathGPT'/'Lean'/version/'packages'
+
+def link_dependencies(root):
+    target=shared_packages(root); target.mkdir(parents=True,exist_ok=True)
+    local=root/'.lake'/'packages'; local.parent.mkdir(parents=True,exist_ok=True)
+    if os.path.lexists(local):
+        if not local.is_dir() or not os.path.samefile(local,target):
+            raise ValueError('Refusing to overwrite incompatible dependency directory: '+str(local))
+    elif os.name=='nt':
+        subprocess.run(['cmd.exe','/d','/c','mklink','/J',str(local),str(target)],check=True)
+    else:
+        local.symlink_to(target,target_is_directory=True)
+    if not os.path.samefile(local,target): raise ValueError('Shared dependency link verification failed')
+    print('Shared Lean dependencies: '+str(local)+' -> '+str(target),flush=True)
+    return target
 
 def utf8_console():
     # The parent interpreter must be configured too; child env does not affect it.
@@ -108,5 +131,11 @@ if __name__=='__main__':
     else:
         name=sys.argv[2]; assert name in NAMES
         if action=='prepare': prepare(name,sys.argv[3].lower()=='true',sys.argv[4])
-        elif action=='build': sys.exit(build(name))
+        elif action=='dependencies':
+            target=link_dependencies(ROOT/'.ci-work'/name)
+            if os.environ.get('GITHUB_OUTPUT'):
+                with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f: f.write('packages='+target.as_posix()+'\n')
+        elif action=='build':
+            if os.environ.get('GITHUB_ACTIONS')=='true': link_dependencies(ROOT/'.ci-work'/name)
+            sys.exit(build(name))
         else: raise ValueError(action)

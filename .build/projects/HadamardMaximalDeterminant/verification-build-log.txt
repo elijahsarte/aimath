@@ -24,31 +24,25 @@ R19: 8 new edited-template proofs, 129600 full-domain polynomial comparisons; 16
 R20: exact rational spectral ceilings 997670379 and 986547618 normalized; full unrestricted variance target 997670379 (Lean pending)
 R21: refined spectral ceilings 995418444 and 995315618 normalized; mixed Paley order 240 Gram checked (new Lean proofs pending)
 PASS: 5171039 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (23.63s)
+EXIT CODE: 0 (27.54s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.59s)
+EXIT CODE: 0 (0.80s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain list
 leanprover/lean4:v4.37.0-rc1
-EXIT CODE: 0 (0.03s)
+EXIT CODE: 0 (0.04s)
 SHARED DEPENDENCIES: C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\.lake\packages -> C:\Users\elija\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE --version
 Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
-EXIT CODE: 0 (0.17s)
+EXIT CODE: 0 (0.15s)
 PASS: all 9 resolved dependency directories are present in the shared store
 PASS: 16 direct Mathlib import paths exist in the shared checkout
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (6.12s)
+EXIT CODE: 0 (6.79s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Hadamard
-✔ [5705/5743] Built Hadamard.Bounds.VarianceScalar (67s)
-✔ [5707/5743] Built Hadamard.Bounds.VarianceRefinedScalar (68s)
-✔ [5722/5743] Built Hadamard.Bounds.VarianceGlobal (3.8s)
-✔ [5731/5743] Built Hadamard.Bounds.VarianceRefinedGlobal (2.8s)
-✔ [5735/5743] Built Hadamard.Construction.PaleySeeds (20s)
-✔ [5737/5743] Built Hadamard.Construction.PaleyProducts (2.4s)
-ℹ [5739/5743] Built Hadamard.Reports.Audit (3.9s)
+ℹ [5739/5743] Replayed Hadamard.Reports.Audit
 info: Hadamard/Reports/Audit.lean:103:0: 'Hadamard.sign_sq' depends on axioms: [propext, Quot.sound]
 info: Hadamard/Reports/Audit.lean:104:0: 'Hadamard.gram_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:105:0: 'Hadamard.gram_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -432,12 +426,10 @@ info: Hadamard/Reports/Audit.lean:505:0: 'Hadamard.variance23_refined_product_ce
 info: Hadamard/Reports/Audit.lean:506:0: 'Hadamard.order23_refined_variance_global_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:507:0: 'Hadamard.orthogonal_product_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:508:0: 'Hadamard.paley240_family_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [5741/5743] Built Hadamard (2.0s)
 Build completed successfully (5743 jobs).
-EXIT CODE: 0 (195.52s)
-BUILD ARTIFACTS: 8 new/updated, 107 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Hadamard.Construction.PaleySeeds, Hadamard.Bounds.VarianceScalar, Hadamard.Bounds.VarianceGlobal, Hadamard.Bounds.VarianceRefinedScalar, Hadamard.Bounds.VarianceRefinedGlobal, Hadamard.Construction.PaleyProducts, Hadamard.Reports.Audit, Hadamard
-BUILD WALL TIME: 195.56s
+EXIT CODE: 0 (142.32s)
+BUILD ARTIFACTS: 0 new/updated, 115 unchanged, 0 absent (project .olean files; timestamp/size comparison)
+BUILD WALL TIME: 142.36s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 383 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

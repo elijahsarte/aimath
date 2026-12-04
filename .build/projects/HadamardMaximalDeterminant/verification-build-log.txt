@@ -1,6 +1,6 @@
 === HADAMARD RESEARCH / REVISION 18 ===
 PASS: 100 Lean sources match the manifest; no forbidden shortcuts
-> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -X utf8 D:\a\aimath\aimath\.ci-work\HadamardMaximalDeterminant\tests\exact_checks.py
+> /home/codespace/.python/current/bin/python3 -X utf8 /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/tests/exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -21,12 +21,12 @@ R16: 72 edited-template representatives; 1682416 sign-reversal-reduced profiles,
 R17: 8 additional edited-template proof candidates, 77520 full-domain polynomial comparisons; total-Gram cutoff 86 gives normalized 662527823 (Lean pending)
 R18: 8 additional edited-template proof candidates, 103112 full-domain polynomial comparisons; high total-Gram cutoff 1585 gives normalized 662588352 (Lean pending)
 PASS: 3317324 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (23.41s)
-> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -X utf8 D:\a\aimath\aimath\.ci-work\HadamardMaximalDeterminant\tests\build_flow_checks.py
+EXIT CODE: 0 (19.49s)
+> /home/codespace/.python/current/bin/python3 -X utf8 /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/tests/build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (2.11s)
-> C:\Users\runneradmin\.elan\bin\elan.EXE toolchain list
+EXIT CODE: 0 (0.63s)
+> /workspaces/.lean-dashboard/elan/bin/elan toolchain list
 leanprover/lean4:v4.37.0-rc1
-EXIT CODE: 0 (0.02s)
-VERIFICATION FAILED: Existing project-local dependencies at D:\a\aimath\aimath\.ci-work\HadamardMaximalDeterminant\.lake\packages; migrate them to C:\Users\runneradmin\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages before running.
+EXIT CODE: 0 (0.00s)
+VERIFICATION FAILED: Refusing to replace existing package directory: /workspaces/.lean-dashboard/projects/19aedb1e9a0943349a736f5891d6bc7f/.lake/packages. Set MATHGPT_LEAN_SHARED appropriately or move it manually.
 FINAL STATUS: FAILED

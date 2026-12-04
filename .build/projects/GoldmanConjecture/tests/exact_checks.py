@@ -2028,6 +2028,90 @@ def revision47_checks():
                 cross+=4
     print(f"PASS: {split} seven-factor split and six-weight identities; {finite} finite six-factor comparisons; {quadratic} conjugate quadratic sample bounds; {cross} conjugate-sector crossing checks")
 
+def revision48_checks():
+    """Exact basis, uniform comparison and adaptive crossing regressions."""
+    from random import Random
+    rng=Random(48)
+    def prefix(v):
+        acc=Q(0); out=[]
+        for x in v:
+            acc+=x; out.append(acc)
+        return out
+    def env(p,t,b):
+        v=list(b)
+        for _ in range(t-2): v=prefix(v)
+        M=sum(v); W=sum((p+1-j)*v[j] for j in range(p+1))
+        v += [W+M,W]+[Q(0)]*(t-2)
+        for _ in range(t-2): v=[v[0]]+[v[j-1]+v[j] for j in range(1,len(v))]
+        return v
+    def weights(r):
+        r=Q(r)
+        return (r**6/720+7*r**5/240+215*r**4/144+3*r**3/16+1081*r**2/180-103*r/60+1,
+                r**6/120+r**5/6+53*r**4/24+6*r**3+527*r**2/60+23*r/6,
+                r**6/48+19*r**5/48+157*r**4/48+167*r**3/16+341*r**2/24+20*r/3,
+                r**6/36+r**5/2+31*r**4/9+21*r**3/2+505*r**2/36+13*r/2,
+                r**6/48+17*r**5/48+107*r**4/48+307*r**3/48+33*r**2/4+15*r/4,
+                r**6/120+2*r**5/15+19*r**4/24+13*r**3/6+27*r**2/10+6*r/5,
+                r**6/720+r**5/48+17*r**4/144+5*r**3/16+137*r**2/360+r/6)
+    finite=identity=uniform=gap=split=quadratic=cross=0
+    for p,t in ((10,7),(11,7),(11,8)):
+        for k in range(1,p+1):
+            b=[Q(j==k) for j in range(p+1)]
+            E=env(p,t,b)
+            for i in range(1,t+1):
+                assert E[p+i]<=d(p,k,p+i); finite+=1
+        for _ in range(24):
+            b=[Q(0)]+[Q(rng.randrange(-10,11),rng.randrange(1,10)) for j in range(p)]
+            v=b
+            for _ in range(t-6):v=prefix(v)
+            E6=env(p,6,v)+[Q(0)]*(t-6); E=env(p,t,b)
+            for i in range(1,t+1):
+                assert E[p+i]==sum(comb(t-6,j)*E6[p+i-j] for j in range(t-5)); split+=1
+    for p in range(4,35):
+        for k in range(1,p+1):
+            E=env(p,7,[Q(j==k) for j in range(p+1)])
+            for i,w in enumerate(weights(p+1-k),1):
+                assert E[p+i]==w; identity+=1
+    for r in range(1,501):
+        w=weights(r)
+        for v in w[1:]:
+            assert v<=20*w[0]; gap+=1
+        if r>=10:
+            assert r*w[0]<=2*comb(2*r+1,7); gap+=1
+        else:
+            assert r*w[0]<=2*(21-r)*comb(17,r-1); gap+=1
+    for p in list(range(20,65))+[80,100,150]:
+        for k in range(1,p+1):
+            assert 20*d(p,k,p+1)<=d(p,k,p+2); uniform+=1
+            for i,w in enumerate(weights(p+1-k),1):
+                assert w<=d(p,k,p+i); uniform+=1
+    pairs=[]
+    for i in range(9):
+        a=Q(15,16)+Q(i,128)
+        for j in range(9):
+            b=a*a+(1-a*a)*Q(j,8)
+            assert 0<=1-2*a+b<=Q(1,8)
+            assert Q(1,4)<=1-a+b/4
+            assert 1<=1+a+b/4
+            assert 1-2*a+b<=Q(2,5)*(1-a+b/4)
+            quadratic+=5; pairs.append((a,b))
+    for a,b in pairs:
+        for A,B in pairs:
+            q=lambda x:(1+2*a*x+b*x*x)*(1+2*A*x+B*x*x)
+            assert q(-1)<=Q(1,64)
+            assert 0<q(Q(-1,2))
+            assert q(-1)<=Q(4,25)*q(Q(-1,2))
+            assert 1<=q(Q(1,2)); cross+=4
+            for u in (Q(0),Q(1,7),Q(4,11)):
+                g=lambda x:x*(x-u)*q(x)
+                lo=max(g(-1),g(0)); hi=min(g(Q(-1,2)),g(Q(1,2)))
+                w=(lo+hi)/2
+                assert g(-1)<w<g(Q(-1,2))
+                assert g(0)<w<g(Q(1,2)); cross+=4
+    total=finite+identity+uniform+gap+split+quadratic+cross
+    print(f"PASS: {finite} finite eight/seven-factor weights; {split} split-envelope identities; {identity} seven-factor polynomial identities; {uniform} uniform comparisons; {gap} binomial/ratio gap checks; {quadratic} wider quadratic bounds; {cross} adaptive crossing checks (total {total})")
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2074,3 +2158,4 @@ if __name__=='__main__':
     revision45_checks()
     revision46_checks()
     revision47_checks()
+    revision48_checks()

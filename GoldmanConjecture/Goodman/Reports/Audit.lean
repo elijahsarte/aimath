@@ -689,3 +689,28 @@ public import Goodman.Global.RealCrossings
 #check Goodman.conjugate_pair_exterior_sextic_not_bivalent
 #check Goodman.polynomial_degree_le_p_add_six_goodman_tail
 #check Goodman.polynomial_degree_le_p_add_six_goodman_missing_first
+
+#print axioms Goodman.valence_10_degree_17_goodman_all
+#print axioms Goodman.valence_11_degree_18_goodman_all
+#print axioms Goodman.valence_11_degree_19_goodman_all
+#print axioms Goodman.choose_seven_real
+#print axioms Goodman.d_first_ge_seven_pair_weight
+#print axioms Goodman.d_second_ge_twenty_first
+#print axioms Goodman.seven_pair_weight_le_twenty_first
+#print axioms Goodman.seven_pair_weight_rows_uniform
+#print axioms Goodman.real_adaptive_samples_not_bivalent
+#print axioms Goodman.real_factor_ratio_samples_not_bivalent
+#print axioms Goodman.conjugate_quadratic_ratio_samples
+#print axioms Goodman.wider_conjugate_pair_exterior_sextic_not_bivalent
+#check Goodman.valence_10_degree_17_goodman_all
+#check Goodman.valence_11_degree_18_goodman_all
+#check Goodman.valence_11_degree_19_goodman_all
+#check Goodman.choose_seven_real
+#check Goodman.d_first_ge_seven_pair_weight
+#check Goodman.d_second_ge_twenty_first
+#check Goodman.seven_pair_weight_le_twenty_first
+#check Goodman.seven_pair_weight_rows_uniform
+#check Goodman.real_adaptive_samples_not_bivalent
+#check Goodman.real_factor_ratio_samples_not_bivalent
+#check Goodman.conjugate_quadratic_ratio_samples
+#check Goodman.wider_conjugate_pair_exterior_sextic_not_bivalent

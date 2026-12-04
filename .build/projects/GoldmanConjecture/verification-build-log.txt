@@ -51,21 +51,19 @@ PASS: 456 fifth moment checks; 5472 six-factor signed jet identities; 19272 gene
 PASS: 579 exact six-factor gap checks; 1875 separated exterior sample bounds; 42500 separated exterior crossing checks
 PASS: 3120 seven-factor split and six-weight identities; 178 finite six-factor comparisons; 324 conjugate quadratic sample bounds; 78732 conjugate-sector crossing checks
 PASS: 235 finite eight/seven-factor weights; 528 split-envelope identities; 4123 seven-factor polynomial identities; 17760 uniform comparisons; 3500 binomial/ratio gap checks; 405 wider quadratic bounds; 104976 adaptive crossing checks (total 131527)
-EXIT CODE: 0 (60.26s)
+EXIT CODE: 0 (97.63s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.60s)
+EXIT CODE: 0 (1.44s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
-EXIT CODE: 0 (0.05s)
+EXIT CODE: 0 (0.47s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (46.96s)
+EXIT CODE: 0 (155.54s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
-✔ [18431/18477] Built Goodman.Global.RealCrossings (335s)
-✔ [18471/18477] Built Goodman.Global.FiveNearTail (791s)
-ℹ [18473/18477] Built Goodman.Reports.Audit (163s)
+ℹ [18473/18477] Replayed Goodman.Reports.Audit
 info: Goodman/Reports/Audit.lean:97:0: 'Goodman.atMostValent_one_of_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Goodman/Reports/Audit.lean:98:0: 'Goodman.d_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Goodman/Reports/Audit.lean:99:0: 'Goodman.grinshpan_rational_step' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -967,12 +965,10 @@ info: Goodman/Reports/Audit.lean:716:0: Goodman.wider_conjugate_pair_exterior_se
   (ha : 15 / 16 ≤ a) (ha1 : a ≤ 1) (hab : a ^ 2 ≤ b) (hb1 : b ≤ 1) (hA : 15 / 16 ≤ A) (hA1 : A ≤ 1) (hAB : A ^ 2 ≤ B)
   (hB1 : B ≤ 1) :
   ¬Goodman.AtMostValent 2 fun z => z * (z - ↑u) * (1 + 2 * ↑a * z + ↑b * z ^ 2) * (1 + 2 * ↑A * z + ↑B * z ^ 2)
-✔ [18475/18477] Built Goodman (4.2s)
 Build completed successfully (18477 jobs).
-EXIT CODE: 0 (1340.66s)
-BUILD ARTIFACTS: 4 new/updated, 89 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Goodman.Global.FiveNearTail, Goodman.Global.RealCrossings, Goodman.Reports.Audit, Goodman
-BUILD WALL TIME: 1341.73s
+EXIT CODE: 0 (512.98s)
+BUILD ARTIFACTS: 0 new/updated, 93 unchanged, 0 absent (project .olean files; timestamp/size comparison)
+BUILD WALL TIME: 514.34s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 438 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

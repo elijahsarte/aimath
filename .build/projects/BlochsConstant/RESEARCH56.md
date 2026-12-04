@@ -1,0 +1,17 @@
+# Revision 56: retuned conditional duals and measurable analytic factor core
+
+Revision 55 completed the GitHub Actions verifier (18,539 jobs, zero reported Lean warnings/errors), the entire exact replay and named promotion at 0.4485587. The current revision is authored locally; Lean/Lake are unavailable here and the new statements still require host compilation.
+
+## Lower track
+
+Increase the antipodal threshold from 0.448569 to 0.4485705. The higher threshold improves duals with nonnegative multipliers on the complementary angular branch but weakens the shifted branch. All 256 shifted boundary samples are independently rechecked, yielding continuous lower estimate 0.448614349117336; retain radius 0.4486. At 0.4485705 with shifted target 0.449, the check fails, so reduce the shifted target rather than assuming the old margin persists. The initial retuning leaves the weakest angular estimate unchanged. Target 12 weakest leaves with 32 rational dual candidates using the neighboring active derivative rows and three antipodal constraints. Complete exact replay: 29 strictly improved corner estimates, 1933 corners, 1512 leaves, no gaps; minimum 0.448559603656648; explicit target 1121399/2500000 = 0.4485596. The new scoped shifted_projection56 and radius_projection56 refer to the same normalized function, the same threshold, the same previously checked partition, and R=0.59. Old certificates and promotion requirements remain intact. `replay_radius56.py` independently reconstructs the cover and asserts the exact new target and source statements; all new records are rechecked rationally. Floating LP is discovery only.
+
+## Upper track
+
+`GreenMeasurableCore56.lean`: Borel measurability of the actual Cartesian derivative coordinates, Jacobian, Green tensor, energy, mixed/forcing and polar fields follows from Mathlib's measurable_fderiv_apply_const, without global continuity assumptions on the functions. In particular this removes the separate measurable energy assumption from green_core_energy55 and the polar/Cartesian pairing measurability assumptions from reference_pair_energy56. Analyticity of the factor chart K near the undeformed regular analytic germ G is derived from the factorization H ∘ K = G. First use the compiled factor_derivative30 to obtain nonzero derivative H'(0) and the derivative of K at zero; continuity of H' implies local nonvanishing, and HasDerivAt.of_comp_left gives complex differentiability of K throughout a neighborhood. DifferentiableOn.analyticAt yields AnalyticAt ℂ K 0. The combined green_factor_core_energy56 supplies the revision-55 energy theorem without assuming analytic K or independent measurable energy. This inherits the documented classical holomorphic-univalence regularity theorem from revision 30; no new upper axiom. Remaining: construct the actual globally compatible raw deformation and prove the QC area formula/finite Jacobian mass, radial regularity, Sobolev trace and density. No new unconditional upper endpoint.
+
+Mathlib APIs checked against public docs: FDeriv.Measurable, Deriv.Inverse (HasDerivAt.of_comp_left), Complex.CauchyIntegral (DifferentiableOn.analyticAt), FDeriv.Analytic, Analytic.ChangeOrigin.
+
+## Embedded commit metadata
+
+The ZIP archive comment begins with `AIMATH-COMMIT: `, encoded UTF-8; it describes the actual mathematical and formalization changes and is verified before upload. No infrastructure modifications.

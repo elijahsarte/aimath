@@ -681,6 +681,13 @@
       "kind": "external_exact_certificate",
       "scope": "Existing radiusCovered47 rectangles at R=59/100 only when every antipodal projection is at least 0.448569; no global bound asserted."
     },
+    "BlochFresh.radius_projection56": {
+      "basis": "Complete exact conditional replay at 1121399/2500000, 32 additional rational dual records, retuned threshold, exact interpolation; replay_radius56.py and RESEARCH56.md.",
+      "checker": "replay_radius56.py",
+      "file": "BlochFresh/ConditionalShift56.lean",
+      "kind": "external_exact_certificate",
+      "scope": "Existing radiusCovered47 rectangles at R=59/100 only when all antipodal projections are at least 0.4485705; no global radius asserted."
+    },
     "BlochFresh.regional09_circle_data": {
       "basis": "Exact rational arc covering with polynomial and derivative Lipschitz bounds; 415 certified arcs in revision 09",
       "checker": "regional_certificate09.py",
@@ -701,6 +708,13 @@
       "file": "BlochFresh/ConditionalShift53.lean",
       "kind": "external_exact_certificate",
       "scope": "Shifted source/target centers, projection lower 0.449 under a single antipodal projection at most 0.448569; no global bound."
+    },
+    "BlochFresh.shifted_projection56": {
+      "basis": "Exact retuned 256-sample shifted-circle projection replay, curvature and Taylor bounds; shifted56.py, replay_radius56.py, RESEARCH56.md.",
+      "checker": "replay_radius56.py",
+      "file": "BlochFresh/ConditionalShift56.lean",
+      "kind": "external_exact_certificate",
+      "scope": "Conditional shifted source and target centers with projection lower 0.4486 under a single antipodal projection at most 0.4485705; no global radius asserted."
     },
     "BlochFresh.shifted_simple_fiber52": {
       "basis": "Classical argument principle and nonvanishing positive-projection straight homotopy on translated disk; RESEARCH52.md.",
@@ -763,9 +777,9 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural55-ExactMarginAndAnalyticGreenCore",
+  "revision": "Structural56-RetunedDualAndMeasurableFactorCore",
   "sha256": {
-    "BlochFresh.lean": "af763de924c83b882bb94927b02518940e4db5455378c01f97556698d5c03ed3",
+    "BlochFresh.lean": "ba7fb01b6a4a07c74fc47af5ba07d3339029512b6783e1c29c086739439a80d2",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
     "BlochFresh/AdaptiveMomentCover35.lean": "7c4f5a92c6782c353ce240b470630b678c5131127e6d4770c99bea306586cd15",
     "BlochFresh/AdaptiveMomentCover36.lean": "50dc57c3621d957e39fb418b696239dcbea0b4d81acf1f71b3092adb4f047cbb",
@@ -789,6 +803,7 @@
     "BlochFresh/ConditionalShift53.lean": "2baea8ccd75c51c3daf1b707146aeaadc63d597120db19846c1b2c866d2b34f1",
     "BlochFresh/ConditionalShift54.lean": "62e7edc501f1f67752fe174beb4cbd073a8e55b40016ac88405b36fcf38362f1",
     "BlochFresh/ConditionalShift55.lean": "0e5203c8847b381a2f10d54c9ecdfe0ec1a8cd9ff7b88b283488b5392ab50b55",
+    "BlochFresh/ConditionalShift56.lean": "dd0ba1c24b201d48f7ebe8e687cc262217163beb7c0fa35572899145bc536d3b",
     "BlochFresh/ContourCover.lean": "d7f04ccdcc1072ec81acefeeae3febf5060db68c6a666876a858756311f71dcf",
     "BlochFresh/ContourInverse.lean": "2d64b0f9aba1a87966e703bbe5452fd05ce5e19e9c784bac1e311765f26d84fe",
     "BlochFresh/Core.lean": "d725840329a18607d5b5d93fac842437af86f771db566a3143e34bff75f89a23",
@@ -828,6 +843,7 @@
     "BlochFresh/GreenGradientChain43.lean": "0f4e90d5cf05748893935dde6acc6aafaa20452b7fd93e0aa144d18f22c5cce4",
     "BlochFresh/GreenIntegrable41.lean": "f39839c3e83189a256a9214a87e160480d76f439303d7b24c0b825567d2ebfd0",
     "BlochFresh/GreenIntegrals26.lean": "58bef5bb6136b779ac8f0b5ecbdadb04f7be6cb89d2c9cafc8e076fcf4d01a63",
+    "BlochFresh/GreenMeasurableCore56.lean": "0a066e7e4a0f3742d1d43523055f5d8778890e9792daead7f7157b9fcf01fe19",
     "BlochFresh/GreenPolar49.lean": "80f98d07d64d9c6f2566114f6a5c0ffb83b547159f8a301560485b49faff7986",
     "BlochFresh/GreenPolarIntegrability52.lean": "d6d9a60b915937b4af09216ed0088df49f80a28745fa487477dd07a24f153fec",
     "BlochFresh/GreenPullback36.lean": "43c53976d6137034002e43c27acfa486275732e12e0a49aee11bd1cf73138b92",
@@ -949,6 +965,7 @@
     "RESEARCH53.md": "1caf0127f000efc9d9736512f8a1eca9f3bbf39a30192a2270ba32f486d02f3f",
     "RESEARCH54.md": "343cc08fb7bf4934ca927f8de77d3cd60cd00de05be9d5c4ae27122fa4c09e69",
     "RESEARCH55.md": "188a1b21fcab311db2b7ba361f3a0312137429fc9e041072b20db7c43addaf70",
+    "RESEARCH56.md": "4e1afe881e6b91da695d5aed6033e2207f0f8a463c898994a6df841d7776b344",
     "adaptive_cover19.py": "cd90d406612db9572983fb30abcf0f0954d95c6733ad481b15d45d9f73c3e96e",
     "adaptive_cover20.py": "c0516dca12633c1da801bd7a4a225b8368bc6ca7cdf24ea54a3d957d00f8e2ed",
     "adaptive_cover21.py": "24567e1f1865d95b37e28cc2ade75cf1f6f484970cdcf665bb8722664c14d9ab",
@@ -965,10 +982,12 @@
     "circular52.py": "c39da31613eb05ee8afb8ea1f12e79bd7621b9dec718d1d3db3c7cde3d178fa6",
     "conditional52.py": "3ff9f669c4bd767b86728ca4ddfb0ad9e526d9f39b09e67c0b6a14f786fb643d",
     "conditional54_data.json": "07066da516909ff05bc5795f29635969d78f3f134fad19f2f0d70e3c82a49bda",
+    "conditional56_data.json": "3ac34c6f7b9d8a5a0359d9b294ef28e43326709d8b995d9116c0c758f125afcd",
     "conditional_coefficients52.json": "e3194cc6da375bd69f9b3e2465f905cacaf938eb4717a78f53e88eec4cf50025",
     "conditional_cover52.py": "8158df6e6dcf34dde0481869ca99f7cdfae6118e1dbf2ad4e658a8191f2edc12",
     "conditional_cover52_data.json": "37f36a9458b440dd528629da417c331ba70c5538c7a2a90478ead1a826034667",
     "conditional_cover53.py": "d28bcb4bec66e5addede501c4b88b2dc7cdbeb42658e9a4b6959a86db5b0f3c1",
+    "conditional_cover56.py": "f0fd1d29576f4cdac339cdfce4f2a9f166bb916602c5430b8ad077d3ee9dd4e1",
     "contour_certificate.py": "ead763261780f19e07af86771e5efce5d1f195dca88f1bad4d2324f92055ef03",
     "cover21.py": "e84bf39b1c6a731a83f77361e18b3606b73e1ba26da4bebd4d80286c0d84eb18",
     "cover23.py": "6faef3a2eb80ec7e7be8ac252780cd94d09c302ed2e9e02690c3c1f170f9f389",
@@ -1002,6 +1021,7 @@
     "discover24.py": "7ac2f6c9f57373c1c86e4e5a6fd8dbebf9c1c880fe73fcc743555a8f47dda371",
     "discover44.py": "6dd2fc054b2aaecf043ed01bf0aa462dfcc322dadacc920d3731de588c196b0b",
     "discover54.py": "232e6b48cf991ad448bf0c0dd875908f6ddcfc0ae1ba751f6fdcb27badae25b4",
+    "discover56.py": "436e0b2631b0cdda77d007ee88ae8f6802bb369b1c38a8389a2db20870662e4b",
     "discover_antipodal41.py": "a84d3194098936731da2b3ac6db16bd942592f967cac36c6d6dfbbd147ef06d3",
     "discover_antipodal43.py": "a03c5f6dc12ec9941a8f85dc41e05d72a3ea657e2f7e803479b65c407277f511",
     "discover_conditional52.py": "1909c716d52db57cf1b4d559842a30a74b780917f40a4444439b2d94326d4d5e",
@@ -1031,6 +1051,7 @@
     "finish_radius47.py": "71f32493d22501f865c54e89fe09686bd294d4ed1dc96b48df6e1e92b14d7049",
     "frontier36.json": "9a932191a6d2c16c7070fe54c27cf2423f75a69960126d580b829b988b84cfc4",
     "frontier54.json": "c49b46d44ad2cd10c0ff74b5c26a6077cb21b37cb8313e05ec057d5aa1d90257",
+    "frontier56.json": "6cb318607da153b7e2aae193460e585ec30fba6bb2ff2df4cdf5bab1573401e6",
     "joint18.py": "de2bfb2560493b4d05892821c9c54956c8707eb36e65c50593f88b586abf2166",
     "joint_canonical20.json": "588544af092cbdafebf7ad035d91168759d6a4bf20ae52aa016cefb688ec88f1",
     "joint_corners19.json": "54312a5497811b8afb4650fd9e29f138e8c32f0de95139844a3f29300ad1b9dc",
@@ -1106,6 +1127,7 @@
     "replay_radius52.py": "bbaaedf25225c73374d4d96d3de6ca6a56f8a4c059b74cb57133f9916bb380c5",
     "replay_radius53.py": "c8d92af6803157daeaa94bd2b2dc794e647797be0142ccc066c12b335cdf2876",
     "replay_radius54.py": "df1742e0a3299fe940b5c446c97c1a8b5f574bc27fb13b7d3ac483edfb2baa0e",
+    "replay_radius56.py": "e0c5ae0aa61d6079ef5199a8a7ae34cc157470fbd25b8f793fe0af3628185892",
     "research13.py": "b76b178c051907876eaf13445666d389d9eff614b58e5481c4e175a1ed647af7",
     "research14.py": "796518039d9ff318750fd46532ab72b872bc99113e25a9a52e4c7f8e642bd121",
     "research15.py": "007c7eb3490c5715eafca1a7672077dadb270d4046e0f4688c50121d3077e49a",
@@ -1126,6 +1148,7 @@
     "shear_glue21.py": "1f7d1d96614e84d384f908fa7dcecf8c47df8be9b07562cfed2863753e6a87aa",
     "shifted52.py": "b6fc9e8c4bf49a62006e72912e1fe4b56ea8394df9b7db558249442dcfe64b8f",
     "shifted53.py": "7fae069b3494f3fdf297890a2255a833e0439017e76637e5269c201a3bf62fd8",
+    "shifted56.py": "9c1b628290ff55a21a42a1f874fc3d0bb29861b5eb53512d865aa241a512c502",
     "shifted_circle52.json": "055504d0cd04b2b840e7d9ffa4bb77e949b4f6f329ca85854bf10f2a09a023ed",
     "single_strip_results13.json": "965cb979989f27b48856c085776c9ec65d9f44e2fed8cee7c47538347eace946",
     "slack51.py": "a12092ebe3caf310be032b9f81913feaf693452bb170704ccc713c2e8a2443b0",
@@ -1196,9 +1219,10 @@
     "test_research53.py": "42a4bad517f7611e328b049564ae08daee2577af712438271440fb36e3017a4c",
     "test_research54.py": "916c2df23bb5cb340e824a7d65270ab84e128be4b29d4e2b75109994f87ca253",
     "test_research55.py": "5e110031a02305619e1f32093b94f0de1958f0d673d2ef54888d8caa5af2235e",
+    "test_research56.py": "c2650da62d036ffd4bd9d7f575067c361e3216ad6ddb62f47994a5d9c0ab9095",
     "three_shear15.py": "fb91cd7dd194f51b1c4f2d56f604e360cf8241746a8294d2c93a9b3925f7b303",
     "upper29.py": "2e70b66de7098a4a9357ceadae59e29faf2c969bca6133d1d9638e7ffec559c9",
-    "verify_build.py": "4a7d01b10f7d120fedea166764bce8a14b61d79e7fcb27c02ec01174da6b4e66",
+    "verify_build.py": "d964e12bd75b1cc77749a8a7b8392a2ecfe85a70efbd321f9d507d715e6d5ca5",
     "wide_cover19.py": "3372b520ced84ef0af73b1dc7f37fab802f1953debb6d1dcb045a73acc932bb8"
   }
 }

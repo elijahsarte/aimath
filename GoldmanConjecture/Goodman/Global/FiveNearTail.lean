@@ -346,6 +346,25 @@ theorem valence_8_degree_15_counterexample_region (P : Polynomial ℂ) (hd : P.n
   · exact False.elim ((not_lt_of_ge (valence_8_degree_15_goodman_balanced P hd h0 hv hb n hn)) hbad)
   · exact lt_of_not_ge hb
 
+/-- All rows for every valence at least eight and degree at most p+6. -/
+theorem polynomial_degree_le_p_add_six_goodman (P : Polynomial ℂ) (p : ℕ) (hp : 8 ≤ p)
+    (hd : P.natDegree ≤ p+6) (h0 : P.coeff 0 = 0) (hv : AtMostValent p P.eval)
+    (n : ℕ) (hn : p < n) : ‖P.coeff n‖ ≤ bound p n P.coeff := by
+  by_cases h8 : p = 8
+  · subst p
+    exact valence_8_degree_14_goodman_all P (by omega) h0 hv n (by omega)
+  by_cases h9 : p = 9
+  · subst p
+    exact valence_9_degree_15_goodman_all P (by omega) h0 hv n (by omega)
+  exact polynomial_degree_le_p_add_six_goodman_large P p (by omega) hd h0 hv n hn
+
+/-- Any polynomial violation at valence at least eight requires seven extra degrees. -/
+theorem polynomial_counterexample_degree_seven_lower (P : Polynomial ℂ) (p n : ℕ) (hp : 8 ≤ p)
+    (h0 : P.coeff 0 = 0) (hv : AtMostValent p P.eval) (hn : p < n)
+    (hbad : bound p n P.coeff < ‖P.coeff n‖) : p+7 ≤ P.natDegree := by
+  by_contra h
+  exact (not_lt_of_ge (polynomial_degree_le_p_add_six_goodman P p hp (by omega) h0 hv n hn)) hbad
+
 end Goodman
 end
 end

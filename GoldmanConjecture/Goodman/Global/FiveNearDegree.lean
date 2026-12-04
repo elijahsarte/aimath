@@ -416,9 +416,11 @@ theorem d_first_ge_six_pair_weight (p k r : ℕ) (hp : 10 ≤ p) (hk : 0 < k)
   have hdiff : 0 ≤ 122*(R-8)^6+5190*(R-8)^5+89090*(R-8)^4+778410*(R-8)^3+3545348*(R-8)^2+7422960*(R-8)+4199040 := by
     have ht : 0 ≤ R-8 := sub_nonneg.mpr hR8
     positivity
-  change R*sixPairWeight R 1 ≤ _
-  unfold sixPairWeight
-  nlinarith only [hpoly,hmul,hdiff]
+  change R*(R^5/120 + R^4/8 + 73*R^3/24 - R^2/8 + 79*R/20 - 1) ≤ _
+  have hgap : R*(R^5/120 + R^4/8 + 73*R^3/24 - R^2/8 + 79*R/20 - 1) ≤
+      2*((2*r+1).choose 6 : ℝ) := by
+    nlinarith only [hpoly,hdiff]
+  exact hgap.trans (by linarith only [hmul])
 
 /-- The second target row is at least ten times the first at valence ten or higher. -/
 theorem d_second_ge_ten_first (p k : ℕ) (hp : 10 ≤ p) (hk : 0 < k) (hkp : k ≤ p) :
@@ -478,6 +480,237 @@ theorem six_pair_weight_rows_uniform (p k i : ℕ) (hp : 10 ≤ p) (hk : 0 < k)
   have h3 := d_second_ge_ten_first p k hp hk hkp
   have h4 := d_target_mono p k (p+2) (p+i) hk hkp (by omega) (by omega)
   linarith only [h1,h2,h3,h4]
+
+/-- Fifth rising moment of the initial coefficient jet. -/
+theorem quadruple_prefix_horner_moment (b : ℕ → ℝ) (p : ℕ) :
+    hornerMoment (jetPrefix (jetPrefix (jetPrefix (jetPrefix b)))) p =
+      ∑ j ∈ Finset.range (p+1), (((p : ℝ)+1-j)*((p : ℝ)+2-j)*((p : ℝ)+3-j)*((p : ℝ)+4-j)*((p : ℝ)+5-j)/120)*b j := by
+  induction p with
+  | zero => norm_num [hornerMoment,jetPrefix]
+  | succ p ih =>
+    have hM : hornerMass (jetPrefix (jetPrefix (jetPrefix (jetPrefix b)))) (p+1) =
+        hornerMoment (jetPrefix (jetPrefix (jetPrefix b))) (p+1) :=
+      (prefix_horner_moments (jetPrefix (jetPrefix (jetPrefix b))) (p+1)).1
+    rw [hornerMoment,ih,hM,triple_prefix_horner_moment,
+      Finset.sum_range_succ (f := fun j : ℕ => ((((p+1 : ℕ) : ℝ)+1-j)*(((p+1 : ℕ) : ℝ)+2-j)*(((p+1 : ℕ) : ℝ)+3-j)*(((p+1 : ℕ) : ℝ)+4-j)/24)*b j) (n := p+1),
+      Finset.sum_range_succ (f := fun j : ℕ => ((((p+1 : ℕ) : ℝ)+1-j)*(((p+1 : ℕ) : ℝ)+2-j)*(((p+1 : ℕ) : ℝ)+3-j)*(((p+1 : ℕ) : ℝ)+4-j)*(((p+1 : ℕ) : ℝ)+5-j)/120)*b j) (n := p+1)]
+    have he : (∑ j ∈ Finset.range (p+1), (((p : ℝ)+1-j)*((p : ℝ)+2-j)*((p : ℝ)+3-j)*((p : ℝ)+4-j)*((p : ℝ)+5-j)/120)*b j) +
+        (∑ j ∈ Finset.range (p+1), ((((p+1 : ℕ) : ℝ)+1-j)*(((p+1 : ℕ) : ℝ)+2-j)*(((p+1 : ℕ) : ℝ)+3-j)*(((p+1 : ℕ) : ℝ)+4-j)/24)*b j) =
+        ∑ j ∈ Finset.range (p+1), ((((p+1 : ℕ) : ℝ)+1-j)*(((p+1 : ℕ) : ℝ)+2-j)*(((p+1 : ℕ) : ℝ)+3-j)*(((p+1 : ℕ) : ℝ)+4-j)*(((p+1 : ℕ) : ℝ)+5-j)/120)*b j := by
+      rw [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro j _
+      push_cast
+      ring
+    push_cast at he ⊢
+    linarith only [he]
+
+set_option maxHeartbeats 4000000 in
+/-- Six exterior factors, with the same paired base as the five-factor theorem. -/
+theorem six_pair_block_rows (b : ℕ → ℝ) (p : ℕ) (hp : 3 ≤ p) :
+    let M := hornerMass b p
+    let W := hornerMoment b p
+    let V := hornerSecondMoment b p
+    let K := hornerMoment (jetPrefix (jetPrefix b)) p
+    let H := hornerMoment (jetPrefix (jetPrefix (jetPrefix b))) p
+    let J := hornerMoment (jetPrefix (jetPrefix (jetPrefix (jetPrefix b)))) p
+    pairBlockEnvelope p 4 b (p+1) = J+H+15*K-17*V-10*W-M ∧
+    pairBlockEnvelope p 4 b (p+2) = 5*J+4*H+11*K-6*V-5*W ∧
+    pairBlockEnvelope p 4 b (p+3) = 10*J+6*H+5*K-V-W ∧
+    pairBlockEnvelope p 4 b (p+4) = 10*J+4*H+K ∧
+    pairBlockEnvelope p 4 b (p+5) = 5*J+H ∧
+    pairBlockEnvelope p 4 b (p+6) = J := by
+  obtain ⟨t,ht⟩ : ∃ t : ℕ, p = t+3 := ⟨p-3,by omega⟩
+  subst p
+  let v := jetPrefix b
+  let a := jetPrefix v
+  let c := jetPrefix a
+  let w := jetPrefix c
+  let M := hornerMass b (t+3)
+  let W := hornerMoment b (t+3)
+  let V := hornerSecondMoment b (t+3)
+  let K := hornerMoment (jetPrefix (jetPrefix b)) (t+3)
+  let H := hornerMoment (jetPrefix (jetPrefix (jetPrefix b))) (t+3)
+  let J := hornerMoment (jetPrefix (jetPrefix (jetPrefix (jetPrefix b)))) (t+3)
+  have hM : hornerMass v (t+3) = W := (prefix_horner_moments b (t+3)).1
+  have hW : hornerMoment v (t+3) = V+W := (prefix_horner_moments b (t+3)).2
+  have hV : hornerSecondMoment v (t+3) = K-V-W := by
+    have hh := (prefix_horner_moments v (t+3)).2
+    change K = hornerSecondMoment v (t+3)+hornerMoment v (t+3) at hh
+    linarith only [hh,hW]
+  have hstep (d : ℕ → ℝ) (j : ℕ) : jetPrefix d (j+1) = jetPrefix d j+d (j+1) := by
+    simpa only [jetPrefix_eq_mass] using (show hornerMass d (j+1) = hornerMass d j+d (j+1) from rfl)
+  have hv3 : v (t+3) = M := jetPrefix_eq_mass b (t+3)
+  have ha3 : a (t+3) = W := by
+    change jetPrefix v (t+3) = W
+    rw [jetPrefix_eq_mass,hM]
+  have hc3 : c (t+3) = V+W := by
+    change jetPrefix (jetPrefix v) (t+3) = V+W
+    rw [jetPrefix_eq_mass,(prefix_horner_moments v (t+3)).1,hW]
+  have hw3 : w (t+3) = K := by
+    change jetPrefix (jetPrefix (jetPrefix v)) (t+3) = K
+    exact (jetPrefix_eq_mass (jetPrefix (jetPrefix v)) (t+3)).trans ((prefix_horner_moments (jetPrefix v) (t+3)).1)
+  have ha2 : a (t+2) = W-M := by
+    have hh := hstep v (t+2)
+    change a (t+3) = a (t+2)+v (t+3) at hh
+    linarith only [hh,ha3,hv3]
+  have hc2 : c (t+2) = V := by
+    have hh := hstep a (t+2)
+    change c (t+3) = c (t+2)+a (t+3) at hh
+    linarith only [hh,hc3,ha3]
+  have hc1 : c (t+1) = V-W+M := by
+    have hh := hstep a (t+1)
+    change c (t+2) = c (t+1)+a (t+2) at hh
+    linarith only [hh,hc2,ha2]
+  have hw2 : w (t+2) = K-V-W := by
+    have hh := hstep c (t+2)
+    change w (t+3) = w (t+2)+c (t+3) at hh
+    linarith only [hh,hw3,hc3]
+  have hw1 : w (t+1) = K-2*V-W := by
+    have hh := hstep c (t+1)
+    change w (t+2) = w (t+1)+c (t+2) at hh
+    linarith only [hh,hw2,hc2]
+  have hw0 : w t = K-3*V-M := by
+    have hh := hstep c t
+    change w (t+1) = w t+c (t+1) at hh
+    linarith only [hh,hw1,hc1]
+  have hbase (j : ℕ) (hj : j ≤ t+3) : pairBlockBase (t+3) w j = w j := by
+    rw [pairBlockBase,ite_eq_left hj]
+  have hlow : pairBlockEnvelope (t+3) 3 v (t+3) = 8*K-12*V-6*W-M := by
+    change ((pairBlockBase (t+3) w t+pairBlockBase (t+3) w (t+1))+(pairBlockBase (t+3) w (t+1)+pairBlockBase (t+3) w (t+2)))+
+      ((pairBlockBase (t+3) w (t+1)+pairBlockBase (t+3) w (t+2))+(pairBlockBase (t+3) w (t+2)+pairBlockBase (t+3) w (t+3))) = _
+    rw [hbase t (by omega),hbase (t+1) (by omega),hbase (t+2) (by omega),hbase (t+3) le_rfl,hw0,hw1,hw2,hw3]
+    ring
+  have hbase_hi (j : ℕ) (hj : t+5 < j) : pairBlockBase (t+3) w j = 0 := by
+    rw [pairBlockBase,ite_eq_right (show ¬j ≤ t+3 by omega),ite_eq_right (show j ≠ t+3+1 by omega),ite_eq_right (show j ≠ t+3+2 by omega)]
+  have hz : pairBlockEnvelope (t+3) 3 v (t+9) = 0 := by
+    change ((pairBlockBase (t+3) w (t+6)+pairBlockBase (t+3) w (t+7))+(pairBlockBase (t+3) w (t+7)+pairBlockBase (t+3) w (t+8)))+
+      ((pairBlockBase (t+3) w (t+7)+pairBlockBase (t+3) w (t+8))+(pairBlockBase (t+3) w (t+8)+pairBlockBase (t+3) w (t+9))) = 0
+    norm_num [hbase_hi (t+6) (by omega),hbase_hi (t+7) (by omega),hbase_hi (t+8) (by omega),hbase_hi (t+9) (by omega)]
+  obtain ⟨h1,h2,h3,h4,h5⟩ := five_pair_block_rows v (t+3) (by omega)
+  change pairBlockEnvelope (t+3) 3 v (t+4) = J+H+7*hornerSecondMoment v (t+3)+2*hornerMoment v (t+3)+hornerMass v (t+3) at h1
+  change pairBlockEnvelope (t+3) 3 v (t+5) = 4*J+3*H+4*hornerSecondMoment v (t+3)+3*hornerMoment v (t+3) at h2
+  change pairBlockEnvelope (t+3) 3 v (t+6) = 6*J+3*H+hornerSecondMoment v (t+3)+hornerMoment v (t+3) at h3
+  change pairBlockEnvelope (t+3) 3 v (t+7) = 4*J+H at h4
+  change pairBlockEnvelope (t+3) 3 v (t+8) = J at h5
+  rw [hM,hW,hV] at h1
+  rw [hW,hV] at h2 h3
+  refine ⟨?_,?_,?_,?_,?_,?_⟩
+  · change pairBlockEnvelope (t+3) 3 v (t+3)+pairBlockEnvelope (t+3) 3 v (t+4) = _
+    rw [hlow,h1]
+    ring
+  · change pairBlockEnvelope (t+3) 3 v (t+4)+pairBlockEnvelope (t+3) 3 v (t+5) = _
+    rw [h1,h2]
+    ring
+  · change pairBlockEnvelope (t+3) 3 v (t+5)+pairBlockEnvelope (t+3) 3 v (t+6) = _
+    rw [h2,h3]
+    ring
+  · change pairBlockEnvelope (t+3) 3 v (t+6)+pairBlockEnvelope (t+3) 3 v (t+7) = _
+    rw [h3,h4]
+    ring
+  · change pairBlockEnvelope (t+3) 3 v (t+7)+pairBlockEnvelope (t+3) 3 v (t+8) = _
+    rw [h4,h5]
+    ring
+  · change pairBlockEnvelope (t+3) 3 v (t+8)+pairBlockEnvelope (t+3) 3 v (t+9) = _
+    rw [h5,hz]
+    ring
+
+set_option maxHeartbeats 4000000 in
+/-- Closed-form six-factor envelope on a normalized initial jet. -/
+theorem six_pair_block_sum (b : ℕ → ℝ) (p : ℕ) (hp : 3 ≤ p) (hb : b 0 = 0)
+    (i : ℕ) (hi : 0 < i) (hi' : i ≤ 6) :
+    pairBlockEnvelope p 4 b (p+i) = ∑ j ∈ Finset.range p, sixPairWeight ((p : ℝ)+1-((j+1 : ℕ) : ℝ)) i * b (j+1) := by
+  let M := hornerMass b p
+  let W := hornerMoment b p
+  let V := hornerSecondMoment b p
+  let K := hornerMoment (jetPrefix (jetPrefix b)) p
+  let H := hornerMoment (jetPrefix (jetPrefix (jetPrefix b))) p
+  let J := hornerMoment (jetPrefix (jetPrefix (jetPrefix (jetPrefix b)))) p
+  obtain ⟨hM,hW⟩ := horner_majorants_sum b p
+  have hV := horner_second_moment_sum b p
+  have hK := double_prefix_horner_moment b p
+  have hH := triple_prefix_horner_moment b p
+  have hJ := quadruple_prefix_horner_moment b p
+  rw [Finset.sum_range_succ'] at hM hW hV hK hH hJ
+  simp only [hb,mul_zero,add_zero] at hM hW hV hK hH hJ
+  have hlin (a e c d f g : ℝ) : a*J+e*H+c*K+d*V+f*W+g*M =
+      ∑ j ∈ Finset.range p, (a*((((p : ℝ)+1-((j+1 : ℕ) : ℝ))*((p : ℝ)+2-((j+1 : ℕ) : ℝ))*((p : ℝ)+3-((j+1 : ℕ) : ℝ))*((p : ℝ)+4-((j+1 : ℕ) : ℝ))*((p : ℝ)+5-((j+1 : ℕ) : ℝ)))/120)+
+      e*((((p : ℝ)+1-((j+1 : ℕ) : ℝ))*((p : ℝ)+2-((j+1 : ℕ) : ℝ))*((p : ℝ)+3-((j+1 : ℕ) : ℝ))*((p : ℝ)+4-((j+1 : ℕ) : ℝ)))/24)+
+      c*((((p : ℝ)+1-((j+1 : ℕ) : ℝ))*((p : ℝ)+2-((j+1 : ℕ) : ℝ))*((p : ℝ)+3-((j+1 : ℕ) : ℝ)))/6)+
+      d*((((p : ℝ)-((j+1 : ℕ) : ℝ))*((p : ℝ)+1-((j+1 : ℕ) : ℝ)))/2)+f*((p : ℝ)+1-((j+1 : ℕ) : ℝ))+g)*b (j+1) := by
+    dsimp only [J,H,K,V,W,M]
+    rw [hJ,hH,hK,hV,hW,hM,Finset.mul_sum,Finset.mul_sum,Finset.mul_sum,Finset.mul_sum,Finset.mul_sum,Finset.mul_sum,
+      ← Finset.sum_add_distrib,← Finset.sum_add_distrib,← Finset.sum_add_distrib,← Finset.sum_add_distrib,← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  obtain ⟨h1,h2,h3,h4,h5,h6⟩ := six_pair_block_rows b p hp
+  interval_cases i
+  · change pairBlockEnvelope p 4 b (p+1) = J+H+15*K-17*V-10*W-M at h1
+    rw [h1,show J+H+15*K-17*V-10*W-M = (1)*J+(1)*H+(15)*K+(-17)*V+(-10)*W+(-1)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+  · change pairBlockEnvelope p 4 b (p+2) = 5*J+4*H+11*K-6*V-5*W at h2
+    rw [h2,show 5*J+4*H+11*K-6*V-5*W = (5)*J+(4)*H+(11)*K+(-6)*V+(-5)*W+(0)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+  · change pairBlockEnvelope p 4 b (p+3) = 10*J+6*H+5*K-V-W at h3
+    rw [h3,show 10*J+6*H+5*K-V-W = (10)*J+(6)*H+(5)*K+(-1)*V+(-1)*W+(0)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+  · change pairBlockEnvelope p 4 b (p+4) = 10*J+4*H+K at h4
+    rw [h4,show 10*J+4*H+K = (10)*J+(4)*H+(1)*K+(0)*V+(0)*W+(0)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+  · change pairBlockEnvelope p 4 b (p+5) = 5*J+H at h5
+    rw [h5,show 5*J+H = (5)*J+(1)*H+(0)*K+(0)*V+(0)*W+(0)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+  · change pairBlockEnvelope p 4 b (p+6) = J at h6
+    rw [h6,show J = (1)*J+(0)*H+(0)*K+(0)*V+(0)*W+(0)*M by ring,hlin]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp only [sixPairWeight]
+    ring
+
+/-- All normalized polynomial Goodman rows through degree p+6 at valence at least ten. -/
+theorem polynomial_degree_le_p_add_six_goodman_large (P : Polynomial ℂ) (p : ℕ) (hp : 10 ≤ p)
+    (hd : P.natDegree ≤ p+6) (h0 : P.coeff 0 = 0) (hv : AtMostValent p P.eval)
+    (n : ℕ) (hn : p < n) : ‖P.coeff n‖ ≤ bound p n P.coeff := by
+  by_cases hsmall : P.natDegree ≤ p+5
+  · exact polynomial_degree_le_p_add_five_goodman P p (by omega) hsmall h0 hv n hn
+  by_cases hnd : n ≤ p+6
+  · let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb : b 0 = 0 := by simp [b,h0]
+    have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
+    have h := polynomial_pair_block_envelope P p 4 (by omega) hder hv n (by omega)
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope p 4 b n at h
+    have he : p+(n-p) = n := by omega
+    have hs := six_pair_block_sum b p (by omega) hb (n-p) (by omega) (by omega)
+    rw [he] at hs
+    apply h.trans
+    rw [hs]
+    unfold bound
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjp : j+1 ≤ p := by have hh := Finset.mem_range.mp hj; omega
+    have hw := six_pair_weight_rows_uniform p (j+1) (n-p) hp (by omega) hjp (by omega) (by omega)
+    rw [he] at hw
+    exact mul_le_mul_of_nonneg_right hw (norm_nonneg _)
+  rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
+  unfold bound
+  exact Finset.sum_nonneg (fun j hj => mul_nonneg (d_nonneg p (j+1) n
+    (by have hh := Finset.mem_range.mp hj; omega) hn) (norm_nonneg _))
 
 end Goodman
 end

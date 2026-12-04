@@ -1882,6 +1882,95 @@ def revision44_checks():
                 crossings+=3
     print(f'PASS: {finite} finite seven/six-factor weights; {identity} closed-form six-factor identities; {uniform} uniform weight comparisons; {balance} balanced jet identities; {crossings} full-radius crossing checks')
 
+def revision45_checks():
+    from math import comb
+    from random import Random
+    rng = Random(45)
+    def prefix(b):
+        out=[]; acc=Q(0)
+        for x in b:
+            acc+=x; out.append(acc)
+        return out
+    def envelope(p,b):
+        v=list(b)
+        for _ in range(4): v=prefix(v)
+        M=sum(v); W=sum((p+1-j)*v[j] for j in range(p+1))
+        v=v+[W+M,W]+[Q(0)]*4
+        for _ in range(4): v=[v[0]]+[v[j-1]+v[j] for j in range(1,len(v))]
+        return v[p+1:]
+    def weights(r):
+        r=Q(r)
+        return [r**5/120+r**4/8+73*r**3/24-r**2/8+79*r/20-1,
+                r**5/24+7*r**4/12+103*r**3/24+77*r**2/12+11*r/3,
+                r**5/12+13*r**4/12+21*r**3/4+107*r**2/12+14*r/3,
+                r**5/12+r**4+49*r**3/12+13*r**2/2+10*r/3,
+                r**5/24+11*r**4/24+41*r**3/24+61*r**2/24+5*r/4,
+                r**5/120+r**4/12+7*r**3/24+5*r**2/12+r/5]
+    moments=rows=domination=cross=0
+    for p in range(3,41):
+        for _ in range(12):
+            b=[Q(rng.randrange(-12,13),rng.randrange(1,8)) for j in range(p+1)]
+            v=b
+            for _ in range(5): v=prefix(v)
+            J=sum(v)
+            assert J==sum(comb(p+5-j,5)*b[j] for j in range(p+1))
+            moments+=1
+            b[0]=0
+            E=envelope(p,b)
+            M=sum(b); W=sum((p+1-j)*b[j] for j in range(p+1))
+            V=sum(comb(p+1-j,2)*b[j] for j in range(p+1))
+            K=sum(comb(p+3-j,3)*b[j] for j in range(p+1))
+            # K is C(r+2,3), H is C(r+3,4), J is C(r+4,5).
+            H=sum(comb(p+4-j,4)*b[j] for j in range(p+1))
+            J=sum(comb(p+5-j,5)*b[j] for j in range(p+1))
+            assert E==[J+H+15*K-17*V-10*W-M,5*J+4*H+11*K-6*V-5*W,10*J+6*H+5*K-V-W,10*J+4*H+K,5*J+H,J]
+            assert E==[sum(weights(p+1-j)[i]*b[j] for j in range(1,p+1)) for i in range(6)]
+            rows+=12
+    for p in range(8,81):
+        for k in range(1,p+1):
+            for i,w in enumerate(weights(p+1-k),1):
+                assert w<=d(p,k,p+i)
+                domination+=1
+    for a in range(65):
+        u=Q(4*a,11*64)
+        for b in range(65):
+            c=Q(3,4)+Q(b,4*64)
+            g=lambda x:x*(x-u)*(1+c*x)**4
+            w=Q(1,128)
+            assert g(-Q(1))<w<g(-Q(1,2))
+            assert g(Q(0))<w<g(Q(1,2))
+            cross+=4
+    print(f'PASS: {moments} fifth moment checks; {rows} six-factor signed jet identities; {domination} general valence weight comparisons; {cross} exterior-root crossing comparisons')
+
+def revision46_checks():
+    from itertools import product
+    gaps = sample_bounds = crossings = 0
+    for r in range(8, 201):
+        R = Q(r)
+        W = R**5/120+R**4/8+73*R**3/24-R**2/8+79*R/20-1
+        gap = 122*(R-8)**6+5190*(R-8)**5+89090*(R-8)**4+778410*(R-8)**3+3545348*(R-8)**2+7422960*(R-8)+4199040
+        assert gap >= 0
+        assert 1440*comb(2*r+1,6)-720*R*W == gap
+        assert R*W <= 2*comb(2*r+1,6)
+        gaps += 3
+    for cs in product([Q(3,4)+Q(j,16) for j in range(5)], repeat=4):
+        q = lambda x: prod(1+c*x for c in cs)
+        assert q(-1) <= Q(1,256)
+        assert q(Q(-1,2)) >= Q(1,16)
+        assert q(Q(1,2)) >= 1
+        sample_bounds += 3
+        for j in range(17):
+            u = Q(j,44)
+            g = lambda x: x*(x-u)*q(x)
+            w = Q(1,128)
+            assert g(-1) < w
+            assert w < g(Q(-1,2))
+            assert g(0) < w
+            assert w < g(Q(1,2))
+            crossings += 4
+    print(f"PASS: {gaps} exact six-factor gap checks; {sample_bounds} separated exterior sample bounds; {crossings} separated exterior crossing checks")
+
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -1925,3 +2014,5 @@ if __name__=='__main__':
     revision42_checks()
     revision43_checks()
     revision44_checks()
+    revision45_checks()
+    revision46_checks()

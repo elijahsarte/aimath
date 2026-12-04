@@ -329,6 +329,134 @@ theorem aligned_power_full_unit_radius_not_bivalent (u : ℝ) (hu0 : 0 ≤ u) (h
   · dsimp only [q]
     exact pow_pos (by linarith only [hu0]) _
 
+/-- Strictly separated alternating samples on an open diameter force three preimages. -/
+theorem real_alternating_samples_not_bivalent (f : ℂ → ℂ) (g : ℝ → ℝ) (hg : Continuous g)
+    (hreal : ∀ x : ℝ, f (x : ℂ) = (g x : ℂ)) (w : ℝ)
+    (ha : g (-1) < w) (hb : w < g (-1/2)) (hc : g 0 < w) (hd : w < g (1/2)) :
+    ¬ AtMostValent 2 f := by
+  intro hv
+  let a : Fin 3 → ℝ := ![-1,-1/2,0]
+  let b : Fin 3 → ℝ := ![-1/2,0,1/2]
+  have hφ : Function.Injective (fun x : ℝ => (x : ℂ)) := by
+    intro x y h
+    change (x : ℂ) = (y : ℂ) at h
+    exact congrArg Complex.re h
+  have hab : ∀ i, a i < b i := by
+    intro i
+    fin_cases i <;> norm_num [a,b]
+  have hsep : ∀ i j, i < j → b i ≤ a j := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;> norm_num [a,b] at h <;> norm_num [a,b]
+  have hinside : ∀ i x, x ∈ Ioo (a i) (b i) → (x : ℂ) ∈ disk := by
+    intro i x hx
+    change ‖(x : ℂ)‖ < 1
+    rw [Complex.norm_real,Real.norm_eq_abs,abs_lt]
+    have hl := hx.1
+    have hr := hx.2
+    fin_cases i <;> norm_num [a,b] at hl hr <;> constructor <;> linarith only [hl,hr]
+  have hcross : ∀ i, (g (a i) < w ∧ w < g (b i)) ∨ (g (b i) < w ∧ w < g (a i)) := by
+    intro i
+    fin_cases i
+    · exact Or.inl ⟨ha,hb⟩
+    · exact Or.inr ⟨hc,hb⟩
+    · exact Or.inl ⟨hc,hd⟩
+  have hh := real_open_crossing_valence_budget f 2 3 hv _ hφ g hg a b w hab hsep hinside
+    (fun _ x _ => hreal x) hcross
+  omega
+
+/-- Quartic exterior factors may have their repeated root strictly outside the closed disk. -/
+theorem aligned_exterior_sextic_not_bivalent (u c : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
+    (hc0 : 3/4 ≤ c) (hc1 : c ≤ 1) :
+    ¬ AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+(c : ℂ)*z)^4) := by
+  let g : ℝ → ℝ := fun x => x*(x-u)*(1+c*x)^4
+  have hg : Continuous g := by dsimp only [g]; fun_prop
+  have hpowA : (1-c)^4 ≤ (1/4 : ℝ)^4 := by
+    exact pow_le_pow_left₀ (by linarith only [hc1]) (by linarith only [hc0]) 4
+  have hpowB : (1/2 : ℝ)^4 ≤ (1-c/2)^4 := by
+    exact pow_le_pow_left₀ (by norm_num) (by linarith only [hc1]) 4
+  have hpowD : (1 : ℝ)^4 ≤ (1+c/2)^4 := by
+    exact pow_le_pow_left₀ (by norm_num) (by linarith only [hc0]) 4
+  apply real_alternating_samples_not_bivalent _ g hg _ (1/128)
+  · intro x
+    dsimp only [g]
+    push_cast; ring
+  · have h := mul_le_mul (show 1+u ≤ (15/11 : ℝ) by linarith only [hu1]) hpowA (by positivity) (by norm_num)
+    dsimp only [g]
+    nlinarith only [h]
+  · have h := mul_le_mul (show (1/4 : ℝ) ≤ 1/2*(1/2+u) by linarith only [hu0]) hpowB (by norm_num) (by linarith only [hu0])
+    dsimp only [g]
+    nlinarith only [h]
+  · norm_num [g]
+  · have h := mul_le_mul (show (3/44 : ℝ) ≤ 1/2*(1/2-u) by linarith only [hu1]) hpowD (by norm_num) (by linarith only [hu1])
+    dsimp only [g]
+    nlinarith only [h]
+
+/-- Arbitrary continuous real factors satisfying three sample inequalities force a triple fiber. -/
+theorem real_quartic_factor_samples_not_bivalent (f : ℂ → ℂ) (q : ℝ → ℝ)
+    (hq : Continuous q) (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
+    (hreal : ∀ x : ℝ, f (x : ℂ) = ((x*(x-u)*q x : ℝ) : ℂ))
+    (ha : q (-1) ≤ 1/256) (hb : 1/16 ≤ q (-1/2)) (hc : 1 ≤ q (1/2)) :
+    ¬ AtMostValent 2 f := by
+  let g : ℝ → ℝ := fun x => x*(x-u)*q x
+  have hg : Continuous g := by dsimp only [g]; fun_prop
+  apply real_alternating_samples_not_bivalent f g hg hreal (1/128)
+  · have h1 := mul_le_mul_of_nonneg_left ha (show 0 ≤ 1+u by linarith only [hu0])
+    have h2 := mul_le_mul_of_nonneg_right (show 1+u ≤ (15/11 : ℝ) by linarith only [hu1]) (show 0 ≤ (1/256 : ℝ) by norm_num)
+    dsimp only [g]
+    nlinarith only [h1,h2]
+  · have h := mul_le_mul (show (1/4 : ℝ) ≤ 1/2*(1/2+u) by linarith only [hu0]) hb
+      (show 0 ≤ (1/16 : ℝ) by norm_num) (show 0 ≤ 1/2*(1/2+u) by linarith only [hu0])
+    dsimp only [g]
+    nlinarith only [h]
+  · norm_num [g]
+  · have h := mul_le_mul (show (3/44 : ℝ) ≤ 1/2*(1/2-u) by linarith only [hu1]) hc
+      (show 0 ≤ (1 : ℝ) by norm_num) (show 0 ≤ 1/2*(1/2-u) by linarith only [hu1])
+    dsimp only [g]
+    nlinarith only [h]
+
+/-- Monotonicity of four nonnegative real factors. -/
+theorem real_four_product_mono (a b c d A B C D : ℝ)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hA : a ≤ A) (hB : b ≤ B) (hC : c ≤ C) (hD : d ≤ D) :
+    a*b*c*d ≤ A*B*C*D := by
+  have hA0 := ha.trans hA
+  have hB0 := hb.trans hB
+  have hC0 := hc.trans hC
+  have hAB := mul_le_mul hA hB hb hA0
+  have hABC := mul_le_mul hAB hC hc (mul_nonneg hA0 hB0)
+  exact mul_le_mul hABC hD hd (mul_nonneg (mul_nonneg hA0 hB0) hC0)
+
+/-- Four independently placed negative real exterior zeros, not necessarily repeated. -/
+theorem separated_exterior_sextic_not_bivalent (u c₁ c₂ c₃ c₄ : ℝ)
+    (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
+    (h₁ : 3/4 ≤ c₁ ∧ c₁ ≤ 1) (h₂ : 3/4 ≤ c₂ ∧ c₂ ≤ 1)
+    (h₃ : 3/4 ≤ c₃ ∧ c₃ ≤ 1) (h₄ : 3/4 ≤ c₄ ∧ c₄ ≤ 1) :
+    ¬ AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+(c₁ : ℂ)*z)*(1+(c₂ : ℂ)*z)*(1+(c₃ : ℂ)*z)*(1+(c₄ : ℂ)*z)) := by
+  let q : ℝ → ℝ := fun x => (1+c₁*x)*(1+c₂*x)*(1+c₃*x)*(1+c₄*x)
+  have hq : Continuous q := by dsimp only [q]; fun_prop
+  apply real_quartic_factor_samples_not_bivalent _ q hq u hu0 hu1
+  · intro x
+    dsimp only [q]
+    push_cast; ring
+  · have h := real_four_product_mono (1+c₁*(-1)) (1+c₂*(-1)) (1+c₃*(-1)) (1+c₄*(-1))
+      (1/4) (1/4) (1/4) (1/4)
+      (by linarith only [h₁.2]) (by linarith only [h₂.2]) (by linarith only [h₃.2]) (by linarith only [h₄.2])
+      (by linarith only [h₁.1]) (by linarith only [h₂.1]) (by linarith only [h₃.1]) (by linarith only [h₄.1])
+    dsimp only [q]
+    nlinarith only [h]
+  · have h := real_four_product_mono (1/2) (1/2) (1/2) (1/2)
+      (1+c₁*(-1/2)) (1+c₂*(-1/2)) (1+c₃*(-1/2)) (1+c₄*(-1/2))
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by linarith only [h₁.2]) (by linarith only [h₂.2]) (by linarith only [h₃.2]) (by linarith only [h₄.2])
+    dsimp only [q]
+    nlinarith only [h]
+  · have h := real_four_product_mono (1) (1) (1) (1)
+      (1+c₁*(1/2)) (1+c₂*(1/2)) (1+c₃*(1/2)) (1+c₄*(1/2))
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by linarith only [h₁.1]) (by linarith only [h₂.1]) (by linarith only [h₃.1]) (by linarith only [h₄.1])
+    dsimp only [q]
+    nlinarith only [h]
+
 end Goodman
 end
 end

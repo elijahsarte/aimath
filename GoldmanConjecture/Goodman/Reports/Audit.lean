@@ -656,3 +656,27 @@ public import Goodman.Global.RealCrossings
 #check Goodman.d_second_ge_ten_first
 #check Goodman.six_pair_weight_le_ten_first
 #check Goodman.six_pair_weight_rows_uniform
+
+#print axioms Goodman.quadruple_prefix_horner_moment
+#print axioms Goodman.six_pair_block_rows
+#print axioms Goodman.six_pair_block_sum
+#print axioms Goodman.polynomial_degree_le_p_add_six_goodman_large
+#print axioms Goodman.polynomial_degree_le_p_add_six_goodman
+#print axioms Goodman.polynomial_counterexample_degree_seven_lower
+#print axioms Goodman.real_alternating_samples_not_bivalent
+#print axioms Goodman.aligned_exterior_sextic_not_bivalent
+#check Goodman.quadruple_prefix_horner_moment
+#check Goodman.six_pair_block_rows
+#check Goodman.six_pair_block_sum
+#check Goodman.polynomial_degree_le_p_add_six_goodman_large
+#check Goodman.polynomial_degree_le_p_add_six_goodman
+#check Goodman.polynomial_counterexample_degree_seven_lower
+#check Goodman.real_alternating_samples_not_bivalent
+#check Goodman.aligned_exterior_sextic_not_bivalent
+
+#print axioms Goodman.real_quartic_factor_samples_not_bivalent
+#print axioms Goodman.real_four_product_mono
+#print axioms Goodman.separated_exterior_sextic_not_bivalent
+#check Goodman.real_quartic_factor_samples_not_bivalent
+#check Goodman.real_four_product_mono
+#check Goodman.separated_exterior_sextic_not_bivalent

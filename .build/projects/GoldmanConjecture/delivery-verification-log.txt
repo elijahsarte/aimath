@@ -1,4 +1,1 @@
-PASS: 126 six-factor weight comparisons; 9477 six-factor jet comparisons; 12336 uniform perturbation crossing comparisons
-PASS: 173 finite seven/six-factor weights; 4830 closed-form six-factor identities; 9300 uniform weight comparisons; 6561 balanced jet identities; 9216 full-radius crossing checks
-PASS: changed hashes, 93 manifest Lean paths, 411 distinct audit names and audit commands; no forbidden shortcuts in changed sources
-NOT RUN: host Lean compilation and full manifest validation; no local Lake or full checkout
+R45 group replay PASS (42100). R46 group PASS (44954): 579 six-factor gap checks, 1875 independent exterior sample bounds, 42500 crossings. Changed manifest hashes and 422 audit names checked. Python syntax PASS. Full manifest and Lean kernel build NOT run; full checkout and Lake unavailable.

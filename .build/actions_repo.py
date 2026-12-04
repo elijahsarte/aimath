@@ -93,7 +93,7 @@ def patch_path(repo,name): return Path(repo)/'.build/requests'/f'{name}.zip'
 def preflight(s):
     repo=Path(s['actions_root']); slug=s['actions_repo']
     if not repo.is_dir() or not (repo/'.git').is_dir(): raise ValueError('Run Setup-Actions.ps1 first')
-    if gh(slug,'repo','view','--json','visibility','--jq','.visibility') not in ('PUBLIC','PRIVATE'): raise ValueError('Repository visibility could not be verified')
+    if gh(slug,'repo','view','--json','visibility','--jq','.visibility') not in ('PUBLIC','PRIVATE'): raise ValueError('Unknown repository visibility')
     expected=(f'https://github.com/{slug}.git',f'https://github.com/{slug}',f'git@github.com:{slug}.git')
     if git(repo,'remote','get-url','origin') not in expected or git(repo,'remote','get-url','--push','origin') not in expected: raise ValueError('Unexpected AIMath origin')
     if git(repo,'branch','--show-current')!='main': raise ValueError('AIMath checkout must be on main')
@@ -104,10 +104,12 @@ def pull(repo):
     git(repo,'pull','--ff-only','origin','main')
     if git(repo,'rev-parse','HEAD')!=git(repo,'rev-parse','origin/main'): raise ValueError('AIMath contains unpublished commits; push/reconcile before proceeding')
 
-def commit(repo,message,paths):
+def commit(repo,message,paths,before_push=None):
     git(repo,'add','-f','-A','--',*paths)
     if not git(repo,'diff','--cached','--name-only'): return git(repo,'rev-parse','HEAD')
-    git(repo,'commit','-m',message); sha=git(repo,'rev-parse','HEAD'); git(repo,'push','origin','main'); return sha
+    git(repo,'commit','-m',message); sha=git(repo,'rev-parse','HEAD')
+    if before_push: before_push(sha)
+    git(repo,'push','origin','main'); return sha
 
 def settings_meta(c):
     from cloud import portable,bash_command

@@ -42,29 +42,49 @@ def prepare(name,requested,commit):
 def build(name):
     out=ROOT/'.ci-results'/name; root=ROOT/'.ci-work'/name; meta=read_json(out/'meta.json'); baseline=read_json(out/'baseline.json'); identity=read_json(out/'identity.json')
     env={**os.environ,'LEAN_NUM_THREADS':str(meta.get('threads',2)),'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8:backslashreplace'}
-    env['PATH']=str(Path.home()/'.elan/bin')+os.pathsep+env.get('PATH','')
+    elan_bin=Path(env.get('ELAN_HOME',str(Path.home()/'.elan')))/'bin'
+    env['PATH']=str(elan_bin)+os.pathsep+env.get('PATH','')
+    def resolve(name):
+        path=shutil.which(name,path=env['PATH'])
+        if not path: raise FileNotFoundError(f'Executable not found: {name}; Elan bin: {elan_bin}')
+        return str(Path(path).resolve())
+    # Resolve against the effective child PATH, not Windows CreateProcess parent PATH.
+    lean=resolve('lean'); resolve('lake')
+    subprocess.run([lean,'--version'],cwd=root,env=env,check=True)
     with (out/'output.txt').open('w',encoding='utf-8') as f:
         def log(s): print(s,flush=True); f.write(s+'\n'); f.flush()
         def run(args):
-            log('[COMMAND] '+repr(args)); p=subprocess.Popen(args,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace')
+            args=[resolve(args[0]),*args[1:]]
+            p=subprocess.Popen(args,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            import codecs
+            decoder=codecs.getincrementaldecoder('utf-8')('replace')
             with p.stdout:
-                for line in p.stdout: log(line.rstrip('\r\n'))
+                while True:
+                    data=p.stdout.read(4096)
+                    if not data: break
+                    text=decoder.decode(data); f.write(text); f.flush(); print(text,end='',flush=True)
+            text=decoder.decode(b'',final=True); f.write(text+'\n'); f.flush(); print(text,flush=True)
             return p.wait()
-        def shell(command):
-            return ['powershell.exe','-NoProfile','-NonInteractive','-Command',command+'; if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }'] if os.name=='nt' else ['bash','-o','pipefail','-c',command]
-        log(f"=== AIMATH | {name} | {identity['commit']} ===")
-        rc=run(['lean','--version']); report=None
-        if rc==0:
-            if identity['request'] and meta.get('python_zip'):
-                patch=patch_path(ROOT,name)
-                if filehash(patch)!=meta['patch_sha256']: raise ValueError('Executable ZIP hash mismatch')
-                rc=run([sys.executable,'-X','utf8',str(patch),'--project',str(root)])
-            else: rc=run(shell(meta['build']))
-            if meta.get('report') and (rc==0 or meta.get('report_on_failure')): report=run(shell(meta['report']))
+        def shell(command,stage):
+            if os.name!='nt': return ['bash','-o','pipefail','-c',command]
+            script=out/(stage+'.ps1')
+            script.write_text("$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\n$OutputEncoding = [Console]::OutputEncoding\n$global:LASTEXITCODE = 0\ntry {\n"+command+"\n$ok = $?\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if (-not $ok) { exit 1 }; exit 0\n} catch { Write-Error $_ -ErrorAction Continue; exit 1 }\n",encoding='utf-8-sig')
+            return ['powershell.exe','-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(script)]
+        report=None
+        if identity['request'] and meta.get('python_zip'):
+            patch=patch_path(ROOT,name)
+            if filehash(patch)!=meta['patch_sha256']: raise ValueError('Executable ZIP hash mismatch')
+            if os.name=='nt':
+                quote=lambda v: "'"+str(v).replace("'","''")+"'"
+                command="$env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8:backslashreplace'; & "+quote(sys.executable)+" -X utf8 "+quote(patch)+" --project "+quote(root)+"; $code=$LASTEXITCODE; Write-Output \"VERIFICATION EXIT CODE: $code\"; exit $code"
+                rc=run(shell(command,'build'))
+            else: rc=run([sys.executable,'-X','utf8',str(patch),'--project',str(root)]); log(f'VERIFICATION EXIT CODE: {rc}')
+        else: rc=run(shell(meta['build'],'build'))
+        if meta.get('report') and (rc==0 or meta.get('report_on_failure')): report=run(shell(meta['report'],'report'))
         result=snapshot(root); changed={k:v for k,v in result.items() if baseline.get(k)!=v}
         with zipfile.ZipFile(out/'result.zip','w',zipfile.ZIP_DEFLATED) as z:
             z.writestr('result.json',json.dumps(dict(job=identity['request'],project=meta.get('project'),build_exit=rc,report_exit=report,source=result,changed=changed))); pack(z,root,changed)
-        log(f'=== BUILD EXIT CODE: {rc} | REPORT EXIT CODE: {report} ===')
+        print(f'=== BUILD EXIT CODE: {rc} | REPORT EXIT CODE: {report} ===',flush=True)
     return 0 if rc==0 and report in (None,0) else 1
 
 if __name__=='__main__':

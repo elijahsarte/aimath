@@ -777,7 +777,7 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural56b-ExplicitPolarDomain",
+  "revision": "Structural56c-MemoryAwareIncrementalBuild",
   "sha256": {
     "BlochFresh.lean": "ba7fb01b6a4a07c74fc47af5ba07d3339029512b6783e1c29c086739439a80d2",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
@@ -922,6 +922,7 @@
     "REPAIR52b.md": "4a8f3d80cc2ff0ee1d270f020dc75205f96d9a483974cf601174ce159cfd1d98",
     "REPAIR54b.md": "dcbad421f17807f6dfc5d07d8ecd1ab9311641a71d5132f8b8263340f56e4749",
     "REPAIR56b.md": "27ca2ec9b198109c86f72f0a45c1507cb34e99d6ad829c362bcf1d5c0bc31790",
+    "REPAIR56c.md": "2ec897980d01059ea7fd523ae55cc38d3cf61b4e8774f700719a95ba22537a6d",
     "RESEARCH12.md": "f276f16e800a090f48cf76ede65f7444973bd6dad6acc9102190b6304d44c69c",
     "RESEARCH13.md": "36b8b1da0c69c22b4ce4219c74a436cabed7ff25c5a29511a18c66eaebcdb55a",
     "RESEARCH14.md": "ab9b3f7b0a893ff43ce2e3384f8854fee50b68823701e38e935e04c7089ec210",
@@ -1175,6 +1176,7 @@
     "tensor50.py": "c59ffdd3009bf9b4b51f255c761dace02fc732ec3b1c494804324bb91b771576",
     "tensor52.py": "910ef9e8231ecb2afafac23e953f8e97cb9b718c4a235233055b5369d5e2a584",
     "test_bounds_report.py": "b7f601b894aaf6910b7e870d8dc6e14d0d94565efb0fad35ae3214a69b182709",
+    "test_build_memory56c.py": "10398e93083fd9f7bf558476bc53882df91ae09685c79ae63d0c32edc5d602fd",
     "test_critical_slit12.py": "2210516d04b81293c5bc0ae19f4c5bba1d860bc7345f1d486ad68b0b384a9e36",
     "test_inventory13b.py": "4fc4fd2aac16736b2d3d9d8ad126c1f869717607de50fc37234ae72009805813",
     "test_replay16.py": "6d40e57afca0b8bcb81426559c774974792d973dd8b80fcec0daa6089305b398",
@@ -1223,7 +1225,7 @@
     "test_research56.py": "c2650da62d036ffd4bd9d7f575067c361e3216ad6ddb62f47994a5d9c0ab9095",
     "three_shear15.py": "fb91cd7dd194f51b1c4f2d56f604e360cf8241746a8294d2c93a9b3925f7b303",
     "upper29.py": "2e70b66de7098a4a9357ceadae59e29faf2c969bca6133d1d9638e7ffec559c9",
-    "verify_build.py": "d964e12bd75b1cc77749a8a7b8392a2ecfe85a70efbd321f9d507d715e6d5ca5",
+    "verify_build.py": "a79e5c7cec26d8af70a699ec19eec113fc5da8a6262b858ed5323630fd97cb25",
     "wide_cover19.py": "3372b520ced84ef0af73b1dc7f37fab802f1953debb6d1dcb045a73acc932bb8"
   }
 }

@@ -704,13 +704,56 @@ def project_lean_inventory(root):
     return sources, ignored
 
 
+def positive_threads(value):
+    """An explicit override must be a positive integer."""
+    try:
+        count = int(value)
+    except (ValueError, TypeError):
+        raise argparse.ArgumentTypeError('build threads must be a positive integer')
+    if count < 1:
+        raise argparse.ArgumentTypeError('build threads must be a positive integer')
+    return count
+
+
+def build_environment(platform, inherited, threads=None):
+    """Limit Windows worker pressure by default; do not mutate parent env."""
+    env = dict(inherited)
+    if threads is None and platform == 'win32':
+        threads = 1
+    if threads is not None:
+        env['LEAN_NUM_THREADS'] = str(threads)
+    return env
+
+
+def build_plan(expected_lean, serial):
+    """Stage independent heavy modules, then verify the entire original graph."""
+    targets = ['+' + rel[:-5].replace('/', '.') for rel in sorted(expected_lean)]
+    plan = []
+    if serial:
+        # Separate invocations wait for process exit before loading the other
+        # large import closure. Lake still performs dependency trace validation.
+        for rel in ('BlochFresh/GreenMeasurableCore56.lean',
+                    'BlochFresh/ConditionalShift56.lean'):
+            if rel in expected_lean:
+                module = rel[:-5].replace('/', '.')
+                plan.append(('LOW-MEMORY STAGE: ' + module,
+                             ['lake', 'build', '+' + module]))
+    plan.append(('INCREMENTAL FULL BUILD (all inventoried modules)',
+                 ['lake', 'build', 'BlochFresh', *targets]))
+    return plan
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(encoding='utf-8', errors='backslashreplace')
     parser = argparse.ArgumentParser()
     parser.add_argument('--fresh', action='store_true', help='Rebuild local project artifacts only; keep dependency caches')
+    parser.add_argument('--build-threads', type=positive_threads,
+                        help='Override Lean worker count (Windows default: 1; other platforms inherit environment)')
     args = parser.parse_args()
+    build_env = build_environment(sys.platform, os.environ, args.build_threads)
+    serial = build_env.get('LEAN_NUM_THREADS') == '1'
     manifest = json.loads((ROOT / 'verification-manifest.json').read_text(encoding='utf-8'))
     print('=== REVISION: ' + manifest['revision'] + ' ===', flush=True)
     try:
@@ -766,13 +809,14 @@ def main():
         print('Cleared local build artifacts only; dependency packages untouched.', flush=True)
     else:
         print('Incremental mode: existing local and dependency build artifacts preserved.', flush=True)
+    print('Build worker setting: LEAN_NUM_THREADS=' + build_env.get('LEAN_NUM_THREADS', '(inherited runtime default)'), flush=True)
     failures = []
     build_logs = []
     def run(label, argv):
         print('\n=== ' + label + ' ===', flush=True)
         try:
             p = subprocess.Popen(argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 text=True, encoding='utf-8', errors='replace')
+                                 text=True, encoding='utf-8', errors='replace', env=build_env)
             lines = []
             for line in p.stdout:
                 lines.append(line)
@@ -793,9 +837,10 @@ def main():
     # One dependency graph for all inventoried sources and the library target.
     # Lake validates the trace and rebuilds stale targets, including dependents.
     # Replayed diagnostics remain visible and are subject to the same audit.
-    targets = ['+' + rel[:-5].replace('/', '.') for rel in sorted(expected_lean)]
-    if not failures:
-        run('INCREMENTAL FULL BUILD (all inventoried modules)', ['lake', 'build', 'BlochFresh', *targets])
+    for label, argv in build_plan(expected_lean, serial):
+        if failures:
+            break
+        run(label, argv)
     if failures:
         print('\nBUILD GATE: FAIL; no numerical tests or new mathematical claims.', flush=True)
         print('Failed targets/checks:', ', '.join(failures))

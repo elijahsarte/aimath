@@ -1971,6 +1971,63 @@ def revision46_checks():
     print(f"PASS: {gaps} exact six-factor gap checks; {sample_bounds} separated exterior sample bounds; {crossings} separated exterior crossing checks")
 
 
+
+def revision47_checks():
+    from random import Random
+    rng = Random(47)
+    def prefix(v):
+        out=[]; acc=Q(0)
+        for x in v:
+            acc+=x; out.append(acc)
+        return out
+    def env(p,t,b):
+        v=list(b)
+        for _ in range(t-2): v=prefix(v)
+        M=sum(v); W=sum((p+1-j)*v[j] for j in range(p+1))
+        v=v+[W+M,W]+[Q(0)]*(t-2)
+        for _ in range(t-2): v=[v[0]]+[v[j-1]+v[j] for j in range(1,len(v))]
+        return v
+    def weights(r):
+        r=Q(r)
+        return [r**5/120+r**4/8+73*r**3/24-r**2/8+79*r/20-1,
+                r**5/24+7*r**4/12+103*r**3/24+77*r**2/12+11*r/3,
+                r**5/12+13*r**4/12+21*r**3/4+107*r**2/12+14*r/3,
+                r**5/12+r**4+49*r**3/12+13*r**2/2+10*r/3,
+                r**5/24+11*r**4/24+41*r**3/24+61*r**2/24+5*r/4,
+                r**5/120+r**4/12+7*r**3/24+5*r**2/12+r/5]
+    split=finite=quadratic=cross=0
+    for p in range(6,21):
+        for _ in range(16):
+            b=[Q(0)]+[Q(rng.randrange(-9,10),rng.randrange(1,8)) for j in range(p)]
+            v=prefix(b); E6=env(p,6,v)+[Q(0)]; E7=env(p,7,b)
+            for i in range(1,8):
+                assert E7[p+i]==E6[p+i-1]+E6[p+i]; split+=1
+            for i in range(1,7):
+                assert E6[p+i]==sum(weights(p+1-k)[i-1]*v[k] for k in range(1,p+1)); split+=1
+    for p in range(6,10):
+        for k in range(1,p+1):
+            for i in range(1,7):
+                if p in (6,7) and k==1 and i==1: continue
+                assert weights(p+1-k)[i-1]<=d(p,k,p+i); finite+=1
+    pairs=[]
+    for i in range(9):
+        a=Q(31,32)+Q(i,256)
+        for j in range(9):
+            b=a*a+(1-a*a)*Q(j,8)
+            assert 0<=1-2*a+b<=Q(1,16)
+            assert Q(1,4)<=1-a+b/4
+            assert 1<=1+a+b/4
+            quadratic+=4; pairs.append((a,b))
+    for a,b in pairs:
+        for A,B in pairs:
+            q=lambda x:(1+2*a*x+b*x*x)*(1+2*A*x+B*x*x)
+            for u in (Q(0),Q(1,7),Q(4,11)):
+                g=lambda x:x*(x-u)*q(x)
+                assert g(-1)<Q(1,128)<g(Q(-1,2))
+                assert g(0)<Q(1,128)<g(Q(1,2))
+                cross+=4
+    print(f"PASS: {split} seven-factor split and six-weight identities; {finite} finite six-factor comparisons; {quadratic} conjugate quadratic sample bounds; {cross} conjugate-sector crossing checks")
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2016,3 +2073,4 @@ if __name__=='__main__':
     revision44_checks()
     revision45_checks()
     revision46_checks()
+    revision47_checks()

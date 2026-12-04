@@ -111,8 +111,14 @@ theorem valence_6_degree_12_goodman_tail (P : Polynomial ℂ) (hd : P.natDegree 
   by_cases hnd : n ≤ 12
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 6 4 (by omega) hder hv n (by omega)
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 6 4 b n at h
+    have hs := six_pair_block_sum b 6 (by omega) hb0 (n-6) (by omega) (by omega)
+    rw [show 6+(n-6) = n by omega] at hs
+    rw [hs] at h
     interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
+      norm_num [sixPairWeight,Finset.sum_range_succ,b] at h <;>
       norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
       linarith only [h,norm_nonneg (P.coeff 1),norm_nonneg (P.coeff 2),norm_nonneg (P.coeff 3),norm_nonneg (P.coeff 4),norm_nonneg (P.coeff 5),norm_nonneg (P.coeff 6)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
@@ -132,7 +138,13 @@ theorem valence_6_degree_12_goodman_balanced (P : Polynomial ℂ) (hd : P.natDeg
   · subst n
     have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 6 4 (by omega) hder hv 7 (by omega)
-    norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff 7‖ ≤ pairBlockEnvelope 6 4 b 7 at h
+    have hs := six_pair_block_sum b 6 (by omega) hb0 1 (by omega) (by omega)
+    change pairBlockEnvelope 6 4 b 7 = _ at hs
+    rw [hs] at h
+    norm_num [sixPairWeight,Finset.sum_range_succ,b] at h
     norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
     linarith only [h,hb]
   exact valence_6_degree_12_goodman_tail P hd h0 hv n (by omega)
@@ -147,8 +159,14 @@ theorem valence_7_degree_13_goodman_tail (P : Polynomial ℂ) (hd : P.natDegree 
   by_cases hnd : n ≤ 13
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 7 4 (by omega) hder hv n (by omega)
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 7 4 b n at h
+    have hs := six_pair_block_sum b 7 (by omega) hb0 (n-7) (by omega) (by omega)
+    rw [show 7+(n-7) = n by omega] at hs
+    rw [hs] at h
     interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
+      norm_num [sixPairWeight,Finset.sum_range_succ,b] at h <;>
       norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
       linarith only [h,norm_nonneg (P.coeff 1),norm_nonneg (P.coeff 2),norm_nonneg (P.coeff 3),norm_nonneg (P.coeff 4),norm_nonneg (P.coeff 5),norm_nonneg (P.coeff 6),norm_nonneg (P.coeff 7)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
@@ -168,7 +186,13 @@ theorem valence_7_degree_13_goodman_balanced (P : Polynomial ℂ) (hd : P.natDeg
   · subst n
     have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 7 4 (by omega) hder hv 8 (by omega)
-    norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff 8‖ ≤ pairBlockEnvelope 7 4 b 8 at h
+    have hs := six_pair_block_sum b 7 (by omega) hb0 1 (by omega) (by omega)
+    change pairBlockEnvelope 7 4 b 8 = _ at hs
+    rw [hs] at h
+    norm_num [sixPairWeight,Finset.sum_range_succ,b] at h
     norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
     linarith only [h,hb]
   exact valence_7_degree_13_goodman_tail P hd h0 hv n (by omega)
@@ -183,8 +207,14 @@ theorem valence_8_degree_14_goodman_all (P : Polynomial ℂ) (hd : P.natDegree �
   by_cases hnd : n ≤ 14
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 8 4 (by omega) hder hv n (by omega)
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 8 4 b n at h
+    have hs := six_pair_block_sum b 8 (by omega) hb0 (n-8) (by omega) (by omega)
+    rw [show 8+(n-8) = n by omega] at hs
+    rw [hs] at h
     interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
+      norm_num [sixPairWeight,Finset.sum_range_succ,b] at h <;>
       norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
       linarith only [h,norm_nonneg (P.coeff 1),norm_nonneg (P.coeff 2),norm_nonneg (P.coeff 3),norm_nonneg (P.coeff 4),norm_nonneg (P.coeff 5),norm_nonneg (P.coeff 6),norm_nonneg (P.coeff 7),norm_nonneg (P.coeff 8)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
@@ -234,8 +264,14 @@ theorem valence_9_degree_15_goodman_all (P : Polynomial ℂ) (hd : P.natDegree �
   by_cases hnd : n ≤ 15
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 9 4 (by omega) hder hv n (by omega)
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : b 0 = 0 := by simp [b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 9 4 b n at h
+    have hs := six_pair_block_sum b 9 (by omega) hb0 (n-9) (by omega) (by omega)
+    rw [show 9+(n-9) = n by omega] at hs
+    rw [hs] at h
     interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
+      norm_num [sixPairWeight,Finset.sum_range_succ,b] at h <;>
       norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
       linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
@@ -253,9 +289,73 @@ theorem valence_9_degree_16_goodman_all (P : Polynomial ℂ) (hd : P.natDegree �
   by_cases hnd : n ≤ 16
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 9 5 (by omega) hder hv n (by omega)
-    interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
-      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : jetPrefix b 0 = 0 := by norm_num [jetPrefix,b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 9 5 b n at h
+    interval_cases n
+    · change ‖P.coeff 10‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 9 + pairBlockEnvelope 9 4 (jetPrefix b) 10 at h
+      have hs1 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 1 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 10 = _ at hs1
+      rw [hs1] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 11‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 10 + pairBlockEnvelope 9 4 (jetPrefix b) 11 at h
+      have hs1 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 1 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 10 = _ at hs1
+      rw [hs1] at h
+      have hs2 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 2 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 11 = _ at hs2
+      rw [hs2] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 12‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 11 + pairBlockEnvelope 9 4 (jetPrefix b) 12 at h
+      have hs2 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 2 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 11 = _ at hs2
+      rw [hs2] at h
+      have hs3 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 3 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 12 = _ at hs3
+      rw [hs3] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 13‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 12 + pairBlockEnvelope 9 4 (jetPrefix b) 13 at h
+      have hs3 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 3 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 12 = _ at hs3
+      rw [hs3] at h
+      have hs4 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 4 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 13 = _ at hs4
+      rw [hs4] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 14‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 13 + pairBlockEnvelope 9 4 (jetPrefix b) 14 at h
+      have hs4 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 4 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 13 = _ at hs4
+      rw [hs4] at h
+      have hs5 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 5 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 14 = _ at hs5
+      rw [hs5] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 15‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 14 + pairBlockEnvelope 9 4 (jetPrefix b) 15 at h
+      have hs5 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 5 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 14 = _ at hs5
+      rw [hs5] at h
+      have hs6 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 6 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 15 = _ at hs6
+      rw [hs6] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
+    · change ‖P.coeff 16‖ ≤ pairBlockEnvelope 9 4 (jetPrefix b) 15 + pairBlockEnvelope 9 4 (jetPrefix b) 16 at h
+      have hs6 := six_pair_block_sum (jetPrefix b) 9 (by omega) hb0 6 (by omega) (by omega)
+      change pairBlockEnvelope 9 4 (jetPrefix b) 15 = _ at hs6
+      rw [hs6] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
       linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8), norm_nonneg (P.coeff 9)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
   unfold bound
@@ -272,9 +372,66 @@ theorem valence_8_degree_15_goodman_tail (P : Polynomial ℂ) (hd : P.natDegree 
   by_cases hnd : n ≤ 15
   · have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 8 5 (by omega) hder hv n (by omega)
-    interval_cases n <;>
-      norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h <;>
-      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] <;>
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : jetPrefix b 0 = 0 := by norm_num [jetPrefix,b,h0]
+    change ‖P.coeff n‖ ≤ pairBlockEnvelope 8 5 b n at h
+    interval_cases n
+    · change ‖P.coeff 10‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 9 + pairBlockEnvelope 8 4 (jetPrefix b) 10 at h
+      have hs1 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 1 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 9 = _ at hs1
+      rw [hs1] at h
+      have hs2 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 2 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 10 = _ at hs2
+      rw [hs2] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
+    · change ‖P.coeff 11‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 10 + pairBlockEnvelope 8 4 (jetPrefix b) 11 at h
+      have hs2 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 2 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 10 = _ at hs2
+      rw [hs2] at h
+      have hs3 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 3 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 11 = _ at hs3
+      rw [hs3] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
+    · change ‖P.coeff 12‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 11 + pairBlockEnvelope 8 4 (jetPrefix b) 12 at h
+      have hs3 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 3 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 11 = _ at hs3
+      rw [hs3] at h
+      have hs4 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 4 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 12 = _ at hs4
+      rw [hs4] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
+    · change ‖P.coeff 13‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 12 + pairBlockEnvelope 8 4 (jetPrefix b) 13 at h
+      have hs4 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 4 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 12 = _ at hs4
+      rw [hs4] at h
+      have hs5 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 5 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 13 = _ at hs5
+      rw [hs5] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
+    · change ‖P.coeff 14‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 13 + pairBlockEnvelope 8 4 (jetPrefix b) 14 at h
+      have hs5 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 5 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 13 = _ at hs5
+      rw [hs5] at h
+      have hs6 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 6 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 14 = _ at hs6
+      rw [hs6] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
+      linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
+    · change ‖P.coeff 15‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 14 + pairBlockEnvelope 8 4 (jetPrefix b) 15 at h
+      have hs6 := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 6 (by omega) (by omega)
+      change pairBlockEnvelope 8 4 (jetPrefix b) 14 = _ at hs6
+      rw [hs6] at h
+      norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
+      norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
       linarith only [h,norm_nonneg (P.coeff 1), norm_nonneg (P.coeff 2), norm_nonneg (P.coeff 3), norm_nonneg (P.coeff 4), norm_nonneg (P.coeff 5), norm_nonneg (P.coeff 6), norm_nonneg (P.coeff 7), norm_nonneg (P.coeff 8)]
   rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < n),norm_zero]
   unfold bound
@@ -293,7 +450,13 @@ theorem valence_8_degree_15_goodman_balanced (P : Polynomial ℂ) (hd : P.natDeg
   · subst n
     have hder : P.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by omega)
     have h := polynomial_pair_block_envelope P 8 5 (by omega) hder hv 9 (by omega)
-    norm_num [pairBlockEnvelope,pairBlockBase,jetRestore,jetPrefix,hornerMoment,hornerMass,h0] at h
+    let b : ℕ → ℝ := fun j => ‖P.coeff j‖
+    have hb0 : jetPrefix b 0 = 0 := by norm_num [jetPrefix,b,h0]
+    change ‖P.coeff 9‖ ≤ pairBlockEnvelope 8 4 (jetPrefix b) 8 + pairBlockEnvelope 8 4 (jetPrefix b) 9 at h
+    have hs := six_pair_block_sum (jetPrefix b) 8 (by omega) hb0 1 (by omega) (by omega)
+    change pairBlockEnvelope 8 4 (jetPrefix b) 9 = _ at hs
+    rw [hs] at h
+    norm_num [sixPairWeight,Finset.sum_range_succ,jetPrefix,b,h0,pairBlockEnvelope,pairBlockBase,jetRestore,hornerMoment,hornerMass] at h
     norm_num [bound,D,Finset.sum_range_succ,Nat.factorial]
     linarith only [h,hb]
   exact valence_8_degree_15_goodman_tail P hd h0 hv n (by omega)
@@ -364,6 +527,34 @@ theorem polynomial_counterexample_degree_seven_lower (P : Polynomial ℂ) (p n :
     (hbad : bound p n P.coeff < ‖P.coeff n‖) : p+7 ≤ P.natDegree := by
   by_contra h
   exact (not_lt_of_ge (polynomial_degree_le_p_add_six_goodman P p hp (by omega) h0 hv n hn)) hbad
+
+/-- Six-extra-degree tail theorem, including the two exceptional low valences. -/
+theorem polynomial_degree_le_p_add_six_goodman_tail (P : Polynomial ℂ) (p : ℕ) (hp : 6 ≤ p)
+    (hd : P.natDegree ≤ p+6) (h0 : P.coeff 0 = 0) (hv : AtMostValent p P.eval)
+    (n : ℕ) (hn : p+2 ≤ n) : ‖P.coeff n‖ ≤ bound p n P.coeff := by
+  by_cases h6 : p = 6
+  · subst p
+    exact valence_6_degree_12_goodman_tail P (by omega) h0 hv n (by omega)
+  by_cases h7 : p = 7
+  · subst p
+    exact valence_7_degree_13_goodman_tail P (by omega) h0 hv n (by omega)
+  exact polynomial_degree_le_p_add_six_goodman P p (by omega) hd h0 hv n (by omega)
+
+/-- With the first coefficient absent, six extra degrees are covered at every p≥6. -/
+theorem polynomial_degree_le_p_add_six_goodman_missing_first (P : Polynomial ℂ) (p : ℕ) (hp : 6 ≤ p)
+    (hd : P.natDegree ≤ p+6) (h0 : P.coeff 0 = 0) (h1 : P.coeff 1 = 0)
+    (hv : AtMostValent p P.eval) (n : ℕ) (hn : p < n) : ‖P.coeff n‖ ≤ bound p n P.coeff := by
+  by_cases h6 : p = 6
+  · subst p
+    apply valence_6_degree_12_goodman_balanced P (by omega) h0 hv _ n hn
+    rw [h1,norm_zero,mul_zero]
+    positivity
+  by_cases h7 : p = 7
+  · subst p
+    apply valence_7_degree_13_goodman_balanced P (by omega) h0 hv _ n hn
+    rw [h1,norm_zero,mul_zero]
+    positivity
+  exact polynomial_degree_le_p_add_six_goodman P p (by omega) hd h0 hv n hn
 
 end Goodman
 end

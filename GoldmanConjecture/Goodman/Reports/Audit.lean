@@ -680,3 +680,12 @@ public import Goodman.Global.RealCrossings
 #check Goodman.real_quartic_factor_samples_not_bivalent
 #check Goodman.real_four_product_mono
 #check Goodman.separated_exterior_sextic_not_bivalent
+
+#print axioms Goodman.conjugate_quadratic_samples
+#print axioms Goodman.conjugate_pair_exterior_sextic_not_bivalent
+#print axioms Goodman.polynomial_degree_le_p_add_six_goodman_tail
+#print axioms Goodman.polynomial_degree_le_p_add_six_goodman_missing_first
+#check Goodman.conjugate_quadratic_samples
+#check Goodman.conjugate_pair_exterior_sextic_not_bivalent
+#check Goodman.polynomial_degree_le_p_add_six_goodman_tail
+#check Goodman.polynomial_degree_le_p_add_six_goodman_missing_first

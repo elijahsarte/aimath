@@ -1,14 +1,16 @@
 {
-  "revision": 46,
+  "revision": 47,
   "status": "PARTIAL_LOCAL_CHECKS_ONLY",
   "manifest_validated": false,
   "changed_hashes_validated": true,
-  "audit_names_validated": 422,
-  "new_arithmetic_checks": 44954,
-  "prior_group_replayed": 42100,
+  "audit_names_validated": 426,
+  "new_arithmetic_checks": 82354,
+  "prior_group_replayed": 44954,
   "lean_verified": false,
   "conjecture_proved": false,
   "blocker": "Lake unavailable locally; full checkout not present",
   "last_certified_revision": 43,
-  "latest_log_revision": 44
+  "latest_log_revision": 46,
+  "compiled_r46_general_six_factor": true,
+  "speedup_measured": false
 }

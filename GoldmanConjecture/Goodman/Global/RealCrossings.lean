@@ -364,33 +364,6 @@ theorem real_alternating_samples_not_bivalent (f : ℂ → ℂ) (g : ℝ → ℝ
     (fun _ x _ => hreal x) hcross
   omega
 
-/-- Quartic exterior factors may have their repeated root strictly outside the closed disk. -/
-theorem aligned_exterior_sextic_not_bivalent (u c : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
-    (hc0 : 3/4 ≤ c) (hc1 : c ≤ 1) :
-    ¬ AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+(c : ℂ)*z)^4) := by
-  let g : ℝ → ℝ := fun x => x*(x-u)*(1+c*x)^4
-  have hg : Continuous g := by dsimp only [g]; fun_prop
-  have hpowA : (1-c)^4 ≤ (1/4 : ℝ)^4 := by
-    exact pow_le_pow_left₀ (by linarith only [hc1]) (by linarith only [hc0]) 4
-  have hpowB : (1/2 : ℝ)^4 ≤ (1-c/2)^4 := by
-    exact pow_le_pow_left₀ (by norm_num) (by linarith only [hc1]) 4
-  have hpowD : (1 : ℝ)^4 ≤ (1+c/2)^4 := by
-    exact pow_le_pow_left₀ (by norm_num) (by linarith only [hc0]) 4
-  apply real_alternating_samples_not_bivalent _ g hg _ (1/128)
-  · intro x
-    dsimp only [g]
-    push_cast; ring
-  · have h := mul_le_mul (show 1+u ≤ (15/11 : ℝ) by linarith only [hu1]) hpowA (by positivity) (by norm_num)
-    dsimp only [g]
-    nlinarith only [h]
-  · have h := mul_le_mul (show (1/4 : ℝ) ≤ 1/2*(1/2+u) by linarith only [hu0]) hpowB (by norm_num) (by linarith only [hu0])
-    dsimp only [g]
-    nlinarith only [h]
-  · norm_num [g]
-  · have h := mul_le_mul (show (3/44 : ℝ) ≤ 1/2*(1/2-u) by linarith only [hu1]) hpowD (by norm_num) (by linarith only [hu1])
-    dsimp only [g]
-    nlinarith only [h]
-
 /-- Arbitrary continuous real factors satisfying three sample inequalities force a triple fiber. -/
 theorem real_quartic_factor_samples_not_bivalent (f : ℂ → ℂ) (q : ℝ → ℝ)
     (hq : Continuous q) (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
@@ -413,6 +386,36 @@ theorem real_quartic_factor_samples_not_bivalent (f : ℂ → ℂ) (q : ℝ → 
       (show 0 ≤ (1 : ℝ) by norm_num) (show 0 ≤ 1/2*(1/2-u) by linarith only [hu1])
     dsimp only [g]
     nlinarith only [h]
+
+/-- Quartic exterior factors may have their repeated root strictly outside the closed disk. -/
+theorem aligned_exterior_sextic_not_bivalent (u c : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
+    (hc0 : 3/4 ≤ c) (hc1 : c ≤ 1) :
+    ¬ AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+(c : ℂ)*z)^4) := by
+  let q : ℝ → ℝ := fun x => (1+c*x)^4
+  have hq : Continuous q := by dsimp only [q]; fun_prop
+  have hreal : ∀ x : ℝ, (x : ℂ)*((x : ℂ)-(u : ℂ))*(1+(c : ℂ)*(x : ℂ))^4 =
+      ((x*(x-u)*q x : ℝ) : ℂ) := by
+    intro x
+    dsimp only [q]
+    push_cast; ring
+  have ha : q (-1) ≤ 1/256 := by
+    have h : (1-c)^4 ≤ (1/4 : ℝ)^4 :=
+      pow_le_pow_left₀ (by linarith only [hc1]) (by linarith only [hc0]) 4
+    calc
+      q (-1) = (1-c)^4 := by dsimp only [q]; ring
+      _ ≤ (1/4 : ℝ)^4 := h
+      _ = 1/256 := by norm_num
+  have hb : 1/16 ≤ q (-1/2) := by
+    calc
+      (1/16 : ℝ) = (1/2)^4 := by norm_num
+      _ ≤ (1-c/2)^4 := pow_le_pow_left₀ (by norm_num) (by linarith only [hc1]) 4
+      _ = q (-1/2) := by dsimp only [q]; ring
+  have hd : 1 ≤ q (1/2) := by
+    calc
+      (1 : ℝ) = 1^4 := by norm_num
+      _ ≤ (1+c/2)^4 := pow_le_pow_left₀ (by norm_num) (by linarith only [hc0]) 4
+      _ = q (1/2) := by dsimp only [q]; ring
+  exact real_quartic_factor_samples_not_bivalent _ q hq u hu0 hu1 hreal ha hb hd
 
 /-- Monotonicity of four nonnegative real factors. -/
 theorem real_four_product_mono (a b c d A B C D : ℝ)
@@ -456,6 +459,55 @@ theorem separated_exterior_sextic_not_bivalent (u c₁ c₂ c₃ c₄ : ℝ)
       (by linarith only [h₁.1]) (by linarith only [h₂.1]) (by linarith only [h₃.1]) (by linarith only [h₄.1])
     dsimp only [q]
     nlinarith only [h]
+
+/-- A conjugate-reciprocal quadratic factor has the required three sample bounds.
+    The parameters satisfy a = Re c and b = |c|² for a conjugate pair. -/
+theorem conjugate_quadratic_samples (a b : ℝ) (ha : 31/32 ≤ a) (ha1 : a ≤ 1)
+    (hab : a^2 ≤ b) (hb1 : b ≤ 1) :
+    (0 ≤ 1-2*a+b ∧ 1-2*a+b ≤ 1/16) ∧
+      1/4 ≤ 1-a+b/4 ∧ 1 ≤ 1+a+b/4 := by
+  have hsq := sq_nonneg (1-a)
+  have hprod := mul_nonneg (show 0 ≤ 1-a by linarith only [ha1])
+    (show 0 ≤ 3-a by linarith only [ha1])
+  have hb0 : 0 ≤ b := (sq_nonneg a).trans hab
+  refine ⟨⟨?_,?_⟩,?_,?_⟩
+  · nlinarith only [hsq,hab]
+  · linarith only [ha,hb1]
+  · nlinarith only [hprod,hab]
+  · linarith only [ha,hb0]
+
+/-- Exclude sextics with two independent conjugate exterior pairs in a real sector. -/
+theorem conjugate_pair_exterior_sextic_not_bivalent (u a b A B : ℝ)
+    (hu0 : 0 ≤ u) (hu1 : u ≤ 4/11)
+    (ha : 31/32 ≤ a) (ha1 : a ≤ 1) (hab : a^2 ≤ b) (hb1 : b ≤ 1)
+    (hA : 31/32 ≤ A) (hA1 : A ≤ 1) (hAB : A^2 ≤ B) (hB1 : B ≤ 1) :
+    ¬ AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+2*(a : ℂ)*z+(b : ℂ)*z^2)*
+      (1+2*(A : ℂ)*z+(B : ℂ)*z^2)) := by
+  let q : ℝ → ℝ := fun x => (1+2*a*x+b*x^2)*(1+2*A*x+B*x^2)
+  have hq : Continuous q := by dsimp only [q]; fun_prop
+  have hreal : ∀ x : ℝ, (x : ℂ)*((x : ℂ)-(u : ℂ))*(1+2*(a : ℂ)*(x : ℂ)+(b : ℂ)*(x : ℂ)^2)*
+      (1+2*(A : ℂ)*(x : ℂ)+(B : ℂ)*(x : ℂ)^2) = ((x*(x-u)*q x : ℝ) : ℂ) := by
+    intro x
+    dsimp only [q]
+    push_cast; ring
+  obtain ⟨h1,h2,h3⟩ := conjugate_quadratic_samples a b ha ha1 hab hb1
+  obtain ⟨H1,H2,H3⟩ := conjugate_quadratic_samples A B hA hA1 hAB hB1
+  have hneg : q (-1) ≤ 1/256 := by
+    calc
+      q (-1) = (1-2*a+b)*(1-2*A+B) := by dsimp only [q]; ring
+      _ ≤ (1/16 : ℝ)*(1/16) := mul_le_mul h1.2 H1.2 H1.1 (by norm_num)
+      _ = 1/256 := by norm_num
+  have hhalf : 1/16 ≤ q (-1/2) := by
+    calc
+      (1/16 : ℝ) = (1/4)*(1/4) := by norm_num
+      _ ≤ (1-a+b/4)*(1-A+B/4) := mul_le_mul h2 H2 (by norm_num) ((by norm_num : (0 : ℝ) ≤ 1/4).trans h2)
+      _ = q (-1/2) := by dsimp only [q]; ring
+  have hpos : 1 ≤ q (1/2) := by
+    calc
+      (1 : ℝ) = 1*1 := by norm_num
+      _ ≤ (1+a+b/4)*(1+A+B/4) := mul_le_mul h3 H3 (by norm_num) ((by norm_num : (0 : ℝ) ≤ 1).trans h3)
+      _ = q (1/2) := by dsimp only [q]; ring
+  exact real_quartic_factor_samples_not_bivalent _ q hq u hu0 hu1 hreal hneg hhalf hpos
 
 end Goodman
 end

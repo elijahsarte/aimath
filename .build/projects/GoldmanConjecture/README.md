@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 45 (incremental patch)
+# GoodmanResearch — revision 50 (cumulative incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R44 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R48 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -288,3 +288,35 @@ R47 is the latest fully certified checkpoint: 93 Lean modules, 426 axiom audits,
 No certified theorem statement is changed. Only FiveNearTail, RealCrossings, and Audit are edited among Lean modules, preserving FiveNearDegree and other unchanged module sources. New local heartbeat allowances apply to new computationally intensive proofs. The full Goodman conjecture is open. New Lean code remains pending kernel verification; local environment has no Lake and only the changed files, not the complete project checkout.
 
 Local verification: the complete exact arithmetic suite, including all earlier revision groups and 131,527 new R48 checks, passed (exit 0). The 438 audit names and all changed manifest hashes were checked; new Lean proofs still require kernel verification.
+
+
+## Revision 49 — general seven-factor envelope and mixed exterior-root exclusions
+
+R48 host strict PASS: 93 Lean modules, 438 declarations audited with only standard axioms, 89 unchanged compiled artifacts, all exact tests and 13 simulated build-flow checks passed, 1341.73 s build wall time. Commit comment extraction succeeded. The finite valence-10 degree-17 and valence-11 degree-19 theorems, uniform seven-factor weights for p>=20, and adaptive wider conjugate-pair obstruction are now certified. The full conjecture remains open.
+
+New `SevenNearDegree.lean` develops the sixth rising Horner moment L, the seven-factor row identities, the normalized coefficient-sum identity, and the candidate general theorem `polynomial_degree_le_p_add_seven_goodman_large` for p>=20 and degree<=p+7. It uses the R48 certified seven-factor weight domination and R47 six-factor row identities, and adds the counterexample degree lower bound p+8. For M,W,V,K,H,J as previously defined and L the sixth rising moment, the seven rows are:
+
+1. L+J+31H-49K+31V+22W+M
+2. 6L+5J+26H-23K+8V+7W
+3. 15L+10J+16H-7K+V+W
+4. 20L+10J+6H-K
+5. 15L+5J+H
+6. 6L+J
+7. L
+
+The low edge is 16H-32K+24V+16W+M, from four restorations of the five-prefixed initial jet; the high edge is zero. All interior terms reuse the six-factor rows applied to one prefix. The remaining valences 12 through 19 are not included in the new uniform theorem.
+
+New `MixedExteriorCrossings.lean` uses the certified adaptive real factor ratio criterion. For c in [2/3,1], the linear reciprocal factor satisfies 0<=1-c<=1/3, 1-c/2>=1/2, 1+c/2>=1, and 1-c<=(1/2)(1-c/2). Four real factors then satisfy the quartic boundary cap 1/81 and ratio cap 1/16. Two such real factors combined with one conjugate pair satisfying 15/16<=a<=1 and a^2<=b<=1 satisfy boundary cap 1/72 and ratio cap 1/10. Both are within the certified caps 1/64 and 4/25, and exclude bivalence for z(z-u) times the quartic, 0<=u<=4/11. Real exterior roots can lie in [-3/2,-1], instead of [-4/3,-1]. This is not an arbitrary complex-coefficient result.
+
+The two research tracks are in new leaf modules imported by Audit, preserving every existing mathematical source file and its compiled artifact where Lake's incremental cache permits. Audit imports and audit list extended; 95 sources, 446 scheduled audits. Existing theorem statements, dependency pins, warning policy and build logic unchanged. Local arithmetic replay: R48 131527, R49 139148 new exact checks (592 sixth moment identities, 8288 signed row identities, 9303 uniform comparisons, 65 linear bounds, 84500 mixed-root and 36400 wider-real crossing comparisons). Earlier groups passed on the host and were not rerun locally. Lake and full checkout unavailable locally; new proofs are candidates pending real Lean verification. Changed manifest hashes and exact ZIP comment checked.
+
+
+## Revision 50 — cumulative R49 overlay and uniform seven-factor threshold
+
+The latest host run is a repeat of certified R48, not a test of R49: no patch entry, 93 unchanged artifacts, 438 audited declarations, strict PASS in 514.34 s. R50 includes both R49 leaf modules and all R49 changes to the manifest, audit, verifier and arithmetic suite, so it can be applied directly over R48 (or R49). Extract into the existing root; preserve .lake and the dependency configuration. R49 was uploaded with the correct SHA-256 but the reason the dashboard did not apply it is not established.
+
+New SevenNearUniform.lean replaces the large-valence-only first-weight comparison with a p>=12 comparison: the small-index binomial branch uses r+k>=13 instead of 21, with the same certified large-r polynomial gap. For 1<=R<=20, all six tail weights are at most ten times W1(R). The six polynomial certificates express 720*(10*W1-Wi) as nonnegative combinations of powers of R-1 and (20-R) times such powers. For 12<=p<20, combine these with the certified second-row ratio D(p,k,p+2)>=10*D(p,k,p+1); for p>=20 use the certified R48 uniform comparison. Applying R49's seven-factor sum gives all rows at p>=12, degree<=p+7. The existing certified finite p=9,10,11 theorems close the gap to p>=9. Candidate counterexample degree lower bound p+8 now holds for every p>=9. R49's envelope proof is still awaiting actual Lean verification.
+
+New AsymmetricCrossings.lean permits a>=7/8 for one conjugate pair and A>=31/32 for the other, with a<=1, A<=1, a^2<=b<=1, A^2<=B<=1, 0<=u<=4/11. The factors have boundary caps 1/4 and 1/16, and relative caps 2/3 and 2/9; product caps 1/64 and 4/27 meet the certified real crossing criterion. This is an additional region, not a replacement for the symmetric or mixed families. Arbitrary complex sextics remain open.
+
+Only four new mathematical leaf modules (two from R49, two from R50) and Audit change relative to R48. All existing R48 mathematical files remain untouched. 97 Lean sources, 455 audit declarations. Local replay of R49 (139148 checks) and R50 (181492 checks) passed; earlier groups passed on host R48 and were not replayed here. Symbolic polynomial certificate expansions checked independently. Full checkout and Lake unavailable locally: all new R49/R50 Lean theorems remain pending kernel verification. No dependency changes, existing theorem weakening, or linter suppression.

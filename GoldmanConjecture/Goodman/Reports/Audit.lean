@@ -93,6 +93,10 @@ public import Goodman.Global.FiveNearDegree
 public import Goodman.Global.FiveNearTail
 public import Goodman.Global.CriticalCenter
 public import Goodman.Global.RealCrossings
+public import Goodman.Global.SevenNearDegree
+public import Goodman.Global.MixedExteriorCrossings
+public import Goodman.Global.AsymmetricCrossings
+public import Goodman.Global.SevenNearUniform
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -714,3 +718,41 @@ public import Goodman.Global.RealCrossings
 #check Goodman.real_factor_ratio_samples_not_bivalent
 #check Goodman.conjugate_quadratic_ratio_samples
 #check Goodman.wider_conjugate_pair_exterior_sextic_not_bivalent
+
+#print axioms Goodman.quintuple_prefix_horner_moment
+#print axioms Goodman.seven_pair_block_rows
+#print axioms Goodman.seven_pair_block_sum
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_large
+#print axioms Goodman.polynomial_counterexample_degree_eight_lower
+#print axioms Goodman.linear_exterior_ratio_samples
+#print axioms Goodman.wider_separated_exterior_sextic_not_bivalent
+#print axioms Goodman.mixed_exterior_sextic_not_bivalent
+
+#check Goodman.quintuple_prefix_horner_moment
+#check Goodman.seven_pair_block_rows
+#check Goodman.seven_pair_block_sum
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_large
+#check Goodman.polynomial_counterexample_degree_eight_lower
+#check Goodman.linear_exterior_ratio_samples
+#check Goodman.wider_separated_exterior_sextic_not_bivalent
+#check Goodman.mixed_exterior_sextic_not_bivalent
+
+#print axioms Goodman.d_first_ge_seven_pair_weight_medium
+#print axioms Goodman.seven_pair_weight_le_ten_first_bounded
+#print axioms Goodman.seven_pair_weight_rows_medium
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_medium
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman
+#print axioms Goodman.polynomial_counterexample_degree_eight_lower_all
+#print axioms Goodman.asymmetric_quadratic_ratio_samples
+#print axioms Goodman.strong_quadratic_ratio_samples
+#print axioms Goodman.asymmetric_conjugate_pair_exterior_sextic_not_bivalent
+
+#check Goodman.d_first_ge_seven_pair_weight_medium
+#check Goodman.seven_pair_weight_le_ten_first_bounded
+#check Goodman.seven_pair_weight_rows_medium
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_medium
+#check Goodman.polynomial_degree_le_p_add_seven_goodman
+#check Goodman.polynomial_counterexample_degree_eight_lower_all
+#check Goodman.asymmetric_quadratic_ratio_samples
+#check Goodman.strong_quadratic_ratio_samples
+#check Goodman.asymmetric_conjugate_pair_exterior_sextic_not_bivalent

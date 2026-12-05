@@ -1,6 +1,6 @@
-=== HADAMARD RESEARCH / REVISION 23 ===
-PASS: 126 Lean sources match the manifest; no forbidden shortcuts
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR23/tests/exact_checks.py
+=== HADAMARD RESEARCH / REVISION 24 ===
+PASS: 132 Lean sources match the manifest; no forbidden shortcuts
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR24/tests/exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -25,10 +25,11 @@ R20: exact rational spectral ceilings 997670379 and 986547618 normalized; full u
 R21: refined spectral ceilings 995418444 and 995315618 normalized; mixed Paley order 240 Gram checked (new Lean proofs pending)
 R22: parity-variance target 937913818 normalized, five additional edited-template proof candidates, 96768 full-domain profile comparisons (Lean pending)
 R23: Frobenius threshold 16065 implies normalized upper 661696954, above-record cap 16057 and off-diagonal budget 3890; Paley order 28 checked (Lean pending)
-PASS: 5272817 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (19.70s)
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR23/tests/build_flow_checks.py
+R24: fourth-root variance target 899868107 normalized, three additional edited-template proof candidates, 64320 full-domain profile comparisons (Lean pending)
+PASS: 5340302 cumulative independent exact checks (not a Lean build)
+EXIT CODE: 0 (23.13s)
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR24/tests/build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.91s)
+EXIT CODE: 0 (1.74s)
 UNVERIFIED: Lean was not run. No kernel-certified result.
 FINAL STATUS: PYTHON_CHECKS_ONLY

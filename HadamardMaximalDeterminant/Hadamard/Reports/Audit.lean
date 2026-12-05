@@ -112,6 +112,13 @@ public import Hadamard.Bounds.RecordVarianceScalar
 public import Hadamard.Bounds.RecordVarianceGlobal
 public import Hadamard.Construction.PaleyPrimePower
 
+public import Hadamard.Bounds.VarianceFourthScalar
+public import Hadamard.Bounds.VarianceFourthBoost
+public import Hadamard.Bounds.VarianceFourthGlobal
+public import Hadamard.Certificates.EditedTemplate24
+public import Hadamard.Certificates.EditedTemplate31
+public import Hadamard.Certificates.EditedTemplate32
+
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
 #print axioms Hadamard.gram_diag
@@ -561,3 +568,27 @@ public import Hadamard.Construction.PaleyPrimePower
 #print axioms Hadamard.order23_above_record_offdiag_budget
 #print axioms Hadamard.paley28_orthogonal
 #print axioms Hadamard.paley28_family_maximum
+
+#print axioms Hadamard.fourth_root_deficit23
+#print axioms Hadamard.variance23_fourth_small_spectrum
+#print axioms Hadamard.variance23_fourth_large_spectrum
+#print axioms Hadamard.variance23_fourth_product_ceiling
+#print axioms Hadamard.fourthBoosted23_apply
+#print axioms Hadamard.fourthBoost23_det
+#print axioms Hadamard.fourthBoosted23_trace
+#print axioms Hadamard.order23_fourth_low_total_upper
+#print axioms Hadamard.gram23_fourth_spectral_variance
+#print axioms Hadamard.order23_fourth_high_total_upper
+#print axioms Hadamard.order23_fourth_variance_global_upper
+#print axioms Hadamard.editedQuad24_expansion
+#print axioms Hadamard.editedProfile24_modular
+#print axioms Hadamard.editedInverse24
+#print axioms Hadamard.no_editedGram24
+#print axioms Hadamard.editedQuad31_expansion
+#print axioms Hadamard.editedProfile31_modular
+#print axioms Hadamard.editedInverse31
+#print axioms Hadamard.no_editedGram31
+#print axioms Hadamard.editedQuad32_expansion
+#print axioms Hadamard.editedProfile32_modular
+#print axioms Hadamard.editedInverse32
+#print axioms Hadamard.no_editedGram32

@@ -122,6 +122,8 @@ public import BlochFresh.GreenAreaTransport57
 public import BlochFresh.ConditionalShift57
 public import BlochFresh.GreenBoundary58
 public import BlochFresh.ConditionalShift58
+public import BlochFresh.GreenZeroExtension59
+public import BlochFresh.ConditionalShift59
 
 #print axioms BlochFresh.paper_interval
 #print axioms BlochFresh.scalar_gain

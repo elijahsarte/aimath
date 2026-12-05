@@ -96,6 +96,8 @@ public import Goodman.Global.RealCrossings
 public import Goodman.Global.SevenNearDegree
 public import Goodman.Global.MixedExteriorCrossings
 public import Goodman.Global.AsymmetricCrossings
+public import Goodman.Global.EightNearDegree
+public import Goodman.Global.LateExteriorCrossings
 public import Goodman.Global.SevenNearUniform
 
 #print axioms Goodman.atMostValent_one_of_injOn
@@ -756,3 +758,45 @@ public import Goodman.Global.SevenNearUniform
 #check Goodman.asymmetric_quadratic_ratio_samples
 #check Goodman.strong_quadratic_ratio_samples
 #check Goodman.asymmetric_conjugate_pair_exterior_sextic_not_bivalent
+
+#print axioms Goodman.sextuple_prefix_horner_moment
+#print axioms Goodman.eight_pair_block_rows
+#print axioms Goodman.eight_pair_block_sum
+#print axioms Goodman.choose_eight_real
+#print axioms Goodman.d_first_ge_eight_pair_weight
+#print axioms Goodman.d_second_ge_12_first
+#print axioms Goodman.d_second_ge_35_first
+#print axioms Goodman.eight_pair_weight_le_12_first_bounded
+#print axioms Goodman.eight_pair_weight_le_20_first_bounded
+#print axioms Goodman.eight_pair_weight_le_35_first
+#print axioms Goodman.eight_pair_weight_rows_uniform
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_medium
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman
+#print axioms Goodman.polynomial_counterexample_degree_nine_lower
+#print axioms Goodman.real_late_samples_not_bivalent
+#print axioms Goodman.real_late_adaptive_samples_not_bivalent
+#print axioms Goodman.real_late_factor_ratio_samples_not_bivalent
+#print axioms Goodman.linear_late_exterior_ratio_samples
+#print axioms Goodman.late_separated_exterior_sextic_not_bivalent
+#print axioms Goodman.late_mixed_exterior_sextic_not_bivalent
+
+#check Goodman.sextuple_prefix_horner_moment
+#check Goodman.eight_pair_block_rows
+#check Goodman.eight_pair_block_sum
+#check Goodman.choose_eight_real
+#check Goodman.d_first_ge_eight_pair_weight
+#check Goodman.d_second_ge_12_first
+#check Goodman.d_second_ge_35_first
+#check Goodman.eight_pair_weight_le_12_first_bounded
+#check Goodman.eight_pair_weight_le_20_first_bounded
+#check Goodman.eight_pair_weight_le_35_first
+#check Goodman.eight_pair_weight_rows_uniform
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_medium
+#check Goodman.polynomial_degree_le_p_add_eight_goodman
+#check Goodman.polynomial_counterexample_degree_nine_lower
+#check Goodman.real_late_samples_not_bivalent
+#check Goodman.real_late_adaptive_samples_not_bivalent
+#check Goodman.real_late_factor_ratio_samples_not_bivalent
+#check Goodman.linear_late_exterior_ratio_samples
+#check Goodman.late_separated_exterior_sextic_not_bivalent
+#check Goodman.late_mixed_exterior_sextic_not_bivalent

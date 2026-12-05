@@ -747,3 +747,14 @@ New SevenNearUniform.lean replaces the large-valence-only first-weight compariso
 New AsymmetricCrossings.lean permits a>=7/8 for one conjugate pair and A>=31/32 for the other, with a<=1, A<=1, a^2<=b<=1, A^2<=B<=1, 0<=u<=4/11. The factors have boundary caps 1/4 and 1/16, and relative caps 2/3 and 2/9; product caps 1/64 and 4/27 meet the certified real crossing criterion. This is an additional region, not a replacement for the symmetric or mixed families. Arbitrary complex sextics remain open.
 
 Only four new mathematical leaf modules (two from R49, two from R50) and Audit change relative to R48. All existing R48 mathematical files remain untouched. 97 Lean sources, 455 audit declarations. Local replay of R49 (139148 checks) and R50 (181492 checks) passed; earlier groups passed on host R48 and were not replayed here. Symbolic polynomial certificate expansions checked independently. Full checkout and Lake unavailable locally: all new R49/R50 Lean theorems remain pending kernel verification. No dependency changes, existing theorem weakening, or linter suppression.
+
+
+## Revision 51 — eight-factor envelope and late-sample sextic obstructions
+
+R50 passed strictly on the host: 97 sources, 455 axiom audits, 6 updated and 91 unchanged compiled artifacts, 652.11 s build wall time. Apply R51 directly over R50; no dependencies or existing mathematical files are changed.
+
+`EightNearDegree.lean` adds the seventh rising Horner moment T and the eight-row paired-block identity from one restore of the certified seven-factor envelope. The first row is T+L+63J-129H+111K-49V-38W-M. For p>=12 the first weight is bounded by D(p,k,p+1) using a small r<=11 binomial comparison and a shifted degree-eight gap for r>=12. Tail weights are bounded by 12,20,35 times W1 on R<=19, R<=34, and all R>=1 respectively, matched to the second-target Goodman ratio. This yields the candidate degree<=p+8 result for p>=12, extended to p>=11 by the certified finite valence-11 degree-19 result. The counterexample degree lower bound is p+9.
+
+`LateExteriorCrossings.lean` uses positive sample x=5/6 rather than 1/2. For 0<=u<=2/3, a continuous real q with q(-1)<=1/16, q(-1/2)>0, q(-1)<=q(-1/2)/5 and q(5/6)>=1 forces a triple fiber for z(z-u)q(z) under real restriction. Four independent real reciprocal factors c in [3/5,1] satisfy the criterion, as do two such real factors plus a conjugate pair with a>=15/16, a<=1, a^2<=b<=1. These cover exterior real roots in [-5/3,-1] and a larger interval of interior zeros, but not arbitrary complex sextics.
+
+Local: 227193 new exact comparisons passed; 22 symbolic gap/certificate identities checked. Earlier arithmetic groups passed on host R50 and were not replayed locally. New Lean declarations require host kernel verification; Lake and complete checkout unavailable. Existing mathematical files preserved. No weakening, linter suppression, dependency changes or claimed full proof.

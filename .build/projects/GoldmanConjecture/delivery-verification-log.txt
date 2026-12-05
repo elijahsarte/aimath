@@ -1,5 +1,4 @@
-R50 local verification (not Lean certification)
-Latest host: R48 repeat strict PASS; 93 unchanged modules; 438 audits; 514.34s.
-PASS: 592 sixth moment identities; 8288 signed seven-factor row comparisons; 9303 uniform weight comparisons; 65 linear sample bounds; 84500 mixed-root crossing comparisons; 36400 wider real-root crossing comparisons (total 139148)
-PASS: 4572 bounded polynomial certificate checks; 9 small-index binomial gaps; 10381 seven-factor weight comparisons; 910 asymmetric quadratic bounds; 165620 asymmetric crossing comparisons (total 181492)
-Symbolic six polynomial certificates expanded and checked. Lake/full checkout unavailable.
+R51 local verification (not Lean certification)
+R50 host strict PASS; 97 sources, 455 audited declarations, 652.11s.
+PASS: 576 seventh moment identities; 9216 signed eight-factor rows; 21904 uniform weight comparisons; 200 first-row gaps; 26037 tail-ratio comparisons; 169260 late crossing checks (total 227193)
+PASS: 22 exact symbolic certificate identities. Earlier arithmetic groups not replayed locally. Lake and full checkout unavailable.

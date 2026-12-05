@@ -2216,6 +2216,71 @@ def revision50_checks():
     print(f"PASS: {bounded} bounded polynomial certificate checks; {small} small-index binomial gaps; {medium} seven-factor weight comparisons; {quadratic} asymmetric quadratic bounds; {crossing} asymmetric crossing comparisons (total {total})")
     return total
 
+def revision51_checks():
+    """Independent signed eight-factor envelopes, weight certificates and late crossings."""
+    from random import Random
+    from itertools import combinations_with_replacement
+    rng=Random(51)
+    def prefix(v):
+        acc=Q(0); out=[]
+        for x in v: acc+=x; out.append(acc)
+        return out
+    def row(M,W,V,K,H,J,L,T):
+        return (T+L+63*J-129*H+111*K-49*V-38*W-M,7*T+6*L+57*J-72*H+39*K-10*V-9*W,21*T+15*L+42*J-30*H+9*K-V-W,35*T+20*L+22*J-8*H+K,35*T+15*L+7*J-H,21*T+6*L+J,7*T+L,T)
+    def weights(r):
+        r=Q(r)
+        return row(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,8)))
+    moments=rows=compare=gap=ratios=cross=0
+    for p in range(5,41):
+        for _ in range(16):
+            b=[Q(rng.randrange(-12,13),rng.randrange(1,8)) for j in range(p+1)]
+            v=b
+            for _ in range(6): v=prefix(v)
+            T=sum((p+1-j)*x for j,x in enumerate(v))
+            assert T==sum(comb(p+7-j,7)*x for j,x in enumerate(b)); moments+=1
+            E=v+[T+sum(v),T]+[Q(0)]*6
+            for _ in range(6): E=[E[0]]+[E[j-1]+E[j] for j in range(1,len(E))]
+            vals=row(sum(b),sum((p+1-j)*x for j,x in enumerate(b)),sum(comb(p+1-j,2)*x for j,x in enumerate(b)),*(sum(comb(p+k-j,k)*x for j,x in enumerate(b)) for k in range(3,8)))
+            for i in range(8):
+                assert E[p+i+1]==vals[i]==sum(weights(p+1-j)[i]*x for j,x in enumerate(b)); rows+=2
+    for r in range(1,12):
+        assert r*weights(r)[0]<=2*(13-r)*comb(25,r-1); gap+=1
+    for r in range(12,201):
+        assert r*weights(r)[0]<=2*comb(2*r+1,8); gap+=1
+    for p in list(range(11,71))+[80,100,128]:
+        c=12 if p<20 else 20 if p<35 else 35
+        for k in range(1,p+1):
+            w=weights(p+1-k)
+            for i,x in enumerate(w,1):
+                assert x<=d(p,k,p+i); compare+=1
+            if p>=12:
+                assert c*d(p,k,p+1)<=d(p,k,p+2); ratios+=1
+                for x in w[1:]: assert x<=c*w[0]; ratios+=1
+    for c,upper in ((12,19),(20,34),(35,100)):
+        for j in range(4*(upper-1)+1):
+            w=weights(1+Q(j,4))
+            for x in w[1:]: assert x<=c*w[0]; ratios+=1
+    cs=[Q(3,5)+Q(j,30) for j in range(13)]
+    def crossing(q):
+        assert q(-1)<=Q(1,16) and q(Q(-1,2))>0 and q(-1)<=q(Q(-1,2))/5 and q(Q(5,6))>=1
+        for u in (Q(0),Q(1,7),Q(1,4),Q(4,11),Q(1,2),Q(2,3)):
+            g=lambda x:x*(x-u)*q(x)
+            w=(max(g(-1),g(0))+min(g(Q(-1,2)),g(Q(5,6))))/2
+            assert g(-1)<w<g(Q(-1,2)) and g(0)<w<g(Q(5,6))
+        return 28
+    for c in combinations_with_replacement(cs,4):
+        cross+=crossing(lambda x:prod(1+t*x for t in c))
+    for c in cs:
+        for d0 in cs:
+            for j in range(5):
+                a=Q(15,16)+Q(j,64)
+                for l in range(5):
+                    b=a*a+(1-a*a)*Q(l,4)
+                    cross+=crossing(lambda x:(1+c*x)*(1+d0*x)*(1+2*a*x+b*x*x))
+    total=moments+rows+compare+gap+ratios+cross
+    print(f"PASS: {moments} seventh moment identities; {rows} signed eight-factor rows; {compare} uniform weight comparisons; {gap} first-row gaps; {ratios} tail-ratio comparisons; {cross} late crossing checks (total {total})")
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2265,3 +2330,4 @@ if __name__=='__main__':
     revision48_checks()
     revision49_checks()
     revision50_checks()
+    revision51_checks()

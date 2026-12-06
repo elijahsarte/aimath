@@ -798,7 +798,7 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural59-TargetedDualAndGreenZeroExtension",
+  "revision": "Structural59b-WarningFreeGreenZeroExtension",
   "sha256": {
     "BlochFresh.lean": "21902e9684acec84d9bb8966603c4bd131f34389ada2faf329159ac6ceb114e8",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
@@ -882,7 +882,7 @@
     "BlochFresh/GreenTestError38.lean": "a2cafffcc4fc2e9c6cc252547005501118ca9cdbc5fa3d9e5448b2b4bfefc4c3",
     "BlochFresh/GreenTrial27.lean": "8863d8079a52354d9281cdf05c7b386be6af68163d3263cc5bdc047dcab3c2a5",
     "BlochFresh/GreenWeakTransport42.lean": "4090e6df8542a180368a44f7ddcb8754bae7da6a88cd4e798f4236bf2aab5093",
-    "BlochFresh/GreenZeroExtension59.lean": "57d52c90f5cd42eb319542f1346b76ef23f4ef0e8929ce119052f5271ac3931e",
+    "BlochFresh/GreenZeroExtension59.lean": "0eb1986ebdc1f2cc36df3db53418090766279562c87715755e69267f1d1ba812",
     "BlochFresh/HyperbolicReduction.lean": "be5f4319e5de3615ca1f330ec3db73e94a3846dc5b6dd38a7655b58a1a0f7906",
     "BlochFresh/InverseStability.lean": "9b42cfc6a55b155975c0a01d9d1b1cdd7963b4851f1d40c817a18e6f13d0675c",
     "BlochFresh/JointCover19.lean": "42151551d0e18755be62cb73584c26c5c38863ac86be1325721f0a091901686d",

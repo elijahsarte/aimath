@@ -89,7 +89,7 @@ theorem green_extension_continuous59 {K L : ℂ → ℂ}
         filter_upwards [hQevent,Metric.isOpen_ball.mem_nhds hz] with w hw hwD
         by_cases hw0 : w = 0
         · simp [greenZeroExtension59,hw0]
-        · rw [greenZeroExtension59,if_neg hw0,if_pos hwD]
+        · rw [greenZeroExtension59,ite_eq_right hw0,ite_eq_left hwD]
           exact core_log_cancel55 K Q w hw0 hw (he w)
       exact (continuousAt_congr hEq).2 (core_extension_smooth55 hQ hq).continuousAt
     · have hk0 : K z ≠ 0 := by

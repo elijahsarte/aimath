@@ -163,6 +163,9 @@ public import Goodman.Global.SexticAdaptiveDispersion
 public import Goodman.Global.SexticStrongBoundaryRatio
 public import Goodman.Global.Batch82Promotion
 
+public import Goodman.Global.TargetRelativeGap
+public import Goodman.Global.SexticFullBoundaryDrop
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1660,3 +1663,18 @@ public import Goodman.Global.Batch82Promotion
 #check Goodman.batch82_eleven_counterexample
 #print axioms Goodman.batch82_relative_weight_sandwich
 #check Goodman.batch82_relative_weight_sandwich
+
+#print axioms Goodman.target_relative_ceiling_gap
+#check Goodman.target_relative_ceiling_gap
+#print axioms Goodman.target_relative_order_gap
+#check Goodman.target_relative_order_gap
+#print axioms Goodman.zero_pair_half_ratio_cone
+#check Goodman.zero_pair_half_ratio_cone
+#print axioms Goodman.unit_alignment_eq_real
+#check Goodman.unit_alignment_eq_real
+#print axioms Goodman.aligned_zero_phase_cone
+#check Goodman.aligned_zero_phase_cone
+#print axioms Goodman.zero_pair_full_boundary_drop
+#check Goodman.zero_pair_full_boundary_drop
+#print axioms Goodman.sextic_fourth_counterexample_full_boundary_drop
+#check Goodman.sextic_fourth_counterexample_full_boundary_drop

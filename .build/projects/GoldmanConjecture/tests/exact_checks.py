@@ -3516,6 +3516,59 @@ def revision82_checks():
     print(f'PASS: {weights} consolidated eleven-factor weights; {balances} nonvacuous balance checks; {relative} two-sided relative weight bounds; {deficits} strong deficit checks; {quartic} strong complex quartic ratios (total {total})')
     return total
 
+def revision85_checks():
+    from itertools import product
+    from random import Random
+    ceiling=order=phase=alignment=drop=0
+    for p in range(1,19):
+        for n in range(p+1,p+4):
+            for t in range(5):
+                m=n+t
+                for k in range(1,p+1):
+                    for l in range(k,p+1):
+                        A=m*m-k*k;B=m*m-l*l
+                        X=d(p,k,m)*d(p,l,n);Y=d(p,k,n)*d(p,l,m)
+                        C=X*(n*n-l*l);E=Y*(n*n-k*k)
+                        assert A*(E-C)==(l*l-k*k)*E;ceiling+=1
+                        assert A*(n*n-l*l)*(X-Y)==(m*m-n*n)*(l*l-k*k)*Y;order+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def conj(a):return (a[0],-a[1])
+    one=(Q(1),Q(0));half=(Q(1,2),Q(0))
+    vs=[]
+    for i,j in product(range(1,81),range(-60,61)):
+        v=(Q(i,100),Q(j,100));r2=sq(v)
+        if r2<Q(1,49) or v[0]**2<Q(25,36)*r2:continue
+        assert 100*sq(add(one,v))<=324*sq(add(half,v));phase+=1
+        if r2<=Q(64,625):vs.append(v)
+    assert vs
+    rng=Random(85)
+    # Generate aligned quartics with real total reciprocal sum but generally
+    # nonreal coefficients, without assuming conjugate symmetry.
+    for i in range(4000):
+        q=Q(rng.randrange(-15,16),16)
+        e=((1-q*q)/(1+q*q),2*q/(1+q*q));assert sq(e)==1
+        v=vs[rng.randrange(len(vs))];u=mul(e,v)
+        y=[Q(rng.randrange(-7,8),40) for _ in range(3)];y.append(-sum(y))
+        roots=[(Q(rng.randrange(36,41),40),j) for j in y]
+        if any(sq(a)>1 for a in roots) or sum(a[0] for a in roots)<Q(73,20):continue
+        R=[mul(conj(e),a) for a in roots];s=tuple(map(sum,zip(*R)))
+        S=sum(a[0] for a in roots)
+        assert mul(e,s)==(S,0) and mul(u,s)==scale(v,S);alignment+=1
+        def ev(z):
+            f=one
+            for a in R:f=mul(f,add(one,mul(a,z)))
+            return mul(mul(z,sub(z,u)),f)
+        a=ev(scale(e,-1));b=ev(scale(e,Q(-1,2)))
+        assert sq(b)>0 and sq(a)<=Q(392,405)**2*sq(b);drop+=1
+    assert alignment==drop and drop>100
+    total=ceiling+order+phase+alignment+drop
+    print(f'PASS: {ceiling} relative ceiling gap identities; {order} relative order gap identities; {phase} phase cone ratios; {alignment} rotated alignment identities; {drop} full polynomial radial drops (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3595,3 +3648,4 @@ if __name__=='__main__':
     revision80_checks()
     revision81_checks()
     revision82_checks()
+    revision85_checks()

@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 84 (full-gate scalar normalization repair)
+# GoodmanResearch — revision 85 (R84 certified; new hybrid batch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R83 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R84 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -591,3 +591,8 @@ R82 host arithmetic and regression checks passed, but full Lean failed with four
 ## Revision 84 — explicit adaptive scalar normalization
 
 R83 host arithmetic and regression tests passed. Four repaired modules compiled; 146 of 149 project modules now have compiled artifacts. The sole direct failure is the final scalar transitivity step of `reciprocal_moderate_fourth_bound`: the two equivalent terms `3*(16-‖s‖^2)/64*‖u‖` and `3*(16-‖s‖^2)*‖u‖/64` are not definitionally equal. Insert a typed intermediate equality proved by `ring` in the existing calculation, rather than rely on definitional reduction. The symbolic equality was independently checked exactly. No theorem statement, audit entry, verifier, or arithmetic test changed. The two blocked modules were reviewed against the compiled prerequisites and are unchanged. R73 remains the strict checkpoint; use the unchanged full gate `python -X utf8 verify_build.py` with incremental Lake artifacts.
+
+
+## Revision 85 — new hybrid batch after certified R84
+
+R84 host strict PASS: 149 Lean sources, 856 standard-axiom audits, 78 exact groups. All cumulative R74–R82 results audited; batch reset. R85 adds exact cleared-denominator relative weight gap identities and a phase-cone zero-pair boundary ratio. Combined with the R84 strong quartic boundary ratio, the normalized fourth-row violation hypotheses force a full-polynomial radial norm drop at an aligned direction, bounded by 392/405. The new results are candidates only; the norm comparison by itself is not a valence contradiction. The unchanged Python-only entry point and full gate remain in force.

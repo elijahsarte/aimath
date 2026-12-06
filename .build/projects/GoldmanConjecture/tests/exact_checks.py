@@ -3312,6 +3312,53 @@ def revision78_checks():
     print(f'PASS: {adj} adjusted target identities; {cross} cross separations; {ident} centered moment identities; {concentrated} concentrated moment bounds; {phase} fourth expression bounds (total {total})')
     return total
 
+def revision79_checks():
+    from itertools import combinations, product
+    exact=sandwich=endpoint=partition=combined=phase=0
+    for p in range(1,25):
+        for n in range(p+1,p+7):
+            for t in range(5):
+                m=n+t;g=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                for a in [tuple(Q(1) for k in range(1,p+1)),tuple(Q(k*k,1+k) for k in range(1,p+1)),tuple(Q(k==1) for k in range(1,p+1)),tuple(Q(k==p) for k in range(1,p+1))]:
+                    bn=sum(d(p,k,n)*a[k-1] for k in range(1,p+1));bm=sum(d(p,k,m)*a[k-1] for k in range(1,p+1))
+                    hn=sum(d(p,k,n)*(n*n-k*k)*a[k-1] for k in range(1,p+1));hm=sum(d(p,k,m)*(m*m-k*k)*a[k-1] for k in range(1,p+1))
+                    assert hm==g*hn;exact+=1
+                    assert (n*n-p*p)*bn<=hn<=(n*n-1)*bn and (m*m-p*p)*bm<=hm<=(m*m-1)*bm;sandwich+=4
+                    assert g*(n*n-p*p)*bn<=(m*m-p*p)*bm and (m*m-1)*bm<=g*(n*n-1)*bn;endpoint+=2
+                    if a==tuple(Q(k==p) for k in range(1,p+1)):assert g*(n*n-p*p)*bn==(m*m-p*p)*bm
+                    if a==tuple(Q(k==1) for k in range(1,p+1)):assert (m*m-1)*bm==g*(n*n-1)*bn
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sm(xs):
+        s=(Q(0),Q(0))
+        for x in xs:s=add(s,x)
+        return s
+    pts=[(Q(x,10),Q(y,10)) for x in range(5,11) for y in range(-8,9) if x*x+y*y<=100]
+    one=(Q(1),Q(0));two=(Q(2),Q(0))
+    for roots in product(pts,pts[::7],pts[::11],pts[::13]):
+        s=sm(roots);s2=mul(s,s);s3=mul(s2,s)
+        e2=sm(mul(roots[i],roots[j]) for i,j in combinations(range(4),2))
+        e3=sm(mul(mul(roots[i],roots[j]),roots[k]) for i,j,k in combinations(range(4),3))
+        pairs=[(sub(roots[i],roots[j]),sub(sm(roots[k] for k in range(4) if k not in (i,j)),add(roots[i],roots[j]))) for i,j in combinations(range(4),2)]
+        dispersion=sum(sq(z) for z,w in pairs)
+        a,b,c,e=roots
+        assert dispersion-sq(sub(add(c,e),add(a,b)))==2*(sq(sub(a,b))+sq(sub(c,e)));partition+=1
+        for u,radius in [((Q(1,4),Q(0)),Q(1,4)),((Q(3,20),Q(1,5)),Q(1,4))]:
+            us=mul(u,s)
+            error=sub(sub(e2,mul(u,e3)),mul(s2,sub((Q(3,8),Q(0)),scale(us,Q(1,16)))))
+            assert error==sm(mul(mul(z,z),add(scale(sub(us,two),Q(1,16)),scale(mul(u,w),Q(1,24)))) for z,w in pairs);combined+=1
+            if sq(s)<=Q(49,4):continue
+            assert dispersion<Q(15,4) and all(sq(w)<4 for z,w in pairs)
+            # Exact radical inequality ||error|| < A+B*sqrt(q), with no floating point.
+            A=Q(15,64)+Q(5,16)*radius;B=Q(15,64);q=sq(sub(one,us));gap=sq(error)-A*A-B*B*q
+            assert gap<0 or (gap>=0 and gap*gap<4*A*A*B*B*q);phase+=1
+    total=exact+sandwich+endpoint+partition+combined+phase
+    print(f'PASS: {exact} exact adjusted majorants; {sandwich} sandwich bounds; {endpoint} endpoint growth bounds; {partition} pair-partition identities; {combined} combined moment identities; {phase} phase-sensitive bounds (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3387,3 +3434,4 @@ if __name__=='__main__':
     revision76_checks()
     revision77_checks()
     revision78_checks()
+    revision79_checks()

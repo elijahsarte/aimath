@@ -151,6 +151,9 @@ public import Goodman.Global.SexticComplexBoundaryRatio
 public import Goodman.Global.TargetAdjustedGrowth
 public import Goodman.Global.SexticCenteredMoments
 
+public import Goodman.Global.TargetAdjustedMajorant
+public import Goodman.Global.SexticPhaseMomentError
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1580,3 +1583,26 @@ public import Goodman.Global.SexticCenteredMoments
 #check Goodman.reciprocal_third_centered_bound
 #print axioms Goodman.reciprocal_fourth_expression_centered
 #check Goodman.reciprocal_fourth_expression_centered
+
+#print axioms Goodman.target_adjusted_growth_nonneg
+#check Goodman.target_adjusted_growth_nonneg
+#print axioms Goodman.target_adjusted_majorant_iterated
+#check Goodman.target_adjusted_majorant_iterated
+#print axioms Goodman.target_adjusted_majorant_sandwich
+#check Goodman.target_adjusted_majorant_sandwich
+#print axioms Goodman.bound_target_adjusted_two_sided
+#check Goodman.bound_target_adjusted_two_sided
+#print axioms Goodman.target_adjusted_weight_upper
+#check Goodman.target_adjusted_weight_upper
+#print axioms Goodman.bound_target_adjusted_endpoint_growth
+#check Goodman.bound_target_adjusted_endpoint_growth
+#print axioms Goodman.reciprocal_pair_partition_square
+#check Goodman.reciprocal_pair_partition_square
+#print axioms Goodman.reciprocal_pair_partition_small
+#check Goodman.reciprocal_pair_partition_small
+#print axioms Goodman.reciprocal_phase_pair_multiplier
+#check Goodman.reciprocal_phase_pair_multiplier
+#print axioms Goodman.reciprocal_phase_moment_identity
+#check Goodman.reciprocal_phase_moment_identity
+#print axioms Goodman.reciprocal_fourth_expression_phase_bound
+#check Goodman.reciprocal_fourth_expression_phase_bound

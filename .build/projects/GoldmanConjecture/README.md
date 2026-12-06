@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 78 (adjusted target growth and centered sextic moments)
+# GoodmanResearch — revision 79 (endpoint majorant growth and phase moment error)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R77 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R78 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -561,3 +561,8 @@ R76 host Python candidate 2/8 accepted. R73 remains the strict baseline. At exac
 ## Revision 78 — exact adjusted growth and centered reciprocal moments
 
 R77 host Python candidate 3/8 accepted. R73 remains the strict checkpoint. Multiplying the weights by the target quadratic denominator yields a common exact multiplicative recurrence for every input k, its iteration, and cross-product separation. Independent complex track: exact pairwise-difference identities for second and third symmetric moments imply errors less than 15/32 and 15/16 from the equal-reciprocal values if the first moment exceeds 7/2 in modulus. The resulting fourth-expression error is less than 15/32 + (15/16)|u|. These are candidate Lean theorems, not an unrestricted sextic result. Both verifier entry points unchanged.
+
+
+## Revision 79 — exact adjusted majorant, endpoint growth and phase-sensitive moment error
+
+R78 host Python candidate 4/8 accepted. R73 remains the strict checkpoint. The entire adjusted majorant has exact common growth; the unadjusted majorant has sharp endpoint growth factors, attained for jets supported only on k=p or k=1. Independent sextic track: the complementary pair dispersion identity controls each pair partition by the full dispersion. Combining the second and third moment identities before taking norms gives a phase-sensitive error less than (15/64)(1+|1-us|)+(5/16)|u| for |s|>7/2. This does not establish unrestricted sextic valence. Both verifier entry points unchanged. All new Lean declarations await kernel verification.

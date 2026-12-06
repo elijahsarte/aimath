@@ -114,6 +114,9 @@ public import Goodman.Global.SexticCollectiveCrossings
 public import Goodman.Global.NearDegreeSmallValence
 public import Goodman.Global.SexticConjugateRatio
 
+public import Goodman.Global.NearDegreeSmallDeficits
+public import Goodman.Global.SexticReciprocalDispersion
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1075,3 +1078,66 @@ public import Goodman.Global.SexticConjugateRatio
 #check Goodman.conjugate_deficit_ratio
 #check Goodman.conjugate_deficit_pair_ratio
 #check Goodman.sum_conjugate_ratio_exterior_sextic_not_bivalent
+
+#print axioms Goodman.valence_3_degree_9_row_4_balanced
+#print axioms Goodman.valence_3_degree_9_row_5_balanced
+#print axioms Goodman.valence_3_degree_9_row_6_balanced
+#print axioms Goodman.valence_3_degree_9_goodman_all_balances
+#print axioms Goodman.valence_3_degree_9_counterexample_deficits
+#print axioms Goodman.valence_4_degree_10_row_5_balanced
+#print axioms Goodman.valence_4_degree_10_row_6_balanced
+#print axioms Goodman.valence_4_degree_10_goodman_all_balances
+#print axioms Goodman.valence_4_degree_10_counterexample_deficits
+#print axioms Goodman.valence_5_degree_11_row_6_balanced
+#print axioms Goodman.valence_5_degree_11_row_7_balanced
+#print axioms Goodman.valence_5_degree_11_goodman_all_balances
+#print axioms Goodman.valence_5_degree_11_counterexample_deficits
+#print axioms Goodman.valence_4_degree_11_row_5_balanced
+#print axioms Goodman.valence_4_degree_11_row_6_balanced
+#print axioms Goodman.valence_4_degree_11_row_7_balanced
+#print axioms Goodman.valence_4_degree_11_goodman_all_balances
+#print axioms Goodman.valence_4_degree_11_counterexample_deficits
+#print axioms Goodman.valence_5_degree_12_row_6_balanced
+#print axioms Goodman.valence_5_degree_12_row_7_balanced
+#print axioms Goodman.valence_5_degree_12_goodman_all_balances
+#print axioms Goodman.valence_5_degree_12_counterexample_deficits
+#print axioms Goodman.valence_5_degree_13_row_6_balanced
+#print axioms Goodman.valence_5_degree_13_row_7_balanced
+#print axioms Goodman.valence_5_degree_13_row_8_balanced
+#print axioms Goodman.valence_5_degree_13_goodman_all_balances
+#print axioms Goodman.valence_5_degree_13_counterexample_deficits
+#print axioms Goodman.four_reciprocal_dispersion_identity
+#print axioms Goodman.four_reciprocal_individual_lower
+#print axioms Goodman.four_reciprocal_dispersion_bound
+#print axioms Goodman.sextic_fourth_reciprocal_dispersion
+#check Goodman.valence_3_degree_9_row_4_balanced
+#check Goodman.valence_3_degree_9_row_5_balanced
+#check Goodman.valence_3_degree_9_row_6_balanced
+#check Goodman.valence_3_degree_9_goodman_all_balances
+#check Goodman.valence_3_degree_9_counterexample_deficits
+#check Goodman.valence_4_degree_10_row_5_balanced
+#check Goodman.valence_4_degree_10_row_6_balanced
+#check Goodman.valence_4_degree_10_goodman_all_balances
+#check Goodman.valence_4_degree_10_counterexample_deficits
+#check Goodman.valence_5_degree_11_row_6_balanced
+#check Goodman.valence_5_degree_11_row_7_balanced
+#check Goodman.valence_5_degree_11_goodman_all_balances
+#check Goodman.valence_5_degree_11_counterexample_deficits
+#check Goodman.valence_4_degree_11_row_5_balanced
+#check Goodman.valence_4_degree_11_row_6_balanced
+#check Goodman.valence_4_degree_11_row_7_balanced
+#check Goodman.valence_4_degree_11_goodman_all_balances
+#check Goodman.valence_4_degree_11_counterexample_deficits
+#check Goodman.valence_5_degree_12_row_6_balanced
+#check Goodman.valence_5_degree_12_row_7_balanced
+#check Goodman.valence_5_degree_12_goodman_all_balances
+#check Goodman.valence_5_degree_12_counterexample_deficits
+#check Goodman.valence_5_degree_13_row_6_balanced
+#check Goodman.valence_5_degree_13_row_7_balanced
+#check Goodman.valence_5_degree_13_row_8_balanced
+#check Goodman.valence_5_degree_13_goodman_all_balances
+#check Goodman.valence_5_degree_13_counterexample_deficits
+#check Goodman.four_reciprocal_dispersion_identity
+#check Goodman.four_reciprocal_individual_lower
+#check Goodman.four_reciprocal_dispersion_bound
+#check Goodman.sextic_fourth_reciprocal_dispersion

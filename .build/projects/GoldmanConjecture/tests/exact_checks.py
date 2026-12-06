@@ -2645,6 +2645,57 @@ def revision58_checks():
     print(f'PASS: {weights} low-valence envelope weights; {ratios} conjugate ratio checks; {crossings} crossing samples (total {total})')
     return total
 
+def revision59_checks():
+    from itertools import product
+    from math import gcd, lcm
+    cases=[(3,6,4),(4,6,3),(5,6,3),(4,7,4),(5,7,3),(5,8,4)]
+    def envelope(p,k,m):
+        v=[int(j==k) for j in range(p+1)]
+        for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+        U=sum((p+1-j)*x for j,x in enumerate(v))
+        a=v+[U+sum(v),U]+[0]*(m-2)
+        for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+        return a
+    # Integer vectors are exactly the signed envelope minus Goodman deficits
+    # written in the Lean theorems (positive entries on the left).
+    vectors=[(90,19,0),(86,7,-3),(64,-41,-18),
+             (103,28,3,-1),(296,-73,-82,-21),
+             (368,83,-6,-11,-4),(55,-824,-649,-242,-40),
+             (478,136,21,-1),(1022,163,-28,-15),(1095,-426,-374,-85),
+             (1080,355,74,4,-3),(1865,-98,-413,-188,-34),
+             (2520,825,190,22,-2),(5777,1292,-21,-112,-27),(3926,-806,-1260,-511,-82)]
+    weights=balances=geometry=nonvacuous=0
+    idx=0
+    for p,m,start in cases:
+        for i in range(1,start):
+            diff=[Q(envelope(p,k,m)[p+i])-d(p,k,p+i) for k in range(1,p+1)]
+            den=lcm(*(v.denominator for v in diff))
+            raw=[int(x*den) for x in diff]; g=gcd(*raw)
+            assert tuple(x//g for x in raw)==vectors[idx]; weights+=p
+            for a in product(range(4),repeat=p):
+                sd=sum(x*y for x,y in zip(diff,a)); sv=sum(x*y for x,y in zip(vectors[idx],a))
+                assert sd==Q(g,den)*sv
+                assert (sd<=0)==(sv<=0); balances+=1
+            idx+=1
+    # Rational Gaussian points: compare squared moduli, without floating point.
+    pts=[(Q(x,4),Q(y,4)) for x in range(-4,5) for y in range(-4,5) if x*x+y*y<=16]
+    # Use a deterministic subset for the four-point sweep; include dense aligned sector.
+    pts=[z for z in pts if z[0]>=0 or z[1]==0]
+    def sq(z): return z[0]*z[0]+z[1]*z[1]
+    def sub(a,b): return (a[0]-b[0],a[1]-b[1])
+    # Ordered points are unnecessary: both certificates are symmetric.
+    from itertools import combinations_with_replacement
+    for v in combinations_with_replacement(pts,4):
+        s=(sum(z[0] for z in v),sum(z[1] for z in v))
+        dispersion=sum(sq(sub(v[i],v[j])) for i in range(4) for j in range(i+1,4))
+        assert dispersion==4*sum(sq(z) for z in v)-sq(s); geometry+=1
+        if sq(s)>Q(49,4):
+            assert all(sq(z)>Q(1,4) for z in v)
+            assert dispersion<Q(15,4); nonvacuous+=1
+    total=weights+balances+geometry
+    print(f'PASS: {weights} signed deficit weights; {balances} exact balance checks; {geometry} reciprocal dispersion checks ({nonvacuous} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2702,3 +2753,4 @@ if __name__=='__main__':
     revision56_checks()
     revision57_checks()
     revision58_checks()
+    revision59_checks()

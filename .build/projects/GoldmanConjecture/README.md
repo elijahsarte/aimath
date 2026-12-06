@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 58 (incremental patch)
+# GoodmanResearch — revision 59 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R57 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R58 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -398,3 +398,14 @@ R57 new exact checks: 251 finite weights, 1024 deficit identities, 42504 real cr
 ## Revision 58
 
 R58 (R57 strict PASS): certified 111 sources, 572 standard-axiom audits, 5 updated/106 unchanged modules, 44.45 s build. New candidate results: exact-degree low-valence tails (3,9,n>=7), (4,10,n>=7), (5,11,n>=8), (4,11,n>=8), (5,12,n>=8), (5,13,n>=9); complete rows at these exact degrees under respective initial-zero blocks of lengths 2,3,2,3,4,4. The conjugate-pair reciprocal sum threshold improves to 93/50 from 19/10 using the ratio product bound for nonnegative deficits x+y<=7/50. All previously certified mathematical modules unchanged. Local exact checks passed; host Lean verification pending. Full conjecture remains open.
+
+
+## Revision 59 — low-valence signed deficits and complex reciprocal dispersion
+
+Host R58 strict PASS: 113 sources, 599 audits, zero warnings/errors, 4 updated and 109 unchanged artifacts, 660.94 s Lake wall time. Python arithmetic suite passed in 154.32 s. Verification cache reported no hits; this patch does not modify the dashboard's shared cache machinery.
+
+NearDegreeSmallDeficits introduces 15 exact row balance bounds, six all-row balance theorems, and six necessary strict counterexample deficit regions for the exact degree/valence pairs (3,9), (4,10), (5,11), (4,11), (5,12), (5,13). Their unrestricted tails were certified in R58. Example: p=3, degree 9, n=4, the envelope deficit is 90|a1|+19|a2| (positive scale). For n=5 the balance is 86|a1|+7|a2|<=3|a3|; for n=6 it is 64|a1|<=41|a2|+18|a3|. These conditions are sufficient, not necessary for the Goodman inequalities themselves.
+
+SexticReciprocalDispersion uses the exact four-point Euclidean identity sum_{i<j}|ci-cj|^2=4 sum_i |ci|^2-|sum_i ci|^2. The certified fourth-row first-moment condition implies |sum_i ci|>7/2 for normalized reciprocals satisfying Q.coeff 1=(sum_i ci)*Q.coeff 0, Q.coeff 0 !=0, and |ci|<=1. Hence every |ci|>1/2 and total pairwise squared dispersion<15/4. The normalized coefficient identity is an explicit hypothesis; no arbitrary complex factorization-to-crossing theorem is claimed.
+
+Local new exact checks: 64 signed deficit weights, 8640 exact balance identities, 58905 reciprocal dispersion identities (64 nonvacuous), total 67609. Earlier suite passed on R58 host; not rerun locally. R59 adds 31 audited declarations in two independent modules; expected 115 Lean sources and 630 audits. Lean and the complete checkout are unavailable locally, so the new declarations await host verification. All R58 certified mathematical module hashes are unchanged. No theorem weakened, dependencies changed, or linters disabled. Full conjecture remains open.

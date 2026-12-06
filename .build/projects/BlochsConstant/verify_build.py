@@ -798,17 +798,7 @@ def build_plan(expected_lean, serial):
     return plan
 
 
-def main():
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, 'reconfigure'):
-            stream.reconfigure(encoding='utf-8', errors='backslashreplace')
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--fresh', action='store_true', help='Rebuild local project artifacts only; keep dependency caches')
-    parser.add_argument('--build-threads', type=positive_threads,
-                        help='Override Lean worker count (Windows default: 1; other platforms inherit environment)')
-    args = parser.parse_args()
-    build_env = build_environment(sys.platform, os.environ, args.build_threads)
-    serial = build_env.get('LEAN_NUM_THREADS') == '1'
+def validate_inputs():
     manifest = json.loads((ROOT / 'verification-manifest.json').read_text(encoding='utf-8'))
     print('=== REVISION: ' + manifest['revision'] + ' ===', flush=True)
     try:
@@ -851,55 +841,12 @@ def main():
     print('=== DOCUMENTED EXTERNAL AXIOMS ===')
     for name, data in sorted(registry.items()):
         print(f"{name} [{data['kind']}]: {data['basis']}; scope: {data['scope']}")
-    if not shutil.which('lake'):
-        print('FAIL: lake not found on PATH; install Lean with elan first.')
-        return 1
-    if args.fresh:
-        path = ROOT / '.lake' / 'build'
-        if path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction()):
-            print('FAIL: refusing to remove linked local build directory:', path)
-            return 1
-        if path.exists():
-            shutil.rmtree(path)
-        print('Cleared local build artifacts only; dependency packages untouched.', flush=True)
-    else:
-        print('Incremental mode: existing local and dependency build artifacts preserved.', flush=True)
-    print('Build worker setting: LEAN_NUM_THREADS=' + build_env.get('LEAN_NUM_THREADS', '(inherited runtime default)'), flush=True)
-    failures = []
-    build_logs = []
-    def run(label, argv):
-        print('\n=== ' + label + ' ===', flush=True)
-        try:
-            p = subprocess.Popen(argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 text=True, encoding='utf-8', errors='replace', env=build_env)
-            lines = []
-            for line in p.stdout:
-                lines.append(line)
-                print(line, end='', flush=True)
-            code = p.wait()
-        except OSError as exc:
-            print(exc)
-            failures.append(label)
-            return
-        build_logs.append(''.join(lines))
-        reasons = check_output(''.join(lines), registry)
-        if code or reasons:
-            failures.append(label)
-        print('EXIT CODE:', code, flush=True)
-        for reason in reasons:
-            print('AUDIT FAIL:', reason, flush=True)
-    run('LEAN VERSION', ['lean', '--version'])
-    # One dependency graph for all inventoried sources and the library target.
-    # Lake validates the trace and rebuilds stale targets, including dependents.
-    # Replayed diagnostics remain visible and are subject to the same audit.
-    for label, argv in build_plan(expected_lean, serial):
-        if failures:
-            break
-        run(label, argv)
-    if failures:
-        print('\nBUILD GATE: FAIL; no numerical tests or new mathematical claims.', flush=True)
-        print('Failed targets/checks:', ', '.join(failures))
-        return 1
+    return manifest, report, registry, expected_lean
+
+
+def verify_numerical_inputs(registry):
+    if not __debug__:
+        raise RuntimeError("Exact verification requires Python assertions enabled")
     try:
         verified = verify_external_certificates(registry)
     except Exception as exc:
@@ -1034,6 +981,77 @@ def main():
     print('Rotational energy and weighted puncture arithmetic:', json.dumps(result14, sort_keys=True), flush=True)
     print('Signed shear and puncture arithmetic:', json.dumps(result13, sort_keys=True), flush=True)
     print('Critical-ray necessary conditions (not global lower bounds):', json.dumps(slit_result, sort_keys=True), flush=True)
+    return verified, targets_result
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='backslashreplace')
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--fresh', action='store_true', help='Rebuild local project artifacts only; keep dependency caches')
+    parser.add_argument('--build-threads', type=positive_threads,
+                        help='Override Lean worker count (Windows default: 1; other platforms inherit environment)')
+    args = parser.parse_args()
+    build_env = build_environment(sys.platform, os.environ, args.build_threads)
+    serial = build_env.get('LEAN_NUM_THREADS') == '1'
+    inputs = validate_inputs()
+    if inputs == 1:
+        return 1
+    manifest, report, registry, expected_lean = inputs
+    if not shutil.which('lake'):
+        print('FAIL: lake not found on PATH; install Lean with elan first.')
+        return 1
+    if args.fresh:
+        path = ROOT / '.lake' / 'build'
+        if path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction()):
+            print('FAIL: refusing to remove linked local build directory:', path)
+            return 1
+        if path.exists():
+            shutil.rmtree(path)
+        print('Cleared local build artifacts only; dependency packages untouched.', flush=True)
+    else:
+        print('Incremental mode: existing local and dependency build artifacts preserved.', flush=True)
+    print('Build worker setting: LEAN_NUM_THREADS=' + build_env.get('LEAN_NUM_THREADS', '(inherited runtime default)'), flush=True)
+    failures = []
+    build_logs = []
+    def run(label, argv):
+        print('\n=== ' + label + ' ===', flush=True)
+        try:
+            p = subprocess.Popen(argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                 text=True, encoding='utf-8', errors='replace', env=build_env)
+            lines = []
+            for line in p.stdout:
+                lines.append(line)
+                print(line, end='', flush=True)
+            code = p.wait()
+        except OSError as exc:
+            print(exc)
+            failures.append(label)
+            return
+        build_logs.append(''.join(lines))
+        reasons = check_output(''.join(lines), registry)
+        if code or reasons:
+            failures.append(label)
+        print('EXIT CODE:', code, flush=True)
+        for reason in reasons:
+            print('AUDIT FAIL:', reason, flush=True)
+    run('LEAN VERSION', ['lean', '--version'])
+    # One dependency graph for all inventoried sources and the library target.
+    # Lake validates the trace and rebuilds stale targets, including dependents.
+    # Replayed diagnostics remain visible and are subject to the same audit.
+    for label, argv in build_plan(expected_lean, serial):
+        if failures:
+            break
+        run(label, argv)
+    if failures:
+        print('\nBUILD GATE: FAIL; no numerical tests or new mathematical claims.', flush=True)
+        print('Failed targets/checks:', ', '.join(failures))
+        return 1
+    numerical = verify_numerical_inputs(registry)
+    if numerical == 1:
+        return 1
+    verified, targets_result = numerical
     print('\nBUILD GATE: PASS — all inventoried modules built or validated by Lake with zero warnings and errors; reported axiom audits passed.', flush=True)
     print('Explicit hypotheses and external axiom dependencies retain their recorded scope; build success alone does not certify a new global bound.')
     print('Exact target calculation:', json.dumps(targets_result, sort_keys=True), flush=True)

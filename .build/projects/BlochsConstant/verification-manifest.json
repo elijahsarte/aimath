@@ -798,7 +798,7 @@
       "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
     }
   },
-  "revision": "Structural59b-WarningFreeGreenZeroExtension",
+  "revision": "Structural59c-HybridExactVerification",
   "sha256": {
     "BlochFresh.lean": "21902e9684acec84d9bb8966603c4bd131f34389ada2faf329159ac6ceb114e8",
     "BlochFresh/AdaptiveMomentCover34.lean": "b7c5fa8d8f0787809376f2b729e256ef743f790e8fdbc4f5e5cedefdf3fa810a",
@@ -1220,6 +1220,7 @@
     "test_bounds_report.py": "b7f601b894aaf6910b7e870d8dc6e14d0d94565efb0fad35ae3214a69b182709",
     "test_build_memory56c.py": "e09e3c35854ca324d46c3e59ead7a0a56a79e1cda0896276ab37b28395e1b056",
     "test_critical_slit12.py": "2210516d04b81293c5bc0ae19f4c5bba1d860bc7345f1d486ad68b0b384a9e36",
+    "test_hybrid59c.py": "22bed0b821ed363a436fb9526470143b94a276dec458e5433a8556780fb9d2fa",
     "test_inventory13b.py": "4fc4fd2aac16736b2d3d9d8ad126c1f869717607de50fc37234ae72009805813",
     "test_replay16.py": "6d40e57afca0b8bcb81426559c774974792d973dd8b80fcec0daa6089305b398",
     "test_research13.py": "430d9851f22ff8dc72215c67a98229a8e99eb00f90c128b3a709adca85289317",
@@ -1270,7 +1271,8 @@
     "test_research59.py": "e36637937bf36f8b9dc231357e19125b5c3553edffb3f975aa6f0c009d24f915",
     "three_shear15.py": "fb91cd7dd194f51b1c4f2d56f604e360cf8241746a8294d2c93a9b3925f7b303",
     "upper29.py": "2e70b66de7098a4a9357ceadae59e29faf2c969bca6133d1d9638e7ffec559c9",
-    "verify_build.py": "9888a1538ef0118c0f4947670220eedda4ccfc92f5f301082cf96ae0b42834ef",
+    "verify_build.py": "0c391e19b1154bef093f3d29c2a702dd5b1a55d0f3d7d170cc6d3c839ba5b0b0",
+    "verify_python.py": "4698c44208a9e5326921e3275e56b8e769bcabbe582ab3ed27ed7079ecdc3fc9",
     "wide_cover19.py": "3372b520ced84ef0af73b1dc7f37fab802f1953debb6d1dcb045a73acc932bb8"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "revision": 82,
+  "revision": 83,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -146,16 +146,16 @@
     "Goodman/Global/ElevenNearCutoff.lean": "c850057f2159ee6b2579b843e584af21d131baf1c6612016956f4c7e25e50587",
     "Goodman/Global/SexticFourDeficitRatio.lean": "75bce1027d1d6d16bf89b661827721117c226c0c891745dc12bf2d6e2d8853de",
     "Goodman/Global/ElevenNearBalanceReduction.lean": "623abd2fab088858f5e881586e5ec76c257dc7811fb4d0a04957f00f4ce0fa9c",
-    "Goodman/Global/SexticComplexBoundaryRatio.lean": "6a99e3caad195c23b4b65aba524feedbdc0ce43d1ed0709a0566b2eaef2d3072",
+    "Goodman/Global/SexticComplexBoundaryRatio.lean": "e77b14a6da642f69a40ecdbdb9c069f8ebcefa0dc52e9ceb4f51530e627c0ea4",
     "Goodman/Global/TargetAdjustedGrowth.lean": "bb3ab047445d99fcd5f0658c1a82159718a63281f84f7014e490b601fdf474e2",
     "Goodman/Global/SexticCenteredMoments.lean": "58209c56d60b6e7bdb2e42aa3a8c3ffdde94db0887a317259a5bb10a719d3558",
-    "Goodman/Global/TargetAdjustedMajorant.lean": "c11bdb8968567345976581bbe788c24020f2a33264bfd8ba50019eaa6db18521",
+    "Goodman/Global/TargetAdjustedMajorant.lean": "29b3771cd42e2de51f52082221075ea319efb08cc3147e614165dfc94c7dd79a",
     "Goodman/Global/SexticPhaseMomentError.lean": "64a9b35233525a89bb995bfa0cb49c3fbf1b9cb06afdb0eaa52d45d659cb19e8",
-    "Goodman/Global/TargetInputOrder.lean": "5e68e4231e2b6ab17866147786b84fc881ff93ea826819057214993bdb3f2e72",
+    "Goodman/Global/TargetInputOrder.lean": "1e09c81a08672b3e2ed68f74005861e67f640d895c79cb04ccbd5bc3cfaf4928",
     "Goodman/Global/SexticComplementaryCubic.lean": "b9003c39c0f26dceb3df5cc7cb1e7531eb4acd543f1b6d6cdd3d510b0cb4d044",
-    "Goodman/Global/TargetInputCeiling.lean": "99cd870f2c6bbb6682887cddbdbe9be249cc4ea501af189acd6511d77d816add",
-    "Goodman/Global/SexticAdaptiveDispersion.lean": "1bdf7b0dd05ae6d56e066d3c349bbfa7a6f8c362fe9f1e2ad7696a29ced404ad",
-    "Goodman/Global/SexticStrongBoundaryRatio.lean": "95e9860e2357bdf74d78e5252d7f4b04ae923823bdf3d8a33b50ee4214197d50",
+    "Goodman/Global/TargetInputCeiling.lean": "a119aa3f120b395d8a2ddf5dd5c1ea604bac70563468a0b15bfe32683d04fbbf",
+    "Goodman/Global/SexticAdaptiveDispersion.lean": "dda25dcc909321af81dabfaae514c1ba0fb7c96e230539164d3e97a58b974c14",
+    "Goodman/Global/SexticStrongBoundaryRatio.lean": "df3d25b6c3795625ceef0fd6deb0e25ef44448325ab7b108ba7beb01c67797ec",
     "Goodman/Global/Batch82Promotion.lean": "075e44b7abeb44963b7b00acd88818580b9450bfee979ea7501287564123c303"
   },
   "audit": [

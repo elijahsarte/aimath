@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 82 (full-gate batch consolidation)
+# GoodmanResearch — revision 83 (full-gate proof repair)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R81 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R82 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -581,3 +581,8 @@ R80 host Python candidate 6/8 accepted. R73 remains the strict checkpoint. The e
 ## Revision 82 — hybrid batch boundary, full Lean gate required
 
 R81 host accepted candidate 7/8. R73 remains the last strict checkpoint (133 sources, 764 audited declarations). R82 is a cumulative mathematical overlay of the 14 post-R73 candidate modules, with identical bytes preserved, plus the new strong complex boundary ratio and named batch promotion theorems. One explicit first balance suffices for every exact-degree p+11 case at p=8..15; p>=16 is unconditional. A strict counterexample requires both a failed balance and a nonzero exceptional input. The consolidated relative weight sandwich combines the two ordered-index growth inequalities. For aligned complex reciprocal first moment at least 73/20, the quartic half-radius ratio is at most 196/729, and a normalized fourth-row violation forces such an aligned direction. These results remain candidates. Run `python -X utf8 verify_build.py` using the unchanged strict verifier, not merely the Python-only entry point. All prior arithmetic groups and audit declarations remain required. No certification is claimed before successful host kernel verification.
+
+
+## Revision 83 — repair the batch-boundary Lean failures
+
+R82 host arithmetic and regression checks passed, but full Lean failed with four direct module failures and three blocked modules. Nine new modules compiled; 133 previously compiled modules were unchanged. Replace incorrect multiplication cancellation projections with explicit positive-factor strict-order contradictions (including the blocked input-ceiling module). Establish strict positivity of the sum in both boundary ratio proofs using the assumed strict inequality and nonnegativity, normalize all complex factor norms before applying real product inequalities, and expose the local dispersion budget before scalar transitivity. All theorem statements, mathematical checks, audit coverage and both verification entry points remain unchanged. No new theorem is promoted; R73 remains the strict checkpoint. Run the ordinary full gate using `python -X utf8 verify_build.py`. No clean build is needed.

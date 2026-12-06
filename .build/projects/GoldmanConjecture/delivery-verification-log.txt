@@ -1,1 +1,1 @@
-R81 host accepted 7/8. R82 new arithmetic group PASS (370315 exact checks); static audit coverage PASS; 64 recoverable hashes match. All 92 post-R73 theorem names and imports present. Full suite and Lean not run locally. Full host gate required.
+R82 host arithmetic PASS and full Lean FAILED. R83 static proof repair: 6 modules; theorem statements, exact checks, audit file, and verifier entry points unchanged. All 64 recoverable manifest hashes match. No new arithmetic group; full gate not run locally.

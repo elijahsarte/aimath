@@ -134,6 +134,8 @@ theorem reciprocal_moderate_fourth_bound (a b c d u : ℂ)
   have hupper : ‖F‖ ≤ 1+‖s‖^2/4+t+3*L/64*‖u‖ := by
     dsimp only [L] at hE hm ⊢
     nlinarith only [hF,hE,hM,hm]
+  dsimp only [L] at hupper
+  change ‖F‖ ≤ 16*‖u‖+10*t
   exact hupper.trans (reciprocal_adaptive_fourth_scalar ‖s‖ ‖u‖ t hs.le hs' (norm_nonneg _) hu (norm_nonneg _) htri)
 
 /-- Actual normalized complex quartic coefficients force the stronger first-moment threshold. -/

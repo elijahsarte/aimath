@@ -37,10 +37,12 @@ theorem d_target_relative_input_ceiling (p k l n t : ℕ) (hk : 0 < k) (hkl : k 
     dsimp only [A,B,X,Y,m,targetAdjustedWeight]
     linear_combination h
   change X ≤ Y
-  apply (mul_le_mul_left hA).mp
-  calc
-    A*X = B*Y := he
-    _ ≤ A*Y := mul_le_mul_of_nonneg_right hBA hY
+  have hc : A*X ≤ A*Y := by
+    calc
+      A*X = B*Y := he
+      _ ≤ A*Y := mul_le_mul_of_nonneg_right hBA hY
+  by_contra hbad
+  exact (not_lt_of_ge hc) (mul_lt_mul_of_pos_left (lt_of_not_ge hbad) hA)
 
 end Goodman
 end

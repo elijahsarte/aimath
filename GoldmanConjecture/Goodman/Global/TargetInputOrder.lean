@@ -46,10 +46,12 @@ theorem d_target_relative_input_order (p k l n t : ℕ) (hk : 0 < k) (hkl : k �
     dsimp only [A,B,X,Y,m]
     linear_combination h
   change Y ≤ X
-  apply (mul_le_mul_left hA).mp
-  calc
-    A*Y ≤ B*Y := mul_le_mul_of_nonneg_right hAB hY
-    _ = A*X := he.symm
+  have hc : A*Y ≤ A*X := by
+    calc
+      A*Y ≤ B*Y := mul_le_mul_of_nonneg_right hAB hY
+      _ = A*X := he.symm
+  by_contra hbad
+  exact (not_lt_of_ge hc) (mul_lt_mul_of_pos_left (lt_of_not_ge hbad) hA)
 
 end Goodman
 end

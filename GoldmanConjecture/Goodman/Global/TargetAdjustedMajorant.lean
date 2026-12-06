@@ -93,11 +93,13 @@ theorem target_adjusted_weight_upper (p k n t : ℕ) (hk : 0 < k) (hkp : k ≤ p
   have hsq : (n : ℝ)^2 ≤ m^2 := by
     nlinarith only [mul_nonneg (sub_nonneg.mpr hnm) (show 0 ≤ m+(n : ℝ) by dsimp only [m]; positivity)]
   have hg : 0 ≤ g*D p k n := mul_nonneg (target_adjusted_growth_nonneg p n t hn) (d_nonneg p k n hkp hn)
-  apply (mul_le_mul_right hq).mp
-  change D p k (n+t)*(m^2-(k : ℝ)^2) ≤ (g*D p k n)*(m^2-(k : ℝ)^2)
-  calc
-    _ = (g*D p k n)*((n : ℝ)^2-(k : ℝ)^2) := by rw [h]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith only [hsq]) hg
+  have hc : D p k (n+t)*(m^2-(k : ℝ)^2) ≤ (g*D p k n)*(m^2-(k : ℝ)^2) := by
+    calc
+      _ = (g*D p k n)*((n : ℝ)^2-(k : ℝ)^2) := by rw [h]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith only [hsq]) hg
+  change D p k (n+t) ≤ g*D p k n
+  by_contra hbad
+  exact (not_lt_of_ge hc) (mul_lt_mul_of_pos_right (lt_of_not_ge hbad) hq)
 
 /-- Exact target separation gives a sharp two-sided row comparison at the input endpoints. -/
 theorem bound_target_adjusted_endpoint_growth (p n t : ℕ) (b : ℕ → ℂ) (hn : p < n) :

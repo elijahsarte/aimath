@@ -65,7 +65,10 @@ theorem four_complex_reciprocal_half_ratio (a b c d : ℂ)
   have hlt := lt_of_not_ge hbad
   have hplus : 0 < ‖(1:ℂ)-a‖*‖(1:ℂ)-b‖*‖(1:ℂ)-c‖*‖(1:ℂ)-d‖ +
       (4/9)*(‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*a‖*‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*b‖*
+      ‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*c‖*‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*d‖) := by
+    have hright : 0 ≤ (4/9:ℝ)*(‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*a‖*‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*b‖*
       ‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*c‖*‖(1:ℂ)-(↑(1/2 : ℝ):ℂ)*d‖) := by positivity
+    linarith only [hlt,hright]
   nlinarith only [hsq,mul_pos (sub_pos.mpr hlt) hplus]
 
 /-- The aligned ratio transfers to actual normalized quartic evaluations. -/
@@ -90,8 +93,10 @@ theorem quartic_aligned_half_boundary_ratio (Q : Polynomial ℂ) (a b c d e : �
     conv_lhs => rw [hfac]
     simp only [eval_mul,eval_add,eval_one,eval_C,eval_X]
     ring
-  rw [h1,h2,norm_mul,norm_mul]
-  simpa only [mul_assoc, mul_left_comm, mul_comm] using mul_le_mul_of_nonneg_left h (norm_nonneg (Q.coeff 0))
+  rw [h1,h2]
+  simp only [norm_mul] at h ⊢
+  have hm := mul_le_mul_of_nonneg_left h (norm_nonneg (Q.coeff 0))
+  nlinarith only [hm]
 
 end Goodman
 end

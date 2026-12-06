@@ -169,6 +169,9 @@ public import Goodman.Global.SexticFullBoundaryDrop
 public import Goodman.Global.TargetMajorantGap
 public import Goodman.Global.SexticAbsoluteBoundary
 
+public import Goodman.Global.TargetNormalizedOrder
+public import Goodman.Global.SexticThirdAdaptive
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1698,3 +1701,20 @@ public import Goodman.Global.SexticAbsoluteBoundary
 #check Goodman.zero_pair_absolute_boundary
 #print axioms Goodman.sextic_fourth_counterexample_absolute_boundary
 #check Goodman.sextic_fourth_counterexample_absolute_boundary
+
+#print axioms Goodman.target_quadratic_growth_gap
+#check Goodman.target_quadratic_growth_gap
+#print axioms Goodman.target_quadratic_growth_le
+#check Goodman.target_quadratic_growth_le
+#print axioms Goodman.bound_target_quadratic_growth_le
+#check Goodman.bound_target_quadratic_growth_le
+#print axioms Goodman.reciprocal_second_adaptive_bound
+#check Goodman.reciprocal_second_adaptive_bound
+#print axioms Goodman.reciprocal_third_adaptive_scalar
+#check Goodman.reciprocal_third_adaptive_scalar
+#print axioms Goodman.reciprocal_third_adaptive_bound
+#check Goodman.reciprocal_third_adaptive_bound
+#print axioms Goodman.sextic_third_normalized_adaptive
+#check Goodman.sextic_third_normalized_adaptive
+#print axioms Goodman.sextic_third_counterexample_adaptive_moment
+#check Goodman.sextic_third_counterexample_adaptive_moment

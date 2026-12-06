@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 86 (R84 certified; hybrid candidate 2)
+# GoodmanResearch — revision 87 (R84 certified; hybrid candidate 3)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R85 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R86 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -601,3 +601,8 @@ R84 host strict PASS: 149 Lean sources, 856 standard-axiom audits, 78 exact grou
 ## Revision 86 — absolute boundary and majorant normalization
 
 R85 host Python candidate 1/8 PASS: 151 Lean sources, 863 scheduled audits, 79 exact groups; no new Lean certification. R86 adds the exact quadratic correction to the adjusted majorant and a cleared-denominator uniform normalized error bound. The complex sextic track uses the certified 73/20 concentration threshold to obtain a 49/1600 normalized quartic boundary estimate and the full polynomial bound 49/200 times the first coefficient magnitude. This is a necessary condition for a hypothetical normalized fourth-row violation, not a valence contradiction. Both verification entry points remain unchanged. R84 remains the certified baseline.
+
+
+## Revision 87 — adaptive third coefficient and normalized growth
+
+R86 host Python candidate 2/8 PASS: 153 Lean sources, 871 scheduled audits, 80 exact groups; no new Lean certification. R87 retains the actual dispersion in the centered second moment and excludes normalized third-row violations if the squared reciprocal first moment is at most 8. The general-order track derives an exact quadratic growth gap and monotonic normalized majorant after removing common adjusted growth. Both verification entry points remain unchanged. R84 remains the certified baseline.

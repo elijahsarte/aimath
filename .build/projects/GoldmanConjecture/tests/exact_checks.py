@@ -3610,6 +3610,55 @@ def revision86_checks():
     print(f'PASS: {gaps} exact majorant gaps; {bounds} quadratic gap bounds; {normalized} normalized gap comparisons; {budget} four-square product certificates; {quartic} absolute quartic bounds; {full} absolute full polynomial bounds (total {total})')
     return total
 
+def revision87_checks():
+    from random import Random
+    gaps=orders=majorants=scalars=centered=third=band=0
+    for p in range(1,19):
+        for n in range(p+1,p+5):
+            for t in range(7):
+                m=n+t
+                J=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                bs=[Q((3*k+n+t)%11,7) for k in range(1,p+1)]
+                B0=B1=0
+                for k in range(1,p+1):
+                    a,b=d(p,k,n),d(p,k,m)
+                    assert J*n*n*a-m*m*b==k*k*(J*a-b);gaps+=1
+                    assert m*m*b<=J*n*n*a;orders+=1
+                    B0+=a*bs[k-1];B1+=b*bs[k-1]
+                assert m*m*B1<=J*n*n*B0;majorants+=1
+    for i in range(57):
+        s=Q(i,20)
+        for j in range(21):
+            r=Q(j,20)
+            for t in (max(Q(0),1-r*s),max(Q(0),1-r*s)+Q(1,10)):
+                assert s*s<=8 and 1<=r*s+t
+                assert s*(5+3*t)/8+r*(16-s*s)/8<=6*r+4*t;scalars+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));rng=Random(87)
+    for j in range(12000):
+        z=[(Q(rng.randrange(4,20),20),Q(rng.randrange(-12,13),20)) for _ in range(4)]
+        if any(sq(a)>1 for a in z):continue
+        s=zero;e2=zero
+        for i,a in enumerate(z):
+            s=add(s,a)
+            for b in z[i+1:]:e2=add(e2,mul(a,b))
+        assert sq(sub(e2,scale(mul(s,s),Q(3,8))))<=(16-sq(s))**2/64;centered+=1
+        if sq(s)>8:continue
+        u=(Q(rng.randrange(-4,21),40),Q(rng.randrange(-10,11),40))
+        r2,t2=sq(u),sq(sub(one,mul(u,s)))
+        lhs=sq(sub(s,mul(u,e2)))
+        gap=lhs-36*r2-16*t2
+        assert gap<=0 or gap*gap<=48**2*r2*t2;third+=1
+        if sq(s)>Q(12,5)**2:band+=1
+    assert band>100
+    total=gaps+orders+majorants+scalars+centered+third
+    print(f'PASS: {gaps} quadratic weight gap identities; {orders} normalized weight orders; {majorants} majorant orders; {scalars} scalar exclusion certificates; {centered} adaptive second moments; {third} complex third-row comparisons ({band} in the new moment band; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3691,3 +3740,4 @@ if __name__=='__main__':
     revision82_checks()
     revision85_checks()
     revision86_checks()
+    revision87_checks()

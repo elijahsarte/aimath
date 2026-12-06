@@ -1,1 +1,4 @@
-R63 host strict FAILED (two proof modules), arithmetic PASS. R63 exact group replay PASS 9965; R64 new group PASS 10207. Audit names and changed manifest hashes checked. Lean kernel verification pending.
+R64 replay: 10207 PASS
+R65 new group: 3369 PASS
+Manifest changed hashes and audit consistency PASS
+Host Lean verification pending; no unrestricted proof claimed.

@@ -126,6 +126,7 @@ public import Goodman.Global.TenNearUniform
 public import Goodman.Global.SexticBoundaryTransfer
 public import Goodman.Global.TenNearCutoff
 public import Goodman.Global.SexticQuarterCrossings
+public import Goodman.Global.TenNearFirstDeficits
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -1274,3 +1275,22 @@ public import Goodman.Global.SexticQuarterCrossings
 #check Goodman.normalized_linear_factor_low_coeffs
 #check Goodman.conjugate_pair_fourth_scalar_bound
 #check Goodman.bivalent_conjugate_pair_fourth_scalar_bound
+
+#print axioms Goodman.valence_11_degree_21_first_balanced
+#print axioms Goodman.valence_11_degree_21_goodman_balanced_exact
+#print axioms Goodman.valence_11_degree_21_counterexample_region_exact
+#print axioms Goodman.valence_12_degree_22_first_balanced
+#print axioms Goodman.valence_12_degree_22_goodman_balanced_exact
+#print axioms Goodman.valence_12_degree_22_counterexample_region_exact
+#print axioms Goodman.valence_13_degree_23_first_balanced
+#print axioms Goodman.valence_13_degree_23_goodman_balanced_exact
+#print axioms Goodman.valence_13_degree_23_counterexample_region_exact
+#check Goodman.valence_11_degree_21_first_balanced
+#check Goodman.valence_11_degree_21_goodman_balanced_exact
+#check Goodman.valence_11_degree_21_counterexample_region_exact
+#check Goodman.valence_12_degree_22_first_balanced
+#check Goodman.valence_12_degree_22_goodman_balanced_exact
+#check Goodman.valence_12_degree_22_counterexample_region_exact
+#check Goodman.valence_13_degree_23_first_balanced
+#check Goodman.valence_13_degree_23_goodman_balanced_exact
+#check Goodman.valence_13_degree_23_counterexample_region_exact

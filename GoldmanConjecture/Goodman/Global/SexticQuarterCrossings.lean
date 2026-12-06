@@ -121,7 +121,9 @@ theorem normalized_linear_factor_low_coeffs (R : Polynomial ℂ) (t : ℂ) :
   rw [he]
   constructor
   · simp
-  · rw [coeff_add,show (X*(C t*R)).coeff 1 = (C t*R).coeff 0 from coeff_X_mul (C t*R) 0,coeff_C_mul]
+  · have hx : (X*(C t*R)).coeff 1 = (C t*R).coeff 0 := coeff_X_mul (C t*R) 0
+    have hc : (C t*R).coeff 0 = t*R.coeff 0 := by rw [coeff_C_mul]
+    rw [coeff_add,hx,hc]
 
 /-- The normalized first moment identity follows from the factorization. -/
 theorem quartic_normalized_first_identity (Q : Polynomial ℂ) (a b c d : ℂ)
@@ -189,7 +191,7 @@ theorem conjugate_pair_fourth_scalar_bound (u a b A B : ℝ)
       mul_le_mul_of_nonneg_right hB hua,sq_nonneg (a-A)]
   have hcube : s^3 ≤ (11/3 : ℝ)^3 := by
     have h := mul_nonneg (sub_nonneg.mpr hsu)
-      (add_nonneg (add_nonneg (sq_nonneg (11/3 : ℝ)) (mul_nonneg (by norm_num) (le_of_lt hsp))) (sq_nonneg s))
+      (add_nonneg (add_nonneg (sq_nonneg (11/3 : ℝ)) (mul_nonneg (show 0 ≤ (11/3 : ℝ) by norm_num) (le_of_lt hsp))) (sq_nonneg s))
     nlinarith only [h]
   have hgap : s+s^3/4 < 16 := by linarith only [hsu,hcube]
   have hratio : 16+s ≤ 10*s := by linarith only [hs]

@@ -2882,6 +2882,36 @@ def revision64_checks():
     print(f'PASS: {n} complementary conjugate fourth-row checks and 1 endpoint certificate (total {n+1})')
     return n+1
 
+def revision65_checks():
+    # Signed exact deficits; compare independently evaluated weight formula and moment formula.
+    certificates={11: (1, [1125660, 384654, 31552, -76533, -71170, -38717, -14952, -4213, -850, -119, -12]), 12: (1, [1637774, 145032, -514255, -602972, -432251, -230560, -95389, -30638, -7479, -1332, -164, -14]), 13: (1, [1400500, -1965291, -3267938, -3037930, -2108322, -1163421, -518980, -186699, -53338, -11754, -1906, -213, -16])}
+    count=identities=0
+    for p,(scale,vec) in certificates.items():
+        for k,v in enumerate(vec,1):
+            r=Q(p+1-k)
+            M,W,V=1,r,r*(r-1)/2
+            K,H,J,L,T,U,B=[prod(r+j for j in range(k0))/F(k0) for k0 in range(3,10)]
+            w=B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W
+            w2=r**9/362880+r**8/8064+3193*r**7/60480+43*r**6/2880+25381*r**5/17280-41*r**4/1152+161717*r**3/22680-2217*r**2/1120+10957*r/2520-1
+            assert w==w2
+            assert w-d(p,k,p+1)==scale*v
+            count+=1
+        for t in range(101):
+            for shift in range(11):
+                coeff=[Q((t+shift*k*k)%31,7) for k in range(1,p+1)]
+                delta=Q(0)
+                for k,b in enumerate(coeff,1):
+                    r=Q(p+1-k)
+                    M,W,V=1,r,r*(r-1)/2
+                    K,H,J,L,T,U,B=[prod(r+j for j in range(k0))/F(k0) for k0 in range(3,10)]
+                    w=B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W
+                    delta+=(w-d(p,k,p+1))*b
+                assert delta==scale*sum(v*b for v,b in zip(vec,coeff))
+                identities+=1
+    total=count+identities
+    print(f'PASS: {count} exact first-row weight certificates; {identities} signed balance identities (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2945,3 +2975,4 @@ if __name__=='__main__':
     revision62_checks()
     revision63_checks()
     revision64_checks()
+    revision65_checks()

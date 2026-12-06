@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 64 (incremental patch)
+# GoodmanResearch — revision 65 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R63 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R64 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -454,3 +454,14 @@ New exact checks: 9965. Only new arithmetic group executed locally. 15 new audit
 
 ## Revision 64
 Repairs both R63 failing modules without changing their existing statements. Adds a normalized linear-factor low-coefficient identity and complementary conjugate-pair fourth-row scalar theorem. Host Lean verification pending.
+
+
+## Revision 65 — localized Lean repairs and tenth-factor first-row deficits
+
+Host R64: all arithmetic passed (156.32 s; 10207 new checks), TenNearCutoff compiled in 23 s, SexticQuarterCrossings failed with an unelaborated inline rewrite and ambiguous multiplier. 121 unchanged, one updated, one absent. Strict build failed (42.26 s). Latest full certification R62.
+
+Repair the X-shift and C-multiplication rewrites with explicitly typed local equalities, following the compiled SexticPhase proof. Specify the real nonnegative multiplier 11/3 in the cubic certificate. Preserve every existing statement and the compiled TenNearCutoff file.
+
+TenNearFirstDeficits adds exact signed first-row bounds, sufficient all-row balances and necessary counterexample regions at p=11,12,13 and exact degree p+10. The compiled cutoff module rules out all later output rows. Signed deficit vectors (positive means envelope exceeds Goodman weight), scale and primitive vectors: {11: (1, [1125660, 384654, 31552, -76533, -71170, -38717, -14952, -4213, -850, -119, -12]), 12: (1, [1637774, 145032, -514255, -602972, -432251, -230560, -95389, -30638, -7479, -1332, -164, -14]), 13: (1, [1400500, -1965291, -3267938, -3037930, -2108322, -1163421, -518980, -186699, -53338, -11754, -1906, -213, -16])}.
+
+Local exact checks: replay R64 10207, new R65 3369. Expected 124 sources, 698 audits. Full suite and host Lean build pending. No dependency changes or linter suppression; full conjecture open.

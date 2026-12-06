@@ -24,7 +24,7 @@ theorem finite_cross_mean_identity (N : ℕ) (w v x : ℕ → ℝ) :
     _ = ∑ i ∈ Finset.range N, ((w i*x i)*(∑ j ∈ Finset.range N, v j)-w i*(∑ j ∈ Finset.range N, v j*x j)-
         (v i*x i)*(∑ j ∈ Finset.range N, w j)+v i*(∑ j ∈ Finset.range N, w j*x j)) := Finset.sum_congr rfl (fun i _ => h i)
     _ = _ := by
-      simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.sum_mul,← Finset.mul_sum]; ring
+      simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.sum_mul]; ring
 
 /-- Cross-mean monotonicity from pointwise signed cross-product ordering. -/
 theorem finite_cross_mean_order (N : ℕ) (w v x : ℕ → ℝ)

@@ -1113,3 +1113,8 @@ R100 host Python candidate 6/8 PASS: 176 sources, 953 scheduled audits, 93 arith
 ## Revision 102 — full-gate batch consolidation
 
 R101 host Python candidate 7/8 PASS: 178 Lean sources, 956 scheduled audits, 94 exact groups. R102 preserves all 14 post-R94 candidate modules, retains coherent energy in coupled phase tradeoffs and phase projection, and derives a uniform bridge variance cap and named transport certificate. Both verification entry points remain unchanged. R94 remains the certified baseline until the full host gate succeeds. Run python -X utf8 verify_build.py, not merely the Python-only candidate verifier.
+
+
+## Revision 103 — strict bridge proof repair
+
+R102 host: all 95 arithmetic groups passed (336.37 s in full gate); 176 of 179 sources compiled, 12 updated and 164 unchanged, 3 absent. Four warnings and one direct proof error prevented strict promotion. In `target_bridge_moment_transport`, derive the exact later weight by `eq_div_iff` using the established positive denominator, substitute it and normalize by `ring`. This replaces the erroneous multiplier after `field_simp`; no mathematical statement or hypothesis is modified. Remove the redundant `<;> ring` after the already closing `field_simp` in `target_bridge_moment_step`, and remove the unused reverse `Finset.mul_sum` simp argument in `finite_cross_mean_identity`. No linter is disabled. The two blocked modules `TargetMomentBridgeUpper` and `Batch102Promotion` remain unchanged after source review. All 962 audit entries and 95 exact groups are preserved, as are both verifier entry points. R94 remains the strict certified checkpoint; run the full `python -X utf8 verify_build.py` gate again with existing incremental build artifacts.

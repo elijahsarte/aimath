@@ -1,5 +1,5 @@
 {
-  "revision": 102,
+  "revision": 103,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -180,9 +180,9 @@
     "Goodman/Global/SexticThirdEnergySquared.lean": "80ccbf5894b06ef2c26fbd96903b0e2928edb0830898f54929dd4f6fb0d6dabe",
     "Goodman/Global/TargetMomentVarianceUpper.lean": "88bea238eb398316485c300b80155f2a45f8c4266181fabfb02ff8a075afc380",
     "Goodman/Global/SexticThirdEnergyRadius.lean": "682447a6379cbd0e02d96ec660e94e7248126ef0dd6c7563105e7932a6e73b3d",
-    "Goodman/Global/TargetMomentTargetOrder.lean": "1b72418a158c1d2971033be1542cc34b3e126c53c0380b151f30b1e496fef331",
+    "Goodman/Global/TargetMomentTargetOrder.lean": "c0a25ad7daba401c5be22576777feeb9b5137dc89fc1827834e838124f913b5a",
     "Goodman/Global/SexticThirdEnergyProjection.lean": "02520e341e6786a5067ce69f3b35ea1234e13c4e4050074f248e822581a582b0",
-    "Goodman/Global/TargetMomentBridge.lean": "9128fb8466fc03b5d689d17321899d778d2650cf27993eb818f4ba88db25bca7",
+    "Goodman/Global/TargetMomentBridge.lean": "36c6a6456a6a5120624a1be79bfb8e64a02508f4f0fb699ccd07e018205020b3",
     "Goodman/Global/SexticThirdCoherentEnergy.lean": "d808a3d4c68b8012ba630fa7f68141f445b71f0519313a29652011ccbd8e92c4",
     "Goodman/Global/TargetMomentBridgeUpper.lean": "37189c549236371e8a6527e538bfab99f263305c3e80e49de44ea80ddc15c005",
     "Goodman/Global/SexticThirdCoherentRadius.lean": "7be49fd1f8bc0fee510e3e27f901a99941694dd24dd8c2d64144fa467d92462e",

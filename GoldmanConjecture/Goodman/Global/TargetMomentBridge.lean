@@ -24,7 +24,6 @@ theorem target_bridge_moment_step (p n m r : ℕ) (b : ℕ → ℂ) (hm : p < m)
     nlinarith only [mul_pos (sub_pos.mpr hlt) (show 0 < (m : ℝ)+((j+1 : ℕ) : ℝ) by positivity)]
   rw [show 2*(r+1)=2*r+2 by omega,pow_add]
   field_simp [ne_of_gt hpos]
-  <;> ring
 
 /-- Exact common growth carries the same bridge measure to the later target. -/
 theorem target_bridge_moment_transport (p n r t : ℕ) (b : ℕ → ℂ) (hn : p < n) :
@@ -40,9 +39,12 @@ theorem target_bridge_moment_transport (p n r t : ℕ) (b : ℕ → ℂ) (hn : p
     nlinarith only [mul_pos (sub_pos.mpr hlt) (show 0 < ((n+t : ℕ) : ℝ)+((j+1 : ℕ) : ℝ) by positivity)]
   have h := target_adjusted_iterated p (j+1) n t (by omega) hjp hn
   unfold targetAdjustedWeight at h
-  rw [show 2*(r+1)=2*r+2 by omega,pow_add]
-  field_simp [ne_of_gt hpos]
-  linear_combination (((j+1 : ℕ) : ℝ)^(2*r)*‖b (j+1)‖)*h
+  have hweight : D p (j+1) (n+t) =
+      (targetAdjustedGrowth p n t*(D p (j+1) n*((n : ℝ)^2-((j+1 : ℕ) : ℝ)^2)))/
+        (((n+t : ℕ) : ℝ)^2-((j+1 : ℕ) : ℝ)^2) :=
+    (eq_div_iff (ne_of_gt hpos)).2 h
+  rw [hweight,show 2*(r+1)=2*r+2 by omega,pow_add]
+  ring
 
 /-- The entire target-to-target mean gap is exactly a scaled bridge variance. -/
 theorem target_moment_transport_variance (p n r t : ℕ) (b : ℕ → ℂ) (hn : p < n) :

@@ -3228,6 +3228,51 @@ def revision76_checks():
     print(f'PASS: {weights} independent eleven-factor weights; {survivors} surviving weights; {boundary} cutoff boundaries; {pair} pair identities/inequalities; {four} four-deficit bounds and 1 equality (total {total})')
     return total
 
+def revision77_checks():
+    from math import gcd,lcm
+    from functools import reduce
+    vectors={8: ([[387430, 148132, 48968, 13343, 2793, 390, 19, -5], [950726, 326512, 75084, 1973, -7028, -3228, -736, -81], [1861746, 237014, -277650, -263487, -128037, -39258, -7307, -651], [755283, -1232145, -1496841, -968511, -415974, -119486, -21138, -1773]], [(1, 1), (1, 1), (1, 1), (2, 1)]), 9: ([[891108, 367098, 131948, 39652, 9399, 1586, 136, -14, -7], [985785, 304003, 25352, -42426, -33056, -13978, -3824, -656, -58], [2800116, -1211922, -2259130, -1734057, -886383, -320222, -79974, -12627, -975]], [(1, 1), (2, 1), (1, 1)]), 10: ([[1893336, 817464, 305082, 93188, 21241, 2787, -162, -186, -51, -9], [3548966, 585900, -570298, -690581, -438708, -193697, -61796, -13899, -2032, -155], [61534, -10982940, -13028877, -9734794, -5317742, -2182923, -665091, -143834, -19998, -1375]], [(1, 1), (1, 1), (1, 1)]), 11: ([[3735830, 1625246, 581028, 147135, 10994, -12142, -7643, -2591, -584, -92, -11], [4782536, -2022138, -4370535, -3900922, -2431551, -1148340, -416073, -113716, -22425, -2912, -198]], [(1, 1), (1, 1)]), 12: ([[6810976, 2755202, 726337, -53496, -208583, -148396, -68814, -23329, -5857, -1066, -137, -13], [139870, -17526751, -22634554, -18998236, -12134554, -6132941, -2467988, -782187, -190100, -33718, -3968, -245]], [(1, 1), (1, 1)])}
+    mult={8: [3, 5, 2], 9: [2, 4], 10: [2, 1], 11: [2], 12: [1]}
+    exact=dual=jets=single=quad=0
+    for p,(rows,scales) in vectors.items():
+        for i,(row,(g,den)) in enumerate(zip(rows,scales),1):
+            for k in range(1,p+1):
+                R=p+1-k
+                U=comb(R+9,10);M=comb(R+8,9)
+                W=(comb(9,i-1)*(U+M) if 0<=i-1<=9 else 0)+(comb(9,i-2)*U if 0<=i-2<=9 else 0)
+                W+=sum(comb(9,j)*comb(R+i-j+7,8) for j in range(i,10) if R+i-j>=1)
+                assert W-d(p,k,p+i)==Q(g,den)*row[k-1];exact+=1
+        for m,row in zip(mult[p],rows[1:]):
+            assert all(y<=m*x for x,y in zip(rows[0],row));dual+=p
+            for t in range(400):
+                b=[Q((t*(j+3)+j*j)%23,1+(j+t)%7) for j in range(p)]
+                if t%4==0:b=[Q(0)]*(p-1)+[Q(t+1)]
+                a=sum(x*y for x,y in zip(rows[0],b));v=sum(x*y for x,y in zip(row,b))
+                assert v<=m*a
+                if a<=0:assert v<=0
+                jets+=1
+    pts=[]
+    for x in range(-20,21):
+        for y in range(-20,21):
+            a,b=Q(x,20),Q(y,20);s=a*a+b*b
+            if s>1:continue
+            de=1-a;num=1-2*a+s;den=1-a+s/4
+            assert den>0 and num/den<=2*de/(Q(1,4)+de)
+            assert 2*de*den-num*(Q(1,4)+de)==(1-s)*(de/2+Q(1,4));single+=1
+            if a>=Q(7,8):pts.append((a,b))
+    for a in pts:
+        for b in pts:
+            for c in pts[::2]:
+                for e in pts[::3]:
+                    roots=(a,b,c,e)
+                    if sum(z[0] for z in roots)<Q(7,2):continue
+                    num=prod((1-x)**2+y*y for x,y in roots)
+                    den=prod((1-x/2)**2+y*y/4 for x,y in roots)
+                    assert den>0 and 81*num<=16*den;quad+=1
+    total=exact+dual+jets+single+quad
+    print(f'PASS: {exact} exact eleven-factor deficits; {dual} dual domination checks; {jets} jet comparisons; {single} complex factor ratios; {quad} complex quartic ratio checks (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3301,3 +3346,4 @@ if __name__=='__main__':
     revision73_checks()
     revision74_checks()
     revision76_checks()
+    revision77_checks()

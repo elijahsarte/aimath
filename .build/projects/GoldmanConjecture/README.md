@@ -1,4 +1,4 @@
-# GoodmanResearch — revision 76 (eleven-factor cutoff and four-deficit ratio)
+# GoodmanResearch — revision 77 (eleven-factor single balances and complex boundary ratio)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
@@ -551,3 +551,8 @@ R74 host Python-only verification passed all 71 arithmetic groups, 770 scheduled
 ## Revision 76 — lower-valence eleven-factor cutoff and reciprocal ratio
 
 R75 host Python-only candidate 1/8 accepted; all 71 exact groups and 5 read-only regressions passed. R73 remains the strict baseline. New exact-degree cutoff theorem for p>=8 identifies the possible nonzero input coefficients in every exceptional row of the eleven-factor envelope; the uniform theorem supplies p>=16. This is a necessary condition on violations, not proof of their existence. A separate four-variable deficit inequality bounds the product of four squared-norm ratio majorants by 16/81 when their total deficit is at most one half; equality occurs at equal deficits 1/8. This is an algebraic step toward complex boundary-ratio transfer, not a new valence obstruction. No verifier changes. All new Lean proofs await full verification.
+
+
+## Revision 77 — eleven-factor single balances and complex boundary ratio
+
+R76 host Python candidate 2/8 accepted. R73 remains the strict baseline. At exact degree p+11 and p=8..12, the first signed row balance suffices for all rows by componentwise domination of primitive integer deficit vectors; later rows have zero cutoff. The second independent track derives the squared norm ratio for a reciprocal in the closed unit disk and transfers the four-factor 16/81 bound to the actual normalized quartic evaluations at -e and -e/2 (norm multiplier 4/9). The unit alignment and factorization are explicit hypotheses; no complex valence obstruction is claimed yet. No verifier changes. All new Lean proofs await full verification.

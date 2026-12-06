@@ -145,6 +145,9 @@ public import Goodman.Global.SexticConjugateSigned
 public import Goodman.Global.ElevenNearCutoff
 public import Goodman.Global.SexticFourDeficitRatio
 
+public import Goodman.Global.ElevenNearBalanceReduction
+public import Goodman.Global.SexticComplexBoundaryRatio
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1496,3 +1499,60 @@ public import Goodman.Global.SexticFourDeficitRatio
 #check Goodman.deficit_fraction_four
 #print axioms Goodman.four_reciprocal_deficit_ratio
 #check Goodman.four_reciprocal_deficit_ratio
+
+#print axioms Goodman.valence_8_degree_19_row_1_balanced
+#check Goodman.valence_8_degree_19_row_1_balanced
+#print axioms Goodman.valence_8_degree_19_row_2_balanced
+#check Goodman.valence_8_degree_19_row_2_balanced
+#print axioms Goodman.valence_8_degree_19_row_3_balanced
+#check Goodman.valence_8_degree_19_row_3_balanced
+#print axioms Goodman.valence_8_degree_19_row_4_balanced
+#check Goodman.valence_8_degree_19_row_4_balanced
+#print axioms Goodman.valence_8_degree_19_goodman_first_balance
+#check Goodman.valence_8_degree_19_goodman_first_balance
+#print axioms Goodman.valence_8_degree_19_counterexample_first_balance
+#check Goodman.valence_8_degree_19_counterexample_first_balance
+#print axioms Goodman.valence_9_degree_20_row_1_balanced
+#check Goodman.valence_9_degree_20_row_1_balanced
+#print axioms Goodman.valence_9_degree_20_row_2_balanced
+#check Goodman.valence_9_degree_20_row_2_balanced
+#print axioms Goodman.valence_9_degree_20_row_3_balanced
+#check Goodman.valence_9_degree_20_row_3_balanced
+#print axioms Goodman.valence_9_degree_20_goodman_first_balance
+#check Goodman.valence_9_degree_20_goodman_first_balance
+#print axioms Goodman.valence_9_degree_20_counterexample_first_balance
+#check Goodman.valence_9_degree_20_counterexample_first_balance
+#print axioms Goodman.valence_10_degree_21_row_1_balanced
+#check Goodman.valence_10_degree_21_row_1_balanced
+#print axioms Goodman.valence_10_degree_21_row_2_balanced
+#check Goodman.valence_10_degree_21_row_2_balanced
+#print axioms Goodman.valence_10_degree_21_row_3_balanced
+#check Goodman.valence_10_degree_21_row_3_balanced
+#print axioms Goodman.valence_10_degree_21_goodman_first_balance
+#check Goodman.valence_10_degree_21_goodman_first_balance
+#print axioms Goodman.valence_10_degree_21_counterexample_first_balance
+#check Goodman.valence_10_degree_21_counterexample_first_balance
+#print axioms Goodman.valence_11_degree_22_row_1_balanced
+#check Goodman.valence_11_degree_22_row_1_balanced
+#print axioms Goodman.valence_11_degree_22_row_2_balanced
+#check Goodman.valence_11_degree_22_row_2_balanced
+#print axioms Goodman.valence_11_degree_22_goodman_first_balance
+#check Goodman.valence_11_degree_22_goodman_first_balance
+#print axioms Goodman.valence_11_degree_22_counterexample_first_balance
+#check Goodman.valence_11_degree_22_counterexample_first_balance
+#print axioms Goodman.valence_12_degree_23_row_1_balanced
+#check Goodman.valence_12_degree_23_row_1_balanced
+#print axioms Goodman.valence_12_degree_23_row_2_balanced
+#check Goodman.valence_12_degree_23_row_2_balanced
+#print axioms Goodman.valence_12_degree_23_goodman_first_balance
+#check Goodman.valence_12_degree_23_goodman_first_balance
+#print axioms Goodman.valence_12_degree_23_counterexample_first_balance
+#check Goodman.valence_12_degree_23_counterexample_first_balance
+#print axioms Goodman.reciprocal_half_norm_pos
+#check Goodman.reciprocal_half_norm_pos
+#print axioms Goodman.reciprocal_half_ratio_square
+#check Goodman.reciprocal_half_ratio_square
+#print axioms Goodman.four_complex_reciprocal_half_ratio
+#check Goodman.four_complex_reciprocal_half_ratio
+#print axioms Goodman.quartic_aligned_half_boundary_ratio
+#check Goodman.quartic_aligned_half_boundary_ratio

@@ -323,6 +323,7 @@ def main():
         emit('Order 23: certified unrestricted parity-variance upper bound 3933895678492672 (normalized 937913818).')
         emit('Order 23: certified unrestricted fourth-root variance upper bound 3774320400662528 (normalized 899868107).')
         emit('Order 23: certified unrestricted eighth-root variance upper bound 3709639753465856 (normalized 884447039).')
+        emit('R28: general odd-order parity normalization, exact parity lattice energy and arbitrary certified seed-list product induction; order-23 exact lattice budget 809.')
         emit('Above-record matrices: coupled column energy caps 919 when a correlation square is at least 289 and 983 when at least 225; parity-normalized graded budget 2*S+32*E+64*H <= 2086 with severe count H <= 19.')
         emit('Above-record matrices: each off-diagonal Gram square at most 289; parity-normalized ordered exceptional entries at most 59 and 2*S+32*E <= 2086. Weighted projection conditional ceiling 613960831 normalized for squared correlation >=361.')
         emit('Above-record matrices: squared Gram sum at most 14713; off-diagonal budget 2546; parity-normalized total at most 1039. Tensor monoid 12^a*20^b*28^c*2^k attains the classical bound.')

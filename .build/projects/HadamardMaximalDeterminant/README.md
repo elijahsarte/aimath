@@ -128,3 +128,7 @@ For an above-record order-23 sign matrix, set C_i = sum_j G_ji^2 (including the 
 For parity-normalized G, E counts ordered off-diagonal entries outside {-1,3}; H counts those outside {-5,-1,3,7}. The pointwise severe penalty is 96 beyond the baseline, so F>=2S+12627+32E+64H. R25 F<=14713 implies 2S+32E+64H<=2086. Since H<=E and S>=87, H<=19 (at most nine unordered severe pairs by symmetry).
 
 Added concrete edited-template representatives 22 and 43 (normalized roots 673750000 and 689062500). The matrix inverse and modular moment arguments reuse the compiled certificate structure. All new Lean theorems require host compilation; no claim of a complete solution.
+
+## R28 — simultaneous general-order and order-23 tracks
+
+General: arbitrary odd-order row parity normalization preserves determinant square; orders 3 modulo 4 admit exact Gram energy decomposition with t=(g+1)/4. Induction over arbitrary lists of orthogonal seed orders proves exact maxima at their products. Order 23: the full lattice penalty sum of t(t-1), including diagonal, is at most 809 above the record. This retains every severity tier. R27 remains the certified baseline until R28 compiles. No general conjecture is claimed.

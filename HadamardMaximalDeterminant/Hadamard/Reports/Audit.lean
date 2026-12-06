@@ -136,6 +136,9 @@ public import Hadamard.Bounds.GradedExceptional
 public import Hadamard.Certificates.EditedTemplate22
 public import Hadamard.Certificates.EditedTemplate43
 
+public import Hadamard.Bounds.GeneralParityEnergy
+public import Hadamard.Construction.GeneralProducts
+
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
 #print axioms Hadamard.gram_diag
@@ -680,3 +683,13 @@ public import Hadamard.Certificates.EditedTemplate43
 #print axioms Hadamard.editedProfile43_modular
 #print axioms Hadamard.editedInverse43
 #print axioms Hadamard.no_editedGram43
+
+#print axioms Hadamard.generalParityMatrix_sign
+#print axioms Hadamard.generalParityMatrix_det_sq
+#print axioms Hadamard.generalParityMatrix_mod_four
+#print axioms Hadamard.parity_index_identity
+#print axioms Hadamard.parity_index_nonneg
+#print axioms Hadamard.gram_parity_energy_exact
+#print axioms Hadamard.order23_exact_lattice_budget
+#print axioms Hadamard.orthogonal_list_product
+#print axioms Hadamard.exact_maximum_list_product

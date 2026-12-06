@@ -175,6 +175,9 @@ public import Goodman.Global.SexticThirdAdaptive
 public import Goodman.Global.TargetMomentHierarchy
 public import Goodman.Global.SexticThirdPhaseRefined
 
+public import Goodman.Global.TargetMomentRemainder
+public import Goodman.Global.SexticThirdTradeoff
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1742,3 +1745,16 @@ public import Goodman.Global.SexticThirdPhaseRefined
 #check Goodman.reciprocal_third_counterexample_phase_refined
 #print axioms Goodman.sextic_third_counterexample_phase_refined
 #check Goodman.sextic_third_counterexample_phase_refined
+
+#print axioms Goodman.target_weight_moment_bounds
+#check Goodman.target_weight_moment_bounds
+#print axioms Goodman.target_majorant_moment_remainder
+#check Goodman.target_majorant_moment_remainder
+#print axioms Goodman.target_moment_remainder_adjusted
+#check Goodman.target_moment_remainder_adjusted
+#print axioms Goodman.reciprocal_third_tradeoff_scalar
+#check Goodman.reciprocal_third_tradeoff_scalar
+#print axioms Goodman.reciprocal_third_counterexample_tradeoff
+#check Goodman.reciprocal_third_counterexample_tradeoff
+#print axioms Goodman.sextic_third_counterexample_tradeoff
+#check Goodman.sextic_third_counterexample_tradeoff

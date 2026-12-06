@@ -3716,6 +3716,67 @@ def revision88_checks():
     print(f'PASS: {recurrences} even moment recurrences; {growth} adjusted moment growth identities; {expansions} finite expansions; {scalar} scalar phase checks; {complex_checks} complex third-row phase checks ({violations} nonvacuous; total {total})')
     return total
 
+def revision89_checks():
+    from random import Random
+    from math import isqrt
+    moment=expansion=adjusted=scalar=complex_checks=violations=0
+    for p in range(1,16):
+        for n in range(p+1,p+4):
+            for t in range(4):
+                m=n+t
+                J=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                for bs in ([Q((3*k+n)%9,7) for k in range(1,p+1)], [Q(k==1) for k in range(1,p+1)], [Q(k==p) for k in range(1,p+1)]):
+                    weights=[d(p,k,m)*bs[k-1] for k in range(1,p+1)]
+                    B=sum(weights);A=J*sum((n*n-k*k)*d(p,k,n)*bs[k-1] for k in range(1,p+1));E=0
+                    for r in range(7):
+                        M=sum(k**(2*r)*weights[k-1] for k in range(1,p+1))
+                        assert B<=M<=p**(2*r)*B;moment+=1
+                        assert m**(2*r)*B-E==M and B<=m**(2*r)*B-E<=p**(2*r)*B;expansion+=1
+                        assert (m*m-p*p)*M<=p**(2*r)*A;adjusted+=1
+                        E=m*m*E+sum(k**(2*r)*(m*m-k*k)*weights[k-1] for k in range(1,p+1))
+    for i in range(81):
+        s=Q(i,20)
+        for j in range(31):
+            r=Q(j,40)
+            for k in range(26):
+                t=Q(k,25)
+                if 1<=r*s+t and 6*r+4*t < s*(5+3*t)/8+r*(16-s*s)/8:
+                    assert 2*(4-s)*t<r*(s*s-8)
+                    assert 2*(4-s)<r*(8*s-s*s-8)
+                    assert (32+s*s)*r+(32-3*s)*t<5*s
+                scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sqrt_interval(x):
+        q=10**9
+        k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));rng=Random(89)
+    for j in range(6500):
+        z=[(Q(rng.randrange(26,41),40),Q(rng.randrange(-10,11),40)) for _ in range(4)]
+        if any(sq(a)>1 for a in z):continue
+        s=zero;e2=zero
+        for i,a in enumerate(z):
+            s=add(s,a)
+            for b in z[i+1:]:e2=add(e2,mul(a,b))
+        u=(Q(rng.randrange(7,19),40),Q(rng.randrange(-5,6),40))
+        s2,r2,t2=sq(s),sq(u),sq(sub(one,mul(u,s)))
+        lhs=sq(sub(s,mul(u,e2)));gap=lhs-36*r2-16*t2
+        if gap>0 and gap*gap>48**2*r2*t2:
+            sl,sh=sqrt_interval(s2);rl,rh=sqrt_interval(r2);tl,th=sqrt_interval(t2)
+            assert s2>8 and 2*(4-sl)*th<rl*(s2-8)
+            assert 8*sl-s2-8>0 and 2*(4-sl)<rl*(8*sl-s2-8)
+            assert (32+s2)*rh+(32-3*sl)*th<5*sl
+            violations+=1
+        complex_checks+=1
+    assert violations>100
+    total=moment+expansion+adjusted+scalar+complex_checks
+    print(f'PASS: {moment} moment endpoint bounds; {expansion} finite remainder bounds; {adjusted} adjusted remainder bounds; {scalar} scalar tradeoff checks; {complex_checks} complex tradeoff checks ({violations} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3799,3 +3860,4 @@ if __name__=='__main__':
     revision86_checks()
     revision87_checks()
     revision88_checks()
+    revision89_checks()

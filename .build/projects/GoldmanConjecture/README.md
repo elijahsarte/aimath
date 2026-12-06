@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 88 (R84 certified; hybrid candidate 4)
+# GoodmanResearch — revision 89 (R84 certified; hybrid candidate 5)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R87 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R88 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -611,3 +611,8 @@ R86 host Python candidate 2/8 PASS: 153 Lean sources, 871 scheduled audits, 80 e
 ## Revision 88 — refined third-row phase and arbitrary-order moment expansion
 
 R87 host Python candidate 3/8 PASS: 155 Lean sources, 879 scheduled audits, 81 exact groups; no new Lean certification. R88 derives a stricter third-row counterexample radius and phase disk under the normalized quotient coefficient hypotheses. The general-order track constructs the entire even input moment hierarchy, exact common growth, and an arbitrary-order finite expansion of the majorant with an explicit moment remainder. Both verification entry points remain unchanged. R84 remains the certified baseline.
+
+
+## Revision 89 — coupled third-row restrictions and arbitrary-order moment remainder
+
+R88 host Python candidate 4/8 PASS: 157 Lean sources, 889 scheduled audits, 82 exact groups; no new Lean certification. R89 derives coupled radius, moment and phase restrictions for normalized third-row violations, and proves sharp endpoint remainder bounds at arbitrary expansion order, including a bound in terms of the common-growth adjusted majorant. Both verification entry points remain unchanged. R84 remains the certified baseline.

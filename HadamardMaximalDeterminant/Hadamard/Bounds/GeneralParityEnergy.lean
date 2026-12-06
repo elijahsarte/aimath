@@ -98,12 +98,12 @@ theorem parity_penalty_split {n : ℕ} {A : ZMatrix n} (hA : IsSign A) :
         · subst j
           simp [gram_diag hA]
         · simp [h]
-      _ = _ := by simp [Finset.sum_add_distrib, eq_comm]
+      _ = _ := by simp [Finset.sum_add_distrib]
   unfold offdiagParityPenalty
   calc
     _ = ∑ i : Fin n, ((∑ j, if i = j then 0 else parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) +
         parityIndex (n : ℤ)*(parityIndex (n : ℤ)-1)) := Finset.sum_congr rfl (fun i _ => hr i)
-    _ = _ := by simp [Finset.sum_add_distrib, mul_assoc]
+    _ = _ := by simp [Finset.sum_add_distrib]
 
 theorem order23_offdiag_parity_budget {A : ZMatrix 23} (hA : IsSign A)
     (hm : ∀ i j, (gram A i j)%4=3) (hlarge : 2^22*662671875 < score A) :
@@ -111,6 +111,17 @@ theorem order23_offdiag_parity_budget {A : ZMatrix 23} (hA : IsSign A)
   have hb := order23_exact_lattice_budget hA hm hlarge
   rw [parity_penalty_split hA] at hb
   norm_num [parityIndex] at hb
+  omega
+
+-- Preserve the dependence on the total Gram sum instead of discarding it.
+theorem order23_coupled_offdiag_budget {A : ZMatrix 23} (hA : IsSign A)
+    (hm : ∀ i j, (gram A i j)%4=3) (hlarge : 2^22*662671875 < score A) :
+    2*totalGram23 A + 16*offdiagParityPenalty A ≤ 2086 := by
+  have hf := order23_above_record_eighth_frobenius_cap hA hlarge
+  have he := gram_parity_energy_exact A hm
+  rw [parity_penalty_split hA] at he
+  norm_num [parityIndex] at he
+  unfold totalGram23
   omega
 
 end Hadamard

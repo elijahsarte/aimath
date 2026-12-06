@@ -263,3 +263,7 @@ General: arbitrary odd-order row parity normalization preserves determinant squa
 
 ## R29
 Repair list-product induction by rewriting the goal before applying the existing certified constructors, remove the redundant tactic combinator, and separate the diagonal parity penalty at arbitrary orders. At order 23 the diagonal contributes 690, leaving an ordered off-diagonal budget of 119. New proofs await host compilation.
+
+
+## R30
+Remove two unused simp arguments reported by R29. Preserve the exact coupled restriction 2S+16P <= 2086 for above-record parity-normalized order 23, and add the explicit Paley order 44 seed and doubling family. New Lean proofs pending host verification.

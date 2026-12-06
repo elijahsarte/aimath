@@ -229,4 +229,19 @@ for n in range(3,40,4):
         checks+=1
 assert 809-23*6*5==119
 checks+=1
+# R30: exact coupled budget and prime-field Paley witness.
+for S in range(87,1040,8):
+    for P in range(120):
+        assert (2*S+16*P<=2086)==(2*S+1587+16*(P+690)<=14713)
+        checks+=1
+import re
+literal=(ROOT/'Hadamard/Construction/Paley44.lean').read_text().split('!![',1)[1].split(']',1)[0]
+M=[[int(x) for x in row.split(',')] for row in literal.split(';')]
+assert len(M)==44 and all(len(r)==44 for r in M)
+for i,r in enumerate(M):
+    for j,t in enumerate(M):
+        assert dot(r,t)==(44 if i==j else 0)
+        checks+=1
+assert abs(bareiss(M))==44**22
+checks+=1
 print(f'PASS: {checks} cumulative independent exact checks (not a Lean build)')

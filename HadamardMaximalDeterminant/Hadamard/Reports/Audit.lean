@@ -138,6 +138,7 @@ public import Hadamard.Certificates.EditedTemplate43
 
 public import Hadamard.Bounds.GeneralParityEnergy
 public import Hadamard.Construction.GeneralProducts
+public import Hadamard.Construction.Paley44
 
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
@@ -696,3 +697,7 @@ public import Hadamard.Construction.GeneralProducts
 
 #print axioms Hadamard.parity_penalty_split
 #print axioms Hadamard.order23_offdiag_parity_budget
+
+#print axioms Hadamard.order23_coupled_offdiag_budget
+#print axioms Hadamard.paley44_orthogonal
+#print axioms Hadamard.paley44_family_maximum

@@ -14,15 +14,15 @@ namespace Goodman
 
 /-- Squared phase eliminates the residual and improves the radius ceiling at high first moment. -/
 theorem third_squared_phase_radius_scalar (s r t : ℝ)
-    (hs : 0 ≤ s) (hs4 : s ≤ 4) (hsq : 8 < s^2)
-    (hr : 0 ≤ r) (hr2 : 8*r^2 < 1) (ht : 0 ≤ t)
+    (hs : 0 ≤ s) (hs4 : s ≤ 4) (hsq : 6 < s^2)
+    (hr : 0 ≤ r) (hr2 : 6*r^2 < 1) (ht : 0 ≤ t)
     (htri : r*s-1 ≤ t)
-    (hbad : ((32+s^2)*r+32*t)^2 < s^2*(40+24*t^2-15*r^2*s^2)) :
-    r*(32+32*s+4*s^2) < 32+8*s := by
+    (hbad : ((24+s^2)*r+32*t)^2 < s^2*(40+24*t^2-15*r^2*s^2)) :
+    r*(24+32*s+4*s^2) < 32+8*s := by
   have hs16 : s^2 ≤ 16 := by
     nlinarith only [mul_nonneg (sub_nonneg.mpr hs4) (show 0 ≤ 4+s by linarith only [hs])]
   by_cases hq : r*s ≤ 1
-  · have hh := mul_le_mul_of_nonneg_right hq (show 0 ≤ 32+32*s+4*s^2 by positivity)
+  · have hh := mul_le_mul_of_nonneg_right hq (show 0 ≤ 24+32*s+4*s^2 by positivity)
     by_contra hn
     have hh' := mul_le_mul_of_nonneg_left (le_of_not_gt hn) hs
     nlinarith only [hh,hh',hsq]
@@ -36,14 +36,14 @@ theorem third_squared_phase_radius_scalar (s r t : ℝ)
       linarith only [hh,hs4]
     have hc : 0 ≤ 1024-24*s^2 := by linarith only [hs16]
     have hdiff := mul_nonneg (sub_nonneg.mpr htri)
-      (add_nonneg (by positivity : 0 ≤ 64*(32+s^2)*r) (mul_nonneg hc (add_nonneg ht hq')))
-    have hh : ((32+s^2)*r+32*(r*s-1))^2 < (s*(8-3*r*s))^2 := by
+      (add_nonneg (by positivity : 0 ≤ 64*(24+s^2)*r) (mul_nonneg hc (add_nonneg ht hq')))
+    have hh : ((24+s^2)*r+32*(r*s-1))^2 < (s*(8-3*r*s))^2 := by
       nlinarith only [hbad,hdiff]
     have hR : 0 ≤ s*(8-3*r*s) := mul_nonneg hs (by linarith only [hqs])
     by_contra hn
-    have hge : s*(8-3*r*s) ≤ (32+s^2)*r+32*(r*s-1) := by
+    have hge : s*(8-3*r*s) ≤ (24+s^2)*r+32*(r*s-1) := by
       nlinarith only [le_of_not_gt hn]
-    have hsum : 0 ≤ (32+s^2)*r+32*(r*s-1)+s*(8-3*r*s) :=
+    have hsum : 0 ≤ (24+s^2)*r+32*(r*s-1)+s*(8-3*r*s) :=
       add_nonneg (add_nonneg (by positivity) (mul_nonneg (by norm_num) hq')) hR
     have hprod := mul_nonneg (sub_nonneg.mpr hge) hsum
     nlinarith only [hh,hprod]
@@ -58,10 +58,10 @@ theorem sextic_third_batch92_region (P Q : Polynomial ℂ) (u a b c d : ℂ)
     let S := ‖a+b+c+d‖
     let r := ‖u‖
     let T := ‖1-u*(a+b+c+d)‖
-    8 < S^2 ∧ 8*r^2 < 1 ∧ T < 1-12*r/5 ∧
-      2*(4-S)*T < r*(S^2-8) ∧
-      ((32+S^2)*r+32*T)^2 < S^2*(40+24*T^2-15*r^2*S^2) ∧
-      r*(32+32*S+4*S^2) < 32+8*S := by
+    6 < S^2 ∧ 6*r^2 < 1 ∧ T < 1-2*r ∧
+      2*(4-S)*T < r*(S^2-6) ∧
+      ((24+S^2)*r+32*T)^2 < S^2*(40+24*T^2-15*r^2*S^2) ∧
+      r*(24+32*S+4*S^2) < 32+8*S := by
   have hm := sextic_third_counterexample_adaptive_moment P Q u a b c d hf h0 h1 h2 ha hb hc hd hbad
   have hr := sextic_third_counterexample_sharp_radius P Q u a b c d hf h0 h1 h2 ha hb hc hd hbad
   have hp := sextic_third_counterexample_phase_refined P Q u a b c d hf h0 h1 h2 ha hb hc hd hbad

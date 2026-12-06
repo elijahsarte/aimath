@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 92 (full-gate batch consolidation)
+# GoodmanResearch — revision 93 (full-gate correction)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R91 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R92 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -631,3 +631,8 @@ R90 host Python candidate 6/8 PASS: 161 Lean sources, 901 scheduled audits, 84 e
 ## Revision 92 — full-gate batch consolidation
 
 R91 host Python candidate 7/8 PASS: 163 Lean sources, 907 scheduled audits, 85 exact groups. R92 preserves all 14 post-R84 candidate modules, adds named third-row phase/radius and arbitrary-order expansion promotion theorems, strengthens the radius ceiling to 2(S+4)/(S²+8S+8), and derives a variance-sensitive remainder inequality. Both verification entry points remain unchanged. R84 remains the certified baseline until the full host gate succeeds. Run python -X utf8 verify_build.py, not merely the Python-only candidate verifier.
+
+
+## Revision 93 — repair the actual third Goodman row and strict Lean warnings
+
+R92 full host arithmetic PASS; Lean failed in SexticThirdAdaptive because the formal Goodman row is 5|a1|+4|a2|, not 6|a1|+4|a2|. Nine new modules compiled, five dependents were blocked, and two modules had unnecessary tactic-sequence warnings. R87--R92 third-row claims using six are only auxiliary six-weight comparisons and must NOT be interpreted as actual Goodman restrictions. For example, reciprocal factors (1,1,1,-1/5), u=5/14 give S²=196/25<8 and a strict actual third-row violation (no bivalence claimed). R93 rederives affected candidate statements with the actual row: S²>6, 6r²<1, T<1-2r, 2(4-S)T<r(S²-6), ((24+S²)r+32T)²<S²(40+24T²-15r²S²), and r(24+32S+4S²)<32+8S. Adds named formal weight audit and exact tests computing weights and polynomial coefficients independently. Corrected the two observed linter warnings and analogous downstream syntax. General-order moment and fourth-row mathematical statements are unchanged. Both verifier entry points and all historical arithmetic checks remain intact. Historical six-weight tests are not evidence for the actual third row; the new R93 group checks that row. R84 is still the last strictly certified baseline. Full host verification required, not a new Python-only batch.

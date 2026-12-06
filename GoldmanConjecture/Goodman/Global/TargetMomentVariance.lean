@@ -25,7 +25,7 @@ theorem finite_weighted_variance_identity (N : ℕ) (w x : ℕ → ℝ) :
         (2*(w i*x i))*(∑ j ∈ Finset.range N, w j*x j) +
         w i*(∑ j ∈ Finset.range N, w j*x j^2)) := Finset.sum_congr rfl (fun i _ => h i)
     _ = _ := by
-      simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.sum_mul,← Finset.mul_sum] <;> ring
+      simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.sum_mul,← Finset.mul_sum]; ring
 
 /-- A nonnegative weight system has a nonnegative second central moment. -/
 theorem finite_weighted_variance_nonneg (N : ℕ) (w x : ℕ → ℝ)

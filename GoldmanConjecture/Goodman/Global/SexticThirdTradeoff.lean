@@ -11,12 +11,12 @@ namespace Goodman
 theorem reciprocal_third_tradeoff_scalar (s r t : ℝ)
     (hs : 0 ≤ s) (hs4 : s ≤ 4) (hr : 0 ≤ r) (ht : 0 ≤ t)
     (htri : 1 ≤ r*s+t)
-    (hbad : 6*r+4*t < s*(5+3*t)/8+r*(16-s^2)/8) :
-    2*(4-s)*t < r*(s^2-8) ∧ 2*(4-s) < r*(8*s-s^2-8) ∧
-      (32+s^2)*r+(32-3*s)*t < 5*s := by
+    (hbad : 5*r+4*t < s*(5+3*t)/8+r*(16-s^2)/8) :
+    2*(4-s)*t < r*(s^2-6) ∧ 2*(4-s) < r*(8*s-s^2-6) ∧
+      (24+s^2)*r+(32-3*s)*t < 5*s := by
   have h1 := mul_nonneg hs (sub_nonneg.mpr htri)
   have h2 := mul_nonneg (sub_nonneg.mpr hs4) (sub_nonneg.mpr htri)
-  have hgap : 2*(4-s)*t < r*(s^2-8) := by nlinarith only [hbad,h1]
+  have hgap : 2*(4-s)*t < r*(s^2-6) := by nlinarith only [hbad,h1]
   refine ⟨hgap,?_,?_⟩
   · nlinarith only [hgap,h2]
   · nlinarith only [hbad]
@@ -24,13 +24,13 @@ theorem reciprocal_third_tradeoff_scalar (s r t : ℝ)
 /-- Coupled constraints on arbitrary complex reciprocal factors. -/
 theorem reciprocal_third_counterexample_tradeoff (a b c d u : ℂ)
     (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) (hc : ‖c‖ ≤ 1) (hd : ‖d‖ ≤ 1)
-    (hbad : 6*‖u‖+4*‖1-u*(a+b+c+d)‖ <
+    (hbad : 5*‖u‖+4*‖1-u*(a+b+c+d)‖ <
       ‖(a+b+c+d)-u*(a*b+a*c+a*d+b*c+b*d+c*d)‖) :
     let s := ‖a+b+c+d‖
     let r := ‖u‖
     let t := ‖1-u*(a+b+c+d)‖
-    2*(4-s)*t < r*(s^2-8) ∧ 2*(4-s) < r*(8*s-s^2-8) ∧
-      (32+s^2)*r+(32-3*s)*t < 5*s := by
+    2*(4-s)*t < r*(s^2-6) ∧ 2*(4-s) < r*(8*s-s^2-6) ∧
+      (24+s^2)*r+(32-3*s)*t < 5*s := by
   have hs4 : ‖a+b+c+d‖ ≤ 4 := by
     linarith only [norm_add_le a b,norm_add_le (a+b) c,norm_add_le (a+b+c) d,ha,hb,hc,hd]
   have htri : 1 ≤ ‖u‖*‖a+b+c+d‖+‖1-u*(a+b+c+d)‖ := by
@@ -51,9 +51,9 @@ theorem sextic_third_counterexample_tradeoff (P Q : Polynomial ℂ) (u a b c d :
     let s := ‖a+b+c+d‖
     let r := ‖u‖
     let t := ‖1-u*(a+b+c+d)‖
-    2*(4-s)*t < r*(s^2-8) ∧ 2*(4-s) < r*(8*s-s^2-8) ∧
-      (32+s^2)*r+(32-3*s)*t < 5*s := by
-  have hq : Q.coeff 0 ≠ 0 := by rw [h0] <;> norm_num
+    2*(4-s)*t < r*(s^2-6) ∧ 2*(4-s) < r*(8*s-s^2-6) ∧
+      (24+s^2)*r+(32-3*s)*t < 5*s := by
+  have hq : Q.coeff 0 ≠ 0 := by rw [h0]; norm_num
   obtain ⟨hp1,hp2⟩ := zero_pair_normalized_low_norms P Q u hf hq
   rw [h0,norm_one,mul_one] at hp1
   rw [h0,h1,norm_one,one_mul,div_one] at hp2
@@ -64,7 +64,7 @@ theorem sextic_third_counterexample_tradeoff (P Q : Polynomial ℂ) (u a b c d :
     have hc' : (C u*Q).coeff 2 = u*Q.coeff 2 := by rw [coeff_C_mul]
     have hout : (X*((X-C u)*Q)).coeff (2+1) = ((X-C u)*Q).coeff 2 := coeff_X_mul ((X-C u)*Q) 2
     rw [hout,sub_mul,coeff_sub,hx,hc']
-  norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] at hbad
+  rw [third_row_goodman_bound] at hbad
   rw [hp1,hp2,hp3,h1,h2] at hbad
   exact reciprocal_third_counterexample_tradeoff a b c d u ha hb hc hd hbad
 

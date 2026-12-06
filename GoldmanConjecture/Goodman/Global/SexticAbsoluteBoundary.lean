@@ -85,7 +85,7 @@ theorem sextic_fourth_counterexample_absolute_boundary (P Q : Polynomial ℂ) (u
     (hbad : bound 2 4 P.coeff < ‖P.coeff 4‖) :
     ∃ e : ℂ, ‖e‖ = 1 ∧ (e*(a+b+c+d)).re = ‖a+b+c+d‖ ∧
       ‖P.eval (-e)‖ ≤ (49/200)*‖P.coeff 1‖ := by
-  have hq : Q.coeff 0 ≠ 0 := by rw [h0] <;> norm_num
+  have hq : Q.coeff 0 ≠ 0 := by rw [h0]; norm_num
   obtain ⟨hr,_⟩ := sextic_fourth_counterexample_radius_sharp P Q u hf hdQ hE hq hbad
   have hs := sextic_fourth_counterexample_adaptive_moment P Q u a b c d hf hdQ hE h0 h1 h2 h3 ha hb hc hd hbad
   have hne : a+b+c+d ≠ 0 := by

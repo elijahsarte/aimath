@@ -1,4 +1,7 @@
-"""Independent integer/rational checks; not substitutes for Lean proofs."""
+"""Independent integer/rational checks; not substitutes for Lean proofs.
+R87--R92 third-row arithmetic tested an auxiliary six-weight inequality, not the actual
+Goodman row. R93 tests actual weights from d(2,k,3) and polynomial coefficients.
+"""
 from fractions import Fraction as Q
 from math import factorial as F, comb, prod
 
@@ -3969,6 +3972,84 @@ def revision92_checks():
     print(f'PASS: {moment} original moment log-convexity checks; {variance} variance tail identities; {consolidation} consolidated remainder checks; {scalar} scalar phase-radius comparisons ({improved} additional exclusions); {complex_checks} complex promotion checks ({violations} nonvacuous; total {total})')
     return total
 
+def revision93_checks():
+    """Actual Goodman (2,3) row; R87--R92 six-weight tests are auxiliary only."""
+    from random import Random
+    from math import isqrt
+    w1,w2=d(2,1,3),d(2,2,3)
+    assert (w1,w2)==(5,4) and (d(2,1,4),d(2,2,4))==(16,10)
+    factors=[Q(1),Q(1),Q(1),Q(-1,5)];u=Q(5,14)
+    s=sum(factors);e2=sum(a*b for i,a in enumerate(factors) for b in factors[:i])
+    assert 6<s*s<=8 and abs(s-u*e2)>w1*abs(u)+w2*abs(1-u*s)
+    assert abs(s-u*e2)<=6*abs(u)+4*abs(1-u*s) and 8*u*u>1
+    scalar=nonv=0
+    for i in range(81):
+        S=Q(i,20)
+        for j in range(1,61):
+            r=Q(j,120)
+            for k in range(31):
+                T=Q(k,30)
+                if T<abs(1-r*S) or T>1+r*S:continue
+                upper=S*(5+3*T)/8+r*(16-S*S)/8
+                bad=w1*r+w2*T<upper
+                if S*S<=6:assert not bad
+                if bad:
+                    assert S*S>6 and r<Q(1,2) and T<1-2*r
+                    assert 2*(4-S)*T<r*(S*S-6)
+                    assert 2*(4-S)<r*(8*S-S*S-6)
+                    assert (24+S*S)*r+(32-3*S)*T<5*S
+                    assert r*(24+32*S-2*S*S)<32+2*S and 6*r*r<1
+                    nonv+=1
+                if ((24+S*S)*r+32*T)**2<S*S*(40+24*T*T-15*r*r*S*S) and S*S>6 and 6*r*r<1:
+                    assert r*(24+32*S+4*S*S)<32+8*S
+                scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def interval(x):
+        q=10**12;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));rng=Random(93)
+    complex_checks=violations=between=0
+    for j in range(18000):
+        factors=[(Q(rng.randrange(6 if j<8000 else 15,21),20),Q(rng.randrange(-8 if j<8000 else -4,9 if j<8000 else 5),20)) for _ in range(4)]
+        if j>=16000:
+            factors=[(Q(rng.randrange(18,21),20),Q(rng.randrange(-2,3),20)) for _ in range(3)]+[(Q(rng.randrange(-6,1),20),Q(rng.randrange(-2,3),20))]
+        if any(sq(x)>1 for x in factors):continue
+        s=zero;e2=zero
+        for i,a in enumerate(factors):
+            s=add(s,a)
+            for b in factors[:i]:e2=add(e2,mul(a,b))
+        u=(Q(rng.randrange(1,22),40),Q(rng.randrange(-5,6),40)) if j<16000 else (s[0]/sq(s),-s[1]/sq(s))
+        us=mul(u,s)
+        poly=[zero,scale(u,-1),one]
+        for f in factors:
+            nxt=[zero]*(len(poly)+1)
+            for i,c in enumerate(poly):
+                nxt[i]=add(nxt[i],c);nxt[i+1]=add(nxt[i+1],mul(c,f))
+            poly=nxt
+        assert poly[1]==scale(u,-1) and poly[2]==sub(one,us) and poly[3]==sub(s,mul(u,e2))
+        S2,r2,T2=sq(s),sq(poly[1]),sq(poly[2]);lhs=sq(poly[3]);gap=lhs-w1*w1*r2-w2*w2*T2
+        if gap>0 and gap*gap>(2*w1*w2)**2*r2*T2:
+            sl,sh=interval(S2);rl,rh=interval(r2);tl,th=interval(T2)
+            assert 6<S2 and 6*r2<1 and rh<Q(1,2)
+            assert th<1-2*rh
+            assert 2*(4-sl)*th<rl*(S2-6)
+            assert 2*(4-sl)<rl*(8*sl-S2-6)
+            assert (24+S2)*rh+(32-3*sl)*th<5*sl
+            assert rh*(24+32*sh-2*S2)<32+2*sl
+            assert ((24+S2)*rh+32*th)**2<S2*(40+24*T2-15*r2*S2)
+            assert rh*(24+32*sh+4*S2)<32+8*sl
+            violations+=1
+            if S2<=8:between+=1
+        complex_checks+=1
+    assert nonv>100 and violations>100 and between>0
+    total=2+scalar+complex_checks
+    print(f'PASS: 1 actual Goodman weight audit; 1 old-transfer counterexample; {scalar} corrected scalar comparisons ({nonv} nonvacuous); {complex_checks} actual coefficient/phase comparisons ({violations} strict violations; {between} with first moment squared <= 8; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -4056,3 +4137,4 @@ if __name__=='__main__':
     revision90_checks()
     revision91_checks()
     revision92_checks()
+    revision93_checks()

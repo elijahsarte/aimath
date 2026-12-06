@@ -1803,3 +1803,6 @@ public import Goodman.Global.Batch92Promotion
 #check Goodman.target_moment_variance_tail
 #print axioms Goodman.target_batch92_expansion_certificate
 #check Goodman.target_batch92_expansion_certificate
+
+#print axioms Goodman.third_row_goodman_bound
+#check Goodman.third_row_goodman_bound

@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 85 (R84 certified; new hybrid batch)
+# GoodmanResearch — revision 86 (R84 certified; hybrid candidate 2)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R84 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R85 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -596,3 +596,8 @@ R83 host arithmetic and regression tests passed. Four repaired modules compiled;
 ## Revision 85 — new hybrid batch after certified R84
 
 R84 host strict PASS: 149 Lean sources, 856 standard-axiom audits, 78 exact groups. All cumulative R74–R82 results audited; batch reset. R85 adds exact cleared-denominator relative weight gap identities and a phase-cone zero-pair boundary ratio. Combined with the R84 strong quartic boundary ratio, the normalized fourth-row violation hypotheses force a full-polynomial radial norm drop at an aligned direction, bounded by 392/405. The new results are candidates only; the norm comparison by itself is not a valence contradiction. The unchanged Python-only entry point and full gate remain in force.
+
+
+## Revision 86 — absolute boundary and majorant normalization
+
+R85 host Python candidate 1/8 PASS: 151 Lean sources, 863 scheduled audits, 79 exact groups; no new Lean certification. R86 adds the exact quadratic correction to the adjusted majorant and a cleared-denominator uniform normalized error bound. The complex sextic track uses the certified 73/20 concentration threshold to obtain a 49/1600 normalized quartic boundary estimate and the full polynomial bound 49/200 times the first coefficient magnitude. This is a necessary condition for a hypothetical normalized fourth-row violation, not a valence contradiction. Both verification entry points remain unchanged. R84 remains the certified baseline.

@@ -166,6 +166,9 @@ public import Goodman.Global.Batch82Promotion
 public import Goodman.Global.TargetRelativeGap
 public import Goodman.Global.SexticFullBoundaryDrop
 
+public import Goodman.Global.TargetMajorantGap
+public import Goodman.Global.SexticAbsoluteBoundary
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1678,3 +1681,20 @@ public import Goodman.Global.SexticFullBoundaryDrop
 #check Goodman.zero_pair_full_boundary_drop
 #print axioms Goodman.sextic_fourth_counterexample_full_boundary_drop
 #check Goodman.sextic_fourth_counterexample_full_boundary_drop
+
+#print axioms Goodman.target_majorant_quadratic_gap
+#check Goodman.target_majorant_quadratic_gap
+#print axioms Goodman.target_majorant_quadratic_gap_bounds
+#check Goodman.target_majorant_quadratic_gap_bounds
+#print axioms Goodman.target_majorant_normalized_gap
+#check Goodman.target_majorant_normalized_gap
+#print axioms Goodman.four_square_budget_product
+#check Goodman.four_square_budget_product
+#print axioms Goodman.four_reciprocal_boundary_product_strong
+#check Goodman.four_reciprocal_boundary_product_strong
+#print axioms Goodman.quartic_aligned_absolute_boundary
+#check Goodman.quartic_aligned_absolute_boundary
+#print axioms Goodman.zero_pair_absolute_boundary
+#check Goodman.zero_pair_absolute_boundary
+#print axioms Goodman.sextic_fourth_counterexample_absolute_boundary
+#check Goodman.sextic_fourth_counterexample_absolute_boundary

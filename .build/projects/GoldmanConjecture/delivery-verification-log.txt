@@ -1,1 +1,1 @@
-R84 full host gate PASS, 856 axiom declarations independently checked. R85 new arithmetic group PASS (41496 exact checks); static coverage PASS; 66 recoverable hashes match. Full suite and Lean not run locally.
+R85 host Python-only gate PASS (1/8). R86 new arithmetic group PASS (33059 exact checks); static coverage PASS; 68 recoverable hashes match. Full suite and Lean not run locally.

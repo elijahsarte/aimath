@@ -3569,6 +3569,47 @@ def revision85_checks():
     print(f'PASS: {ceiling} relative ceiling gap identities; {order} relative order gap identities; {phase} phase cone ratios; {alignment} rotated alignment identities; {drop} full polynomial radial drops (total {total})')
     return total
 
+def revision86_checks():
+    from itertools import product
+    from random import Random
+    gaps=bounds=normalized=budget=quartic=full=0
+    for p in range(1,19):
+        for n in range(p+1,p+5):
+            for t in range(6):
+                m=n+t
+                J=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                for jet in ([int(k==i) for k in range(1,p+1)] for i in range(1,p+1)):
+                    B=sum(d(p,k,m)*jet[k-1] for k in range(1,p+1))
+                    A=sum((m*m-k*k)*d(p,k,m)*jet[k-1] for k in range(1,p+1))
+                    A0=sum((n*n-k*k)*d(p,k,n)*jet[k-1] for k in range(1,p+1))
+                    E=m*m*B-A
+                    assert E==sum(k*k*d(p,k,m)*jet[k-1] for k in range(1,p+1));gaps+=1
+                    assert B<=E<=p*p*B;bounds+=1
+                    assert A==J*A0 and (m*m-p*p)*E<=p*p*A;normalized+=1
+    for x,y,z,w in product(range(11),repeat=4):
+        assert 16*x*y*z*w<=(x*x+y*y+z*z+w*w)**2;budget+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    one=(Q(1),Q(0));rng=Random(86)
+    for i in range(8000):
+        q=Q(rng.randrange(-15,16),16);e=((1-q*q)/(1+q*q),2*q/(1+q*q));ec=(e[0],-e[1])
+        ys=[Q(rng.randrange(-7,8),40) for _ in range(3)];ys.append(-sum(ys))
+        zs=[(Q(rng.randrange(36,41),40),y) for y in ys]
+        if any(sq(a)>1 for a in zs) or sum(a[0] for a in zs)<Q(73,20):continue
+        R=[mul(ec,a) for a in zs];z=scale(e,-1);v=one
+        for a in R:v=mul(v,add(one,mul(a,z)))
+        assert sq(v)<=Q(49,1600)**2;quartic+=1
+        u=mul(e,(Q(rng.randrange(15,33),100),Q(rng.randrange(-8,9),100)))
+        assert sq(u)>=Q(1,49)
+        P=mul(mul(z,add(z,scale(u,-1))),v)
+        assert sq(P)<=Q(49,200)**2*sq(u);full+=1
+    assert quartic==full and full>100
+    total=gaps+bounds+normalized+budget+quartic+full
+    print(f'PASS: {gaps} exact majorant gaps; {bounds} quadratic gap bounds; {normalized} normalized gap comparisons; {budget} four-square product certificates; {quartic} absolute quartic bounds; {full} absolute full polynomial bounds (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3649,3 +3690,4 @@ if __name__=='__main__':
     revision81_checks()
     revision82_checks()
     revision85_checks()
+    revision86_checks()

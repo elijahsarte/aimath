@@ -259,3 +259,7 @@ Added concrete edited-template representatives 22 and 43 (normalized roots 67375
 ## R28 — simultaneous general-order and order-23 tracks
 
 General: arbitrary odd-order row parity normalization preserves determinant square; orders 3 modulo 4 admit exact Gram energy decomposition with t=(g+1)/4. Induction over arbitrary lists of orthogonal seed orders proves exact maxima at their products. Order 23: the full lattice penalty sum of t(t-1), including diagonal, is at most 809 above the record. This retains every severity tier. R27 remains the certified baseline until R28 compiles. No general conjecture is claimed.
+
+
+## R29
+Repair list-product induction by rewriting the goal before applying the existing certified constructors, remove the redundant tactic combinator, and separate the diagonal parity penalty at arbitrary orders. At order 23 the diagonal contributes 690, leaving an ordered off-diagonal budget of 119. New proofs await host compilation.

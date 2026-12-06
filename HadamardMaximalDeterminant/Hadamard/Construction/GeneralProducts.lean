@@ -11,11 +11,13 @@ theorem orthogonal_list_product (ns : List ℕ)
     ∃ A : ZMatrix ns.prod, orthogonalSigns (Fin ns.prod) A := by
   induction ns with
   | nil =>
-    simpa using sylvester_exists 0
+    rw [List.prod_nil]
+    exact sylvester_exists 0
   | cons n ns ih =>
     obtain ⟨A,hA⟩ := h n (by simp)
     obtain ⟨B,hB⟩ := ih (fun m hm => h m (by simp [hm]))
-    simpa only [List.prod_cons] using orthogonal_product_exists hA hB
+    rw [List.prod_cons]
+    exact orthogonal_product_exists hA hB
 
 theorem exact_maximum_list_product (ns : List ℕ) (hp : 0 < ns.prod)
     (h : ∀ n ∈ ns, ∃ A : ZMatrix n, orthogonalSigns (Fin n) A) :

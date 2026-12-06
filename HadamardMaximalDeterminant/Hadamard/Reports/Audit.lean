@@ -693,3 +693,6 @@ public import Hadamard.Construction.GeneralProducts
 #print axioms Hadamard.order23_exact_lattice_budget
 #print axioms Hadamard.orthogonal_list_product
 #print axioms Hadamard.exact_maximum_list_product
+
+#print axioms Hadamard.parity_penalty_split
+#print axioms Hadamard.order23_offdiag_parity_budget

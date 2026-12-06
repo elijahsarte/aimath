@@ -66,7 +66,7 @@ theorem gram_parity_energy_exact {n : ℕ} (A : ZMatrix n)
       intro j _
       simpa only [mul_assoc] using parity_index_identity (gram A i j) (hm i j)
     _ = _ := by
-      simp [Finset.sum_add_distrib, ← Finset.mul_sum, pow_two] <;> ring
+      simp [Finset.sum_add_distrib, ← Finset.mul_sum, pow_two]; ring
 
 -- The order-23 search now has an exact, rather than two-tier, lattice budget.
 theorem order23_exact_lattice_budget {A : ZMatrix 23} (hA : IsSign A)
@@ -77,6 +77,40 @@ theorem order23_exact_lattice_budget {A : ZMatrix 23} (hA : IsSign A)
   have he := gram_parity_energy_exact A hm
   unfold totalGram23 at hs
   norm_num at he
+  omega
+
+-- Remove the unavoidable diagonal contribution at every order.
+def offdiagParityPenalty {n : ℕ} (A : ZMatrix n) : ℤ :=
+  ∑ i, ∑ j, if i = j then 0 else parityIndex (gram A i j)*(parityIndex (gram A i j)-1)
+
+theorem parity_penalty_split {n : ℕ} {A : ZMatrix n} (hA : IsSign A) :
+    (∑ i, ∑ j, parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) =
+      offdiagParityPenalty A + (n : ℤ)*(parityIndex (n : ℤ)*(parityIndex (n : ℤ)-1)) := by
+  have hr (i : Fin n) : (∑ j, parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) =
+      (∑ j, if i = j then 0 else parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) +
+      parityIndex (n : ℤ)*(parityIndex (n : ℤ)-1) := by
+    calc
+      _ = ∑ j : Fin n, ((if i = j then 0 else parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) +
+          (if i = j then parityIndex (n : ℤ)*(parityIndex (n : ℤ)-1) else 0)) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        by_cases h : i = j
+        · subst j
+          simp [gram_diag hA]
+        · simp [h]
+      _ = _ := by simp [Finset.sum_add_distrib, eq_comm]
+  unfold offdiagParityPenalty
+  calc
+    _ = ∑ i : Fin n, ((∑ j, if i = j then 0 else parityIndex (gram A i j)*(parityIndex (gram A i j)-1)) +
+        parityIndex (n : ℤ)*(parityIndex (n : ℤ)-1)) := Finset.sum_congr rfl (fun i _ => hr i)
+    _ = _ := by simp [Finset.sum_add_distrib, mul_assoc]
+
+theorem order23_offdiag_parity_budget {A : ZMatrix 23} (hA : IsSign A)
+    (hm : ∀ i j, (gram A i j)%4=3) (hlarge : 2^22*662671875 < score A) :
+    offdiagParityPenalty A ≤ 119 := by
+  have hb := order23_exact_lattice_budget hA hm hlarge
+  rw [parity_penalty_split hA] at hb
+  norm_num [parityIndex] at hb
   omega
 
 end Hadamard

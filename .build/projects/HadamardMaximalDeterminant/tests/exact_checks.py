@@ -220,4 +220,13 @@ from r27_checks import verify as verify_r27
 checks += verify_r27(ROOT, bareiss, dot, rng)
 from r28_checks import verify as verify_r28
 checks += verify_r28(ROOT, bareiss, dot, rng)
+for n in range(3,40,4):
+    for _ in range(8):
+        A=[[rng.choice((-1,1)) for j in range(n)] for i in range(n)]
+        G=[[dot(r,s) for s in A] for r in A]
+        f=lambda x: ((x+1)//4)*(((x+1)//4)-1)
+        assert sum(f(x) for r in G for x in r)==sum(f(G[i][j]) for i in range(n) for j in range(n) if i!=j)+n*f(n)
+        checks+=1
+assert 809-23*6*5==119
+checks+=1
 print(f'PASS: {checks} cumulative independent exact checks (not a Lean build)')

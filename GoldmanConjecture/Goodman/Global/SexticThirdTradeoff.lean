@@ -9,7 +9,7 @@ namespace Goodman
 
 /-- A strict third-row violation forces coupled moment, phase and radius constraints. -/
 theorem reciprocal_third_tradeoff_scalar (s r t : ℝ)
-    (hs : 0 ≤ s) (hs4 : s ≤ 4) (hr : 0 ≤ r) (ht : 0 ≤ t)
+    (hs : 0 ≤ s) (hs4 : s ≤ 4) (_hr : 0 ≤ r) (_ht : 0 ≤ t)
     (htri : 1 ≤ r*s+t)
     (hbad : 5*r+4*t < s*(5+3*t)/8+r*(16-s^2)/8) :
     2*(4-s)*t < r*(s^2-6) ∧ 2*(4-s) < r*(8*s-s^2-6) ∧

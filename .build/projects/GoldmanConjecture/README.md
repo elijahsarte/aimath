@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 93 (full-gate correction)
+# GoodmanResearch — revision 94 (strict linter repair)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R92 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R93 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -636,3 +636,8 @@ R91 host Python candidate 7/8 PASS: 163 Lean sources, 907 scheduled audits, 85 e
 ## Revision 93 — repair the actual third Goodman row and strict Lean warnings
 
 R92 full host arithmetic PASS; Lean failed in SexticThirdAdaptive because the formal Goodman row is 5|a1|+4|a2|, not 6|a1|+4|a2|. Nine new modules compiled, five dependents were blocked, and two modules had unnecessary tactic-sequence warnings. R87--R92 third-row claims using six are only auxiliary six-weight comparisons and must NOT be interpreted as actual Goodman restrictions. For example, reciprocal factors (1,1,1,-1/5), u=5/14 give S²=196/25<8 and a strict actual third-row violation (no bivalence claimed). R93 rederives affected candidate statements with the actual row: S²>6, 6r²<1, T<1-2r, 2(4-S)T<r(S²-6), ((24+S²)r+32T)²<S²(40+24T²-15r²S²), and r(24+32S+4S²)<32+8S. Adds named formal weight audit and exact tests computing weights and polynomial coefficients independently. Corrected the two observed linter warnings and analogous downstream syntax. General-order moment and fourth-row mathematical statements are unchanged. Both verifier entry points and all historical arithmetic checks remain intact. Historical six-weight tests are not evidence for the actual third row; the new R93 group checks that row. R84 is still the last strictly certified baseline. Full host verification required, not a new Python-only batch.
+
+
+## Revision 94 — final strict linter repair
+
+R93 host: all 87 exact groups passed, including 72,493 corrected actual-row checks. Lake built successfully (18,619 jobs, 164/164 project sources, 10 updated, 154 unchanged, zero absent). The printed audit contains all 913 expected declarations with only allowed standard axioms, independently checked against the existing audit validator. The strict gate failed solely because `reciprocal_third_tradeoff_scalar` declared unused nonnegativity arguments `hr` and `ht`. Rename those binders `_hr` and `_ht` as recommended by Lean's linter; retain their types and every mathematical conclusion and proof body. Calls are positional. No linter is disabled. No new mathematical result is introduced. R84 remains the last strict certified checkpoint until the unchanged full host gate passes. The 57 post-R84 declarations have compiled and appeared in the R93 audit, but are not yet promoted by the project gate. R94 changes one Lean source only; all exact test groups, audit entries and verification scripts remain identical. Preserve incremental build artifacts.

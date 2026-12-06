@@ -1,1 +1,1 @@
-R62 host strict PASS: 121 sources, 671 audited declarations. R63 new exact checks PASS: 9965. Changed manifest hashes, audit declaration order, Python AST and forbidden shortcut scan verified. New Lean proofs not compiled locally.
+R63 host strict FAILED (two proof modules), arithmetic PASS. R63 exact group replay PASS 9965; R64 new group PASS 10207. Audit names and changed manifest hashes checked. Lean kernel verification pending.

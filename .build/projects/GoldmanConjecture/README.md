@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 63 (incremental patch)
+# GoodmanResearch — revision 64 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R62 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R63 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -451,3 +451,6 @@ TenNearCutoff proves an exact-degree theorem at p>=7 and degree p+10, with an ex
 SexticQuarterCrossings extends the collective two-conjugate-pair exclusion from a+A>=93/50 to a+A>=11/6 for strictly positive u<=2/3. The new proof uses a quarter ratio at -1 and -1/2 and the strict gap u/4; the zero-radius endpoint is not claimed. The normalized first-coefficient identity follows from the supplied quartic factorization, so the boundary transfer no longer requires the separate identity hypothesis. The factorization itself and reciprocal norm bounds remain explicit hypotheses.
 
 New exact checks: 9965. Only new arithmetic group executed locally. 15 new audited theorems; expected 123 Lean sources and 686 audits. No earlier mathematical modules changed. Local Lean and full checkout unavailable; host kernel verification pending. Full conjecture remains open.
+
+## Revision 64
+Repairs both R63 failing modules without changing their existing statements. Adds a normalized linear-factor low-coefficient identity and complementary conjugate-pair fourth-row scalar theorem. Host Lean verification pending.

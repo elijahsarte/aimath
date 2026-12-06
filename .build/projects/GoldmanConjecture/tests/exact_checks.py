@@ -2859,6 +2859,29 @@ def revision63_checks():
     print(f'PASS: {finite} surviving ten-factor weights; {ratios} quarter ratios; {crossings} strict crossing samples; {coeffs} normalized coefficient identities (total {total})')
     return total
 
+def revision64_checks():
+    # Exact certificate for the complementary conjugate-pair fourth row.
+    n=0
+    for j in range(21):
+        for k in range(21):
+            a,A=1-Q(j,80),1-Q(k,80)
+            c=2*(a+A)
+            if not Q(7,2)<=c<=Q(11,3): continue
+            assert c+c**3/4<16
+            for t in range(3):
+                for T in range(3):
+                    b=a*a+(1-a*a)*Q(t,2); B=A*A+(1-A*A)*Q(T,2)
+                    for v in range(9):
+                        u=Q(v,25)
+                        q=b+B+4*a*A-u*2*(a*B+A*b)
+                        assert 0<=q<=2-u*c+c*c/4
+                        assert abs(q)<=16*u+10*abs(1-u*c)
+                        n+=1
+    assert n>0
+    assert Q(11,3)+Q(11,3)**3/4==Q(1727,108)<16
+    print(f'PASS: {n} complementary conjugate fourth-row checks and 1 endpoint certificate (total {n+1})')
+    return n+1
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2921,3 +2944,4 @@ if __name__=='__main__':
     revision61_checks()
     revision62_checks()
     revision63_checks()
+    revision64_checks()

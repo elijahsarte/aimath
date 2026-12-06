@@ -34,49 +34,56 @@ theorem ten_weight_above_cutoff_7 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 7)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 7 i < k) :
     tenPairWeight ((7 : ℝ)+1-k) i ≤ D 7 k (7+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_8 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 8)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 8 i < k) :
     tenPairWeight ((8 : ℝ)+1-k) i ≤ D 8 k (8+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_9 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 9)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 9 i < k) :
     tenPairWeight ((9 : ℝ)+1-k) i ≤ D 9 k (9+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_10 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 10)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 10 i < k) :
     tenPairWeight ((10 : ℝ)+1-k) i ≤ D 10 k (10+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_11 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 11)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 11 i < k) :
     tenPairWeight ((11 : ℝ)+1-k) i ≤ D 11 k (11+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_12 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 12)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 12 i < k) :
     tenPairWeight ((12 : ℝ)+1-k) i ≤ D 12 k (12+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 set_option maxHeartbeats 5000000 in
 theorem ten_weight_above_cutoff_13 (k i : ℕ) (hk : 0 < k) (hkp : k ≤ 13)
     (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput 13 i < k) :
     tenPairWeight ((13 : ℝ)+1-k) i ≤ D 13 k (13+i) := by
   interval_cases i <;> interval_cases k <;>
-    norm_num [tenBadInput,tenPairWeight,D,Nat.factorial] at hgood ⊢
+    norm_num [tenBadInput] at hgood <;>
+    norm_num [tenPairWeight,D,Nat.factorial]
 
 theorem ten_weight_above_cutoff (p k i : ℕ) (hp : 7 ≤ p) (hk : 0 < k)
     (hkp : k ≤ p) (hi : 0 < i) (hi' : i ≤ 10) (hgood : tenBadInput p i < k) :

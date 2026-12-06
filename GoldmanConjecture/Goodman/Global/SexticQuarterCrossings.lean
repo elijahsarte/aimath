@@ -113,15 +113,38 @@ theorem sum_conjugate_quarter_exterior_sextic_not_bivalent (u a b A B : ℝ)
     (by linarith only [hhalf]) hratio hpos
 
 
-/-- Coefficients zero and one of a product of linear factors: the first
-moment identity is a consequence of the factorization, not an extra hypothesis. -/
+/-- The first two coefficients after multiplication by a normalized linear factor. -/
+theorem normalized_linear_factor_low_coeffs (R : Polynomial ℂ) (t : ℂ) :
+    (R*(1+C t*X)).coeff 0 = R.coeff 0 ∧
+    (R*(1+C t*X)).coeff 1 = R.coeff 1+t*R.coeff 0 := by
+  have he : R*(1+C t*X) = R+X*(C t*R) := by ring
+  rw [he]
+  constructor
+  · simp
+  · rw [coeff_add,show (X*(C t*R)).coeff 1 = (C t*R).coeff 0 from coeff_X_mul (C t*R) 0,coeff_C_mul]
+
+/-- The normalized first moment identity follows from the factorization. -/
 theorem quartic_normalized_first_identity (Q : Polynomial ℂ) (a b c d : ℂ)
     (hfac : Q = C (Q.coeff 0)*(1+C a*X)*(1+C b*X)*(1+C c*X)*(1+C d*X)) :
     Q.coeff 1 = (a+b+c+d)*Q.coeff 0 := by
-  conv_lhs => rw [hfac]
-  norm_num [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ,
-    Finset.sum_range_succ, Polynomial.coeff_add, Polynomial.coeff_X, Polynomial.coeff_C]
-  <;> ring
+  let R0 := C (Q.coeff 0)
+  let R1 := R0*(1+C a*X)
+  let R2 := R1*(1+C b*X)
+  let R3 := R2*(1+C c*X)
+  have h1 := normalized_linear_factor_low_coeffs R0 a
+  have h2 := normalized_linear_factor_low_coeffs R1 b
+  have h3 := normalized_linear_factor_low_coeffs R2 c
+  have h4 := normalized_linear_factor_low_coeffs R3 d
+  change R1.coeff 0 = R0.coeff 0 ∧ R1.coeff 1 = R0.coeff 1+a*R0.coeff 0 at h1
+  change R2.coeff 0 = R1.coeff 0 ∧ R2.coeff 1 = R1.coeff 1+b*R1.coeff 0 at h2
+  change R3.coeff 0 = R2.coeff 0 ∧ R3.coeff 1 = R2.coeff 1+c*R2.coeff 0 at h3
+  have he : Q = R3*(1+C d*X) := hfac
+  have hzero : R0.coeff 0 = Q.coeff 0 := by simp [R0]
+  have hone : R0.coeff 1 = 0 := by simp [R0]
+  calc
+    Q.coeff 1 = (R3*(1+C d*X)).coeff 1 := congrArg (fun R : Polynomial ℂ => R.coeff 1) he
+    _ = R3.coeff 1+d*R3.coeff 0 := h4.2
+    _ = (a+b+c+d)*Q.coeff 0 := by rw [h3.2,h3.1,h2.2,h2.1,h1.2,h1.1,hzero,hone]; ring
 
 /-- Remove the independently supplied first-coefficient identity from the
 complex boundary-value transfer. -/
@@ -135,6 +158,63 @@ theorem sextic_fourth_boundary_from_factorization (P Q : Polynomial ℂ) (u a b 
       ‖P.eval (-e)‖ < ‖P.coeff 1‖/2 := by
   exact sextic_fourth_exists_small_polynomial_boundary_value P Q u a b c d hf hdeg hE hq
     (quartic_normalized_first_identity Q a b c d hfac) hfac ha hb hc hd hbad
+
+/-- Complementary algebraic fourth-row bound for two conjugate pairs below the
+crossing threshold, expressed in the normalized real coefficients. -/
+theorem conjugate_pair_fourth_scalar_bound (u a b A B : ℝ)
+    (hu0 : 0 ≤ u) (hu1 : u ≤ 8/25)
+    (ha : a ≤ 1) (hA : A ≤ 1) (hab : a^2 ≤ b) (hAB : A^2 ≤ B)
+    (hb : b ≤ 1) (hB : B ≤ 1) (hs0 : 7/2 ≤ 2*(a+A))
+    (hs1 : 2*(a+A) ≤ 11/3) :
+    |b+B+4*a*A-u*(2*(a*B+A*b))| ≤ 16*u+10*|1-u*(2*(a+A))| := by
+  let s : ℝ := 2*(a+A)
+  have hs : 7/2 ≤ s := hs0
+  have hsu : s ≤ 11/3 := hs1
+  have hsp : 0 < s := by linarith only [hs]
+  have ha0 : 0 ≤ a := by linarith only [hs0,hA]
+  have hA0 : 0 ≤ A := by linarith only [hs0,ha]
+  have hb0 : 0 ≤ b := le_trans (sq_nonneg a) hab
+  have hB0 : 0 ≤ B := le_trans (sq_nonneg A) hAB
+  have hua : 0 ≤ 1-2*u*a := by
+    have h := mul_le_mul_of_nonneg_left ha hu0
+    linarith only [h,hu1]
+  have huA : 0 ≤ 1-2*u*A := by
+    have h := mul_le_mul_of_nonneg_left hA hu0
+    linarith only [h,hu1]
+  have hq0 : 0 ≤ b+B+4*a*A-u*(2*(a*B+A*b)) := by
+    nlinarith only [mul_nonneg hb0 huA,mul_nonneg hB0 hua,mul_nonneg ha0 hA0]
+  have hq : b+B+4*a*A-u*(2*(a*B+A*b)) ≤ 2-u*s+s^2/4 := by
+    dsimp only [s]
+    nlinarith only [mul_le_mul_of_nonneg_right hb huA,
+      mul_le_mul_of_nonneg_right hB hua,sq_nonneg (a-A)]
+  have hcube : s^3 ≤ (11/3 : ℝ)^3 := by
+    have h := mul_nonneg (sub_nonneg.mpr hsu)
+      (add_nonneg (add_nonneg (sq_nonneg (11/3 : ℝ)) (mul_nonneg (by norm_num) (le_of_lt hsp))) (sq_nonneg s))
+    nlinarith only [h]
+  have hgap : s+s^3/4 < 16 := by linarith only [hsu,hcube]
+  have hratio : 16+s ≤ 10*s := by linarith only [hs]
+  have habs := mul_le_mul_of_nonneg_left (le_abs_self (1-u*s))
+    (show 0 ≤ 16+s by linarith only [hsp])
+  have hmul := mul_le_mul_of_nonneg_right hratio (abs_nonneg (1-u*s))
+  have hqmul := mul_le_mul_of_nonneg_left hq (le_of_lt hsp)
+  have hgoal : s*(b+B+4*a*A-u*(2*(a*B+A*b))) ≤ s*(16*u+10*|1-u*s|) := by
+    nlinarith only [habs,hmul,hqmul,hgap]
+  rw [abs_of_nonneg hq0]
+  exact (mul_le_mul_iff_of_pos_left hsp).mp hgoal
+
+/-- The complementary crossing and scalar estimates together cover the large
+first-moment two-conjugate-pair family at the certified fourth-row radius. -/
+theorem bivalent_conjugate_pair_fourth_scalar_bound (u a b A B : ℝ)
+    (hu0 : 0 < u) (hu1 : u ≤ 8/25)
+    (ha : a ≤ 1) (hA : A ≤ 1) (hab : a^2 ≤ b) (hAB : A^2 ≤ B)
+    (hb : b ≤ 1) (hB : B ≤ 1) (hs : 7/2 ≤ 2*(a+A))
+    (hv : AtMostValent 2 (fun z : ℂ => z*(z-(u : ℂ))*(1+2*(a : ℂ)*z+(b : ℂ)*z^2)*
+      (1+2*(A : ℂ)*z+(B : ℂ)*z^2))) :
+    |b+B+4*a*A-u*(2*(a*B+A*b))| ≤ 16*u+10*|1-u*(2*(a+A))| := by
+  by_cases h : 11/6 ≤ a+A
+  · exact False.elim (sum_conjugate_quarter_exterior_sextic_not_bivalent u a b A B hu0
+      (by linarith only [hu1]) ha hA hab hAB hb hB h hv)
+  exact conjugate_pair_fourth_scalar_bound u a b A B (le_of_lt hu0) hu1 ha hA hab hAB hb hB hs (by linarith only [h])
 
 end Goodman
 end

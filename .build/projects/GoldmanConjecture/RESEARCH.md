@@ -878,3 +878,13 @@ TenNearCutoff proves an exact-degree theorem at p>=7 and degree p+10, with an ex
 SexticQuarterCrossings extends the collective two-conjugate-pair exclusion from a+A>=93/50 to a+A>=11/6 for strictly positive u<=2/3. The new proof uses a quarter ratio at -1 and -1/2 and the strict gap u/4; the zero-radius endpoint is not claimed. The normalized first-coefficient identity follows from the supplied quartic factorization, so the boundary transfer no longer requires the separate identity hypothesis. The factorization itself and reciprocal norm bounds remain explicit hypotheses.
 
 New exact checks: 9965. Only new arithmetic group executed locally. 15 new audited theorems; expected 123 Lean sources and 686 audits. No earlier mathematical modules changed. Local Lean and full checkout unavailable; host kernel verification pending. Full conjecture remains open.
+
+## Revision 64 — repair cutoff and coefficient proofs; complementary conjugate scalar inequality
+
+Host R63 exact arithmetic passed (153.16 s), including 9965 new checks. Strict build failed: TenNearCutoff combined normalization of a contradictory hypothesis and already-closed target, and SexticQuarterCrossings expanded coefficient multiplication into nested antidiagonal sums. 121 prior compiled modules unchanged, two absent, build wall time 36.89 s. R62 remains the latest strict certified revision.
+
+Separate contradictory-hypothesis normalization from surviving weight comparison using all-goals sequencing. Replace coefficient expansion with the identity R(1+C(t)X)=R+X(C(t)R), and propagate coefficients zero and one through four factors. Existing theorem statements unchanged.
+
+For real two-conjugate-pair parameters, let s=2(a+A). At 7/2<=s<=11/3 and 0<=u<=8/25, the normalized fourth coefficient is nonnegative and at most 2-us+s^2/4. The bound s+s^3/4<=1727/108<16 together with 16+s<=10s proves |b+B+4aA-2u(aB+Ab)|<=16u+10|1-us|. For s>=11/3 and positive u the R63 crossing criterion rules out bivalence. Combined theorem covers the large-first-moment real two-conjugate-pair scalar family in the fourth-row radius range. The connection to arbitrary complex exterior quartic factorizations and the unrestricted sextic rows remains open.
+
+Local exact checks: R63 group replay 9965, R64 group 10207. Full arithmetic suite and Lean build not run locally. Expected 123 Lean sources and 689 audit declarations. All R62 certified mathematical modules remain unchanged. No dependency or linter changes.

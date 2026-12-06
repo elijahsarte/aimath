@@ -1,17 +1,17 @@
 {
-  "revision": 63,
-  "status": "NEW_ARITHMETIC_PASS_LEAN_PENDING",
+  "revision": 64,
+  "status": "REPAIR_AND_NEW_ARITHMETIC_PASS_LEAN_PENDING",
   "last_certified_revision": 62,
-  "latest_log_revision": 62,
+  "latest_log_revision": 63,
   "host_math_compiled": false,
   "host_standard_axiom_audit_passed": false,
   "last_certified_audit_count": 671,
-  "manifest_validated": false,
   "changed_hashes_validated": true,
-  "audit_names_validated": 686,
-  "new_arithmetic_checks": 9965,
+  "audit_names_validated": 689,
+  "new_arithmetic_checks": 10207,
+  "replayed_r63_checks": 9965,
   "full_arithmetic_suite_passed": false,
   "lean_verified": false,
   "conjecture_proved": false,
-  "blocker": "Local Lake and full checkout unavailable; new proofs require host verification"
+  "blocker": "Local Lean/Lake and full checkout unavailable; host verification pending"
 }

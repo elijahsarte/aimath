@@ -1267,3 +1267,10 @@ public import Goodman.Global.SexticQuarterCrossings
 #check Goodman.sum_conjugate_quarter_exterior_sextic_not_bivalent
 #check Goodman.quartic_normalized_first_identity
 #check Goodman.sextic_fourth_boundary_from_factorization
+
+#print axioms Goodman.normalized_linear_factor_low_coeffs
+#print axioms Goodman.conjugate_pair_fourth_scalar_bound
+#print axioms Goodman.bivalent_conjugate_pair_fourth_scalar_bound
+#check Goodman.normalized_linear_factor_low_coeffs
+#check Goodman.conjugate_pair_fourth_scalar_bound
+#check Goodman.bivalent_conjugate_pair_fourth_scalar_bound

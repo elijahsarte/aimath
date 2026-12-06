@@ -2961,6 +2961,33 @@ def revision67_checks():
     print(f'PASS: {count} exact deficit weights; {identities} signed balance identities; {transfers} normalized coefficient transfers (total {total})')
     return total
 
+def revision68_checks():
+    certificates=[(7, 2, 3, [71610, 26579, 8204, 1961, 318, 21, -4], [174344, 54658, 9331, -1460, -1519, -454, -60]), (7, 3, 5, [71610, 26579, 8204, 1961, 318, 21, -4], [314176, 13183, -65912, -48464, -18880, -4225, -440]), (7, 4, 3, [71610, 26579, 8204, 1961, 318, 21, -4], [150684, -519944, -537697, -301088, -105889, -22232, -2170]), (8, 2, 3, [163762, 65968, 22393, 6034, 1171, 124, -8, -6], [353488, 90260, -8510, -23689, -13556, -4504, -902, -91]), (8, 3, 3, [163762, 65968, 22393, 6034, 1171, 124, -8, -6], [404652, -357936, -496885, -334376, -147319, -43376, -7914, -696]), (9, 2, 1, [341632, 143430, 49784, 13077, 2090, -36, -130, -41, -8], [295848, 5384, -92774, -84223, -45887, -17242, -4462, -739, -63]), (10, 2, 2, [326372, 133994, 40707, 5512, -2667, -2261, -892, -226, -39, -5], [588732, -793974, -1167536, -926833, -522302, -219359, -68324, -15175, -2198, -165])]
+    gaps=identities=nonvacuous=0
+    for p,i,m,first,later in certificates:
+        delta=[m*a-b for a,b in zip(first,later)]
+        assert m>=0 and len(delta)==p
+        for g in delta:
+            assert g>=0
+            gaps+=1
+        for t in range(43):
+            for h in range(9):
+                b=[Q((t+h*k*k)%29,7) for k in range(1,p+1)]
+                # Include concentrated late coefficients to exercise the implication.
+                if h%3==0:
+                    b=[x/100000 for x in b[:-1]]+[b[-1]+1]
+                f=sum(x*y for x,y in zip(first,b))
+                l=sum(x*y for x,y in zip(later,b))
+                assert m*f-l==sum(x*y for x,y in zip(delta,b))>=0
+                if f<=0:
+                    assert l<=0
+                    nonvacuous+=1
+                identities+=1
+    assert nonvacuous>0
+    total=gaps+identities
+    print(f'PASS: {gaps} exact deficit domination certificates; {identities} signed balance implications ({nonvacuous} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3026,3 +3053,4 @@ if __name__=='__main__':
     revision64_checks()
     revision65_checks()
     revision67_checks()
+    revision68_checks()

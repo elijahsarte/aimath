@@ -49,7 +49,11 @@ theorem bivalent_sextic_conjugate_fourth_transfer (P Q : Polynomial ℂ)
   have hp4 : P.coeff 4 = Q.coeff 2-(u : ℂ)*Q.coeff 3 := by
     rw [hf,mul_assoc]
     change (X*((X-C (u : ℂ))*Q)).coeff (3+1) = _
-    rw [coeff_X_mul,sub_mul,coeff_sub,coeff_C_mul,show (X*Q).coeff 3 = Q.coeff 2 from coeff_X_mul Q 2]
+    have hx : (X*Q).coeff 3 = Q.coeff 2 := coeff_X_mul Q 2
+    have hc : (C (u : ℂ)*Q).coeff 3 = (u : ℂ)*Q.coeff 3 := by rw [coeff_C_mul]
+    have hout : (X*((X-C (u : ℂ))*Q)).coeff (3+1) = ((X-C (u : ℂ))*Q).coeff 3 :=
+      coeff_X_mul ((X-C (u : ℂ))*Q) 3
+    rw [hout,sub_mul,coeff_sub,hx,hc]
   have hp4' : ‖P.coeff 4‖ = |b+B+4*a*A-u*(2*(a*B+A*b))| := by
     rw [hp4,h2,h3]
     have he : ((b+B+4*a*A : ℝ) : ℂ)-(u : ℂ)*((2*(a*B+A*b) : ℝ) : ℂ) =

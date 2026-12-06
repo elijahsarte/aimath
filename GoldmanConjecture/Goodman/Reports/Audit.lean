@@ -128,6 +128,7 @@ public import Goodman.Global.TenNearCutoff
 public import Goodman.Global.SexticQuarterCrossings
 public import Goodman.Global.TenNearFirstDeficits
 public import Goodman.Global.TenNearLowerDeficits
+public import Goodman.Global.TenNearBalanceReduction
 public import Goodman.Global.SexticConjugateTransfer
 
 #print axioms Goodman.atMostValent_one_of_injOn
@@ -1329,3 +1330,20 @@ public import Goodman.Global.SexticConjugateTransfer
 #check Goodman.valence_10_degree_20_row_12_balanced
 #check Goodman.valence_10_degree_20_goodman_all_balances
 #check Goodman.bivalent_sextic_conjugate_fourth_transfer
+
+#print axioms Goodman.valence_7_degree_17_goodman_first_balance
+#check Goodman.valence_7_degree_17_goodman_first_balance
+#print axioms Goodman.valence_7_degree_17_counterexample_first_balance
+#check Goodman.valence_7_degree_17_counterexample_first_balance
+#print axioms Goodman.valence_8_degree_18_goodman_first_balance
+#check Goodman.valence_8_degree_18_goodman_first_balance
+#print axioms Goodman.valence_8_degree_18_counterexample_first_balance
+#check Goodman.valence_8_degree_18_counterexample_first_balance
+#print axioms Goodman.valence_9_degree_19_goodman_first_balance
+#check Goodman.valence_9_degree_19_goodman_first_balance
+#print axioms Goodman.valence_9_degree_19_counterexample_first_balance
+#check Goodman.valence_9_degree_19_counterexample_first_balance
+#print axioms Goodman.valence_10_degree_20_goodman_first_balance
+#check Goodman.valence_10_degree_20_goodman_first_balance
+#print axioms Goodman.valence_10_degree_20_counterexample_first_balance
+#check Goodman.valence_10_degree_20_counterexample_first_balance

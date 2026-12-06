@@ -1,7 +1,3 @@
-R66 host strict PASS: 124 sources, 698 audits.
-R67 new exact group PASS: 3759.
-Static exact/audit coverage PASS: 64 groups, 714 audit names.
-Simulated Python-only routing/failure/status isolation PASS.
-Actual incomplete-checkout and optimized-assertions rejection PASS.
-Static coverage negative tests PASS.
-No local full gate or kernel verification claimed.
+R67 host arithmetic PASS; lower deficit module compiled; sextic rewrite failed.
+R68 new arithmetic PASS: 2765. R67 replay PASS: 3759.
+Static coverage and archive hashes checked. No local full gate or kernel verification claimed.

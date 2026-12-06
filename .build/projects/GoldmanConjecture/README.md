@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 67 (hybrid verification and research patch)
+# GoodmanResearch — revision 68 (proof repair and balance reduction patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R66 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R67 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -482,3 +482,12 @@ The dashboard requested a genuine root verify_python.py entry point. It calls th
 TenNearLowerDeficits provides 11 signed exact-degree exceptional row bounds and four sufficient all-row balance theorems for p=7,8,9,10. SexticConjugateTransfer transfers the already certified real conjugate fourth-row scalar bound to the actual polynomial with explicit normalized coefficient/evaluation assumptions and exterior degree/root hypotheses. It does not prove the general complex sextic. All R66 mathematical source bytes preserved except audit imports/list.
 
 Local: 3759 new exact checks (90 weight certificates, 3157 balance identities, 512 normalized coefficient transfers); static coverage 64 exact groups and 714 audit names; simulated candidate routing/failure propagation/full-status isolation; actual fail-closed incomplete-source and disabled-assertion tests; negative coverage tests. Complete checkout and Lean unavailable locally: full Python gate and Lean gate not claimed for R67. Apply over R66. Expected 126 Lean sources and 714 audits.
+
+
+## Revision 68 — typed sextic rewrite and first-balance reductions
+
+R67 host exact checks and static coverage passed, and TenNearLowerDeficits compiled. SexticConjugateTransfer failed at line 52 due to an ambiguous coefficient rewrite. Replace it with explicitly typed X-shift and constant-multiplication equalities. No change to its statement or to any previously compiled mathematical module.
+
+TenNearBalanceReduction establishes that the first signed deficit balance implies all later balances at p=7,8,9,10 and degree p+10. Componentwise nonnegative differences use multipliers 3,5,3; 3,3; 1; and 2 respectively. Four sufficient all-row bounds and four strict counterexample balance restrictions are added.
+
+Local: R67 3759 exact checks replayed; R68 2765 new exact checks. Full checkout and Lean unavailable locally. Latest full certification R66 (124 sources,698 audits). Expected R68: 127 Lean sources,722 scheduled audits. Python-only entry point unchanged. Apply over R67.

@@ -799,3 +799,13 @@ NearDegreeFurtherTail: candidate unconditional bounds for deg P<=p+7 at p>=6 and
 SexticPhaseRadius: for z=u*q1/q0 and r=|u|, triangle inequality gives |z|<=1+|1-z|. Fourth-row strict violation implies 7r/2<|z| and |1-z|<1-11r/4, so r<8/25, improving the certified upper endpoint 4/11. For either unresolved row use 6r^2<|z|^2, r>0, hence |z|>22r/9, and |1-z|<1-3r/2 to deduce r<36/71 instead of 2/3. Both estimates use arbitrary complex coefficients; they are necessary conditions, not full exclusion. The rational 22/9 is deliberately slightly below sqrt(6). The conjecture remains open.
 
 R55 arithmetic group passed 132 deep-tail weights, 197 sparse weights, 110880 phase-radius samples (29777 fourth-row and 47233 either-row nonvacuous), total 111209. Previous full arithmetic suite passed on host R54. Local Lean and complete checkout unavailable; new proofs and warning fixes pending host verification. 107 source modules and 538 audit declarations scheduled.
+
+## Revision 56 — initial-zero blocks and collective exterior-root crossings
+
+Host R55 strict PASS: 107 source modules, 538 declarations audited with only standard Lean axioms, no warning or error, all arithmetic tests passed (111209 new R55 checks), 7 rebuilt and 100 reused; Lake wall time 58.32 s. R55 is the certified baseline.
+
+NearDegreeInitialZero: all n>p for deg P<=p+7, p>=6, a1..a3=0; deg P<=p+8, p>=6, a1..a5=0; deg P<=p+8, p>=7, a1..a4=0; deg P<=p+9, p>=6, a1..a5=0; and deg P<=p+9, p>=9, a1..a3=0. The surviving envelope weights are compared exactly at the small boundary valences; lower degrees and larger valences use existing certified theorems.
+
+SexticSumCrossings: for real 0<=u<=2/3 and real reciprocal parameters c,d,a,b<=1 with c+d+a+b>=7/2, exclude at-most-bivalence of z(z-u)prod(1+c_j z). Each reciprocal is at least 1/2, but need not be at least 3/5. For two real factors and a conjugate pair, use c,d,a<=1, a^2<=b<=1 and c+d+2a>=7/2, with the same u range. The deficits are nonnegative and sum to at most 1/2. Pair products are at most 1/16, triple products at most 1/216 via (s-1/3)^2(s+1/6)>=0. Hence q(-1)<=1/100, q(-1/2)>=1/16, q(5/6)>=1; the previously certified late common-fiber crossing theorem excludes bivalence. These are sufficient exclusions for specified factorizations, not a classification of all complex sextics.
+
+Local R56 exact checks: 213 sparse envelope weights, 1326 pair-deficit and 23426 triple-deficit comparisons, 6006 real crossing and 18876 mixed crossing comparisons, total 49847. Previous complete suite passed on host R55. Local Lake and full checkout unavailable; new proofs pending kernel verification. No previously certified mathematical source changed; no linters or dependency pins changed. The unrestricted conjecture remains open.

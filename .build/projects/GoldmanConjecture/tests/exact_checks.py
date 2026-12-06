@@ -2474,6 +2474,57 @@ def revision55_checks():
     print(f'PASS: {weights} deep-tail weights; {sparse} sparse weights; {phase} phase-radius samples ({hits4} fourth, {hitsall} either-row nonvacuous; total {total})')
     return total
 
+def revision56_checks():
+    """Exact sparse-input envelope comparisons and collective real-factor certificates."""
+    weights=pair=triple=real=mixed=0
+    def envelope(p,k,m):
+        v=[int(j==k) for j in range(p+1)]
+        for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+        U=sum((p+1-j)*x for j,x in enumerate(v))
+        a=v+[U+sum(v),U]+[0]*(m-2)
+        for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+        return a
+    for m,lo,hi,cut in ((7,6,7,4),(8,6,8,6),(8,7,8,5),(9,6,10,6),(9,9,10,4)):
+        for p in range(lo,hi):
+            for k in range(cut,p+1):
+                a=envelope(p,k,m)
+                for i in range(1,m+1):
+                    assert a[p+i]<=d(p,k,p+i); weights+=1
+    for i in range(51):
+        x=Q(i,100)
+        for j in range(51-i):
+            y=Q(j,100)
+            assert x*y<=Q(1,16); pair+=1
+            for k in range(51-i-j):
+                t=Q(k,100)
+                assert x*y*t<=Q(1,216); triple+=1
+    for i in range(11):
+        for j in range(11-i):
+            for k in range(11-i-j):
+                for l in range(11-i-j-k):
+                    cs=[1-Q(t,20) for t in (i,j,k,l)]
+                    q=lambda x: prod(1+c*x for c in cs)
+                    neg,half,pos=(q(x) for x in (-1,Q(-1,2),Q(5,6)))
+                    assert neg<=Q(1,256) and half>=Q(1,16) and pos>=1
+                    for u in (Q(0),Q(1,7),Q(1,4),Q(8,25),Q(36,71),Q(2,3)):
+                        g0=(1+u)*neg; g1=Q(1,2)*(Q(1,2)+u)*half; g2=Q(5,6)*(Q(5,6)-u)*pos
+                        assert max(g0,0)<min(g1,g2); real+=1
+    for i in range(11):
+        for j in range(11-i):
+            for k in range(11-i-j):
+                c=1-Q(i,20); e=1-Q(j,20); a=1-Q(k,40)
+                for t in range(11):
+                    b=a*a+(1-a*a)*Q(t,10)
+                    q=lambda x: (1+c*x)*(1+e*x)*(1+2*a*x+b*x*x)
+                    neg,half,pos=(q(x) for x in (-1,Q(-1,2),Q(5,6)))
+                    assert neg<=Q(1,216) and half>=Q(1,16) and pos>=1
+                    for u in (Q(0),Q(1,7),Q(1,4),Q(8,25),Q(36,71),Q(2,3)):
+                        g0=(1+u)*neg; g1=Q(1,2)*(Q(1,2)+u)*half; g2=Q(5,6)*(Q(5,6)-u)*pos
+                        assert max(g0,0)<min(g1,g2); mixed+=1
+    total=weights+pair+triple+real+mixed
+    print(f'PASS: {weights} sparse envelope weights; {pair} pair-deficit and {triple} triple-deficit bounds; {real} collective real crossings; {mixed} collective mixed crossings (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2528,3 +2579,4 @@ if __name__=='__main__':
     revision53_checks()
     revision54_checks()
     revision55_checks()
+    revision56_checks()

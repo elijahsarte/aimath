@@ -107,6 +107,8 @@ public import Goodman.Global.NearDegreeDeepTail
 public import Goodman.Global.SexticPhaseCone
 public import Goodman.Global.NearDegreeFurtherTail
 public import Goodman.Global.SexticPhaseRadius
+public import Goodman.Global.NearDegreeInitialZero
+public import Goodman.Global.SexticSumCrossings
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -942,3 +944,35 @@ public import Goodman.Global.SexticPhaseRadius
 #check Goodman.sextic_fourth_counterexample_radius_sharp
 #check Goodman.sextic_all_phase_radius
 #check Goodman.bivalent_sextic_counterexample_radius_sharp
+
+#print axioms Goodman.seven_pair_weight_rows_missing_three
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_missing_three
+#print axioms Goodman.eight_pair_weight_rows_missing_five
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_missing_five
+#print axioms Goodman.eight_pair_weight_rows_missing_four
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_missing_four
+#print axioms Goodman.nine_pair_weight_rows_missing_five
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_missing_five
+#print axioms Goodman.nine_pair_weight_rows_missing_three
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_missing_three
+#print axioms Goodman.real_late_small_boundary_not_bivalent
+#print axioms Goodman.pair_deficit_product_le
+#print axioms Goodman.triple_deficit_product_le
+#print axioms Goodman.sum_separated_exterior_sextic_not_bivalent
+#print axioms Goodman.sum_mixed_exterior_sextic_not_bivalent
+
+#check Goodman.seven_pair_weight_rows_missing_three
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_missing_three
+#check Goodman.eight_pair_weight_rows_missing_five
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_missing_five
+#check Goodman.eight_pair_weight_rows_missing_four
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_missing_four
+#check Goodman.nine_pair_weight_rows_missing_five
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_missing_five
+#check Goodman.nine_pair_weight_rows_missing_three
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_missing_three
+#check Goodman.real_late_small_boundary_not_bivalent
+#check Goodman.pair_deficit_product_le
+#check Goodman.triple_deficit_product_le
+#check Goodman.sum_separated_exterior_sextic_not_bivalent
+#check Goodman.sum_mixed_exterior_sextic_not_bivalent

@@ -1,6 +1,6 @@
 {
-  "revision": 26,
-  "lean_verified": false,
+  "revision": 27,
+  "lean_verified": true,
   "conjecture_proved": false,
-  "status": "FAILED"
+  "status": "PASS"
 }

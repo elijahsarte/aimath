@@ -120,6 +120,9 @@ public import Goodman.Global.SexticReciprocalDispersion
 public import Goodman.Global.NearDegreeFirstBalance
 public import Goodman.Global.SexticReciprocalMoments
 
+public import Goodman.Global.TenNearDegree
+public import Goodman.Global.SexticBoundaryConcentration
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1175,3 +1178,36 @@ public import Goodman.Global.SexticReciprocalMoments
 #check Goodman.four_reciprocal_product_gap
 #check Goodman.four_reciprocal_second_gap
 #check Goodman.sextic_fourth_reciprocal_moment_gaps
+
+#print axioms Goodman.octuple_prefix_horner_moment
+#print axioms Goodman.ten_pair_block_rows
+#print axioms Goodman.ten_pair_block_sum
+#print axioms Goodman.ten_pair_weight_rows_14
+#print axioms Goodman.ten_pair_weight_rows_15
+#print axioms Goodman.ten_pair_weight_rows_16
+#print axioms Goodman.ten_pair_weight_rows_finite
+#print axioms Goodman.polynomial_degree_le_p_add_ten_goodman_finite
+#print axioms Goodman.polynomial_counterexample_degree_eleven_lower_finite
+#print axioms Goodman.four_reciprocal_boundary_deficit
+#print axioms Goodman.four_small_square_product
+#print axioms Goodman.four_reciprocal_boundary_product
+#print axioms Goodman.four_reciprocal_rotated_boundary_product
+#print axioms Goodman.sextic_fourth_aligned_boundary_value
+#print axioms Goodman.reciprocal_unit_alignment
+#print axioms Goodman.sextic_fourth_exists_small_boundary_value
+#check Goodman.octuple_prefix_horner_moment
+#check Goodman.ten_pair_block_rows
+#check Goodman.ten_pair_block_sum
+#check Goodman.ten_pair_weight_rows_14
+#check Goodman.ten_pair_weight_rows_15
+#check Goodman.ten_pair_weight_rows_16
+#check Goodman.ten_pair_weight_rows_finite
+#check Goodman.polynomial_degree_le_p_add_ten_goodman_finite
+#check Goodman.polynomial_counterexample_degree_eleven_lower_finite
+#check Goodman.four_reciprocal_boundary_deficit
+#check Goodman.four_small_square_product
+#check Goodman.four_reciprocal_boundary_product
+#check Goodman.four_reciprocal_rotated_boundary_product
+#check Goodman.sextic_fourth_aligned_boundary_value
+#check Goodman.reciprocal_unit_alignment
+#check Goodman.sextic_fourth_exists_small_boundary_value

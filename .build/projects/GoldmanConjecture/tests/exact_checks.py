@@ -2739,6 +2739,51 @@ def revision60_checks():
     print(f'PASS: {certs} exact dual certificates; {balances} balance samples ({active} nonvacuous); {unit} unit product checks; {geo} reciprocal moment samples ({nonvac} nonvacuous; total {total})')
     return total
 
+def revision61_checks():
+    from random import Random
+    from itertools import combinations_with_replacement, product
+    rng=Random(61)
+    def prefix(v):
+        acc=Q(0); out=[]
+        for x in v: acc+=x; out.append(acc)
+        return out
+    def rows(M,W,V,K,H,J,L,T,U,B):
+        return (B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W,9*B-268*H+501*J+83*K-522*L+247*T+8*U-14*V-13*W,36*B-70*H+198*J+13*K-303*L+219*T+28*U-V-W,84*B-12*H+58*J+K-140*L+163*T+56*U,126*B-H+11*J-47*L+93*T+70*U,126*B+J-10*L+37*T+56*U,84*B-L+9*T+28*U,36*B+T+8*U,9*B+U,B)
+    def weights(r):
+        r=Q(r)
+        return rows(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,10)))
+    moments=identities=finite=explore=geometry=nonvac=0
+    for p in range(7,37):
+        for _ in range(10):
+            b=[Q(rng.randrange(-12,13),rng.randrange(1,8)) for j in range(p+1)]
+            v=b
+            for _ in range(8): v=prefix(v)
+            B=sum((p+1-j)*x for j,x in enumerate(v))
+            assert B==sum(comb(p+9-j,9)*x for j,x in enumerate(b)); moments+=1
+            E=v+[B+sum(v),B]+[Q(0)]*8
+            for _ in range(8): E=[E[0]]+[E[j-1]+E[j] for j in range(1,len(E))]
+            rs=rows(sum(b),sum((p+1-j)*x for j,x in enumerate(b)),sum(comb(p+1-j,2)*x for j,x in enumerate(b)),*(sum(comb(p+k-j,k)*x for j,x in enumerate(b)) for k in range(3,10)))
+            for i in range(10):
+                assert E[p+i+1]==rs[i]==sum(weights(p+1-j)[i]*x for j,x in enumerate(b)); identities+=2
+    for p in range(14,17):
+        for k in range(1,p+1):
+            for i,w in enumerate(weights(p+1-k),1):
+                assert w<=d(p,k,p+i); finite+=1
+    # Finite exploration only, not used as a proof of a uniform threshold.
+    for p in range(17,51):
+        for k in range(1,p+1):
+            for i,w in enumerate(weights(p+1-k),1):
+                assert w<=d(p,k,p+i); explore+=1
+    pts=[(Q(x,8),Q(y,8)) for x in range(4,9) for y in range(-8,9) if x*x+y*y<=64]
+    for v in combinations_with_replacement(pts,4):
+        if sum(z[0] for z in v)>Q(7,2):
+            s=[(1-x)**2+y*y for x,y in v]
+            assert sum(s)<1 and prod(s)<Q(1,256); nonvac+=1
+        geometry+=1
+    total=moments+identities+finite+explore+geometry
+    print(f'PASS: {moments} ninth moment identities; {identities} ten-factor row identities; {finite} finite weight comparisons; {explore} exploratory weight comparisons; {geometry} boundary concentration samples ({nonvac} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2798,3 +2843,4 @@ if __name__=='__main__':
     revision58_checks()
     revision59_checks()
     revision60_checks()
+    revision61_checks()

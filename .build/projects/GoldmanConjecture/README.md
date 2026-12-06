@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 60 (incremental patch)
+# GoodmanResearch — revision 61 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R59 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R60 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -420,3 +420,14 @@ NearDegreeFirstBalance reduces the multiple R59 sufficient balance hypotheses to
 SexticReciprocalMoments proves a bound |a-b|^2<7/4 for any selected pair of unit-disk reciprocal factors when |a+b+c+d|>7/2; a general unit-interval product lower bound; and the complex reciprocal product gap |abcd|>1/2 and second elementary symmetric gap |ab+ac+ad+bc+bd+cd|>33/8. The last follows from the square of the first moment and the norm triangle inequality. The coefficient transfer theorem gives |Q.coeff 2|>(33/8)|Q.coeff 0| and |Q.coeff 4|>(1/2)|Q.coeff 0| for a fourth-row sextic violation under explicitly supplied normalized first, second and fourth coefficient identities. These identities are not yet derived from arbitrary quotient factorizations by this module.
 
 Local R60 arithmetic: 32 exact dual certificate entries, 10625 balance samples (154 nonvacuous), 28561 unit-interval product checks, 211876 reciprocal moment samples (487 nonvacuous), total 251094. R59 host passed earlier groups; not rerun locally. R60 adds 15 audit declarations in two independent modules. Expected 117 sources and 645 audits. Lean and complete checkout unavailable locally; all new proofs await host verification. Certified mathematical source hashes unchanged, no dependency or linter changes. Full conjecture remains open.
+
+
+## Revision 61 — tenth-factor envelope and complex boundary concentration
+
+Host R60 strict PASS: 117 sources, 645 audits, zero errors/warnings, 4 updated and 113 unchanged compiled artifacts, 360.49 s build wall time. Complete Python arithmetic suite passed (187.92 s); the shared dashboard cache still reported zero hits and zero entries.
+
+TenNearDegree extends the certified nine-factor recurrence by one prefix and one adjacent-row addition. The ninth rising moment is the sum of binomial(p+9-j,9)*b(j). Ten explicit row polynomials and a coefficientwise sum identity are derived for p>=7. Exact finite comparison for p=14,15,16 gives all Goodman rows for degree<=p+10 in that range, including the previous degree<=p+9 cases. A strict violation in this valence range requires degree>=p+11. The sweep for p=17..50 is exploratory only; no uniform tenth-factor weight theorem is claimed.
+
+SexticBoundaryConcentration derives sum |1-c_j|^2<1 when the aligned reciprocal first moment has real part>7/2, then |prod(1-c_j)|<1/16 by the pairwise square inequalities. The constructive unit alignment takes the conjugate direction of the first moment. Under the explicitly supplied normalized factorization and first-coefficient identity, a strict fourth-row sextic violation implies existence of a unit e with |Q(-e)|<|Q(0)|/16. This does not by itself prove a common-fiber obstruction or the general sextic theorem.
+
+Local R61 arithmetic: 300 ninth moment identities, 6000 tenth-factor row identities, 450 finite weight comparisons, 11390 exploratory weight comparisons, 194580 boundary concentration samples (221 nonvacuous), total 212720. Only new group replayed locally. 16 new audited theorems in two independent modules, expected 119 Lean sources and 661 audits. Local Lean and full checkout unavailable; new proofs require host verification. No earlier certified mathematical sources changed, no dependency or linter changes. Full conjecture remains open.

@@ -87,6 +87,9 @@ def build(name):
     utf8_console()
     out=ROOT/'.ci-results'/name; root=ROOT/'.ci-work'/name; meta=read_json(out/'meta.json'); baseline=read_json(out/'baseline.json'); identity=read_json(out/'identity.json')
     env={**os.environ,'LEAN_NUM_THREADS':str(meta.get('threads',2)),'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8:backslashreplace'}
+    from aimath_verification import environment, Cache
+    run_id=identity.get('request') or os.environ.get('GITHUB_RUN_ID','manual')+'-'+name
+    env=environment(env,meta.get('verification',{}),run_id,ROOT/'.build')
     elan_bin=Path(env.get('ELAN_HOME',str(Path.home()/'.elan')))/'bin'
     env['PATH']=str(elan_bin)+os.pathsep+env.get('PATH','')
     def resolve(name):
@@ -131,6 +134,8 @@ def build(name):
             else: rc=run([sys.executable,'-X','utf8',str(patch),'--project',str(root)]); log(f'VERIFICATION EXIT CODE: {rc}')
         else: rc=run(shell(meta['build'],'build'))
         if meta.get('report') and (rc==0 or meta.get('report_on_failure')): report=run(shell(meta['report'],'report'))
+        try: log('[VERIFICATION CACHE] '+json.dumps(Cache(run=run_id).stats(run_id),sort_keys=True))
+        except Exception as exc: log('[VERIFICATION CACHE] statistics unavailable: '+str(exc))
         result=snapshot(root); changed={k:v for k,v in result.items() if baseline.get(k)!=v}
         with zipfile.ZipFile(out/'result.zip','w',zipfile.ZIP_DEFLATED) as z:
             z.writestr('result.json',json.dumps(dict(job=identity['request'],project=meta.get('project'),build_exit=rc,report_exit=report,source=result,changed=changed))); pack(z,root,changed)

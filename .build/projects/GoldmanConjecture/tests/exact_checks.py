@@ -3110,6 +3110,24 @@ def revision71_checks():
     print(f'PASS: {tail} eleven-factor tail weights; {coeffs} exact first-row deficits; {jets} signed jet identities (total {total})')
     return total
 
+def revision72_checks():
+    gap=ratio=diagonal=0
+    for p in range(1,31):
+        for k in range(1,p+1):
+            for n in range(p+1,p+16):
+                lhs=(n+1-p)*(n+p+1)*(n*n-k*k)-(n+p)*(n-p)*((n+1)**2-k*k)
+                assert lhs==(p-k)*(p+k)*(2*n+1)>=0
+                gap+=1
+                a,b=d(p,k,n),d(p,k,n+1)
+                assert (n+p)*a<=(n+1-p)*b
+                ratio+=1
+                if k==p:
+                    assert (n+p)*a==(n+1-p)*b
+                    diagonal+=1
+    total=gap+ratio+diagonal
+    print(f'PASS: {gap} exact cross gaps; {ratio} sharp target growth comparisons; {diagonal} diagonal equalities (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3179,3 +3197,4 @@ if __name__=='__main__':
     revision69_checks()
     revision70_checks()
     revision71_checks()
+    revision72_checks()

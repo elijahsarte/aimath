@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 71 (eleven-factor signed deficits and proof repair patch)
+# GoodmanResearch — revision 72 (direct coefficient repair and sharp target-growth patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R70 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R71 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -522,3 +522,10 @@ R70 host: all 67 arithmetic groups passed (24630 new checks), but the sextic fac
 ElevenNearFirstDeficits uses the compiled eleven-factor envelope, exact weight domination for all later output rows at p=13,14,15, and primitive signed first-row deficit vectors. The all-row inequalities at exact degrees 24,25,26 follow from their respective single sufficient balances; any violation must be at the first output row with a strictly positive first-row deficit. The positive input deficits are confined to indices 1,2 at p=13 and index 1 at p=14,15. No dependence on the still-unconfirmed uniform proof.
 
 Local: 3462 new exact checks (420 tail comparisons, 42 signed weight identities, 3000 rational jet identities). Host verification pending; expected 131 Lean sources, 757 scheduled audits, 68 exact groups. Python-only entry point unchanged. Apply over R70.
+
+
+## Revision 72 — direct constant coefficient repair and target-index growth
+
+R71 host: arithmetic PASS (182.30 s), ElevenNearFirstDeficits compiled, SexticConjugateFactorization failed on three positive-index coefficients of the constant polynomial one. The repair uses a direct typed constant-coefficient lemma, with an explicit `coeff_C`/`if_neg` rewrite fallback, avoiding broad simplification. All compiled mathematical sources are preserved.
+
+The new general target-index theorem bounds `(n+p) D(p,k,n) <= (n+1-p) D(p,k,n+1)` for `0<k<=p<n`, via the exact cross-gap `(p-k)(p+k)(2n+1)` and the certified target recurrence. The division form is also supplied. The bound is sharp at `k=p` (checked exactly in Python; no new Lean equality theorem claimed). This is a reusable weight comparison, not a new unrestricted coefficient inequality. R72 exact group passes; Lean verification pending. Last strict checkpoint R66.

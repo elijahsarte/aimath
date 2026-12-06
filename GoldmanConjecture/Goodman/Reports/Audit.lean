@@ -135,6 +135,8 @@ public import Goodman.Global.ElevenNearFirstDeficits
 public import Goodman.Global.SexticConjugateFactorization
 public import Goodman.Global.SexticConjugateTransfer
 
+public import Goodman.Global.TargetRatioSharp
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1424,3 +1426,10 @@ public import Goodman.Global.SexticConjugateTransfer
 #check Goodman.valence_15_degree_26_goodman_balanced_exact
 #print axioms Goodman.valence_15_degree_26_counterexample_region_exact
 #check Goodman.valence_15_degree_26_counterexample_region_exact
+
+#print axioms Goodman.target_ratio_cross_gap
+#check Goodman.target_ratio_cross_gap
+#print axioms Goodman.d_target_sharp_growth
+#check Goodman.d_target_sharp_growth
+#print axioms Goodman.d_target_sharp_ratio
+#check Goodman.d_target_sharp_ratio

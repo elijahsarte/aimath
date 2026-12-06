@@ -1,4 +1,1 @@
-R70 host arithmetic PASS, strict build failed on sextic constant coefficients.
-R71 new exact arithmetic PASS: 3462.
-R71 fixes three restrictive simplifications and adds exact first deficits and tail rows.
-Full historical checkout and local Lean unavailable; host certification pending.
+R72 exact group PASS: 6975 cross gaps; 6975 target growth comparisons; 450 diagonal equalities; total 14400. Static audit 760; 69 exact groups. Recoverable manifest hashes 46/46. No local Lean compilation. Full historical suite not replayed.

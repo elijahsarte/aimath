@@ -178,6 +178,9 @@ public import Goodman.Global.SexticThirdPhaseRefined
 public import Goodman.Global.TargetMomentRemainder
 public import Goodman.Global.SexticThirdTradeoff
 
+public import Goodman.Global.TargetMomentVariance
+public import Goodman.Global.SexticThirdSquaredPhase
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1758,3 +1761,16 @@ public import Goodman.Global.SexticThirdTradeoff
 #check Goodman.reciprocal_third_counterexample_tradeoff
 #print axioms Goodman.sextic_third_counterexample_tradeoff
 #check Goodman.sextic_third_counterexample_tradeoff
+
+#print axioms Goodman.finite_weighted_variance_identity
+#check Goodman.finite_weighted_variance_identity
+#print axioms Goodman.finite_weighted_variance_nonneg
+#check Goodman.finite_weighted_variance_nonneg
+#print axioms Goodman.target_adjusted_moment_log_convex
+#check Goodman.target_adjusted_moment_log_convex
+#print axioms Goodman.reciprocal_third_phase_multiplier_square
+#check Goodman.reciprocal_third_phase_multiplier_square
+#print axioms Goodman.reciprocal_third_counterexample_squared_phase
+#check Goodman.reciprocal_third_counterexample_squared_phase
+#print axioms Goodman.sextic_third_counterexample_squared_phase
+#check Goodman.sextic_third_counterexample_squared_phase

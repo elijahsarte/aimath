@@ -3777,6 +3777,68 @@ def revision89_checks():
     print(f'PASS: {moment} moment endpoint bounds; {expansion} finite remainder bounds; {adjusted} adjusted remainder bounds; {scalar} scalar tradeoff checks; {complex_checks} complex tradeoff checks ({violations} nonvacuous; total {total})')
     return total
 
+def revision90_checks():
+    from random import Random
+    from math import isqrt
+    variance=logconvex=phase=scalar=complex_checks=violations=excluded=0
+    for p in range(1,13):
+        for n in range(p+1,p+4):
+            for t in range(3):
+                m=n+t
+                for bs in ([Q((3*k+n)%9,7) for k in range(1,p+1)], [Q(k==1) for k in range(1,p+1)], [Q(k==p) for k in range(1,p+1)], [Q(0)]*p):
+                    w=[(m*m-k*k)*d(p,k,m)*bs[k-1] for k in range(1,p+1)]
+                    for r in range(5):
+                        v=[k**(2*r)*w[k-1] for k in range(1,p+1)]
+                        A=sum(v);B=sum(k*k*v[k-1] for k in range(1,p+1));C=sum(k**4*v[k-1] for k in range(1,p+1))
+                        assert sum(v[i-1]*v[j-1]*(i*i-j*j)**2 for i in range(1,p+1) for j in range(1,p+1))==2*(A*C-B*B);variance+=1
+                        assert B*B<=A*C;logconvex+=1
+                        if sum(a>0 for a in v)<=1:assert B*B==A*C
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sqrt_interval(x):
+        q=10**10;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));eight=(Q(8),Q(0));rng=Random(90)
+    for i in range(-20,41):
+        for j in range(-20,21):
+            z=(Q(i,20),Q(j,20))
+            assert sq(sub(eight,scale(z,3)))==40+24*sq(sub(one,z))-15*sq(z);phase+=1
+    for i in range(57,81):
+        S=Q(i,20)
+        for j in range(1,24):
+            r=Q(j,50)
+            for k in range(26):
+                T=Q(k,50)
+                if abs(1-r*S)<=T<=1+r*S:
+                    old=(32+S*S)*r+(32-3*S)*T<5*S
+                    new=((32+S*S)*r+32*T)**2<S*S*(40+24*T*T-15*r*r*S*S)
+                    if new:assert old
+                    if old and not new:excluded+=1
+                    scalar+=1
+    for j in range(7000):
+        z=[(Q(rng.randrange(26,41),40),Q(rng.randrange(-10,11),40)) for _ in range(4)]
+        if any(sq(a)>1 for a in z):continue
+        s=zero;e2=zero
+        for i,a in enumerate(z):
+            s=add(s,a)
+            for b in z[i+1:]:e2=add(e2,mul(a,b))
+        u=(Q(rng.randrange(7,19),40),Q(rng.randrange(-5,6),40));us=mul(u,s)
+        s2,r2,t2=sq(s),sq(u),sq(sub(one,us))
+        assert sq(sub(eight,scale(us,3)))==40+24*t2-15*r2*s2
+        lhs=sq(sub(s,mul(u,e2)));gap=lhs-36*r2-16*t2
+        if gap>0 and gap*gap>48**2*r2*t2:
+            rl,rh=sqrt_interval(r2);tl,th=sqrt_interval(t2)
+            assert ((32+s2)*rh+32*th)**2<s2*(40+24*t2-15*r2*s2)
+            violations+=1
+        complex_checks+=1
+    assert violations>100 and excluded>0
+    total=variance+logconvex+phase+scalar+complex_checks
+    print(f'PASS: {variance} weighted variance identities; {logconvex} adjusted log-convexity checks; {phase} squared multiplier identities; {scalar} feasible scalar phase comparisons ({excluded} additional exclusions); {complex_checks} complex phase comparisons ({violations} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3861,3 +3923,4 @@ if __name__=='__main__':
     revision87_checks()
     revision88_checks()
     revision89_checks()
+    revision90_checks()

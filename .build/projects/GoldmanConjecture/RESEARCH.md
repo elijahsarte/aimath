@@ -1048,3 +1048,8 @@ R87 host Python candidate 3/8 PASS: 155 Lean sources, 879 scheduled audits, 81 e
 ## Revision 89 — coupled third-row restrictions and arbitrary-order moment remainder
 
 R88 host Python candidate 4/8 PASS: 157 Lean sources, 889 scheduled audits, 82 exact groups; no new Lean certification. R89 derives coupled radius, moment and phase restrictions for normalized third-row violations, and proves sharp endpoint remainder bounds at arbitrary expansion order, including a bound in terms of the common-growth adjusted majorant. Both verification entry points remain unchanged. R84 remains the certified baseline.
+
+
+## Revision 90 — squared third-row phase and adjusted moment log-convexity
+
+R89 host Python candidate 5/8 PASS: 159 Lean sources, 895 scheduled audits, 83 exact groups; no new Lean certification. R90 retains the exact squared complex phase multiplier in the third-row obstruction, and proves the finite weighted variance identity and arbitrary-order adjusted moment log-convexity. Both verification entry points remain unchanged. R84 remains the certified baseline.

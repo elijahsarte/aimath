@@ -1,6 +1,6 @@
 === HADAMARD RESEARCH / REVISION 24 ===
 PASS: 132 Lean sources match the manifest; no forbidden shortcuts
-> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\exact_checks.py
+> C:\Users\elija\AppData\Local\Programs\Python\Python312\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -27,31 +27,25 @@ R22: parity-variance target 937913818 normalized, five additional edited-templat
 R23: Frobenius threshold 16065 implies normalized upper 661696954, above-record cap 16057 and off-diagonal budget 3890; Paley order 28 checked (Lean pending)
 R24: fourth-root variance target 899868107 normalized, three additional edited-template proof candidates, 64320 full-domain profile comparisons (Lean pending)
 PASS: 5340302 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (25.05s)
-> C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\build_flow_checks.py
+EXIT CODE: 0 (37.76s)
+> C:\Users\elija\AppData\Local\Programs\Python\Python312\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.55s)
+EXIT CODE: 0 (1.11s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain list
 leanprover/lean4:v4.37.0-rc1
-EXIT CODE: 0 (0.03s)
+EXIT CODE: 0 (0.39s)
 SHARED DEPENDENCIES: C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\.lake\packages -> C:\Users\elija\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE --version
 Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
-EXIT CODE: 0 (0.11s)
+EXIT CODE: 0 (4.80s)
 PASS: all 9 resolved dependency directories are present in the shared store
 PASS: 16 direct Mathlib import paths exist in the shared checkout
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (2.73s)
+EXIT CODE: 0 (70.16s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Hadamard
-✔ [5645/5777] Built Hadamard.Certificates.EditedTemplate32 (310s)
-✔ [5647/5777] Built Hadamard.Certificates.EditedTemplate31 (311s)
-✔ [5716/5777] Built Hadamard.Bounds.VarianceFourthScalar (18s)
-✔ [5749/5777] Built Hadamard.Bounds.VarianceFourthBoost (3.9s)
-✔ [5769/5777] Built Hadamard.Bounds.VarianceFourthGlobal (2.8s)
-✔ [5771/5777] Built Hadamard.Certificates.EditedTemplate24 (248s)
-ℹ [5773/5777] Built Hadamard.Reports.Audit (3.8s)
+ℹ [5773/5777] Replayed Hadamard.Reports.Audit
 info: Hadamard/Reports/Audit.lean:122:0: 'Hadamard.sign_sq' depends on axioms: [propext, Quot.sound]
 info: Hadamard/Reports/Audit.lean:123:0: 'Hadamard.gram_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:124:0: 'Hadamard.gram_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -499,12 +493,10 @@ info: Hadamard/Reports/Audit.lean:591:0: 'Hadamard.editedQuad32_expansion' depen
 info: Hadamard/Reports/Audit.lean:592:0: 'Hadamard.editedProfile32_modular' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:593:0: 'Hadamard.editedInverse32' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:594:0: 'Hadamard.no_editedGram32' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [5775/5777] Built Hadamard (2.1s)
 Build completed successfully (5777 jobs).
-EXIT CODE: 0 (664.46s)
-BUILD ARTIFACTS: 8 new/updated, 124 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Hadamard.Bounds.VarianceFourthScalar, Hadamard.Bounds.VarianceFourthBoost, Hadamard.Bounds.VarianceFourthGlobal, Hadamard.Certificates.EditedTemplate24, Hadamard.Certificates.EditedTemplate31, Hadamard.Certificates.EditedTemplate32, Hadamard.Reports.Audit, Hadamard
-BUILD WALL TIME: 665.96s
+EXIT CODE: 0 (95.99s)
+BUILD ARTIFACTS: 0 new/updated, 132 unchanged, 0 absent (project .olean files; timestamp/size comparison)
+BUILD WALL TIME: 96.03s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 447 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

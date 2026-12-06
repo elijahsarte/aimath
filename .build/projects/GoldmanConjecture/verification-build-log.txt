@@ -1,4 +1,4 @@
-=== GOODMAN RESEARCH / REVISION 82 ===
+=== GOODMAN RESEARCH / REVISION 83 ===
 PASS: 149 Lean sources match the manifest; no forbidden shortcuts
 PASS: static coverage: 78 exact check groups; 856 scheduled audit declarations (not kernel audit)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\exact_checks.py
@@ -84,90 +84,33 @@ PASS: 2880 exact adjusted majorants; 11520 sandwich bounds; 5760 endpoint growth
 PASS: 30800 input-order cross gaps; 30800 exact relative growth comparisons; 4278 cubic tangent certificates; 7420 partition identities; 7420 centered cubic identities; 14840 fourth expression identities; 1352 improved complex bounds (total 96910)
 PASS: 30800 relative input ceilings; 4278 adaptive cubic budgets; 2112 scalar exclusions; 22560 dispersion budgets; 14337 adaptive complex bounds; 12540 nonvacuous moderate fourth-row comparisons (total 86627)
 PASS: 1012 consolidated eleven-factor weights; 8800 nonvacuous balance checks; 2720 two-sided relative weight bounds; 3061 strong deficit checks; 354722 strong complex quartic ratios (total 370315)
-EXIT CODE: 0 (268.86s)
+EXIT CODE: 0 (272.61s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.63s)
+EXIT CODE: 0 (0.59s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\python_readonly_checks.py
 PASS: 5 read-only candidate CLI regression cases (fixture checkout, no Lean)
-EXIT CODE: 0 (1.58s)
+EXIT CODE: 0 (2.07s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
 EXIT CODE: 0 (0.04s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (4.99s)
+EXIT CODE: 0 (3.22s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
-✔ [18525/18589] Built Goodman.Global.TargetAdjustedGrowth (164s)
-✔ [18526/18589] Built Goodman.Global.SexticFourDeficitRatio (168s)
-✔ [18527/18589] Built Goodman.Global.TargetGrowthDiagonal (8.2s)
-✖ [18539/18589] Building Goodman.Global.TargetInputOrder (13s)
-trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\TargetInputOrder.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TargetInputOrder.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TargetInputOrder.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TargetInputOrder.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TargetInputOrder.setup.json --json
-error: Goodman/Global/TargetInputOrder.lean:49:29: Invalid field `mp`: The environment does not contain `Function.mp`, so it is not possible to project the field `mp` from an expression
-  mul_le_mul_left ?m.584
-of type
-  ∀ (a : ?m.578), ?m.579 * a ≤ ?m.580 * a
-error: Goodman/Global/TargetInputOrder.lean:49:25: Application type mismatch: The argument
-  hA
-has type
-  0 < A
-but is expected to have type
-  ?m.579 ≤ ?m.580
-in the application
-  mul_le_mul_left hA
-
-Note: The following definitions were not unfolded because their definition is not exposed:
-  Real.instLT ↦ 2
-✖ [18540/18589] Building Goodman.Global.TargetAdjustedMajorant (8.8s)
-trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\TargetAdjustedMajorant.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TargetAdjustedMajorant.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TargetAdjustedMajorant.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TargetAdjustedMajorant.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TargetAdjustedMajorant.setup.json --json
-error: Goodman/Global/TargetAdjustedMajorant.lean:96:30: Invalid field `mp`: The environment does not contain `Function.mp`, so it is not possible to project the field `mp` from an expression
-  mul_le_mul_right ?m.293
-of type
-  ∀ (a : ?m.287), a * ?m.288 ≤ a * ?m.289
-error: Goodman/Global/TargetAdjustedMajorant.lean:96:26: Application type mismatch: The argument
-  hq
-has type
-  0 < m ^ 2 - ↑k ^ 2
-but is expected to have type
-  ?m.288 ≤ ?m.289
-in the application
-  mul_le_mul_right hq
-
-Note: The following definitions were not unfolded because their definition is not exposed:
-  Real.instLT ↦ 2
-✔ [18542/18589] Built Goodman.Global.ElevenNearCutoff (32s)
-✔ [18554/18589] Built Goodman.Global.SexticCenteredMoments (10s)
-✔ [18561/18589] Built Goodman.Global.SexticPhaseMomentError (14s)
-✔ [18562/18589] Built Goodman.Global.ElevenNearBalanceReduction (25s)
-✖ [18567/18589] Building Goodman.Global.SexticComplexBoundaryRatio (7.8s)
-trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\SexticComplexBoundaryRatio.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticComplexBoundaryRatio.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticComplexBoundaryRatio.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticComplexBoundaryRatio.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticComplexBoundaryRatio.setup.json --json
-error: Goodman/Global/SexticComplexBoundaryRatio.lean:68:63: failed to prove strict positivity, but it would be possible to prove nonnegativity if desired
-error: Goodman/Global/SexticComplexBoundaryRatio.lean:94:2: Type mismatch: After simplification, term
-  mul_le_mul_of_nonneg_left h (norm_nonneg (Q.coeff 0))
- has type
-  ‖(1 - a * e) * ((1 - b * e) * ((1 - c * e) * (1 - d * e)))‖ * ‖Q.coeff 0‖ ≤
-    ‖(1 - a * (e * ↑(1 / 2))) * ((1 - b * (e * ↑(1 / 2))) * ((1 - c * (e * ↑(1 / 2))) * (1 - d * (e * ↑(1 / 2)))))‖ *
-      (4 / 9 * ‖Q.coeff 0‖)
-but is expected to have type
-  ‖(1 - a * e) * ((1 - b * e) * (1 - c * e))‖ * (‖1 - d * e‖ * ‖Q.coeff 0‖) ≤
-    4 / 9 *
-      ‖(1 - a * (e * ↑(1 / 2))) *
-          ((1 - b * (e * ↑(1 / 2))) * ((1 - c * (e * ↑(1 / 2))) * ((1 - d * (e * ↑(1 / 2))) * Q.coeff 0)))‖
-
-Note: The following definitions were not unfolded because their definition is not exposed:
-  Complex.mulAux ↦ 31
-  Real.instLE ↦ 4
-✔ [18575/18589] Built Goodman.Global.SexticComplementaryCubic (6.7s)
-✔ [18577/18589] Built Goodman.Global.SexticConjugateSigned (6.9s)
+✔ [18538/18589] Built Goodman.Global.TargetInputOrder (262s)
+✔ [18546/18589] Built Goodman.Global.TargetAdjustedMajorant (263s)
+✔ [18564/18589] Built Goodman.Global.TargetInputCeiling (8.2s)
+✔ [18569/18589] Built Goodman.Global.SexticComplexBoundaryRatio (8.7s)
 ✖ [18579/18589] Building Goodman.Global.SexticAdaptiveDispersion (8.0s)
 trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\SexticAdaptiveDispersion.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticAdaptiveDispersion.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticAdaptiveDispersion.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticAdaptiveDispersion.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticAdaptiveDispersion.setup.json --json
-error: Goodman/Global/SexticAdaptiveDispersion.lean:137:21: Application type mismatch: The argument
+error: Goodman/Global/SexticAdaptiveDispersion.lean:139:21: Application type mismatch: The argument
   reciprocal_adaptive_fourth_scalar ‖s‖ ‖u‖ t (LT.lt.le hs) hs' (norm_nonneg u) hu (norm_nonneg (1 - u * s)) htri
 has type
   1 + ‖s‖ ^ 2 / 4 + t + 3 * (16 - ‖s‖ ^ 2) * ‖u‖ / 64 ≤ 16 * ‖u‖ + 10 * t
 but is expected to have type
-  1 + ‖s‖ ^ 2 / 4 + t + 3 * L / 64 * ‖u‖ ≤ 16 * ‖u‖ + 10 * ‖1 - u * (a + b + c + d)‖
+  1 + ‖s‖ ^ 2 / 4 + t + 3 * (16 - ‖s‖ ^ 2) / 64 * ‖u‖ ≤ 16 * ‖u‖ + 10 * t
 in the application
   LE.le.trans hupper
     (reciprocal_adaptive_fourth_scalar ‖s‖ ‖u‖ t (LT.lt.le hs) hs' (norm_nonneg u) hu (norm_nonneg (1 - u * s)) htri)
@@ -176,15 +119,12 @@ Note: The following definitions were not unfolded because their definition is no
   Real.instAdd ↦ 1
   Real.instLE ↦ 4
 Some required targets logged failures:
-- Goodman.Global.TargetInputOrder
-- Goodman.Global.TargetAdjustedMajorant
-- Goodman.Global.SexticComplexBoundaryRatio
 - Goodman.Global.SexticAdaptiveDispersion
 error: build failed
-EXIT CODE: 1 (622.99s)
-BUILD ARTIFACTS: 9 new/updated, 133 unchanged, 7 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Goodman.Global.TargetGrowthDiagonal, Goodman.Global.SexticConjugateSigned, Goodman.Global.ElevenNearCutoff, Goodman.Global.SexticFourDeficitRatio, Goodman.Global.ElevenNearBalanceReduction, Goodman.Global.TargetAdjustedGrowth, Goodman.Global.SexticCenteredMoments, Goodman.Global.SexticPhaseMomentError, Goodman.Global.SexticComplementaryCubic
-ABSENT: Goodman.Global.SexticComplexBoundaryRatio, Goodman.Global.TargetAdjustedMajorant, Goodman.Global.TargetInputOrder, Goodman.Global.TargetInputCeiling, Goodman.Global.SexticAdaptiveDispersion, Goodman.Global.SexticStrongBoundaryRatio, Goodman.Global.Batch82Promotion
-BUILD WALL TIME: 625.41s
+EXIT CODE: 1 (711.81s)
+BUILD ARTIFACTS: 4 new/updated, 142 unchanged, 3 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Goodman.Global.SexticComplexBoundaryRatio, Goodman.Global.TargetAdjustedMajorant, Goodman.Global.TargetInputOrder, Goodman.Global.TargetInputCeiling
+ABSENT: Goodman.Global.SexticAdaptiveDispersion, Goodman.Global.SexticStrongBoundaryRatio, Goodman.Global.Batch82Promotion
+BUILD WALL TIME: 714.06s
 VERIFICATION FAILED: Command failed: C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE (1)
 FINAL STATUS: FAILED

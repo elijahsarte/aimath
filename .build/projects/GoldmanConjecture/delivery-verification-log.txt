@@ -1,1 +1,1 @@
-R82 host arithmetic PASS and full Lean FAILED. R83 static proof repair: 6 modules; theorem statements, exact checks, audit file, and verifier entry points unchanged. All 64 recoverable manifest hashes match. No new arithmetic group; full gate not run locally.
+R83 host arithmetic PASS and full Lean FAILED. R84 one-module proof repair: exact symbolic bridge PASS; theorem statements, exact checks, audit file, and verifier entry points unchanged. All 64 recoverable manifest hashes match. Full gate not run locally.

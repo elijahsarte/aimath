@@ -1,5 +1,5 @@
 {
-  "revision": 83,
+  "revision": 84,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -154,7 +154,7 @@
     "Goodman/Global/TargetInputOrder.lean": "1e09c81a08672b3e2ed68f74005861e67f640d895c79cb04ccbd5bc3cfaf4928",
     "Goodman/Global/SexticComplementaryCubic.lean": "b9003c39c0f26dceb3df5cc7cb1e7531eb4acd543f1b6d6cdd3d510b0cb4d044",
     "Goodman/Global/TargetInputCeiling.lean": "a119aa3f120b395d8a2ddf5dd5c1ea604bac70563468a0b15bfe32683d04fbbf",
-    "Goodman/Global/SexticAdaptiveDispersion.lean": "dda25dcc909321af81dabfaae514c1ba0fb7c96e230539164d3e97a58b974c14",
+    "Goodman/Global/SexticAdaptiveDispersion.lean": "4c89ca75d4b2ef09ffaf9d312eca6c3beda7db8bb5241b7f744f52b595b6be52",
     "Goodman/Global/SexticStrongBoundaryRatio.lean": "df3d25b6c3795625ceef0fd6deb0e25ef44448325ab7b108ba7beb01c67797ec",
     "Goodman/Global/Batch82Promotion.lean": "075e44b7abeb44963b7b00acd88818580b9450bfee979ea7501287564123c303"
   },

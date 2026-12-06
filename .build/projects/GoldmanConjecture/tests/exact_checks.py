@@ -4604,6 +4604,100 @@ def revision101_checks():
     print(f'PASS: 1 actual Goodman weight audit; {steps} bridge recurrences; {transports} bridge transports; {gaps} exact transport gaps; {variance} bridge variance checks; {equalities} zero-gap equalities; {upper} sharp bridge upper bounds; {transport_upper} transport upper bounds; {endpoint} endpoint equalities; {energies} coherent energy comparisons; {polychecks} actual polynomial radius comparisons ({violations} strict violations; {extra_radius} additional radius exclusions; total {total})')
     return total
 
+def revision102_checks():
+    """Consolidated coherent phase and transport certificates."""
+    from random import Random
+    from math import isqrt, prod
+    rng=Random(102)
+    w1,w2=d(2,1,3),d(2,2,3)
+    assert (w1,w2)==(5,4)
+    steps=transports=gaps=variance=equalities=0
+    upper=transport_upper=endpoint=uniform=uniform_transport=0
+    for p in range(1,19):
+        for n in range(p+1,p+4):
+            for t in (0,1,3,9):
+                m=n+t;J=prod(Q(n+i+p+1,n+i-p) for i in range(t))
+                for mode in range(4):
+                    b={k: Q(0) if mode==0 else Q(1) if mode==1 and k==p else Q(0) if mode==1 else Q(k) if mode==3 and k in (1,p) else Q(0) if mode==3 else Q(rng.randrange(9),rng.randrange(1,10)) for k in range(1,p+1)}
+                    for r in (0,1,3):
+                        W=[sum(k**(2*j)*d(p,k,n)*b[k] for k in b) for j in (r,r+1)]
+                        V=[sum(k**(2*j)*d(p,k,m)*b[k] for k in b) for j in (r,r+1)]
+                        H=[sum(k**(2*j)*d(p,k,n)*b[k]/(m*m-k*k) for k in b) for j in (r,r+1,r+2)]
+                        for j in (0,1):
+                            assert m*m*H[j]-H[j+1]==W[j];steps+=1
+                            assert J*(n*n*H[j]-H[j+1])==V[j];transports+=1
+                        var=H[0]*H[2]-H[1]**2
+                        assert var>=0;variance+=1
+                        gap=W[1]*V[0]-W[0]*V[1]
+                        assert gap==J*(m*m-n*n)*var;gaps+=1
+                        cap=(H[1]-H[0])*(p*p*H[0]-H[1])
+                        assert 0<=var<=cap;upper+=1
+                        assert 0<=gap<=J*(m*m-n*n)*cap;transport_upper+=1
+                        assert 4*var<=((p*p-1)*H[0])**2;uniform+=1
+                        assert 4*gap<=J*(m*m-n*n)*((p*p-1)*H[0])**2;uniform_transport+=1
+                        if mode in (0,1,3):
+                            assert var==cap;endpoint+=1
+                        if t==0 or mode in (0,1):
+                            assert gap==0;equalities+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def sub(a,b):return (a[0]-b[0],a[1]-b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def interval(x):
+        q=10**14;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0))
+    energies=polychecks=violations=extra_moment=extra_phase=extra_radius=extra_disk=0
+    for j in range(14000):
+        factors=[(Q(rng.randrange(3 if j<5000 else 12,21),20),Q(rng.randrange(-13 if j<5000 else -7,14 if j<5000 else 8),20)) for _ in range(4)]
+        if any(sq(x)>1 for x in factors):continue
+        s=zero;K=zero
+        for a in factors:s=add(s,a)
+        for i in range(4):
+            for k in range(i+1,4):
+                diff=sub(factors[i],factors[k]);K=add(K,mul(diff,diff))
+        E=sum(sq(a) for a in factors);S2=sq(s);K2=sq(K)
+        assert 4*E-S2>=0 and K2<=(4*E-S2)**2;energies+=1
+        if S2==0:continue
+        kl,kh=interval(K2)
+        if E+S2>10 and 5*S2+kh<=40:extra_moment+=1
+        u=(Q(rng.randrange(1,22),40),Q(rng.randrange(-8,9),40)) if j<11000 else (s[0]/S2,-s[1]/S2)
+        poly=[zero,scale(u,-1),one]
+        for f in factors:
+            nxt=[zero]*(len(poly)+1)
+            for i,c in enumerate(poly):
+                nxt[i]=add(nxt[i],c);nxt[i+1]=add(nxt[i+1],mul(c,f))
+            poly=nxt
+        r2,T2,L=sq(poly[1]),sq(poly[2]),sq(poly[3]);rl,rh=interval(r2);tl,th=interval(T2)
+        rhs=S2*(40+24*T2-15*r2*S2)
+        old=40-4*E+S2
+        if (old*rh+32*th)**2<rhs and ((40-kh)*rl+32*tl)**2>=rhs:extra_phase+=1
+        gap=L-w1*w1*r2-w2*w2*T2
+        bad=gap>0 and gap*gap>(2*w1*w2)**2*r2*T2
+        sl,sh=interval(S2)
+        if rh*(40-4*E+32*sh+4*S2)<32+8*sl and rl*(40-kh+32*sl+3*S2)>=32+8*sh:
+            extra_radius+=1
+        Ul,Uh=(S2+kl)/4,(S2+kh)/4
+        if th<1-(14-E)*rh/5 and tl>=1-(14-Uh)*rl/5:extra_disk+=1
+        if bad:
+            assert 2*(4-sl)*th<rl*(Ul+S2-10)
+            assert 2*(4-sl)<rl*(Ul+8*sl-S2-10)
+            assert (40-4*Ul+S2)*rh+(32-3*sl)*th<5*sl
+            assert 6*r2<1
+            assert th<1-(14-Ul)*rh/5
+            x=mul(u,s)[0]
+            assert 10*(14-Ul)*rh+(25*S2-(14-Uh)**2)*r2<50*x
+            assert rh*(40-kl+32*sh+3*S2)<32+8*sl
+            assert 5*S2+kl>40
+            assert ((40-kl)*rh+32*th)**2<rhs
+            violations+=1
+        polychecks+=1
+    assert violations>100 and extra_radius>0
+    total=1+steps+transports+gaps+variance+equalities+upper+transport_upper+endpoint+uniform+uniform_transport+energies+polychecks
+    print(f'PASS: 1 actual Goodman weight audit; {steps} bridge recurrences; {transports} bridge transports; {gaps} exact transport gaps; {variance} bridge variance checks; {equalities} zero-gap equalities; {upper} sharp bridge upper bounds; {transport_upper} transport upper bounds; {endpoint} endpoint equalities; {uniform} uniform variance caps; {uniform_transport} uniform transport caps; {energies} coherent energy comparisons; {polychecks} actual polynomial radius comparisons ({violations} strict violations; {extra_radius} additional radius exclusions; {extra_disk} additional phase disk exclusions; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -4699,3 +4793,4 @@ if __name__=='__main__':
     revision99_checks()
     revision100_checks()
     revision101_checks()
+    revision102_checks()

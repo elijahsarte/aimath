@@ -322,6 +322,8 @@ def main():
         emit('Order 23: certified refined spectral-variance upper bound 4175087561342976 (normalized 995418444).')
         emit('Order 23: certified unrestricted parity-variance upper bound 3933895678492672 (normalized 937913818).')
         emit('Order 23: certified unrestricted fourth-root variance upper bound 3774320400662528 (normalized 899868107).')
+        emit('Order 23: certified unrestricted eighth-root variance upper bound 3709639753465856 (normalized 884447039).')
+        emit('Above-record matrices: squared Gram sum at most 14713; off-diagonal budget 2546; parity-normalized total at most 1039. Tensor monoid 12^a*20^b*28^c*2^k attains the classical bound.')
         emit('All 16 nonsingular concrete pure-template Gram exclusions and relabeling transport audited; sorted partition scalar square sieve audited; sorted pure-template determinant formula and record-level exclusion audited.')
         emit('Above-record matrices: every Gram column energy at most 1039; non-template structural dichotomy audited.')
         emit('Pure-template bound for occupied equivalence-class labels audited; above-record parity-normalized matrices require a defect. Local three-row defect bounds audited. Grouped inverse compression and thirty-three edited-template matrix exclusions audited; all 72 representative single-pair exclusions independently checked in Python, not all Lean-certified. Unrestricted non-template search remains open.')

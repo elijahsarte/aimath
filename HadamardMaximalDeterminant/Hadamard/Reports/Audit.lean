@@ -118,6 +118,12 @@ public import Hadamard.Bounds.VarianceFourthGlobal
 public import Hadamard.Certificates.EditedTemplate24
 public import Hadamard.Certificates.EditedTemplate31
 public import Hadamard.Certificates.EditedTemplate32
+public import Hadamard.Bounds.VarianceEighthScalar
+public import Hadamard.Bounds.VarianceEighthRecordScalar
+public import Hadamard.Bounds.VarianceEighthBoost
+public import Hadamard.Bounds.VarianceEighthGlobal
+public import Hadamard.Bounds.VarianceEighthRecordGlobal
+public import Hadamard.Construction.PaleyMonoid
 
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
@@ -592,3 +598,26 @@ public import Hadamard.Certificates.EditedTemplate32
 #print axioms Hadamard.editedProfile32_modular
 #print axioms Hadamard.editedInverse32
 #print axioms Hadamard.no_editedGram32
+
+#print axioms Hadamard.eighth_root_deficit23
+#print axioms Hadamard.variance23_eighth_small_spectrum
+#print axioms Hadamard.variance23_eighth_large_spectrum
+#print axioms Hadamard.variance23_eighth_product_ceiling
+#print axioms Hadamard.eighthrecord_root_deficit23
+#print axioms Hadamard.variance23_eighthrecord_small_spectrum
+#print axioms Hadamard.variance23_eighthrecord_large_spectrum
+#print axioms Hadamard.variance23_eighthrecord_product_ceiling
+#print axioms Hadamard.eighthBoosted23_apply
+#print axioms Hadamard.eighthBoost23_det
+#print axioms Hadamard.eighthBoosted23_trace
+#print axioms Hadamard.order23_eighth_low_total_upper
+#print axioms Hadamard.gram23_eighth_spectral_variance
+#print axioms Hadamard.order23_eighth_high_total_upper
+#print axioms Hadamard.order23_eighth_variance_global_upper
+#print axioms Hadamard.gram23_eighth_record_spectral_variance
+#print axioms Hadamard.order23_eighth_high_frobenius_upper
+#print axioms Hadamard.order23_above_record_eighth_frobenius_cap
+#print axioms Hadamard.order23_above_record_eighth_offdiag_budget
+#print axioms Hadamard.order23_above_record_parity_total_cap
+#print axioms Hadamard.orthogonal_power_exists
+#print axioms Hadamard.paley_monoid_maximum

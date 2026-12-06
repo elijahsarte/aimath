@@ -109,3 +109,7 @@ R23 delivery checks: 5,272,817 cumulative independent exact checks (1,842 additi
 ## R24 — fourth-root spectral deficit
 
 R23 host build passed 126/126 modules and 424/424 audited declarations, with no warnings or errors. The certified unrestricted normalized order-23 ceiling is 937913818. R24 targets 899868107 using a fourth-root AM-GM bound and the parity Frobenius floor, with a rank-one boost for low total Gram sum. Three new edited-template representatives (24, 31, 32) use the audited modular-moment proof pattern; 33/72 are now implemented, 30/72 certified. Apply this incremental patch over R23. Run `python -X utf8 verify_build.py`. New Lean proofs pending host compilation; exact Python checks are not Lean certification.
+
+
+## R25 — Eighth-root variance and tensor closure
+R24 host audit passed 132/132 modules and 447 declarations. R25 proposes normalized global upper 884447039 via parity normalization, low total S<=183 using 32I+J, and high total S>=191 using eighth-root variance >=842. The exact polynomial certificates and rational AM-GM ceilings are in data/r25_spectral.json. For any above-record matrix, Frobenius >=14721 implies a determinant below the record; modulo eight gives F<=14713 and off-diagonal budget <=2546. In parity normalization S<=1039 follows from F>=2S+12627 and S=7 mod 8. General tensor powers of the certified Paley seeds give exact maxima at orders 12^a*20^b*28^c*2^k. New Lean statements await kernel verification; all R24 mathematical modules remain unchanged.

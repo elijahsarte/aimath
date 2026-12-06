@@ -212,4 +212,6 @@ from r23_checks import verify as verify_r23
 checks += verify_r23(ROOT, bareiss, dot, rng)
 from r24_checks import verify as verify_r24
 checks += verify_r24(ROOT, bareiss, dot, rng)
+from r25_checks import verify as verify_r25
+checks += verify_r25(ROOT, bareiss, dot, rng)
 print(f'PASS: {checks} cumulative independent exact checks (not a Lean build)')

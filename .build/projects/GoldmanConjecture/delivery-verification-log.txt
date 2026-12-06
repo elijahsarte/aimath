@@ -1,1 +1,1 @@
-R73 new group PASS: 1560 exact growth products; 16380 iterated weight bounds; 1560 diagonal equalities; 6240 majorant bounds (total 25740). R72 host audit readback matched all 760 declarations with permitted axioms. Static audit 764; 70 exact groups. Recoverable manifest hashes 47/47. No local Lean compilation. Full historical suite not replayed.
+R73 host strict gate PASS; 764 audit declarations independently checked. R74 new arithmetic group PASS (22762 exact checks); static coverage PASS; 49 recoverable hashes match. Full suite and Lean not run locally.

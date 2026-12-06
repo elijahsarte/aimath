@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 73 (warning cleanup and iterated target growth)
+# GoodmanResearch — revision 74 (diagonal-normalized growth and signed sextic factors)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R72 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R73 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -536,3 +536,8 @@ The new general target-index theorem bounds `(n+p) D(p,k,n) <= (n+1-p) D(p,k,n+1
 R72 host: all 132 Lean sources compiled, 760 scheduled audit declarations, 7 linter warnings (six unreachable/unused fallback warnings and one unused push_cast). Strict gate rejected warnings; last strict checkpoint R66. Remove only those redundant tactics, retaining the successful direct coefficient lemma. All remaining prior mathematical modules are byte-identical. R72 uniform eleven-factor and normalized conjugate fourth-row theorems compiled.
 
 New candidate results: the recursive product of sharp diagonal ratios is nonnegative and lower-bounds all successive target weight growth, hence also the full weighted Goodman majorant for arbitrary target offsets. Python independently checks the closed binomial quotient, diagonal equality, all input weights and nonnegative weighted sums; the closed binomial quotient and exact equality are not new Lean theorems in this revision. No unrestricted coefficient conjecture is claimed. New Lean proofs await host verification.
+
+
+## Revision 74 — exact diagonal normalization and signed conjugate centers
+
+R73 host strict PASS: 133 Lean sources, 764 audited declarations, no missing artifacts; 46.57 s build, 191.06 s exact verification. The dashboard establishes R73 as its hybrid batch baseline. R74 preserves every certified mathematical source byte-for-byte. New candidate modules prove exact diagonal growth, cross-multiplied monotonicity of diagonal-normalized weights and the entire majorant, and remove the two nonnegative-center hypotheses from the normalized real conjugate fourth-row theorem using the certified complex phase inequality. The positive real interior zero and explicit normalized quotient factorization/exterior hypotheses remain required. No unrestricted conjecture is claimed. Python-only candidate gate remains unchanged. New proofs await host Lean verification.

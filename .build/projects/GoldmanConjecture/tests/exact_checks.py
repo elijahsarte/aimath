@@ -3154,6 +3154,37 @@ def revision73_checks():
     print(f'PASS: {factors} closed growth products; {weights} iterated weight bounds; {diagonal} diagonal equalities; {majorants} majorant bounds (total {total})')
     return total
 
+def revision74_checks():
+    diagonal=individual=majorants=phase=nonvacuous=0
+    for p in range(1,19):
+        for n in range(p+1,p+7):
+            base=[d(p,k,n) for k in range(1,p+1)]
+            g=Q(1)
+            for t in range(11):
+                if t:
+                    g*=Q(n+t-1+p,n+t-p)
+                dest=[d(p,k,n+t) for k in range(1,p+1)]
+                assert g*base[-1]==dest[-1]
+                diagonal+=1
+                for x,y in zip(base,dest):
+                    assert dest[-1]*x<=base[-1]*y
+                    individual+=1
+                for seed in range(3):
+                    b=[Q((k+seed*t)%11,seed+1) for k in range(1,p+1)]
+                    assert dest[-1]*sum(x*w for x,w in zip(base,b))<=base[-1]*sum(y*w for y,w in zip(dest,b))
+                    majorants+=1
+    for i in range(-20,21):
+        for j in range(-20,21):
+            a,A=Q(i,20),Q(j,20)
+            for u in (Q(1,7),Q(1,5),Q(1,4),Q(8,25)):
+                if Q(691,224)*u<u*2*(a+A):
+                    assert a>0 and A>0
+                    nonvacuous+=1
+                phase+=1
+    total=diagonal+individual+majorants+phase
+    print(f'PASS: {diagonal} exact diagonal identities; {individual} normalized weight bounds; {majorants} normalized majorants; {phase} signed phase implications ({nonvacuous} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3225,3 +3256,4 @@ if __name__=='__main__':
     revision71_checks()
     revision72_checks()
     revision73_checks()
+    revision74_checks()

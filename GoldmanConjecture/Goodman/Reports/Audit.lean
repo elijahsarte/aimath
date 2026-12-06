@@ -139,6 +139,9 @@ public import Goodman.Global.TargetRatioSharp
 
 public import Goodman.Global.TargetGrowthIterated
 
+public import Goodman.Global.TargetGrowthDiagonal
+public import Goodman.Global.SexticConjugateSigned
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1444,3 +1447,16 @@ public import Goodman.Global.TargetGrowthIterated
 #check Goodman.d_target_iterated_growth
 #print axioms Goodman.bound_target_iterated_growth
 #check Goodman.bound_target_iterated_growth
+
+#print axioms Goodman.d_target_diagonal_ratio_eq
+#check Goodman.d_target_diagonal_ratio_eq
+#print axioms Goodman.d_target_diagonal_iterated_eq
+#check Goodman.d_target_diagonal_iterated_eq
+#print axioms Goodman.d_target_diagonal_normalized_mono
+#check Goodman.d_target_diagonal_normalized_mono
+#print axioms Goodman.bound_target_diagonal_normalized_mono
+#check Goodman.bound_target_diagonal_normalized_mono
+#print axioms Goodman.sextic_conjugate_fourth_centers_positive
+#check Goodman.sextic_conjugate_fourth_centers_positive
+#print axioms Goodman.bivalent_sextic_conjugate_fourth_signed
+#check Goodman.bivalent_sextic_conjugate_fourth_signed

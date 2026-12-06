@@ -198,6 +198,9 @@ public import Goodman.Global.SexticThirdEnergySquared
 public import Goodman.Global.TargetMomentVarianceUpper
 public import Goodman.Global.SexticThirdEnergyRadius
 
+public import Goodman.Global.TargetMomentTargetOrder
+public import Goodman.Global.SexticThirdEnergyProjection
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1872,3 +1875,16 @@ public import Goodman.Global.SexticThirdEnergyRadius
 #check Goodman.third_energy_squared_radius_scalar
 #print axioms Goodman.sextic_third_counterexample_energy_radius
 #check Goodman.sextic_third_counterexample_energy_radius
+
+#print axioms Goodman.finite_cross_mean_identity
+#check Goodman.finite_cross_mean_identity
+#print axioms Goodman.finite_cross_mean_order
+#check Goodman.finite_cross_mean_order
+#print axioms Goodman.target_weight_moment_target_order
+#check Goodman.target_weight_moment_target_order
+#print axioms Goodman.third_energy_phase_disk_scalar
+#check Goodman.third_energy_phase_disk_scalar
+#print axioms Goodman.third_energy_phase_projection_scalar
+#check Goodman.third_energy_phase_projection_scalar
+#print axioms Goodman.sextic_third_counterexample_energy_projection
+#check Goodman.sextic_third_counterexample_energy_projection

@@ -4368,6 +4368,86 @@ def revision98_checks():
     print(f'PASS: 1 actual Goodman weight audit; {secants} moment secant bounds; {variances} variance upper bounds; {orders} odds gap upper bounds; {equalities} endpoint equalities; {scalar} scalar radius comparisons ({extra} additional radius exclusions); {polychecks} actual polynomial comparisons ({violations} strict violations; total {total})')
     return total
 
+def revision99_checks():
+    """Energy phase projection and target cross means."""
+    from random import Random
+    from math import isqrt
+    rng=Random(99)
+    w1,w2=d(2,1,3),d(2,2,3)
+    assert (w1,w2)==(5,4)
+    identities=orders=equalities=0
+    for p in range(1,19):
+        for n in range(p+1,p+4):
+            for t in (0,1,3,9):
+                m=n+t
+                for mode in range(4):
+                    b={k: Q(0) if mode==0 else Q(1) if mode==1 and k==p else Q(0) if mode==1 else Q(k) if mode==3 and k in (1,p) else Q(0) if mode==3 else Q(rng.randrange(9),rng.randrange(1,10)) for k in range(1,p+1)}
+                    for r in (0,1,3):
+                        w={k:k**(2*r)*d(p,k,n)*b[k] for k in b}
+                        v={k:k**(2*r)*d(p,k,m)*b[k] for k in b}
+                        W,V=sum(w.values()),sum(v.values())
+                        Wx,Vx=sum(k*k*w[k] for k in b),sum(k*k*v[k] for k in b)
+                        terms=[(i*i-j*j)*(w[i]*v[j]-v[i]*w[j]) for i in b for j in b if i<j]
+                        assert all(z>=0 for z in terms)
+                        assert sum(terms)==Wx*V-W*Vx;identities+=1
+                        assert W*Vx<=Wx*V;orders+=1
+                        if mode in (0,1) or t==0:
+                            assert W*Vx==Wx*V;equalities+=1
+    scalar=extra=0
+    for i in range(49,81):
+        S=Q(i,20)
+        for E in (Q(2),Q(5,2),Q(3),Q(7,2),Q(4)):
+            if S*S>4*E:continue
+            for j in range(1,32):
+                r=Q(j,75)
+                for T in (abs(1-r*S),abs(1-r*S)+Q(1,20),abs(1-r*S)+Q(1,10)):
+                    if T>1+r*S:continue
+                    alpha=(14-E)/5
+                    x=(1+r*r*S*S-T*T)/2
+                    if 6*r*r<1 and (40-4*E+S*S)*r+(32-3*S)*T<5*S:
+                        assert T<1-alpha*r
+                        assert 10*(14-E)*r+(25*S*S-(14-E)**2)*r*r<50*x
+                    if E+S*S>10 and 6*r*r<1 and T<1-2*r and T>=1-alpha*r:extra+=1
+                    scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def interval(x):
+        q=10**14;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0))
+    polychecks=violations=0
+    for j in range(10000):
+        factors=[(Q(rng.randrange(6 if j<3000 else 14,21),20),Q(rng.randrange(-7 if j<3000 else -4,8 if j<3000 else 5),20)) for _ in range(4)]
+        if any(sq(x)>1 for x in factors):continue
+        s=zero
+        for a in factors:s=add(s,a)
+        E=sum(sq(a) for a in factors);S2=sq(s)
+        if S2==0:continue
+        u=(Q(rng.randrange(1,22),40),Q(rng.randrange(-5,6),40)) if j<8000 else (s[0]/S2,-s[1]/S2)
+        poly=[zero,scale(u,-1),one]
+        for f in factors:
+            nxt=[zero]*(len(poly)+1)
+            for i,c in enumerate(poly):
+                nxt[i]=add(nxt[i],c);nxt[i+1]=add(nxt[i+1],mul(c,f))
+            poly=nxt
+        r2,T2,L=sq(poly[1]),sq(poly[2]),sq(poly[3])
+        gap=L-w1*w1*r2-w2*w2*T2
+        bad=gap>0 and gap*gap>(2*w1*w2)**2*r2*T2
+        if bad:
+            _,rh=interval(r2);_,th=interval(T2)
+            alpha=(14-E)/5
+            assert th<1-alpha*rh
+            x=mul(u,s)[0]
+            assert 10*(14-E)*rh+(25*S2-(14-E)**2)*r2<50*x
+            violations+=1
+        polychecks+=1
+    assert extra>0 and violations>100
+    total=1+identities+orders+equalities+scalar+polychecks
+    print(f'PASS: 1 actual Goodman weight audit; {identities} cross mean identities; {orders} target moment orders; {equalities} equality cases; {scalar} scalar phase/projection comparisons ({extra} additional disk exclusions); {polychecks} actual polynomial comparisons ({violations} strict violations; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -4460,3 +4540,4 @@ if __name__=='__main__':
     revision96_checks()
     revision97_checks()
     revision98_checks()
+    revision99_checks()

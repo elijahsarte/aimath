@@ -1,5 +1,5 @@
 {
-  "revision": 98,
+  "revision": 99,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -8,11 +8,11 @@
     "Goodman/Core.lean": "bdfb6c701d89a7ec759ab2ebead445658db90b657a7356f8d1bc19d161cae97f",
     "Goodman/Global/Cubic.lean": "a63cf0e3c81d82cf46558d3075bbd541da6ffff4bd8bc4b3c9c974f14c63d730",
     "Goodman/Global/Reduction.lean": "7e29e8d3fc941cc262026ed44680a7e0b9c01af6df82b2af1dfe408d806790f7",
-    "Goodman/Reports/Audit.lean": "e52822e358f22bbad6fcf281b2789b3b7e68e3f70e7aec5456f82551b7a38b36",
+    "Goodman/Reports/Audit.lean": "b082be0441b80e072a224ff222d90de6d15b3fe266e222815bd3441710a4d186",
     "Goodman.lean": "b7b4c684383b20dd31e375e5a8e9ccdc7ca49cbde3e60483c567c3492034d755",
     "lakefile.toml": "42967fccd73974f464bbcdff3bfb29db2a1a54a910db67a1fba3f863f72be1f6",
     "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
-    "tests/exact_checks.py": "8bde9752c2b489fb5462a1c8f831f0ef08f88039c9a8f583351e55d336d22b5b",
+    "tests/exact_checks.py": "d7f6eb2e0c0cb95d5714b0e924c582f20f4134b4a571eef1380fc61ac55314af",
     "verify_build.py": "6b9cc8a2fd0209a0d66571d6e5d8a9fea91cf4120ac3cfbf9e5bc6e353897eca",
     "Goodman/Composition/Koebe.lean": "2fa47cda54c07bd42165d0b7a797ea1ec971e1a6fec3c12b59d99f6a73affce8",
     "Goodman/Global/RegularFiber.lean": "fdd52ba0e34f12daf1fb4c3d4ed0c3ab567496884c21add5efebecbf60119f88",
@@ -179,7 +179,9 @@
     "Goodman/Global/TargetMomentRatioGap.lean": "4b2b6a7be450e138f9759434ae3e77e724672ee9e7e075189216b3096da7b369",
     "Goodman/Global/SexticThirdEnergySquared.lean": "80ccbf5894b06ef2c26fbd96903b0e2928edb0830898f54929dd4f6fb0d6dabe",
     "Goodman/Global/TargetMomentVarianceUpper.lean": "88bea238eb398316485c300b80155f2a45f8c4266181fabfb02ff8a075afc380",
-    "Goodman/Global/SexticThirdEnergyRadius.lean": "682447a6379cbd0e02d96ec660e94e7248126ef0dd6c7563105e7932a6e73b3d"
+    "Goodman/Global/SexticThirdEnergyRadius.lean": "682447a6379cbd0e02d96ec660e94e7248126ef0dd6c7563105e7932a6e73b3d",
+    "Goodman/Global/TargetMomentTargetOrder.lean": "1b72418a158c1d2971033be1542cc34b3e126c53c0380b151f30b1e496fef331",
+    "Goodman/Global/SexticThirdEnergyProjection.lean": "02520e341e6786a5067ce69f3b35ea1234e13c4e4050074f248e822581a582b0"
   },
   "audit": [
     "Goodman.atMostValent_one_of_injOn",
@@ -1119,6 +1121,12 @@
     "Goodman.target_weight_moment_variance_upper",
     "Goodman.target_moment_ratio_gap_upper",
     "Goodman.third_energy_squared_radius_scalar",
-    "Goodman.sextic_third_counterexample_energy_radius"
+    "Goodman.sextic_third_counterexample_energy_radius",
+    "Goodman.finite_cross_mean_identity",
+    "Goodman.finite_cross_mean_order",
+    "Goodman.target_weight_moment_target_order",
+    "Goodman.third_energy_phase_disk_scalar",
+    "Goodman.third_energy_phase_projection_scalar",
+    "Goodman.sextic_third_counterexample_energy_projection"
   ]
 }

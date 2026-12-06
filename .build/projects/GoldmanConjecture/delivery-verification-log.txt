@@ -1,1 +1,1 @@
-R97 host Python candidate 3/8 PASS; R94 remains certified (164 sources, 913 audits). R98 new arithmetic group PASS (30101 exact checks); static coverage PASS; 87 recoverable hashes match. Full suite and Lean not run locally.
+R98 host Python candidate 4/8 PASS; R94 remains certified (164 sources, 913 audits). R99 new arithmetic group PASS (22515 exact checks); static coverage PASS; 89 recoverable hashes match. Full suite and Lean not run locally.

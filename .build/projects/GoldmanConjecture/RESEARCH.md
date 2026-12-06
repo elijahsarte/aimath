@@ -1088,3 +1088,8 @@ R95 host Python candidate 1/8 PASS: 166 sources, 921 scheduled audits, 88 arithm
 ## Revision 97 — squared energy phase and moment odds variance
 
 R96 host Python candidate 2/8 PASS: 168 sources, 927 scheduled audits, 89 arithmetic groups, 27,864 new checks. R94 remains certified (164 sources, 913 audits). R97 retains actual reciprocal energy in the coupled third-row phase/radius inequalities using the correct five-weight row. It also lifts ordered block comparisons to denominator-free share order and adjusted-share ceilings. Verifiers unchanged; no Lean promotion.
+
+
+## Revision 98 — energy radius and sharp endpoint variance
+
+R97 host Python candidate 3/8 PASS: 170 sources, 932 scheduled audits, 90 arithmetic groups, 24,337 new checks. R94 remains certified (164 sources, 913 audits). R98 eliminates the phase residual from the energy-sensitive squared inequality using the correct Goodman row. It also bounds the unadjusted moment variance and adjusted mean gap by a sharp endpoint secant bound. Verifiers unchanged; no Lean promotion.

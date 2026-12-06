@@ -3359,6 +3359,55 @@ def revision79_checks():
     print(f'PASS: {exact} exact adjusted majorants; {sandwich} sandwich bounds; {endpoint} endpoint growth bounds; {partition} pair-partition identities; {combined} combined moment identities; {phase} phase-sensitive bounds (total {total})')
     return total
 
+def revision80_checks():
+    from itertools import combinations, product
+    cross=order=tangent=partition=cubic=fourth=phase=0
+    for p in range(1,21):
+        for n in range(p+1,p+5):
+            for t in range(5):
+                m=n+t
+                for k in range(1,p+1):
+                    for l in range(k,p+1):
+                        A=(m*m-k*k)*(n*n-l*l);B=(n*n-k*k)*(m*m-l*l)
+                        assert B-A==(m*m-n*n)*(l*l-k*k);cross+=1
+                        X=d(p,k,m)*d(p,l,n);Y=d(p,k,n)*d(p,l,m)
+                        assert A*X==B*Y and Y<=X;order+=1
+    for i,j,k in product(range(21),repeat=3):
+        x,y,z=Q(i,10),Q(j,10),Q(k,10)
+        if x*x+y*y+z*z>Q(15,4):continue
+        assert z*(Q(15,4)-z*z)<=3 and x*y*z<=Q(3,2);tangent+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sm(xs):
+        s=(Q(0),Q(0))
+        for x in xs:s=add(s,x)
+        return s
+    pts=[(Q(x,10),Q(y,10)) for x in range(6,11) for y in range(-7,8) if x*x+y*y<=100]
+    for roots in product(pts,pts[::8],pts[::11],pts[::15]):
+        a,b,c,e=roots;s=sm(roots);s2=mul(s,s);s3=mul(s2,s)
+        pairs=[sub(roots[i],roots[j]) for i,j in combinations(range(4),2)]
+        S=sm(mul(z,z) for z in pairs);disp=sum(sq(z) for z in pairs)
+        parts=[sub(add(a,b),add(c,e)),sub(add(a,c),add(b,e)),sub(add(a,e),add(b,c))]
+        assert sum(sq(z) for z in parts)==disp;partition+=1
+        C=scale(mul(mul(*parts[:2]),parts[2]),Q(1,8))
+        e2=sm(mul(roots[i],roots[j]) for i,j in combinations(range(4),2))
+        e3=sm(mul(mul(roots[i],roots[j]),roots[k]) for i,j,k in combinations(range(4),3))
+        assert add(sub(e3,scale(s3,Q(1,16))),scale(mul(s,S),Q(1,16)))==C;cubic+=1
+        for u in [(Q(1,4),Q(0)),(Q(3,20),Q(1,5))]:
+            v=sub(mul(s,u),(Q(2),Q(0)))
+            E=sub(sub(e2,mul(u,e3)),mul(s2,sub((Q(3,8),Q(0)),scale(mul(u,s),Q(1,16)))))
+            assert E==sub(scale(mul(v,S),Q(1,16)),mul(u,C));fourth+=1
+            if sq(s)<=Q(49,4):continue
+            assert sq(C)<=Q(9,256)
+            A=Q(3,64);B=Q(15,64);q=sq(v);gap=sq(E)-A*A-B*B*q
+            assert gap<=0 or gap*gap<=4*A*A*B*B*q;phase+=1
+    total=cross+order+tangent+partition+cubic+fourth+phase
+    print(f'PASS: {cross} input-order cross gaps; {order} exact relative growth comparisons; {tangent} cubic tangent certificates; {partition} partition identities; {cubic} centered cubic identities; {fourth} fourth expression identities; {phase} improved complex bounds (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3435,3 +3484,4 @@ if __name__=='__main__':
     revision77_checks()
     revision78_checks()
     revision79_checks()
+    revision80_checks()

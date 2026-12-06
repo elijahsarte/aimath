@@ -154,6 +154,9 @@ public import Goodman.Global.SexticCenteredMoments
 public import Goodman.Global.TargetAdjustedMajorant
 public import Goodman.Global.SexticPhaseMomentError
 
+public import Goodman.Global.TargetInputOrder
+public import Goodman.Global.SexticComplementaryCubic
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1606,3 +1609,18 @@ public import Goodman.Global.SexticPhaseMomentError
 #check Goodman.reciprocal_phase_moment_identity
 #print axioms Goodman.reciprocal_fourth_expression_phase_bound
 #check Goodman.reciprocal_fourth_expression_phase_bound
+
+#print axioms Goodman.target_input_order_gap
+#check Goodman.target_input_order_gap
+#print axioms Goodman.d_target_relative_input_order
+#check Goodman.d_target_relative_input_order
+#print axioms Goodman.reciprocal_complementary_square_sum
+#check Goodman.reciprocal_complementary_square_sum
+#print axioms Goodman.complementary_three_product_bound
+#check Goodman.complementary_three_product_bound
+#print axioms Goodman.reciprocal_complementary_cubic_identity
+#check Goodman.reciprocal_complementary_cubic_identity
+#print axioms Goodman.reciprocal_complementary_fourth_identity
+#check Goodman.reciprocal_complementary_fourth_identity
+#print axioms Goodman.reciprocal_fourth_expression_complementary_bound
+#check Goodman.reciprocal_fourth_expression_complementary_bound

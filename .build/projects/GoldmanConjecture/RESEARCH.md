@@ -998,3 +998,8 @@ R77 host Python candidate 3/8 accepted. R73 remains the strict checkpoint. Multi
 ## Revision 79 — exact adjusted majorant, endpoint growth and phase-sensitive moment error
 
 R78 host Python candidate 4/8 accepted. R73 remains the strict checkpoint. The entire adjusted majorant has exact common growth; the unadjusted majorant has sharp endpoint growth factors, attained for jets supported only on k=p or k=1. Independent sextic track: the complementary pair dispersion identity controls each pair partition by the full dispersion. Combining the second and third moment identities before taking norms gives a phase-sensitive error less than (15/64)(1+|1-us|)+(5/16)|u| for |s|>7/2. This does not establish unrestricted sextic valence. Both verifier entry points unchanged. All new Lean declarations await kernel verification.
+
+
+## Revision 80 — relative input growth and complementary cubic remainder
+
+R79 host Python candidate 5/8 accepted. R73 remains the strict checkpoint. Exact adjusted separation yields relative growth monotonicity for any ordered input indices k<=l, not just the diagonal. Independent sextic track: complementary partition squares exhaust the dispersion, and the centered cubic remainder factors into three complementary pair sums divided by eight. The rational tangent bound gives fourth-expression error at most (15/64)|us-2|+(3/16)|u| when |s|>7/2. The new bound preserves phase and reduces the coefficient of |u| from 5/16 to 3/16. It does not establish unrestricted sextic valence. Both verifier entry points unchanged. All new Lean declarations await kernel verification.

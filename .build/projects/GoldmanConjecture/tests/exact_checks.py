@@ -2438,6 +2438,42 @@ def revision54_checks():
     print(f'PASS: {weights} lower-valence weights; {cert} cone certificate checks; {cone} complex cone samples ({hits} nonvacuous; total {total})')
     return total
 
+def revision55_checks():
+    """Exact boundary tail, sparse input and phase-radius comparisons."""
+    weights=sparse=phase=hits4=hitsall=0
+    def envelope(p,k,m):
+        v=[int(j==k) for j in range(p+1)]
+        for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+        U=sum((p+1-j)*x for j,x in enumerate(v))
+        a=v+[U+sum(v),U]+[0]*(m-2)
+        for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+        return a
+    for m,p,off in ((7,6,3),(8,6,4),(9,7,4),(9,6,5)):
+        for k in range(1,p+1):
+            a=envelope(p,k,m)
+            for i in range(off,m+1):
+                assert a[p+i]<=d(p,k,p+i); weights+=1
+    for m,p in ((7,7),(7,8),(8,8),(9,10)):
+        for k in range(3,p+1):
+            a=envelope(p,k,m)
+            for i in range(1,m+1):
+                assert a[p+i]<=d(p,k,p+i); sparse+=1
+    for j in range(1,67):
+        r=Q(j,100)
+        for ix in range(1,81):
+            x=Q(ix,50)
+            for iy in range(-10,11):
+                y=Q(iy,50); m=x*x+y*y; dist=(1-x)**2+y*y
+                if 1-Q(11,4)*r>0 and m>Q(49,4)*r*r and dist<(1-Q(11,4)*r)**2:
+                    assert r<Q(8,25); hits4+=1
+                if 1-Q(3,2)*r>0 and m>6*r*r and dist<(1-Q(3,2)*r)**2:
+                    assert r<Q(36,71); hitsall+=1
+                phase+=1
+    assert hits4>0 and hitsall>0
+    total=weights+sparse+phase
+    print(f'PASS: {weights} deep-tail weights; {sparse} sparse weights; {phase} phase-radius samples ({hits4} fourth, {hitsall} either-row nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2491,3 +2527,4 @@ if __name__=='__main__':
     revision52_checks()
     revision53_checks()
     revision54_checks()
+    revision55_checks()

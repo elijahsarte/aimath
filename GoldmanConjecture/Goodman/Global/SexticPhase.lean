@@ -51,7 +51,7 @@ theorem zero_pair_normalized_low_norms (P Q : Polynomial ℂ) (u : ℂ)
     have hc : (C u*Q).coeff 1 = u*Q.coeff 1 := by rw [coeff_C_mul]
     rw [hx,hc]
   have he : Q.coeff 0-u*Q.coeff 1 = Q.coeff 0*((1 : ℂ)-u*(Q.coeff 1/Q.coeff 0)) := by
-    field_simp [hq] <;> ring
+    field_simp [hq]
   constructor
   · rw [h1,norm_neg,norm_mul]
   · rw [h2,he,norm_mul]

@@ -54,7 +54,7 @@ theorem bivalent_sextic_counterexample_all_phase (P : Polynomial ℂ) (hd : P.na
   rw [h1,h2] at hrel
   change r*(3*(r*‖Q.coeff 0‖)+2*(‖Q.coeff 0‖*‖(1 : ℂ)-z‖)) < 2*(r*‖Q.coeff 0‖) at hrel
   have hprod : (3*r+2*‖(1 : ℂ)-z‖)*(r*‖Q.coeff 0‖) < 2*(r*‖Q.coeff 0‖) := by
-    convert hrel using 1 <;> ring
+    convert hrel using 1; ring
   have hsum := (mul_lt_mul_iff_of_pos_right (mul_pos hr hqpos)).mp hprod
   have hdist : ‖(1 : ℂ)-z‖ < 1-3/2*r := by linarith only [hsum]
   obtain ⟨hr2,hre,him⟩ := sextic_all_phase_disk z r hm hdist

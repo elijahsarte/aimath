@@ -54,7 +54,8 @@ theorem eight_pair_weight_rows_tail_three (p k i : ℕ) (hp : 7 ≤ p) (hk : 0 <
   by_cases h : 8 ≤ p
   · exact eight_pair_weight_rows_tail p k i h hk hkp (by omega) hi'
   have hp' : p = 7 := by omega
-  interval_cases p <;> interval_cases k <;> interval_cases i <;> norm_num [eightPairWeight,D,Nat.factorial]
+  subst p
+  interval_cases k <;> interval_cases i <;> norm_num [eightPairWeight,D,Nat.factorial]
 
 /-- Extended tail coverage, including smaller valences. -/
 theorem polynomial_degree_le_p_add_eight_goodman_tail_three (P : Polynomial ℂ) (p : ℕ) (hp : 7 ≤ p)

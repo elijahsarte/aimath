@@ -105,6 +105,8 @@ public import Goodman.Global.NearDegreeTailNine
 public import Goodman.Global.SexticAllPhase
 public import Goodman.Global.NearDegreeDeepTail
 public import Goodman.Global.SexticPhaseCone
+public import Goodman.Global.NearDegreeFurtherTail
+public import Goodman.Global.SexticPhaseRadius
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -904,3 +906,39 @@ public import Goodman.Global.SexticPhaseCone
 #check Goodman.sextic_fourth_phase_cone
 #check Goodman.sextic_fourth_counterexample_cone
 #check Goodman.bivalent_sextic_fourth_counterexample_cone
+
+#print axioms Goodman.seven_pair_weight_rows_tail_three
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_tail_three
+#print axioms Goodman.eight_pair_weight_rows_tail_four
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_tail_four
+#print axioms Goodman.nine_pair_weight_rows_tail_four
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_tail_four
+#print axioms Goodman.nine_pair_weight_rows_tail_five
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_tail_five
+#print axioms Goodman.seven_pair_weight_first_missing_two
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_missing_two
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_missing_two
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_missing_two
+#print axioms Goodman.normalized_phase_triangle
+#print axioms Goodman.sextic_fourth_phase_radius
+#print axioms Goodman.sextic_fourth_counterexample_radius_sharp
+#print axioms Goodman.sextic_all_phase_radius
+#print axioms Goodman.bivalent_sextic_counterexample_radius_sharp
+
+#check Goodman.seven_pair_weight_rows_tail_three
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_tail_three
+#check Goodman.eight_pair_weight_rows_tail_four
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_tail_four
+#check Goodman.nine_pair_weight_rows_tail_four
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_tail_four
+#check Goodman.nine_pair_weight_rows_tail_five
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_tail_five
+#check Goodman.seven_pair_weight_first_missing_two
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_missing_two
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_missing_two
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_missing_two
+#check Goodman.normalized_phase_triangle
+#check Goodman.sextic_fourth_phase_radius
+#check Goodman.sextic_fourth_counterexample_radius_sharp
+#check Goodman.sextic_all_phase_radius
+#check Goodman.bivalent_sextic_counterexample_radius_sharp

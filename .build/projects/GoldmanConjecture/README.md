@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 99 (R94 certified; hybrid candidate 5)
+# GoodmanResearch — revision 100 (R94 certified; hybrid candidate 6)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R98 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R99 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -666,3 +666,8 @@ R97 host Python candidate 3/8 PASS: 170 sources, 932 scheduled audits, 90 arithm
 ## Revision 99 — energy phase projection and target moment ordering
 
 R98 host Python candidate 4/8 PASS: 172 sources, 938 scheduled audits, 91 arithmetic groups, 30,101 new checks. R94 remains certified (164 sources, 913 audits). R99 derives an energy-sensitive phase disk and real projection inequality using the correct Goodman row. It also establishes target-to-target monotonicity of the normalized even moment ratios via a symmetric cross-weight identity. Verifiers unchanged; no Lean promotion.
+
+
+## Revision 100 — coherent reciprocal dispersion and exact bridge variance
+
+R99 host Python candidate 5/8 PASS: 174 sources, 944 scheduled audits, 92 arithmetic groups, 22,515 new checks. R94 remains certified (164 sources, 913 audits). R100 retains cancellation in the exact complex centered second moment, sharpening the energy threshold and squared phase restriction. It also gives an exact common-bridge variance formula for the target-to-target moment mean gap, including zero mass. Verifiers unchanged; no Lean promotion.

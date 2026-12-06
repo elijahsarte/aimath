@@ -1,4 +1,2 @@
-R51 local verification (not Lean certification)
-R50 host strict PASS; 97 sources, 455 audited declarations, 652.11s.
-PASS: 576 seventh moment identities; 9216 signed eight-factor rows; 21904 uniform weight comparisons; 200 first-row gaps; 26037 tail-ratio comparisons; 169260 late crossing checks (total 227193)
-PASS: 22 exact symbolic certificate identities. Earlier arithmetic groups not replayed locally. Lake and full checkout unavailable.
+R51 host strict PASS; R51 patch reapplied unchanged; R52 not tested.
+R52 replay 113389 exact checks PASS. R53 434 tail weights + 6048 deficit checks + 267207 complex phase checks = 273689 exact checks PASS. 44789 nonvacuous phase samples. Changed hashes and ordered audit list verified; Python syntax passed; local Lean pending.

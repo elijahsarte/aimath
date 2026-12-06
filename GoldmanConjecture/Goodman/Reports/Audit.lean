@@ -99,6 +99,10 @@ public import Goodman.Global.AsymmetricCrossings
 public import Goodman.Global.EightNearDegree
 public import Goodman.Global.LateExteriorCrossings
 public import Goodman.Global.SevenNearUniform
+public import Goodman.Global.NineNearDegree
+public import Goodman.Global.SexticPhase
+public import Goodman.Global.NearDegreeTailNine
+public import Goodman.Global.SexticAllPhase
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -800,3 +804,77 @@ public import Goodman.Global.SevenNearUniform
 #check Goodman.linear_late_exterior_ratio_samples
 #check Goodman.late_separated_exterior_sextic_not_bivalent
 #check Goodman.late_mixed_exterior_sextic_not_bivalent
+
+#print axioms Goodman.septuple_prefix_horner_moment
+#print axioms Goodman.nine_pair_block_rows
+#print axioms Goodman.nine_pair_block_sum
+#print axioms Goodman.choose_nine_real
+#print axioms Goodman.d_first_ge_nine_pair_weight
+#print axioms Goodman.d_second_ge_15_first
+#print axioms Goodman.d_second_ge_70_first
+#print axioms Goodman.nine_pair_weight_le_15_first_bounded
+#print axioms Goodman.nine_pair_weight_le_20_first_bounded
+#print axioms Goodman.nine_pair_weight_le_35_first_bounded
+#print axioms Goodman.nine_pair_weight_le_70_first
+#print axioms Goodman.nine_pair_weight_rows_large
+#print axioms Goodman.nine_pair_weight_rows_uniform
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman
+#print axioms Goodman.polynomial_counterexample_degree_ten_lower
+#print axioms Goodman.complex_one_sub_norm_square
+#print axioms Goodman.sextic_phase_disk_projection
+#print axioms Goodman.zero_pair_normalized_low_norms
+#print axioms Goodman.sextic_fourth_counterexample_phase
+
+#check Goodman.septuple_prefix_horner_moment
+#check Goodman.nine_pair_block_rows
+#check Goodman.nine_pair_block_sum
+#check Goodman.choose_nine_real
+#check Goodman.d_first_ge_nine_pair_weight
+#check Goodman.d_second_ge_15_first
+#check Goodman.d_second_ge_70_first
+#check Goodman.nine_pair_weight_le_15_first_bounded
+#check Goodman.nine_pair_weight_le_20_first_bounded
+#check Goodman.nine_pair_weight_le_35_first_bounded
+#check Goodman.nine_pair_weight_le_70_first
+#check Goodman.nine_pair_weight_rows_large
+#check Goodman.nine_pair_weight_rows_uniform
+#check Goodman.polynomial_degree_le_p_add_nine_goodman
+#check Goodman.polynomial_counterexample_degree_ten_lower
+#check Goodman.complex_one_sub_norm_square
+#check Goodman.sextic_phase_disk_projection
+#check Goodman.zero_pair_normalized_low_norms
+#check Goodman.sextic_fourth_counterexample_phase
+
+#print axioms Goodman.eight_pair_weight_rows_tail
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_tail
+#print axioms Goodman.nine_pair_weight_rows_tail
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_tail
+#print axioms Goodman.valence_8_degree_16_goodman_balanced_exact
+#print axioms Goodman.valence_8_degree_16_counterexample_region_exact
+#print axioms Goodman.valence_9_degree_17_goodman_balanced_exact
+#print axioms Goodman.valence_9_degree_17_counterexample_region_exact
+#print axioms Goodman.valence_10_degree_18_goodman_balanced_exact
+#print axioms Goodman.valence_10_degree_18_counterexample_region_exact
+#print axioms Goodman.valence_10_degree_19_goodman_balanced_exact
+#print axioms Goodman.valence_10_degree_19_counterexample_region_exact
+#print axioms Goodman.valence_11_degree_20_goodman_balanced_exact
+#print axioms Goodman.valence_11_degree_20_counterexample_region_exact
+#print axioms Goodman.sextic_all_phase_disk
+#print axioms Goodman.bivalent_sextic_counterexample_all_phase
+
+#check Goodman.eight_pair_weight_rows_tail
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_tail
+#check Goodman.nine_pair_weight_rows_tail
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_tail
+#check Goodman.valence_8_degree_16_goodman_balanced_exact
+#check Goodman.valence_8_degree_16_counterexample_region_exact
+#check Goodman.valence_9_degree_17_goodman_balanced_exact
+#check Goodman.valence_9_degree_17_counterexample_region_exact
+#check Goodman.valence_10_degree_18_goodman_balanced_exact
+#check Goodman.valence_10_degree_18_counterexample_region_exact
+#check Goodman.valence_10_degree_19_goodman_balanced_exact
+#check Goodman.valence_10_degree_19_counterexample_region_exact
+#check Goodman.valence_11_degree_20_goodman_balanced_exact
+#check Goodman.valence_11_degree_20_counterexample_region_exact
+#check Goodman.sextic_all_phase_disk
+#check Goodman.bivalent_sextic_counterexample_all_phase

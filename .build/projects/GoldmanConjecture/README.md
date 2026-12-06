@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 51 (incremental patch)
+# GoodmanResearch — revision 53 (cumulative incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R50 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R51 or R52 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -331,3 +331,23 @@ R50 passed strictly on the host: 97 sources, 455 axiom audits, 6 updated and 91 
 `LateExteriorCrossings.lean` uses positive sample x=5/6 rather than 1/2. For 0<=u<=2/3, a continuous real q with q(-1)<=1/16, q(-1/2)>0, q(-1)<=q(-1/2)/5 and q(5/6)>=1 forces a triple fiber for z(z-u)q(z) under real restriction. Four independent real reciprocal factors c in [3/5,1] satisfy the criterion, as do two such real factors plus a conjugate pair with a>=15/16, a<=1, a^2<=b<=1. These cover exterior real roots in [-5/3,-1] and a larger interval of interior zeros, but not arbitrary complex sextics.
 
 Local: 227193 new exact comparisons passed; 22 symbolic gap/certificate identities checked. Earlier arithmetic groups passed on host R50 and were not replayed locally. New Lean declarations require host kernel verification; Lake and complete checkout unavailable. Existing mathematical files preserved. No weakening, linter suppression, dependency changes or claimed full proof.
+
+## Revision 52 — nine-factor degree coverage and complex phase localization
+
+R51 strict PASS on supplied host log (2026-12-06): 99 Lean sources, all 475 axiom audits, 99 unchanged artifacts, 0 absent, 471.77 s build wall time. Full arithmetic suite including 227193 R51 exact comparisons and all 13 simulated build-flow checks passed. R51 is the latest certified checkpoint. Apply R52 directly over R51, retaining .lake and pinned dependencies.
+
+`NineNearDegree.lean` introduces the eighth rising Horner moment U = sum binom(p+8-j,8) b_j. The nine-factor recurrence is obtained from the certified eight-factor recurrence via one prefix and one restore, including the exact low and high boundary terms. The first row is 351H-321J-209K+127L+M+T+U+71V+58W. The first weight is compared with D(p,k,p+1) for p>=15 by small r<=14 binomial bounds and a nonnegative shifted degree-nine gap; tail ratios are bounded by 15,20,35,70 for p in 15..19,20..34,35..69,>=70. The finite comparisons for p=12,13,14 complete the candidate uniform degree<=p+9 theorem for p>=12, yielding counterexample degree>=p+10. All proofs remain pending Lean verification.
+
+`SexticPhase.lean` introduces the exact complex Euclidean norm-square identity and a phase-sensitive consequence of the already-certified fourth-row counterexample localization. For a factorization P=X(X-C u)Q, degree Q=4, exterior roots, Q(0) nonzero, r=|u| and z=u Q'(0)/Q(0), a strict fourth coefficient violation requires |z|>(7/2)r and |1-z|<1-(11/4)r. Squaring these inequalities gives Re z>(11/4)r+(75/32)r^2>(691/224)r since r>1/7, and |Im z|<1-(11/4)r. No real-coefficient assumption is used. These are necessary conditions, not an exclusion of the entire remaining region.
+
+Local exact arithmetic: 432 eighth moment identities, 7776 signed nine-factor row/weight identities, 30618 uniform comparisons, 240 first-row gaps, 38875 tail-ratio comparisons, 35448 complex phase checks including 4067 nonvacuous samples; total 113389 new exact comparisons. 33 shifted polynomial certificate identities checked symbolically (including first-weight gap). Earlier groups passed on host R51 and were not repeated locally. The two new mathematical leaf modules preserve every previously certified mathematical file byte-for-byte; Audit is the only modified existing Lean module. Local Lake and full checkout unavailable; only changed hashes and audit names, Python syntax and ZIP integrity validated. No linter suppression, dependencies changed, or existing theorems weakened. The full Goodman conjecture remains open.
+
+## Revision 53 — cumulative R52 plus tail comparisons and both-row phase localization
+
+The supplied host log reapplied R51: zero changed/new, ten identical patch files, 99 unchanged compiled modules, 475 audited declarations, strict PASS, build wall time 366.20 s. R52 was not exercised. R53 therefore includes all R52 changes, so it is applicable directly over R51 or R52. No certified mathematical sources are edited.
+
+`NearDegreeTailNine.lean` uses the R51 eight-factor and pending R52 nine-factor sum identities. Finite comparisons establish candidate tail coverage n>=p+2 for degree<=p+8 at p>=8 and degree<=p+9 at p>=10. Five exact-degree balanced theorems and their strict-violation localizations handle (p,degree)=(8,16),(9,17),(10,18),(10,19),(11,20). Each deficit is W_1(p+1-k)-D(p,k,p+1); the positive entries must outweigh the absolute negative entries for a strict violation. Exact-degree hypotheses are intentional: at lower degrees the associated balance need not imply a different envelope's balance. For all five pairs the higher rows are covered, so a strict violation requires n=p+1.
+
+`SexticAllPhase.lean` applies the certified R39-era counterexample-region theorem and pending R52 normalized coefficient identity. Put r=|u| and z=u Q'(0)/Q(0). For either unresolved sextic row, the localization gives |1-z|<1-3r/2 and |z|=rc with c<=4. The strict adaptive inequality (8-2c)|a_2|<(c^2-6)|a_1| forces c^2>6. Hence |z|^2>6r^2; the norm-square identity implies Re z>3r/2+15r^2/8, |Im z|<1-3r/2 and r<2/3. No real-coefficient assumption is used. These are necessary conditions, not a proof of non-bivalence or the entire sextic theorem. The stronger fourth-row-specific conditions of R52 are preserved.
+
+Local exact checks: R52 group 113389 replayed; R53 434 finite tail weights, 6048 exact deficit checks, 267207 complex-phase checks (44789 nonvacuous samples), total 273689. Only R52/R53 groups replayed. No Lake/full checkout available; all new Lean declarations pending kernel verification. No linter suppressions or dependency changes.

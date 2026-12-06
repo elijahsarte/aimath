@@ -1,15 +1,15 @@
 {
-  "revision": 51,
+  "revision": 53,
   "status": "NEW_ARITHMETIC_PASS_LEAN_PENDING",
-  "last_certified_revision": 50,
-  "latest_log_revision": 50,
+  "last_certified_revision": 51,
+  "latest_log_revision": 51,
   "manifest_validated": false,
   "changed_hashes_validated": true,
-  "audit_names_validated": 475,
-  "new_arithmetic_checks": 227193,
-  "symbolic_certificate_identities": 22,
+  "audit_names_validated": 510,
+  "new_arithmetic_checks": 273689,
+  "replayed_r52_checks": 113389,
   "full_arithmetic_suite_passed": false,
   "lean_verified": false,
   "conjecture_proved": false,
-  "blocker": "Lake and full checkout unavailable locally"
+  "blocker": "R52 skipped by host; Lake and full checkout unavailable locally"
 }

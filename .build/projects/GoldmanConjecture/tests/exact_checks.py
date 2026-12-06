@@ -2281,6 +2281,126 @@ def revision51_checks():
     print(f"PASS: {moments} seventh moment identities; {rows} signed eight-factor rows; {compare} uniform weight comparisons; {gap} first-row gaps; {ratios} tail-ratio comparisons; {cross} late crossing checks (total {total})")
     return total
 
+def revision52_checks():
+    """Independent ninth-factor identities, weight domination and complex phase disks."""
+    from random import Random
+    rng=Random(52)
+    def prefix(v):
+        acc=Q(0); out=[]
+        for x in v: acc+=x; out.append(acc)
+        return out
+    def rows(M,W,V,K,H,J,L,T,U):
+        return (351*H-321*J-209*K+127*L+M+T+U+71*V+58*W,150*H-201*J-59*K+120*L+7*T+8*U+12*V+11*W,48*H-102*J-11*K+99*L+21*T+28*U+V+W,10*H-38*J-K+64*L+35*T+56*U,H-9*J+29*L+35*T+70*U,-J+8*L+21*T+56*U,L+7*T+28*U,T+8*U,U)
+    def weights(r):
+        r=Q(r)
+        return rows(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,9)))
+    moment=identity=compare=gap=ratio=phase=phasehits=0
+    for p in range(6,42):
+        for _ in range(12):
+            b=[Q(rng.randrange(-12,13),rng.randrange(1,8)) for j in range(p+1)]
+            v=b
+            for _ in range(7): v=prefix(v)
+            U=sum((p+1-j)*x for j,x in enumerate(v))
+            assert U==sum(comb(p+8-j,8)*x for j,x in enumerate(b)); moment+=1
+            E=v+[U+sum(v),U]+[Q(0)]*7
+            for _ in range(7): E=[E[0]]+[E[j-1]+E[j] for j in range(1,len(E))]
+            rs=rows(sum(b),sum((p+1-j)*x for j,x in enumerate(b)),sum(comb(p+1-j,2)*x for j,x in enumerate(b)),*(sum(comb(p+k-j,k)*x for j,x in enumerate(b)) for k in range(3,9)))
+            for i in range(9):
+                assert E[p+i+1]==rs[i]==sum(weights(p+1-j)[i]*x for j,x in enumerate(b)); identity+=2
+    for r in range(1,15):
+        assert r*weights(r)[0]<=2*(16-r)*comb(31,r-1); gap+=1
+    for r in range(15,241):
+        assert r*weights(r)[0]<=2*comb(2*r+1,9); gap+=1
+    for p in list(range(12,81))+[100,128]:
+        C=15 if p<20 else 20 if p<35 else 35 if p<70 else 70
+        for k in range(1,p+1):
+            w=weights(p+1-k)
+            for i,x in enumerate(w,1):
+                assert x<=d(p,k,p+i); compare+=1
+            if p>=15:
+                assert C*d(p,k,p+1)<=d(p,k,p+2); ratio+=1
+                for x in w[1:]: assert x<=C*w[0]; ratio+=1
+    for C,upper in ((15,19),(20,34),(35,69),(70,150)):
+        for j in range(4*(upper-1)+1):
+            w=weights(1+Q(j,4))
+            for x in w[1:]: assert x<=C*w[0]; ratio+=1
+    for r in (Q(1,6),Q(1,5),Q(1,4),Q(2,7),Q(1,3),Q(7,20),Q(4,11)):
+        for ix in range(81):
+            x=Q(ix,50)
+            for iy in range(-20,21):
+                y=Q(iy,50); z2=x*x+y*y; dist2=(1-x)**2+y*y
+                assert dist2==1-2*x+z2; phase+=1
+                cap=1-Q(11,4)*r
+                if cap>0 and z2>(Q(7,2)*r)**2 and dist2<cap**2:
+                    assert x>Q(11,4)*r+Q(75,32)*r*r
+                    assert x>Q(691,224)*r and abs(y)<cap
+                    phasehits+=1; phase+=3
+    assert phasehits>0
+    total=moment+identity+compare+gap+ratio+phase
+    print(f"PASS: {moment} eighth moment identities; {identity} signed nine-factor rows; {compare} uniform weight comparisons; {gap} first-row gaps; {ratio} tail-ratio comparisons; {phase} complex phase checks ({phasehits} nonvacuous phase samples; total {total})")
+    return total
+
+def revision53_checks():
+    """Finite tail dominance, exact deficit identities, and general complex phase implication."""
+    from random import Random
+    rng=Random(53)
+    def w8(R):
+        R=Q(R)
+        return (R**7/5040+R**6/180+209*R**5/360+5*R**4/36+3787*R**3/720-103*R**2/90+1747*R/420-1,
+                R**7/720+3*R**6/80+607*R**5/720+167*R**4/48+833*R**3/90+599*R**2/60+22*R/5,
+                R**7/240+13*R**6/120+167*R**5/120+85*R**4/12+4249*R**3/240+2497*R**2/120+89*R/10,
+                R**7/144+25*R**6/144+1307*R**5/720+1291*R**4/144+199*R**3/9+931*R**2/36+166*R/15,
+                R**7/144+R**6/6+571*R**5/360+89*R**4/12+2557*R**3/144+245*R**2/12+173*R/20,
+                R**7/240+23*R**6/240+69*R**5/80+185*R**4/48+134*R**3/15+201*R**2/20+21*R/5,
+                R**7/720+11*R**6/360+19*R**5/72+41*R**4/36+1849*R**3/720+1019*R**2/360+7*R/6,
+                R**7/5040+R**6/240+5*R**5/144+7*R**4/48+29*R**3/90+7*R**2/20+R/7)
+    def w9(R):
+        R=Q(R)
+        return (R**8/40320+R**7/1120+181*R**6/960+13*R**5/240+6109*R**4/1920-179*R**3/480+71867*R**2/10080-611*R/280+1,
+                R**8/5040+R**7/144+187*R**6/720+1049*R**5/720+2171*R**4/360+821*R**3/72+1282*R**2/105+139*R/30,
+                R**8/1440+17*R**7/720+323*R**6/720+1189*R**5/360+18649*R**4/1440+19613*R**3/720+143*R**2/5+343*R/30,
+                R**8/720+11*R**7/240+491*R**6/720+1189*R**5/240+869*R**4/45+1223*R**3/30+7741*R**2/180+517*R/30,
+                R**8/576+R**7/18+1073*R**6/1440+1853*R**5/360+11273*R**4/576+2935*R**3/72+30731*R**2/720+511*R/30,
+                R**8/720+31*R**7/720+131*R**6/240+2599*R**5/720+533*R**4/40+9797*R**3/360+5063*R**2/180+167*R/15,
+                R**8/1440+R**7/48+61*R**6/240+13*R**5/8+2803*R**4/480+187*R**3/16+2143*R**2/180+14*R/3,
+                R**8/5040+29*R**7/5040+49*R**6/720+61*R**5/144+67*R**4/45+527*R**3/180+103*R**2/35+8*R/7,
+                R**8/40320+R**7/1440+23*R**6/2880+7*R**5/144+967*R**4/5760+469*R**3/1440+363*R**2/1120+R/8)
+    tail=balance=phase=hits=0
+    for m,low,high,w in ((8,8,12,w8),(9,10,12,w9)):
+        for p in range(low,high):
+            for k in range(1,p+1):
+                ws=w(p+1-k)
+                for i in range(2,m+1):
+                    assert ws[i-1]<=d(p,k,p+i); tail+=1
+    deficits_8_8=(19255, 5612, -60, -1156, -710, -244, -53, -8)
+    deficits_8_9=(26076, -1077, -10572, -9376, -5100, -1917, -498, -86, -10)
+    deficits_8_10=(13384, -47568, -63093, -49332, -27787, -11712, -3665, -820, -123, -12)
+    deficits_9_10=(178718, 39458, -20440, -30199, -20118, -9059, -2914, -661, -102, -11)
+    deficits_9_11=(204368, -89372, -196978, -178387, -112393, -53501, -19489, -5343, -1059, -143, -13)
+    for m,p,w,deficits in ((8,8,w8,deficits_8_8),(8,9,w8,deficits_8_9),(8,10,w8,deficits_8_10),(9,10,w9,deficits_9_10),(9,11,w9,deficits_9_11)):
+        assert tuple(w(p+1-k)[0]-d(p,k,p+1) for k in range(1,p+1))==deficits
+        balance+=p
+        for _ in range(600):
+            b=[Q(rng.randrange(21),rng.randrange(1,10)) for k in range(p)]
+            E=sum(w(p-k)[0]*b[k] for k in range(p))
+            G=sum(d(p,k+1,p+1)*b[k] for k in range(p))
+            delta=sum(a*x for a,x in zip(deficits,b))
+            assert E-G==delta and (E>G)==(delta>0); balance+=2
+    for ir in range(1,41):
+        r=Q(ir,60); cap=1-Q(3,2)*r
+        for ix in range(0,81):
+            x=Q(ix,40)
+            for iy in range(-20,21):
+                y=Q(iy,40); z2=x*x+y*y; dist2=(1-x)**2+y*y
+                if cap>0 and 6*r*r<z2 and dist2<cap*cap:
+                    assert r<Q(2,3) and x>Q(3,2)*r+Q(15,8)*r*r and abs(y)<cap
+                    hits+=1; phase+=3
+                phase+=1
+    assert hits>0
+    total=tail+balance+phase
+    print(f"PASS: {tail} finite tail weights; {balance} exact deficit checks; {phase} complex phase checks ({hits} nonvacuous samples; total {total})")
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2331,3 +2451,5 @@ if __name__=='__main__':
     revision49_checks()
     revision50_checks()
     revision51_checks()
+    revision52_checks()
+    revision53_checks()

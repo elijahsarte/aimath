@@ -1,5 +1,5 @@
 {
-  "revision": 74,
+  "revision": 75,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -13,7 +13,7 @@
     "lakefile.toml": "42967fccd73974f464bbcdff3bfb29db2a1a54a910db67a1fba3f863f72be1f6",
     "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
     "tests/exact_checks.py": "9869235f2c09a1ad7041aa8ce0f8a07998c990ef4c2cbe239e4d174897d1da89",
-    "verify_build.py": "573233aeaa2d694ec8062dde898aa781d10ae64f2e6e604a351640135a44e309",
+    "verify_build.py": "6b9cc8a2fd0209a0d66571d6e5d8a9fea91cf4120ac3cfbf9e5bc6e353897eca",
     "Goodman/Composition/Koebe.lean": "2fa47cda54c07bd42165d0b7a797ea1ec971e1a6fec3c12b59d99f6a73affce8",
     "Goodman/Global/RegularFiber.lean": "fdd52ba0e34f12daf1fb4c3d4ed0c3ab567496884c21add5efebecbf60119f88",
     "Goodman/Composition/CubicRows.lean": "cc807be392b35444f5ecc1eecbf4f69638b74a631e296f7aeb84f4842f7efa7d",
@@ -130,7 +130,7 @@
     "Goodman/Global/TenNearCutoff.lean": "53c832fd4be614d62d4f9a05cf9d61e48fa3c075eb44497edf97821a4a3c84f1",
     "Goodman/Global/SexticQuarterCrossings.lean": "dbae0c73aa9d1bc69a53c2b4d6384a60373edf93c0f889618d78ff78128c383e",
     "Goodman/Global/TenNearFirstDeficits.lean": "4d3963204784571725e07c893d03b8962f3680a75240cd4f16dbd247f2af23e3",
-    "verify_python.py": "c17ce48cd156735a569bd044c1bb81db2a3344bf257696ef526cd8435d5ff532",
+    "verify_python.py": "0f3b3948db7c7666c3b97266e5ff2870a76791d3dace3f518e831611c20307d7",
     "Goodman/Global/TenNearLowerDeficits.lean": "b70e3555b5d7cb1c91557524c094d09bd877d370f6d68cefc3bb94fede03ddbe",
     "Goodman/Global/SexticConjugateTransfer.lean": "88d8361ba6e723f96cbd0f8aeb7493a9cfa9a5f023b8268912df96b75712dc45",
     "Goodman/Global/TenNearBalanceReduction.lean": "eaebdaa50c4a6ff9bbb073bfacd7e0666936733022834a7e4da6c77db5b6e431",
@@ -141,7 +141,8 @@
     "Goodman/Global/TargetRatioSharp.lean": "9b255e021f4def712c0a8b678aa2c455367a78d746e8b2dd87600b7e07429e81",
     "Goodman/Global/TargetGrowthIterated.lean": "dd8074d5d2c913b657a00607da6ebb01a8e702f46d114d5958b6046ff6242c39",
     "Goodman/Global/TargetGrowthDiagonal.lean": "fad1fc446f87fcf5496c4c4f396132f6b1193448a84e172cd0446c050fb48e83",
-    "Goodman/Global/SexticConjugateSigned.lean": "b8c8c57728485c2038f137e70dee21f6c597f4a080de7fb3b365a0f533e34cd5"
+    "Goodman/Global/SexticConjugateSigned.lean": "b8c8c57728485c2038f137e70dee21f6c597f4a080de7fb3b365a0f533e34cd5",
+    "tests/python_readonly_checks.py": "9c19dd581cd599b63ddb1ff9a9eb6e2ea080a216a29aa5d233136bde76823494"
   },
   "audit": [
     "Goodman.atMostValent_one_of_injOn",

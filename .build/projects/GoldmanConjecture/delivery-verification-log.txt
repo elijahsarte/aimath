@@ -1,1 +1,1 @@
-R73 host strict gate PASS; 764 audit declarations independently checked. R74 new arithmetic group PASS (22762 exact checks); static coverage PASS; 49 recoverable hashes match. Full suite and Lean not run locally.
+R74 host arithmetic PASS; dashboard rejected tracked-file changes. R75 read-only CLI fixture regressions PASS (5 cases), R74 exact group replay PASS (22762 checks), static coverage PASS; 50 recoverable hashes match. Full suite and Lean not run locally.

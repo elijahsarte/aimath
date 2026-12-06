@@ -1,0 +1,85 @@
+=== GOODMAN RESEARCH / REVISION 74 ===
+PASS: 135 Lean sources match the manifest; no forbidden shortcuts
+PASS: static coverage: 71 exact check groups; 770 scheduled audit declarations (not kernel audit)
+> C:\Users\elija\AppData\Local\Programs\Python\Python312\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\exact_checks.py
+PASS: 2600 exact product, determinant, recurrence comparisons; boundary and obstruction checks
+PASS: 1980 exact rational regular-fiber exclusion samples
+PASS: 361 exact Koebe identity and injectivity samples
+PASS: 336 exact finite critical-value avoidance samples
+PASS: 81 repeated-root perturbation samples
+PASS: 1377 conditional cubic transfer-row inequalities
+PASS: 576 exact radial substitutions; 192 persistent strict violations; 192 finite-jet invariance checks
+PASS: 780 exact radial uniform-majorant samples; 351 finite Taylor representation checks
+PASS: 192 exact boundary factor checks; 480 quotient domination checks; 480 limiting collision checks
+PASS: 363 exact cluster partitions; 1815 cluster product cases; 216 local power-coordinate model checks
+PASS: 119 exterior cardinality checks; 42 normalized factor checks; 448 exterior product checks
+PASS: 3168 exact rotational common-fiber obstruction checks
+PASS: 10815 exact exterior-root binomial coefficient checks (including repeated and complex roots)
+PASS: 35532 exact exterior division checks; 24633 finite-degree envelope checks
+PASS: 106596 weighted exterior division checks; 73899 weighted envelope checks; 100 radius optimization checks
+PASS: 28728 coefficientwise exterior envelope checks; 750 closed-form identities; 30 zero-fiber obstruction checks
+PASS: 32670 joint exterior-root bounds; 245700 exact Horner identities; 357 forbidden-fiber constructions; 4 Goodman constants
+PASS: 21600 three-root coefficient bounds; 75960 exact second divided-difference and elimination identities; 2 Goodman constants
+PASS: 6915 repeated-root derivative identities; 6840 scaled factor identities/majorants; 3600 sparse leading dominance checks; 1326 balanced quintic comparisons
+PASS: 14580 centered quintic identities; 324 critical factorizations; 4868 saturated fiber coefficient checks; 180 odd quintic identities
+PASS: 80 quadratic small-root certificates; 2205 opposite-pair identities; 175 conditional third-coefficient bounds; 4590 saturated tuple identities
+PASS: 152 sixth-radius root certificates; 37877 general pair coefficient identities; 17433 small-pair quotient bounds; 350 conditional sextic third bounds; 108 sextic envelope comparisons; 105 exact power-fiber nodes
+PASS: 27756 paired-block exterior product bounds; 620 unit-jet envelope comparisons; 97 sextic row comparisons
+PASS: 7136 reciprocal derivative identities; 892 sparse exterior quartic inequalities; 6244 missing-fifth saturated-pair comparisons; 2954 power-valence budget comparisons
+PASS: 16875 zero-pair polynomial identities; 2500 annular-zero fourth bounds; 1989 sparse sextic comparisons; 800 diagonal weight bounds; 1520 power coefficient transfers
+PASS: 20400 polar coefficient/evaluation and envelope checks; 850 small disk cubic checks; 2932 exterior small-cubic quartic checks; 2280 missing-fifth conditional fourth comparisons
+PASS: 850 small disk cubic row checks; 5864 exterior quartic row checks; 27788 small-fifth pair comparisons; 4608 polar gap comparisons
+PASS: 430 two-thirds disk cubic rows; 2236 exterior quartic rows; 9480 conditional small-fifth fourth comparisons; 7488 Goodman scaling comparisons
+PASS: 31399 medium-fifth opposite-pair comparisons; 33722 medium polar implications; 756 sparse power row comparisons
+PASS: 526 three-quarter disk cubic checks; 4614 exterior quartic rows; 14480 conditional medium-fifth zero-fiber comparisons; 5808 general weight comparisons; 1056 two-root row comparisons
+PASS: 3950 three-root weight comparisons; 1032 second moment identities; 58821 exact Gaussian Newton comparisons; 33614 simple-zero sextic comparisons
+PASS: 54670 zero-pair Newton identities and inequalities; 5000 outer-zero sextic comparisons; 6930 sparse-leading weight comparisons
+PASS: 2892 exact cubic Newton checks; 13122 simple-zero degree-eight comparisons; 1440 saturated-origin weight comparisons; 14085 relative-zero comparisons; 400 sparse power lift comparisons
+PASS: 5098 fourth Newton and scaled third checks; 7294 simple-zero degree-nine comparisons; 45920 polar gap weight checks
+PASS: 9472 zero-pair fourth Newton identities and root comparisons; 22 relative-zero fourth comparisons; 25550 small-polar degree-independent comparisons
+PASS: 2625 target-index weights; 4410 sparse two-tail row comparisons; 794 fourth Newton linear comparisons; 26784 seven-polar comparisons
+PASS: 4610 zero-pair ratio comparisons; 560 restricted sextic comparisons; 288 expanded row comparisons
+PASS: 2790 target recurrence identities; 2700 quadratic weight comparisons; 5400 three-tail rows; 8800 adaptive sextic comparisons; 38160 degree-eight zero-pair comparisons
+PASS: 3465 four-block moment identities; 16170 general four-row weight comparisons; 22680 four-exterior-root comparisons; 28000 degree-nine zero-pair comparisons
+PASS: 4308 trivalent row comparisons; 11800 degree-ten zero-pair comparisons; 1955 adaptive localization comparisons
+PASS: 3240 polar budget steps; 17397 iterated sparse polar comparisons; 7722 trivalent simple-zero rows; 4394 trivalent pair comparisons; 630 small-radius fourth rows
+PASS: 3960 cubic recurrence cross checks; 3960 cubic weight comparisons; 9900 four sparse rows; 9052 fourth-region comparisons; 15337 triple-zero comparisons
+PASS: 4363 five-block moment comparisons; 1244 first/second weight identities; 3075 five-row weights; 36 low-valence tail weights; 4235 exterior-factor comparisons; 1196 centered saturated rows; 42 exact crossing/obstruction checks
+PASS: 3750 exact five-row deficit identities; 2881 balanced-jet implications; 771 parametric sextic crossing checks
+PASS: 126 six-factor weight comparisons; 9477 six-factor jet comparisons; 12336 uniform perturbation crossing comparisons
+PASS: 173 finite seven/six-factor weights; 4830 closed-form six-factor identities; 9300 uniform weight comparisons; 6561 balanced jet identities; 9216 full-radius crossing checks
+PASS: 456 fifth moment checks; 5472 six-factor signed jet identities; 19272 general valence weight comparisons; 16900 exterior-root crossing comparisons
+PASS: 579 exact six-factor gap checks; 1875 separated exterior sample bounds; 42500 separated exterior crossing checks
+PASS: 3120 seven-factor split and six-weight identities; 178 finite six-factor comparisons; 324 conjugate quadratic sample bounds; 78732 conjugate-sector crossing checks
+PASS: 235 finite eight/seven-factor weights; 528 split-envelope identities; 4123 seven-factor polynomial identities; 17760 uniform comparisons; 3500 binomial/ratio gap checks; 405 wider quadratic bounds; 104976 adaptive crossing checks (total 131527)
+PASS: 592 sixth moment identities; 8288 signed seven-factor row comparisons; 9303 uniform weight comparisons; 65 linear sample bounds; 84500 mixed-root crossing comparisons; 36400 wider real-root crossing comparisons (total 139148)
+PASS: 4572 bounded polynomial certificate checks; 9 small-index binomial gaps; 10381 seven-factor weight comparisons; 910 asymmetric quadratic bounds; 165620 asymmetric crossing comparisons (total 181492)
+PASS: 576 seventh moment identities; 9216 signed eight-factor rows; 21904 uniform weight comparisons; 200 first-row gaps; 26037 tail-ratio comparisons; 169260 late crossing checks (total 227193)
+PASS: 432 eighth moment identities; 7776 signed nine-factor rows; 30618 uniform weight comparisons; 240 first-row gaps; 38875 tail-ratio comparisons; 35448 complex phase checks (4067 nonvacuous phase samples; total 113389)
+PASS: 434 finite tail weights; 6048 exact deficit checks; 267207 complex phase checks (44789 nonvacuous samples; total 273689)
+PASS: 431 lower-valence weights; 19998 cone certificate checks; 163350 complex cone samples (22098 nonvacuous; total 183779)
+PASS: 132 deep-tail weights; 197 sparse weights; 110880 phase-radius samples (29777 fourth, 47233 either-row nonvacuous; total 111209)
+PASS: 213 sparse envelope weights; 1326 pair-deficit and 23426 triple-deficit bounds; 6006 collective real crossings; 18876 collective mixed crossings (total 49847)
+PASS: 251 finite weights; 1024 deficit identities; 42504 real crossings; 31944 conjugate crossings (total 75723)
+PASS: 163 low-valence envelope weights; 29160 conjugate ratio checks; 58080 crossing samples (total 87403)
+PASS: 64 signed deficit weights; 8640 exact balance checks; 58905 reciprocal dispersion checks (64 nonvacuous; total 67609)
+PASS: 32 exact dual certificates; 10625 balance samples (154 nonvacuous); 28561 unit product checks; 211876 reciprocal moment samples (487 nonvacuous; total 251094)
+PASS: 300 ninth moment identities; 6000 ten-factor row identities; 450 finite weight comparisons; 11390 exploratory weight comparisons; 194580 boundary concentration samples (221 nonvacuous; total 212720)
+PASS: 170 small-distance certificates; 110 shifted polynomial identity checks; 3240 valence ratio checks; 752 boundary transfers (total 4272)
+PASS: 661 surviving ten-factor weights; 231 quarter ratios; 8448 strict crossing samples; 625 normalized coefficient identities (total 9965)
+PASS: 10206 complementary conjugate fourth-row checks and 1 endpoint certificate (total 10207)
+PASS: 36 exact first-row weight certificates; 3333 signed balance identities (total 3369)
+PASS: 90 exact deficit weights; 3157 signed balance identities; 512 normalized coefficient transfers (total 3759)
+PASS: 56 exact deficit domination certificates; 2709 signed balance implications (867 nonvacuous; total 2765)
+PASS: 80 tenth moment checks; 1760 eleven-factor row identities; 561 finite weight comparisons; 4664 exploratory weight comparisons; 3750 quadratic factor identities (total 10815)
+PASS: 209 small-distance bounds; 133 exact shifted certificate coefficients; 24288 exploratory uniform comparisons (total 24630)
+PASS: 420 eleven-factor tail weights; 42 exact first-row deficits; 3000 signed jet identities (total 3462)
+PASS: 6975 exact cross gaps; 6975 sharp target growth comparisons; 450 diagonal equalities (total 14400)
+PASS: 1560 closed growth products; 16380 iterated weight bounds; 1560 diagonal equalities; 6240 majorant bounds (total 25740)
+PASS: 1188 exact diagonal identities; 11286 normalized weight bounds; 3564 normalized majorants; 6724 signed phase implications (220 nonvacuous; total 22762)
+EXIT CODE: 0 (203.55s)
+> C:\Users\elija\AppData\Local\Programs\Python\Python312\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
+PASS: 13 simulated build-flow and audit checks (not a real Lake build)
+EXIT CODE: 0 (0.47s)
+UNVERIFIED: Lean was not run. No kernel-certified result.
+FINAL STATUS: PYTHON_CHECKS_ONLY

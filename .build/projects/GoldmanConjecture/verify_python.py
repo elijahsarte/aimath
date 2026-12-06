@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Genuine source integrity and exact arithmetic gate; never invokes Lean."""
+"""Read-only exact candidate verification; never invokes Lean."""
+import os
 import sys
+
+# Set before importing local modules; inherited by subprocesses as well.
+sys.dont_write_bytecode = True
+os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 from verify_build import main
 
 if __name__ == '__main__':

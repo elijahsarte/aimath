@@ -11,11 +11,15 @@ import shutil
 import subprocess
 import sys
 import time
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / 'verification-manifest.json'
-LOG = ROOT / 'verification-build-log.txt'
-STATUS = ROOT / 'verification-status.json'
+# Imported by build-flow tests as well as the command-line entry points.
+# Child processes of a candidate gate must not default to workspace reports.
+REPORT_ROOT = Path(os.environ.get('GOODMAN_PYTHON_REPORT_DIR', str(ROOT)))
+LOG = REPORT_ROOT / 'verification-build-log.txt'
+STATUS = REPORT_ROOT / 'verification-status.json'
 ENV = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
 
 
@@ -243,12 +247,11 @@ def python_preflight(data):
     check_python_coverage(data)
     run([sys.executable,'-X','utf8',ROOT/'tests'/'exact_checks.py'])
     run([sys.executable,'-X','utf8',ROOT/'tests'/'build_flow_checks.py'])
+    run([sys.executable,'-X','utf8',ROOT/'tests'/'python_readonly_checks.py'])
 
 
 def main(argv=None, *, python_only=False):
     global LOG, STATUS
-    LOG = ROOT / ('verification-python-log.txt' if python_only else 'verification-build-log.txt')
-    STATUS = ROOT / ('verification-python-status.json' if python_only else 'verification-status.json')
     parser=argparse.ArgumentParser()
     parser.add_argument('--offline',action='store_true',help='Do not fetch toolchain, packages or cache')
     parser.add_argument('--check-only',action='store_true',help='Exact Python tests and integrity only; never certification')
@@ -258,15 +261,45 @@ def main(argv=None, *, python_only=False):
     args=parser.parse_args(argv)
     if args.threads is not None and args.threads < 1:
         parser.error('--threads must be positive')
+    candidate = python_only or args.check_only
+    if candidate:
+        # Report files are transient. The dashboard already captures stdout.
+        # Do not touch tracked reports or even create untracked files in ROOT.
+        tmp_root = Path(tempfile.gettempdir()).resolve()
+        if tmp_root.is_relative_to(ROOT.resolve()):
+            print('VERIFICATION FAILED: system temporary directory is inside the project', flush=True)
+            print('FINAL STATUS: FAILED', flush=True)
+            return 1
+        with tempfile.TemporaryDirectory(prefix='goodman-python-', dir=tmp_root) as directory:
+            old_env = ENV.copy()
+            old_log, old_status = LOG, STATUS
+            old_bytecode = sys.dont_write_bytecode
+            try:
+                ENV['GOODMAN_PYTHON_REPORT_DIR'] = directory
+                ENV['PYTHONDONTWRITEBYTECODE'] = '1'
+                sys.dont_write_bytecode = True
+                return _verify(args, candidate=True, report_root=Path(directory))
+            finally:
+                ENV.clear()
+                ENV.update(old_env)
+                sys.dont_write_bytecode = old_bytecode
+                LOG, STATUS = old_log, old_status
+    return _verify(args, candidate=False, report_root=REPORT_ROOT)
+
+
+def _verify(args, *, candidate, report_root):
+    global LOG, STATUS
+    LOG = report_root / ('verification-python-log.txt' if candidate else 'verification-build-log.txt')
+    STATUS = report_root / ('verification-python-status.json' if candidate else 'verification-status.json')
     ENV['LEAN_NUM_THREADS'] = str(choose_threads(args.threads))
     LOG.write_text('',encoding='utf-8')
-    state={'revision':74,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
+    state={'revision':75,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
     try:
         data=json.loads(MANIFEST.read_text(encoding='utf-8'))
         state['revision']=data['revision']
         emit(f"=== GOODMAN RESEARCH / REVISION {data['revision']} ===")
         python_preflight(data)
-        if python_only or args.check_only:
+        if candidate:
             state['status']='PYTHON_CHECKS_ONLY'
             emit('UNVERIFIED: Lean was not run. No kernel-certified result.')
             return 0

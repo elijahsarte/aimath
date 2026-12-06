@@ -181,6 +181,9 @@ public import Goodman.Global.SexticThirdTradeoff
 public import Goodman.Global.TargetMomentVariance
 public import Goodman.Global.SexticThirdSquaredPhase
 
+public import Goodman.Global.TargetMomentAdaptiveTail
+public import Goodman.Global.SexticThirdRadiusSharp
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1774,3 +1777,16 @@ public import Goodman.Global.SexticThirdSquaredPhase
 #check Goodman.reciprocal_third_counterexample_squared_phase
 #print axioms Goodman.sextic_third_counterexample_squared_phase
 #check Goodman.sextic_third_counterexample_squared_phase
+
+#print axioms Goodman.target_adjusted_moment_sandwich
+#check Goodman.target_adjusted_moment_sandwich
+#print axioms Goodman.target_moment_adaptive_expansion_tail
+#check Goodman.target_moment_adaptive_expansion_tail
+#print axioms Goodman.target_moment_adaptive_growth_tail
+#check Goodman.target_moment_adaptive_growth_tail
+#print axioms Goodman.reciprocal_third_sharp_radius_scalar
+#check Goodman.reciprocal_third_sharp_radius_scalar
+#print axioms Goodman.reciprocal_third_counterexample_sharp_radius
+#check Goodman.reciprocal_third_counterexample_sharp_radius
+#print axioms Goodman.sextic_third_counterexample_sharp_radius
+#check Goodman.sextic_third_counterexample_sharp_radius

@@ -3465,6 +3465,57 @@ def revision81_checks():
     print(f'PASS: {ceiling} relative input ceilings; {budget} adaptive cubic budgets; {scalar} scalar exclusions; {dispersion} dispersion budgets; {adaptive} adaptive complex bounds; {moderate} nonvacuous moderate fourth-row comparisons (total {total})')
     return total
 
+def revision82_checks():
+    from itertools import product
+    from random import Random
+    vectors={8: [387430, 148132, 48968, 13343, 2793, 390, 19, -5], 9: [891108, 367098, 131948, 39652, 9399, 1586, 136, -14, -7], 10: [1893336, 817464, 305082, 93188, 21241, 2787, -162, -186, -51, -9], 11: [3735830, 1625246, 581028, 147135, 10994, -12142, -7643, -2591, -584, -92, -11], 12: [6810976, 2755202, 726337, -53496, -208583, -148396, -68814, -23329, -5857, -1066, -137, -13], 13: [11141896, 3207911, -657768, -1797338, -1558846, -939753, -436816, -160124, -46029, -10132, -1640, -186, -15], 14: [14579481, -2151644, -9744769, -10623438, -8062883, -4814956, -2339073, -930556, -301109, -77853, -15604, -2314, -239, -17], 15: [5808944, -34655124, -51316214, -48894334, -36376308, -22239968, -11363446, -4866858, -1738090, -511214, -121295, -22477, -3096, -296, -19]}
+    rng=Random(82)
+    weights=balances=relative=deficits=quartic=0
+    for p,vec in vectors.items():
+        rows=[]
+        for i in range(1,12):
+            row=[]
+            for k in range(1,p+1):
+                R=p+1-k;U=comb(R+9,10);M=comb(R+8,9)
+                W=(comb(9,i-1)*(U+M) if 0<=i-1<=9 else 0)+(comb(9,i-2)*U if 0<=i-2<=9 else 0)
+                W+=sum(comb(9,j)*comb(R+i-j+7,8) for j in range(i,10) if R+i-j>=1)
+                row.append(W-d(p,k,p+i))
+                if i==1:assert row[-1]==vec[k-1]
+                weights+=1
+            rows.append(row)
+        # Explicit nonnegative rational jets with the first balance made true.
+        for j in range(100):
+            b=[Q(rng.randrange(0,25),rng.randrange(1,8)) for _ in range(p)]
+            gap=sum(x*y for x,y in zip(vec,b))
+            if gap>0:b[-1]+=gap/(-vec[-1])
+            assert sum(x*y for x,y in zip(vec,b))<=0
+            for row in rows:
+                assert sum(x*y for x,y in zip(row,b))<=0;balances+=1
+    for p in range(1,16):
+        n=p+1
+        for t in range(1,5):
+            m=n+t
+            for k in range(1,p+1):
+                for l in range(k,p+1):
+                    a=d(p,k,n)*d(p,l,m);b=d(p,k,m)*d(p,l,n)
+                    assert a<=b and b*(n*n-l*l)<=a*(n*n-k*k);relative+=1
+    for i,j,k,l in product(range(15),repeat=4):
+        if i+j+k+l>14:continue
+        x=[Q(v,40) for v in (i,j,k,l)]
+        assert prod(2*v/(Q(1,4)+v) for v in x)<=Q(196,729)**2;deficits+=1
+    assert prod(2*Q(7,80)/(Q(1,4)+Q(7,80)) for _ in range(4))==Q(196,729)**2
+    deficits+=1
+    pts=[(Q(x,40),Q(y,40)) for x in range(35,41) for y in range(-20,21) if x*x+y*y<=1600]
+    for roots in product(pts,pts[::7],pts[::11],pts[::13]):
+        if sum(x for x,y in roots)<Q(73,20):continue
+        num=prod((1-x)**2+y*y for x,y in roots)
+        den=prod((1-x/2)**2+y*y/4 for x,y in roots)
+        assert den>0 and num<=Q(196,729)**2*den;quartic+=1
+    assert quartic>0
+    total=weights+balances+relative+deficits+quartic
+    print(f'PASS: {weights} consolidated eleven-factor weights; {balances} nonvacuous balance checks; {relative} two-sided relative weight bounds; {deficits} strong deficit checks; {quartic} strong complex quartic ratios (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3543,3 +3594,4 @@ if __name__=='__main__':
     revision79_checks()
     revision80_checks()
     revision81_checks()
+    revision82_checks()

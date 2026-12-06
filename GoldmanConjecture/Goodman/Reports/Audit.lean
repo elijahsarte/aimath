@@ -160,6 +160,9 @@ public import Goodman.Global.SexticComplementaryCubic
 public import Goodman.Global.TargetInputCeiling
 public import Goodman.Global.SexticAdaptiveDispersion
 
+public import Goodman.Global.SexticStrongBoundaryRatio
+public import Goodman.Global.Batch82Promotion
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1642,3 +1645,18 @@ public import Goodman.Global.SexticAdaptiveDispersion
 #check Goodman.reciprocal_moderate_fourth_bound
 #print axioms Goodman.sextic_fourth_counterexample_adaptive_moment
 #check Goodman.sextic_fourth_counterexample_adaptive_moment
+
+#print axioms Goodman.four_reciprocal_deficit_ratio_strong
+#check Goodman.four_reciprocal_deficit_ratio_strong
+#print axioms Goodman.four_complex_reciprocal_half_ratio_strong
+#check Goodman.four_complex_reciprocal_half_ratio_strong
+#print axioms Goodman.quartic_aligned_half_boundary_ratio_strong
+#check Goodman.quartic_aligned_half_boundary_ratio_strong
+#print axioms Goodman.sextic_fourth_counterexample_strong_boundary_ratio
+#check Goodman.sextic_fourth_counterexample_strong_boundary_ratio
+#print axioms Goodman.batch82_eleven_first_balance_goodman
+#check Goodman.batch82_eleven_first_balance_goodman
+#print axioms Goodman.batch82_eleven_counterexample
+#check Goodman.batch82_eleven_counterexample
+#print axioms Goodman.batch82_relative_weight_sandwich
+#check Goodman.batch82_relative_weight_sandwich

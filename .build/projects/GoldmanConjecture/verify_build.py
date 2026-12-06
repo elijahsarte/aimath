@@ -63,10 +63,17 @@ def run(args, strict=False):
 
 def check_sources(data):
     expected=data['files']
+    mismatches=[]
     for rel,digest in expected.items():
         path=ROOT/rel
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
-            raise RuntimeError(f'Missing/modified manifest file: {rel}')
+        if not path.is_file():
+            mismatches.append(f'{rel} (missing; expected SHA-256 {digest})')
+            continue
+        actual_digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual_digest!=digest:
+            mismatches.append(f'{rel} (expected SHA-256 {digest}; actual {actual_digest})')
+    if mismatches:
+        raise RuntimeError('Missing/modified manifest file(s): '+ '; '.join(mismatches))
     actual={p.relative_to(ROOT).as_posix() for p in (ROOT/'Goodman').rglob('*.lean')}|{'Goodman.lean'}
     if actual != {x for x in expected if x.endswith('.lean') and x!='lakefile.lean'}:
         raise RuntimeError('Unexpected Lean sources; apply a complete matching revision.')
@@ -214,7 +221,7 @@ def main():
         parser.error('--threads must be positive')
     ENV['LEAN_NUM_THREADS'] = str(choose_threads(args.threads))
     LOG.write_text('',encoding='utf-8')
-    state={'revision':65,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
+    state={'revision':66,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
     try:
         data=json.loads(MANIFEST.read_text(encoding='utf-8'))
         state['revision']=data['revision']

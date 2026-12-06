@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 65 (incremental patch)
+# GoodmanResearch — revision 66 (integrity repair patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R64 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R65 (or R64) project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -465,3 +465,7 @@ Repair the X-shift and C-multiplication rewrites with explicitly typed local equ
 TenNearFirstDeficits adds exact signed first-row bounds, sufficient all-row balances and necessary counterexample regions at p=11,12,13 and exact degree p+10. The compiled cutoff module rules out all later output rows. Signed deficit vectors (positive means envelope exceeds Goodman weight), scale and primitive vectors: {11: (1, [1125660, 384654, 31552, -76533, -71170, -38717, -14952, -4213, -850, -119, -12]), 12: (1, [1637774, 145032, -514255, -602972, -432251, -230560, -95389, -30638, -7479, -1332, -164, -14]), 13: (1, [1400500, -1965291, -3267938, -3037930, -2108322, -1163421, -518980, -186699, -53338, -11754, -1906, -213, -16])}.
 
 Local exact checks: replay R64 10207, new R65 3369. Expected 124 sources, 698 audits. Full suite and host Lean build pending. No dependency changes or linter suppression; full conjecture open.
+
+## Revision 66 — manifest integrity repair
+
+R65 stopped before compilation: its archive contained stale SHA-256 entries for tests/exact_checks.py and verify_build.py. R66 recomputes every included manifest-controlled file hash from final bytes, then reopens the finished ZIP and verifies all controlled entries. The verifier now reports every missing or altered file with hashes rather than stopping at the first. No mathematical source, audit statement, arithmetic test, or dependency pin changed from R65. Apply over R65 or R64 and run the usual command.

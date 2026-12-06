@@ -1,4 +1,6 @@
+R65 archive inspection: stale exact_checks.py and verify_build.py hashes confirmed.
 R64 replay: 10207 PASS
-R65 new group: 3369 PASS
-Manifest changed hashes and audit consistency PASS
-Host Lean verification pending; no unrestricted proof claimed.
+R65 replay: 3369 PASS
+Aggregate fail-closed diagnostic test: PASS
+Final ZIP controlled-file digests, audit names and available prior overlay digests checked.
+No local Lean verification or full arithmetic suite claimed.

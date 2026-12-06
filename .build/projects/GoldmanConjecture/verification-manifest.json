@@ -1,5 +1,5 @@
 {
-  "revision": 65,
+  "revision": 66,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -12,8 +12,8 @@
     "Goodman.lean": "b7b4c684383b20dd31e375e5a8e9ccdc7ca49cbde3e60483c567c3492034d755",
     "lakefile.toml": "42967fccd73974f464bbcdff3bfb29db2a1a54a910db67a1fba3f863f72be1f6",
     "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
-    "tests/exact_checks.py": "57bd14a0029116a141c82c514e335cd3d5ea319442d0a4d7736d7b90b5588bbf",
-    "verify_build.py": "45ba108088244a13a1a1a91b05381e3737e85a92b9cd8f6bf906e424da7dc93a",
+    "tests/exact_checks.py": "64a9af5b137cbfd3a8e1900ca1e7c7c69e107192c2f1538437e5fc5e6a976bf2",
+    "verify_build.py": "06edcd61611ee10526fe481d309fe45e9765c94f6e5aebae429bdf5a5e014e7c",
     "Goodman/Composition/Koebe.lean": "2fa47cda54c07bd42165d0b7a797ea1ec971e1a6fec3c12b59d99f6a73affce8",
     "Goodman/Global/RegularFiber.lean": "fdd52ba0e34f12daf1fb4c3d4ed0c3ab567496884c21add5efebecbf60119f88",
     "Goodman/Composition/CubicRows.lean": "cc807be392b35444f5ecc1eecbf4f69638b74a631e296f7aeb84f4842f7efa7d",

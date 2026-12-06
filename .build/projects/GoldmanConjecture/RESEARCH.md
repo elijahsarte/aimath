@@ -899,3 +899,7 @@ Repair the X-shift and C-multiplication rewrites with explicitly typed local equ
 TenNearFirstDeficits adds exact signed first-row bounds, sufficient all-row balances and necessary counterexample regions at p=11,12,13 and exact degree p+10. The compiled cutoff module rules out all later output rows. Signed deficit vectors (positive means envelope exceeds Goodman weight), scale and primitive vectors: {11: (1, [1125660, 384654, 31552, -76533, -71170, -38717, -14952, -4213, -850, -119, -12]), 12: (1, [1637774, 145032, -514255, -602972, -432251, -230560, -95389, -30638, -7479, -1332, -164, -14]), 13: (1, [1400500, -1965291, -3267938, -3037930, -2108322, -1163421, -518980, -186699, -53338, -11754, -1906, -213, -16])}.
 
 Local exact checks: replay R64 10207, new R65 3369. Expected 124 sources, 698 audits. Full suite and host Lean build pending. No dependency changes or linter suppression; full conjecture open.
+
+## Revision 66 — packaging repair only
+
+R65 host build failed at the source integrity gate, before arithmetic or Lean. Actual archive inspection found two stale manifest entries: tests/exact_checks.py and verify_build.py. Recompute all included controlled-file hashes after final edits. Keep all R65 mathematical files and tests byte-identical. Aggregate strict integrity diagnostics and test missing/modified detection. No new mathematical results; R62 remains the latest strict certification, R64 cutoff module compiled. R64 and R65 exact groups replayed locally (10207 + 3369). 124 sources and 698 audits expected.

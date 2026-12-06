@@ -1073,3 +1073,8 @@ R92 full host arithmetic PASS; Lean failed in SexticThirdAdaptive because the fo
 ## Revision 94 — final strict linter repair
 
 R93 host: all 87 exact groups passed, including 72,493 corrected actual-row checks. Lake built successfully (18,619 jobs, 164/164 project sources, 10 updated, 154 unchanged, zero absent). The printed audit contains all 913 expected declarations with only allowed standard axioms, independently checked against the existing audit validator. The strict gate failed solely because `reciprocal_third_tradeoff_scalar` declared unused nonnegativity arguments `hr` and `ht`. Rename those binders `_hr` and `_ht` as recommended by Lean's linter; retain their types and every mathematical conclusion and proof body. Calls are positional. No linter is disabled. No new mathematical result is introduced. R84 remains the last strict certified checkpoint until the unchanged full host gate passes. The 57 post-R84 declarations have compiled and appeared in the R93 audit, but are not yet promoted by the project gate. R94 changes one Lean source only; all exact test groups, audit entries and verification scripts remain identical. Preserve incremental build artifacts.
+
+
+## Revision 95 — ordered coefficient blocks and actual reciprocal energy
+
+R94 host strict gate PASS: 164 sources, 913 standard-axiom audits, 87 arithmetic groups, zero errors/warnings. Hybrid batch reset. R95 lifts certified pairwise target-weight order and ceiling to finite ordered input blocks and derives the actual reciprocal energy threshold E+|s|^2>10 for a strict third-row violation using the actual five-weight row. Both verifier entry points unchanged. New candidates await full Lean certification.

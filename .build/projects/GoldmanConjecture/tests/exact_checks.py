@@ -4050,6 +4050,88 @@ def revision93_checks():
     print(f'PASS: 1 actual Goodman weight audit; 1 old-transfer counterexample; {scalar} corrected scalar comparisons ({nonv} nonvacuous); {complex_checks} actual coefficient/phase comparisons ({violations} strict violations; {between} with first moment squared <= 8; total {total})')
     return total
 
+def revision95_checks():
+    """R94-certified baseline: actual five-weight row and ordered coefficient blocks."""
+    from random import Random
+    from math import isqrt
+    rng=Random(95)
+    w1,w2=d(2,1,3),d(2,2,3)
+    assert (w1,w2)==(5,4)
+    block=ceiling=0
+    for p in range(1,25):
+        for n in range(p+1,p+5):
+            for t in (0,1,3,10):
+                m=n+t
+                dn={k:d(p,k,n) for k in range(1,p+1)}
+                dm={k:d(p,k,m) for k in dn}
+                h={k:dn[k]*(n*n-k*k) for k in dn}
+                for _ in range(12):
+                    cut=rng.randrange(1,p+1)
+                    S=[k for k in range(1,cut+1) if rng.randrange(3)]
+                    T=[k for k in range(cut,p+1) if rng.randrange(3)]
+                    b={k:Q(rng.randrange(9),rng.randrange(1,10)) for k in dn}
+                    a=lambda D,U:sum(D[k]*b[k] for k in U)
+                    assert a(dn,S)*a(dm,T)<=a(dm,S)*a(dn,T);block+=1
+                    assert a(dm,S)*a(h,T)<=a(h,S)*a(dm,T);ceiling+=1
+    scalar=exclusions=0
+    for i in range(49,81):
+        S=Q(i,20)
+        for E in (Q(2),Q(5,2),Q(3),Q(7,2),Q(4)):
+            if S*S>4*E:continue
+            for j in range(1,26):
+                r=Q(j,60)
+                for T in (abs(1-r*S),abs(1-r*S)+Q(1,20),abs(1-r*S)+Q(1,10)):
+                    old=S*(5+3*T)/8+r*(16-S*S)/8
+                    new=S*(5+3*T)/8+r*(4*E-S*S)/8
+                    rhs=w1*r+w2*T
+                    assert new<=old
+                    if E+S*S<=10:assert new<=rhs
+                    if new>rhs:assert E+S*S>10
+                    if old>rhs and new<=rhs:exclusions+=1
+                    scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def interval(x):
+        q=10**12;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0))
+    moments=polychecks=violations=band=0
+    for j in range(18000):
+        factors=[(Q(rng.randrange(6 if j<7000 else 14,21),20),Q(rng.randrange(-7 if j<7000 else -4,8 if j<7000 else 5),20)) for _ in range(4)]
+        if any(sq(x)>1 for x in factors):continue
+        s=zero;e2=zero
+        for i,a in enumerate(factors):
+            s=add(s,a)
+            for b in factors[:i]:e2=add(e2,mul(a,b))
+        E=sum(sq(a) for a in factors);S2=sq(s)
+        budget=(4*E-S2)/8
+        assert budget>=0 and sq(sub(e2,scale(mul(s,s),Q(3,8))))<=budget*budget
+        moments+=1
+        if S2>6 and E+S2<=10:band+=1
+        u=(Q(rng.randrange(1,22),40),Q(rng.randrange(-5,6),40)) if j<14000 else (s[0]/S2,-s[1]/S2)
+        poly=[zero,scale(u,-1),one]
+        for f in factors:
+            nxt=[zero]*(len(poly)+1)
+            for i,c in enumerate(poly):
+                nxt[i]=add(nxt[i],c);nxt[i+1]=add(nxt[i+1],mul(c,f))
+            poly=nxt
+        assert poly[2]==sub(one,mul(u,s)) and poly[3]==sub(s,mul(u,e2))
+        r2,T2,L=sq(poly[1]),sq(poly[2]),sq(poly[3])
+        gap=L-w1*w1*r2-w2*w2*T2
+        bad=gap>0 and gap*gap>(2*w1*w2)**2*r2*T2
+        if bad:assert E+S2>10;violations+=1
+        sl,sh=interval(S2);rl,rh=interval(r2);tl,th=interval(T2)
+        upper=sh*(5+3*th)/8+rh*budget
+        assert L<=upper*upper
+        polychecks+=1
+    assert exclusions>0 and band>0 and violations>100
+    total=1+block+ceiling+scalar+moments+polychecks
+    print(f'PASS: 1 actual Goodman weight audit; {block} block orders; {ceiling} adjusted block ceilings; {scalar} scalar energy comparisons ({exclusions} additional exclusions); {moments} energy moment comparisons ({band} newly excluded moment samples); {polychecks} actual polynomial comparisons ({violations} strict violations; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -4138,3 +4220,4 @@ if __name__=='__main__':
     revision91_checks()
     revision92_checks()
     revision93_checks()
+    revision95_checks()

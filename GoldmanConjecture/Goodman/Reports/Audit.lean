@@ -186,6 +186,9 @@ public import Goodman.Global.SexticThirdRadiusSharp
 
 public import Goodman.Global.Batch92Promotion
 
+public import Goodman.Global.TargetBlockOrder
+public import Goodman.Global.SexticThirdEnergy
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1806,3 +1809,20 @@ public import Goodman.Global.Batch92Promotion
 
 #print axioms Goodman.third_row_goodman_bound
 #check Goodman.third_row_goodman_bound
+
+#print axioms Goodman.target_finite_block_cross
+#check Goodman.target_finite_block_cross
+#print axioms Goodman.target_block_relative_order
+#check Goodman.target_block_relative_order
+#print axioms Goodman.target_block_relative_ceiling
+#check Goodman.target_block_relative_ceiling
+#print axioms Goodman.reciprocal_second_energy_bound
+#check Goodman.reciprocal_second_energy_bound
+#print axioms Goodman.reciprocal_third_energy_upper
+#check Goodman.reciprocal_third_energy_upper
+#print axioms Goodman.reciprocal_third_energy_scalar
+#check Goodman.reciprocal_third_energy_scalar
+#print axioms Goodman.reciprocal_third_counterexample_energy
+#check Goodman.reciprocal_third_counterexample_energy
+#print axioms Goodman.sextic_third_counterexample_energy
+#check Goodman.sextic_third_counterexample_energy

@@ -1,6 +1,6 @@
-=== HADAMARD RESEARCH / REVISION 26 ===
-PASS: 142 Lean sources match the manifest; no forbidden shortcuts
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR26/tests/exact_checks.py
+=== HADAMARD RESEARCH / REVISION 27 ===
+PASS: 147 Lean sources match the manifest; no forbidden shortcuts
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR27/tests/exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
 Order 23 witness determinant: 2779447296000000; normalized 662671875
 Ehlich scalar template sweep: 1255 partitions; maximum (3, 4, 4, 4, 4, 4); normalized floor 711034613 (analytic bridge not certified)
@@ -28,10 +28,11 @@ R23: Frobenius threshold 16065 implies normalized upper 661696954, above-record 
 R24: fourth-root variance target 899868107 normalized, three additional edited-template proof candidates, 64320 full-domain profile comparisons (Lean pending)
 R25: eighth-root global target 884447039; Frobenius threshold 14721, above-record cap 14713 and parity total cap 1039 (Lean pending)
 R26: weighted pair ceiling 613960831 at squared correlation >=361; exceptional count cap 59; two edited-template candidates, 49152 full-domain profile comparisons (Lean pending)
-PASS: 5393992 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (17.90s)
-> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR26/tests/build_flow_checks.py
+R27: coupled column caps 919 at square >=289 and 983 at square >=225; severe count cap 19; two edited-template candidates, 51840 full-domain profile comparisons (Lean pending)
+PASS: 5447213 cumulative independent exact checks (not a Lean build)
+EXIT CODE: 0 (18.63s)
+> /opt/pyvenv/bin/python -X utf8 /mnt/data/HadamardR27/tests/build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.74s)
+EXIT CODE: 0 (0.82s)
 UNVERIFIED: Lean was not run. No kernel-certified result.
 FINAL STATUS: PYTHON_CHECKS_ONLY

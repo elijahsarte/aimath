@@ -130,6 +130,12 @@ public import Hadamard.Bounds.ExceptionalCount
 public import Hadamard.Certificates.EditedTemplate40
 public import Hadamard.Certificates.EditedTemplate41
 
+public import Hadamard.Bounds.CoupledProjectionTwoThree
+public import Hadamard.Bounds.CoupledProjectionThreeFour
+public import Hadamard.Bounds.GradedExceptional
+public import Hadamard.Certificates.EditedTemplate22
+public import Hadamard.Certificates.EditedTemplate43
+
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
 #print axioms Hadamard.gram_diag
@@ -646,3 +652,31 @@ public import Hadamard.Certificates.EditedTemplate41
 #print axioms Hadamard.editedProfile41_modular
 #print axioms Hadamard.editedInverse41
 #print axioms Hadamard.no_editedGram41
+
+#print axioms Hadamard.coupledTwoThree23_det
+#print axioms Hadamard.coupledTwoThree23_diag
+#print axioms Hadamard.coupledTwoThree23_budget
+#print axioms Hadamard.coupledTwoThree23_trace_exact
+#print axioms Hadamard.coupledTwoThree23_record_first
+#print axioms Hadamard.order23_above_record_TwoThree_energy
+#print axioms Hadamard.order23_above_record_TwoThree_column_cap
+#print axioms Hadamard.coupledThreeFour23_det
+#print axioms Hadamard.coupledThreeFour23_diag
+#print axioms Hadamard.coupledThreeFour23_budget
+#print axioms Hadamard.coupledThreeFour23_trace_exact
+#print axioms Hadamard.coupledThreeFour23_record_first
+#print axioms Hadamard.order23_above_record_ThreeFour_energy
+#print axioms Hadamard.order23_above_record_ThreeFour_column_cap
+#print axioms Hadamard.mod_four_severe_penalty
+#print axioms Hadamard.gram23_graded_frobenius
+#print axioms Hadamard.order23_above_record_graded_budget
+#print axioms Hadamard.severeCount23_le_exceptionalCount23
+#print axioms Hadamard.order23_above_record_severe_count
+#print axioms Hadamard.editedQuad22_expansion
+#print axioms Hadamard.editedProfile22_modular
+#print axioms Hadamard.editedInverse22
+#print axioms Hadamard.no_editedGram22
+#print axioms Hadamard.editedQuad43_expansion
+#print axioms Hadamard.editedProfile43_modular
+#print axioms Hadamard.editedInverse43
+#print axioms Hadamard.no_editedGram43

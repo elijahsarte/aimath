@@ -117,3 +117,14 @@ R24 host audit passed 132/132 modules and 447 declarations. R25 proposes normali
 ## Revision 26 — weighted pair projection and exceptional-entry budget
 
 R25 is fully certified by the supplied December 6 host build (138 modules, 469 declarations, zero warnings/errors). Its unrestricted normalized upper bound 884447039 remains the current confirmed ceiling. R26 adds a separately weighted projection: scale the row with a selected large correlation by 23, all other projected rows by 13. The exact determinant multiplier is 23^24*13^22. A squared correlation >=361 implies trace <=47280962 and conditional normalized determinant <=613960831, excluding it from above-record matrices. Every off-diagonal Gram square must then be <=289. For parity-normalized matrices, E counts ordered exceptional off-diagonal entries outside {-1,3}; F >= 2*S+12627+32*E, and the R25 Frobenius cap gives 2*S+32*E <=2086 and E<=59 for above-record candidates. Symmetry gives at most 29 unordered exceptional pairs mathematically; the new Lean statement is the ordered count. Edited-template representatives 40 and 41 (both normalized 675000000) receive independent modular-moment proof implementations. No prior mathematical modules changed. New Lean declarations require host verification; the Python and build-flow tests do not certify them.
+
+
+## R27 — Coupled projected energy and graded exceptional penalties
+
+R26 compiled all 142 modules but failed strict verification on two deprecated `if_false` / `if_true` lemmas. R27 changes them to `ite_false` / `ite_true` without disabling warnings. All other R26 mathematical files are retained byte-for-byte.
+
+For an above-record order-23 sign matrix, set C_i = sum_j G_ji^2 (including the diagonal) and t = G_ji^2 for distinct i,j. Weighted projection with ordinary scale 2 and distinguished scale 3 gives exact trace 1180199 - 92(C_i-529) - 115t; determinant multiplier 23^23*3*2^22. The trace must exceed 1110474, so 92(C_i-529)+115t <= 69724. The corresponding 3:4 scaling gives 207(C_i-529)+161t <= 130629. Together with C_i congruent 7 mod 8, t>=289 implies C_i<=919 and t>=225 implies C_i<=983. These are conditional record-level restrictions, not new unrestricted upper bounds.
+
+For parity-normalized G, E counts ordered off-diagonal entries outside {-1,3}; H counts those outside {-5,-1,3,7}. The pointwise severe penalty is 96 beyond the baseline, so F>=2S+12627+32E+64H. R25 F<=14713 implies 2S+32E+64H<=2086. Since H<=E and S>=87, H<=19 (at most nine unordered severe pairs by symmetry).
+
+Added concrete edited-template representatives 22 and 43 (normalized roots 673750000 and 689062500). The matrix inverse and modular moment arguments reuse the compiled certificate structure. All new Lean theorems require host compilation; no claim of a complete solution.

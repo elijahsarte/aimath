@@ -244,3 +244,14 @@ For any sign matrix A, use the already certified scaled projection P_i=23 A_i-c_
 Parity-normalized exceptional entries: if g=3 mod 4 and g is neither -1 nor 3, then (g+5)(g-7)>=0, so g^2>=2g+35. Other entries satisfy g^2>=2g+3, with diagonal adjustment 480. Summing gives F>=2S+12627+32E, where E counts ordered exceptional off-diagonal entries. Combining with R25 F<=14713 and S>=87 yields 2S+32E<=2086 and E<=59. Symmetry makes E even, giving at most 29 unordered pairs (not separately formalized in R26). The coupled inequality is useful for search pruning as S increases.
 
 R26 also implements two more representative matrix exclusions (40,41) with scaled inverse and full-profile modular obstruction, raising implemented coverage to 35/72. Their independent check compares 49152 profiles, confirms the exact candidate determinant and inverse identities. Cumulative Python exact checks 5393992, 15 build-flow checks; Lean verification pending for 19 new audited declarations in four modules. Existing mathematical source hashes preserved; only the audit import/print file changes among old Lean files.
+
+
+## R27 — Coupled projected energy and graded exceptional penalties
+
+R26 compiled all 142 modules but failed strict verification on two deprecated `if_false` / `if_true` lemmas. R27 changes them to `ite_false` / `ite_true` without disabling warnings. All other R26 mathematical files are retained byte-for-byte.
+
+For an above-record order-23 sign matrix, set C_i = sum_j G_ji^2 (including the diagonal) and t = G_ji^2 for distinct i,j. Weighted projection with ordinary scale 2 and distinguished scale 3 gives exact trace 1180199 - 92(C_i-529) - 115t; determinant multiplier 23^23*3*2^22. The trace must exceed 1110474, so 92(C_i-529)+115t <= 69724. The corresponding 3:4 scaling gives 207(C_i-529)+161t <= 130629. Together with C_i congruent 7 mod 8, t>=289 implies C_i<=919 and t>=225 implies C_i<=983. These are conditional record-level restrictions, not new unrestricted upper bounds.
+
+For parity-normalized G, E counts ordered off-diagonal entries outside {-1,3}; H counts those outside {-5,-1,3,7}. The pointwise severe penalty is 96 beyond the baseline, so F>=2S+12627+32E+64H. R25 F<=14713 implies 2S+32E+64H<=2086. Since H<=E and S>=87, H<=19 (at most nine unordered severe pairs by symmetry).
+
+Added concrete edited-template representatives 22 and 43 (normalized roots 673750000 and 689062500). The matrix inverse and modular moment arguments reuse the compiled certificate structure. All new Lean theorems require host compilation; no claim of a complete solution.

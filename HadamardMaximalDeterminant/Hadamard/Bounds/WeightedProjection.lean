@@ -45,7 +45,7 @@ theorem weightedProjection23_trace {A : ZMatrix 23} (hA : IsSign A) (b : ℤ)
     · subst i
       norm_num [weightedProjectionScale23]
       linarith only [hc]
-    · simp only [weightedProjectionScale23, h, if_false]
+    · simp only [weightedProjectionScale23, h, ite_false]
       nlinarith only [sq_nonneg (projectionCoeff A i)]
   have hh := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin 23))) => hp i)
   have hs : (∑ i : Fin 23, (if i = 1 then 23^2*(12167-23*b) else 13^2*12167 : ℤ)) =
@@ -55,7 +55,7 @@ theorem weightedProjection23_trace {A : ZMatrix 23} (hA : IsSign A) (b : ℤ)
         apply Finset.sum_congr rfl
         intro i _
         by_cases h : i = 1
-        · simp only [h, if_true]
+        · simp only [h, ite_true]
           ring
         · simp [h]
       _ = _ := by

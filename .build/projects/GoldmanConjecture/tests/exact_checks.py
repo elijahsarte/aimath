@@ -2401,6 +2401,43 @@ def revision53_checks():
     print(f"PASS: {tail} finite tail weights; {balance} exact deficit checks; {phase} complex phase checks ({hits} nonvacuous samples; total {total})")
     return total
 
+def revision54_checks():
+    """Lower-valence tail weights and fourth-row angular cone certificate."""
+    weights=cone=hits=cert=0
+    for m,lo,hi,offset in ((7,7,12,2),(8,7,8,3),(9,8,10,3)):
+        for p in range(lo,hi):
+            for k in range(1,p+1):
+                v=[int(j==k) for j in range(p+1)]
+                for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+                U=sum((p+1-j)*x for j,x in enumerate(v))
+                a=v+[U+sum(v),U]+[0]*(m-2)
+                for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+                for i in range(offset,m+1):
+                    assert a[p+i]<=d(p,k,p+i); weights+=1
+    for j in range(1,100):
+        r=Q(1,7)+(Q(4,11)-Q(1,7))*Q(j,100)
+        cap=1-Q(11,4)*r
+        for i in range(101):
+            s=4*r*Q(i,100)
+            g=s*s-Q(5,3)*s+Q(11,2)*r-Q(121,16)*r*r
+            assert g>=0; cert+=1
+            if r<=Q(1,6):
+                assert g==(4*r-s)*(Q(5,3)-s-4*r)+r*(Q(135,16)*r-Q(7,6))
+            else:
+                assert g==(s-Q(5,6))**2+(r-Q(1,6))*(Q(11,2)-Q(121,16)*(r+Q(1,6)))+Q(7,576)
+            cert+=1
+        for ix in range(10,76):
+            x=Q(ix,50)
+            for iy in range(-12,13):
+                y=Q(iy,50); n2=x*x+y*y
+                if n2<=16*r*r and (1-x)**2+y*y<cap*cap:
+                    assert x>0 and 36*x*x>25*n2; hits+=1
+                cone+=1
+    assert hits>0
+    total=weights+cert+cone
+    print(f'PASS: {weights} lower-valence weights; {cert} cone certificate checks; {cone} complex cone samples ({hits} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2453,3 +2490,4 @@ if __name__=='__main__':
     revision51_checks()
     revision52_checks()
     revision53_checks()
+    revision54_checks()

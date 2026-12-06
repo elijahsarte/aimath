@@ -1,15 +1,19 @@
 {
-  "revision": 53,
+  "revision": 54,
   "status": "NEW_ARITHMETIC_PASS_LEAN_PENDING",
   "last_certified_revision": 51,
-  "latest_log_revision": 51,
+  "latest_log_revision": 53,
+  "host_compiled": [
+    "Goodman.Global.NineNearDegree",
+    "Goodman.Global.NearDegreeTailNine"
+  ],
+  "host_failure": "SexticPhase line 49 invalid rewrite metavariable",
   "manifest_validated": false,
   "changed_hashes_validated": true,
-  "audit_names_validated": 510,
-  "new_arithmetic_checks": 273689,
-  "replayed_r52_checks": 113389,
+  "audit_names_validated": 521,
+  "new_arithmetic_checks": 183779,
   "full_arithmetic_suite_passed": false,
   "lean_verified": false,
   "conjecture_proved": false,
-  "blocker": "R52 skipped by host; Lake and full checkout unavailable locally"
+  "blocker": "Lake and full checkout unavailable locally"
 }

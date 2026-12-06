@@ -103,6 +103,8 @@ public import Goodman.Global.NineNearDegree
 public import Goodman.Global.SexticPhase
 public import Goodman.Global.NearDegreeTailNine
 public import Goodman.Global.SexticAllPhase
+public import Goodman.Global.NearDegreeDeepTail
+public import Goodman.Global.SexticPhaseCone
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -878,3 +880,27 @@ public import Goodman.Global.SexticAllPhase
 #check Goodman.valence_11_degree_20_counterexample_region_exact
 #check Goodman.sextic_all_phase_disk
 #check Goodman.bivalent_sextic_counterexample_all_phase
+
+#print axioms Goodman.seven_pair_weight_rows_tail_two
+#print axioms Goodman.polynomial_degree_le_p_add_seven_goodman_tail
+#print axioms Goodman.eight_pair_weight_rows_tail_three
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_tail_three
+#print axioms Goodman.nine_pair_weight_rows_tail_three
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_tail_three
+#print axioms Goodman.polynomial_degree_le_p_add_eight_goodman_missing_first
+#print axioms Goodman.polynomial_degree_le_p_add_nine_goodman_missing_first
+#print axioms Goodman.sextic_fourth_phase_cone
+#print axioms Goodman.sextic_fourth_counterexample_cone
+#print axioms Goodman.bivalent_sextic_fourth_counterexample_cone
+
+#check Goodman.seven_pair_weight_rows_tail_two
+#check Goodman.polynomial_degree_le_p_add_seven_goodman_tail
+#check Goodman.eight_pair_weight_rows_tail_three
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_tail_three
+#check Goodman.nine_pair_weight_rows_tail_three
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_tail_three
+#check Goodman.polynomial_degree_le_p_add_eight_goodman_missing_first
+#check Goodman.polynomial_degree_le_p_add_nine_goodman_missing_first
+#check Goodman.sextic_fourth_phase_cone
+#check Goodman.sextic_fourth_counterexample_cone
+#check Goodman.bivalent_sextic_fourth_counterexample_cone

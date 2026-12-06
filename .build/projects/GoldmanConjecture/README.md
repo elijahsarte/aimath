@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 61 (incremental patch)
+# GoodmanResearch — revision 62 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R60 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R61 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -431,3 +431,13 @@ TenNearDegree extends the certified nine-factor recurrence by one prefix and one
 SexticBoundaryConcentration derives sum |1-c_j|^2<1 when the aligned reciprocal first moment has real part>7/2, then |prod(1-c_j)|<1/16 by the pairwise square inequalities. The constructive unit alignment takes the conjugate direction of the first moment. Under the explicitly supplied normalized factorization and first-coefficient identity, a strict fourth-row sextic violation implies existence of a unit e with |Q(-e)|<|Q(0)|/16. This does not by itself prove a common-fiber obstruction or the general sextic theorem.
 
 Local R61 arithmetic: 300 ninth moment identities, 6000 tenth-factor row identities, 450 finite weight comparisons, 11390 exploratory weight comparisons, 194580 boundary concentration samples (221 nonvacuous), total 212720. Only new group replayed locally. 16 new audited theorems in two independent modules, expected 119 Lean sources and 661 audits. Local Lean and full checkout unavailable; new proofs require host verification. No earlier certified mathematical sources changed, no dependency or linter changes. Full conjecture remains open.
+
+## Revision 62 — uniform tenth-factor domination and full-polynomial boundary transfer
+
+Host R61 strict PASS: 119 sources, 661 audits, zero errors/warnings, 4 updated and 115 unchanged compiled artifacts, 134.91 s build wall time. Complete arithmetic suite passed (179.72 s); independently checked the complete host axiom output against the R61 manifest. Shared dashboard cache still reports zero hits.
+
+TenNearUniform extends the finite R61 theorem to all p>=14. For p>=17, use R=p+1-k. For R<=17 compare R times the first weight against 2(18-R) choose(35,R-1), and R times the later weights against 17 times that lower bound. For R>=18 use choose(2R+1,10), the nonnegative coefficients of the shifted polynomial certificate for the first weight, and nine certificates for W_i(R)<=R W_1(R). A new general second-target inequality D(p,k,p+2)>=p D(p,k,p+1) and target-index monotonicity close every later row. This gives a candidate degree<=p+10 theorem for all p>=14 and a degree>=p+11 necessary counterexample bound in that range, with no upper valence limit.
+
+SexticBoundaryTransfer combines R61's small quotient boundary value with the certified radius lower bound and normalized first coefficient identity. If |e|=1, |u|>1/7, and |Q(-e)|<|Q(0)|/16, then |P(-e)|<|a_1|/2. The existential fourth-row application still assumes explicit normalized quartic factors and the first coefficient identity. This is a boundary localization, not a common-fiber contradiction.
+
+New exact arithmetic checks: 4272 (170 small-distance certificates, 110 shifted polynomial identity checks, 3240 valence ratio checks, and 752 boundary transfers). Only the new group executed locally. 10 new audited declarations in two independent modules; expected 121 Lean sources and 671 audits. No earlier mathematical sources changed. Local Lean and full checkout unavailable; host kernel verification pending. Full conjecture remains open.

@@ -122,6 +122,8 @@ public import Goodman.Global.SexticReciprocalMoments
 
 public import Goodman.Global.TenNearDegree
 public import Goodman.Global.SexticBoundaryConcentration
+public import Goodman.Global.TenNearUniform
+public import Goodman.Global.SexticBoundaryTransfer
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -1211,3 +1213,24 @@ public import Goodman.Global.SexticBoundaryConcentration
 #check Goodman.sextic_fourth_aligned_boundary_value
 #check Goodman.reciprocal_unit_alignment
 #check Goodman.sextic_fourth_exists_small_boundary_value
+
+#print axioms Goodman.choose_ten_real
+#print axioms Goodman.d_first_ge_ten_pair_weight
+#print axioms Goodman.ten_pair_weight_small_distance
+#print axioms Goodman.d_second_ge_valence_first
+#print axioms Goodman.ten_pair_weight_le_distance_first
+#print axioms Goodman.ten_pair_weight_rows_uniform
+#print axioms Goodman.polynomial_degree_le_p_add_ten_goodman
+#print axioms Goodman.polynomial_counterexample_degree_eleven_lower
+#print axioms Goodman.zero_pair_boundary_value_transfer
+#print axioms Goodman.sextic_fourth_exists_small_polynomial_boundary_value
+#check Goodman.choose_ten_real
+#check Goodman.d_first_ge_ten_pair_weight
+#check Goodman.ten_pair_weight_small_distance
+#check Goodman.d_second_ge_valence_first
+#check Goodman.ten_pair_weight_le_distance_first
+#check Goodman.ten_pair_weight_rows_uniform
+#check Goodman.polynomial_degree_le_p_add_ten_goodman
+#check Goodman.polynomial_counterexample_degree_eleven_lower
+#check Goodman.zero_pair_boundary_value_transfer
+#check Goodman.sextic_fourth_exists_small_polynomial_boundary_value

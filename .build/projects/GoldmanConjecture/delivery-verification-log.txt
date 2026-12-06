@@ -1,1 +1,1 @@
-R60 host strict PASS: 117 modules, 645 audits. R61 new arithmetic PASS: 300 ninth moment identities; 6000 row identities; 450 finite comparisons; 11390 exploratory comparisons; 194580 boundary samples; total 212720. Changed manifest hashes and Python AST verified. New Lean proofs not compiled locally.
+R61 host strict PASS: 119 sources, 661 audited declarations. R62 new exact checks PASS: 4272. Changed manifest hashes, audit declaration order, Python AST and forbidden shortcut scan verified. New Lean proofs not compiled locally.

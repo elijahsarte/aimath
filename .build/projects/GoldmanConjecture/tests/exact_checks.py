@@ -2784,6 +2784,40 @@ def revision61_checks():
     print(f'PASS: {moments} ninth moment identities; {identities} ten-factor row identities; {finite} finite weight comparisons; {explore} exploratory weight comparisons; {geometry} boundary concentration samples ({nonvac} nonvacuous; total {total})')
     return total
 
+def revision62_checks():
+    # Exact finite distance certificates, shifted polynomial identities, and boundary transfer.
+    def rows(M,W,V,K,H,J,L,T,U,B):
+        return (B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W,9*B-268*H+501*J+83*K-522*L+247*T+8*U-14*V-13*W,36*B-70*H+198*J+13*K-303*L+219*T+28*U-V-W,84*B-12*H+58*J+K-140*L+163*T+56*U,126*B-H+11*J-47*L+93*T+70*U,126*B+J-10*L+37*T+56*U,84*B-L+9*T+28*U,36*B+T+8*U,9*B+U,B)
+    def weights(r):
+        r=Q(r)
+        return rows(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,10)))
+    certs = [(74979477619200, 491402853737280, 229367143479888, 49084589408600, 6192841579700, 505491753270, 27641894574, 1011925500, 23904600, 330550, 2038), (215822675335680, 96359854844736, 18894771593136, 2129179608144, 151293365936, 6986265048, 207817113, 3802176, 39174, 216, 1), (175347379791360, 80166671101440, 16018152806664, 1831171833036, 131439960602, 6103842381, 181652205, 3303594, 33648, 189, 1), (112212828645120, 54368527115232, 11338856899992, 1336709674740, 97898743718, 4589720037, 136195437, 2429370, 23892, 141, 1), (64907451463680, 34605265115520, 7676063418960, 941597724780, 70572974660, 3334030371, 97889169, 1682190, 15450, 99, 1), (76173492890880, 38663635957920, 8310070114632, 997604817516, 73625862554, 3438834651, 100091397, 1707894, 15576, 99, 1), (137980638069120, 63644840137152, 12785069061288, 1463947391388, 104785374266, 4823376957, 141011661, 2483802, 24144, 141, 1), (201222560689920, 89505495878112, 17473952092824, 1958708998260, 138268123622, 6330489669, 186132765, 3350250, 33828, 189, 1), (234709119469440, 103282448012208, 19987683846660, 2225680146684, 156456093023, 7154760816, 210982359, 3830796, 39237, 216, 1), (244172295037440, 107193313643328, 20704604408496, 2302192167184, 161695057040, 7393438248, 218217153, 3971496, 40830, 224, 1)]
+    finite=identities=recurrence=boundary=0
+    for r in range(1,18):
+        ws=weights(r)
+        low=2*(18-r)*comb(35,r-1)
+        assert r*ws[0]<=low; finite+=1
+        for wi in ws[1:]:
+            assert r*wi<=17*low; finite+=1
+    for i,coeffs in enumerate(certs):
+        assert len(coeffs)==11 and min(coeffs)>=0
+        for x in range(11):
+            r=18+x; ws=weights(r)
+            value=(2*prod(2*r+1-j for j in range(10))-F(10)*r*ws[0]) if i==0 else 362880*(r*ws[0]-ws[i])
+            assert value==sum(a*x**j for j,a in enumerate(coeffs)); identities+=1
+    for p in range(1,81):
+        for k in range(1,p+1):
+            assert p*d(p,k,p+1)<=d(p,k,p+2); recurrence+=1
+    for j in range(8,56):
+        r=Q(j,56)
+        if r<=Q(1,7): continue
+        for k in range(16):
+            q=Q(k,256)
+            assert (1+r)*q<r/2; boundary+=1
+    total=finite+identities+recurrence+boundary
+    print(f'PASS: {finite} small-distance certificates; {identities} shifted polynomial identity checks; {recurrence} valence ratio checks; {boundary} boundary transfers (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2844,3 +2878,4 @@ if __name__=='__main__':
     revision59_checks()
     revision60_checks()
     revision61_checks()
+    revision62_checks()

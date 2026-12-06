@@ -1078,3 +1078,8 @@ R93 host: all 87 exact groups passed, including 72,493 corrected actual-row chec
 ## Revision 95 — ordered coefficient blocks and actual reciprocal energy
 
 R94 host strict gate PASS: 164 sources, 913 standard-axiom audits, 87 arithmetic groups, zero errors/warnings. Hybrid batch reset. R95 lifts certified pairwise target-weight order and ceiling to finite ordered input blocks and derives the actual reciprocal energy threshold E+|s|^2>10 for a strict third-row violation using the actual five-weight row. Both verifier entry points unchanged. New candidates await full Lean certification.
+
+
+## Revision 96 — actual energy tradeoffs and coefficient-block shares
+
+R95 host Python candidate 1/8 PASS: 166 sources, 921 scheduled audits, 88 arithmetic groups, 39,979 new checks. R94 remains certified (164 sources, 913 audits). R96 retains actual reciprocal energy in the coupled third-row phase/radius inequalities using the correct five-weight row. It also lifts ordered block comparisons to denominator-free share order and adjusted-share ceilings. Verifiers unchanged; no Lean promotion.

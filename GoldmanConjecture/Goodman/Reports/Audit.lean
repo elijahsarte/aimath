@@ -192,6 +192,9 @@ public import Goodman.Global.SexticThirdEnergy
 public import Goodman.Global.TargetBlockShare
 public import Goodman.Global.SexticThirdEnergyTradeoff
 
+public import Goodman.Global.TargetMomentRatioGap
+public import Goodman.Global.SexticThirdEnergySquared
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1842,3 +1845,14 @@ public import Goodman.Global.SexticThirdEnergyTradeoff
 #check Goodman.reciprocal_third_counterexample_energy_tradeoff
 #print axioms Goodman.sextic_third_counterexample_energy_tradeoff
 #check Goodman.sextic_third_counterexample_energy_tradeoff
+
+#print axioms Goodman.target_moment_ratio_gap
+#check Goodman.target_moment_ratio_gap
+#print axioms Goodman.target_moment_ratio_order
+#check Goodman.target_moment_ratio_order
+#print axioms Goodman.target_moment_later_ratio_order
+#check Goodman.target_moment_later_ratio_order
+#print axioms Goodman.reciprocal_third_counterexample_energy_squared_phase
+#check Goodman.reciprocal_third_counterexample_energy_squared_phase
+#print axioms Goodman.sextic_third_counterexample_energy_squared_phase
+#check Goodman.sextic_third_counterexample_energy_squared_phase

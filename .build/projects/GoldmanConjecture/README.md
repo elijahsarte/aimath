@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 96 (R94 certified; hybrid candidate 2)
+# GoodmanResearch — revision 97 (R94 certified; hybrid candidate 3)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R95 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R96 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -651,3 +651,8 @@ R94 host strict gate PASS: 164 sources, 913 standard-axiom audits, 87 arithmetic
 ## Revision 96 — actual energy tradeoffs and coefficient-block shares
 
 R95 host Python candidate 1/8 PASS: 166 sources, 921 scheduled audits, 88 arithmetic groups, 39,979 new checks. R94 remains certified (164 sources, 913 audits). R96 retains actual reciprocal energy in the coupled third-row phase/radius inequalities using the correct five-weight row. It also lifts ordered block comparisons to denominator-free share order and adjusted-share ceilings. Verifiers unchanged; no Lean promotion.
+
+
+## Revision 97 — squared energy phase and moment odds variance
+
+R96 host Python candidate 2/8 PASS: 168 sources, 927 scheduled audits, 89 arithmetic groups, 27,864 new checks. R94 remains certified (164 sources, 913 audits). R97 retains actual reciprocal energy in the coupled third-row phase/radius inequalities using the correct five-weight row. It also lifts ordered block comparisons to denominator-free share order and adjusted-share ceilings. Verifiers unchanged; no Lean promotion.

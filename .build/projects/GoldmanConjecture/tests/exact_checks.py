@@ -3659,6 +3659,63 @@ def revision87_checks():
     print(f'PASS: {gaps} quadratic weight gap identities; {orders} normalized weight orders; {majorants} majorant orders; {scalars} scalar exclusion certificates; {centered} adaptive second moments; {third} complex third-row comparisons ({band} in the new moment band; total {total})')
     return total
 
+def revision88_checks():
+    from random import Random
+    recurrences=growth=expansions=scalar=complex_checks=violations=0
+    for p in range(1,15):
+        for n in range(p+1,p+4):
+            bs=[Q((3*k+n)%9,7) for k in range(1,p+1)]
+            a=[d(p,k,n)*bs[k-1] for k in range(1,p+1)]
+            for t in range(5):
+                m=n+t
+                J=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                b=[d(p,k,m)*bs[k-1] for k in range(1,p+1)]
+                M=[sum(k**(2*r)*b[k-1] for k in range(1,p+1)) for r in range(8)]
+                A=[sum(k**(2*r)*(m*m-k*k)*b[k-1] for k in range(1,p+1)) for r in range(7)]
+                E=0
+                for r in range(7):
+                    assert m*m*M[r]-M[r+1]==A[r];recurrences+=1
+                    assert A[r]==J*sum(k**(2*r)*(n*n-k*k)*a[k-1] for k in range(1,p+1));growth+=1
+                    E=m*m*E+A[r]
+                    assert m**(2*(r+1))*M[0]==E+M[r+1];expansions+=1
+                    assert 0<=M[r+1]<=p**(2*(r+1))*M[0]
+    for i in range(81):
+        s=Q(i,20)
+        for j in range(31):
+            r=Q(j,40)
+            for k in range(26):
+                t=Q(k,25)
+                if 6*r+4*t < s*(5+3*t)/8+r*(16-s*s)/8:
+                    assert r<Q(5,12) and t<1-Q(12,5)*r
+                scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));rng=Random(88)
+    for j in range(6500):
+        z=[(Q(rng.randrange(26,41),40),Q(rng.randrange(-10,11),40)) for _ in range(4)]
+        if any(sq(a)>1 for a in z):continue
+        s=zero;e2=zero
+        for i,a in enumerate(z):
+            s=add(s,a)
+            for b in z[i+1:]:e2=add(e2,mul(a,b))
+        u=(Q(rng.randrange(7,19),40),Q(rng.randrange(-5,6),40))
+        r2,t2=sq(u),sq(sub(one,mul(u,s)))
+        lhs=sq(sub(s,mul(u,e2)))
+        gap=lhs-36*r2-16*t2
+        if gap>0 and gap*gap>48**2*r2*t2:
+            assert r2<Q(5,12)**2
+            h=1-t2-Q(144,25)*r2
+            assert h>0 and h*h>4*Q(144,25)*r2*t2
+            violations+=1
+        complex_checks+=1
+    assert violations>100
+    total=recurrences+growth+expansions+scalar+complex_checks
+    print(f'PASS: {recurrences} even moment recurrences; {growth} adjusted moment growth identities; {expansions} finite expansions; {scalar} scalar phase checks; {complex_checks} complex third-row phase checks ({violations} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3741,3 +3798,4 @@ if __name__=='__main__':
     revision85_checks()
     revision86_checks()
     revision87_checks()
+    revision88_checks()

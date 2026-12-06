@@ -1038,3 +1038,8 @@ R85 host Python candidate 1/8 PASS: 151 Lean sources, 863 scheduled audits, 79 e
 ## Revision 87 — adaptive third coefficient and normalized growth
 
 R86 host Python candidate 2/8 PASS: 153 Lean sources, 871 scheduled audits, 80 exact groups; no new Lean certification. R87 retains the actual dispersion in the centered second moment and excludes normalized third-row violations if the squared reciprocal first moment is at most 8. The general-order track derives an exact quadratic growth gap and monotonic normalized majorant after removing common adjusted growth. Both verification entry points remain unchanged. R84 remains the certified baseline.
+
+
+## Revision 88 — refined third-row phase and arbitrary-order moment expansion
+
+R87 host Python candidate 3/8 PASS: 155 Lean sources, 879 scheduled audits, 81 exact groups; no new Lean certification. R88 derives a stricter third-row counterexample radius and phase disk under the normalized quotient coefficient hypotheses. The general-order track constructs the entire even input moment hierarchy, exact common growth, and an arbitrary-order finite expansion of the majorant with an explicit moment remainder. Both verification entry points remain unchanged. R84 remains the certified baseline.

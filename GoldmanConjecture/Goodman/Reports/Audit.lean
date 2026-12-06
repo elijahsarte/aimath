@@ -172,6 +172,9 @@ public import Goodman.Global.SexticAbsoluteBoundary
 public import Goodman.Global.TargetNormalizedOrder
 public import Goodman.Global.SexticThirdAdaptive
 
+public import Goodman.Global.TargetMomentHierarchy
+public import Goodman.Global.SexticThirdPhaseRefined
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1718,3 +1721,24 @@ public import Goodman.Global.SexticThirdAdaptive
 #check Goodman.sextic_third_normalized_adaptive
 #print axioms Goodman.sextic_third_counterexample_adaptive_moment
 #check Goodman.sextic_third_counterexample_adaptive_moment
+
+#print axioms Goodman.target_weight_moment_zero
+#check Goodman.target_weight_moment_zero
+#print axioms Goodman.target_adjusted_moment_zero
+#check Goodman.target_adjusted_moment_zero
+#print axioms Goodman.target_adjusted_moment_growth
+#check Goodman.target_adjusted_moment_growth
+#print axioms Goodman.target_weight_moment_step
+#check Goodman.target_weight_moment_step
+#print axioms Goodman.target_majorant_second_expansion
+#check Goodman.target_majorant_second_expansion
+#print axioms Goodman.target_majorant_moment_expansion
+#check Goodman.target_majorant_moment_expansion
+#print axioms Goodman.reciprocal_third_expression_upper
+#check Goodman.reciprocal_third_expression_upper
+#print axioms Goodman.reciprocal_third_phase_scalar
+#check Goodman.reciprocal_third_phase_scalar
+#print axioms Goodman.reciprocal_third_counterexample_phase_refined
+#check Goodman.reciprocal_third_counterexample_phase_refined
+#print axioms Goodman.sextic_third_counterexample_phase_refined
+#check Goodman.sextic_third_counterexample_phase_refined

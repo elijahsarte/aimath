@@ -2988,6 +2988,54 @@ def revision68_checks():
     print(f'PASS: {gaps} exact deficit domination certificates; {identities} signed balance implications ({nonvacuous} nonvacuous; total {total})')
     return total
 
+def revision69_checks():
+    from random import Random
+    from itertools import product
+    rng=Random(69)
+    row_coeffs=[[1, 110, 127, -545, 1471, -2561, 2815, -1793, 511, 1, 1], [0, 15, 16, -111, 434, -1037, 1524, -1291, 502, 9, 10], [0, 1, 1, -15, 96, -338, 699, -825, 466, 36, 45], [0, 0, 0, -1, 14, -82, 256, -443, 382, 84, 120], [0, 0, 0, 0, 1, -13, 69, -187, 256, 126, 210], [0, 0, 0, 0, 0, -1, 12, -57, 130, 126, 252], [0, 0, 0, 0, 0, 0, 1, -11, 46, 84, 210], [0, 0, 0, 0, 0, 0, 0, -1, 10, 36, 120], [0, 0, 0, 0, 0, 0, 0, 0, 1, 9, 45], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 10], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]]
+    weight_coeffs=[[(1, 1), (-6317, 2520), (405343, 50400), (-185081, 181440), (1776203, 362880), (163, 6912), (94993, 172800), (389, 120960), (787, 60480), (11, 725760), (1, 3628800)], [(0, 1), (759, 140), (11303, 720), (22003, 1260), (2041609, 181440), (11473, 2880), (17857, 17280), (1331, 10080), (17, 1080), (1, 6720), (1, 362880)], [(0, 1), (2421, 140), (13457, 280), (359893, 6720), (128717, 4032), (130403, 11520), (28679, 11520), (13357, 40320), (209, 8064), (53, 80640), (1, 80640)], [(0, 1), (14797, 420), (490117, 5040), (1621027, 15120), (3810553, 60480), (15797, 720), (1693, 360), (1553, 2520), (313, 6720), (13, 7560), (1, 30240)], [(0, 1), (6921, 140), (22895, 168), (72011, 480), (38039, 432), (176609, 5760), (38003, 5760), (17683, 20160), (31, 448), (17, 5760), (1, 17280)], [(0, 1), (1375, 28), (379887, 2800), (107917, 720), (16985, 192), (8951, 288), (97723, 14400), (4661, 5040), (307, 4032), (1, 288), (1, 14400)], [(0, 1), (971, 28), (484921, 5040), (462059, 4320), (550291, 8640), (130507, 5760), (28999, 5760), (14173, 20160), (67, 1120), (49, 17280), (1, 17280)], [(0, 1), (479, 28), (80153, 1680), (269303, 5040), (1943779, 60480), (8341, 720), (377, 144), (941, 2520), (73, 2240), (1, 630), (1, 30240)], [(0, 1), (45, 8), (3533, 224), (39867, 2240), (435893, 40320), (45449, 11520), (10427, 11520), (757, 5760), (59, 5040), (47, 80640), (1, 80640)], [(0, 1), (10, 9), (263, 84), (161353, 45360), (197741, 90720), (6947, 8640), (3229, 17280), (119, 4320), (151, 60480), (23, 181440), (1, 362880)], [(0, 1), (1, 10), (7129, 25200), (1303, 4032), (4523, 22680), (19, 256), (3013, 172800), (1, 384), (29, 120960), (1, 80640), (1, 3628800)]]
+    def weight(R,i):
+        return sum(Q(a,b)*R**j for j,(a,b) in enumerate(weight_coeffs[i]))
+    def prefix(b):
+        s=Q(0); out=[]
+        for v in b:
+            s+=v; out.append(s)
+        return out
+    def poly_mul(a,b):
+        v=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b):v[i+j]+=x*y
+        return v
+    moments=identities=finite=explore=quadratic=0
+    for p in range(8,28):
+        for t in range(4):
+            b=[Q(rng.randrange(-9,10),rng.randrange(1,6)) for _ in range(p+1)]
+            v=b
+            for _ in range(9):v=prefix(v)
+            E=sum((p+1-j)*x for j,x in enumerate(v))
+            assert E==sum(comb(p+10-j,10)*x for j,x in enumerate(b));moments+=1
+            envelope=v+[E+sum(v),E]+[Q(0)]*9
+            for _ in range(9):envelope=[envelope[0]]+[envelope[j-1]+envelope[j] for j in range(1,len(envelope))]
+            ms=[sum(b),sum((p+1-j)*x for j,x in enumerate(b)),sum(comb(p+1-j,2)*x for j,x in enumerate(b))]+[sum(comb(p+k-j,k)*x for j,x in enumerate(b)) for k in range(3,11)]
+            for i,row in enumerate(row_coeffs):
+                assert envelope[p+i+1]==sum(c*x for c,x in zip(row,ms))
+                assert envelope[p+i+1]==sum(weight(p+1-j,i)*x for j,x in enumerate(b));identities+=2
+    for p in range(16,35):
+        for k in range(1,p+1):
+            for i in range(11):
+                assert weight(p+1-k,i)<=d(p,k,p+i+1)
+                if p<=18:finite+=1
+                else:explore+=1
+    vals=[Q(-1),Q(-1,2),Q(0),Q(1,2),Q(1)]
+    for v,w,V,W in product(vals,repeat=4):
+        R=[1,v,w,0]; out=poly_mul(R,[1,V,W])
+        assert out[:4]==[1,v+V,w+W+v*V,v*W+V*w];quadratic+=1
+        for x in vals:
+            assert sum(c*x**i for i,c in enumerate(out))==(1+v*x+w*x*x)*(1+V*x+W*x*x);quadratic+=1
+    total=moments+identities+finite+explore+quadratic
+    print(f'PASS: {moments} tenth moment checks; {identities} eleven-factor row identities; {finite} finite weight comparisons; {explore} exploratory weight comparisons; {quadratic} quadratic factor identities (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3054,3 +3102,4 @@ if __name__=='__main__':
     revision65_checks()
     revision67_checks()
     revision68_checks()
+    revision69_checks()

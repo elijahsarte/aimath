@@ -129,6 +129,8 @@ public import Goodman.Global.SexticQuarterCrossings
 public import Goodman.Global.TenNearFirstDeficits
 public import Goodman.Global.TenNearLowerDeficits
 public import Goodman.Global.TenNearBalanceReduction
+public import Goodman.Global.ElevenNearDegree
+public import Goodman.Global.SexticConjugateFactorization
 public import Goodman.Global.SexticConjugateTransfer
 
 #print axioms Goodman.atMostValent_one_of_injOn
@@ -1347,3 +1349,28 @@ public import Goodman.Global.SexticConjugateTransfer
 #check Goodman.valence_10_degree_20_goodman_first_balance
 #print axioms Goodman.valence_10_degree_20_counterexample_first_balance
 #check Goodman.valence_10_degree_20_counterexample_first_balance
+
+#print axioms Goodman.nonuple_prefix_horner_moment
+#check Goodman.nonuple_prefix_horner_moment
+#print axioms Goodman.eleven_pair_block_rows
+#check Goodman.eleven_pair_block_rows
+#print axioms Goodman.eleven_pair_block_sum
+#check Goodman.eleven_pair_block_sum
+#print axioms Goodman.eleven_pair_weight_rows_16
+#check Goodman.eleven_pair_weight_rows_16
+#print axioms Goodman.eleven_pair_weight_rows_17
+#check Goodman.eleven_pair_weight_rows_17
+#print axioms Goodman.eleven_pair_weight_rows_18
+#check Goodman.eleven_pair_weight_rows_18
+#print axioms Goodman.eleven_pair_weight_rows_finite
+#check Goodman.eleven_pair_weight_rows_finite
+#print axioms Goodman.polynomial_degree_le_p_add_eleven_goodman_finite
+#check Goodman.polynomial_degree_le_p_add_eleven_goodman_finite
+#print axioms Goodman.polynomial_counterexample_degree_twelve_lower_finite
+#check Goodman.polynomial_counterexample_degree_twelve_lower_finite
+#print axioms Goodman.normalized_quadratic_low_coeffs
+#check Goodman.normalized_quadratic_low_coeffs
+#print axioms Goodman.conjugate_quartic_low_coeffs
+#check Goodman.conjugate_quartic_low_coeffs
+#print axioms Goodman.bivalent_sextic_conjugate_fourth_factorization
+#check Goodman.bivalent_sextic_conjugate_fourth_factorization

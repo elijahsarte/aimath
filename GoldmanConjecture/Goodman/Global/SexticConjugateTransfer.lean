@@ -27,7 +27,7 @@ theorem bivalent_sextic_conjugate_fourth_transfer (P Q : Polynomial ℂ)
     ‖P.coeff 4‖ ≤ bound 2 4 P.coeff := by
   by_contra hbad
   have hlt : bound 2 4 P.coeff < ‖P.coeff 4‖ := lt_of_not_ge hbad
-  have hq : Q.coeff 0 ≠ 0 := by rw [h0] <;> norm_num
+  have hq : Q.coeff 0 ≠ 0 := by rw [h0] ; norm_num
   obtain ⟨_,hr⟩ := sextic_fourth_counterexample_radius_sharp P Q (u : ℂ) hf hd hE hq hlt
   rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos hu] at hr
   obtain ⟨_,_,hm,_⟩ := sextic_fourth_counterexample_refined P Q (u : ℂ) hf hd hE hlt
@@ -44,7 +44,7 @@ theorem bivalent_sextic_conjugate_fourth_transfer (P Q : Polynomial ℂ)
   rw [h0,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hu,norm_one,mul_one] at hp1
   have hp2' : ‖P.coeff 2‖ = |1-u*(2*(a+A))| := by
     rw [hp2,h0,h1,norm_one,one_mul,div_one]
-    have he : (1 : ℂ)-(u : ℂ)*((2*(a+A) : ℝ) : ℂ) = ((1-u*(2*(a+A)) : ℝ) : ℂ) := by push_cast <;> ring
+    have he : (1 : ℂ)-(u : ℂ)*((2*(a+A) : ℝ) : ℂ) = ((1-u*(2*(a+A)) : ℝ) : ℂ) := by push_cast ; ring
     rw [he,Complex.norm_real,Real.norm_eq_abs]
   have hp4 : P.coeff 4 = Q.coeff 2-(u : ℂ)*Q.coeff 3 := by
     rw [hf,mul_assoc]
@@ -57,7 +57,7 @@ theorem bivalent_sextic_conjugate_fourth_transfer (P Q : Polynomial ℂ)
   have hp4' : ‖P.coeff 4‖ = |b+B+4*a*A-u*(2*(a*B+A*b))| := by
     rw [hp4,h2,h3]
     have he : ((b+B+4*a*A : ℝ) : ℂ)-(u : ℂ)*((2*(a*B+A*b) : ℝ) : ℂ) =
-        ((b+B+4*a*A-u*(2*(a*B+A*b)) : ℝ) : ℂ) := by push_cast <;> ring
+        ((b+B+4*a*A-u*(2*(a*B+A*b)) : ℝ) : ℂ) := by push_cast ; ring
     rw [he,Complex.norm_real,Real.norm_eq_abs]
   norm_num [bound,D,Finset.sum_range_succ,Nat.factorial] at hlt
   rw [hp1,hp2',hp4'] at hlt

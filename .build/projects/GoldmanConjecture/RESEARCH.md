@@ -923,3 +923,14 @@ R67 host exact checks and static coverage passed, and TenNearLowerDeficits compi
 TenNearBalanceReduction establishes that the first signed deficit balance implies all later balances at p=7,8,9,10 and degree p+10. Componentwise nonnegative differences use multipliers 3,5,3; 3,3; 1; and 2 respectively. Four sufficient all-row bounds and four strict counterexample balance restrictions are added.
 
 Local: R67 3759 exact checks replayed; R68 2765 new exact checks. Full checkout and Lean unavailable locally. Latest full certification R66 (124 sources,698 audits). Expected R68: 127 Lean sources,722 scheduled audits. Python-only entry point unchanged. Apply over R67.
+
+
+## Revision 69 — warning cleanup, eleven-factor envelope and conjugate factorization
+
+R68 host: arithmetic suite passed; all 127 sources compiled and 722 audits scheduled. Strict gate rejected six linter warnings from three redundant sequence-focus combinators in SexticConjugateTransfer. Replace precisely those three combinators with sequential tactics; no linter suppression, statement changes or dependency changes. Latest strict checkpoint R66.
+
+ElevenNearDegree: derive the tenth rising moment and all eleven paired-block row and weighted sum identities for p>=8. Exact comparison for p=16,17,18 gives degree<=p+11 and a counterexample degree>=p+12 in that range. Finite exploratory comparisons p=19 through 34 are not a proof of a uniform threshold.
+
+SexticConjugateFactorization: derive four low coefficients of normalized quadratic multiplication, the quartic coefficient formulas, and the normalized conjugate fourth-row theorem with the actual factorization instead of separate coefficient/evaluation identities. The exterior-root, normalization, real u and conjugate-parameter assumptions remain.
+
+Local: R68 2765 exact checks replayed; R69 10815 new exact checks. Full historical checkout and Lean unavailable locally. Expected 129 Lean sources, 734 scheduled audits and 66 exact groups. Apply over R68. Python-only entry point preserved.

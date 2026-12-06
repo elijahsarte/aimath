@@ -140,3 +140,6 @@ Repair list-product induction by rewriting the goal before applying the existing
 
 ## R30
 Remove two unused simp arguments reported by R29. Preserve the exact coupled restriction 2S+16P <= 2086 for above-record parity-normalized order 23, and add the explicit Paley order 44 seed and doubling family. New Lean proofs pending host verification.
+
+### R31 Python-first preflight
+Run `python -X utf8 verify_python.py` for exact arithmetic and input integrity only. It does not invoke Lean or write certification status. Full `verify_build.py` shares the exact preflight and retains build-flow and formal audits. Update the manifest hashes for changed Python/data inputs when preparing a revision. The symmetric off-diagonal penalty bound P <= 116 is an arithmetic deduction awaiting explicit Lean formalization.

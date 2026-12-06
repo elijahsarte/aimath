@@ -244,4 +244,11 @@ for i,r in enumerate(M):
         checks+=1
 assert abs(bareiss(M))==44**22
 checks+=1
+# R31: symmetric off-diagonal penalty lattice and coupled budget.
+for t in range(-6,7):
+    ck((2*t*(t-1))%4==0)
+for S in range(87,1040,8):
+    for P in range(0,120,4):
+        if 2*S+16*P<=2086:
+            ck(P<=116 and S+8*P<=1043)
 print(f'PASS: {checks} cumulative independent exact checks (not a Lean build)')

@@ -62,7 +62,7 @@ def run(args, strict=False):
     return output
 
 
-def check_sources(data):
+def check_sources(data, emit_fn=emit):
     expected=data['files']
     for rel,digest in expected.items():
         path=ROOT/rel
@@ -78,7 +78,7 @@ def check_sources(data):
         text=re.sub(r'--[^\n]*','',text)
         if re.search(r'\b(?:sorry|admit|native_decide|axiom|unsafe)\b|\bdecide\s+[^\n]*\+native\b',text):
             raise RuntimeError(f'Forbidden proof shortcut in {rel}')
-    emit(f'PASS: {len(actual)} Lean sources match the manifest; no forbidden shortcuts')
+    emit_fn(f'PASS: {len(actual)} Lean sources match the manifest; no forbidden shortcuts')
 
 
 def project_modules(data):
@@ -239,8 +239,8 @@ def main():
         data=json.loads(MANIFEST.read_text(encoding='utf-8'))
         state['revision']=data['revision']
         emit(f"=== HADAMARD RESEARCH / REVISION {data['revision']} ===")
-        check_sources(data)
-        run([sys.executable,'-X','utf8',ROOT/'tests'/'exact_checks.py'])
+        from verify_python import verify_exact
+        verify_exact(data, check_sources, run, emit)
         run([sys.executable,'-X','utf8',ROOT/'tests'/'build_flow_checks.py'])
         if args.check_only:
             state['status']='PYTHON_CHECKS_ONLY'

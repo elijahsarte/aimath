@@ -1,5 +1,5 @@
 {
-  "revision": 30,
+  "revision": 31,
   "files": {
     "Hadamard/Algebra/BinaryMaximum.lean": "5fc929c1238df46616525849f5ca5f064e910c7c57016281c335abefba02b165",
     "Hadamard/Algebra/BinaryReduction.lean": "693f22515ab6f269e1af479f379ce73e4a9ddaa6adc2d557b8887994afb80c0c",
@@ -682,5 +682,38 @@
     "Hadamard.order23_coupled_offdiag_budget",
     "Hadamard.paley44_orthogonal",
     "Hadamard.paley44_family_maximum"
-  ]
+  ],
+  "python_inputs": {
+    "data/order23.json": "d5e37bf339d06a3c579f184fce568ec5985410fad184374f8a1887b80af9fedf",
+    "data/order23_template_moments.json": "81d96602e1fef7f90b97e90de354915ca951ea3a704f9668ce8ea272a1615e56",
+    "data/r15_single_pair.json": "af2d1f5e6d443e899bf846e7f551da063a579723ba41b7541ca916a6143eeb84",
+    "data/r16_perturbation_profiles.json": "1ec144d95d7015fc5d3f8fbd9fd7d396dde0b55e33fb2d08750172d291ae12fc",
+    "data/r19_signed_ranges.json": "83f89c882d5eed316b7b31f2a480889ef6273b52ada4bbc0190ef40788279955",
+    "data/r25_spectral.json": "e27d1946e23f3feeeeded10bb15ee39b2a3a5d6c74c46189050510ac64e3477e",
+    "tests/build_flow_checks.py": "11d48f6fa90c9e2134b6e36660a8306c386a47176bd5c6e3cd92d5649ec0204d",
+    "tests/exact_checks.py": "41e2e51bfbc61519c12461efb86720e3f761f38be4a46d733d58dcfa0a86df7c",
+    "tests/r09_checks.py": "c13321611d873feaa9d2468f0d0858f94731b7ed5d48ac0c27f4c157189c16c3",
+    "tests/r10_checks.py": "c57258f141ba1f351c007065384fe34d67cd41c5a8b642f71e640cddba781023",
+    "tests/r11_checks.py": "6820f151b2d12a516b2098e11e16abdf15fb5ea22af649dcff141580d20b1f3e",
+    "tests/r12_checks.py": "8ae2800cc759c37ab725901de9789a9e5184e08fa16885146fc3855acd4d6905",
+    "tests/r13_checks.py": "2aeb155e5df5da7d98ef408299cf5eeff8c2d7d3a63f969c3fc6eaf03038a991",
+    "tests/r14_checks.py": "d1156b5cd130ed81c3e58a81aafea4f6a9a5c9ad0ca443e3c191dd46c28fb128",
+    "tests/r15_checks.py": "0199f1771ea3d169a390bff65e89f929522ebce4316c3e15c968dfe1be8acea2",
+    "tests/r16_checks.py": "374d39cf9735b6cf637773722a6db8fc32a371d7afb7c463cd011295695a06ee",
+    "tests/r17_checks.py": "be9ae4d42357df2e90dc88851fc63bf1559b87cefaac158d20f58609d63134fd",
+    "tests/r18_checks.py": "4f18a9e95b9db3a92848c0f4c690da040a1404f2835cb6f07aa8c70f05aedc77",
+    "tests/r19_checks.py": "b0c45feff716352e660d1671f91d2e230f13f59c24c0d0ea27bafd66f96e65e3",
+    "tests/r20_checks.py": "ad742138a806360985f781998906e2920e575f72d3be31de4780b06563fb28e4",
+    "tests/r21_checks.py": "413965560f9c10ac95910203d65b9ceb7d39a55b75c3b782779ee7efaaeb0592",
+    "tests/r22_checks.py": "b02a174847690d9c08ed5755752a3f5ca336b9aef26d623c6c71007a78433da9",
+    "tests/r23_checks.py": "f1fa54b2f0f234e663a5a7212858798025e71b3f84d4c5ce2691e9cf38250b7e",
+    "tests/r24_checks.py": "0902b4613db5d1c196ac04eae3059528ec47dfd7125c59b6b8d9f7daf9efc1df",
+    "tests/r25_checks.py": "062b0b444c42a8aeb2069d3ce233e171b6d4fac4913a782c344103352d9437d0",
+    "tests/r26_checks.py": "b51410218d35003437c05a46e82689b22287c63ea6123f4d83c0934a9043e017",
+    "tests/r27_checks.py": "82652ebb9567ed7f3a575f00e2f279343bc00460113e61a2f1d9d439a5d573f8",
+    "tests/r28_checks.py": "3fc6d8a508b323150a81ebffc3988ea5f97a9e0d0f6ed16e954ebfdaa38623a8",
+    "tests/template_moment_checks.py": "932045170e1958b3e606814975b4eaa4e66e76dc988ea2377991c12aa0c099a4",
+    "verify_build.py": "4078b341bb51998b9659831c0acb5045aaf400383d30181a27c15f6f1e3fadf4",
+    "verify_python.py": "d67d5f93cc95bcaef3f96a514b5ba97ef3a0410830d024b1de00c7b157630946"
+  }
 }

@@ -945,3 +945,12 @@ Repair the three constant coefficient goals by explicitly changing the polynomia
 ElevenNearUniform: reuse the compiled eleven-factor moment/row identities, finite p=16..18 and general second-target valence ratio. At p>=19 and distance R<=19 use a fixed binomial lower bound with top index 39; at R>=20 use choose(2R+1,12) and exact nonnegative shifted polynomial coefficients. Later rows satisfy W_i(R)<=R W_1(R) for R>=20. Thus the new candidate theorem covers degree<=p+11 for all p>=16 and forces counterexample degree>=p+12 in that range.
 
 Local: R69 10815 exact checks replayed; R70 24630 new checks. No local Lean or complete historical source checkout. Expected 130 Lean sources, 742 scheduled audits and 67 exact groups. Apply over R69. Python-only entry point preserved; no cache changes.
+
+
+## Revision 71 — close constant-coefficient simplifications and localize eleven-factor first deficits
+
+R70 host: all 67 arithmetic groups passed (24630 new checks), but the sextic factorization module left three identical goals `(if False then 1 else 0) = 0`. The evaluation associativity correction succeeded. Full Lake run failed, with 129 unchanged artifacts and one absent. The uniform eleven-factor module is not independently confirmed by the log; latest strict checkpoint R66. Replace the three overly restrictive `norm_num only [coeff_C]` tactics with ordinary `norm_num [coeff_C]` so the standard conditional simplification is available. No statement changes or linter suppression.
+
+ElevenNearFirstDeficits uses the compiled eleven-factor envelope, exact weight domination for all later output rows at p=13,14,15, and primitive signed first-row deficit vectors. The all-row inequalities at exact degrees 24,25,26 follow from their respective single sufficient balances; any violation must be at the first output row with a strictly positive first-row deficit. The positive input deficits are confined to indices 1,2 at p=13 and index 1 at p=14,15. No dependence on the still-unconfirmed uniform proof.
+
+Local: 3462 new exact checks (420 tail comparisons, 42 signed weight identities, 3000 rational jet identities). Host verification pending; expected 131 Lean sources, 757 scheduled audits, 68 exact groups. Python-only entry point unchanged. Apply over R70.

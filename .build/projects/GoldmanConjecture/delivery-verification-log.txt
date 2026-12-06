@@ -1,3 +1,4 @@
-R69 host arithmetic and eleven-factor compilation PASS; strict gate failed on conjugate-factorization module.
-R70 new arithmetic PASS: 24630. R69 replay PASS: 10815.
-Static coverage and archive hashes checked; no local full gate or kernel verification claimed.
+R70 host arithmetic PASS, strict build failed on sextic constant coefficients.
+R71 new exact arithmetic PASS: 3462.
+R71 fixes three restrictive simplifications and adds exact first deficits and tail rows.
+Full historical checkout and local Lean unavailable; host certification pending.

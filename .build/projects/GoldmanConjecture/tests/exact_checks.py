@@ -3083,6 +3083,33 @@ def revision70_checks():
     print(f'PASS: {small} small-distance bounds; {coeffs} exact shifted certificate coefficients; {ratios} exploratory uniform comparisons (total {total})')
     return total
 
+def revision71_checks():
+    from random import Random
+    rng=Random(71)
+    vectors={13: [11141896, 3207911, -657768, -1797338, -1558846, -939753, -436816, -160124, -46029, -10132, -1640, -186, -15], 14: [14579481, -2151644, -9744769, -10623438, -8062883, -4814956, -2339073, -930556, -301109, -77853, -15604, -2314, -239, -17], 15: [5808944, -34655124, -51316214, -48894334, -36376308, -22239968, -11363446, -4866858, -1738090, -511214, -121295, -22477, -3096, -296, -19]}
+    tail=coeffs=jets=0
+    for p,vec in vectors.items():
+        rows=[]
+        for k in range(1,p+1):
+            v=[int(j==k) for j in range(p+1)]
+            for _ in range(9):
+                v=[sum(v[:j+1]) for j in range(p+1)]
+            E=sum((p+1-j)*x for j,x in enumerate(v))
+            a=v+[E+sum(v),E]+[0]*9
+            for _ in range(9):
+                a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+            assert a[p+1]-d(p,k,p+1)==vec[k-1];coeffs+=1
+            rows.append(a[p+1])
+            for i in range(2,12):
+                assert a[p+i]<=d(p,k,p+i);tail+=1
+        for _ in range(1000):
+            b=[Q(rng.randrange(0,25),rng.randrange(1,9)) for _ in range(p)]
+            gap=sum((x-d(p,k,p+1))*y for k,(x,y) in enumerate(zip(rows,b),1))
+            assert gap==sum(c*y for c,y in zip(vec,b));jets+=1
+    total=tail+coeffs+jets
+    print(f'PASS: {tail} eleven-factor tail weights; {coeffs} exact first-row deficits; {jets} signed jet identities (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3151,3 +3178,4 @@ if __name__=='__main__':
     revision68_checks()
     revision69_checks()
     revision70_checks()
+    revision71_checks()

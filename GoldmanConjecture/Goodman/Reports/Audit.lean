@@ -131,6 +131,7 @@ public import Goodman.Global.TenNearLowerDeficits
 public import Goodman.Global.TenNearBalanceReduction
 public import Goodman.Global.ElevenNearDegree
 public import Goodman.Global.ElevenNearUniform
+public import Goodman.Global.ElevenNearFirstDeficits
 public import Goodman.Global.SexticConjugateFactorization
 public import Goodman.Global.SexticConjugateTransfer
 
@@ -1392,3 +1393,34 @@ public import Goodman.Global.SexticConjugateTransfer
 #check Goodman.polynomial_degree_le_p_add_eleven_goodman
 #print axioms Goodman.polynomial_counterexample_degree_twelve_lower
 #check Goodman.polynomial_counterexample_degree_twelve_lower
+
+#print axioms Goodman.eleven_pair_weight_tail_13
+#check Goodman.eleven_pair_weight_tail_13
+#print axioms Goodman.valence_13_degree_24_first_balanced
+#check Goodman.valence_13_degree_24_first_balanced
+#print axioms Goodman.valence_13_degree_24_goodman_tail_exact
+#check Goodman.valence_13_degree_24_goodman_tail_exact
+#print axioms Goodman.valence_13_degree_24_goodman_balanced_exact
+#check Goodman.valence_13_degree_24_goodman_balanced_exact
+#print axioms Goodman.valence_13_degree_24_counterexample_region_exact
+#check Goodman.valence_13_degree_24_counterexample_region_exact
+#print axioms Goodman.eleven_pair_weight_tail_14
+#check Goodman.eleven_pair_weight_tail_14
+#print axioms Goodman.valence_14_degree_25_first_balanced
+#check Goodman.valence_14_degree_25_first_balanced
+#print axioms Goodman.valence_14_degree_25_goodman_tail_exact
+#check Goodman.valence_14_degree_25_goodman_tail_exact
+#print axioms Goodman.valence_14_degree_25_goodman_balanced_exact
+#check Goodman.valence_14_degree_25_goodman_balanced_exact
+#print axioms Goodman.valence_14_degree_25_counterexample_region_exact
+#check Goodman.valence_14_degree_25_counterexample_region_exact
+#print axioms Goodman.eleven_pair_weight_tail_15
+#check Goodman.eleven_pair_weight_tail_15
+#print axioms Goodman.valence_15_degree_26_first_balanced
+#check Goodman.valence_15_degree_26_first_balanced
+#print axioms Goodman.valence_15_degree_26_goodman_tail_exact
+#check Goodman.valence_15_degree_26_goodman_tail_exact
+#print axioms Goodman.valence_15_degree_26_goodman_balanced_exact
+#check Goodman.valence_15_degree_26_goodman_balanced_exact
+#print axioms Goodman.valence_15_degree_26_counterexample_region_exact
+#check Goodman.valence_15_degree_26_counterexample_region_exact

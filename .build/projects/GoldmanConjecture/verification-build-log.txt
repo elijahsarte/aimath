@@ -1,4 +1,4 @@
-=== GOODMAN RESEARCH / REVISION 63 ===
+=== GOODMAN RESEARCH / REVISION 64 ===
 PASS: 123 Lean sources match the manifest; no forbidden shortcuts
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\exact_checks.py
 PASS: 2600 exact product, determinant, recurrence comparisons; boundary and obstruction checks
@@ -66,156 +66,56 @@ PASS: 32 exact dual certificates; 10625 balance samples (154 nonvacuous); 28561 
 PASS: 300 ninth moment identities; 6000 ten-factor row identities; 450 finite weight comparisons; 11390 exploratory weight comparisons; 194580 boundary concentration samples (221 nonvacuous; total 212720)
 PASS: 170 small-distance certificates; 110 shifted polynomial identity checks; 3240 valence ratio checks; 752 boundary transfers (total 4272)
 PASS: 661 surviving ten-factor weights; 231 quarter ratios; 8448 strict crossing samples; 625 normalized coefficient identities (total 9965)
-EXIT CODE: 0 (153.16s)
+PASS: 10206 complementary conjugate fourth-row checks and 1 endpoint certificate (total 10207)
+EXIT CODE: 0 (156.32s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.23s)
+EXIT CODE: 0 (0.24s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
-EXIT CODE: 0 (0.03s)
+EXIT CODE: 0 (0.02s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (2.29s)
+EXIT CODE: 0 (2.30s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
-✖ [18529/18537] Building Goodman.Global.SexticQuarterCrossings (11s)
+✖ [18529/18537] Building Goodman.Global.SexticQuarterCrossings (14s)
 trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\SexticQuarterCrossings.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticQuarterCrossings.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticQuarterCrossings.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticQuarterCrossings.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticQuarterCrossings.setup.json --json
-info: Goodman/Global/SexticQuarterCrossings.lean:124:6: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: Goodman/Global/SexticQuarterCrossings.lean:120:39: unsolved goals
-Q : ℂ[X]
-a b c d : ℂ
-hfac : Q = C (Q.coeff 0) * (1 + C a * X) * (1 + C b * X) * (1 + C c * X) * (1 + C d * X)
-⊢ ∑ x ∈ Finset.HasAntidiagonal.antidiagonal 1,
-      ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-            ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                  ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      (AddMonoidAlgebra.coeff 1) x.2 +
-                    (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then b else 0 else 0)) *
-                (AddMonoidAlgebra.coeff 1) x.2 +
-              (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                  ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      (AddMonoidAlgebra.coeff 1) x.2 +
-                    (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then b else 0 else 0)) *
-                ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then c else 0 else 0)) *
-          (AddMonoidAlgebra.coeff 1) x.2 +
-        (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-            ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                  ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      (AddMonoidAlgebra.coeff 1) x.2 +
-                    (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then b else 0 else 0)) *
-                (AddMonoidAlgebra.coeff 1) x.2 +
-              (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                  ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      (AddMonoidAlgebra.coeff 1) x.2 +
-                    (∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.1,
-                        if x.1 = 0 then
-                          Q.coeff 0 * (AddMonoidAlgebra.coeff 1) x.2 +
-                            Q.coeff 0 *
-                              ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2,
-                                if 1 = x.2 then if x.1 = 0 then a else 0 else 0
-                        else 0) *
-                      ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then b else 0 else 0)) *
-                ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then c else 0 else 0)) *
-          ∑ x ∈ Finset.HasAntidiagonal.antidiagonal x.2, if 1 = x.2 then if x.1 = 0 then d else 0 else 0) =
-    Q.coeff 0 * a + Q.coeff 0 * b + Q.coeff 0 * c + Q.coeff 0 * d
-✖ [18531/18537] Building Goodman.Global.TenNearCutoff (18s)
-trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\TenNearCutoff.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TenNearCutoff.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\TenNearCutoff.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TenNearCutoff.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\TenNearCutoff.setup.json --json
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:37:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:44:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:51:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:58:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:58:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:58:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:58:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:58:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:65:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:65:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:65:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:72:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:72:4: Goal was closed before the tactic could be applied at ⊢
-error: Goodman/Global/TenNearCutoff.lean:79:4: Goal was closed before the tactic could be applied at ⊢
+error: Goodman/Global/SexticQuarterCrossings.lean:124:18: Invalid rewrite argument: The pattern to be substituted is a metavariable (`?m.146`) in this equality
+  ?m.146 = (C t * R).coeff 0
+error: Goodman/Global/SexticQuarterCrossings.lean:192:66: unsolved goals
+u a b A B : ℝ
+hu0 : 0 ≤ u
+hu1 : u ≤ 8 / 25
+ha : a ≤ 1
+hA : A ≤ 1
+hab : a ^ 2 ≤ b
+hAB : A ^ 2 ≤ B
+hb : b ≤ 1
+hB : B ≤ 1
+hs0 : 7 / 2 ≤ 2 * (a + A)
+hs1 : 2 * (a + A) ≤ 11 / 3
+s : ℝ := 2 * (a + A)
+hs : 7 / 2 ≤ s
+hsu : s ≤ 11 / 3
+hsp : 0 < s
+ha0 : 0 ≤ a
+hA0 : 0 ≤ A
+hb0 : 0 ≤ b
+hB0 : 0 ≤ B
+hua : 0 ≤ 1 - 2 * u * a
+huA : 0 ≤ 1 - 2 * u * A
+hq0 : 0 ≤ b + B + 4 * a * A - u * (2 * (a * B + A * b))
+hq : b + B + 4 * a * A - u * (2 * (a * B + A * b)) ≤ 2 - u * s + s ^ 2 / 4
+⊢ 0 ≤ ?m.717
+✔ [18531/18537] Built Goodman.Global.TenNearCutoff (23s)
 Some required targets logged failures:
 - Goodman.Global.SexticQuarterCrossings
-- Goodman.Global.TenNearCutoff
 error: build failed
-EXIT CODE: 1 (36.84s)
-BUILD ARTIFACTS: 0 new/updated, 121 unchanged, 2 absent (project .olean files; timestamp/size comparison)
-ABSENT: Goodman.Global.TenNearCutoff, Goodman.Global.SexticQuarterCrossings
-BUILD WALL TIME: 36.89s
+EXIT CODE: 1 (42.22s)
+BUILD ARTIFACTS: 1 new/updated, 121 unchanged, 1 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Goodman.Global.TenNearCutoff
+ABSENT: Goodman.Global.SexticQuarterCrossings
+BUILD WALL TIME: 42.26s
 VERIFICATION FAILED: Command failed: C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE (1)
 FINAL STATUS: FAILED

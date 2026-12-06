@@ -3408,6 +3408,63 @@ def revision80_checks():
     print(f'PASS: {cross} input-order cross gaps; {order} exact relative growth comparisons; {tangent} cubic tangent certificates; {partition} partition identities; {cubic} centered cubic identities; {fourth} fourth expression identities; {phase} improved complex bounds (total {total})')
     return total
 
+def revision81_checks():
+    from itertools import combinations, product
+    ceiling=budget=scalar=dispersion=adaptive=moderate=0
+    for p in range(1,21):
+        for n in range(p+1,p+5):
+            for t in range(5):
+                m=n+t
+                for k in range(1,p+1):
+                    for l in range(k,p+1):
+                        X=d(p,k,m)*d(p,l,n)*(n*n-l*l)
+                        Y=d(p,k,n)*(n*n-k*k)*d(p,l,m)
+                        assert X<=Y and (m*m-k*k)*X==(m*m-l*l)*Y;ceiling+=1
+    for i,j,k in product(range(21),repeat=3):
+        x,y,z=Q(i,10),Q(j,10),Q(k,10);L=x*x+y*y+z*z
+        if L>Q(15,4):continue
+        assert (x+y+z)**2<=3*L and x+y+z<=Q(27,8)
+        assert 9*x*y*z<=(x+y+z)*(x*y+x*z+y*z) and x*y+x*z+y*z<=L
+        assert x*y*z<=3*L/8;budget+=1
+    for i,j in product(range(350,366),range(33)):
+        s,r=Q(i,100),Q(j,100)
+        for t in [max(Q(0),1-r*s),max(Q(0),1-r*s)+Q(1,20),Q(1),Q(2)]:
+            if r*s+t<1:continue
+            assert 1+s*s/4+t+3*(16-s*s)*r/64<=16*r+10*t;scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sm(xs):
+        s=(Q(0),Q(0))
+        for x in xs:s=add(s,x)
+        return s
+    def sum_sqrt_bound(lhs2,a2,b2):
+        assert min(lhs2,a2,b2)>=0
+        g=lhs2-a2-b2
+        return g<=0 or g*g<=4*a2*b2
+    pts=[(Q(x,20),Q(y,20)) for x in range(15,21) for y in range(-10,11) if x*x+y*y<=400]
+    for roots in product(pts,pts[::13],pts[::17],pts[::19]):
+        s=sm(roots);ss=sq(s);L=16-ss
+        ds=sum(sq(sub(roots[i],roots[j])) for i,j in combinations(range(4),2))
+        assert ds<=L;dispersion+=1
+        if ss<=Q(49,4):continue
+        e2=sm(mul(roots[i],roots[j]) for i,j in combinations(range(4),2))
+        e3=sm(mul(mul(roots[i],roots[j]),roots[k]) for i,j,k in combinations(range(4),3))
+        for u in [(Q(1,4),Q(0)),(Q(7,25),Q(0)),(Q(3,20),Q(1,5))]:
+            us=mul(u,s);v=sub(us,(Q(2),Q(0)));F4=sub(e2,mul(u,e3))
+            M=mul(mul(s,s),sub((Q(3,8),Q(0)),scale(us,Q(1,16))))
+            E=sub(F4,M)
+            assert sum_sqrt_bound(sq(E),(L/16)**2*sq(v),(3*L/64)**2*sq(u));adaptive+=1
+            if ss<=Q(73,20)**2:
+                assert sq(u)<=Q(8,25)**2
+                assert sum_sqrt_bound(sq(F4),256*sq(u),100*sq(sub((Q(1),Q(0)),us)));moderate+=1
+    assert moderate>0 and adaptive>0
+    total=ceiling+budget+scalar+dispersion+adaptive+moderate
+    print(f'PASS: {ceiling} relative input ceilings; {budget} adaptive cubic budgets; {scalar} scalar exclusions; {dispersion} dispersion budgets; {adaptive} adaptive complex bounds; {moderate} nonvacuous moderate fourth-row comparisons (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3485,3 +3542,4 @@ if __name__=='__main__':
     revision78_checks()
     revision79_checks()
     revision80_checks()
+    revision81_checks()

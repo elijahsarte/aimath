@@ -157,6 +157,9 @@ public import Goodman.Global.SexticPhaseMomentError
 public import Goodman.Global.TargetInputOrder
 public import Goodman.Global.SexticComplementaryCubic
 
+public import Goodman.Global.TargetInputCeiling
+public import Goodman.Global.SexticAdaptiveDispersion
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1624,3 +1627,18 @@ public import Goodman.Global.SexticComplementaryCubic
 #check Goodman.reciprocal_complementary_fourth_identity
 #print axioms Goodman.reciprocal_fourth_expression_complementary_bound
 #check Goodman.reciprocal_fourth_expression_complementary_bound
+
+#print axioms Goodman.d_target_relative_input_ceiling
+#check Goodman.d_target_relative_input_ceiling
+#print axioms Goodman.complementary_three_product_adaptive
+#check Goodman.complementary_three_product_adaptive
+#print axioms Goodman.reciprocal_adaptive_dispersion
+#check Goodman.reciprocal_adaptive_dispersion
+#print axioms Goodman.reciprocal_fourth_expression_adaptive_bound
+#check Goodman.reciprocal_fourth_expression_adaptive_bound
+#print axioms Goodman.reciprocal_adaptive_fourth_scalar
+#check Goodman.reciprocal_adaptive_fourth_scalar
+#print axioms Goodman.reciprocal_moderate_fourth_bound
+#check Goodman.reciprocal_moderate_fourth_bound
+#print axioms Goodman.sextic_fourth_counterexample_adaptive_moment
+#check Goodman.sextic_fourth_counterexample_adaptive_moment

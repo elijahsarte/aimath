@@ -1,1 +1,1 @@
-R79 host Python candidate accepted 5/8. R80 new arithmetic group PASS (96910 exact checks); static coverage PASS; 60 recoverable hashes match. Full suite and Lean not run locally.
+R80 host Python candidate accepted 6/8. R81 new arithmetic group PASS (86627 exact checks); static coverage PASS; 62 recoverable hashes match. Full suite and Lean not run locally.

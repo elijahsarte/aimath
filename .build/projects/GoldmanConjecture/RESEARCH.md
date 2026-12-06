@@ -1003,3 +1003,8 @@ R78 host Python candidate 4/8 accepted. R73 remains the strict checkpoint. The e
 ## Revision 80 — relative input growth and complementary cubic remainder
 
 R79 host Python candidate 5/8 accepted. R73 remains the strict checkpoint. Exact adjusted separation yields relative growth monotonicity for any ordered input indices k<=l, not just the diagonal. Independent sextic track: complementary partition squares exhaust the dispersion, and the centered cubic remainder factors into three complementary pair sums divided by eight. The rational tangent bound gives fourth-expression error at most (15/64)|us-2|+(3/16)|u| when |s|>7/2. The new bound preserves phase and reduces the coefficient of |u| from 5/16 to 3/16. It does not establish unrestricted sextic valence. Both verifier entry points unchanged. All new Lean declarations await kernel verification.
+
+
+## Revision 81 — adaptive reciprocal dispersion and input ratio ceilings
+
+R80 host Python candidate 6/8 accepted. R73 remains the strict checkpoint. The exact adjusted separation yields a uniform ceiling on relative growth for any ordered input indices k<=l. Independent sextic track: the complementary cubic product is bounded by 3L/8 for the actual square budget L=16-|s|^2<=15/4, giving error at most L|us-2|/16+3L|u|/64. The moderate band 7/2<|s|<=73/20 and |u|<=8/25 satisfies the normalized fourth-row bound; the new transfer forces |s|>73/20 for any fourth-row violation with the explicit normalized quartic coefficient hypotheses. This strengthens the earlier 7/2 restriction but does not settle the unrestricted sextic problem. Both verifier entry points unchanged; new declarations await kernel verification.

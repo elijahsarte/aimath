@@ -1,4 +1,4 @@
-=== GOODMAN RESEARCH / REVISION 93 ===
+=== GOODMAN RESEARCH / REVISION 94 ===
 PASS: 164 Lean sources match the manifest; no forbidden shortcuts
 PASS: static coverage: 87 exact check groups; 913 scheduled audit declarations (not kernel audit)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\exact_checks.py
@@ -93,10 +93,10 @@ PASS: 2160 weighted variance identities; 2160 adjusted log-convexity checks; 250
 PASS: 2592 adaptive moment sandwiches; 2592 adaptive expansion tails; 2592 common-growth tail predictions; 35917 scalar radius comparisons; 4406 complex radius comparisons (169 nonvacuous; total 48099)
 PASS: 1960 original moment log-convexity checks; 1960 variance tail identities; 1960 consolidated remainder checks; 48205 scalar phase-radius comparisons (169 additional exclusions); 10387 complex promotion checks (551 nonvacuous; total 64472)
 PASS: 1 actual Goodman weight audit; 1 old-transfer counterexample; 61723 corrected scalar comparisons (3467 nonvacuous); 10768 actual coefficient/phase comparisons (863 strict violations; 208 with first moment squared <= 8; total 72493)
-EXIT CODE: 0 (288.74s)
+EXIT CODE: 0 (293.66s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.56s)
+EXIT CODE: 0 (0.52s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\python_readonly_checks.py
 PASS: 5 read-only candidate CLI regression cases (fixture checkout, no Lean)
 EXIT CODE: 0 (2.05s)
@@ -105,29 +105,13 @@ info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
 EXIT CODE: 0 (0.04s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (3.01s)
+EXIT CODE: 0 (3.07s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
-✔ [18588/18619] Built Goodman.Global.TargetMomentVariance (61s)
-✔ [18590/18619] Built Goodman.Global.SexticThirdAdaptive (62s)
-✔ [18601/18619] Built Goodman.Global.SexticAbsoluteBoundary (6.6s)
-✔ [18605/18619] Built Goodman.Global.SexticThirdPhaseRefined (6.1s)
-⚠ [18607/18619] Built Goodman.Global.SexticThirdTradeoff (5.4s)
-warning: Goodman/Global/SexticThirdTradeoff.lean:12:32: Variable name `hr` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hr
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Goodman/Global/SexticThirdTradeoff.lean:12:45: Variable name `ht` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _ht
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [18609/18619] Built Goodman.Global.SexticThirdSquaredPhase (6.2s)
+✔ [18607/18619] Built Goodman.Global.SexticThirdTradeoff (15s)
+✔ [18609/18619] Built Goodman.Global.SexticThirdSquaredPhase (6.4s)
 ✔ [18611/18619] Built Goodman.Global.SexticThirdRadiusSharp (5.7s)
-✔ [18613/18619] Built Goodman.Global.Batch92Promotion (6.5s)
+✔ [18613/18619] Built Goodman.Global.Batch92Promotion (6.3s)
 ℹ [18615/18619] Built Goodman.Reports.Audit (10s)
 info: Goodman/Reports/Audit.lean:189:0: 'Goodman.atMostValent_one_of_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Goodman/Reports/Audit.lean:190:0: 'Goodman.d_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -3717,7 +3701,7 @@ info: Goodman/Reports/Audit.lean:1762:0: Goodman.target_moment_remainder_adjuste
   (↑(n + t) ^ 2 - ↑p ^ 2) * Goodman.targetWeightMoment p (n + t) r b ≤
     ↑p ^ (2 * r) * (Goodman.targetAdjustedGrowth p n t * Goodman.targetAdjustedMajorant p n b)
 info: Goodman/Reports/Audit.lean:1763:0: 'Goodman.reciprocal_third_tradeoff_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Goodman/Reports/Audit.lean:1764:0: Goodman.reciprocal_third_tradeoff_scalar (s r t : ℝ) (hs : 0 ≤ s) (hs4 : s ≤ 4) (hr : 0 ≤ r) (ht : 0 ≤ t)
+info: Goodman/Reports/Audit.lean:1764:0: Goodman.reciprocal_third_tradeoff_scalar (s r t : ℝ) (hs : 0 ≤ s) (hs4 : s ≤ 4) (_hr : 0 ≤ r) (_ht : 0 ≤ t)
   (htri : 1 ≤ r * s + t) (hbad : 5 * r + 4 * t < s * (5 + 3 * t) / 8 + r * (16 - s ^ 2) / 8) :
   2 * (4 - s) * t < r * (s ^ 2 - 6) ∧
     2 * (4 - s) < r * (8 * s - s ^ 2 - 6) ∧ (24 + s ^ 2) * r + (32 - 3 * s) * t < 5 * s
@@ -3848,11 +3832,15 @@ info: Goodman/Reports/Audit.lean:1805:0: Goodman.target_batch92_expansion_certif
               E * (↑n ^ 2 * Goodman.targetAdjustedMoment p n r b - Goodman.targetAdjustedMoment p n (r + 1) b)
 info: Goodman/Reports/Audit.lean:1807:0: 'Goodman.third_row_goodman_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Goodman/Reports/Audit.lean:1808:0: Goodman.third_row_goodman_bound (b : ℕ → ℂ) : Goodman.bound 2 3 b = 5 * ‖b 1‖ + 4 * ‖b 2‖
-✔ [18617/18619] Built Goodman (5.3s)
+✔ [18617/18619] Built Goodman (5.6s)
 Build completed successfully (18619 jobs).
-EXIT CODE: 0 (314.73s)
-BUILD ARTIFACTS: 10 new/updated, 154 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Goodman.Global.SexticAbsoluteBoundary, Goodman.Global.SexticThirdAdaptive, Goodman.Global.SexticThirdPhaseRefined, Goodman.Global.SexticThirdTradeoff, Goodman.Global.TargetMomentVariance, Goodman.Global.SexticThirdSquaredPhase, Goodman.Global.SexticThirdRadiusSharp, Goodman.Global.Batch92Promotion, Goodman.Reports.Audit, Goodman
-BUILD WALL TIME: 316.82s
-VERIFICATION FAILED: Warning/error detected; verification is strict.
-FINAL STATUS: FAILED
+EXIT CODE: 0 (142.51s)
+BUILD ARTIFACTS: 6 new/updated, 158 unchanged, 0 absent (project .olean files; timestamp/size comparison)
+NEW/UPDATED: Goodman.Global.SexticThirdTradeoff, Goodman.Global.SexticThirdSquaredPhase, Goodman.Global.SexticThirdRadiusSharp, Goodman.Global.Batch92Promotion, Goodman.Reports.Audit, Goodman
+BUILD WALL TIME: 144.66s
+AUDIT: validated complete axiom output from the single Lake build
+PASS: 913 declarations audited; standard Lean axioms only
+=== CERTIFIED STATUS ===
+General Goodman conjecture: OPEN; no new unrestricted coefficient inequality certified.
+Verified: audited algebraic identities, restricted theorems and global reductions; uniform Taylor approximation, local multiplicity counting, polynomial-specific valence stability, the finite-series equivalence, local order bounds, exterior regular-fiber constraints and restricted rotational coefficient inequalities the exterior-root binomial envelope, and the finite-degree unweighted and weighted polynomial coefficient envelopes. The coefficientwise exterior-jet envelope and single-zero-fiber obstruction are also audited. R14 previously certified the exact finite-series equivalence. The direct polynomial-coefficient equivalence and all-fiber factor criterion are audited, as are the degree-p+2 two-root and degree-p+3 three-root Horner estimates. The bivalent quartic Goodman inequalities and bivalent quintic inequalities for n>=4 are included. The repeated-factor criterion counts interior roots with multiplicity. Sparse leading bounds and the balanced bivalent quintic region are included. Saturated fibers, affine quintic constraints at every interior center, and odd bivalent quintic inequalities are included. The full degree-five bivalent polynomial Goodman inequalities and general saturated-tuple quotient estimates are included. The arbitrary-degree opposite-pair constraints, complete power-fiber counting theorem, and restricted sextic coefficient estimates are included. The paired-block exterior envelope, strengthened sextic fourth/fifth rows, critical-origin sextic case, and analytic power-precomposition valence descent are included. Reciprocal-derivative constraints, the missing-fifth sextic third-coefficient case, and exact analytic power-precomposition valence equivalence are included. Zero-fiber factor classification, annular-zero and missing-third/fifth sextic fourth inequalities, and the conditional diagonal power-coefficient transfer are included. The general reciprocal-polar exterior-root transformation and complete missing-fifth bivalent sextic inequalities are included. Small-fifth sextic third-coefficient inequalities and arbitrary-degree polar gap bounds are included. Complete small-fifth sextic rows and simultaneous integer scaling of Goodman weights are included. Medium-fifth sextic third rows, balanced medium-fifth complete rows and conditional all-index power lifts are included. The complete medium-fifth sextic region and the arbitrary-valence degree-p+2 inequalities are included. The arbitrary-valence degree-p+3 rows (p>=3), exterior Newton-sum estimates and simple-zero sextic rows are included. The exterior Newton zero-pair inequality, outer-zero sextic result, sparse-leading Goodman row and unified near-degree theorem (p>=2, degree<=p+3) are included. The third exterior Newton sum, simple-zero degree-eight inequalities, saturated-origin degree-three-p inequalities, relative-zero sextic region and actual sparse polynomial power lifts are included. The fourth Newton sum, simple-zero degree-nine rows and total-degree-unrestricted saturated-origin polar gap theorem are included. The fourth zero-pair Newton bound, complete relative-zero sextic rows, and simple-zero small-polar-degree Goodman rows are included. The arbitrary-degree two-adjacent-tail Goodman theorem and seven-polar-degree simple-zero theorem are included. The zero-pair Newton ratio bounds, restricted small-quotient-first sextic inequalities and actual power lifts of the medium-fifth and seven-polar regions are included. The target recurrence and quadratic weight comparison, arbitrary-degree three-adjacent-tail rows, adaptive quotient-ratio sextic rows and degree-eight zero-pair exterior-quotient rows are included. The explicit four-factor paired-block rows, unrestricted degree-p+4 inequalities for p>=4, counterexample degree lower bound p+5 for p>=4, and the degree-nine zero-pair exterior-quotient rows are included. The trivalent degree-seven tail and balanced region, degree-ten zero-pair exterior class and sextic counterexample localization are included. The iterated exterior polar budget and saturated-origin arbitrary-degree theorem, trivalent simple-zero and two-zero regions, and small-radius sextic fourth-row exclusion are included. The four-adjacent sparse tail theorem, refined sextic fourth-row region and restricted trivalent triple-zero theorem are included. The five-factor paired-block envelope, degree-p+5 theorem for p>=6, degree-p+5 tail theorem for p>=4, generic centered polynomial and saturated critical-center bounds, and disjoint real-line crossing valence obstruction are included. The balanced low-valence five-factor regions, six-factor finite-valence rows at p=6,7,8, robust real-diameter crossing obstruction, and p=4,5 first-row counterexample localization are included. The finite valence-nine degree-sixteen theorem, valence-eight degree-fifteen tail and balanced rows, valence-six/seven/eight counterexample localization, uniform six-factor polynomial weight comparisons for p>=10, and open-interval boundary crossing obstruction are included. The general six-factor envelope identity, arbitrary-valence degree-p+6 theorem for p>=8, counterexample degree lower bound p+7 for p>=8, and aligned exterior-root crossing obstruction are included. The independent exterior-root crossing obstruction and general continuous real factor sample criterion are included. The six-extra-degree tail theorem for p>=6, missing-first-coefficient six-extra-degree theorem for p>=6, and two conjugate exterior pair crossing obstruction are included. The valence-ten degree-seventeen and valence-eleven degree-nineteen finite theorems, uniform seven-factor candidate-weight domination at p>=20 (not a general envelope identity), and wider conjugate-sector adaptive crossing criterion are included. The general seven-factor moment and envelope identity, degree-p+7 theorem and degree-p+8 counterexample lower bound for p>=20, mixed real/conjugate and wider real exterior-root exclusions are included. The bounded seven-factor weight comparison closes the intermediate valence range, and the degree-p+7 theorem for p>=9 and asymmetric conjugate-sector crossing obstruction are included. The eight-factor moment and envelope, uniform degree-p+8 bound for p>=11, and late real/mixed exterior-root crossing exclusions are included. The nine-factor moment and envelope, degree-p+9 bound for p>=12, and complex phase refinement of the sextic fourth-row counterexample region are included. The eight-extra-degree tail theorem for p>=8, nine-extra-degree tail theorem for p>=10, exact-degree first-row deficit localizations, and complex phase localization for both unresolved sextic rows are included. The extended seven-factor second-tail and eight/nine-factor third-tail bounds, missing-first eight/nine-factor results, and fourth-row complex angular cone are included. The further seven/eight/nine-factor deep-tail and missing-two rows, and sharpened complex sextic phase-radius bounds are included. The extended initial-zero-block all-row bounds and collective real and mixed exterior-root crossing exclusions are included. The exact two-row deficit regions and wider collective real and conjugate exclusions are included. The exact-degree low-valence tail and initial-zero results and the collective conjugate ratio threshold 93/50 are included. The low-valence exact exceptional-row deficits and the complex reciprocal dispersion constraints are included. The first-balance-only low-valence theorems and fourth-row reciprocal pair, second-moment and product gaps are included. The ten-factor envelope identity, finite degree-p+10 bound for 14<=p<=16, and aligned complex sextic boundary concentration are included. The uniform ten-factor degree-p+10 theorem for p>=14, general second-target valence ratio, and full-polynomial sextic boundary transfer are included. The ten-factor exact-degree exceptional input cutoffs for p>=7, positive-radius conjugate quarter-ratio crossing theorem, and normalized first-coefficient identity are included. The repaired cutoff and coefficient identities and the complementary normalized conjugate-pair fourth-row scalar bound are included. The exact first-row deficit balances at valences 11, 12 and 13 and exact degree p+10 are included. The ten-factor lower-valence exact signed row balances and conditional normalized conjugate fourth-row transfer are included. The first-balance-only tenth-factor reductions at valences 7 through 10 and associated strict counterexample restrictions are included. The eleven-factor envelope identity and finite degree-p+11 theorem for p=16 through 18, and the normalized conjugate-factorization fourth-row theorem are included. The uniform degree-p+11 result for p>=16 and its counterexample degree lower bound are included. Exact first-row balances, unconditional tail rows and counterexample regions for eleven-factor cases at p=13,14,15 are included. The sharp general target-index weight growth ratio is included. The iterated target-growth product and its whole-majorant transfer are included. Exact diagonal growth, cross-normalized weight and majorant comparisons, and the normalized signed conjugate fourth-row theorem are included. The sharp arbitrary-degree polynomial coefficient inequality remains open.
+FINAL STATUS: PASS

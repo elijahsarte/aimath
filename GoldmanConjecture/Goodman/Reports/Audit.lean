@@ -124,6 +124,8 @@ public import Goodman.Global.TenNearDegree
 public import Goodman.Global.SexticBoundaryConcentration
 public import Goodman.Global.TenNearUniform
 public import Goodman.Global.SexticBoundaryTransfer
+public import Goodman.Global.TenNearCutoff
+public import Goodman.Global.SexticQuarterCrossings
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -1234,3 +1236,34 @@ public import Goodman.Global.SexticBoundaryTransfer
 #check Goodman.polynomial_counterexample_degree_eleven_lower
 #check Goodman.zero_pair_boundary_value_transfer
 #check Goodman.sextic_fourth_exists_small_polynomial_boundary_value
+
+#print axioms Goodman.ten_weight_above_cutoff_7
+#print axioms Goodman.ten_weight_above_cutoff_8
+#print axioms Goodman.ten_weight_above_cutoff_9
+#print axioms Goodman.ten_weight_above_cutoff_10
+#print axioms Goodman.ten_weight_above_cutoff_11
+#print axioms Goodman.ten_weight_above_cutoff_12
+#print axioms Goodman.ten_weight_above_cutoff_13
+#print axioms Goodman.ten_weight_above_cutoff
+#print axioms Goodman.polynomial_degree_eq_p_add_ten_goodman_cutoff
+#print axioms Goodman.polynomial_degree_eq_p_add_ten_counterexample_cutoff
+#print axioms Goodman.real_late_quarter_ratio_samples_not_bivalent
+#print axioms Goodman.conjugate_deficit_pair_quarter_ratio
+#print axioms Goodman.sum_conjugate_quarter_exterior_sextic_not_bivalent
+#print axioms Goodman.quartic_normalized_first_identity
+#print axioms Goodman.sextic_fourth_boundary_from_factorization
+#check Goodman.ten_weight_above_cutoff_7
+#check Goodman.ten_weight_above_cutoff_8
+#check Goodman.ten_weight_above_cutoff_9
+#check Goodman.ten_weight_above_cutoff_10
+#check Goodman.ten_weight_above_cutoff_11
+#check Goodman.ten_weight_above_cutoff_12
+#check Goodman.ten_weight_above_cutoff_13
+#check Goodman.ten_weight_above_cutoff
+#check Goodman.polynomial_degree_eq_p_add_ten_goodman_cutoff
+#check Goodman.polynomial_degree_eq_p_add_ten_counterexample_cutoff
+#check Goodman.real_late_quarter_ratio_samples_not_bivalent
+#check Goodman.conjugate_deficit_pair_quarter_ratio
+#check Goodman.sum_conjugate_quarter_exterior_sextic_not_bivalent
+#check Goodman.quartic_normalized_first_identity
+#check Goodman.sextic_fourth_boundary_from_factorization

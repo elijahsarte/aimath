@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 62 (incremental patch)
+# GoodmanResearch — revision 63 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R61 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R62 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -441,3 +441,13 @@ TenNearUniform extends the finite R61 theorem to all p>=14. For p>=17, use R=p+1
 SexticBoundaryTransfer combines R61's small quotient boundary value with the certified radius lower bound and normalized first coefficient identity. If |e|=1, |u|>1/7, and |Q(-e)|<|Q(0)|/16, then |P(-e)|<|a_1|/2. The existential fourth-row application still assumes explicit normalized quartic factors and the first coefficient identity. This is a boundary localization, not a common-fiber contradiction.
 
 New exact arithmetic checks: 4272 (170 small-distance certificates, 110 shifted polynomial identity checks, 3240 valence ratio checks, and 752 boundary transfers). Only the new group executed locally. 10 new audited declarations in two independent modules; expected 121 Lean sources and 671 audits. No earlier mathematical sources changed. Local Lean and full checkout unavailable; host kernel verification pending. Full conjecture remains open.
+
+## Revision 63 — ten-factor exceptional input cutoffs and stronger conjugate crossing
+
+Host R62 strict PASS: 121 sources, 671 audits, zero errors/warnings, 4 updated and 117 unchanged compiled artifacts, 436.38 s build wall time. Complete arithmetic suite passed (171.84 s). Shared verification cache reports zero hits.
+
+TenNearCutoff proves an exact-degree theorem at p>=7 and degree p+10, with an explicit maximum exceptional input index per output row. For p=7 the cutoffs are 6,3,2,1; p=8: 6,2,1; p=9: 5,2; p=10: 4,1; p=11: 3; p=12: 2; p=13: 1; all omitted rows and p>=14 have zero cutoff. If all input coefficients through the cutoff vanish, the corresponding Goodman inequality follows. A strict violation must have a nonzero coefficient in the exceptional block. These are envelope-based sufficient conditions, not a characterization of actual counterexamples.
+
+SexticQuarterCrossings extends the collective two-conjugate-pair exclusion from a+A>=93/50 to a+A>=11/6 for strictly positive u<=2/3. The new proof uses a quarter ratio at -1 and -1/2 and the strict gap u/4; the zero-radius endpoint is not claimed. The normalized first-coefficient identity follows from the supplied quartic factorization, so the boundary transfer no longer requires the separate identity hypothesis. The factorization itself and reciprocal norm bounds remain explicit hypotheses.
+
+New exact checks: 9965. Only new arithmetic group executed locally. 15 new audited theorems; expected 123 Lean sources and 686 audits. No earlier mathematical modules changed. Local Lean and full checkout unavailable; host kernel verification pending. Full conjecture remains open.

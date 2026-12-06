@@ -2818,6 +2818,47 @@ def revision62_checks():
     print(f'PASS: {finite} small-distance certificates; {identities} shifted polynomial identity checks; {recurrence} valence ratio checks; {boundary} boundary transfers (total {total})')
     return total
 
+def revision63_checks():
+    # Exhaustive finite weight cutoff, exact conjugate quarter-ratio certificates,
+    # and normalized first-coefficient identities.
+    def rows(M,W,V,K,H,J,L,T,U,B):
+        return (B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W,9*B-268*H+501*J+83*K-522*L+247*T+8*U-14*V-13*W,36*B-70*H+198*J+13*K-303*L+219*T+28*U-V-W,84*B-12*H+58*J+K-140*L+163*T+56*U,126*B-H+11*J-47*L+93*T+70*U,126*B+J-10*L+37*T+56*U,84*B-L+9*T+28*U,36*B+T+8*U,9*B+U,B)
+    def weights(r):
+        r=Q(r)
+        return rows(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,10)))
+    cutoffs={7:[6,3,2,1,0,0,0,0,0,0],8:[6,2,1,0,0,0,0,0,0,0],9:[5,2,0,0,0,0,0,0,0,0],10:[4,1,0,0,0,0,0,0,0,0],11:[3,0,0,0,0,0,0,0,0,0],12:[2,0,0,0,0,0,0,0,0,0],13:[1,0,0,0,0,0,0,0,0,0]}
+    finite=ratios=crossings=coeffs=0
+    for p,cut in cutoffs.items():
+        for i,j in enumerate(cut,1):
+            bad=[k for k in range(1,p+1) if weights(p+1-k)[i-1]>d(p,k,p+i)]
+            assert max(bad+[0])==j
+            for k in range(j+1,p+1):
+                assert weights(p+1-k)[i-1]<=d(p,k,p+i);finite+=1
+    for x in range(21):
+        for y in range(21-x):
+            X,Y=Q(x,120),Q(y,120)
+            assert 2*X/(Q(1,4)+X)*2*Y/(Q(1,4)+Y)<=Q(1,4);ratios+=1
+    for j in range(11):
+        for k in range(11-j):
+            a,A=1-Q(j,60),1-Q(k,60)
+            for B0 in range(4):
+                for B1 in range(4):
+                    b=a*a+(1-a*a)*Q(B0,3);B=A*A+(1-A*A)*Q(B1,3)
+                    q=lambda x:(1+2*a*x+b*x*x)*(1+2*A*x+B*x*x)
+                    assert q(-1)<=Q(1,16) and q(-1)<=q(-Q(1,2))/4
+                    for u0 in range(1,9):
+                        u=Q(u0,12);g=lambda x:x*(x-u)*q(x)
+                        assert max(g(-1),g(0))<min(g(-Q(1,2)),g(Q(5,6)));crossings+=1
+    from itertools import product
+    for a,b,c,d0 in product(range(-2,3),repeat=4):
+        poly=[Q(7,3)]
+        for v in (a,b,c,d0):
+            poly=[poly[0]]+[poly[j]+v*poly[j-1] for j in range(1,len(poly))]+[v*poly[-1]]
+        assert poly[1]==(a+b+c+d0)*poly[0];coeffs+=1
+    total=finite+ratios+crossings+coeffs
+    print(f'PASS: {finite} surviving ten-factor weights; {ratios} quarter ratios; {crossings} strict crossing samples; {coeffs} normalized coefficient identities (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2879,3 +2920,4 @@ if __name__=='__main__':
     revision60_checks()
     revision61_checks()
     revision62_checks()
+    revision63_checks()

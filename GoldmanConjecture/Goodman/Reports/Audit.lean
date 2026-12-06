@@ -204,6 +204,9 @@ public import Goodman.Global.SexticThirdEnergyProjection
 public import Goodman.Global.TargetMomentBridge
 public import Goodman.Global.SexticThirdCoherentEnergy
 
+public import Goodman.Global.TargetMomentBridgeUpper
+public import Goodman.Global.SexticThirdCoherentRadius
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1910,3 +1913,10 @@ public import Goodman.Global.SexticThirdCoherentEnergy
 #check Goodman.reciprocal_third_counterexample_coherent_energy
 #print axioms Goodman.sextic_third_counterexample_coherent_energy
 #check Goodman.sextic_third_counterexample_coherent_energy
+
+#print axioms Goodman.target_bridge_moment_variance_upper
+#check Goodman.target_bridge_moment_variance_upper
+#print axioms Goodman.target_moment_transport_gap_upper
+#check Goodman.target_moment_transport_gap_upper
+#print axioms Goodman.sextic_third_counterexample_coherent_radius
+#check Goodman.sextic_third_counterexample_coherent_radius

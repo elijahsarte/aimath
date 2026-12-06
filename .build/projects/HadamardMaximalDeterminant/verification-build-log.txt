@@ -1,4 +1,4 @@
-=== HADAMARD RESEARCH / REVISION 30 ===
+=== HADAMARD RESEARCH / REVISION 31 ===
 PASS: 150 Lean sources match the manifest; no forbidden shortcuts
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\exact_checks.py
 Pure Ehlich templates above record: 894; square-compatible: 16; largest square-compatible normalized root 703125000 (template family only)
@@ -30,23 +30,24 @@ R25: eighth-root global target 884447039; Frobenius threshold 14721, above-recor
 R26: weighted pair ceiling 613960831 at squared correlation >=361; exceptional count cap 59; two edited-template candidates, 49152 full-domain profile comparisons (Lean pending)
 R27: coupled column caps 919 at square >=289 and 983 at square >=225; severe count cap 19; two edited-template candidates, 51840 full-domain profile comparisons (Lean pending)
 R28: general parity normalization and exact lattice energy, order-23 exact budget 809, arbitrary seed-product induction (Lean pending)
-PASS: 5464434 cumulative independent exact checks (not a Lean build)
-EXIT CODE: 0 (32.95s)
+PASS: 5466307 cumulative independent exact checks (not a Lean build)
+EXIT CODE: 0 (37.07s)
+PASS: exact input integrity and declared audit coverage; proof validity not checked by Python
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\tests\build_flow_checks.py
 PASS: 15 simulated build-flow, import-path and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.34s)
+EXIT CODE: 0 (0.36s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain list
 leanprover/lean4:v4.37.0-rc1
 EXIT CODE: 0 (0.04s)
 SHARED DEPENDENCIES: C:\Users\elija\Documents\aimath\.workspaces\HadamardMaximalDeterminant\.lake\packages -> C:\Users\elija\AppData\Local\MathGPT\Lean\v4.37.0-rc1\packages
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE --version
 Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
-EXIT CODE: 0 (0.15s)
+EXIT CODE: 0 (0.17s)
 PASS: all 9 resolved dependency directories are present in the shared store
 PASS: 16 direct Mathlib import paths exist in the shared checkout
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (3.32s)
+EXIT CODE: 0 (3.97s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Hadamard
 ℹ [5809/5813] Replayed Hadamard.Reports.Audit
@@ -580,9 +581,9 @@ info: Hadamard/Reports/Audit.lean:701:0: 'Hadamard.order23_coupled_offdiag_budge
 info: Hadamard/Reports/Audit.lean:702:0: 'Hadamard.paley44_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Hadamard/Reports/Audit.lean:703:0: 'Hadamard.paley44_family_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
 Build completed successfully (5813 jobs).
-EXIT CODE: 0 (153.58s)
+EXIT CODE: 0 (158.58s)
 BUILD ARTIFACTS: 0 new/updated, 150 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-BUILD WALL TIME: 153.64s
+BUILD WALL TIME: 158.64s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 529 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

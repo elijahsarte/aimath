@@ -34,9 +34,15 @@ theorem conjugate_quartic_low_coeffs (Q : Polynomial ℂ) (v w V W : ℂ)
   have hR := normalized_quadratic_low_coeffs (1 : Polynomial ℂ) v w
   rw [one_mul] at hR
   have h0 : (1 : Polynomial ℂ).coeff 0 = 1 := by simp
-  have h1 : (1 : Polynomial ℂ).coeff 1 = 0 := by simp
-  have h2 : (1 : Polynomial ℂ).coeff 2 = 0 := by simp
-  have h3 : (1 : Polynomial ℂ).coeff 3 = 0 := by simp
+  have h1 : (1 : Polynomial ℂ).coeff 1 = 0 := by
+    change (C (1 : ℂ)).coeff 1 = 0
+    norm_num only [coeff_C]
+  have h2 : (1 : Polynomial ℂ).coeff 2 = 0 := by
+    change (C (1 : ℂ)).coeff 2 = 0
+    norm_num only [coeff_C]
+  have h3 : (1 : Polynomial ℂ).coeff 3 = 0 := by
+    change (C (1 : ℂ)).coeff 3 = 0
+    norm_num only [coeff_C]
   obtain ⟨hr0,hr1,hr2,hr3⟩ := hR
   change R.coeff 0 = _ at hr0
   change R.coeff 1 = _ at hr1
@@ -82,7 +88,7 @@ theorem bivalent_sextic_conjugate_fourth_factorization (P Q : Polynomial ℂ)
   have heval (z : ℂ) : P.eval z = z*(z-(u : ℂ))*(1+2*(a : ℂ)*z+(b : ℂ)*z^2)*
       (1+2*(A : ℂ)*z+(B : ℂ)*z^2) := by
     rw [hf,hfac]
-    simp only [eval_mul,eval_sub,eval_add,eval_X,eval_C,eval_one,eval_pow]
+    simp only [eval_mul,eval_sub,eval_add,eval_X,eval_C,eval_one,eval_pow,mul_assoc]
   exact bivalent_sextic_conjugate_fourth_transfer P Q u a b A B hu hf hd hE h0 h1' h2' h3'
     ha hA ha1 hA1 hab hAB hb hB hv heval
 

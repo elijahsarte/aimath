@@ -934,3 +934,14 @@ ElevenNearDegree: derive the tenth rising moment and all eleven paired-block row
 SexticConjugateFactorization: derive four low coefficients of normalized quadratic multiplication, the quartic coefficient formulas, and the normalized conjugate fourth-row theorem with the actual factorization instead of separate coefficient/evaluation identities. The exterior-root, normalization, real u and conjugate-parameter assumptions remain.
 
 Local: R68 2765 exact checks replayed; R69 10815 new exact checks. Full historical checkout and Lean unavailable locally. Expected 129 Lean sources, 734 scheduled audits and 66 exact groups. Apply over R68. Python-only entry point preserved.
+
+
+## Revision 70 — conjugate proof repair and uniform eleven-factor bounds
+
+R69 host: full arithmetic suite passed; ElevenNearDegree and SexticConjugateTransfer compiled successfully, with the previous warnings resolved. SexticConjugateFactorization failed at three constant-polynomial coefficient simplifications and one multiplication-associativity goal. Latest strict checkpoint R66.
+
+Repair the three constant coefficient goals by explicitly changing the polynomial one to C 1 and normalizing coeff_C only. Add mul_assoc to evaluation simplification. No statement or dependency changes.
+
+ElevenNearUniform: reuse the compiled eleven-factor moment/row identities, finite p=16..18 and general second-target valence ratio. At p>=19 and distance R<=19 use a fixed binomial lower bound with top index 39; at R>=20 use choose(2R+1,12) and exact nonnegative shifted polynomial coefficients. Later rows satisfy W_i(R)<=R W_1(R) for R>=20. Thus the new candidate theorem covers degree<=p+11 for all p>=16 and forces counterexample degree>=p+12 in that range.
+
+Local: R69 10815 exact checks replayed; R70 24630 new checks. No local Lean or complete historical source checkout. Expected 130 Lean sources, 742 scheduled audits and 67 exact groups. Apply over R69. Python-only entry point preserved; no cache changes.

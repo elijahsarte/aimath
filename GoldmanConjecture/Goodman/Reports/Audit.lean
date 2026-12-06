@@ -130,6 +130,7 @@ public import Goodman.Global.TenNearFirstDeficits
 public import Goodman.Global.TenNearLowerDeficits
 public import Goodman.Global.TenNearBalanceReduction
 public import Goodman.Global.ElevenNearDegree
+public import Goodman.Global.ElevenNearUniform
 public import Goodman.Global.SexticConjugateFactorization
 public import Goodman.Global.SexticConjugateTransfer
 
@@ -1374,3 +1375,20 @@ public import Goodman.Global.SexticConjugateTransfer
 #check Goodman.conjugate_quartic_low_coeffs
 #print axioms Goodman.bivalent_sextic_conjugate_fourth_factorization
 #check Goodman.bivalent_sextic_conjugate_fourth_factorization
+
+#print axioms Goodman.choose_eleven_real
+#check Goodman.choose_eleven_real
+#print axioms Goodman.choose_twelve_real
+#check Goodman.choose_twelve_real
+#print axioms Goodman.d_first_ge_eleven_pair_weight
+#check Goodman.d_first_ge_eleven_pair_weight
+#print axioms Goodman.eleven_pair_weight_small_distance
+#check Goodman.eleven_pair_weight_small_distance
+#print axioms Goodman.eleven_pair_weight_le_distance_first
+#check Goodman.eleven_pair_weight_le_distance_first
+#print axioms Goodman.eleven_pair_weight_rows_uniform
+#check Goodman.eleven_pair_weight_rows_uniform
+#print axioms Goodman.polynomial_degree_le_p_add_eleven_goodman
+#check Goodman.polynomial_degree_le_p_add_eleven_goodman
+#print axioms Goodman.polynomial_counterexample_degree_twelve_lower
+#check Goodman.polynomial_counterexample_degree_twelve_lower

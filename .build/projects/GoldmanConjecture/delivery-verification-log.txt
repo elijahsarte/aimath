@@ -1,3 +1,3 @@
-R68 host arithmetic and compilation PASS; strict gate failed on six linter warnings.
-R69 new arithmetic PASS: 10815. R68 replay PASS: 2765.
+R69 host arithmetic and eleven-factor compilation PASS; strict gate failed on conjugate-factorization module.
+R70 new arithmetic PASS: 24630. R69 replay PASS: 10815.
 Static coverage and archive hashes checked; no local full gate or kernel verification claimed.

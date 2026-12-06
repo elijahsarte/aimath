@@ -3904,6 +3904,71 @@ def revision91_checks():
     print(f'PASS: {sandwich} adaptive moment sandwiches; {expansion} adaptive expansion tails; {growth} common-growth tail predictions; {scalar} scalar radius comparisons; {complex_checks} complex radius comparisons ({violations} nonvacuous; total {total})')
     return total
 
+def revision92_checks():
+    from random import Random
+    from math import isqrt
+    moment=variance=consolidation=scalar=complex_checks=violations=improved=0
+    for p in range(1,15):
+        for n in range(p+1,p+6):
+            for bs in ([Q((3*k+n)%11,7) for k in range(1,p+1)], [Q(k==1) for k in range(1,p+1)], [Q(k==p) for k in range(1,p+1)], [Q(0)]*p):
+                w=[d(p,k,n)*bs[k-1] for k in range(1,p+1)]
+                M=lambda R:sum(k**(2*R)*w[k-1] for k in range(1,p+1))
+                A=lambda R:sum(k**(2*R)*(n*n-k*k)*w[k-1] for k in range(1,p+1))
+                B=M(0);E=Q(0)
+                for R in range(7):
+                    m,m1,m2=M(R),M(R+1),M(R+2);a,a1=A(R),A(R+1)
+                    assert m1*m1<=m*m2;moment+=1
+                    assert m*(n*n*a-a1)-a*a==m*m2-m1*m1>=0;variance+=1
+                    tail=n**(2*R)*B-E
+                    assert tail==m and B<=tail<=p**(2*R)*B and (n*n-p*p)*tail<=a<=(n*n-1)*tail and a*a<=tail*(n*n*a-a1);consolidation+=1
+                    E=n*n*E+a
+    for i in range(57,81):
+        S=Q(i,20)
+        for j in range(1,81):
+            r=Q(j,200)
+            if 8*r*r>=1:continue
+            for k in range(51):
+                T=Q(k,50)
+                if T<abs(1-r*S) or T>1+r*S:continue
+                old=(32+S*S)*r+(32-3*S)*T<5*S
+                new=((32+S*S)*r+32*T)**2<S*S*(40+24*T*T-15*r*r*S*S)
+                if new:
+                    assert r*(32+32*S+4*S*S)<32+8*S
+                if old and r*(32+32*S+4*S*S)>=32+8*S:improved+=1
+                scalar+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sqrt_interval(x):
+        q=10**10;k=isqrt(x.numerator*q*q//x.denominator)
+        return Q(k,q),Q(k,q) if Q(k*k,q*q)==x else Q(k+1,q)
+    zero=(Q(0),Q(0));one=(Q(1),Q(0));rng=Random(92)
+    for j in range(20000):
+        factors=[(Q(rng.randrange(10 if j<10000 else 16,21),20),Q(rng.randrange(-9 if j<10000 else -4,10 if j<10000 else 5),20)) for _ in range(4)]
+        if any(sq(x)>1 for x in factors):continue
+        s=zero;e2=zero
+        for i,a in enumerate(factors):
+            s=add(s,a)
+            for b in factors[:i]:e2=add(e2,mul(a,b))
+        u=(Q(rng.randrange(1,19),40),Q(rng.randrange(-5,6),40));us=mul(u,s)
+        s2,r2,t2=sq(s),sq(u),sq(sub(one,us))
+        lhs=sq(sub(s,mul(u,e2)));gap=lhs-36*r2-16*t2
+        if gap>0 and gap*gap>48**2*r2*t2:
+            sl,sh=sqrt_interval(s2);rl,rh=sqrt_interval(r2);tl,th=sqrt_interval(t2)
+            assert 8<s2 and 8*r2<1
+            assert th<1-12*rh/5
+            assert 2*(4-sl)*th<rl*(s2-8)
+            assert ((32+s2)*rh+32*th)**2<s2*(40+24*t2-15*r2*s2)
+            assert rh*(32+32*sh+4*s2)<32+8*sl
+            violations+=1
+        complex_checks+=1
+    assert violations>100 and improved>0
+    total=moment+variance+consolidation+scalar+complex_checks
+    print(f'PASS: {moment} original moment log-convexity checks; {variance} variance tail identities; {consolidation} consolidated remainder checks; {scalar} scalar phase-radius comparisons ({improved} additional exclusions); {complex_checks} complex promotion checks ({violations} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3990,3 +4055,4 @@ if __name__=='__main__':
     revision89_checks()
     revision90_checks()
     revision91_checks()
+    revision92_checks()

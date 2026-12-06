@@ -184,6 +184,8 @@ public import Goodman.Global.SexticThirdSquaredPhase
 public import Goodman.Global.TargetMomentAdaptiveTail
 public import Goodman.Global.SexticThirdRadiusSharp
 
+public import Goodman.Global.Batch92Promotion
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1790,3 +1792,14 @@ public import Goodman.Global.SexticThirdRadiusSharp
 #check Goodman.reciprocal_third_counterexample_sharp_radius
 #print axioms Goodman.sextic_third_counterexample_sharp_radius
 #check Goodman.sextic_third_counterexample_sharp_radius
+
+#print axioms Goodman.third_squared_phase_radius_scalar
+#check Goodman.third_squared_phase_radius_scalar
+#print axioms Goodman.sextic_third_batch92_region
+#check Goodman.sextic_third_batch92_region
+#print axioms Goodman.target_weight_moment_log_convex
+#check Goodman.target_weight_moment_log_convex
+#print axioms Goodman.target_moment_variance_tail
+#check Goodman.target_moment_variance_tail
+#print axioms Goodman.target_batch92_expansion_certificate
+#check Goodman.target_batch92_expansion_certificate

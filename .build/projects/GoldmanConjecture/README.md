@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 91 (R84 certified; hybrid candidate 7)
+# GoodmanResearch — revision 92 (full-gate batch consolidation)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R90 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R91 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -626,3 +626,8 @@ R89 host Python candidate 5/8 PASS: 159 Lean sources, 895 scheduled audits, 83 e
 ## Revision 91 — sharp third-row radius and adaptive moment tails
 
 R90 host Python candidate 6/8 PASS: 161 Lean sources, 901 scheduled audits, 84 exact groups. R91 derives the moment-dependent radius ceiling and the strict squared radius bound 8|u|² < 1 using the reverse triangle inequality and the coupled phase estimate. The arbitrary-order adjusted moment now gives two-sided bounds on the actual finite expansion remainder and its common-growth prediction. Both verification entry points remain unchanged. R84 remains the certified baseline.
+
+
+## Revision 92 — full-gate batch consolidation
+
+R91 host Python candidate 7/8 PASS: 163 Lean sources, 907 scheduled audits, 85 exact groups. R92 preserves all 14 post-R84 candidate modules, adds named third-row phase/radius and arbitrary-order expansion promotion theorems, strengthens the radius ceiling to 2(S+4)/(S²+8S+8), and derives a variance-sensitive remainder inequality. Both verification entry points remain unchanged. R84 remains the certified baseline until the full host gate succeeds. Run python -X utf8 verify_build.py, not merely the Python-only candidate verifier.

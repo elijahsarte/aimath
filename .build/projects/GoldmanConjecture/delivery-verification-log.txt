@@ -1,1 +1,1 @@
-R90 host Python-only gate PASS (6/8). R91 new arithmetic group PASS (48099 exact checks); static coverage PASS; 78 recoverable hashes match. Full suite and Lean not run locally.
+R91 host Python-only gate PASS (7/8). R92 new arithmetic group PASS (64472 exact checks); static coverage PASS; 79 recoverable hashes match. All 56 post-R84 named audits and imports present. Full suite and Lean not run locally. Full strict host gate required.

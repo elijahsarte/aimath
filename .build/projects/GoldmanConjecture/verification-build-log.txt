@@ -73,19 +73,19 @@ PASS: 90 exact deficit weights; 3157 signed balance identities; 512 normalized c
 PASS: 56 exact deficit domination certificates; 2709 signed balance implications (867 nonvacuous; total 2765)
 PASS: 80 tenth moment checks; 1760 eleven-factor row identities; 561 finite weight comparisons; 4664 exploratory weight comparisons; 3750 quadratic factor identities (total 10815)
 PASS: 209 small-distance bounds; 133 exact shifted certificate coefficients; 24288 exploratory uniform comparisons (total 24630)
-EXIT CODE: 0 (177.45s)
+EXIT CODE: 0 (191.00s)
 > C:\Users\elija\AppData\Local\Python\pythoncore-3.15-64\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.50s)
+EXIT CODE: 0 (0.51s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
-EXIT CODE: 0 (0.02s)
+EXIT CODE: 0 (0.03s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (3.25s)
+EXIT CODE: 0 (4.14s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
-✖ [18543/18551] Building Goodman.Global.SexticConjugateFactorization (130s)
+✖ [18545/18551] Building Goodman.Global.SexticConjugateFactorization (306s)
 trace: .> LEAN_PATH=C:\Users\elija\AppData\Local\LeanShared\Packages\Cli-491119c109df0f1df619dad45dd8463ec8eacebee3719032636e4a949aa262be\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\batteries-9027b5a08005cbd7c9f49c4af84c6f4fc6c4e3d37412f882f6d61523d5c57e50\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\Qq-a0a065af2a9d099dd91210e9eeb5abe4eebd35f6917778a738fde1b977538e5d\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\aesop-f5e75faf69db8d03f70fcbf6029ec23af6654bb4c3b05aa457a19f00300446dc\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\proofwidgets-3d2ab28f0d936b1ad90277143f3256a8bd7e157d2178510bec7b2211edf1316f\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\importGraph-75c616b3f0cd68b7bb1e373148b86f88dae12239b4d74a37c245804be27c7f01\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\LeanSearchClient-b896950f14415c9b3f3182b9f40890c31fb4a84cb9d7a2a7d5ff1d9114a713ae\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\plausible-aada02f20cac5cea9d09d8dbac731d2f7c323fce355d413b4542fde44249c982\.lake\build\lib\lean;C:\Users\elija\AppData\Local\LeanShared\Packages\mathlib-096f17f5eee001f0c132d7e12b5f2d489c4ee4d2a61f8932facb895cb1dbd9ba\.lake\build\lib\lean;C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean c:\Users\elija\.elan\toolchains\leanprover--lean4---v4.37.0-rc1\bin\lean.exe C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\Goodman\Global\SexticConjugateFactorization.lean -o C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticConjugateFactorization.olean -i C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\lib\lean\Goodman\Global\SexticConjugateFactorization.ilean -c C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticConjugateFactorization.c --setup C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\.lake\build\ir\Goodman\Global\SexticConjugateFactorization.setup.json --json
 error: Goodman/Global/SexticConjugateFactorization.lean:37:46: unsolved goals
 Q : ℂ[X]
@@ -132,14 +132,12 @@ h0 : (AddMonoidAlgebra.coeff 1) 0 = 1
 h1 : (AddMonoidAlgebra.coeff 1) 1 = 0
 h2 : (AddMonoidAlgebra.coeff 1) 2 = 0
 ⊢ (if False then 1 else 0) = 0
-✔ [18545/18551] Built Goodman.Global.ElevenNearUniform (203s)
 Some required targets logged failures:
 - Goodman.Global.SexticConjugateFactorization
 error: build failed
-EXIT CODE: 1 (623.25s)
-BUILD ARTIFACTS: 1 new/updated, 128 unchanged, 1 absent (project .olean files; timestamp/size comparison)
-NEW/UPDATED: Goodman.Global.ElevenNearUniform
+EXIT CODE: 1 (843.34s)
+BUILD ARTIFACTS: 0 new/updated, 129 unchanged, 1 absent (project .olean files; timestamp/size comparison)
 ABSENT: Goodman.Global.SexticConjugateFactorization
-BUILD WALL TIME: 623.35s
+BUILD WALL TIME: 843.40s
 VERIFICATION FAILED: Command failed: C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE (1)
 FINAL STATUS: FAILED

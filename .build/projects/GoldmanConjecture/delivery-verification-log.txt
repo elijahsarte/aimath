@@ -1,3 +1,2 @@
-R56 host arithmetic PASS (49847); SexticSumCrossings compiled; NearDegreeInitialZero line 115 type mismatch repaired. Last strict PASS R55.
-R57 exact group PASS: 251 finite weights; 1024 deficit identities; 42504 real crossings; 31944 conjugate crossings (total 75723).
-Changed manifest hashes, audit names, shortcut scan, Python syntax PASS. Host Lean pending; no full local checkout.
+R58 (R57 strict PASS): certified 111 sources, 572 standard-axiom audits, 5 updated/106 unchanged modules, 44.45 s build. New candidate results: exact-degree low-valence tails (3,9,n>=7), (4,10,n>=7), (5,11,n>=8), (4,11,n>=8), (5,12,n>=8), (5,13,n>=9); complete rows at these exact degrees under respective initial-zero blocks of lengths 2,3,2,3,4,4. The conjugate-pair reciprocal sum threshold improves to 93/50 from 19/10 using the ratio product bound for nonnegative deficits x+y<=7/50. All previously certified mathematical modules unchanged. Local exact checks passed; host Lean verification pending. Full conjecture remains open.
+PASS: 87403 new exact checks; 27 new audit declarations.

@@ -111,6 +111,8 @@ public import Goodman.Global.NearDegreeInitialZero
 public import Goodman.Global.SexticSumCrossings
 public import Goodman.Global.NearDegreeTwoDeficits
 public import Goodman.Global.SexticCollectiveCrossings
+public import Goodman.Global.NearDegreeSmallValence
+public import Goodman.Global.SexticConjugateRatio
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -1018,3 +1020,58 @@ public import Goodman.Global.SexticCollectiveCrossings
 #check Goodman.four_deficit_product_le
 #check Goodman.sum_three_real_exterior_sextic_not_bivalent
 #check Goodman.sum_conjugate_exterior_sextic_not_bivalent
+
+#print axioms Goodman.valence_3_degree_9_goodman_tail_4_weights
+#print axioms Goodman.valence_3_degree_9_goodman_tail_4
+#print axioms Goodman.valence_4_degree_10_goodman_tail_3_weights
+#print axioms Goodman.valence_4_degree_10_goodman_tail_3
+#print axioms Goodman.valence_5_degree_11_goodman_tail_3_weights
+#print axioms Goodman.valence_5_degree_11_goodman_tail_3
+#print axioms Goodman.valence_4_degree_11_goodman_tail_4_weights
+#print axioms Goodman.valence_4_degree_11_goodman_tail_4
+#print axioms Goodman.valence_5_degree_12_goodman_tail_3_weights
+#print axioms Goodman.valence_5_degree_12_goodman_tail_3
+#print axioms Goodman.valence_5_degree_13_goodman_tail_4_weights
+#print axioms Goodman.valence_5_degree_13_goodman_tail_4
+#print axioms Goodman.valence_3_degree_9_goodman_initial_3_weights
+#print axioms Goodman.valence_3_degree_9_goodman_initial_3
+#print axioms Goodman.valence_4_degree_10_goodman_initial_4_weights
+#print axioms Goodman.valence_4_degree_10_goodman_initial_4
+#print axioms Goodman.valence_5_degree_11_goodman_initial_3_weights
+#print axioms Goodman.valence_5_degree_11_goodman_initial_3
+#print axioms Goodman.valence_4_degree_11_goodman_initial_4_weights
+#print axioms Goodman.valence_4_degree_11_goodman_initial_4
+#print axioms Goodman.valence_5_degree_12_goodman_initial_5_weights
+#print axioms Goodman.valence_5_degree_12_goodman_initial_5
+#print axioms Goodman.valence_5_degree_13_goodman_initial_5_weights
+#print axioms Goodman.valence_5_degree_13_goodman_initial_5
+#print axioms Goodman.conjugate_deficit_ratio
+#print axioms Goodman.conjugate_deficit_pair_ratio
+#print axioms Goodman.sum_conjugate_ratio_exterior_sextic_not_bivalent
+#check Goodman.valence_3_degree_9_goodman_tail_4_weights
+#check Goodman.valence_3_degree_9_goodman_tail_4
+#check Goodman.valence_4_degree_10_goodman_tail_3_weights
+#check Goodman.valence_4_degree_10_goodman_tail_3
+#check Goodman.valence_5_degree_11_goodman_tail_3_weights
+#check Goodman.valence_5_degree_11_goodman_tail_3
+#check Goodman.valence_4_degree_11_goodman_tail_4_weights
+#check Goodman.valence_4_degree_11_goodman_tail_4
+#check Goodman.valence_5_degree_12_goodman_tail_3_weights
+#check Goodman.valence_5_degree_12_goodman_tail_3
+#check Goodman.valence_5_degree_13_goodman_tail_4_weights
+#check Goodman.valence_5_degree_13_goodman_tail_4
+#check Goodman.valence_3_degree_9_goodman_initial_3_weights
+#check Goodman.valence_3_degree_9_goodman_initial_3
+#check Goodman.valence_4_degree_10_goodman_initial_4_weights
+#check Goodman.valence_4_degree_10_goodman_initial_4
+#check Goodman.valence_5_degree_11_goodman_initial_3_weights
+#check Goodman.valence_5_degree_11_goodman_initial_3
+#check Goodman.valence_4_degree_11_goodman_initial_4_weights
+#check Goodman.valence_4_degree_11_goodman_initial_4
+#check Goodman.valence_5_degree_12_goodman_initial_5_weights
+#check Goodman.valence_5_degree_12_goodman_initial_5
+#check Goodman.valence_5_degree_13_goodman_initial_5_weights
+#check Goodman.valence_5_degree_13_goodman_initial_5
+#check Goodman.conjugate_deficit_ratio
+#check Goodman.conjugate_deficit_pair_ratio
+#check Goodman.sum_conjugate_ratio_exterior_sextic_not_bivalent

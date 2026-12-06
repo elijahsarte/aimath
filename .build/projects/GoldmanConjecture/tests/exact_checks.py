@@ -2609,6 +2609,42 @@ def revision57_checks():
     print(f'PASS: {weights} finite weights; {balances} deficit identities; {real} real crossings; {conjugate} conjugate crossings (total {total})')
     return total
 
+def revision58_checks():
+    """Exact low-valence envelope comparisons and conjugate ratio certificates."""
+    weights=ratios=crossings=0
+    def envelope(p,k,m):
+        v=[int(j==k) for j in range(p+1)]
+        for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+        U=sum((p+1-j)*x for j,x in enumerate(v))
+        a=v+[U+sum(v),U]+[0]*(m-2)
+        for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+        return a
+    for p,m,k0,i0 in [(3,6,1,4),(4,6,1,3),(5,6,1,3),(4,7,1,4),(5,7,1,3),(5,8,1,4),
+                        (3,6,3,1),(4,6,4,1),(5,6,3,1),(4,7,4,1),(5,7,5,1),(5,8,5,1)]:
+        for k in range(k0,p+1):
+            for i in range(i0,m+1):
+                assert envelope(p,k,m)[p+i]<=d(p,k,p+i); weights+=1
+    for i in range(15):
+        for j in range(15-i):
+            x,y=Q(i,100),Q(j,100)
+            rx,ry=2*x/(Q(1,4)+x),2*y/(Q(1,4)+y)
+            assert rx*ry<=Q(1,5); ratios+=1
+            a,A=1-x,1-y
+            for k in range(11):
+                b=a*a+(1-a*a)*Q(k,10)
+                for l in range(11):
+                    B=A*A+(1-A*A)*Q(l,10)
+                    assert 1-2*a+b<=rx*(1-a+b/4)
+                    assert 1-2*A+B<=ry*(1-A+B/4); ratios+=2
+                    q=lambda t:(1+2*a*t+b*t*t)*(1+2*A*t+B*t*t)
+                    neg,half,pos=(q(t) for t in (-1,Q(-1,2),Q(5,6)))
+                    assert neg<=Q(1,16) and half>0 and neg<=half/5 and pos>=1
+                    for u in (Q(0),Q(1,7),Q(8,25),Q(2,3)):
+                        assert max(0,(1+u)*neg)<min(Q(1,2)*(Q(1,2)+u)*half,Q(5,6)*(Q(5,6)-u)*pos); crossings+=1
+    total=weights+ratios+crossings
+    print(f'PASS: {weights} low-valence envelope weights; {ratios} conjugate ratio checks; {crossings} crossing samples (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2665,3 +2701,4 @@ if __name__=='__main__':
     revision55_checks()
     revision56_checks()
     revision57_checks()
+    revision58_checks()

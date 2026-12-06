@@ -214,7 +214,7 @@ def main():
         parser.error('--threads must be positive')
     ENV['LEAN_NUM_THREADS'] = str(choose_threads(args.threads))
     LOG.write_text('',encoding='utf-8')
-    state={'revision':56,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
+    state={'revision':57,'lean_verified':False,'conjecture_proved':False,'status':'FAILED'}
     try:
         data=json.loads(MANIFEST.read_text(encoding='utf-8'))
         state['revision']=data['revision']

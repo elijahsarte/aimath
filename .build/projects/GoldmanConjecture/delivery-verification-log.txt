@@ -1,3 +1,3 @@
-R55 host strict PASS; 107 modules, 538 standard-axiom audits, 58.32 s.
-R56 exact group PASS: 213 sparse envelope weights; 1326 pair-deficit and 23426 triple-deficit bounds; 6006 collective real crossings; 18876 collective mixed crossings (total 49847).
-Changed hashes, ordered audit list, shortcut scan and Python syntax passed. Full checkout and Lake unavailable; R56 Lean pending.
+R56 host arithmetic PASS (49847); SexticSumCrossings compiled; NearDegreeInitialZero line 115 type mismatch repaired. Last strict PASS R55.
+R57 exact group PASS: 251 finite weights; 1024 deficit identities; 42504 real crossings; 31944 conjugate crossings (total 75723).
+Changed manifest hashes, audit names, shortcut scan, Python syntax PASS. Host Lean pending; no full local checkout.

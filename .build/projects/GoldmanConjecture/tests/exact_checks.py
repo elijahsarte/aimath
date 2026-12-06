@@ -2525,6 +2525,90 @@ def revision56_checks():
     print(f'PASS: {weights} sparse envelope weights; {pair} pair-deficit and {triple} triple-deficit bounds; {real} collective real crossings; {mixed} collective mixed crossings (total {total})')
     return total
 
+def revision57_checks():
+    """Two-row deficit identities and collective exterior factor estimates."""
+    weights=balances=real=conjugate=0
+    def envelope(p,k,m):
+        v=[int(j==k) for j in range(p+1)]
+        for _ in range(m-2): v=[sum(v[:j+1]) for j in range(p+1)]
+        U=sum((p+1-j)*x for j,x in enumerate(v))
+        a=v+[U+sum(v),U]+[0]*(m-2)
+        for _ in range(m-2): a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+        return a
+    for p,m,deficits in [(6,7,[[2045, 640, 91, -24, -17, -5], [1606, -2986, -3058, -1524, -428, -57]])]:
+        for i in range(1,m+1):
+            ws=[envelope(p,k,m)[p+i] for k in range(1,p+1)]
+            ds=[d(p,k,p+i) for k in range(1,p+1)]
+            if i<=2:
+                assert [w-t for w,t in zip(ws,ds)]==deficits[i-1]
+                for t in range(128):
+                    b=[Q((t*(k+3)+k*k)%29,11) for k in range(1,p+1)]
+                    assert sum((w-v)*z for w,v,z in zip(ws,ds,b))==sum(c*z for c,z in zip(deficits[i-1],b)); balances+=1
+            else:
+                assert all(w<=v for w,v in zip(ws,ds))
+            weights+=p
+    for p,m,deficits in [(7,8,[[11254, 4126, 1014, 80, -50, -24, -6], [13755, -9372, -13088, -8052, -3030, -688, -77]])]:
+        for i in range(1,m+1):
+            ws=[envelope(p,k,m)[p+i] for k in range(1,p+1)]
+            ds=[d(p,k,p+i) for k in range(1,p+1)]
+            if i<=2:
+                assert [w-t for w,t in zip(ws,ds)]==deficits[i-1]
+                for t in range(128):
+                    b=[Q((t*(k+3)+k*k)%29,11) for k in range(1,p+1)]
+                    assert sum((w-v)*z for w,v,z in zip(ws,ds,b))==sum(c*z for c,z in zip(deficits[i-1],b)); balances+=1
+            else:
+                assert all(w<=v for w,v in zip(ws,ds))
+            weights+=p
+    for p,m,deficits in [(8,9,[[61908, 24745, 7609, 1497, 41, -85, -32, -7], [94356, -21175, -51658, -38286, -17678, -5405, -1034, -100]])]:
+        for i in range(1,m+1):
+            ws=[envelope(p,k,m)[p+i] for k in range(1,p+1)]
+            ds=[d(p,k,p+i) for k in range(1,p+1)]
+            if i<=2:
+                assert [w-t for w,t in zip(ws,ds)]==deficits[i-1]
+                for t in range(128):
+                    b=[Q((t*(k+3)+k*k)%29,11) for k in range(1,p+1)]
+                    assert sum((w-v)*z for w,v,z in zip(ws,ds,b))==sum(c*z for c,z in zip(deficits[i-1],b)); balances+=1
+            else:
+                assert all(w<=v for w,v in zip(ws,ds))
+            weights+=p
+    for p,m,deficits in [(9,9,[[113102, 41576, 8561, -1707, -2447, -1166, -339, -65, -9], [37590, -248364, -296983, -211594, -106371, -38606, -9825, -1610, -135]])]:
+        for i in range(1,m+1):
+            ws=[envelope(p,k,m)[p+i] for k in range(1,p+1)]
+            ds=[d(p,k,p+i) for k in range(1,p+1)]
+            if i<=2:
+                assert [w-t for w,t in zip(ws,ds)]==deficits[i-1]
+                for t in range(128):
+                    b=[Q((t*(k+3)+k*k)%29,11) for k in range(1,p+1)]
+                    assert sum((w-v)*z for w,v,z in zip(ws,ds,b))==sum(c*z for c,z in zip(deficits[i-1],b)); balances+=1
+            else:
+                assert all(w<=v for w,v in zip(ws,ds))
+            weights+=p
+    for i in range(21):
+        for j in range(21-i):
+            for k in range(21-i-j):
+                for l in range(21-i-j-k):
+                    cs=[1-Q(t,20) for t in (i,j,k,l)]
+                    q=lambda x: prod(1+c*x for c in cs)
+                    neg,half,pos=(q(x) for x in (-1,Q(-1,2),Q(5,6)))
+                    assert neg<=Q(1,256) and half>=Q(1,16) and pos>=1
+                    for u in (Q(0),Q(1,7),Q(8,25),Q(2,3)):
+                        assert max(0,(1+u)*neg)<min(Q(1,2)*(Q(1,2)+u)*half,Q(5,6)*(Q(5,6)-u)*pos); real+=1
+    for i in range(11):
+        for j in range(11-i):
+            a=1-Q(i,100); A=1-Q(j,100)
+            for k in range(11):
+                b=a*a+(1-a*a)*Q(k,10)
+                for l in range(11):
+                    B=A*A+(1-A*A)*Q(l,10)
+                    q=lambda x: (1+2*a*x+b*x*x)*(1+2*A*x+B*x*x)
+                    neg,half,pos=(q(x) for x in (-1,Q(-1,2),Q(5,6)))
+                    assert neg<=Q(1,100) and half>=Q(1,16) and pos>=1
+                    for u in (Q(0),Q(1,7),Q(8,25),Q(2,3)):
+                        assert max(0,(1+u)*neg)<min(Q(1,2)*(Q(1,2)+u)*half,Q(5,6)*(Q(5,6)-u)*pos); conjugate+=1
+    total=weights+balances+real+conjugate
+    print(f'PASS: {weights} finite weights; {balances} deficit identities; {real} real crossings; {conjugate} conjugate crossings (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2580,3 +2664,4 @@ if __name__=='__main__':
     revision54_checks()
     revision55_checks()
     revision56_checks()
+    revision57_checks()

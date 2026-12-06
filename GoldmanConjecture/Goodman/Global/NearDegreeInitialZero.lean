@@ -112,7 +112,7 @@ theorem polynomial_degree_le_p_add_eight_goodman_missing_four (P : Polynomial �
   by_cases hlarge : 8 ≤ p
   · exact polynomial_degree_le_p_add_eight_goodman_missing_two P p hlarge hd h0 (hlow 1 (by omega) (by omega)) (hlow 2 (by omega) (by omega)) hv n hn
   by_cases hsmall : P.natDegree ≤ p+7
-  · exact polynomial_degree_le_p_add_seven_goodman_missing_three P p hp hsmall h0 (fun j hj hj' => hlow j hj (by omega)) hv n hn
+  · exact polynomial_degree_le_p_add_seven_goodman_missing_three P p (by omega) hsmall h0 (fun j hj hj' => hlow j hj (by omega)) hv n hn
   by_cases hnd : n ≤ p+8
   · let b : ℕ → ℝ := fun j => ‖P.coeff j‖
     have hb : b 0 = 0 := by simp [b,h0]

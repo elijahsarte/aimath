@@ -1,17 +1,17 @@
 {
-  "revision": 56,
+  "revision": 57,
   "status": "NEW_ARITHMETIC_PASS_LEAN_PENDING",
   "last_certified_revision": 55,
-  "latest_log_revision": 55,
-  "host_math_compiled": true,
-  "host_standard_axiom_audit_passed": true,
-  "host_audit_count": 538,
+  "latest_log_revision": 56,
+  "host_math_compiled": false,
+  "host_standard_axiom_audit_passed": false,
+  "last_certified_audit_count": 538,
   "manifest_validated": false,
   "changed_hashes_validated": true,
-  "audit_names_validated": 553,
-  "new_arithmetic_checks": 49847,
+  "audit_names_validated": 572,
+  "new_arithmetic_checks": 75723,
   "full_arithmetic_suite_passed": false,
   "lean_verified": false,
   "conjecture_proved": false,
-  "blocker": "Lake and full checkout unavailable locally"
+  "blocker": "Lake and full checkout unavailable locally; R56 initial-zero proof type mismatch repaired, final audit pending"
 }

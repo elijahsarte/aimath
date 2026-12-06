@@ -109,6 +109,8 @@ public import Goodman.Global.NearDegreeFurtherTail
 public import Goodman.Global.SexticPhaseRadius
 public import Goodman.Global.NearDegreeInitialZero
 public import Goodman.Global.SexticSumCrossings
+public import Goodman.Global.NearDegreeTwoDeficits
+public import Goodman.Global.SexticCollectiveCrossings
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -976,3 +978,43 @@ public import Goodman.Global.SexticSumCrossings
 #check Goodman.triple_deficit_product_le
 #check Goodman.sum_separated_exterior_sextic_not_bivalent
 #check Goodman.sum_mixed_exterior_sextic_not_bivalent
+
+#print axioms Goodman.valence_6_degree_13_row_7_balanced
+#print axioms Goodman.valence_6_degree_13_row_8_balanced
+#print axioms Goodman.valence_6_degree_13_goodman_two_balances
+#print axioms Goodman.valence_6_degree_13_counterexample_two_rows
+#print axioms Goodman.valence_7_degree_15_row_8_balanced
+#print axioms Goodman.valence_7_degree_15_row_9_balanced
+#print axioms Goodman.valence_7_degree_15_goodman_two_balances
+#print axioms Goodman.valence_7_degree_15_counterexample_two_rows
+#print axioms Goodman.valence_8_degree_17_row_9_balanced
+#print axioms Goodman.valence_8_degree_17_row_10_balanced
+#print axioms Goodman.valence_8_degree_17_goodman_two_balances
+#print axioms Goodman.valence_8_degree_17_counterexample_two_rows
+#print axioms Goodman.valence_9_degree_18_row_10_balanced
+#print axioms Goodman.valence_9_degree_18_row_11_balanced
+#print axioms Goodman.valence_9_degree_18_goodman_two_balances
+#print axioms Goodman.valence_9_degree_18_counterexample_two_rows
+#print axioms Goodman.four_deficit_product_le
+#print axioms Goodman.sum_three_real_exterior_sextic_not_bivalent
+#print axioms Goodman.sum_conjugate_exterior_sextic_not_bivalent
+
+#check Goodman.valence_6_degree_13_row_7_balanced
+#check Goodman.valence_6_degree_13_row_8_balanced
+#check Goodman.valence_6_degree_13_goodman_two_balances
+#check Goodman.valence_6_degree_13_counterexample_two_rows
+#check Goodman.valence_7_degree_15_row_8_balanced
+#check Goodman.valence_7_degree_15_row_9_balanced
+#check Goodman.valence_7_degree_15_goodman_two_balances
+#check Goodman.valence_7_degree_15_counterexample_two_rows
+#check Goodman.valence_8_degree_17_row_9_balanced
+#check Goodman.valence_8_degree_17_row_10_balanced
+#check Goodman.valence_8_degree_17_goodman_two_balances
+#check Goodman.valence_8_degree_17_counterexample_two_rows
+#check Goodman.valence_9_degree_18_row_10_balanced
+#check Goodman.valence_9_degree_18_row_11_balanced
+#check Goodman.valence_9_degree_18_goodman_two_balances
+#check Goodman.valence_9_degree_18_counterexample_two_rows
+#check Goodman.four_deficit_product_le
+#check Goodman.sum_three_real_exterior_sextic_not_bivalent
+#check Goodman.sum_conjugate_exterior_sextic_not_bivalent

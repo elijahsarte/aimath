@@ -3185,6 +3185,49 @@ def revision74_checks():
     print(f'PASS: {diagonal} exact diagonal identities; {individual} normalized weight bounds; {majorants} normalized majorants; {phase} signed phase implications ({nonvacuous} nonvacuous; total {total})')
     return total
 
+def revision76_checks():
+    cut={8: [7, 4, 2, 1], 9: [7, 3, 1], 10: [6, 2, 1], 11: [5, 1], 12: [3, 1], 13: [2], 14: [1], 15: [1]}
+    weights=survivors=boundary=pair=four=0
+    for p,ks in cut.items():
+        actual=[0]*11
+        for k in range(1,p+1):
+            R=p+1-k
+            v=[int(j==k) for j in range(p+1)]
+            for _ in range(9):v=[sum(v[:j+1]) for j in range(p+1)]
+            E=sum((p+1-j)*x for j,x in enumerate(v))
+            a=v+[E+sum(v),E]+[0]*9
+            for _ in range(9):a=[a[0]]+[a[j-1]+a[j] for j in range(1,len(a))]
+            U=comb(R+9,10); M=comb(R+8,9)
+            for i in range(1,12):
+                closed=(comb(9,i-1)*(U+M) if 0<=i-1<=9 else 0)+(comb(9,i-2)*U if 0<=i-2<=9 else 0)
+                closed+=sum(comb(9,j)*comb(R+i-j+7,8) for j in range(i,10) if R+i-j>=1)
+                assert closed==a[p+i];weights+=1
+                D=d(p,k,p+i)
+                cutoff=ks[i-1] if i<=len(ks) else 0
+                if closed>D:actual[i-1]=k
+                if k>cutoff:
+                    assert closed<=D;survivors+=1
+        assert actual==ks+[0]*(11-len(ks));boundary+=11
+    for c in (Q(1,8),Q(1,4),Q(1,2),Q(1),Q(2)):
+        for i in range(21):
+            for j in range(21):
+                x,y=Q(i,20),Q(j,20)
+                assert (x+y)**2*(c+x)*(c+y)-x*y*(2*c+x+y)**2==c*(c+x+y)*(x-y)**2
+                assert x/(c+x)*y/(c+y)<=((x+y)/(2*c+x+y))**2
+                pair+=2
+    for i in range(21):
+        for j in range(21-i):
+            for k in range(21-i-j):
+                for l in range(21-i-j-k):
+                    v=[Q(t,40) for t in (i,j,k,l)]
+                    result=prod(2*x/(Q(1,4)+x) for x in v)
+                    assert result<=16* (sum(v)/(1+sum(v)))**4<=Q(16,81)
+                    four+=1
+    assert prod(2*Q(1,8)/(Q(1,4)+Q(1,8)) for _ in range(4))==Q(16,81)
+    total=weights+survivors+boundary+pair+four+1
+    print(f'PASS: {weights} independent eleven-factor weights; {survivors} surviving weights; {boundary} cutoff boundaries; {pair} pair identities/inequalities; {four} four-deficit bounds and 1 equality (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3257,3 +3300,4 @@ if __name__=='__main__':
     revision72_checks()
     revision73_checks()
     revision74_checks()
+    revision76_checks()

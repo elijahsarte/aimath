@@ -1,1 +1,1 @@
-R74 host arithmetic PASS; dashboard rejected tracked-file changes. R75 read-only CLI fixture regressions PASS (5 cases), R74 exact group replay PASS (22762 checks), static coverage PASS; 50 recoverable hashes match. Full suite and Lean not run locally.
+R75 host Python candidate accepted 1/8. R76 new arithmetic group PASS (17101 exact checks); static coverage PASS; 52 recoverable hashes match. Full suite and Lean not run locally.

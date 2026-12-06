@@ -142,6 +142,9 @@ public import Goodman.Global.TargetGrowthIterated
 public import Goodman.Global.TargetGrowthDiagonal
 public import Goodman.Global.SexticConjugateSigned
 
+public import Goodman.Global.ElevenNearCutoff
+public import Goodman.Global.SexticFourDeficitRatio
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1460,3 +1463,36 @@ public import Goodman.Global.SexticConjugateSigned
 #check Goodman.sextic_conjugate_fourth_centers_positive
 #print axioms Goodman.bivalent_sextic_conjugate_fourth_signed
 #check Goodman.bivalent_sextic_conjugate_fourth_signed
+
+#print axioms Goodman.eleven_weight_above_cutoff_8
+#check Goodman.eleven_weight_above_cutoff_8
+#print axioms Goodman.eleven_weight_above_cutoff_9
+#check Goodman.eleven_weight_above_cutoff_9
+#print axioms Goodman.eleven_weight_above_cutoff_10
+#check Goodman.eleven_weight_above_cutoff_10
+#print axioms Goodman.eleven_weight_above_cutoff_11
+#check Goodman.eleven_weight_above_cutoff_11
+#print axioms Goodman.eleven_weight_above_cutoff_12
+#check Goodman.eleven_weight_above_cutoff_12
+#print axioms Goodman.eleven_weight_above_cutoff_13
+#check Goodman.eleven_weight_above_cutoff_13
+#print axioms Goodman.eleven_weight_above_cutoff_14
+#check Goodman.eleven_weight_above_cutoff_14
+#print axioms Goodman.eleven_weight_above_cutoff_15
+#check Goodman.eleven_weight_above_cutoff_15
+#print axioms Goodman.eleven_weight_above_cutoff
+#check Goodman.eleven_weight_above_cutoff
+#print axioms Goodman.polynomial_degree_eq_p_add_eleven_goodman_cutoff
+#check Goodman.polynomial_degree_eq_p_add_eleven_goodman_cutoff
+#print axioms Goodman.polynomial_degree_eq_p_add_eleven_counterexample_cutoff
+#check Goodman.polynomial_degree_eq_p_add_eleven_counterexample_cutoff
+#print axioms Goodman.deficit_fraction_nonneg
+#check Goodman.deficit_fraction_nonneg
+#print axioms Goodman.deficit_fraction_pair
+#check Goodman.deficit_fraction_pair
+#print axioms Goodman.deficit_fraction_mono
+#check Goodman.deficit_fraction_mono
+#print axioms Goodman.deficit_fraction_four
+#check Goodman.deficit_fraction_four
+#print axioms Goodman.four_reciprocal_deficit_ratio
+#check Goodman.four_reciprocal_deficit_ratio

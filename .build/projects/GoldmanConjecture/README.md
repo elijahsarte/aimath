@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 59 (incremental patch)
+# GoodmanResearch — revision 60 (incremental patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R58 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R59 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -409,3 +409,14 @@ NearDegreeSmallDeficits introduces 15 exact row balance bounds, six all-row bala
 SexticReciprocalDispersion uses the exact four-point Euclidean identity sum_{i<j}|ci-cj|^2=4 sum_i |ci|^2-|sum_i ci|^2. The certified fourth-row first-moment condition implies |sum_i ci|>7/2 for normalized reciprocals satisfying Q.coeff 1=(sum_i ci)*Q.coeff 0, Q.coeff 0 !=0, and |ci|<=1. Hence every |ci|>1/2 and total pairwise squared dispersion<15/4. The normalized coefficient identity is an explicit hypothesis; no arbitrary complex factorization-to-crossing theorem is claimed.
 
 Local new exact checks: 64 signed deficit weights, 8640 exact balance identities, 58905 reciprocal dispersion identities (64 nonvacuous), total 67609. Earlier suite passed on R58 host; not rerun locally. R59 adds 31 audited declarations in two independent modules; expected 115 Lean sources and 630 audits. Lean and the complete checkout are unavailable locally, so the new declarations await host verification. All R58 certified mathematical module hashes are unchanged. No theorem weakened, dependencies changed, or linters disabled. Full conjecture remains open.
+
+
+## Revision 60 — first-balance reduction and reciprocal moment gaps
+
+Host R59 strict PASS: 115 sources, 630 audits, zero warnings/errors, 4 updated and 111 unchanged artifacts, 526.03 s Lake wall time. Complete Python arithmetic suite passed (139.21 s). Cache reported zero hits and zero entries; shared dashboard cache is not modified by this project patch.
+
+NearDegreeFirstBalance reduces the multiple R59 sufficient balance hypotheses to the first exceptional-row balance alone for exact-degree pairs (4,10), (5,11), (4,11), (5,12), (5,13). For each later signed deficit vector v there is a nonnegative rational lambda with v <= lambda * v_first componentwise. Nonnegative coefficient moduli then imply all remaining balance conditions. Five all-index theorems and five necessary first-deficit theorems follow. No claim that a positive first deficit by itself constitutes a Goodman violation.
+
+SexticReciprocalMoments proves a bound |a-b|^2<7/4 for any selected pair of unit-disk reciprocal factors when |a+b+c+d|>7/2; a general unit-interval product lower bound; and the complex reciprocal product gap |abcd|>1/2 and second elementary symmetric gap |ab+ac+ad+bc+bd+cd|>33/8. The last follows from the square of the first moment and the norm triangle inequality. The coefficient transfer theorem gives |Q.coeff 2|>(33/8)|Q.coeff 0| and |Q.coeff 4|>(1/2)|Q.coeff 0| for a fourth-row sextic violation under explicitly supplied normalized first, second and fourth coefficient identities. These identities are not yet derived from arbitrary quotient factorizations by this module.
+
+Local R60 arithmetic: 32 exact dual certificate entries, 10625 balance samples (154 nonvacuous), 28561 unit-interval product checks, 211876 reciprocal moment samples (487 nonvacuous), total 251094. R59 host passed earlier groups; not rerun locally. R60 adds 15 audit declarations in two independent modules. Expected 117 sources and 645 audits. Lean and complete checkout unavailable locally; all new proofs await host verification. Certified mathematical source hashes unchanged, no dependency or linter changes. Full conjecture remains open.

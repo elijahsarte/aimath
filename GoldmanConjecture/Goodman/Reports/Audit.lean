@@ -117,6 +117,9 @@ public import Goodman.Global.SexticConjugateRatio
 public import Goodman.Global.NearDegreeSmallDeficits
 public import Goodman.Global.SexticReciprocalDispersion
 
+public import Goodman.Global.NearDegreeFirstBalance
+public import Goodman.Global.SexticReciprocalMoments
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1141,3 +1144,34 @@ public import Goodman.Global.SexticReciprocalDispersion
 #check Goodman.four_reciprocal_individual_lower
 #check Goodman.four_reciprocal_dispersion_bound
 #check Goodman.sextic_fourth_reciprocal_dispersion
+
+#print axioms Goodman.valence_4_degree_10_goodman_first_balance_only
+#print axioms Goodman.valence_4_degree_10_counterexample_first_deficit
+#print axioms Goodman.valence_5_degree_11_goodman_first_balance_only
+#print axioms Goodman.valence_5_degree_11_counterexample_first_deficit
+#print axioms Goodman.valence_4_degree_11_goodman_first_balance_only
+#print axioms Goodman.valence_4_degree_11_counterexample_first_deficit
+#print axioms Goodman.valence_5_degree_12_goodman_first_balance_only
+#print axioms Goodman.valence_5_degree_12_counterexample_first_deficit
+#print axioms Goodman.valence_5_degree_13_goodman_first_balance_only
+#print axioms Goodman.valence_5_degree_13_counterexample_first_deficit
+#print axioms Goodman.four_reciprocal_pair_gap
+#print axioms Goodman.four_unit_product_lower
+#print axioms Goodman.four_reciprocal_product_gap
+#print axioms Goodman.four_reciprocal_second_gap
+#print axioms Goodman.sextic_fourth_reciprocal_moment_gaps
+#check Goodman.valence_4_degree_10_goodman_first_balance_only
+#check Goodman.valence_4_degree_10_counterexample_first_deficit
+#check Goodman.valence_5_degree_11_goodman_first_balance_only
+#check Goodman.valence_5_degree_11_counterexample_first_deficit
+#check Goodman.valence_4_degree_11_goodman_first_balance_only
+#check Goodman.valence_4_degree_11_counterexample_first_deficit
+#check Goodman.valence_5_degree_12_goodman_first_balance_only
+#check Goodman.valence_5_degree_12_counterexample_first_deficit
+#check Goodman.valence_5_degree_13_goodman_first_balance_only
+#check Goodman.valence_5_degree_13_counterexample_first_deficit
+#check Goodman.four_reciprocal_pair_gap
+#check Goodman.four_unit_product_lower
+#check Goodman.four_reciprocal_product_gap
+#check Goodman.four_reciprocal_second_gap
+#check Goodman.sextic_fourth_reciprocal_moment_gaps

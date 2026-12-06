@@ -2696,6 +2696,49 @@ def revision59_checks():
     print(f'PASS: {weights} signed deficit weights; {balances} exact balance checks; {geometry} reciprocal dispersion checks ({nonvacuous} nonvacuous; total {total})')
     return total
 
+def revision60_checks():
+    from itertools import product, combinations_with_replacement
+    # Each later deficit vector is dominated by a nonnegative multiple of the first.
+    cases=[[(103,28,3,-1),(296,-73,-82,-21)],
+           [(368,83,-6,-11,-4),(55,-824,-649,-242,-40)],
+           [(478,136,21,-1),(1022,163,-28,-15),(1095,-426,-374,-85)],
+           [(1080,355,74,4,-3),(1865,-98,-413,-188,-34)],
+           [(2520,825,190,22,-2),(5777,1292,-21,-112,-27),(3926,-806,-1260,-511,-82)]]
+    certs=balances=active=0
+    for rows in cases:
+        first=rows[0]
+        for row in rows[1:]:
+            lam=max([Q(v,u) for u,v in zip(first,row) if u>0]+[Q(0)])
+            assert all(v<=lam*u for u,v in zip(first,row)); certs+=len(row)
+        for a in product(range(5),repeat=len(first)):
+            if sum(x*y for x,y in zip(first,a))<=0:
+                assert all(sum(x*y for x,y in zip(row,a))<=0 for row in rows[1:]);active+=1
+            balances+=1
+    unit=0
+    for v in product([Q(k,12) for k in range(13)],repeat=4):
+        assert prod(v)>=sum(v)-3;unit+=1
+    pts=[(Q(x,5),Q(y,5)) for x in range(0,6) for y in range(-5,6) if x*x+y*y<=25]
+    def add(a,b): return (a[0]+b[0],a[1]+b[1])
+    def sub(a,b): return (a[0]-b[0],a[1]-b[1])
+    def mul(a,b): return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(z): return z[0]**2+z[1]**2
+    geo=nonvac=0
+    from itertools import combinations
+    for v in combinations_with_replacement(pts,4):
+        s=(sum(z[0] for z in v),sum(z[1] for z in v))
+        if sq(s)>Q(49,4):
+            pairs=list(combinations(v,2))
+            assert all(sq(sub(a,b))<Q(7,4) for a,b in pairs)
+            e=[mul(a,b) for a,b in pairs]
+            e2=(sum(z[0] for z in e),sum(z[1] for z in e))
+            assert sq(e2)>Q(33,8)**2
+            assert prod(sq(z) for z in v)>Q(1,4)
+            nonvac+=1
+        geo+=1
+    total=certs+balances+unit+geo
+    print(f'PASS: {certs} exact dual certificates; {balances} balance samples ({active} nonvacuous); {unit} unit product checks; {geo} reciprocal moment samples ({nonvac} nonvacuous; total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2754,3 +2797,4 @@ if __name__=='__main__':
     revision57_checks()
     revision58_checks()
     revision59_checks()
+    revision60_checks()

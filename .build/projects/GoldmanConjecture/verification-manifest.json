@@ -1,5 +1,5 @@
 {
-  "revision": 59,
+  "revision": 60,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -8,12 +8,12 @@
     "Goodman/Core.lean": "bdfb6c701d89a7ec759ab2ebead445658db90b657a7356f8d1bc19d161cae97f",
     "Goodman/Global/Cubic.lean": "a63cf0e3c81d82cf46558d3075bbd541da6ffff4bd8bc4b3c9c974f14c63d730",
     "Goodman/Global/Reduction.lean": "7e29e8d3fc941cc262026ed44680a7e0b9c01af6df82b2af1dfe408d806790f7",
-    "Goodman/Reports/Audit.lean": "95be0e850faeaca6f689eab8993b683be36b29ed09d5b657a586d14ad10eb090",
+    "Goodman/Reports/Audit.lean": "964da776ef94d244fa6f8b4f078e658ae49df8338313d44db2cb407182b50260",
     "Goodman.lean": "b7b4c684383b20dd31e375e5a8e9ccdc7ca49cbde3e60483c567c3492034d755",
     "lakefile.toml": "42967fccd73974f464bbcdff3bfb29db2a1a54a910db67a1fba3f863f72be1f6",
     "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
-    "tests/exact_checks.py": "c4acab4b1977257f71d639200531f9cf2e91cf86275e1845ffd24aefafb0ed4b",
-    "verify_build.py": "d8546cc9df4f38ba905c6580aca8664f02a86b88a47d3195dde94b7db950f3ac",
+    "tests/exact_checks.py": "784a86499fea4d28fadbd4247a1bf98567d3f00f9e70be526e7d84da512e5805",
+    "verify_build.py": "630f3f1b39486b8cdb7adb2d203689d219e0a5bce02f2535e8a1fffb1f1f73af",
     "Goodman/Composition/Koebe.lean": "2fa47cda54c07bd42165d0b7a797ea1ec971e1a6fec3c12b59d99f6a73affce8",
     "Goodman/Global/RegularFiber.lean": "fdd52ba0e34f12daf1fb4c3d4ed0c3ab567496884c21add5efebecbf60119f88",
     "Goodman/Composition/CubicRows.lean": "cc807be392b35444f5ecc1eecbf4f69638b74a631e296f7aeb84f4842f7efa7d",
@@ -120,7 +120,9 @@
     "Goodman/Global/NearDegreeSmallValence.lean": "478437999754f95d1d6435676da84e3ec7a782fc18ed8f3bdcbeef8f942279fa",
     "Goodman/Global/SexticConjugateRatio.lean": "ef1b23044f67c108d4e40fe417b6c48f0666d1a99b8fdc2da45e45719cafb3a5",
     "Goodman/Global/NearDegreeSmallDeficits.lean": "7ac7dcc3fb14d1a7acc20304694d3f4e8c712274bd1972f999d86d3bd07eb880",
-    "Goodman/Global/SexticReciprocalDispersion.lean": "84f49c59280a88cc40a4386841b78dfc7025ff1ecdb3e0a060e69003a26d8e72"
+    "Goodman/Global/SexticReciprocalDispersion.lean": "84f49c59280a88cc40a4386841b78dfc7025ff1ecdb3e0a060e69003a26d8e72",
+    "Goodman/Global/NearDegreeFirstBalance.lean": "669841c01978236942dae3aa0547ec9620adcddecd14654c940dfac570dae8ac",
+    "Goodman/Global/SexticReciprocalMoments.lean": "dc28af5a5609afa71ff89e821ee3a3db4441b2d5f7b4d99308b873e4a71ad493"
   },
   "audit": [
     "Goodman.atMostValent_one_of_injOn",
@@ -752,6 +754,21 @@
     "Goodman.four_reciprocal_dispersion_identity",
     "Goodman.four_reciprocal_individual_lower",
     "Goodman.four_reciprocal_dispersion_bound",
-    "Goodman.sextic_fourth_reciprocal_dispersion"
+    "Goodman.sextic_fourth_reciprocal_dispersion",
+    "Goodman.valence_4_degree_10_goodman_first_balance_only",
+    "Goodman.valence_4_degree_10_counterexample_first_deficit",
+    "Goodman.valence_5_degree_11_goodman_first_balance_only",
+    "Goodman.valence_5_degree_11_counterexample_first_deficit",
+    "Goodman.valence_4_degree_11_goodman_first_balance_only",
+    "Goodman.valence_4_degree_11_counterexample_first_deficit",
+    "Goodman.valence_5_degree_12_goodman_first_balance_only",
+    "Goodman.valence_5_degree_12_counterexample_first_deficit",
+    "Goodman.valence_5_degree_13_goodman_first_balance_only",
+    "Goodman.valence_5_degree_13_counterexample_first_deficit",
+    "Goodman.four_reciprocal_pair_gap",
+    "Goodman.four_unit_product_lower",
+    "Goodman.four_reciprocal_product_gap",
+    "Goodman.four_reciprocal_second_gap",
+    "Goodman.sextic_fourth_reciprocal_moment_gaps"
   ]
 }

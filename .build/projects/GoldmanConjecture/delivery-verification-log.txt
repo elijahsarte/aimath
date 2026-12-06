@@ -1,1 +1,1 @@
-R58 host strict PASS: 113 modules, 599 audits. R59 new arithmetic PASS: 64 signed weights; 8640 balance checks; 58905 dispersion identities (64 nonvacuous); total 67609. Changed manifest hashes and Python AST verified. New Lean proofs not compiled locally.
+R59 host strict PASS: 115 modules, 630 audits. R60 new arithmetic PASS: 32 dual certificates; 10625 balance samples; 28561 unit product checks; 211876 moment samples; total 251094. Changed manifest hashes and Python AST verified. New Lean proofs not compiled locally.

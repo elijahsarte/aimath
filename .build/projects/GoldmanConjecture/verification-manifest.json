@@ -1,5 +1,5 @@
 {
-  "revision": 77,
+  "revision": 78,
   "files": {
     "Goodman/Algebra/Interpolation.lean": "6d72397b0663ce35d03fd9828c90b54a0c81d7ba0b760dcaa89e31327d25a3db",
     "Goodman/Algebra/Transfer.lean": "7475a0337f05389825e65a5f9b1fb3821c12e23f7c638ac8efef95835232ff4c",
@@ -8,11 +8,11 @@
     "Goodman/Core.lean": "bdfb6c701d89a7ec759ab2ebead445658db90b657a7356f8d1bc19d161cae97f",
     "Goodman/Global/Cubic.lean": "a63cf0e3c81d82cf46558d3075bbd541da6ffff4bd8bc4b3c9c974f14c63d730",
     "Goodman/Global/Reduction.lean": "7e29e8d3fc941cc262026ed44680a7e0b9c01af6df82b2af1dfe408d806790f7",
-    "Goodman/Reports/Audit.lean": "994ff8dd8329e0dcae9ce5b91778cc7bff69a0e88bd74b9c5ffce0c2ce270eca",
+    "Goodman/Reports/Audit.lean": "403e10bd1ef0aa89955b01ccac0eb67cc89de208534292525942eaa03f4e04b8",
     "Goodman.lean": "b7b4c684383b20dd31e375e5a8e9ccdc7ca49cbde3e60483c567c3492034d755",
     "lakefile.toml": "42967fccd73974f464bbcdff3bfb29db2a1a54a910db67a1fba3f863f72be1f6",
     "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
-    "tests/exact_checks.py": "a895620602d848f95fc1ef9dfe658ba761218ed00d7c8957a11441efc44d72bd",
+    "tests/exact_checks.py": "5ec767ccff4a06afbde99d3525a9fc42c7b1a8d922349430b58ce005eb4b00b6",
     "verify_build.py": "6b9cc8a2fd0209a0d66571d6e5d8a9fea91cf4120ac3cfbf9e5bc6e353897eca",
     "Goodman/Composition/Koebe.lean": "2fa47cda54c07bd42165d0b7a797ea1ec971e1a6fec3c12b59d99f6a73affce8",
     "Goodman/Global/RegularFiber.lean": "fdd52ba0e34f12daf1fb4c3d4ed0c3ab567496884c21add5efebecbf60119f88",
@@ -146,7 +146,9 @@
     "Goodman/Global/ElevenNearCutoff.lean": "c850057f2159ee6b2579b843e584af21d131baf1c6612016956f4c7e25e50587",
     "Goodman/Global/SexticFourDeficitRatio.lean": "75bce1027d1d6d16bf89b661827721117c226c0c891745dc12bf2d6e2d8853de",
     "Goodman/Global/ElevenNearBalanceReduction.lean": "623abd2fab088858f5e881586e5ec76c257dc7811fb4d0a04957f00f4ce0fa9c",
-    "Goodman/Global/SexticComplexBoundaryRatio.lean": "6a99e3caad195c23b4b65aba524feedbdc0ce43d1ed0709a0566b2eaef2d3072"
+    "Goodman/Global/SexticComplexBoundaryRatio.lean": "6a99e3caad195c23b4b65aba524feedbdc0ce43d1ed0709a0566b2eaef2d3072",
+    "Goodman/Global/TargetAdjustedGrowth.lean": "bb3ab047445d99fcd5f0658c1a82159718a63281f84f7014e490b601fdf474e2",
+    "Goodman/Global/SexticCenteredMoments.lean": "58209c56d60b6e7bdb2e42aa3a8c3ffdde94db0887a317259a5bb10a719d3558"
   },
   "audit": [
     "Goodman.atMostValent_one_of_injOn",
@@ -962,6 +964,16 @@
     "Goodman.reciprocal_half_norm_pos",
     "Goodman.reciprocal_half_ratio_square",
     "Goodman.four_complex_reciprocal_half_ratio",
-    "Goodman.quartic_aligned_half_boundary_ratio"
+    "Goodman.quartic_aligned_half_boundary_ratio",
+    "Goodman.target_adjusted_step",
+    "Goodman.target_adjusted_iterated",
+    "Goodman.target_adjusted_cross",
+    "Goodman.reciprocal_second_centered_identity",
+    "Goodman.reciprocal_third_centered_identity",
+    "Goodman.reciprocal_six_norm_sum",
+    "Goodman.reciprocal_second_centered_bound",
+    "Goodman.reciprocal_centered_pair_multiplier",
+    "Goodman.reciprocal_third_centered_bound",
+    "Goodman.reciprocal_fourth_expression_centered"
   ]
 }

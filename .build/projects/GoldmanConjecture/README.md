@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 77 (eleven-factor single balances and complex boundary ratio)
+# GoodmanResearch — revision 78 (adjusted target growth and centered sextic moments)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R74 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R77 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -556,3 +556,8 @@ R75 host Python-only candidate 1/8 accepted; all 71 exact groups and 5 read-only
 ## Revision 77 — eleven-factor single balances and complex boundary ratio
 
 R76 host Python candidate 2/8 accepted. R73 remains the strict baseline. At exact degree p+11 and p=8..12, the first signed row balance suffices for all rows by componentwise domination of primitive integer deficit vectors; later rows have zero cutoff. The second independent track derives the squared norm ratio for a reciprocal in the closed unit disk and transfers the four-factor 16/81 bound to the actual normalized quartic evaluations at -e and -e/2 (norm multiplier 4/9). The unit alignment and factorization are explicit hypotheses; no complex valence obstruction is claimed yet. No verifier changes. All new Lean proofs await full verification.
+
+
+## Revision 78 — exact adjusted growth and centered reciprocal moments
+
+R77 host Python candidate 3/8 accepted. R73 remains the strict checkpoint. Multiplying the weights by the target quadratic denominator yields a common exact multiplicative recurrence for every input k, its iteration, and cross-product separation. Independent complex track: exact pairwise-difference identities for second and third symmetric moments imply errors less than 15/32 and 15/16 from the equal-reciprocal values if the first moment exceeds 7/2 in modulus. The resulting fourth-expression error is less than 15/32 + (15/16)|u|. These are candidate Lean theorems, not an unrestricted sextic result. Both verifier entry points unchanged.

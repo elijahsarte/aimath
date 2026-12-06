@@ -148,6 +148,9 @@ public import Goodman.Global.SexticFourDeficitRatio
 public import Goodman.Global.ElevenNearBalanceReduction
 public import Goodman.Global.SexticComplexBoundaryRatio
 
+public import Goodman.Global.TargetAdjustedGrowth
+public import Goodman.Global.SexticCenteredMoments
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1556,3 +1559,24 @@ public import Goodman.Global.SexticComplexBoundaryRatio
 #check Goodman.four_complex_reciprocal_half_ratio
 #print axioms Goodman.quartic_aligned_half_boundary_ratio
 #check Goodman.quartic_aligned_half_boundary_ratio
+
+#print axioms Goodman.target_adjusted_step
+#check Goodman.target_adjusted_step
+#print axioms Goodman.target_adjusted_iterated
+#check Goodman.target_adjusted_iterated
+#print axioms Goodman.target_adjusted_cross
+#check Goodman.target_adjusted_cross
+#print axioms Goodman.reciprocal_second_centered_identity
+#check Goodman.reciprocal_second_centered_identity
+#print axioms Goodman.reciprocal_third_centered_identity
+#check Goodman.reciprocal_third_centered_identity
+#print axioms Goodman.reciprocal_six_norm_sum
+#check Goodman.reciprocal_six_norm_sum
+#print axioms Goodman.reciprocal_second_centered_bound
+#check Goodman.reciprocal_second_centered_bound
+#print axioms Goodman.reciprocal_centered_pair_multiplier
+#check Goodman.reciprocal_centered_pair_multiplier
+#print axioms Goodman.reciprocal_third_centered_bound
+#check Goodman.reciprocal_third_centered_bound
+#print axioms Goodman.reciprocal_fourth_expression_centered
+#check Goodman.reciprocal_fourth_expression_centered

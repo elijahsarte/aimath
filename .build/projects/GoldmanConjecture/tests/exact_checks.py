@@ -3273,6 +3273,45 @@ def revision77_checks():
     print(f'PASS: {exact} exact eleven-factor deficits; {dual} dual domination checks; {jets} jet comparisons; {single} complex factor ratios; {quad} complex quartic ratio checks (total {total})')
     return total
 
+def revision78_checks():
+    from itertools import combinations, product
+    adj=cross=ident=concentrated=phase=0
+    def aw(p,k,n): return d(p,k,n)*(n*n-k*k)
+    for p in range(1,26):
+        for n in range(p+1,p+9):
+            for t in range(6):
+                g=prod(Q(n+p+j+1,n-p+j) for j in range(t))
+                for k in range(1,p+1):
+                    assert aw(p,k,n+t)==g*aw(p,k,n);adj+=1
+                    assert aw(p,k,n+t)*aw(p,p,n)==aw(p,k,n)*aw(p,p,n+t);cross+=1
+    def add(a,b):return (a[0]+b[0],a[1]+b[1])
+    def scale(a,c):return (a[0]*c,a[1]*c)
+    def sub(a,b):return add(a,scale(b,-1))
+    def mul(a,b):return (a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0])
+    def sq(a):return a[0]**2+a[1]**2
+    def sm(xs):
+        s=(Q(0),Q(0))
+        for x in xs:s=add(s,x)
+        return s
+    pts=[(Q(x,10),Q(y,10)) for x in range(5,11) for y in range(-8,9) if x*x+y*y<=100]
+    for roots in product(pts,pts[::7],pts[::11],pts[::13]):
+        s=sm(roots);s2=mul(s,s);s3=mul(s2,s)
+        e2=sm(mul(roots[i],roots[j]) for i,j in combinations(range(4),2))
+        e3=sm(mul(mul(roots[i],roots[j]),roots[k]) for i,j,k in combinations(range(4),3))
+        pairs=[(sub(roots[i],roots[j]),sm(roots[k] for k in range(4) if k not in (i,j))) for i,j in combinations(range(4),2)]
+        x=sub(e2,scale(s2,Q(3,8)));y=sub(e3,scale(s3,Q(1,16)))
+        assert x==scale(sm(mul(z,z) for z,w in pairs),Q(-1,8))
+        assert y==scale(sm(mul(mul(z,z),add(scale(s,Q(1,48)),scale(w,Q(1,12)))) for z,w in pairs),-1);ident+=2
+        if sq(s)<=Q(49,4):continue
+        assert sq(x)<Q(15,32)**2 and sq(y)<Q(15,16)**2;concentrated+=2
+        for u,r in [((Q(1,4),Q(0)),Q(1,4)),((Q(0),Q(1,5)),Q(1,5)),((Q(3,20),Q(1,5)),Q(1,4))]:
+            assert sq(u)==r*r
+            z=sub(sub(e2,mul(u,e3)),mul(s2,sub((Q(3,8),Q(0)),scale(mul(u,s),Q(1,16)))))
+            assert z==sub(x,mul(u,y)) and sq(z)<(Q(15,32)+Q(15,16)*r)**2;phase+=1
+    total=adj+cross+ident+concentrated+phase
+    print(f'PASS: {adj} adjusted target identities; {cross} cross separations; {ident} centered moment identities; {concentrated} concentrated moment bounds; {phase} fourth expression bounds (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3347,3 +3386,4 @@ if __name__=='__main__':
     revision74_checks()
     revision76_checks()
     revision77_checks()
+    revision78_checks()

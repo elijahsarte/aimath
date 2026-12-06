@@ -2912,6 +2912,55 @@ def revision65_checks():
     print(f'PASS: {count} exact first-row weight certificates; {identities} signed balance identities (total {total})')
     return total
 
+def revision67_checks():
+    # Independent recurrence and closed-form weight agreement, exact signed balances.
+    def rows(M,W,V,K,H,J,L,T,U,B):
+        return (B-769*H+1023*J+351*K-769*L-M+255*T+U-97*V-82*W,9*B-268*H+501*J+83*K-522*L+247*T+8*U-14*V-13*W,36*B-70*H+198*J+13*K-303*L+219*T+28*U-V-W,84*B-12*H+58*J+K-140*L+163*T+56*U,126*B-H+11*J-47*L+93*T+70*U,126*B+J-10*L+37*T+56*U,84*B-L+9*T+28*U,36*B+T+8*U,9*B+U,B)
+    def weights(r):
+        r=Q(r)
+        return rows(1,r,r*(r-1)/2,*(prod(r+j for j in range(k))/F(k) for k in range(3,10)))
+    certificates={(7, 1): (1, 1, [71610, 26579, 8204, 1961, 318, 21, -4]), (7, 2): (1, 1, [174344, 54658, 9331, -1460, -1519, -454, -60]), (7, 3): (1, 1, [314176, 13183, -65912, -48464, -18880, -4225, -440]), (7, 4): (1, 1, [150684, -519944, -537697, -301088, -105889, -22232, -2170]), (8, 1): (1, 1, [163762, 65968, 22393, 6034, 1171, 124, -8, -6]), (8, 2): (1, 1, [353488, 90260, -8510, -23689, -13556, -4504, -902, -91]), (8, 3): (1, 1, [404652, -357936, -496885, -334376, -147319, -43376, -7914, -696]), (9, 1): (1, 1, [341632, 143430, 49784, 13077, 2090, -36, -130, -41, -8]), (9, 2): (2, 1, [295848, 5384, -92774, -84223, -45887, -17242, -4462, -739, -63]), (10, 1): (2, 1, [326372, 133994, 40707, 5512, -2667, -2261, -892, -226, -39, -5]), (10, 2): (1, 1, [588732, -793974, -1167536, -926833, -522302, -219359, -68324, -15175, -2198, -165])}
+    count=identities=transfers=0
+    for (p,i),(scale,den,vec) in certificates.items():
+        ds=[]
+        for k,v in enumerate(vec,1):
+            b=[int(j==k) for j in range(p+1)]
+            for _ in range(8): b=[sum(b[:j+1]) for j in range(p+1)]
+            U=sum((p+1-j)*x for j,x in enumerate(b))
+            e=b+[U+sum(b),U]+[0]*8
+            for _ in range(8): e=[e[0]]+[e[j-1]+e[j] for j in range(1,len(e))]
+            w=weights(p+1-k)[i-1]
+            assert e[p+i]==w
+            ds.append(w-d(p,k,p+i))
+            assert ds[-1]==Q(scale,den)*v
+            count+=1
+        for t in range(41):
+            for h in range(7):
+                b=[Q((t+h*k*k)%23,5) for k in range(1,p+1)]
+                assert sum(x*y for x,y in zip(ds,b))==Q(scale,den)*sum(x*y for x,y in zip(vec,b))
+                identities+=1
+    # Check exact coefficient transfers under the normalized two-quadratic factorization.
+    def mulpoly(a,b):
+        c=[Q(0)]*(len(a)+len(b)-1)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b): c[i+j]+=x*y
+        return c
+    for a in (Q(0),Q(3,4),Q(7,8),Q(1)):
+        for A in (Q(0),Q(3,4),Q(7,8),Q(1)):
+            for b in (a*a,1):
+                for B in (A*A,1):
+                    q=mulpoly([1,2*a,b],[1,2*A,B])
+                    for t in range(1,9):
+                        u=Q(t,25); P=mulpoly([0,-u,1],q)
+                        assert q[0]==1 and q[1]==2*(a+A) and q[2]==b+B+4*a*A and q[3]==2*(a*B+A*b)
+                        assert abs(P[1])==u and abs(P[2])==abs(1-u*2*(a+A))
+                        assert abs(P[4])==abs(b+B+4*a*A-u*2*(a*B+A*b))
+                        assert d(2,1,4)==16 and d(2,2,4)==10
+                        transfers+=1
+    total=count+identities+transfers
+    print(f'PASS: {count} exact deficit weights; {identities} signed balance identities; {transfers} normalized coefficient transfers (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -2976,3 +3025,4 @@ if __name__=='__main__':
     revision63_checks()
     revision64_checks()
     revision65_checks()
+    revision67_checks()

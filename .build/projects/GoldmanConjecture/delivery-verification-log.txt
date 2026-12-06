@@ -1,6 +1,7 @@
-R65 archive inspection: stale exact_checks.py and verify_build.py hashes confirmed.
-R64 replay: 10207 PASS
-R65 replay: 3369 PASS
-Aggregate fail-closed diagnostic test: PASS
-Final ZIP controlled-file digests, audit names and available prior overlay digests checked.
-No local Lean verification or full arithmetic suite claimed.
+R66 host strict PASS: 124 sources, 698 audits.
+R67 new exact group PASS: 3759.
+Static exact/audit coverage PASS: 64 groups, 714 audit names.
+Simulated Python-only routing/failure/status isolation PASS.
+Actual incomplete-checkout and optimized-assertions rejection PASS.
+Static coverage negative tests PASS.
+No local full gate or kernel verification claimed.

@@ -1,13 +1,15 @@
-# GoodmanResearch — revision 66 (integrity repair patch)
+# GoodmanResearch — revision 67 (hybrid verification and research patch)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R65 (or R64) project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R66 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
 ```
+
+For the dashboard candidate-only gate: `python -X utf8 verify_python.py`. This never runs Lean and does not constitute certification.
 
 Uses global Python (standard library only), global Elan/Lake and Git; no venv. Pinned Lean and Mathlib `v4.37.0-rc1`, matching the Bloch toolchain. On first setup the verifier resolves existing global tools, attempts Elan installation through winget if necessary, installs the pinned toolchain, resolves Lake packages, and downloads Mathlib cache. Git must already be installed. If winget cannot install Elan, install from https://github.com/leanprover/elan/releases and rerun. This archive is an incremental source patch, not a full checkout or offline distribution of Lean/Mathlib binaries. Internet is needed for first setup unless dependencies are already present. Do not remove `.lake` or `lake-manifest.json` between revisions. `--offline` disables downloading; `--check-only` runs only Python tests and integrity checks, and is explicitly not certification.
 
@@ -469,3 +471,14 @@ Local exact checks: replay R64 10207, new R65 3369. Expected 124 sources, 698 au
 ## Revision 66 — manifest integrity repair
 
 R65 stopped before compilation: its archive contained stale SHA-256 entries for tests/exact_checks.py and verify_build.py. R66 recomputes every included manifest-controlled file hash from final bytes, then reopens the finished ZIP and verifies all controlled entries. The verifier now reports every missing or altered file with hashes rather than stopping at the first. No mathematical source, audit statement, arithmetic test, or dependency pin changed from R65. Apply over R65 or R64 and run the usual command.
+
+
+## Revision 67 — hybrid Python-only gate and lower-valence ten-factor advances
+
+Host R66: full strict PASS, 124 Lean sources, 698 standard-axiom audits, 4 updated / 120 unchanged / 0 absent, 41.28 s Lake build, 157.60 s full arithmetic suite. R66 is the latest kernel-certified revision.
+
+The dashboard requested a genuine root verify_python.py entry point. It calls the same python_preflight used by verify_build.py (manifest hashes, source inventory and forbidden-shortcut scan, static audit schedule and exact-group coverage, exact rational arithmetic suite and existing build-flow checks). Assertions cannot be disabled. Candidate-only results use verification-python-status.json and verification-python-log.txt and never resolve or invoke Lean; they do not change full verification status, proof files, or promote any formal result. The full verifier retains strict build warning/error handling and complete actual axiom audit. No per-certificate cache was implemented; exact groups still rerun in either gate.
+
+TenNearLowerDeficits provides 11 signed exact-degree exceptional row bounds and four sufficient all-row balance theorems for p=7,8,9,10. SexticConjugateTransfer transfers the already certified real conjugate fourth-row scalar bound to the actual polynomial with explicit normalized coefficient/evaluation assumptions and exterior degree/root hypotheses. It does not prove the general complex sextic. All R66 mathematical source bytes preserved except audit imports/list.
+
+Local: 3759 new exact checks (90 weight certificates, 3157 balance identities, 512 normalized coefficient transfers); static coverage 64 exact groups and 714 audit names; simulated candidate routing/failure propagation/full-status isolation; actual fail-closed incomplete-source and disabled-assertion tests; negative coverage tests. Complete checkout and Lean unavailable locally: full Python gate and Lean gate not claimed for R67. Apply over R66. Expected 126 Lean sources and 714 audits.

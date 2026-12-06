@@ -127,6 +127,8 @@ public import Goodman.Global.SexticBoundaryTransfer
 public import Goodman.Global.TenNearCutoff
 public import Goodman.Global.SexticQuarterCrossings
 public import Goodman.Global.TenNearFirstDeficits
+public import Goodman.Global.TenNearLowerDeficits
+public import Goodman.Global.SexticConjugateTransfer
 
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
@@ -1294,3 +1296,36 @@ public import Goodman.Global.TenNearFirstDeficits
 #check Goodman.valence_13_degree_23_first_balanced
 #check Goodman.valence_13_degree_23_goodman_balanced_exact
 #check Goodman.valence_13_degree_23_counterexample_region_exact
+
+#print axioms Goodman.valence_7_degree_17_row_8_balanced
+#print axioms Goodman.valence_7_degree_17_row_9_balanced
+#print axioms Goodman.valence_7_degree_17_row_10_balanced
+#print axioms Goodman.valence_7_degree_17_row_11_balanced
+#print axioms Goodman.valence_7_degree_17_goodman_all_balances
+#print axioms Goodman.valence_8_degree_18_row_9_balanced
+#print axioms Goodman.valence_8_degree_18_row_10_balanced
+#print axioms Goodman.valence_8_degree_18_row_11_balanced
+#print axioms Goodman.valence_8_degree_18_goodman_all_balances
+#print axioms Goodman.valence_9_degree_19_row_10_balanced
+#print axioms Goodman.valence_9_degree_19_row_11_balanced
+#print axioms Goodman.valence_9_degree_19_goodman_all_balances
+#print axioms Goodman.valence_10_degree_20_row_11_balanced
+#print axioms Goodman.valence_10_degree_20_row_12_balanced
+#print axioms Goodman.valence_10_degree_20_goodman_all_balances
+#print axioms Goodman.bivalent_sextic_conjugate_fourth_transfer
+#check Goodman.valence_7_degree_17_row_8_balanced
+#check Goodman.valence_7_degree_17_row_9_balanced
+#check Goodman.valence_7_degree_17_row_10_balanced
+#check Goodman.valence_7_degree_17_row_11_balanced
+#check Goodman.valence_7_degree_17_goodman_all_balances
+#check Goodman.valence_8_degree_18_row_9_balanced
+#check Goodman.valence_8_degree_18_row_10_balanced
+#check Goodman.valence_8_degree_18_row_11_balanced
+#check Goodman.valence_8_degree_18_goodman_all_balances
+#check Goodman.valence_9_degree_19_row_10_balanced
+#check Goodman.valence_9_degree_19_row_11_balanced
+#check Goodman.valence_9_degree_19_goodman_all_balances
+#check Goodman.valence_10_degree_20_row_11_balanced
+#check Goodman.valence_10_degree_20_row_12_balanced
+#check Goodman.valence_10_degree_20_goodman_all_balances
+#check Goodman.bivalent_sextic_conjugate_fourth_transfer

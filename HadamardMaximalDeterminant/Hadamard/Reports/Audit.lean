@@ -125,6 +125,11 @@ public import Hadamard.Bounds.VarianceEighthGlobal
 public import Hadamard.Bounds.VarianceEighthRecordGlobal
 public import Hadamard.Construction.PaleyMonoid
 
+public import Hadamard.Bounds.WeightedProjection
+public import Hadamard.Bounds.ExceptionalCount
+public import Hadamard.Certificates.EditedTemplate40
+public import Hadamard.Certificates.EditedTemplate41
+
 #print axioms Hadamard.sign_sq
 #print axioms Hadamard.gram_apply
 #print axioms Hadamard.gram_diag
@@ -621,3 +626,23 @@ public import Hadamard.Construction.PaleyMonoid
 #print axioms Hadamard.order23_above_record_parity_total_cap
 #print axioms Hadamard.orthogonal_power_exists
 #print axioms Hadamard.paley_monoid_maximum
+
+#print axioms Hadamard.weightedProjection23_det
+#print axioms Hadamard.weightedProjection23_diag
+#print axioms Hadamard.weightedProjection23_trace
+#print axioms Hadamard.weightedProjection23_budget
+#print axioms Hadamard.order23_weighted_pair_first_upper
+#print axioms Hadamard.order23_weighted_pair_upper
+#print axioms Hadamard.order23_above_record_pair_square_cap
+#print axioms Hadamard.mod_four_exceptional_penalty
+#print axioms Hadamard.gram23_exceptional_frobenius
+#print axioms Hadamard.order23_above_record_exceptional_budget
+#print axioms Hadamard.order23_above_record_exceptional_count
+#print axioms Hadamard.editedQuad40_expansion
+#print axioms Hadamard.editedProfile40_modular
+#print axioms Hadamard.editedInverse40
+#print axioms Hadamard.no_editedGram40
+#print axioms Hadamard.editedQuad41_expansion
+#print axioms Hadamard.editedProfile41_modular
+#print axioms Hadamard.editedInverse41
+#print axioms Hadamard.no_editedGram41

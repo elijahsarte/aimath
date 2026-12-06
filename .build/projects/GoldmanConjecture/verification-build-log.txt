@@ -54,16 +54,16 @@ PASS: 235 finite eight/seven-factor weights; 528 split-envelope identities; 4123
 PASS: 592 sixth moment identities; 8288 signed seven-factor row comparisons; 9303 uniform weight comparisons; 65 linear sample bounds; 84500 mixed-root crossing comparisons; 36400 wider real-root crossing comparisons (total 139148)
 PASS: 4572 bounded polynomial certificate checks; 9 small-index binomial gaps; 10381 seven-factor weight comparisons; 910 asymmetric quadratic bounds; 165620 asymmetric crossing comparisons (total 181492)
 PASS: 576 seventh moment identities; 9216 signed eight-factor rows; 21904 uniform weight comparisons; 200 first-row gaps; 26037 tail-ratio comparisons; 169260 late crossing checks (total 227193)
-EXIT CODE: 0 (184.81s)
+EXIT CODE: 0 (121.97s)
 > C:\Users\elija\AppData\Local\Programs\Python\Python312\python.exe -X utf8 C:\Users\elija\Documents\aimath\.workspaces\GoldmanConjecture\tests\build_flow_checks.py
 PASS: 13 simulated build-flow and audit checks (not a real Lake build)
-EXIT CODE: 0 (0.41s)
+EXIT CODE: 0 (0.31s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\elan.EXE toolchain install leanprover/lean4:v4.37.0-rc1
 info: toolchain 'leanprover/lean4:v4.37.0-rc1' is already installed
-EXIT CODE: 0 (0.09s)
+EXIT CODE: 0 (0.08s)
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE env lean --version
 Lean (version 4.37.0-rc1, x86_64-w64-windows-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
-EXIT CODE: 0 (60.55s)
+EXIT CODE: 0 (53.44s)
 BUILD MODE: one incremental Lake build; LEAN_NUM_THREADS=2
 > C:\Users\elija\AppData\Local\Microsoft\WinGet\Links\lake.EXE build Goodman
 ℹ [18485/18489] Replayed Goodman.Reports.Audit
@@ -1146,9 +1146,9 @@ info: Goodman/Reports/Audit.lean:802:0: Goodman.late_mixed_exterior_sextic_not_b
   (hc1 : c ≤ 1) (hd : 3 / 5 ≤ d) (hd1 : d ≤ 1) (ha : 15 / 16 ≤ a) (ha1 : a ≤ 1) (hab : a ^ 2 ≤ b) (hb1 : b ≤ 1) :
   ¬Goodman.AtMostValent 2 fun z => z * (z - ↑u) * (1 + ↑c * z) * (1 + ↑d * z) * (1 + 2 * ↑a * z + ↑b * z ^ 2)
 Build completed successfully (18489 jobs).
-EXIT CODE: 0 (470.50s)
+EXIT CODE: 0 (365.05s)
 BUILD ARTIFACTS: 0 new/updated, 99 unchanged, 0 absent (project .olean files; timestamp/size comparison)
-BUILD WALL TIME: 471.77s
+BUILD WALL TIME: 366.20s
 AUDIT: validated complete axiom output from the single Lake build
 PASS: 475 declarations audited; standard Lean axioms only
 === CERTIFIED STATUS ===

@@ -36,19 +36,13 @@ theorem conjugate_quartic_low_coeffs (Q : Polynomial ℂ) (v w V W : ℂ)
   have h0 : (1 : Polynomial ℂ).coeff 0 = 1 := by simp
   have h1 : (1 : Polynomial ℂ).coeff 1 = 0 := by
     change (C (1 : ℂ)).coeff 1 = 0
-    first
-    | exact coeff_C_of_ne_zero (by decide : (1 : ℕ) ≠ 0)
-    | rw [coeff_C, if_neg (by decide : (1 : ℕ) ≠ 0)]
+    exact coeff_C_of_ne_zero (by decide : (1 : ℕ) ≠ 0)
   have h2 : (1 : Polynomial ℂ).coeff 2 = 0 := by
     change (C (1 : ℂ)).coeff 2 = 0
-    first
-    | exact coeff_C_of_ne_zero (by decide : (2 : ℕ) ≠ 0)
-    | rw [coeff_C, if_neg (by decide : (2 : ℕ) ≠ 0)]
+    exact coeff_C_of_ne_zero (by decide : (2 : ℕ) ≠ 0)
   have h3 : (1 : Polynomial ℂ).coeff 3 = 0 := by
     change (C (1 : ℂ)).coeff 3 = 0
-    first
-    | exact coeff_C_of_ne_zero (by decide : (3 : ℕ) ≠ 0)
-    | rw [coeff_C, if_neg (by decide : (3 : ℕ) ≠ 0)]
+    exact coeff_C_of_ne_zero (by decide : (3 : ℕ) ≠ 0)
   obtain ⟨hr0,hr1,hr2,hr3⟩ := hR
   change R.coeff 0 = _ at hr0
   change R.coeff 1 = _ at hr1

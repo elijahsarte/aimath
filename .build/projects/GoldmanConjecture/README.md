@@ -1,9 +1,9 @@
-# GoodmanResearch — revision 72 (direct coefficient repair and sharp target-growth patch)
+# GoodmanResearch — revision 73 (warning cleanup and iterated target growth)
 
 **Target:** the unrestricted A. W. Goodman conjecture for all analytic at-most-p-valent functions in the open unit disk. Drive folder spelling: `MathGPT/Goldman` (intentional). No proof of the unrestricted conjecture is claimed.
 
 ## Start
-For this incremental patch, overlay the ZIP contents directly onto the existing R71 project directory, preserving unchanged files. From that directory:
+For this incremental patch, overlay the ZIP contents directly onto the existing R72 project directory, preserving unchanged files. From that directory:
 
 ```powershell
 python -X utf8 verify_build.py
@@ -529,3 +529,10 @@ Local: 3462 new exact checks (420 tail comparisons, 42 signed weight identities,
 R71 host: arithmetic PASS (182.30 s), ElevenNearFirstDeficits compiled, SexticConjugateFactorization failed on three positive-index coefficients of the constant polynomial one. The repair uses a direct typed constant-coefficient lemma, with an explicit `coeff_C`/`if_neg` rewrite fallback, avoiding broad simplification. All compiled mathematical sources are preserved.
 
 The new general target-index theorem bounds `(n+p) D(p,k,n) <= (n+1-p) D(p,k,n+1)` for `0<k<=p<n`, via the exact cross-gap `(p-k)(p+k)(2n+1)` and the certified target recurrence. The division form is also supplied. The bound is sharp at `k=p` (checked exactly in Python; no new Lean equality theorem claimed). This is a reusable weight comparison, not a new unrestricted coefficient inequality. R72 exact group passes; Lean verification pending. Last strict checkpoint R66.
+
+
+## Revision 73 — warning cleanup and iterated target growth
+
+R72 host: all 132 Lean sources compiled, 760 scheduled audit declarations, 7 linter warnings (six unreachable/unused fallback warnings and one unused push_cast). Strict gate rejected warnings; last strict checkpoint R66. Remove only those redundant tactics, retaining the successful direct coefficient lemma. All remaining prior mathematical modules are byte-identical. R72 uniform eleven-factor and normalized conjugate fourth-row theorems compiled.
+
+New candidate results: the recursive product of sharp diagonal ratios is nonnegative and lower-bounds all successive target weight growth, hence also the full weighted Goodman majorant for arbitrary target offsets. Python independently checks the closed binomial quotient, diagonal equality, all input weights and nonnegative weighted sums; the closed binomial quotient and exact equality are not new Lean theorems in this revision. No unrestricted coefficient conjecture is claimed. New Lean proofs await host verification.

@@ -137,6 +137,8 @@ public import Goodman.Global.SexticConjugateTransfer
 
 public import Goodman.Global.TargetRatioSharp
 
+public import Goodman.Global.TargetGrowthIterated
+
 #print axioms Goodman.atMostValent_one_of_injOn
 #print axioms Goodman.d_nonneg
 #print axioms Goodman.grinshpan_rational_step
@@ -1433,3 +1435,12 @@ public import Goodman.Global.TargetRatioSharp
 #check Goodman.d_target_sharp_growth
 #print axioms Goodman.d_target_sharp_ratio
 #check Goodman.d_target_sharp_ratio
+
+#print axioms Goodman.targetGrowthFactor
+#check Goodman.targetGrowthFactor
+#print axioms Goodman.target_growth_factor_nonneg
+#check Goodman.target_growth_factor_nonneg
+#print axioms Goodman.d_target_iterated_growth
+#check Goodman.d_target_iterated_growth
+#print axioms Goodman.bound_target_iterated_growth
+#check Goodman.bound_target_iterated_growth

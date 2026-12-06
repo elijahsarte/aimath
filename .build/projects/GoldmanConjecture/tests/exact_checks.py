@@ -3128,6 +3128,32 @@ def revision72_checks():
     print(f'PASS: {gap} exact cross gaps; {ratio} sharp target growth comparisons; {diagonal} diagonal equalities (total {total})')
     return total
 
+def revision73_checks():
+    factors=weights=diagonal=majorants=0
+    for p in range(1,21):
+        for n in range(p+1,p+7):
+            g=Q(1)
+            base=[d(p,k,n) for k in range(1,p+1)]
+            for t in range(0,13):
+                if t:
+                    j=n+t-1
+                    g*=Q(j+p,j+1-p)
+                assert g==Q(comb(n+t+p-1,2*p-1),comb(n+p-1,2*p-1))>0
+                factors+=1
+                dest=[d(p,k,n+t) for k in range(1,p+1)]
+                for x,y in zip(base,dest):
+                    assert g*x<=y
+                    weights+=1
+                assert g*base[-1]==dest[-1]
+                diagonal+=1
+                for seed in range(4):
+                    b=[Q((k*(seed+1)+t)%9,seed+1) for k in range(1,p+1)]
+                    assert g*sum(x*a for x,a in zip(base,b))<=sum(y*a for y,a in zip(dest,b))
+                    majorants+=1
+    total=factors+weights+diagonal+majorants
+    print(f'PASS: {factors} closed growth products; {weights} iterated weight bounds; {diagonal} diagonal equalities; {majorants} majorant bounds (total {total})')
+    return total
+
 if __name__=='__main__':
     run()
     revision3_checks()
@@ -3198,3 +3224,4 @@ if __name__=='__main__':
     revision70_checks()
     revision71_checks()
     revision72_checks()
+    revision73_checks()

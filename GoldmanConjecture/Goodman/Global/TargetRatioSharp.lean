@@ -30,7 +30,6 @@ theorem d_target_sharp_growth (p k n : ℕ) (hk : 0 < k) (hkp : k ≤ p) (hn : p
       ((n : ℝ)+1-p)*((n : ℝ)+p+1)*((n : ℝ)^2-(k : ℝ)^2) := by
     nlinarith only [target_ratio_cross_gap (p : ℝ) (k : ℝ) (n : ℝ),hg]
   have he := d_target_step_identity p k n hk hkp hn
-  push_cast at he
   have he' := congrArg (fun x : ℝ => x*((n : ℝ)+1-p)) he
   have hh := mul_le_mul_of_nonneg_right hcross (d_nonneg p k n hkp hn)
   by_contra h

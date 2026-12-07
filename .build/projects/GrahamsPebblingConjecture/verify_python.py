@@ -1,4 +1,4 @@
-"""Python-only certificate gate for the repository or a prepared Lake workspace."""
+"""Standalone exact certificate gate for the repository or a prepared Lake workspace."""
 
 import sys
 from pathlib import Path
@@ -12,7 +12,9 @@ from aimath_verification import Cache
 
 
 def verify_all(accelerate_cuts=False):
+    from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight
+    from factor_transfer_checks import verify_factor_transfer
     from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
     from potential_checks import verify_potential
@@ -40,9 +42,12 @@ def verify_all(accelerate_cuts=False):
         verify_square_ten_targets(4)
     for deletions in (11, 12, 13):
         verify_large_targets(deletions)
+    verify_eleven_cut_targets()
+    verify_factor_transfer()
     verify_path_spectrum()
     verify_square_paths(5)
     verify_square_paths(6)
+    verify_square_paths(7)
     verify_potential()
 
 

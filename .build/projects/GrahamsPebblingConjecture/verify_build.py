@@ -14,7 +14,8 @@ from verify_python import HERE, REPO, SOURCES, verify_all
 
 MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential",
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
-           "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements")
+           "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
+           "ApexPackets", "LinearDemands")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -33,6 +34,8 @@ THEOREMS = (
     "walk_weight_delivers", "path_weight_solves", "path_transfers_solve", "relay_discount_packets",
     "small_fringe_solves_core", "weighted_pebble_balance", "legal_batch_produces", "replay_batches_produces",
     "replay_batches_solves", "lemke_encoded_plan_solves", "plan_requirements_solve",
+    "discounted_walk_packet", "apex_intermediate_solves", "linear_demands_from_bounded", "linear_root_credit",
+    "independent_fiber_delivery",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -57,6 +60,8 @@ def snapshot():
                "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "square_cut_search.py",
                "nine_cut_checks.py", "square_paths.py", "potential_checks.py",
                "ten_cut_checks.py", "ten_cut_accelerated.py", "ten_cut_acceleration.c", "wide_cut_frontier.py",
+               "eleven_cut_targets.py", "wide_cut_acceleration.c", "factor_transfer_checks.py",
+               "apex_packets.py", "plan_requirements.py",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
@@ -117,6 +122,7 @@ def main():
         checks, count = witness_declarations()
         audit.write_text("import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
                          "import CoreFeeding\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
+                         "import ApexPackets\nimport LinearDemands\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

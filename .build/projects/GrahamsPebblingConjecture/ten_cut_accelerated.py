@@ -15,7 +15,7 @@ from ten_cut_checks import verify_detached_target, verify_square_ten_fragments
 from verify_python import Cache, HERE
 
 
-def build_checker(output):
+def build_checker(output, source="ten_cut_acceleration.c"):
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     prefix = Path(subprocess.check_output(["elan", "run", pin, "lean", "--print-prefix"],
                                           encoding="utf-8").strip())
@@ -28,7 +28,7 @@ def build_checker(output):
         if not compiler.is_file():
             compiler = "clang"
         options.append("-fPIC")
-    subprocess.run([str(compiler), *options, "-o", str(output), str(HERE / "ten_cut_acceleration.c")],
+    subprocess.run([str(compiler), *options, "-o", str(output), str(HERE / source)],
                    check=True)
     lib = CDLL(str(output))
     lib.easy_cut.argtypes = (c_uint64, c_uint64, POINTER(c_uint64))

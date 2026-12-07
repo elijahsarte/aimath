@@ -11,4 +11,4 @@ rev = "v4.37.0-rc1"
 name = "PebblingResearch"
 roots = ["Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "NearClique",
          "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers", "RelayDiscount",
-         "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements"]
+         "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements", "ApexPackets", "LinearDemands"]

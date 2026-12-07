@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 from time import monotonic
 
+from apex_packets import discounted_plan
 from finite_checks import LEMKE, solver
 from geodesic_demands import geodesic_move_plan, replay_plan
+from plan_requirements import PlanPool
 from six_cut_checks import sites
 from square_cut_search import square_geometry, square_symmetries
 from verify_python import Cache, HERE
@@ -95,7 +97,8 @@ def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
     cap = tuple((1 << d) - 1 for d in distance[root])
     if sum(sorted(cap, reverse=True)[:support]) < MASS:
         return {"paths": 0, "nodes": 1, "mean": 1, "paths_solve": 0,
-                "shorter_paths": 0, "relay_solves": 0, "demand_solves": 0, "exact_solves": 0}
+                "shorter_paths": 0, "relay_solves": 0, "discount_solves": 0,
+                "demand_solves": 0, "exact_solves": 0}
 
     geodesics = paths_to_root(adjacency, distance[root], root)
     backbone = tuple(path for v, d in enumerate(distance[root]) if d == depth for path in geodesics(v))
@@ -122,13 +125,26 @@ def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
                             key=cap.__getitem__, reverse=True))
     impossible = mean_budget + len(backbone) * MASS * limit + 1
     stats = {"paths": len(backbone), "nodes": 0, "mean": 0, "paths_solve": 0,
-             "shorter_paths": 0, "relay_solves": 0, "demand_solves": 0, "exact_solves": 0}
+             "shorter_paths": 0, "relay_solves": 0, "discount_solves": 0,
+             "demand_solves": 0, "exact_solves": 0}
     stabilizer = tuple(p for p in symmetries if p[root] == root)
     followers = []
     for v in vertices:
         followers.append(tuple(sorted({p[v] for p in stabilizer if p[v] != v})))
         stabilizer = tuple(p for p in stabilizer if p[v] == v)
     bounds = list(cap)
+    apex = vertices[0]
+    on_apex_paths = tuple(v for v in vertices[1:] if distance[apex][v] + distance[root][v] == depth)
+    pool = PlanPool(adjacency, root)
+    suffix_capacity = None
+
+    def capacity_by_support():
+        profile = [0] * (support + 1)
+        suffixes = [profile]
+        for v in reversed(vertices):
+            profile = [0] + [max(profile[s], bounds[v] + profile[s - 1]) for s in range(1, support + 1)]
+            suffixes.append(profile)
+        return tuple(reversed(suffixes))
 
     @cache
     def minimum(i, mass, used):
@@ -154,22 +170,35 @@ def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
     def finish(assigned):
         if via_two_edges(assigned, adjacency, distance, root):
             return "relay_solves"
-        if any(sum(price(v, count, path) for v, count in assigned) >= limit
-               for path in other_paths()):
-            return "shorter_paths"
         cfg = dict(assigned)
         stock = tuple(cfg.get(v, 0) for v in range(ORDER))
         moves = certificates.get((root, stock)) if certificates else None
         if moves is None:
-            moves = geodesic_move_plan(adjacency, distance, root, stock)
+            moves = pool.find(stock)
         if moves is not None:
             replay_plan(adjacency, root, stock, moves)
             return "demand_solves"
+        moves = discounted_plan(adjacency, distance, root, stock)
+        if moves is not None:
+            replay_plan(adjacency, root, stock, moves)
+            pool.add(moves)
+            return "discount_solves"
+        moves = geodesic_move_plan(adjacency, distance, root, stock)
+        if moves is not None:
+            replay_plan(adjacency, root, stock, moves)
+            pool.add(moves)
+            return "demand_solves"
+        if any(sum(price(v, count, path) for v, count in assigned) >= limit
+               for path in other_paths()):
+            return "shorter_paths"
         if not exact()(stock):
             raise ValueError(("Unsolved placement in the support slice", root, support, assigned))
         return "exact_solves"
 
     def verify(i, mass, used, mean, vector, assigned):
+        nonlocal suffix_capacity
+        if suffix_capacity is not None and mass > suffix_capacity[i][used]:
+            return
         completion = minimum(i, mass, used)
         if completion == impossible:
             return
@@ -187,9 +216,19 @@ def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
         # A lexicographically largest image under the root stabilizer has
         # no larger coordinate among vertices interchangeable at this step.
         saved = tuple((j, bounds[j]) for j in followers[i])
+        tighten_apex = i == 0 and limit == MASS
         for q in range(min(bounds[v], mass - used + 1) + 1):
+            if tighten_apex:
+                # If q at the apex and c at an intermediate site buy at
+                # least 64 in apex units, the two stocks solve along the path.
+                for j, bound in saved:
+                    bounds[j] = bound
+                for u in on_apex_paths:
+                    bounds[u] = min(cap[u], (MASS - q - 1) >> distance[apex][u])
             for j, bound in saved:
-                bounds[j] = min(bound, q)
+                bounds[j] = min(bounds[j] if tighten_apex else bound, q)
+            if tighten_apex:
+                suffix_capacity = capacity_by_support()
             if q:
                 verify(i + 1, mass - q, used - 1, mean + vertical[v][q],
                        vector + packed[v][q], (*assigned, (v, q)))
@@ -197,6 +236,10 @@ def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
                 verify(i + 1, mass, used, mean, vector, assigned)
         for j, bound in saved:
             bounds[j] = bound
+        if tighten_apex:
+            suffix_capacity = None
+            for u in on_apex_paths:
+                bounds[u] = cap[u]
 
     verify(0, MASS, support, 0, 0, ())
     return stats
@@ -230,6 +273,8 @@ def verify_square_paths(support, root=None):
         "square graph and its symmetries": HERE / "square_cut_search.py",
         "factor edges and fallback move enumeration": HERE / "finite_checks.py",
         "distance-decreasing move plans and replay": HERE / "geodesic_demands.py",
+        "endpoint discounts and packet plans": HERE / "apex_packets.py",
+        "dominance tests for move plans": HERE / "plan_requirements.py",
         "bit masks": HERE / "support_checks.py",
         "set-bit iteration": HERE / "six_cut_checks.py",
     }
@@ -240,7 +285,8 @@ def verify_square_paths(support, root=None):
         certificates = read_move_certificates(witness_file, adjacency, support)
 
     def valid(row):
-        outcomes = ("mean", "paths_solve", "shorter_paths", "relay_solves", "demand_solves", "exact_solves")
+        outcomes = ("mean", "paths_solve", "shorter_paths", "relay_solves", "discount_solves",
+                    "demand_solves", "exact_solves")
         if row["nodes"] < sum(row[name] for name in outcomes):
             raise ValueError("Incomplete search coverage")
         return row["nodes"] > 0 and all(v >= 0 for v in row.values())

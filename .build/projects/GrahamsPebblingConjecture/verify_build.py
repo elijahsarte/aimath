@@ -12,12 +12,14 @@ from pathlib import Path
 from verify_python import HERE, REPO, SOURCES, verify
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting")
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
-    "small_counterexample",
+    "small_counterexample", "full_layer_route", "gather_legal", "dense_root_sufficient",
+    "subconfig_of_size", "two_from_double", "dense_product_exact", "bounded_complement_exact",
+    "matching_deleted_clique_exact",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -77,7 +79,7 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import Lifting\n" + "".join(f"#print axioms Pebbling.{name}\n"
+        audit.write_text("import Lifting\nimport Dense\n" + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS), encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
         for name in THEOREMS:

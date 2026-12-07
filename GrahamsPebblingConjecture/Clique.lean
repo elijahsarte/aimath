@@ -13,11 +13,12 @@ variable {V I : Type*} [DecidableEq V] [DecidableEq I]
 
 abbrev withClique (G : SimpleGraph V) (I : Type*) := G □ (⊤ : SimpleGraph I)
 
-theorem full_layer_solves {G : SimpleGraph V} (hg : G.Connected) (C : Config (V × I))
-    {x r : V} {i j t : I} (pair : 2 ≤ C (x, i)) (full : ∀ v, 1 ≤ C (v, j)) :
-    Solvable (withClique G I) C (r, t) := by
+theorem full_layer_route {G : SimpleGraph V} {H : SimpleGraph I} (hg : G.Connected)
+    (C : Config (V × I)) {x r : V} {i j t : I} (first : i = j ∨ H.Adj i j)
+    (last : j = t ∨ H.Adj j t) (pair : 2 ≤ C (x, i)) (full : ∀ v, 1 ≤ C (v, j)) :
+    Solvable (G □ H) C (r, t) := by
   let ones : Config V := fun _ => 1
-  have start : Produces (withClique G I) C (layer j (ones + pile x 1)) := by
+  have start : Produces (G □ H) C (layer j (ones + pile x 1)) := by
     rw [layer_add, layer_pile]
     by_cases hij : i = j
     · subst i
@@ -31,8 +32,8 @@ theorem full_layer_solves {G : SimpleGraph V} (hg : G.Connected) (C : Config (V 
           simp_all [layer, ones, pile, Prod.ext_iff]
       exact (Produces.of_le available).trans
         ((Produces.of_le (le_refl (layer j ones))).add
-          (Produces.move (boxProd_adj_right.mpr ((top_adj i j).mpr hij))))
-  have route := (occupied_path hg x r).layer (⊤ : SimpleGraph I) j
+          (Produces.move (boxProd_adj_right.mpr (first.resolve_left hij))))
+  have route := (occupied_path hg x r).layer H j
   rw [layer_pile] at route
   apply (start.trans route).trans
   by_cases hj : j = t
@@ -40,7 +41,13 @@ theorem full_layer_solves {G : SimpleGraph V} (hg : G.Connected) (C : Config (V 
     apply Produces.of_le
     intro z
     by_cases hz : z = (r, j) <;> simp [pile, hz]
-  · exact Produces.move (boxProd_adj_right.mpr ((top_adj j t).mpr hj))
+  · exact Produces.move (boxProd_adj_right.mpr (last.resolve_left hj))
+
+theorem full_layer_solves {G : SimpleGraph V} (hg : G.Connected) (C : Config (V × I))
+    {x r : V} {i j t : I} (pair : 2 ≤ C (x, i)) (full : ∀ v, 1 ≤ C (v, j)) :
+    Solvable (withClique G I) C (r, t) :=
+  full_layer_route hg C ((eq_or_ne i j).imp_right (top_adj i j).mpr)
+    ((eq_or_ne j t).imp_right (top_adj j t).mpr) pair full
 
 variable [Fintype V] [Fintype I]
 
@@ -80,7 +87,7 @@ theorem compress_legal (G : SimpleGraph V) (C : Config (V × I)) (t : I) :
     · simp [Finset.sum_apply, pile, layer, Prod.ext_iff, hj]
   rwa [source, dest] at assembled
 
-private theorem at_most_one_with_hole {α : Type*} [Fintype α] [DecidableEq α]
+theorem at_most_one_with_hole {α : Type*} [Fintype α] [DecidableEq α]
     (f : α → ℕ) (h : ∀ a, f a ≤ 1) {x : α} (hx : f x = 0) :
     ∑ a, f a ≤ Fintype.card α - 1 := by
   have split := Finset.sum_erase_add univ f (mem_univ x)
@@ -89,7 +96,7 @@ private theorem at_most_one_with_hole {α : Type*} [Fintype α] [DecidableEq α]
   simpa using bound
 
 omit [Fintype V] in
-private theorem root_present {G : SimpleGraph V} {C : Config V} {r : V}
+theorem root_present {G : SimpleGraph V} {C : Config V} {r : V}
     (h : 0 < C r) : Solvable G C r := by
   apply Produces.of_le
   intro w

@@ -73,6 +73,20 @@ Across the three graphs this accounts for 154,440 base root/placement pairs, 274
 
 Cusack, Green, Bekmetjev and Powers classify all 22 eight-vertex Lemke graphs, each containing one of these three as a spanning subgraph. Adding edges preserves every legal solution, and the product still has \(8n\) vertices. Hence the same equality follows for all 22 using that published classification. With Chung’s clique theorem for graphs satisfying the two-pebbling property and the absence of smaller Lemke graphs, Graham’s inequality follows for every connected factor on at most eight vertices paired with a clique. [Cusack, Green, Bekmetjev and Powers](https://cusack.hope.edu/Papers/Graph%20Pebbling%20Algorithms.pdf) · [Chung, *Pebbling in hypercubes*](https://doi.org/10.1137/0402041)
 
+## Products with a dense second factor
+
+Let \(H\) have \(n\) vertices, write \(N[t]\) for a closed neighborhood, and put \(m_t=\min_i |N[t]\cap N[i]|\). Let \(p\) and \(q\) suffice to place one and two pebbles respectively at \(r\) in \(G\). Every configuration with at least \(n|V(G)|\) pebbles solves the target \((r,t)\) if
+
+$$
+m_t^2>2\bigl[(p-1)+(|N[t]|-1)(q-1)\bigr].
+$$
+
+**Proof.** If a placement of that size fails, the target is empty and some pile contains a pair. Suppose this pair lies in layer \(i\). Every layer \(j\in N[i]\cap N[t]\) must have a hole. A fully occupied such layer admits a transfer from the pair, a walk to \(r\) through occupied vertices of \(G\), and a final move to the target. Thus at least \(m_t\) sites are empty. If \(B\) is the total number of disjoint pairs in the initial piles, its total size is \(2B\) plus the number of odd piles. Every empty site subtracts at least one from the maximum possible number of odd piles. Hence \(m_t\le 2B\).
+
+Write \(b_i\) for the disjoint pairs in layer \(i\). For each \(j\in N[t]\), the pairs in all layers \(i\in N[j]\) can supply \(\sum_{i\in N[j]} b_i\) pebbles in layer \(j\). If \(j=t\), that sum is at most \(p-1\). At another neighbor it is at most \(q-1\), since two pebbles at \((r,j)\) reach the target. Summing these inequalities counts \(b_i\) exactly \(|N[t]\cap N[i]|\) times. It follows that \(m_tB\le(p-1)+(|N[t]|-1)(q-1)\), which contradicts the displayed criterion.
+
+If \(d\ge1\) and every vertex of \(H\) has at most \(d\) nonneighbors other than itself, the product has **exact** pebbling number \(n|V(G)|\) whenever \(n\ge3d+2(q-1)\), with uniform \(p=\pi(G)\le q\). Indeed, for \(s=|N[t]|\) one has \(m_t\ge s-d\) and \(s\ge 2d+2(q-1)\) at this threshold. Substituting \(s=2d+2(q-1)+e\) leaves a strictly positive margin of \(d^2+2(q-p)+e(2d+2(q-1)+e)\). Two disjoint subconfigurations of size \(p\) give \(q=2p\). In particular **deleting any matching from a clique still gives exact product order for \(n\ge4\pi(G)+1\)**. The common-neighborhood criterion often gives a better bound when the actual neighborhoods are known. Czygrinow and Hurlbert also prove eventual Class 0 for products of two high-minimum-degree graphs. The bound here allows any connected first factor and uses its rooted pebbling demands. [Czygrinow and Hurlbert, Theorem 7](https://arxiv.org/pdf/math/0406156)
+
 ## The attached research
 
 The archive contains seven PDFs and six distinct papers. The two Pleanmani copies differ in the publisher cover and running text. Their mathematical text agrees. Here \(q\) counts occupied vertices and \(o\) counts odd piles. The two-pebbling property guarantees two pebbles at the root when \(|C|+q>2\pi(G)\). Its odd version assumes \(|C|+o>2\pi(G)\).
@@ -92,4 +106,6 @@ The 2017 preprint’s Problem 3.3 asks about equal and consecutive half-lengths.
 
 Run `python .build/projects/GrahamsPebblingConjecture/verify_python.py` for exact finite coverage, or `python .build/projects/GrahamsPebblingConjecture/verify_build.py` from the repository for the full gate. The latter checks pinned dependencies, source integrity, Lean warnings and the named theorems’ axiom closures. It uses the repository’s shared verification cache. The first finite run validated 24 root certificates and one aggregate checker in 8.45 seconds. The subsequent full gate reused the aggregate check, completed in 31.61 seconds and reported only `propext`, `Classical.choice` and `Quot.sound` for the 12 audited theorems.
 
-The reduction relies on the ability to transfer every discarded pair into the target column in one move. In a general second factor, source and target columns can be nonadjacent. In particular these clique results leave \(L_0\square L_0\) unresolved. The 2024 bilevel computation on products of eight-vertex Lemke graphs covers initial support of size at most four. [Pulaj, Wood and Yerger](https://arxiv.org/abs/2411.19314)
+The dense-factor cycle checked 26,705 relay-incidence identities on all labeled graphs through order five. The full Lean gate then certified the dense criterion, the bounded-complement theorem and the matching-deleted clique corollary. It audited 20 results across five modules in 32.83 seconds without warnings, using only the three standard axioms above. There was one aggregate Python cache hit, zero invalidations, and 8.17 seconds of estimated finite verification time saved.
+
+The clique reduction relies on the ability to transfer every discarded pair into the target column in one move. In a general second factor, source and target columns can be nonadjacent. The dense-factor criterion supplies an alternative when enough common neighbors are available. Both arguments leave \(L_0\square L_0\) unresolved. The 2024 bilevel computation on products of eight-vertex Lemke graphs covers initial support of size at most four. [Pulaj, Wood and Yerger](https://arxiv.org/abs/2411.19314)

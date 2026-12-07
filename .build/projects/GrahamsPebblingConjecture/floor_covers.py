@@ -61,14 +61,31 @@ def core_order(factor, root, first, second):
         if len(a) == 2 and clique(factor, a) and small_cycle(factor, b):
             verify_small_core(len(b), True)
             return 2 * len(b)
-    if len(first) == len(second) == 5 and small_cycle(factor, first) and small_cycle(factor, second):
-        # Herscovici and Higgins, The pebbling number of C5 × C5.
-        return 25
+    if small_cycle(factor, first) and small_cycle(factor, second):
+        # Herscovici, Graham’s pebbling conjecture on products of cycles.
+        verify_small_core(len(first), False)
+        verify_small_core(len(second), False)
+        return len(first) * len(second)
     for a, b, base_root, center in ((first, second, x, y), (second, first, y, x)):
         if all(v == center or v in factor[center] for v in b):
             verify_donor_factor(factor, a, base_root)
             return len(a) * len(b)
     raise ValueError(("Uncertified rooted core", first, second))
+
+
+@cache
+def verify_fringe_core(adjacency, factor, root, points):
+    first = tuple(sorted({v // 8 for v in points}))
+    second = tuple(sorted({v % 8 for v in points}))
+    if len(points) == len(first) * len(second):
+        core_order(factor, root, first, second)
+        return
+    if len(points) > 5:
+        raise ValueError(("Uncertified nonrectangular core", root, points))
+    induced = tuple(tuple(i for i, u in enumerate(points) if u in adjacency[v]) for v in points)
+    rooted = solver(induced, points.index(root), 1)
+    if not all(rooted(stock) for stock in compositions(len(points), len(points))):
+        raise ValueError(("Rooted nonrectangular core bound failed", root, points))
 
 
 def feature(adjacency, factor, distance, root, spec):
@@ -96,11 +113,10 @@ def feature(adjacency, factor, distance, root, spec):
         if len(weight) != ORDER or weight[root] != 0 or any(type(x) is not int or x < 0 for x in weight):
             raise ValueError("Invalid integral weight row")
         peak = max(weight)
-        core = {v for v, w in enumerate(weight) if w == peak} | {root}
-        first = tuple(sorted({v // 8 for v in core}))
-        second = tuple(sorted({v % 8 for v in core}))
-        if not peak or core_order(factor, root, first, second) != len(core):
-            raise ValueError("The maximum-weight core does not span its rectangle")
+        if not peak:
+            raise ValueError("The weight row has no positive coefficient")
+        core = tuple(v for v, w in enumerate(weight) if w == peak or v == root)
+        verify_fringe_core(adjacency, factor, root, core)
         if any(0 < w < peak and not any(weight[u] >= 2 * w for u in adjacency[v])
                for v, w in enumerate(weight)):
             raise ValueError("A positive fringe weight cannot send toward the core")
@@ -158,7 +174,7 @@ def verify_floor_covers():
         answer = cache_db.verify("certificate", f"pebbling/square/floor-cover/{root}/{i}",
                                  {"edges": LEMKE[0], "root": root, "terms": terms, "supports": supports},
                                  compute, validate=lambda row: row == supports and bool(row), files=files,
-                                 assumptions=["Herscovici and Higgins, pebbling number 25 of the C5 square"],
+                                 assumptions=["Herscovici, Graham’s inequality for products of cycles"],
                                  complete=True, configuration={"mass": MASS})
         results.setdefault(root, set()).update(answer)
     print(f"Weighted floors certify { {r: sorted(s) for r, s in results.items()} }.", flush=True)

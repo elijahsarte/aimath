@@ -50,18 +50,18 @@ theorem occupied_walk_solves {G : SimpleGraph V} {C : Config V} {x z : V}
 
 /-- Each path deposits one pebble at the common endpoint. Their initial stocks
 are disjoint except that a shared source may supply four pebbles. -/
-theorem two_paths_cross_hole {G : SimpleGraph V} {C : Config V} {x y z r : V}
+theorem two_paths_produce_pair {G : SimpleGraph V} {C : Config V} {x y z : V}
     (p : G.Walk x z) (q : G.Walk y z) (hp : p.IsPath) (hq : q.IsPath)
     (share : ∀ v ∈ p.support.dropLast, v ∈ q.support.dropLast → v = x ∧ x = y)
     (occupied : ∀ v, v ∈ p.support.dropLast ∨ v ∈ q.support.dropLast → 1 ≤ C v)
-    (hx : 2 ≤ C x) (hy : 2 ≤ C y) (same : x = y → 4 ≤ C x)
-    (finish : G.Adj z r) : Solvable G C r := by
+    (hx : 2 ≤ C x) (hy : 2 ≤ C y) (same : x = y → 4 ≤ C x) :
+    Produces G C (pile z 2) := by
   have join : pile z 1 + pile z 1 = pile z 2 := by
     ext v
     by_cases hv : v = z <;> simp [pile, hv]
   have route := (walk_to_empty p).add (walk_to_empty q)
   rw [join] at route
-  apply Produces.trans _ (route.trans (Produces.move finish))
+  apply Produces.trans _ route
   apply Produces.of_le
   intro v
   let b := p.support.dropLast.count v
@@ -99,6 +99,14 @@ theorem two_paths_cross_hole {G : SimpleGraph V} {C : Config V} {x y z r : V}
     simp only [pile, hvx, hvy, ite_false]
     omega
 
+theorem two_paths_cross_hole {G : SimpleGraph V} {C : Config V} {x y z r : V}
+    (p : G.Walk x z) (q : G.Walk y z) (hp : p.IsPath) (hq : q.IsPath)
+    (share : ∀ v ∈ p.support.dropLast, v ∈ q.support.dropLast → v = x ∧ x = y)
+    (occupied : ∀ v, v ∈ p.support.dropLast ∨ v ∈ q.support.dropLast → 1 ≤ C v)
+    (hx : 2 ≤ C x) (hy : 2 ≤ C y) (same : x = y → 4 ≤ C x)
+    (finish : G.Adj z r) : Solvable G C r :=
+  (two_paths_produce_pair p q hp hq share occupied hx hy same).trans (Produces.move finish)
+
 /-- Four pebbles can cross one empty neighbor and start an occupied route. -/
 theorem stack_crosses_hole {G : SimpleGraph V} {C : Config V} {x z a r : V}
     (first : G.Adj x z) (second : G.Adj z a) (p : G.Walk a r) (hp : p.IsPath)
@@ -119,5 +127,33 @@ theorem stack_crosses_hole {G : SimpleGraph V} {C : Config V} {x z a r : V}
     by_cases h : 0 < stock v
     · exact count.trans (occupied v (List.count_pos_iff.mp h))
     · omega
+
+/-- Eight pebbles on an edge can put four at either endpoint. -/
+theorem edge_collects_four {G : SimpleGraph V} {x y : V} (edge : G.Adj x y) (p q : ℕ)
+    (budget : 8 ≤ p + q) :
+    Produces G (pile x p + pile y q) (pile y 4) := by
+  have exactBudget : 4 ≤ q + p / 2 := by omega
+  have start : pile x (2 * (p / 2)) ≤ pile x p := by
+    intro v
+    by_cases hv : v = x <;> simp [pile, hv]
+    omega
+  have route := ((Produces.of_le (G := G) start).trans (Produces.pairs edge (p / 2))).add
+    (Produces.of_le (le_refl (pile y q)))
+  apply route.trans
+  apply Produces.of_le
+  intro v
+  by_cases hv : v = y <;> simp [pile, hv]
+  omega
+
+/-- A pair at the relay starts a route through a vertex occupied by one pebble. -/
+theorem relay_crosses_occupied_edge {G : SimpleGraph V} {z a r : V}
+    (first : G.Adj z a) (last : G.Adj a r) :
+    Solvable G (pile z 2 + pile a 1) r := by
+  have two : pile a 1 + pile a 1 = pile a 2 := by
+    ext v
+    by_cases hv : v = a <;> simp [pile, hv]
+  have route := (Produces.move first).add (Produces.of_le (le_refl (pile a 1)))
+  rw [two] at route
+  exact route.trans (Produces.move last)
 
 end Pebbling

@@ -20,8 +20,9 @@ THEOREMS = (
     "small_counterexample", "full_layer_route", "gather_legal", "dense_root_sufficient",
     "subconfig_of_size", "two_from_double", "dense_product_exact", "bounded_complement_exact",
     "matching_deleted_clique_exact", "exact_donor_bound", "minimal_clique_counterexample",
-    "clique_from_two_layers", "walk_to_empty", "occupied_walk_solves", "two_paths_cross_hole",
-    "stack_crosses_hole",
+    "clique_from_two_layers", "walk_to_empty", "occupied_walk_solves", "two_paths_produce_pair",
+    "two_paths_cross_hole", "stack_crosses_hole", "edge_collects_four",
+    "relay_crosses_occupied_edge",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -42,7 +43,8 @@ def snapshot():
         if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
-    support = {"finite_checks.py", "nine_checks.py", "lemke9.txt", "support_checks.py",
+    support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
+               "support_checks.py", "six_cut_checks.py",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}

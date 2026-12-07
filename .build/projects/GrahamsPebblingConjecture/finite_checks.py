@@ -1,4 +1,4 @@
-"""Exact small obstructions for the three minimal eight-vertex Lemke graphs."""
+"""Exact finite checks for clique products of graphs of small order."""
 
 from collections import deque
 from functools import lru_cache
@@ -90,8 +90,7 @@ def solver(rows, root, demand):
     return reaches
 
 
-def rooted_check(edges, root):
-    n = 8
+def rooted_check(edges, root, n=8):
     rows = adjacency(n, ((u - 1, v - 1) for u, v in edges))
     one = solver(rows, root, 1)
     base_count = 0
@@ -117,8 +116,8 @@ def rooted_check(edges, root):
     product = solver(prism(rows), root, 1)
     extensions = 0
     for state in exceptional:
-        if sum(a // 2 for a in state) < 4:
-            raise ValueError(("Two exceptional layers might coexist", root, state))
+        if 2 * (1 + sum(a // 2 for a in state)) <= n:
+            raise ValueError(("The exact-size reduction allows two exceptional donors", root, state))
         surplus = 2 * n - sum(state)
         if surplus < 0:
             continue
@@ -136,18 +135,18 @@ def rooted_check(edges, root):
                 exceptional=exceptional, extensions=extensions)
 
 
-def validate_root(result, root):
-    if (result["root"] != root + 1 or result["base"] != comb(15, 7)
-            or result["profiles"] != comb(16, 7)):
+def validate_root(result, root, n=8):
+    if (result["root"] != root + 1 or result["base"] != comb(2 * n - 1, n - 1)
+            or result["profiles"] != comb(2 * n, n - 1)):
         raise ValueError("Root or composition coverage mismatch")
     required = 0
     for state in result["exceptional"]:
-        if (len(state) != 8 or any(a < 0 or (a and a % 2 == 0) for a in state)
-                or sum((a + 1) // 2 for a in state) != 9
-                or sum(a // 2 for a in state) < 4):
+        if (len(state) != n or any(a < 0 or (a and a % 2 == 0) for a in state)
+                or sum((a + 1) // 2 for a in state) != n + 1
+                or 2 * (1 + sum(a // 2 for a in state)) <= n):
             raise ValueError("Invalid exceptional profile")
-        if sum(state) <= 16:
-            required += comb(31 - sum(state), 15)
+        if sum(state) <= 2 * n:
+            required += comb(4 * n - 1 - sum(state), 2 * n - 1)
     if len(set(result["exceptional"])) != len(result["exceptional"]) or result["extensions"] != required:
         raise ValueError("Exception or prism coverage mismatch")
     return True

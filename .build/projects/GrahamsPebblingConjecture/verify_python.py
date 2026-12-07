@@ -67,5 +67,12 @@ def verify():
     return graphs
 
 
-if __name__ == "__main__":
+def verify_all():
+    from nine_checks import verify_nine
+
     verify()
+    verify_nine()
+
+
+if __name__ == "__main__":
+    verify_all()

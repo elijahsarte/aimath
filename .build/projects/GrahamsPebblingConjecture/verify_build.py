@@ -9,17 +9,18 @@ import tempfile
 import time
 from pathlib import Path
 
-from verify_python import HERE, REPO, SOURCES, verify
+from verify_python import HERE, REPO, SOURCES, verify_all
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense")
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
     "small_counterexample", "full_layer_route", "gather_legal", "dense_root_sufficient",
     "subconfig_of_size", "two_from_double", "dense_product_exact", "bounded_complement_exact",
-    "matching_deleted_clique_exact",
+    "matching_deleted_clique_exact", "exact_donor_bound", "minimal_clique_counterexample",
+    "clique_from_two_layers",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -40,7 +41,7 @@ def snapshot():
         if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
-    support = {"finite_checks.py", "verify_python.py", "verify_build.py",
+    support = {"finite_checks.py", "nine_checks.py", "lemke9.txt", "verify_python.py", "verify_build.py",
                "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
@@ -49,7 +50,7 @@ def snapshot():
 def main():
     start = time.monotonic()
     before = snapshot()
-    verify()
+    verify_all()
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
     packages = HERE / manifest["packagesDir"]
@@ -79,7 +80,7 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import Lifting\nimport Dense\n" + "".join(f"#print axioms Pebbling.{name}\n"
+        audit.write_text("import Minimal\n" + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS), encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
         for name in THEOREMS:

@@ -7,7 +7,7 @@ open Finset SimpleGraph
 variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
 
 omit [Fintype V] [Fintype I] in
-private theorem donor_two {G : SimpleGraph V} (C : Config (V × I)) (r : V) {i t : I}
+theorem donor_two {G : SimpleGraph V} (C : Config (V × I)) (r : V) {i t : I}
     (hi : i ≠ t) (h : Produces G (fun v => C (v, i)) (pile r 2)) :
     Solvable (withClique G I) C (r, t) := by
   have supply : layer i (fun v => C (v, i)) ≤ C := by

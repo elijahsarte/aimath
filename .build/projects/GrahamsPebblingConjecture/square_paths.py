@@ -2,10 +2,12 @@
 
 import argparse
 from functools import cache
+import json
 from pathlib import Path
 from time import monotonic
 
 from finite_checks import LEMKE, solver
+from geodesic_demands import geodesic_move_plan, replay_plan
 from six_cut_checks import sites
 from square_cut_search import square_geometry, square_symmetries
 from verify_python import Cache, HERE
@@ -44,6 +46,22 @@ def distances_from(adjacency, root):
     return tuple(distance)
 
 
+def paths_to_root(adjacency, height, root):
+    @cache
+    def geodesics(v):
+        if v == root:
+            return ((root,),)
+        return tuple((v, *tail) for w in adjacency[v] if height[w] + 1 == height[v]
+                     for tail in geodesics(w))
+
+    return geodesics
+
+
+def path_price(count, distances, path, weights):
+    # Each source spends only its own stock at one destination on the path.
+    return max((count >> distances[z]) * weights[z] for z in path)
+
+
 def via_two_edges(assigned, adjacency, distance, root):
     """A large pile can pair its exports with the odd stock in common neighbors."""
     stock = dict(assigned)
@@ -70,28 +88,21 @@ def two_edge_relays(adjacency, source):
     return tuple(relays.items())
 
 
-def root_path_check(adjacency, root, support, symmetries=()):
+def root_path_check(adjacency, root, support, symmetries=(), certificates=None):
     distance = tuple(distances_from(adjacency, v) for v in range(ORDER))
     depth = max(distance[root])
     limit = 1 << depth
     cap = tuple((1 << d) - 1 for d in distance[root])
     if sum(sorted(cap, reverse=True)[:support]) < MASS:
         return {"paths": 0, "nodes": 1, "mean": 1, "paths_solve": 0,
-                "shorter_paths": 0, "relay_solves": 0, "exact_solves": 0}
+                "shorter_paths": 0, "relay_solves": 0, "demand_solves": 0, "exact_solves": 0}
 
-    @cache
-    def geodesics(v):
-        if v == root:
-            return ((root,),)
-        return tuple((v, *tail) for w in adjacency[v] if distance[root][w] + 1 == distance[root][v]
-                     for tail in geodesics(w))
-
+    geodesics = paths_to_root(adjacency, distance[root], root)
     backbone = tuple(path for v, d in enumerate(distance[root]) if d == depth for path in geodesics(v))
+    weights = tuple(1 << (depth - d) for d in distance[root])
 
     def price(v, count, path):
-        # The source spends only its own stock. At a chosen path vertex z
-        # each delivered pebble contributes 2**(depth - distance(root,z)).
-        return max((count >> distance[v][z]) << (depth - distance[root][z]) for z in path)
+        return path_price(count, distance[v], path, weights)
 
     # No path price exceeds MASS*limit, so the marked bit in each digit
     # reports its comparison independently of all the neighboring digits.
@@ -111,7 +122,7 @@ def root_path_check(adjacency, root, support, symmetries=()):
                             key=cap.__getitem__, reverse=True))
     impossible = mean_budget + len(backbone) * MASS * limit + 1
     stats = {"paths": len(backbone), "nodes": 0, "mean": 0, "paths_solve": 0,
-             "shorter_paths": 0, "relay_solves": 0, "exact_solves": 0}
+             "shorter_paths": 0, "relay_solves": 0, "demand_solves": 0, "exact_solves": 0}
     stabilizer = tuple(p for p in symmetries if p[root] == root)
     followers = []
     for v in vertices:
@@ -140,6 +151,24 @@ def root_path_check(adjacency, root, support, symmetries=()):
     def exact():
         return solver(adjacency, root, 1)
 
+    def finish(assigned):
+        if via_two_edges(assigned, adjacency, distance, root):
+            return "relay_solves"
+        if any(sum(price(v, count, path) for v, count in assigned) >= limit
+               for path in other_paths()):
+            return "shorter_paths"
+        cfg = dict(assigned)
+        stock = tuple(cfg.get(v, 0) for v in range(ORDER))
+        moves = certificates.get((root, stock)) if certificates else None
+        if moves is None:
+            moves = geodesic_move_plan(adjacency, distance, root, stock)
+        if moves is not None:
+            replay_plan(adjacency, root, stock, moves)
+            return "demand_solves"
+        if not exact()(stock):
+            raise ValueError(("Unsolved placement in the support slice", root, support, assigned))
+        return "exact_solves"
+
     def verify(i, mass, used, mean, vector, assigned):
         completion = minimum(i, mass, used)
         if completion == impossible:
@@ -152,16 +181,7 @@ def root_path_check(adjacency, root, support, symmetries=()):
             stats["mean"] += 1
             return
         if used == 0:
-            if via_two_edges(assigned, adjacency, distance, root):
-                stats["relay_solves"] += 1
-            elif any(sum(price(v, count, path) for v, count in assigned) >= limit
-                     for path in other_paths()):
-                stats["shorter_paths"] += 1
-            else:
-                cfg = dict(assigned)
-                if not exact()(tuple(cfg.get(v, 0) for v in range(ORDER))):
-                    raise ValueError(("Unsolved placement in the support slice", root, support, assigned))
-                stats["exact_solves"] += 1
+            stats[finish(assigned)] += 1
             return
         v = vertices[i]
         # A lexicographically largest image under the root stabilizer has
@@ -182,6 +202,22 @@ def root_path_check(adjacency, root, support, symmetries=()):
     return stats
 
 
+def read_move_certificates(path, adjacency, support):
+    certificates = {}
+    for root, placement, moves in json.loads(path.read_text(encoding="utf-8")):
+        cfg = dict(placement)
+        if (not 0 <= root < ORDER or len(placement) != support or len(cfg) != support
+                or sum(cfg.values()) != MASS or any(not 0 <= v < ORDER or q < 1 for v, q in cfg.items())):
+            raise ValueError(("Invalid stock for a move certificate", root, placement))
+        stock = tuple(cfg.get(v, 0) for v in range(ORDER))
+        key = root, stock
+        if key in certificates:
+            raise ValueError(("Duplicate move certificate", root, placement))
+        replay_plan(adjacency, root, stock, moves)
+        certificates[key] = moves
+    return certificates
+
+
 def verify_square_paths(support, root=None):
     if not 1 <= support <= MASS:
         raise ValueError("Support is outside the square")
@@ -193,12 +229,18 @@ def verify_square_paths(support, root=None):
         "exact support and shortest-path search": Path(__file__).resolve(),
         "square graph and its symmetries": HERE / "square_cut_search.py",
         "factor edges and fallback move enumeration": HERE / "finite_checks.py",
+        "distance-decreasing move plans and replay": HERE / "geodesic_demands.py",
         "bit masks": HERE / "support_checks.py",
         "set-bit iteration": HERE / "six_cut_checks.py",
     }
+    certificates = None
+    if support == 6:
+        witness_file = HERE / "support6_moves.json"
+        files["support-six move certificates"] = witness_file
+        certificates = read_move_certificates(witness_file, adjacency, support)
 
     def valid(row):
-        outcomes = ("mean", "paths_solve", "shorter_paths", "relay_solves", "exact_solves")
+        outcomes = ("mean", "paths_solve", "shorter_paths", "relay_solves", "demand_solves", "exact_solves")
         if row["nodes"] < sum(row[name] for name in outcomes):
             raise ValueError("Incomplete search coverage")
         return row["nodes"] > 0 and all(v >= 0 for v in row.values())
@@ -206,7 +248,7 @@ def verify_square_paths(support, root=None):
     results = {}
     for r in roots:
         def compute():
-            return root_path_check(adjacency, r, support, symmetries)
+            return root_path_check(adjacency, r, support, symmetries, certificates)
 
         row = cache_db.verify("certificate", f"pebbling/square/support/{support}/root/{r}",
                               {"edges": LEMKE[0], "root": r, "support": support, "mass": MASS},

@@ -31,13 +31,13 @@ def transpose_mask(mask):
     return sum(1 << (8 * (v % 8) + v // 8) for v in (b.bit_length() - 1 for b in sites(mask)))
 
 
-def ordered_extensions(factor, component, boundary):
+def ordered_extensions(factor, component, boundary, cut_size=None):
     """Each extra deletion set has an orbit member ordered on both sets of twins."""
     row_before = equal_line_predecessors(factor, component, boundary)
     column_before = equal_line_predecessors(factor, transpose_mask(component), transpose_mask(boundary))
     ordered_columns = tuple((j, k) for j, k in enumerate(column_before) if k is not None)
     unused = ALL_SITES ^ (component | boundary)
-    extra = CUT_SIZE - boundary.bit_count()
+    extra = (CUT_SIZE if cut_size is None else cut_size) - boundary.bit_count()
     row_masks = []
     for i, row in enumerate(ROWS):
         open_sites = tuple(v >> (8 * i) for v in sites(unused & row))

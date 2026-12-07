@@ -14,7 +14,7 @@ from verify_python import HERE, REPO, SOURCES, verify_all
 
 MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential",
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
-           "RelayDiscount")
+           "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -31,6 +31,8 @@ THEOREMS = (
     "packets_along_walk", "feed_three_across_edge", "meeting_walks_solve", "excess_supplies_pairs",
     "eight_pebbles_split", "feed_core_excess", "original_square_order_lower", "original_square_target",
     "walk_weight_delivers", "path_weight_solves", "path_transfers_solve", "relay_discount_packets",
+    "small_fringe_solves_core", "weighted_pebble_balance", "legal_batch_produces", "replay_batches_produces",
+    "replay_batches_solves", "lemke_encoded_plan_solves", "plan_requirements_solve",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -54,9 +56,21 @@ def snapshot():
     support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
                "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "square_cut_search.py",
                "nine_cut_checks.py", "square_paths.py", "potential_checks.py",
+               "ten_cut_checks.py", "ten_cut_accelerated.py", "ten_cut_acceleration.c", "wide_cut_frontier.py",
+               "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+
+
+def witness_declarations():
+    def lean_list(rows):
+        return "[" + ", ".join("(" + ", ".join(map(str, row)) + ")" for row in rows) + "]"
+
+    witnesses = json.loads((HERE / "support6_moves.json").read_text(encoding="utf-8"))
+    checks = [f"example : Pebbling.lemkePlanAccepts {root} {lean_list(stock)} {lean_list(moves)} = true := by decide"
+              for root, stock, moves in witnesses]
+    return "\n".join(checks) + "\n", len(checks)
 
 
 def main():
@@ -70,7 +84,7 @@ def main():
                     for u, v in re.findall(r"\((\d+), (\d+)\)", edges[1])) if edges else ()
     if entries != LEMKE[0]:
         raise ValueError("Lean and Python original Lemke edge lists differ")
-    verify_all()
+    verify_all(accelerate_cuts=True)
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
     packages = HERE / manifest["packagesDir"]
@@ -100,10 +114,11 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import NearClique\nimport PathTransfers\nimport OriginalLemke\nimport RelayDiscount\n"
-                         "import CoreFeeding\nimport Potential\n"
+        checks, count = witness_declarations()
+        audit.write_text("import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
+                         "import CoreFeeding\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
-                         for name in THEOREMS), encoding="utf-8")
+                         for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
         for name in THEOREMS:
             match = re.search(rf"'Pebbling\.{name}' (?:depends on axioms:\s*\[([^]]*)\]|"
@@ -114,6 +129,7 @@ def main():
             if not axioms <= STANDARD_AXIOMS:
                 raise ValueError(f"Unexpected axioms for {name}: {axioms}")
         print(report)
+        print(f"Kernel replayed {count} concrete support-six move plans without warnings", flush=True)
     if before != snapshot():
         raise RuntimeError("Research inputs changed during verification")
     print(f"Verified {len(MODULES)} modules, {len(THEOREMS)} named results, and source integrity "

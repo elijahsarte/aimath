@@ -120,6 +120,28 @@ With exactly six deletions, every disconnected survivor has component sizes \((1
 
 For six deletions the verifier generates cuts from the boundaries of connected sets. Every component off the intact rows and columns lies in a box of rows and columns whose closed neighborhoods are entirely touched by the deletions. The code enumerates every nonempty subset of the maximal such boxes and checks every size-six superset of its boundary that leaves the component intact. This covers all separators, including those formed by enlarging a smaller cut. The check found **59,890** separators from 921,615 distinct candidate subsets, with 16 of the 59,906 relay checks requiring an omission. The exact run took 22.67 seconds. The cumulative gate audited 30 Lean results in seven modules in 45.36 seconds without warnings or extra axioms and reused three exact Python aggregate certificates, saving an estimated 319.06 seconds. The eight-vertex clique verifier now has its own module so adding independent checks to the entry point does not invalidate its cached certificates.
 
+## A parity potential and an obstruction to reducing to Class 0
+
+Assign each vertex \(v\) a pair coefficient \(2w_v\) and an odd-remainder coefficient \(o_v\), with \(0\le o_v\le w_v\). Define
+
+$$
+\Phi(C)=\sum_v \left(2w_v\lfloor C(v)/2\rfloor + o_v(C(v)\bmod 2)\right).
+$$
+
+Removing two pebbles at \(x\) costs \(2w_x\). Adding one at \(y\) gains either \(o_y\) or \(2w_y-o_y\), depending on the preceding parity. Thus \(\Phi\) is nonincreasing if each directed edge \(xy\) satisfies \(2w_y\le 2w_x+o_y\). A solvable placement has \(\Phi(C)\ge o_r\). This recovers the usual linear distance-weight condition when \(o_v=w_v\). It also allows odd remainders to be free at a local distance maximum. [Hurlbert, distance weights](https://glennhurlbert.github.io/Papers/WFLGPpub.pdf)
+
+At a root of eccentricity \(d>0\), use \(w_v=2^{d-\operatorname{dist}(v,r)}\). Assign \(o_v=0\) at the set \(T\) of local distance maxima and \(o_v=w_v\) elsewhere. A local maximum has no neighbor farther from the root. Place \(2^d-1\) pebbles on a farthest vertex and one on each other member of \(T\). Its potential is \(2^d-2\), giving
+
+$$
+\pi(G,r)\ \ge\ 2^d+|T|-1.
+$$
+
+The same argument applies to nonnegative integer heights that change by at most one on an edge, with a root of height \(d\) and marked height peaks including a height-zero vertex. In a product, the sets of local distance maxima multiply under Cartesian product, so this lower bound by itself cannot contradict the product of the two corresponding rooted lower bounds.
+
+A potential reduction of Graham's conjecture would give every graph \(G\) a Class 0 enlargement on \(\pi(G)\) vertices together with a retraction to \(G\). The graph map may send an edge to a single vertex or to an edge. For example, replacing vertices by cliques and each original edge by a complete bipartite graph between its two fibers gives such a map. The six-cycle obstructs this approach. For any newly added vertex \(x\), choose the base root opposite its image and compose the truncated distance height with the retraction. The new vertex and the original vertex it maps to have height zero, while the root has height three. The split of eight pebbles as seven and one on those two vertices has potential six, below the required eight. The same obstruction applies to every even cycle \(C_{2k}\) with \(k\ge3\), whose pebbling number is \(2^k\) and whose every vertex has eccentricity \(k\). The Lean theorems certify the coefficient criterion, the peak lower bound, the general retraction obstruction and its six-cycle specialization. Exact Python also verifies the six-cycle pebbling number at every root. [Hurlbert, cycle pebbling numbers](https://glennhurlbert.github.io/Papers/WFLGPpub.pdf#page=11)
+
+The full gate audited 37 results across eight modules in 36.51 seconds without warnings or extra axioms. The finite check used all four source and destination parity combinations in 23,548 coefficient cases and checked all 7,722 eight-pebble six-cycle placements by root. Four cached aggregates saved an estimated 325.31 seconds, with no invalidations after adding the independent potential checker.
+
 ## The attached research
 
 The archive contains seven PDFs and six distinct papers. The two Pleanmani copies differ in the publisher cover and running text. Their mathematical text agrees. Here \(q\) counts occupied vertices and \(o\) counts odd piles. The two-pebbling property guarantees two pebbles at the root when \(|C|+q>2\pi(G)\). Its odd version assumes \(|C|+o>2\pi(G)\).

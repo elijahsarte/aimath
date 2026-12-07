@@ -12,7 +12,7 @@ from pathlib import Path
 from verify_python import HERE, REPO, SOURCES, verify_all
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support")
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -22,7 +22,9 @@ THEOREMS = (
     "matching_deleted_clique_exact", "exact_donor_bound", "minimal_clique_counterexample",
     "clique_from_two_layers", "walk_to_empty", "occupied_walk_solves", "two_paths_produce_pair",
     "two_paths_cross_hole", "stack_crosses_hole", "edge_collects_four",
-    "relay_crosses_occupied_edge",
+    "relay_crosses_occupied_edge", "parityPotential_step", "parityPotential_solvable",
+    "roundedPotential_solvable", "split_outer_obstruction", "proper_retraction_breaks_bound",
+    "terminal_piles_lower_bound", "six_cycle_proper_retraction",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -44,7 +46,7 @@ def snapshot():
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
     support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
-               "support_checks.py", "six_cut_checks.py",
+               "support_checks.py", "six_cut_checks.py", "potential_checks.py",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
@@ -83,7 +85,8 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import Minimal\nimport Support\n" + "".join(f"#print axioms Pebbling.{name}\n"
+        audit.write_text("import Minimal\nimport Support\nimport Potential\n"
+                         + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS), encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
         for name in THEOREMS:

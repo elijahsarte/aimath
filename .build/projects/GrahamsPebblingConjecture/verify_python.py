@@ -14,6 +14,7 @@ from aimath_verification import Cache
 def verify_all():
     from eight_checks import verify_eight
     from nine_checks import verify_nine
+    from potential_checks import verify_potential
     from six_cut_checks import verify_six_cuts
     from support_checks import verify_support
 
@@ -21,6 +22,7 @@ def verify_all():
     verify_nine()
     verify_support()
     verify_six_cuts()
+    verify_potential()
 
 
 if __name__ == "__main__":

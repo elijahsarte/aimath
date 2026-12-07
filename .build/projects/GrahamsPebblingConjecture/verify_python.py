@@ -19,6 +19,7 @@ def verify_all(accelerate_cuts=False):
     from midpoint_search import verify_midpoint_support
     from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
+    from paired_covers import verify_partition_covers
     from potential_checks import verify_potential
     from path_spectrum import verify_path_spectrum
     from seven_cut_checks import verify_original_square_seven
@@ -27,6 +28,7 @@ def verify_all(accelerate_cuts=False):
     from six_cut_checks import verify_six_cuts
     from support_checks import verify_support
     from ten_cut_checks import verify_square_ten_targets
+    from twelve_cut_targets import verify_twelve_cut_targets
     from wide_cut_frontier import verify_large_targets
 
     verify_eight()
@@ -45,6 +47,7 @@ def verify_all(accelerate_cuts=False):
     for deletions in (11, 12, 13):
         verify_large_targets(deletions)
     verify_eleven_cut_targets()
+    verify_twelve_cut_targets()
     verify_factor_transfer()
     verify_path_spectrum()
     verify_square_paths(5)
@@ -54,6 +57,7 @@ def verify_all(accelerate_cuts=False):
     verify_midpoint_support(9)
     verify_midpoint_support(10)
     verify_floor_covers()
+    verify_partition_covers()
     verify_potential()
 
 

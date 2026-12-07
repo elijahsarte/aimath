@@ -1,0 +1,99 @@
+"""Full project gate. Use pinned existing dependencies and compile only the local proof modules."""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from verify_python import HERE, REPO, SOURCES, verify
+
+
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting")
+THEOREMS = (
+    "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
+    "clique_root_bound", "order_le_sufficient", "clique_sufficient",
+    "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
+    "small_counterexample",
+)
+STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def run(args, cwd, env=None, strict=False):
+    proc = subprocess.run(args, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    if proc.returncode or (strict and re.search(r"\b(?:warning|error):", proc.stdout)):
+        raise RuntimeError(f"Command failed: {args}\n{proc.stdout}")
+    return proc.stdout.strip()
+
+
+def snapshot():
+    sources = set(SOURCES.glob("*.lean"))
+    if sources != {SOURCES / (name + ".lean") for name in MODULES}:
+        raise ValueError("Project module inventory differs from the audited list")
+    for path in sources:
+        if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
+                     path.read_text(encoding="utf-8"), flags=re.MULTILINE):
+            raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
+    support = {"finite_checks.py", "verify_python.py", "verify_build.py",
+               "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
+    files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+
+
+def main():
+    start = time.monotonic()
+    before = snapshot()
+    verify()
+    pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
+    manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
+    packages = HERE / manifest["packagesDir"]
+    if not packages.is_dir():
+        from sys import path
+        path.insert(0, str(REPO))
+        from build_research import shared_packages
+        packages = shared_packages(HERE)
+    dependencies = []
+    for entry in manifest["packages"]:
+        directory = packages / entry["name"]
+        if run(["git", "rev-parse", "HEAD"], directory) != entry["rev"]:
+            raise ValueError(f"Dependency revision differs from pin: {entry['name']}")
+        dependencies.append(directory / ".lake" / "build" / "lib" / "lean")
+    lean = ["elan", "run", pin, "lean"]
+    version = run(lean + ["--version"], HERE)
+    if pin.rsplit(":v", 1)[-1] not in version:
+        raise ValueError("Unexpected Lean toolchain")
+    print(version, flush=True)
+    with tempfile.TemporaryDirectory(prefix="aimath-pebbling-gate-") as temp:
+        output = Path(temp)
+        env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, [output, *dependencies])),
+                   LEAN_NUM_THREADS="2")
+        for module in MODULES:
+            src = SOURCES / (module + ".lean")
+            run(lean + ["-j", "2", "-DwarningAsError=true", "-R", str(SOURCES), "-o",
+                        str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
+            print(f"Kernel checked {module} without warnings", flush=True)
+        audit = output / "Audit.lean"
+        audit.write_text("import Lifting\n" + "".join(f"#print axioms Pebbling.{name}\n"
+                         for name in THEOREMS), encoding="utf-8")
+        report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
+        for name in THEOREMS:
+            match = re.search(rf"'Pebbling\.{name}' (?:depends on axioms:\s*\[([^]]*)\]|"
+                              rf"does not depend on any axioms)", report)
+            if not match:
+                raise ValueError(f"Missing axiom report for {name}: {report}")
+            axioms = {a.strip() for a in (match.group(1) or "").split(",") if a.strip()}
+            if not axioms <= STANDARD_AXIOMS:
+                raise ValueError(f"Unexpected axioms for {name}: {axioms}")
+        print(report)
+    if before != snapshot():
+        raise RuntimeError("Research inputs changed during verification")
+    print(f"Verified {len(MODULES)} modules, {len(THEOREMS)} named results, and source integrity "
+          f"in {time.monotonic() - start:.2f}s.")
+
+
+if __name__ == "__main__":
+    main()

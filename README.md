@@ -2,7 +2,7 @@
 
 Formal mathematical research in Lean. The repository contains independent research projects:
 
-- `BlochsConstant/`, `GoldmanConjecture/`, `HadamardMaximalDeterminant/`: Lean source files.
+- `BlochsConstant/`, `GoldmanConjecture/`, `HadamardMaximalDeterminant/`, `GrahamsPebblingConjecture/`: Lean source files.
 - `.build/projects/`: project-specific Lake configuration, verifiers and auxiliary research files.
 - `.build/config/`: pinned project build and report commands.
 - `.build/requests/`: temporary compilation inputs, including executable ZIPs where applicable.

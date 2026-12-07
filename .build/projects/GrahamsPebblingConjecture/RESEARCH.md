@@ -1,0 +1,95 @@
+# Graham’s pebbling conjecture
+
+For finite, nonempty, connected simple graphs, Graham asks whether
+
+$$
+\pi(G\square H)\leq \pi(G)\pi(H).
+$$
+
+A move takes two pebbles from one vertex and places one at a neighbor. A configuration must reach each prescribed target separately. The results below concern ordinary integer pebbling. The unrestricted conjecture remains open.
+
+## A bound for every clique factor
+
+Write \(g=|V(G)|\) and \(p=\pi(G)\). For every \(n\geq1\), the following bound is formally verified.
+
+$$
+\pi(G\square K_n)\leq
+\max\{ng,\;(n-1)(g-1)+2p-1\}.
+$$
+
+In particular, \(n\geq 2p-g\) gives the **exact** value \(ng\). If \(d=p-g\), Graham’s inequality holds as soon as \(n(d+1)\geq g+2d\). For a Class 0 graph this gives equality for every \(n\geq g\). The rooted upper bound admits the smaller parameter \(p=\pi(G,r)\) at a prescribed root \(r\). The formal statement even accepts any sufficient bound at that root.
+
+**Proof.** Fix a target \((r,t)\) and write \(C_i(x)=C(x,i)\). Suppose a configuration cannot reach the target. With at most one pebble per vertex its size is at most \(ng-1\), since the target is empty. Otherwise choose a pair at \((x,i)\). Every column must then have a hole. Indeed, in a fully occupied column \(j\) that pair can supply a second pebble at \((x,j)\), including when \(i=j\). Follow a simple path from \(x\) to \(r\) in the column. At each step the incoming pebble joins an occupied vertex. The resulting pair at \((r,j)\) can reach the target.
+
+Send all pairs in every other column directly to column \(t\), keeping all pebbles already there. The resulting configuration in that column is
+
+$$
+F(x)=C_t(x)+\sum_{i\ne t}\lfloor C_i(x)/2\rfloor .
+$$
+
+Failure gives \(|F|\leq p-1\). If \(o_i\) counts odd piles in column \(i\), summing the quotient and remainder at each site gives
+
+$$
+|C|+|C_t|=2|F|+\sum_{i\ne t}o_i
+\leq 2(p-1)+(n-1)(g-1).
+$$
+
+This proves the bound. A pebble on every vertex except the root gives the matching order lower bound whenever the upper bound is \(ng\). In the attached 2020 paper, Proposition 2.1 gives \(ng+2p-2\) and Theorem 2.4 requires \(p>g\). The occupied-column argument controls the odd remainders separately in each column and applies also at \(p=g\). A distinct, general theorem on connectivity and diameter already gives eventual Class 0 in sufficiently connected graphs. The explicit bound here is in terms of the base graph’s pebbling number and order. [Pleanmani, 2020](https://digitalcommons.georgiasouthern.edu/tag/vol7/iss1/1/) · [Czygrinow, Hurlbert, Kierstead and Trotter](https://arxiv.org/abs/math/0406053)
+
+## Reducing a clique counterexample
+
+For a column \(D\), set \(b(D)=\sum_x\lfloor D(x)/2\rfloor\) and \(e(D)=\sum_x\lceil D(x)/2\rceil\). Deleting this column after transferring its pairs costs exactly \(e(D)\) pebbles. Keep the target column and every other column with \(e(D)>p\). If the initial configuration has at least \(np\) pebbles, the retained configuration has at least \(kp\) on the remaining \(k\) columns. Every move in the retained product is legal in the original one.
+
+Take an unsolvable product configuration. No non-target column can send two pebbles to \(r\) internally. If every one of its retained non-target columns must contain at least \(a\) pairs, then
+
+$$
+(k-1)a\leq \sum_i b(C_i)\leq |F|\leq p-1.
+$$
+
+The Lean theorem `small_counterexample` constructs a smaller unsolvable configuration and proves both its size and this strict upper bound. In particular, when \(2a\geq p>0\), checking the one- and two-column products suffices for all clique orders.
+
+## Eight-vertex Lemke graphs
+
+For each of the three edge-minimal eight-vertex Lemke graphs \(L_i\), the calculation and reduction give
+
+$$
+\pi(L_i\square K_n)=8n\qquad(n\geq1).
+$$
+
+**Verification status.** Lean certifies the reduction for arbitrary graphs. Exact Python coverage verifies its graph-specific hypotheses and the two-column case. These graph-specific finite premises have not been replayed in Lean. The first graph’s all-clique result was previously proved by Gao and Yin. Kenter, Skipper and Wilson certify clique orders 8 and 12 for all three and discuss the arbitrary-order question. The order bounds and computational coverage here do not establish publication priority. [Gao and Yin](https://doi.org/10.1016/j.disc.2016.09.004) · [Kenter, Skipper and Wilson, Proposition 13 and §5.4](https://arxiv.org/pdf/1905.08683)
+
+To enumerate the relevant columns, suppose \(e(D)>8\). Choose nonnegative \(u_x\leq\lceil D(x)/2\rceil\) with \(\sum u_x=9\). Then \(D\) contains the configuration \(B(x)=\max(0,2u_x-1)\). Reachability is monotone under adding pebbles. It therefore suffices to check exactly \(\binom{16}{7}=11,440\) minimal profiles per target. The check uses the edge labelings from the published authors’ implementation. [Pulaj, Wood and Yerger, graph data](https://github.com/KenanWood/Bilevel-Programming-for-Pebbling-Numbers/blob/af7e35c4829a3b1cd78892152c9ba803b3003bd1/pebbling_number_bilevel.py)
+
+| Graph | Target, one-based | Minimal profile failing to deliver two | Pairs |
+|---|---:|---|---:|
+| \(L_0\) | 2 | (0, 0, 0, 1, 9, 1, 1, 1) | 4 |
+| \(L_1\) | 1 | (0, 0, 1, 9, 1, 0, 1, 1) | 4 |
+| \(L_2\) | 1 | (0, 0, 1, 9, 1, 0, 1, 1) | 4 |
+| \(L_2\) | 2 | (0, 0, 0, 1, 1, 1, 1, 9) | 4 |
+
+All other root/profile pairs deliver two pebbles. Thus an exceptional column has at least four pairs and \(p=8\) implies \(k\leq2\). For the two-column case the non-target column either costs at most eight to delete, delivers a pair internally, or contains one of the listed profiles. Each profile uses 13 pebbles. At size 16 the other three can be placed anywhere, including in the donor. The exact checker reaches the target in all \(\binom{18}{3}=816\) extensions of each profile. Layer interchange covers either choice of target column. Monotonicity covers larger initial sizes. The one-column case was checked on all \(\binom{15}{7}\) size-eight configurations at each root.
+
+Across the three graphs this accounts for 154,440 base root/placement pairs, 274,560 minimal root/profile pairs, and 3,264 prism extensions. The search performs integer moves on the supplied edges. It first tries a shortest-path tree. If this fails it considers every legal move, including moves away from the root. Each move lowers total size, so the recursion terminates. The only numerical rejection uses the nonincreasing potential \(\sum_v C(v)2^{-d(v,r)}\), scaled to integers.
+
+Cusack, Green, Bekmetjev and Powers classify all 22 eight-vertex Lemke graphs, each containing one of these three as a spanning subgraph. Adding edges preserves every legal solution, and the product still has \(8n\) vertices. Hence the same equality follows for all 22 using that published classification. With Chung’s clique theorem for graphs satisfying the two-pebbling property and the absence of smaller Lemke graphs, Graham’s inequality follows for every connected factor on at most eight vertices paired with a clique. [Cusack, Green, Bekmetjev and Powers](https://cusack.hope.edu/Papers/Graph%20Pebbling%20Algorithms.pdf) · [Chung, *Pebbling in hypercubes*](https://doi.org/10.1137/0402041)
+
+## The attached research
+
+The archive contains seven PDFs and six distinct papers. The two Pleanmani copies differ in the publisher cover and running text. Their mathematical text agrees. Here \(q\) counts occupied vertices and \(o\) counts odd piles. The two-pebbling property guarantees two pebbles at the root when \(|C|+q>2\pi(G)\). Its odd version assumes \(|C|+o>2\pi(G)\).
+
+| Paper | What it proves and how |
+|---|---|
+| Herscovici, Hester and Hurlbert, *Generalizations of Graham’s Pebbling Conjecture* | Maximizing over individual targets gives equivalences for families of targets. Attaching a leaf and projecting its pebbles back at double value propagates a universally rooted product inequality through powers of two in either demand. The weighted-edge and target-selectable counterexamples concern modified games. Their implication from the rooted product statement to the ordinary product statement is one-way. [Paper](https://arxiv.org/abs/0905.3197) |
+| Stephen S. Wang, *Pebbling and Graham’s Conjecture* | Theorem 1 covers a complete multipartite factor and an odd-two-pebbling partner. The proof separates neighbors and nonneighbors of the root, transfers pairs while preserving the necessary odd residues, and inducts on the nonneighbor fibers. Theorem 2 gives an infinite family failing even odd-two-pebbling. Its distance-weight argument confines a putative solution to moves toward the root. [Paper](https://doi.org/10.1016/S0012-365X(00)00177-1) |
+| Z. Wang, Zou, Liu and Z. Wang, *Graham’s pebbling conjecture on product of thorn graphs of complete graphs* | For the stated family with \(p_i>1\) leaves at every clique vertex and \(n\geq2\), the number is \(2(n+1)+\sum_i p_i\). The graph has the two-pebbling property and satisfies the product bound with a two-pebbling partner. The proof uses extremal leaf piles, transmitting paths, and rooted spanning trees with exactly calculated path partitions. [Paper](https://doi.org/10.1016/j.disc.2008.09.045) |
+| Xia, Pan, Xu and Cheng, *Graham’s pebbling conjecture on Cartesian product of the middle graphs of even cycles* | Corollary 2.7 bounds the \(t\)-pebbling number of \(M(C_{2n})\) by \(t2^{n+1}+2n-2\). Theorem 2.8 covers both half-lengths at least five and differing by at least two. Theorem 3.2 covers targets with at least one inserted coordinate. The proofs use binary path weights and the guaranteed yield from each fiber. [Preprint](https://arxiv.org/abs/1705.00191) |
+| Pleanmani, *Graham’s Pebbling Conjecture Holds for the Product of a Graph and a Sufficiently Large Complete Graph* | Counts floor-pairs per pile, projects them into the target column and uses transmitting paths in occupied fibers. Proposition 2.1 gives \(ng+2p-2\). For \(p>g\), Theorem 2.4 proves Graham’s bound when \(n\geq 2(p-1)/(p-g)\). [Paper](https://digitalcommons.georgiasouthern.edu/tag/vol7/iss1/1/) |
+| Chen, Yin and Gao, *The Graham’s pebbling conjecture for products of matching-deleted complete bipartite graphs* | For \(s\geq r\geq4\) and a deleted matching of size \(k\leq r\), the factor has pebbling number \(r+s\) and the two-pebbling property. The product bound holds with any two-pebbling partner, including two such factors. They first delete a maximum matching, use transmitting paths, then split the product into smaller bipartite, star or edge pieces and induct on \(r\). Restoring edges transfers the bound. [Paper](https://combinatorialpress.com/article/ars/Volume%20107/volume-107-paper-7.pdf) |
+
+The 2017 preprint’s Problem 3.3 asks about equal and consecutive half-lengths. Xia, Pan and Xu’s **2016** journal paper already proves that every even-cycle middle graph has the two-pebbling property (Proposition 3.4) and satisfies the product inequality with every odd-two-pebbling partner (Theorem 3.8). Since \(o\leq q\), these results imply the product inequality for all pairs of those middle graphs. This is a consequence of the literature. [2016 paper, pp. 131 and 133](https://ajc.maths.uq.edu.au/pdf/65/ajc_v65_p124.pdf)
+
+## Verification and remaining problem
+
+Run `python .build/projects/GrahamsPebblingConjecture/verify_python.py` for exact finite coverage, or `python .build/projects/GrahamsPebblingConjecture/verify_build.py` from the repository for the full gate. The latter checks pinned dependencies, source integrity, Lean warnings and the named theorems’ axiom closures. It uses the repository’s shared verification cache. The first finite run validated 24 root certificates and one aggregate checker in 8.45 seconds. The subsequent full gate reused the aggregate check, completed in 31.61 seconds and reported only `propext`, `Classical.choice` and `Quot.sound` for the 12 audited theorems.
+
+The reduction relies on the ability to transfer every discarded pair into the target column in one move. In a general second factor, source and target columns can be nonadjacent. In particular these clique results leave \(L_0\square L_0\) unresolved. The 2024 bilevel computation on products of eight-vertex Lemke graphs covers initial support of size at most four. [Pulaj, Wood and Yerger](https://arxiv.org/abs/2411.19314)

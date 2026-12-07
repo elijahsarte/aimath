@@ -1,0 +1,141 @@
+import Clique
+
+/-! Discarding ordinary clique layers reduces a potential counterexample to a
+smaller product. All transferred pairs are sent to the retained target layer. -/
+
+namespace Pebbling
+
+open Finset SimpleGraph
+
+variable {V W I : Type*} [DecidableEq V] [DecidableEq W] [DecidableEq I]
+variable [Fintype V] [Fintype W] [Fintype I]
+
+def pushConfig (f : V → W) (C : Config V) : Config W := ∑ v, pile (f v) (C v)
+
+omit [DecidableEq V] [Fintype W] in
+private theorem push_add (f : V → W) (C D : Config V) :
+    pushConfig f (C + D) = pushConfig f C + pushConfig f D := by
+  ext w
+  simp only [pushConfig, Finset.sum_apply, Pi.add_apply, pile]
+  rw [← Finset.sum_add_distrib]
+  exact sum_congr rfl (fun v _ => by split <;> simp_all)
+
+omit [Fintype W] in
+private theorem push_pile (f : V → W) (v : V) (k : ℕ) :
+    pushConfig f (pile v k) = pile (f v) k := by
+  unfold pushConfig
+  rw [Finset.sum_eq_single v]
+  · simp [pile]
+  · intro a _ ha
+    ext w
+    simp [pile, ha]
+  · simp
+
+omit [DecidableEq V] [Fintype W] in
+private theorem push_sum {α : Type*} (f : V → W) (s : Finset α) (C : α → Config V) :
+    pushConfig f (∑ a ∈ s, C a) = ∑ a ∈ s, pushConfig f (C a) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => ext; simp [pushConfig, Finset.sum_apply, pile]
+  | @insert a s ha ih => simp only [sum_insert ha, push_add, ih]
+
+omit [Fintype W] in
+private theorem push_moves {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
+    {C D : Config V} (h : Moves G C D) : Moves H (pushConfig f C) (pushConfig f D) := by
+  induction h with
+  | refl => exact .refl
+  | tail _ step ih =>
+    cases step with
+    | move R adj =>
+      apply ih.tail
+      rw [push_add, push_add, push_pile, push_pile]
+      exact Step.move _ (f.map_rel adj)
+
+omit [Fintype W] in
+theorem Produces.map {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
+    {C D : Config V} (h : Produces G C D) : Produces H (pushConfig f C) (pushConfig f D) := by
+  obtain ⟨R, hR⟩ := h
+  exact ⟨pushConfig f R, by simpa only [push_add] using push_moves f hR⟩
+
+def layerCost (C : Config (V × I)) (i : I) := ∑ v, (C (v, i) + 1) / 2
+def layerPairs (C : Config (V × I)) (i : I) := ∑ v, C (v, i) / 2
+
+private def includeLayers (G : SimpleGraph V) (s : Finset I) :
+    withClique G s →g withClique G I where
+  toFun z := (z.1, z.2.val)
+  map_rel' := by
+    rintro ⟨v, i⟩ ⟨w, j⟩ (h | h)
+    · exact Or.inl ⟨h.1, congrArg Subtype.val h.2⟩
+    · exact Or.inr ⟨fun e => h.1 (Subtype.ext e), h.2⟩
+
+private def destination (s : Finset I) (t : s) (z : V × I) : V × s :=
+  (z.1, if h : z.2 ∈ s then ⟨z.2, h⟩ else t)
+
+private def kept (s : Finset I) (C : Config (V × I)) (z : V × I) :=
+  if z.2 ∈ s then C z else C z / 2
+
+def retained (s : Finset I) (t : s) (C : Config (V × I)) : Config (V × s) :=
+  ∑ z, pile (destination s t z) (kept s C z)
+
+private theorem retain_legal (G : SimpleGraph V) (s : Finset I) (t : s) (C : Config (V × I)) :
+    Produces (withClique G I) C (pushConfig (includeLayers G s) (retained s t C)) := by
+  have one (z : V × I) : Produces (withClique G I) (pile z (C z))
+      (pile ((includeLayers G s) (destination s t z)) (kept s C z)) := by
+    obtain ⟨v, i⟩ := z
+    by_cases h : i ∈ s
+    · simpa [includeLayers, destination, kept, h] using
+        (Produces.of_le (G := withClique G I) (le_refl (pile (v, i) (C (v, i)))))
+    · have hi : i ≠ t.val := by rintro rfl; exact h t.property
+      have edge : (withClique G I).Adj (v, i) (v, t.val) := Or.inr ⟨hi, rfl⟩
+      simp only [destination, kept, h, dite_false, ite_false]
+      apply Produces.trans _ (Produces.pairs edge (C (v, i) / 2))
+      apply Produces.of_le
+      intro w
+      by_cases hw : w = (v, i) <;> simp [pile, hw]
+      omega
+  have assemble := Produces.sum univ _ _ (fun z _ => one z)
+  have src : (∑ z, pile z (C z)) = C := by ext w; simp [Finset.sum_apply, pile]
+  rw [src] at assemble
+  simpa only [retained, push_sum, push_pile] using assemble
+
+theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
+    (∑ z, retained s t C z) + ∑ i ∈ sᶜ, layerCost C i = ∑ z, C z := by
+  have mass : (∑ z, retained s t C z) = ∑ z, kept s C z := by
+    simp only [retained, Finset.sum_apply]
+    rw [Finset.sum_comm]
+    simp [pile]
+  have per (i : I) : (∑ v, kept s C (v, i)) + (if i ∈ sᶜ then layerCost C i else 0) =
+      ∑ v, C (v, i) := by
+    by_cases h : i ∈ s
+    · simp [kept, h]
+    · simp only [kept, h, ite_false, mem_compl, not_false_eq_true, ite_true, layerCost,
+        ← sum_add_distrib]
+      exact sum_congr rfl (fun _ _ => by omega)
+  have total := sum_congr (s₁ := (univ : Finset I)) rfl (fun i _ => per i)
+  simp only [sum_add_distrib, ← Finset.sum_filter] at total
+  rw [mass, Fintype.sum_prod_type, Finset.sum_comm, Fintype.sum_prod_type,
+    Finset.sum_comm (f := fun v i => C (v, i))]
+  have filtered : univ.filter (fun i => i ∈ sᶜ) = sᶜ := by ext i; simp
+  rwa [filtered] at total
+
+/-- For any retained clique containing the target, nonexceptional discarded
+columns cost at most p each. Solvability of the retained placement lifts. -/
+theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
+    (p : ℕ) (C : Config (V × I)) (size : Fintype.card I * p ≤ ∑ z, C z)
+    (cheap : ∀ i ∈ sᶜ, layerCost C i ≤ p) :
+    s.card * p ≤ ∑ z, retained s t C z ∧
+      (Solvable (withClique G s) (retained s t C) (r, t) →
+        Solvable (withClique G I) C (r, t.val)) := by
+  constructor
+  · have h := retained_mass s t C
+    have cost : (∑ i ∈ sᶜ, layerCost C i) ≤ sᶜ.card * p := by
+      simpa using sum_le_sum cheap
+    have cards := congrArg (fun k : ℕ => k * p) (Finset.card_compl_add_card s)
+    simp only [Nat.add_mul] at cards
+    omega
+  · intro good
+    have h := good.map (includeLayers G s)
+    rw [push_pile] at h
+    exact (retain_legal G s t C).trans h
+
+end Pebbling

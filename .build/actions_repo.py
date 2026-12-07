@@ -2,13 +2,13 @@
 import json, os, shutil, subprocess, threading, hashlib, re, tempfile
 from pathlib import Path
 from cloud_files import snapshot, linked, filehash, allowed
-NAMES=('BlochsConstant','GoldmanConjecture','HadamardMaximalDeterminant')
+NAMES=('BlochsConstant','GoldmanConjecture','HadamardMaximalDeterminant','GrahamsPebblingConjecture')
 LOCK=threading.RLock()
 ROOT=Path(__file__).resolve().parent
 
 def classify(c):
     text=(c.get('name','')+' '+c.get('local','')).casefold()
-    matches=[n for n, terms in zip(NAMES,('bloch','goldman','hadamard')) if terms in text or (terms=='goldman' and 'goodman' in text)]
+    matches=[n for n, terms in zip(NAMES,('bloch','goldman','hadamard','pebbling')) if terms in text or (terms=='goldman' and 'goodman' in text)]
     return matches[0] if len(matches)==1 else None
 
 def run(args,cwd=None,timeout=180):

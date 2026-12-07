@@ -69,9 +69,11 @@ def verify():
 
 def verify_all():
     from nine_checks import verify_nine
+    from support_checks import verify_support
 
     verify()
     verify_nine()
+    verify_support()
 
 
 if __name__ == "__main__":

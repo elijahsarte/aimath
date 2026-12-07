@@ -12,7 +12,7 @@ from square_paths import MASS, ORDER, distances_from, square_graph
 from verify_python import Cache, HERE
 
 
-def group_prices(group, adjacency, caps, scorers, budget):
+def group_prices(group, adjacency, caps, scorers, budget, fixed):
     """Return the minimum combined score at each initial mass and support."""
     edges = tuple((i, j) for i, u in enumerate(group) for j, v in enumerate(group) if v in adjacency[u])
     scores = tuple((weight, bound, tuple(tuple(score(v, q) for q in range(caps[v] + 1)) for v in group))
@@ -34,7 +34,8 @@ def group_prices(group, adjacency, caps, scorers, budget):
         return prices
 
     costs = {}
-    for stock in product(*(range(caps[v] + 1) for v in group)):
+    allowed = tuple((fixed[v],) if v in fixed else range(caps[v] + 1) for v in group)
+    for stock in product(*allowed):
         mass = sum(stock)
         if mass > MASS:
             continue
@@ -45,7 +46,7 @@ def group_prices(group, adjacency, caps, scorers, budget):
     return tuple((mass, support, cost) for (mass, support), cost in costs.items() if cost <= budget)
 
 
-def verify_partition_cover(adjacency, factor, distance, root, groups, terms, supports):
+def verify_partition_cover(adjacency, factor, distance, root, groups, terms, supports, fixed):
     if sorted(v for group in groups for v in group) != list(range(ORDER)):
         raise ValueError("The local groups must partition the square")
     if any(not 1 <= len(group) <= 4 for group in groups):
@@ -63,7 +64,7 @@ def verify_partition_cover(adjacency, factor, distance, root, groups, terms, sup
     maximum_support = max(supports)
     possible = {(0, 0): 0}
     for group in groups:
-        prices = group_prices(group, adjacency, caps, scorers, budget)
+        prices = group_prices(group, adjacency, caps, scorers, budget, fixed)
         following = {}
         for (mass, support), spent in possible.items():
             for size, count, cost in prices:
@@ -88,17 +89,34 @@ def verify_partition_covers():
     files["partition checker"] = Path(__file__).resolve()
     files["certificate data"] = path
     verified = {}
+    branches = {}
     cache_db = Cache()
-    for i, (root, groups, terms, supports) in enumerate(rows):
+    for i, (root, groups, terms, supports, *conditions) in enumerate(rows):
+        fixed = {}
+        if conditions:
+            (site, count), = conditions
+            if (type(site) is not int or site not in range(ORDER) or type(count) is not int
+                    or count not in range(1 << distance[root][site])):
+                raise ValueError(("Invalid stock condition", root, conditions))
+            fixed[site] = count
         result = cache_db.verify(
             "certificate", f"pebbling/square/partition-cover/{root}/{i}",
-            {"edges": LEMKE[0], "root": root, "groups": groups, "terms": terms, "supports": supports},
-            lambda: verify_partition_cover(adjacency, factor, distance, root, groups, terms, supports),
+            {"edges": LEMKE[0], "root": root, "groups": groups, "terms": terms, "supports": supports,
+             "condition": conditions},
+            lambda: verify_partition_cover(adjacency, factor, distance, root, groups, terms, supports, fixed),
             validate=lambda row: row == supports and bool(row), files=files, complete=True,
             assumptions=["Herscovici, Graham’s inequality for products of cycles"],
             configuration={"mass": MASS},
         )
-        verified.setdefault(root, set()).update(result)
+        if fixed:
+            for h in result:
+                branches.setdefault((root, h, site), set()).add(count)
+        else:
+            verified.setdefault(root, set()).update(result)
+    for (root, h, site), counts in branches.items():
+        if counts != set(range(1 << distance[root][site])):
+            raise ValueError(("Incomplete stock split", root, h, site, counts))
+        verified.setdefault(root, set()).add(h)
     print(f"Weighted partition covers certify { {r: sorted(s) for r, s in verified.items()} }.", flush=True)
     return verified
 

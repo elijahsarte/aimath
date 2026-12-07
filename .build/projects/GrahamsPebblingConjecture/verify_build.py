@@ -16,7 +16,7 @@ MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Su
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
            "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights", "ManyPacketDiscounts",
-           "PartitionScores", "ShallowRelays", "IntegerFlowCuts")
+           "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -31,7 +31,8 @@ THEOREMS = (
     "terminal_piles_lower_bound", "six_cycle_proper_retraction", "retain_bound_on",
     "donor_two_on", "BoundedMissing.induce", "bounded_missing_from_base_order", "relay_to_walk",
     "packets_along_walk", "feed_three_across_edge", "meeting_walks_solve", "excess_supplies_pairs",
-    "eight_pebbles_split", "feed_core_excess", "original_square_order_lower", "original_square_target",
+    "eight_pebbles_split", "feed_core_excess", "feed_core_excess_at_least",
+    "original_square_order_lower", "original_square_target",
     "walk_weight_delivers", "path_weight_solves", "path_transfers_solve", "relay_discount_packets",
     "small_fringe_solves_core", "weighted_pebble_balance", "legal_batch_produces", "replay_batches_produces",
     "replay_batches_solves", "lemke_encoded_plan_solves", "plan_requirements_solve",
@@ -42,6 +43,9 @@ THEOREMS = (
     "pooled_discounted_packets", "discounted_meeting_solves",
     "partition_score_necessary", "combine_partition_scores", "shallow_relay_budget",
     "occupied_routes_deliver_four", "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
+    "fiberReached_walk", "original_fiber_cut_census", "original_fiber_lobe_isolated",
+    "original_fiber_star_anchor", "original_fiber_star_connected",
+    "split_exit_core_demand", "split_exit_routes_four",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -134,6 +138,7 @@ def main():
                          "import ApexPackets\nimport LinearDemands\nimport PacketCovers\nimport CoreWeights\n"
                          "import ManyPacketDiscounts\n"
                          "import PartitionScores\nimport ShallowRelays\nimport IntegerFlowCuts\n"
+                         "import LemkeFiberConnectivity\nimport SplitExitRouting\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

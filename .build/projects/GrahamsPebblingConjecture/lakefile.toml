@@ -13,4 +13,4 @@ roots = ["Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Supp
          "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers", "RelayDiscount",
          "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements", "ApexPackets", "LinearDemands",
          "PacketCovers", "CoreWeights", "ManyPacketDiscounts", "PartitionScores", "ShallowRelays",
-         "IntegerFlowCuts"]
+         "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting"]

@@ -15,7 +15,7 @@ def verify_all(accelerate_cuts=False):
     from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight
     from factor_transfer_checks import verify_factor_transfer
-    from fifteen_cut_exceptions import verify_fifteen_exceptions
+    from fifteen_cut_exceptions import verify_fifteen_exceptions, verify_sixteen_large_exceptions
     from floor_covers import verify_floor_covers
     from heavy_box_frontier import verify_heavy_box_large_targets
     from midpoint_search import verify_midpoint_support
@@ -53,6 +53,8 @@ def verify_all(accelerate_cuts=False):
     verify_heavy_box_large_targets(14)
     verify_heavy_box_large_targets(15)
     verify_fifteen_exceptions()
+    verify_heavy_box_large_targets(16)
+    verify_sixteen_large_exceptions()
     verify_factor_transfer()
     verify_path_spectrum()
     verify_square_paths(5)
@@ -61,6 +63,7 @@ def verify_all(accelerate_cuts=False):
     verify_square_paths(8)
     verify_midpoint_support(9)
     verify_midpoint_support(10)
+    verify_midpoint_support(11)
     verify_floor_covers()
     verify_partition_covers()
     verify_potential()

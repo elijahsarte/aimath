@@ -21,15 +21,15 @@ theorem eight_pebbles_split {G : SimpleGraph V} {x z u v : V}
   rw [stock] at dispatch
   exact (Produces.pairs first 4).trans dispatch
 
-/-- If each omitted vertex has an edge into the core, five excess pebbles
-over the two sets can leave at least three on the core. -/
-theorem feed_core_excess {G : SimpleGraph V} (C : Config V) (core outside : Finset V)
+/-- If each omitted vertex has an edge into the core, one packet costs at most two excess pebbles.
+An occupied core retains its baseline throughout. -/
+theorem feed_core_excess_at_least {G : SimpleGraph V} (C : Config V) (core outside : Finset V)
     (separate : Disjoint core outside) (f : V → V)
     (arrive : ∀ x ∈ outside, f x ∈ core ∧ G.Adj x (f x))
     (occupied : ∀ v ∈ core, 1 ≤ C v)
-    (mass : 5 ≤ (∑ v ∈ core, (C v - 1)) + ∑ v ∈ outside, (C v - 1)) :
+    (goal : ℕ) (mass : 2 * goal - 1 ≤ (∑ v ∈ core, (C v - 1)) + ∑ v ∈ outside, (C v - 1)) :
     ∃ D : Config V, Produces G C D ∧ (∀ v ∈ core, 1 ≤ D v) ∧
-      3 ≤ ∑ v ∈ core, (D v - 1) := by
+      goal ≤ ∑ v ∈ core, (D v - 1) := by
   let keep : Config V := fun v => if v ∈ core then C v else 0
   let sent : Config V := ∑ x ∈ outside, pile (f x) (C x / 2)
   have input : keep + (∑ x ∈ outside, pile x (C x)) ≤ C := by
@@ -75,4 +75,14 @@ theorem feed_core_excess {G : SimpleGraph V} (C : Config V) (core outside : Fins
   · rw [excess, gained]
     omega
 
+
+/-- Five excess pebbles can leave at least three on an occupied core. -/
+theorem feed_core_excess {G : SimpleGraph V} (C : Config V) (core outside : Finset V)
+    (separate : Disjoint core outside) (f : V → V)
+    (arrive : ∀ x ∈ outside, f x ∈ core ∧ G.Adj x (f x))
+    (occupied : ∀ v ∈ core, 1 ≤ C v)
+    (mass : 5 ≤ (∑ v ∈ core, (C v - 1)) + ∑ v ∈ outside, (C v - 1)) :
+    ∃ D : Config V, Produces G C D ∧ (∀ v ∈ core, 1 ≤ D v) ∧
+      3 ≤ ∑ v ∈ core, (D v - 1) :=
+  feed_core_excess_at_least C core outside separate f arrive occupied 3 mass
 end Pebbling

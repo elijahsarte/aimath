@@ -44,9 +44,51 @@ def fits_lines(part, holes, fibers, budget):
     return required <= budget
 
 
+def saturated_lines(holes, fibers, budget):
+    """A new hole in one of these lines would exceed the deletion budget."""
+    filled = []
+    required = 0
+    for line, heavy in fibers:
+        chosen = (holes & line).bit_count()
+        least = 2 if heavy else 0
+        required += max(least, chosen)
+        if chosen >= least:
+            filled.append((line, not heavy and chosen == 1))
+    return sum(line for line, full in filled if full or required == budget)
+
+
+def two_hole_line_components(factor, neighbors):
+    """Include the components outside the connected fibers when every line has two holes."""
+    masks = {1 << v: sum(1 << u for u in row) for v, row in enumerate(factor)}
+    star = sum(1 << v for v in (3, 4, 5, 7))
+    fringe = (1 << 0) | (1 << 1)
+    bad = set()
+    for u, v in combinations(masks, 2):
+        surviving = 255 ^ (u | v)
+        anchor = star & surviving
+        joined = flood(anchor & -anchor, surviving, masks)
+        if joined != surviving:
+            bad.add(u | v)
+            if (surviving ^ joined) & ~fringe:
+                raise ValueError("A two-site separator leaves a larger factor component")
+    if bad != {0x05, 0x42, 0x44} or star & ~masks[1 << 6]:
+        raise ValueError("The factor two-separator geometry changed")
+    vertices = tuple(sites(ROWS[0] | ROWS[1]))
+    for count in range(1, 9):
+        for members in combinations(vertices, count):
+            part = sum(members)
+            if sum(bool(part & line) for line in COLUMNS) > 4 or flood(members[0], part, neighbors) != part:
+                continue
+            boundary = 0
+            for v in members:
+                boundary |= neighbors[v] & ~part
+            if boundary.bit_count() <= 16 and all((boundary & line).bit_count() <= 2 for line in ROWS + COLUMNS):
+                yield part, boundary
+
+
 def tight_detached_catalog(factor, neighbors, size):
-    if not 1 <= size <= 15:
-        raise ValueError("The heavy-box census supports at most fifteen deletions")
+    if not 1 <= size <= 16:
+        raise ValueError("The heavy-box census supports at most sixteen deletions")
     if size == 14:
         check_light_line_connectors(factor)
     action = square_symmetries(factor)
@@ -57,7 +99,7 @@ def tight_detached_catalog(factor, neighbors, size):
         row_fibers = tuple((line, bool(row_box & line)) for line in ROWS)
         for column_box, column_slack in columns:
             box = row_box & column_box
-            if box in boxes:
+            if box == ALL_SITES or box in boxes:
                 continue
             boxes.update(image(box, p) for p in action)
             column_fibers = tuple((line, bool(column_box & line)) for line in COLUMNS)
@@ -70,10 +112,20 @@ def tight_detached_catalog(factor, neighbors, size):
                         and fits_lines(part, holes, column_fibers, size))
 
             def visit(part, adjacent, available):
-                boundary = adjacent & ~part
-                # Each skipped vertex stays outside every extension of this prefix.
-                if not feasible(part, boundary & ~available):
-                    return
+                while True:
+                    boundary = adjacent & ~part
+                    # Each skipped vertex stays outside every extension of this prefix.
+                    holes = boundary & ~available
+                    if not feasible(part, holes):
+                        return
+                    saturated = saturated_lines(holes, row_fibers, size) | saturated_lines(holes, column_fibers, size)
+                    forced = boundary & available & saturated
+                    if not forced:
+                        break
+                    for v in sites(forced):
+                        adjacent |= neighbors[v]
+                    part |= forced
+                    available ^= forced
                 if feasible(part, boundary):
                     found[part] = boundary
                 frontier = boundary & available
@@ -82,6 +134,8 @@ def tight_detached_catalog(factor, neighbors, size):
                     frontier ^= v
                     available ^= v
                     visit(part | v, adjacent | neighbors[v], available)
+                    if not feasible(part, boundary & ~available):
+                        break
 
             available = eligible
             for v in sites(eligible):
@@ -92,6 +146,10 @@ def tight_detached_catalog(factor, neighbors, size):
     for part, boundary in found.items():
         if part not in covered:
             covered.update((image(part, p), image(boundary, p)) for p in action)
+    if size == 16:
+        for part, boundary in two_hole_line_components(factor, neighbors):
+            if part not in covered:
+                covered.update((image(part, p), image(boundary, p)) for p in action)
     return covered
 
 
@@ -184,8 +242,8 @@ def check_heavy_box_large_targets(size):
 
 
 def verify_heavy_box_large_targets(size):
-    if size not in (14, 15):
-        raise ValueError("Select fourteen or fifteen deletions")
+    if size not in (14, 15, 16):
+        raise ValueError("Select fourteen, fifteen or sixteen deletions")
     start = monotonic()
     names = ("finite_checks.py", "square_cut_search.py", "six_cut_checks.py", "support_checks.py",
              "ten_cut_checks.py", "wide_cut_frontier.py")
@@ -206,5 +264,5 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("size", type=int, choices=(14, 15))
+    parser.add_argument("size", type=int, choices=(14, 15, 16))
     verify_heavy_box_large_targets(parser.parse_args().size)

@@ -40,6 +40,27 @@ theorem feed_three_across_edge {G : SimpleGraph V} {C : Config V} {x y : V}
 
 variable [Fintype V]
 
+def walkPackets {G : SimpleGraph V} (C : Config V) (dest : V → V)
+    (route : ∀ v, G.Walk v (dest v)) : Config V :=
+  ∑ v, pile (dest v) (C v / 2 ^ (route v).length)
+
+/-- Independently shipped stocks can share parts of their routes. -/
+theorem independent_walks_produce {G : SimpleGraph V} (C : Config V) (dest : V → V)
+    (route : ∀ v, G.Walk v (dest v)) : Produces G C (walkPackets C dest route) := by
+  let sent (v : V) := C v / 2 ^ (route v).length
+  have send (v : V) : Produces G (pile v (C v)) (pile (dest v) (sent v)) := by
+    apply Produces.trans _ (packets_along_walk (route v) (sent v))
+    apply Produces.of_le
+    intro w
+    by_cases h : w = v
+    · subst w
+      simpa [pile, sent, Nat.mul_comm] using Nat.div_mul_le_self (C v) (2 ^ (route v).length)
+    · simp [pile, h]
+  have source : (∑ v, pile v (C v)) = C := by
+    ext w
+    simp [Finset.sum_apply, pile]
+  simpa only [source, walkPackets] using Produces.sum univ _ _ (fun v _ => send v)
+
 /-- Each source purchases independent packets along its walk to the meeting
 vertex. The resulting supply can purchase the final walk to the target. -/
 theorem meeting_walks_solve {G : SimpleGraph V} {m r : V} (C : Config V)

@@ -21,7 +21,7 @@ private theorem push_add (f : V → W) (C D : Config V) :
   exact sum_congr rfl (fun v _ => by split <;> simp_all)
 
 omit [Fintype W] in
-private theorem push_pile (f : V → W) (v : V) (k : ℕ) :
+theorem push_pile (f : V → W) (v : V) (k : ℕ) :
     pushConfig f (pile v k) = pile (f v) k := by
   unfold pushConfig
   rw [Finset.sum_eq_single v]
@@ -32,7 +32,7 @@ private theorem push_pile (f : V → W) (v : V) (k : ℕ) :
   · simp
 
 omit [DecidableEq V] [Fintype W] in
-private theorem push_sum {α : Type*} (f : V → W) (s : Finset α) (C : α → Config V) :
+theorem push_sum {α : Type*} (f : V → W) (s : Finset α) (C : α → Config V) :
     pushConfig f (∑ a ∈ s, C a) = ∑ a ∈ s, pushConfig f (C a) := by
   classical
   induction s using Finset.induction_on with
@@ -150,5 +150,54 @@ theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
     exact outside t.property
   simpa only [SimpleGraph.induce_top] using
     retain_bound_on G (⊤ : SimpleGraph I) s t r p C size cheap reach
+
+/-- A rooted two-pebbling donor condition suffices when every other layer
+is adjacent to the target layer. The layers need no further edges. -/
+theorem centered_product_sufficient (G : SimpleGraph V) (H : SimpleGraph I) (r : V) (t : I) (p : ℕ)
+    (adjacent : ∀ i, i ≠ t → H.Adj i t)
+    (base : ∀ D : Config V, p ≤ ∑ v, D v → Solvable G D r)
+    (donor : ∀ D : Config V, p < ∑ v, (D v + 1) / 2 → Produces G D (pile r 2))
+    (C : Config (V × I)) (size : Fintype.card I * p ≤ ∑ z, C z) : Solvable (G □ H) C (r, t) := by
+  classical
+  by_contra no
+  let keep : Finset I := {t}
+  let focus : keep := ⟨t, by simp [keep]⟩
+  have cheap : ∀ i ∈ keepᶜ, layerCost C i ≤ p := by
+    intro i hi
+    by_contra! expensive
+    have different : i ≠ t := by simpa [keep] using hi
+    let row : Config V := fun v => C (v, i)
+    have double := (donor row expensive).layer H i
+    rw [layer_pile] at double
+    have available : layer i row ≤ C := by
+      rintro ⟨v, j⟩
+      by_cases h : j = i <;> simp [layer, row, h]
+    exact no (((Produces.of_le available).trans double).trans
+      (Produces.move (boxProd_adj_right.mpr (adjacent i different))))
+  obtain ⟨large, lifts⟩ := retain_bound_on G H keep focus r p C size cheap
+    (fun i outside => adjacent i (by simpa [keep] using outside))
+  apply no
+  apply lifts
+  let target : Config V := fun v => retained keep focus C (v, focus)
+  have unique (i : keep) : i = focus := by
+    apply Subtype.ext
+    have hi : (i : I) ∈ ({t} : Finset I) := i.property
+    exact mem_singleton.mp hi
+  have total : (∑ z, retained keep focus C z) = ∑ v, target v := by
+    rw [Fintype.sum_prod_type]
+    apply sum_congr rfl
+    intro v _
+    apply Finset.sum_eq_single focus
+    · intro i _ h
+      exact (h (unique i)).elim
+    · intro absent
+      exact (absent (mem_univ focus)).elim
+  have targetLarge : p ≤ ∑ v, target v := by simpa only [keep, card_singleton, one_mul, total] using large
+  have ready := (base target targetLarge).layer (H.induce (keep : Set I)) focus
+  have rowEq : layer focus target = retained keep focus C := by
+    ext ⟨v, i⟩
+    rw [unique i]
+    simp [layer, target]
+  rwa [rowEq, layer_pile] at ready
 
 end Pebbling

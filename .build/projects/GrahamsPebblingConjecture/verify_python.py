@@ -15,6 +15,7 @@ def verify_all(accelerate_cuts=False):
     from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight
     from factor_transfer_checks import verify_factor_transfer
+    from floor_covers import verify_floor_covers
     from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
     from potential_checks import verify_potential
@@ -48,6 +49,8 @@ def verify_all(accelerate_cuts=False):
     verify_square_paths(5)
     verify_square_paths(6)
     verify_square_paths(7)
+    verify_square_paths(8)
+    verify_floor_covers()
     verify_potential()
 
 

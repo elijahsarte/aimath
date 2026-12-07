@@ -15,7 +15,7 @@ from verify_python import HERE, REPO, SOURCES, verify_all
 MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential",
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
-           "ApexPackets", "LinearDemands")
+           "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -36,6 +36,8 @@ THEOREMS = (
     "replay_batches_solves", "lemke_encoded_plan_solves", "plan_requirements_solve",
     "discounted_walk_packet", "apex_intermediate_solves", "linear_demands_from_bounded", "linear_root_credit",
     "independent_fiber_delivery",
+    "centered_product_sufficient", "independent_walks_produce", "sufficient_core_packets",
+    "lift_weight_bound_through_packets", "core_weight_necessary",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -62,6 +64,7 @@ def snapshot():
                "ten_cut_checks.py", "ten_cut_accelerated.py", "ten_cut_acceleration.c", "wide_cut_frontier.py",
                "eleven_cut_targets.py", "wide_cut_acceleration.c", "factor_transfer_checks.py",
                "apex_packets.py", "plan_requirements.py",
+               "floor_covers.py", "floor_covers.json",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
@@ -122,7 +125,7 @@ def main():
         checks, count = witness_declarations()
         audit.write_text("import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
                          "import CoreFeeding\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
-                         "import ApexPackets\nimport LinearDemands\n"
+                         "import ApexPackets\nimport LinearDemands\nimport PacketCovers\nimport CoreWeights\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

@@ -152,7 +152,7 @@ The same large-component argument applies at supports 51 and 50. With twelve or 
 
 ## Configurations of small support on the original square
 
-Every 64-pebble placement with **five, six, or seven occupied sites** reaches every target. Fix a root \(r\) of eccentricity \(D\). On a shortest path \(P\) ending at \(r\), a source \(v\) with \(c\) pebbles can spend its own stock to deliver \(\lfloor c/2^{d(v,z)}\rfloor\) pebbles at one chosen \(z\in P\). Its largest weight contribution is
+Every 64-pebble placement with **five through eight occupied sites** reaches every target. Fix a root \(r\) of eccentricity \(D\). On a shortest path \(P\) ending at \(r\), a source \(v\) with \(c\) pebbles can spend its own stock to deliver \(\lfloor c/2^{d(v,z)}\rfloor\) pebbles at one chosen \(z\in P\). Its largest weight contribution is
 
 $$
 g_P(v,c)=\max_{z\in P}2^{D-d(r,z)}\left\lfloor c/2^{d(v,z)}\right\rfloor.
@@ -170,6 +170,8 @@ The cumulative gate checked 19 Lean modules and 61 named results in 258.20 secon
 
 At support seven, fix the stock \(p\) of a farthest vertex \(a\) when \(d(a,r)=6\). For a vertex \(v\) on a geodesic from \(a\) to \(r\), failure implies \(p+2^{d(a,v)}C(v)<64\). The search incorporates that upper bound and the largest remaining stock for each remaining support. For a complete placement it also pools direct packets at a common destination. After each independent donor has sent full packets, its residual stock can discount the cost of one more packet from the distinguished source along a geodesic through that donor. Every generated plan is replayed with integer moves. The search reuses a plan on any placement that dominates the requirements obtained by following the plan backward. Lean checks the intermediate discount and the backward requirements. The pure Python support-seven run covered all 21 root orbits in 246.16 seconds. [Uyar, large-stack pruning](https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/34-graham-pebbling/search/stack.cpp)
 
+The same checker covers support eight across all 21 root orbits. The full integer enumeration in Python took 1,963.44 seconds. A separately implemented integer enumerator reproduced the search counts and routed the remaining placements on the six orbits that need more than the average bound.
+
 ## Exact factor delivery for row and column transfers
 
 The original factor can deliver \(t\) pebbles to a target of eccentricity two from any \(4t+4\) pebbles, and to a target of eccentricity three from any \(8t\) pebbles. The integer check covers 4,258,546 bounded placements across six factor-root orbits. It checks exactly the threshold sizes with every pile below four or eight, respectively. When a larger pile exists, reserve four or eight pebbles there to buy one delivery along a shortest path. Induct on the remaining demand. Lean proves this extension as `linear_demands_from_bounded`. These upper thresholds agree with Uyar's exact factor theorem. [Uyar, FactorSharp.lean](https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/34-graham-pebbling/lean/GrahamPebbling/FactorSharp.lean)
@@ -177,6 +179,22 @@ The original factor can deliver \(t\) pebbles to a target of eccentricity two fr
 For a row of mass \(m\) with \(p\) pebbles already at its target, this certifies delivery of \(t\) whenever \(m+(c-1)p\ge ct+b\), with \((c,b)=(4,4)\) or \((8,0)\). Reserve the target pile and apply the demand bound to the rest. Working on all rows independently gives a configuration in the selected column. Lean checks both the credit inequality and the product transfer.
 
 The subsequent cumulative gate checked 21 Lean modules and 66 named results with only the standard axioms. It replayed the retained concrete move certificates and checked the 52-site cut census, the bounded factor placements, and the support-seven search in 964.08 seconds.
+
+## Weighted packet covers at middle support sizes
+
+At the root \((1,3)\) in the published one-based labeling, every 64-pebble placement with **support from 8 through 36** is solvable. The transposed root \((3,1)\) follows by graph isomorphism. The certificate combines integer necessary inequalities for unsolved placements and checks their simultaneous effect at each fixed support by dynamic programming.
+
+If a rooted subgraph \(K\) can solve every placement of \(|K|\) pebbles, each site can independently send full packets to its nearest site of \(K\). Therefore an unsolved placement satisfies \(\sum_v\lfloor C(v)/2^{d(v,K)}\rfloor\leq |K|-1\). For a weight row with constant peak on the nonroot sites of a sufficient core, weight zero at the root, and a neighbor of at least twice the weight at each positive fringe site, unsolvability implies \(\sum_v w(v)C(v)\leq\sum_v w(v)\). Move pairs off the positive fringe toward larger weights until it holds at most one pebble per site. The total weight never decreases, and the core stock has size at most \(|K|-1\).
+
+First shipping each pile independently to the destination that contributes the most weight strengthens that last inequality to
+
+$$
+\sum_v \max_u w(u)\left\lfloor C(v)/2^{d(v,u)}\right\rfloor \leq \sum_v w(v).
+$$
+
+Lean verifies the core transfer, the fringe weight bound, and the lifting of any necessary weight inequality through independent packet transfers. The verifier checks every retained weight row and its core geometry. It checks the small cycles, prisms, and rooted donor factors by exact enumeration. The centered-layer reduction uses the existing deletion bound to lift a rooted donor condition to a star product. The five-cycle square cores use the published pebbling number 25. [Herscovici and Higgins](https://doi.org/10.1016/S0012-365X(97)00229-X) · [Uyar, source of the fringe weight rows](https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/34-graham-pebbling/search/certificates/fiber2.json)
+
+The cumulative gate for support eight and the weighted packet covers checked 23 Lean modules, 71 named results, and the 31 retained move plans in 581.81 seconds. All audited results used only the standard axioms.
 
 ## A parity potential and an obstruction to reducing to Class 0
 
@@ -231,4 +249,4 @@ The dense-factor cycle checked 26,705 relay-incidence identities on all labeled 
 
 The clique reduction uses a direct edge from each discarded column to the target column. The dense-factor criterion supplies an alternative when enough common neighbors are available. The conjectured value \(\pi(L_0\square L_0)=64\) remains open. Pulaj, Wood and Yerger's bilevel computation on products of eight-vertex Lemke graphs covers initial support of size at most four. In a preprint revised December 2026, Ali Uyar reports a Lean-checked upper bound of 78 on the original Lemke square (his \(L_1\) is our \(L_0\)). The proof combines rooted weight functions with nonlinear fiber-transfer inequalities, and the exact checks accompanying the paper obtain 64 at 27 of its 64 roots. We use the preprint as a benchmark. [Pulaj, Wood and Yerger](https://arxiv.org/abs/2411.19314) · [Uyar, Theorem 1.1 and §2](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)
 
-Any 64-pebble counterexample for the original square must therefore have support between 8 and 51. Uyar also reports excluding a pile of 46 or more pebbles by exact computation. [Uyar, §3](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)
+Any 64-pebble counterexample for the original square must therefore have support between 9 and 51. Uyar also reports excluding a pile of 46 or more pebbles by exact computation. [Uyar, §3](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)

@@ -13,9 +13,12 @@ from aimath_verification import Cache
 
 def verify_all():
     from eight_checks import verify_eight
+    from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
     from potential_checks import verify_potential
     from seven_cut_checks import verify_original_square_seven
+    from square_cut_search import verify_square_eight
+    from square_paths import verify_square_paths
     from six_cut_checks import verify_six_cuts
     from support_checks import verify_support
 
@@ -24,6 +27,9 @@ def verify_all():
     verify_support()
     verify_six_cuts()
     verify_original_square_seven()
+    verify_square_eight()
+    verify_square_nine()
+    verify_square_paths(5)
     verify_potential()
 
 

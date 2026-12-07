@@ -12,7 +12,9 @@ from pathlib import Path
 from verify_python import HERE, REPO, SOURCES, verify_all
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "NearClique")
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential",
+           "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
+           "RelayDiscount")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -26,6 +28,9 @@ THEOREMS = (
     "roundedPotential_solvable", "split_outer_obstruction", "proper_retraction_breaks_bound",
     "terminal_piles_lower_bound", "six_cycle_proper_retraction", "retain_bound_on",
     "donor_two_on", "BoundedMissing.induce", "bounded_missing_from_base_order", "relay_to_walk",
+    "packets_along_walk", "feed_three_across_edge", "meeting_walks_solve", "excess_supplies_pairs",
+    "eight_pebbles_split", "feed_core_excess", "original_square_order_lower", "original_square_target",
+    "walk_weight_delivers", "path_weight_solves", "path_transfers_solve", "relay_discount_packets",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -47,15 +52,24 @@ def snapshot():
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
     support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
-               "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "potential_checks.py",
+               "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "square_cut_search.py",
+               "nine_cut_checks.py", "square_paths.py", "potential_checks.py",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
 
 
 def main():
+    from finite_checks import LEMKE
+
     start = time.monotonic()
     before = snapshot()
+    definition = (SOURCES / "OriginalLemke.lean").read_text(encoding="utf-8")
+    edges = re.search(r"def originalLemkeEdges[^\n]*\n\s*\[([^\]]+)\]", definition)
+    entries = tuple((int(u) + 1, int(v) + 1)
+                    for u, v in re.findall(r"\((\d+), (\d+)\)", edges[1])) if edges else ()
+    if entries != LEMKE[0]:
+        raise ValueError("Lean and Python original Lemke edge lists differ")
     verify_all()
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
@@ -86,7 +100,8 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import NearClique\nimport Support\nimport Potential\n"
+        audit.write_text("import NearClique\nimport PathTransfers\nimport OriginalLemke\nimport RelayDiscount\n"
+                         "import CoreFeeding\nimport Potential\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS), encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

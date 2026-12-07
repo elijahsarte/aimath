@@ -15,6 +15,7 @@ def verify_all():
     from eight_checks import verify_eight
     from nine_checks import verify_nine
     from potential_checks import verify_potential
+    from seven_cut_checks import verify_original_square_seven
     from six_cut_checks import verify_six_cuts
     from support_checks import verify_support
 
@@ -22,6 +23,7 @@ def verify_all():
     verify_nine()
     verify_support()
     verify_six_cuts()
+    verify_original_square_seven()
     verify_potential()
 
 

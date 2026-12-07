@@ -156,4 +156,11 @@ theorem relay_crosses_occupied_edge {G : SimpleGraph V} {z a r : V}
   rw [two] at route
   exact route.trans (Produces.move last)
 
+/-- One move from a relay initiates a walk supplied by the occupied vertices
+along that walk. Its endpoint is excluded from the required stock. -/
+theorem relay_to_walk {G : SimpleGraph V} {z a r : V} (edge : G.Adj z a) (p : G.Walk a r) :
+    Solvable G ((fun v => p.support.dropLast.count v) + pile z 2) r :=
+  ((Produces.of_le (le_refl (fun v => p.support.dropLast.count v))).add
+    (Produces.move edge)).trans (walk_to_empty p)
+
 end Pebbling

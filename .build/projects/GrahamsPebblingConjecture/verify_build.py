@@ -25,7 +25,7 @@ THEOREMS = (
     "relay_crosses_occupied_edge", "parityPotential_step", "parityPotential_solvable",
     "roundedPotential_solvable", "split_outer_obstruction", "proper_retraction_breaks_bound",
     "terminal_piles_lower_bound", "six_cycle_proper_retraction", "retain_bound_on",
-    "donor_two_on", "BoundedMissing.induce", "bounded_missing_from_base_order",
+    "donor_two_on", "BoundedMissing.induce", "bounded_missing_from_base_order", "relay_to_walk",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -47,7 +47,7 @@ def snapshot():
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
     support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
-               "support_checks.py", "six_cut_checks.py", "potential_checks.py",
+               "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "potential_checks.py",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}

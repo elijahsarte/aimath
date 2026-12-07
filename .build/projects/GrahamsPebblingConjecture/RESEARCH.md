@@ -142,6 +142,14 @@ A potential reduction of Graham's conjecture would give every graph \(G\) a Clas
 
 The full gate audited 37 results across eight modules in 36.51 seconds without warnings or extra axioms. The finite check used all four source and destination parity combinations in 23,548 coefficient cases and checked all 7,722 eight-pebble six-cycle placements by root. Four cached aggregates saved an estimated 325.31 seconds, with no invalidations after adding the independent potential checker.
 
+## Reducing factors with few missing edges
+
+The column deletion argument also works in an induced product when each deleted column is adjacent to the target column. Fix \(r\) in the first factor and a sufficient rooted bound \(p\). Assume every column \(D\) with \(\sum_x\lceil D(x)/2\rceil>p\) that cannot deliver two pebbles at \(r\) has at least \(a\) disjoint pairs.
+
+Suppose the second factor has at most \(d\) nonneighbors at each vertex, excluding the vertex itself. Choose a failed rooted product of smallest order \(n\ge m\) in this family, with at least \(np\) pebbles. If \(n>m\), each column adjacent to the target must cost more than \(p\) to remove. Otherwise, transfer its pairs to the target and delete the column. The induced graph preserves the missing-neighbor bound, and the new placement still has at least \((n-1)p\) pebbles. A solution there would lift to the original product. Each of the at least \(n-1-d\) adjacent columns must also fail to deliver two pebbles to its copy of \(r\). Compressing all their pairs into the target column gives \((n-1-d)a<p\). Hence \(p\le(m-d)a\) rules out \(n>m\).
+
+For a clique with a matching deleted, take \(d=1\) and \(m=4\). Every four-vertex member has a spanning \(C_4\). Thus if \(3a\ge p\), the single product \(G\square C_4\) controls all matching-deleted clique factors of order at least four. The eight- and nine-vertex Lemke computations meet this donor condition with \(a=4\). The corresponding \(C_4\)-product upper bounds remain additional premises. The Python trial checked 44,616 neighborhood and induced-removal cases through order six, and checked the spanning cycle in all ten labelled four-vertex instances. The full gate certified the general reduction in 43.38 seconds, audited 41 results in nine modules, and compiled without warnings or axioms beyond the standard three. The existing finite certificates were reused.
+
 ## The attached research
 
 The archive contains seven PDFs and six distinct papers. The two Pleanmani copies differ in the publisher cover and running text. Their mathematical text agrees. Here \(q\) counts occupied vertices and \(o\) counts odd piles. The two-pebbling property guarantees two pebbles at the root when \(|C|+q>2\pi(G)\). Its odd version assumes \(|C|+o>2\pi(G)\).

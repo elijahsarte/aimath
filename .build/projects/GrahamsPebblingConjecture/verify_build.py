@@ -12,7 +12,7 @@ from pathlib import Path
 from verify_python import HERE, REPO, SOURCES, verify_all
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential")
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "NearClique")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -24,7 +24,8 @@ THEOREMS = (
     "two_paths_cross_hole", "stack_crosses_hole", "edge_collects_four",
     "relay_crosses_occupied_edge", "parityPotential_step", "parityPotential_solvable",
     "roundedPotential_solvable", "split_outer_obstruction", "proper_retraction_breaks_bound",
-    "terminal_piles_lower_bound", "six_cycle_proper_retraction",
+    "terminal_piles_lower_bound", "six_cycle_proper_retraction", "retain_bound_on",
+    "donor_two_on", "BoundedMissing.induce", "bounded_missing_from_base_order",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -85,7 +86,7 @@ def main():
                         str(output / (module + ".olean")), str(src)], SOURCES, env, strict=True)
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
-        audit.write_text("import Minimal\nimport Support\nimport Potential\n"
+        audit.write_text("import NearClique\nimport Support\nimport Potential\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS), encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

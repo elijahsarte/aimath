@@ -60,13 +60,13 @@ theorem Produces.map {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
 def layerCost (C : Config (V × I)) (i : I) := ∑ v, (C (v, i) + 1) / 2
 def layerPairs (C : Config (V × I)) (i : I) := ∑ v, C (v, i) / 2
 
-private def includeLayers (G : SimpleGraph V) (s : Finset I) :
-    withClique G s →g withClique G I where
+private def includeLayers (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I) :
+    (G □ H.induce (s : Set I)) →g (G □ H) where
   toFun z := (z.1, z.2.val)
   map_rel' := by
     rintro ⟨v, i⟩ ⟨w, j⟩ (h | h)
     · exact Or.inl ⟨h.1, congrArg Subtype.val h.2⟩
-    · exact Or.inr ⟨fun e => h.1 (Subtype.ext e), h.2⟩
+    · exact Or.inr ⟨h.1, h.2⟩
 
 private def destination (s : Finset I) (t : s) (z : V × I) : V × s :=
   (z.1, if h : z.2 ∈ s then ⟨z.2, h⟩ else t)
@@ -77,16 +77,16 @@ private def kept (s : Finset I) (C : Config (V × I)) (z : V × I) :=
 def retained (s : Finset I) (t : s) (C : Config (V × I)) : Config (V × s) :=
   ∑ z, pile (destination s t z) (kept s C z)
 
-private theorem retain_legal (G : SimpleGraph V) (s : Finset I) (t : s) (C : Config (V × I)) :
-    Produces (withClique G I) C (pushConfig (includeLayers G s) (retained s t C)) := by
-  have one (z : V × I) : Produces (withClique G I) (pile z (C z))
-      (pile ((includeLayers G s) (destination s t z)) (kept s C z)) := by
+private theorem retain_legal (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I) (t : s)
+    (C : Config (V × I)) (reach : ∀ i ∉ s, H.Adj i t.val) :
+    Produces (G □ H) C (pushConfig (includeLayers G H s) (retained s t C)) := by
+  have one (z : V × I) : Produces (G □ H) (pile z (C z))
+      (pile ((includeLayers G H s) (destination s t z)) (kept s C z)) := by
     obtain ⟨v, i⟩ := z
     by_cases h : i ∈ s
     · simpa [includeLayers, destination, kept, h] using
-        (Produces.of_le (G := withClique G I) (le_refl (pile (v, i) (C (v, i)))))
-    · have hi : i ≠ t.val := by rintro rfl; exact h t.property
-      have edge : (withClique G I).Adj (v, i) (v, t.val) := Or.inr ⟨hi, rfl⟩
+        (Produces.of_le (G := G □ H) (le_refl (pile (v, i) (C (v, i)))))
+    · have edge : (G □ H).Adj (v, i) (v, t.val) := boxProd_adj_right.mpr (reach i h)
       simp only [destination, kept, h, dite_false, ite_false]
       apply Produces.trans _ (Produces.pairs edge (C (v, i) / 2))
       apply Produces.of_le
@@ -118,14 +118,14 @@ theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
   have filtered : univ.filter (fun i => i ∈ sᶜ) = sᶜ := by ext i; simp
   rwa [filtered] at total
 
-/-- For any retained clique containing the target, nonexceptional discarded
-columns cost at most p each. Solvability of the retained placement lifts. -/
-theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
+/-- Deleting cheap columns adjacent to the target preserves the budget. A
+solution in the induced product lifts to the original placement. -/
+theorem retain_bound_on (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I) (t : s) (r : V)
     (p : ℕ) (C : Config (V × I)) (size : Fintype.card I * p ≤ ∑ z, C z)
-    (cheap : ∀ i ∈ sᶜ, layerCost C i ≤ p) :
+    (cheap : ∀ i ∈ sᶜ, layerCost C i ≤ p) (reach : ∀ i ∉ s, H.Adj i t.val) :
     s.card * p ≤ ∑ z, retained s t C z ∧
-      (Solvable (withClique G s) (retained s t C) (r, t) →
-        Solvable (withClique G I) C (r, t.val)) := by
+      (Solvable (G □ H.induce (s : Set I)) (retained s t C) (r, t) →
+        Solvable (G □ H) C (r, t.val)) := by
   constructor
   · have h := retained_mass s t C
     have cost : (∑ i ∈ sᶜ, layerCost C i) ≤ sᶜ.card * p := by
@@ -134,8 +134,21 @@ theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
     simp only [Nat.add_mul] at cards
     omega
   · intro good
-    have h := good.map (includeLayers G s)
+    have h := good.map (includeLayers G H s)
     rw [push_pile] at h
-    exact (retain_legal G s t C).trans h
+    exact (retain_legal G H s t C reach).trans h
+
+theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
+    (p : ℕ) (C : Config (V × I)) (size : Fintype.card I * p ≤ ∑ z, C z)
+    (cheap : ∀ i ∈ sᶜ, layerCost C i ≤ p) :
+    s.card * p ≤ ∑ z, retained s t C z ∧
+      (Solvable (withClique G s) (retained s t C) (r, t) →
+        Solvable (withClique G I) C (r, t.val)) := by
+  have reach (i : I) (outside : i ∉ s) : (⊤ : SimpleGraph I).Adj i t.val := by
+    apply (top_adj _ _).mpr
+    rintro rfl
+    exact outside t.property
+  simpa only [SimpleGraph.induce_top] using
+    retain_bound_on G (⊤ : SimpleGraph I) s t r p C size cheap reach
 
 end Pebbling

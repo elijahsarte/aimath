@@ -7,16 +7,22 @@ open Finset SimpleGraph
 variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
 
 omit [Fintype V] [Fintype I] in
-theorem donor_two {G : SimpleGraph V} (C : Config (V × I)) (r : V) {i t : I}
-    (hi : i ≠ t) (h : Produces G (fun v => C (v, i)) (pile r 2)) :
-    Solvable (withClique G I) C (r, t) := by
+theorem donor_two_on {G : SimpleGraph V} {H : SimpleGraph I}
+    (C : Config (V × I)) (r : V) {i t : I}
+    (edge : H.Adj i t) (h : Produces G (fun v => C (v, i)) (pile r 2)) :
+    Solvable (G □ H) C (r, t) := by
   have supply : layer i (fun v => C (v, i)) ≤ C := by
     intro ⟨v, j⟩
     by_cases hj : j = i <;> simp [layer, hj]
-  have moves := h.layer (⊤ : SimpleGraph I) i
+  have moves := h.layer H i
   rw [layer_pile] at moves
-  exact ((Produces.of_le supply).trans moves).trans
-    (Produces.move (boxProd_adj_right.mpr ((top_adj i t).mpr hi)))
+  exact ((Produces.of_le supply).trans moves).trans (Produces.move (boxProd_adj_right.mpr edge))
+
+omit [Fintype V] [Fintype I] in
+theorem donor_two {G : SimpleGraph V} (C : Config (V × I)) (r : V) {i t : I}
+    (hi : i ≠ t) (h : Produces G (fun v => C (v, i)) (pile r 2)) :
+    Solvable (withClique G I) C (r, t) :=
+  donor_two_on C r ((top_adj i t).mpr hi) h
 
 /-- A failed product placement yields a failed smaller clique with the same
 budget per layer. Each retained non-target column uses at least a pairs. The

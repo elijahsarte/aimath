@@ -79,11 +79,11 @@ theorem linear_root_credit {G : SimpleGraph V} {r : V} {cost offset t : ℕ} (C 
 omit [Fintype V] in
 /-- Resolve demands independently in the first-factor fibers, then use the
 resulting stock along the second factor. -/
-theorem independent_fiber_delivery {I : Type*} [DecidableEq I] [Fintype I]
+theorem independent_fiber_packet_delivery {I : Type*} [DecidableEq I] [Fintype I]
     {G : SimpleGraph V} {H : SimpleGraph I} {x : V} {t : I}
-    (C : Config (V × I)) (credit : Config I)
+    (C : Config (V × I)) (credit : Config I) (goal : ℕ)
     (rows : ∀ i, Produces G (fun v => C (v, i)) (pile x (credit i)))
-    (finish : Solvable H credit t) : Solvable (G □ H) C (x, t) := by
+    (finish : Produces H credit (pile t goal)) : Produces (G □ H) C (pile (x, t) goal) := by
   let column : H →g (G □ H) := (SimpleGraph.boxProdRight G H x).toHom
   have start : (∑ i, layer i (fun v => C (v, i))) = C := by
     ext ⟨v, i⟩
@@ -93,15 +93,33 @@ theorem independent_fiber_delivery {I : Type*} [DecidableEq I] [Fintype I]
     by_cases hv : v = x
     · simp [layer, pushConfig, Finset.sum_apply, column, pile, hv]
     · simp [layer, pushConfig, Finset.sum_apply, column, pile, hv]
-  have arrives : pushConfig column (pile t 1) = pile (x, t) 1 := by
+  have arrives : pushConfig column (pile t goal) = pile (x, t) goal := by
     ext ⟨v, i⟩
     by_cases hv : v = x
     · simp [pushConfig, Finset.sum_apply, column, pile, hv, eq_comm]
     · simp [pushConfig, Finset.sum_apply, column, pile, hv]
   have joined := Produces.sum univ _ _ (fun i _ => (rows i).layer H i)
   rw [start, collected] at joined
-  have endgame := (show Produces H credit (pile t 1) from finish).map column
+  have endgame := finish.map column
   rw [arrives] at endgame
   exact joined.trans endgame
+
+omit [Fintype V] in
+theorem independent_fiber_delivery {I : Type*} [DecidableEq I] [Fintype I]
+    {G : SimpleGraph V} {H : SimpleGraph I} {x : V} {t : I}
+    (C : Config (V × I)) (credit : Config I)
+    (rows : ∀ i, Produces G (fun v => C (v, i)) (pile x (credit i)))
+    (finish : Solvable H credit t) : Solvable (G □ H) C (x, t) :=
+  independent_fiber_packet_delivery C credit 1 rows finish
+
+omit [Fintype V] in
+theorem fiber_projection_walk_solves {I : Type*} [DecidableEq I] [Fintype I]
+    {G : SimpleGraph V} {H : SimpleGraph I} {x r : V} {t : I}
+    (C : Config (V × I)) (credit : Config I) (finish : G.Walk x r)
+    (rows : ∀ i, Produces G (fun v => C (v, i)) (pile x (credit i)))
+    (delivery : Produces H credit (pile t (2 ^ finish.length))) : Solvable (G □ H) C (r, t) := by
+  have projected := independent_fiber_packet_delivery C credit _ rows delivery
+  let lifted := finish.map (G.boxProdLeft H t).toHom
+  exact projected.trans (by simpa [lifted] using packets_along_walk lifted 1)
 
 end Pebbling

@@ -38,16 +38,18 @@ THEOREMS = (
     "small_fringe_solves_core", "weighted_pebble_balance", "legal_batch_produces", "replay_batches_produces",
     "replay_batches_solves", "lemke_encoded_plan_solves", "plan_requirements_solve",
     "discounted_walk_packet", "apex_intermediate_solves", "linear_demands_from_bounded", "linear_root_credit",
-    "independent_fiber_delivery",
+    "independent_fiber_delivery", "independent_fiber_packet_delivery", "fiber_projection_walk_solves",
     "centered_product_sufficient", "independent_walks_produce", "sufficient_core_packets",
     "lift_weight_bound_through_packets", "core_weight_necessary",
     "pooled_discounted_packets", "discounted_meeting_solves",
     "partition_score_necessary", "combine_partition_scores", "shallow_relay_budget",
-    "occupied_routes_deliver_four", "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
+    "occupied_routes_deliver_four", "four_packets_cross_two_relays",
+    "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
     "fiberReached_walk", "original_fiber_cut_census", "original_fiber_lobe_isolated",
     "original_fiber_star_anchor", "original_fiber_star_connected",
     "split_exit_core_demand", "split_exit_routes_four",
     "unsolved_stock_below_walk_price", "sweep_send_at_most_excess", "sweep_stock_cap",
+    "packets_with_receiver_reserve", "shared_stock_paths_cross_hole", "support44_forest_route",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -77,6 +79,9 @@ def snapshot():
                "floor_covers.py", "floor_covers.json", "midpoint_search.py", "midpoint_search.c",
                "paired_covers.py", "paired_covers.json", "twelve_cut_targets.py", "twelve_cut_acceleration.c",
                "heavy_box_frontier.py", "fifteen_cut_exceptions.py", "forest_stock.py", "detached_shapes.py",
+               "reserve_prices.py", "reserved_cuts.py", "reserved_templates.py", "sixteen_detached.py", "wider_cut_targets.py",
+               "double_relays.py",
+               "sole_detached_target.py", "coupled_midpoint.c", "coupled_midpoint.py",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
@@ -95,6 +100,8 @@ def witness_declarations():
 
 def main():
     from finite_checks import LEMKE
+    from reserved_templates import verify_reserved_templates
+    from sixteen_detached import verify_sixteen_detached
 
     start = time.monotonic()
     before = snapshot()
@@ -105,6 +112,8 @@ def main():
     if entries != LEMKE[0]:
         raise ValueError("Lean and Python original Lemke edge lists differ")
     verify_all(accelerate_cuts=True)
+    verify_reserved_templates(14, (0x8, 0x800))
+    verify_sixteen_detached()
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
     packages = HERE / manifest["packagesDir"]

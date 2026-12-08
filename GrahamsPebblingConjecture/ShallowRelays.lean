@@ -59,4 +59,10 @@ theorem occupied_routes_deliver_four {G : SimpleGraph V} {C : Config V} {a : V}
     (moved.add (Produces.of_le (G := G) (le_refl (pile a held))))
   rwa [packetCount] at transfer
 
+omit [Fintype V] in
+theorem four_packets_cross_two_relays {G : SimpleGraph V} {C : Config V} {a b r : V}
+    (gather : Produces G C (pile a 4)) (first : G.Adj a b) (second : G.Adj b r) :
+    Solvable G C r :=
+  (gather.trans (Produces.pairs first 2)).trans (Produces.move second)
+
 end Pebbling

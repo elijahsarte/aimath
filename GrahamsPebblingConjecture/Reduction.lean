@@ -131,6 +131,27 @@ theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
     (∑ z, retained s t C z) + ∑ i ∈ sᶜ, layerCost C i = ∑ z, C z :=
   retained_through_mass s (fun _ => t) C
 
+omit [DecidableEq V] [DecidableEq I] in
+theorem layer_ceiling_budget (C : Config (V × I)) :
+    2 * (∑ i, layerCost C i) ≤ (∑ z, C z) +
+      ((Finset.univ.filter fun z => C z ≠ 0).card) := by
+  classical
+  have layers : (∑ i, layerCost C i) = ∑ z, (C z + 1) / 2 := by
+    rw [Fintype.sum_prod_type]
+    exact Finset.sum_comm
+  have occupied : (∑ z, if C z ≠ 0 then (1 : ℕ) else 0) =
+      (Finset.univ.filter fun z => C z ≠ 0).card := by
+    rw [← Finset.sum_filter]
+    simp
+  rw [layers, Finset.mul_sum, ← occupied, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro z _
+  by_cases empty : C z = 0
+  · simp [empty]
+  · have indicator : (if C z ≠ 0 then (1 : ℕ) else 0) = 1 := by simp [empty]
+    rw [indicator]
+    omega
+
 /-- An unsolved placement must lose more than its mass surplus when the
 omitted layers can send their pairs to chosen neighbors in the retained graph. -/
 theorem omitted_layer_cost_of_unsolved (G : SimpleGraph V) (H : SimpleGraph I)
@@ -180,6 +201,33 @@ theorem retain_bound (G : SimpleGraph V) (s : Finset I) (t : s) (r : V)
   simpa only [SimpleGraph.induce_top] using
     retain_bound_on G (⊤ : SimpleGraph I) s t r p C size cheap reach
 
+/-- A costly omitted layer can solve immediately. If every omitted layer is
+cheap, the retained rooted bound applies after sending their pairs inward. -/
+theorem retained_rooted_sufficient (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (r : V) (t : s) (p : ℕ) (C : Config (V × I))
+    (size : Fintype.card I * p ≤ ∑ z, C z)
+    (adjacent : ∀ i ∉ s, H.Adj i t.val)
+    (donor : ∀ D : Config V, p < ∑ v, (D v + 1) / 2 → Produces G D (pile r 2))
+    (core : ∀ D : Config (V × s),
+      s.card * p ≤ ∑ z, D z → Solvable (G □ H.induce (s : Set I)) D (r, t)) :
+    Solvable (G □ H) C (r, t.val) := by
+  classical
+  by_contra no
+  have affordable : ∀ i ∈ sᶜ, layerCost C i ≤ p := by
+    intro i hi
+    by_contra! expensive
+    let row : Config V := fun v => C (v, i)
+    have double := (donor row expensive).layer H i
+    rw [layer_pile] at double
+    have available : layer i row ≤ C := by
+      rintro ⟨v, j⟩
+      by_cases h : j = i <;> simp [layer, row, h]
+    have edge : (G □ H).Adj (r, i) (r, t.val) :=
+      boxProd_adj_right.mpr (adjacent i (Finset.mem_compl.mp hi))
+    exact no (((Produces.of_le available).trans double).trans (Produces.move edge))
+  obtain ⟨large, lifts⟩ := retain_bound_on G H s t r p C size affordable adjacent
+  exact no (lifts (core _ large))
+
 /-- A rooted two-pebbling donor condition suffices when every other layer
 is adjacent to the target layer. The layers need no further edges. -/
 theorem centered_product_sufficient (G : SimpleGraph V) (H : SimpleGraph I) (r : V) (t : I) (p : ℕ)
@@ -188,31 +236,17 @@ theorem centered_product_sufficient (G : SimpleGraph V) (H : SimpleGraph I) (r :
     (donor : ∀ D : Config V, p < ∑ v, (D v + 1) / 2 → Produces G D (pile r 2))
     (C : Config (V × I)) (size : Fintype.card I * p ≤ ∑ z, C z) : Solvable (G □ H) C (r, t) := by
   classical
-  by_contra no
   let keep : Finset I := {t}
   let focus : keep := ⟨t, by simp [keep]⟩
-  have cheap : ∀ i ∈ keepᶜ, layerCost C i ≤ p := by
-    intro i hi
-    by_contra! expensive
-    have different : i ≠ t := by simpa [keep] using hi
-    let row : Config V := fun v => C (v, i)
-    have double := (donor row expensive).layer H i
-    rw [layer_pile] at double
-    have available : layer i row ≤ C := by
-      rintro ⟨v, j⟩
-      by_cases h : j = i <;> simp [layer, row, h]
-    exact no (((Produces.of_le available).trans double).trans
-      (Produces.move (boxProd_adj_right.mpr (adjacent i different))))
-  obtain ⟨large, lifts⟩ := retain_bound_on G H keep focus r p C size cheap
-    (fun i outside => adjacent i (by simpa [keep] using outside))
-  apply no
-  apply lifts
-  let target : Config V := fun v => retained keep focus C (v, focus)
+  apply retained_rooted_sufficient G H keep r focus p C size
+    (fun i outside => adjacent i (by simpa [keep] using outside)) donor
+  intro D large
+  let target : Config V := fun v => D (v, focus)
   have unique (i : keep) : i = focus := by
     apply Subtype.ext
     have hi : (i : I) ∈ ({t} : Finset I) := i.property
     exact mem_singleton.mp hi
-  have total : (∑ z, retained keep focus C z) = ∑ v, target v := by
+  have total : (∑ z, D z) = ∑ v, target v := by
     rw [Fintype.sum_prod_type]
     apply sum_congr rfl
     intro v _
@@ -223,7 +257,7 @@ theorem centered_product_sufficient (G : SimpleGraph V) (H : SimpleGraph I) (r :
       exact (absent (mem_univ focus)).elim
   have targetLarge : p ≤ ∑ v, target v := by simpa only [keep, card_singleton, one_mul, total] using large
   have ready := (base target targetLarge).layer (H.induce (keep : Set I)) focus
-  have rowEq : layer focus target = retained keep focus C := by
+  have rowEq : layer focus target = D := by
     ext ⟨v, i⟩
     rw [unique i]
     simp [layer, target]

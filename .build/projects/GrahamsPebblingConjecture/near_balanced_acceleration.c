@@ -37,7 +37,7 @@ static int walk_balanced(struct QuotaSearch *search, int depth, unsigned needs, 
 #ifdef _WIN32
 __declspec(dllexport)
 #endif
-int balanced_cuts(Sites component, Sites boundary, int triple_row, int triple_column,
+int balanced_cuts(Sites component, Sites boundary, unsigned row_quota, unsigned column_quota,
                   const Sites *neighbors, Sites *result) {
   struct QuotaSearch s;
   s.component = component;
@@ -48,14 +48,15 @@ int balanced_cuts(Sites component, Sites boundary, int triple_row, int triple_co
   int choices[256];
   int degrees[8], free_masks[8];
   for (int j = 0; j < 8; ++j) {
-    int required = 2 + (j == triple_column) - count(boundary & (0x0101010101010101ULL << j));
+    int required = (int)((column_quota >> (4 * j)) & 15)
+                   - count(boundary & (0x0101010101010101ULL << j));
     if (required < 0) return 1;
     needs |= (unsigned)required << (4 * j);
   }
   for (int row = 0; row < 8; ++row) {
     const int fixed = (boundary >> (8 * row)) & 255;
     free_masks[row] = (~(component | boundary) >> (8 * row)) & 255;
-    degrees[row] = 2 + (row == triple_row) - count(fixed);
+    degrees[row] = (int)((row_quota >> (4 * row)) & 15) - count(fixed);
     if (degrees[row] < 0 || count(free_masks[row]) < degrees[row]) return 1;
   }
   for (int mask = 0; mask < 256; ++mask) {
@@ -91,13 +92,13 @@ int balanced_cuts(Sites component, Sites boundary, int triple_row, int triple_co
     for (int i = 0; i < s.lengths[depth]; ++i) possible |= s.options[depth][i];
     s.future[depth] = s.future[depth + 1] + s.column_bits[possible];
   }
-  /* No column needs more than three more holes. This also keeps each
+  /* No column needs more than four more holes. This also keeps each
      difference within the range where its high bit detects a borrow. */
   for (int depth = 0; depth < 8; ++depth) {
     unsigned capped = 0;
     for (int j = 0; j < 8; ++j) {
       unsigned digit = (s.future[depth] >> (4 * j)) & 15;
-      capped |= (digit > 3 ? 3 : digit) << (4 * j);
+      capped |= (digit > 4 ? 4 : digit) << (4 * j);
     }
     s.future[depth] = capped;
   }

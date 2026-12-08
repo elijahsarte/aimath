@@ -1,10 +1,11 @@
-"""Verify 64-pebble placements of support 46 with no light lines in the target cut.
+"""Check every target at support 46 and detached targets at support 45.
 
-The target itself is kept when counting the seventeen deletions.
+Every factor line has at least two holes. The target is kept when counting holes.
 """
 
+import argparse
 from collections import Counter
-from ctypes import POINTER, c_int, c_uint64
+from ctypes import POINTER, c_int, c_uint, c_uint64
 from itertools import combinations_with_replacement
 from os import name as platform
 from pathlib import Path
@@ -25,15 +26,7 @@ from wide_cut_frontier import relay_closures, relay_cover
 DELETIONS = 17
 EXPECTED = {"catalog": [[1, 25], [2, 4], [3, 4], [4, 1]], "region_orbits": 24,
             "closures": 41, "component_orbits": 12, "cut_witnesses": 71231565}
-
-
-def special_sites(square_action):
-    """Representatives of the intersection of the triple row and column."""
-    pending = set(range(64))
-    while pending:
-        special = min(pending)
-        pending.difference_update(p[special].bit_length() - 1 for p in square_action)
-        yield divmod(special, 8)
+EXPECTED_EIGHTEEN = [39, 1917761890]
 
 
 def quota_patterns(deletions):
@@ -129,21 +122,27 @@ def main_targets(catalog, neighbors, action):
     return region_orbits, closures
 
 
-def detached_targets(catalog, neighbors, action):
+def packed_quota(quota):
+    return sum(q << (4 * i) for i, q in enumerate(quota))
+
+
+def detached_targets(catalog, neighbors, action, deletions=DELETIONS):
     adjacency = (c_uint64 * 64)(*(neighbors[1 << v] for v in range(64)))
+    patterns = quota_patterns(deletions)
     orbits = checked = 0
     with TemporaryDirectory(prefix="aimath-balanced-cuts-") as directory:
         path = Path(directory) / ("balanced.dll" if platform == "nt" else "balanced.so")
         library = build_checker(path, "near_balanced_acceleration.c")
-        library.balanced_cuts.argtypes = (c_uint64, c_uint64, c_int, c_int,
+        library.balanced_cuts.argtypes = (c_uint64, c_uint64, c_uint, c_uint,
                                           POINTER(c_uint64), POINTER(c_uint64))
         library.balanced_cuts.restype = c_int
         try:
             for component, border in component_representatives(catalog, action):
                 stabilizer = tuple(p for p in action if image(component, p) == component)
                 result = (c_uint64 * 2)()
-                for row, column in special_sites(stabilizer):
-                    if not library.balanced_cuts(component, border, row, column, adjacency, result):
+                for rows, columns in quota_orbits(stabilizer, patterns):
+                    if not library.balanced_cuts(component, border, packed_quota(rows),
+                                                 packed_quota(columns), adjacency, result):
                         raise ValueError(("No detached target route", component, result[1]))
                 print(f"Checked detached component {component:#x} in {result[0]} cuts.", flush=True)
                 orbits += 1
@@ -186,5 +185,38 @@ def verify_near_balanced():
     return result
 
 
+def verify_eighteen_detached():
+    start = monotonic()
+    factor, neighbors = square_geometry()
+    action = square_symmetries(factor)
+
+    def compute():
+        catalog = near_balanced_components(neighbors, action, 18)
+        return list(detached_targets(catalog, neighbors, action, 18))
+
+    names = ("near_balanced_acceleration.c", "twelve_cut_acceleration.c", "ten_cut_acceleration.c",
+             "ten_cut_accelerated.py", "support_checks.py", "six_cut_checks.py", "square_cut_search.py",
+             "nine_cut_checks.py", "finite_checks.py", "lean-toolchain")
+    files = {name: HERE / name for name in names}
+    files["balanced detached-target checker"] = Path(__file__).resolve()
+    files["Lean factor cut audit"] = SOURCES / "LemkeFiberConnectivity.lean"
+    files["largest-component certificate"] = HERE / "balanced_core_cnf.py"
+    result = Cache().verify("certificate", "pebbling/square/near-balanced/eighteen/detached",
+                            {"edges": LEMKE[0], "deletions": 18}, compute,
+                            validate=lambda value: value == EXPECTED_EIGHTEEN, files=files,
+                            assumptions=[], configuration={"all lines have at least two holes": True},
+                            complete=True)
+    if result != EXPECTED_EIGHTEEN:
+        raise ValueError(("Unexpected eighteen-hole detached census", result))
+    print(f"Verified detached targets at support 45 {result} in {monotonic() - start:.2f}s.", flush=True)
+    return result
+
+
 if __name__ == "__main__":
-    verify_near_balanced()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--detached-eighteen", action="store_true")
+    args = parser.parse_args()
+    if args.detached_eighteen:
+        verify_eighteen_detached()
+    else:
+        verify_near_balanced()

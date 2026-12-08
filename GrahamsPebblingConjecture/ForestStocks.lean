@@ -168,4 +168,88 @@ theorem adjacent_stock_one_exit (near far : ℕ) (occupied : 1 ≤ near)
     (insufficient : near + far / 2 < 4) : (near - 1) + (far - 1) ≤ 4 := by
   omega
 
+def outsideStock (region : Finset V) (C : Config V) : Config V :=
+  fun v => if v ∈ region then 0 else C v
+
+theorem outsideStock_add_pile (region : Finset V) (C : Config V) {u : V}
+    (outside : u ∉ region) (n : ℕ) :
+    outsideStock region (C + pile u n) = outsideStock region C + pile u n := by
+  ext x
+  by_cases hx : x ∈ region
+  · have ne : x ≠ u := fun h => outside (h ▸ hx)
+    simp [outsideStock, hx, pile, ne]
+  · simp [outsideStock, hx]
+
+theorem moves_restrict_until_entry {G : SimpleGraph V} (region : Finset V)
+    {C D : Config V} (singletons : ∀ v ∈ region, C v ≤ 1) (run : Moves G C D) :
+    (∃ v ∈ region, Solvable G (outsideStock region C) v) ∨
+      ((∀ v ∈ region, D v = C v) ∧ Moves G (outsideStock region C) (outsideStock region D)) := by
+  induction run with
+  | refl => exact Or.inr ⟨fun _ _ => rfl, .refl⟩
+  | tail _ step ih =>
+      rcases ih with landed | ⟨same, restricted⟩
+      · exact Or.inl landed
+      cases step with
+      | @move R u v edge =>
+          have outside : u ∉ region := by
+            intro hu
+            have prior := same u hu
+            have stock := singletons u hu
+            simp [pile] at prior
+            omega
+          rw [outsideStock_add_pile region R outside] at restricted
+          have following := restricted.tail (Step.move (outsideStock region R) edge)
+          by_cases inside : v ∈ region
+          · exact Or.inl ⟨v, inside, outsideStock region R, by simpa [add_comm] using following⟩
+          · apply Or.inr
+            refine ⟨?_, ?_⟩
+            · intro w hw
+              have wu : w ≠ u := fun h => outside (h ▸ hw)
+              have wv : w ≠ v := fun h => inside (h ▸ hw)
+              simpa [pile, wu, wv] using same w hw
+            · rw [outsideStock_add_pile region R inside]
+              exact following
+
+theorem first_entry_from_outside {G : SimpleGraph V} (region : Finset V)
+    {C : Config V} {root : V} (atRoot : root ∈ region) (empty : C root = 0)
+    (singletons : ∀ v ∈ region, C v ≤ 1) (solves : Solvable G C root) :
+    ∃ v ∈ region, Solvable G (outsideStock region C) v := by
+  obtain ⟨rest, run⟩ := solves
+  rcases moves_restrict_until_entry region singletons run with entered | ⟨same, _⟩
+  · exact entered
+  · have impossible := same root atRoot
+    simp [pile, empty] at impossible
+
+theorem outside_entry_crosses_occupied_path {G : SimpleGraph V} (region : Finset V)
+    {C : Config V} {entry root : V} (path : G.Walk entry root) (simple : path.IsPath)
+    (kept : ∀ v ∈ path.support.dropLast, v ∈ region ∧ 1 ≤ C v)
+    (delivered : Solvable G (outsideStock region C) entry) : Solvable G C root := by
+  let reserve : Config V := fun v => path.support.dropLast.count v
+  have available : outsideStock region C + reserve ≤ C := by
+    intro v
+    change outsideStock region C v + path.support.dropLast.count v ≤ C v
+    have atMost := List.nodup_iff_count_le_one.mp
+      (simple.support_nodup.sublist (List.dropLast_sublist _)) v
+    by_cases h : v ∈ path.support.dropLast
+    · obtain ⟨belongs, occupied⟩ := kept v h
+      simpa [outsideStock, belongs] using atMost.trans occupied
+    · have zero : path.support.dropLast.count v = 0 := by
+        exact List.count_eq_zero.mpr h
+      rw [zero, add_zero]
+      by_cases belongs : v ∈ region <;> simp [outsideStock, belongs]
+  have together := delivered.add (Produces.of_le (G := G) (le_refl reserve))
+  exact (Produces.of_le available).trans
+    (together.trans (by simpa [reserve, add_comm] using walk_to_empty path))
+
+theorem solves_iff_first_entry {G : SimpleGraph V} (region : Finset V)
+    {C : Config V} {root : V} (atRoot : root ∈ region) (empty : C root = 0)
+    (singletons : ∀ v ∈ region, C v ≤ 1)
+    (paths : ∀ v ∈ region, ∃ path : G.Walk v root, path.IsPath ∧
+      ∀ u ∈ path.support.dropLast, u ∈ region ∧ 1 ≤ C u) :
+    Solvable G C root ↔ ∃ v ∈ region, Solvable G (outsideStock region C) v := by
+  refine ⟨first_entry_from_outside region atRoot empty singletons, ?_⟩
+  rintro ⟨v, hv, delivered⟩
+  obtain ⟨path, simple, kept⟩ := paths v hv
+  exact outside_entry_crosses_occupied_path region path simple kept delivered
+
 end Pebbling

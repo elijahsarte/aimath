@@ -55,6 +55,8 @@ THEOREMS = (
     "unsolved_stock_below_walk_price", "sweep_send_at_most_excess", "sweep_stock_cap",
     "packets_with_receiver_reserve", "shared_stock_paths_cross_hole", "support44_forest_route",
     "layered_arrival_step", "support13_antipodal_route", "adjacent_stock_one_exit",
+    "outsideStock_add_pile", "moves_restrict_until_entry", "first_entry_from_outside",
+    "outside_entry_crosses_occupied_path", "solves_iff_first_entry",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -86,6 +88,10 @@ def snapshot():
                "heavy_box_frontier.py", "fifteen_cut_exceptions.py", "forest_stock.py", "detached_shapes.py",
                "reserve_prices.py", "reserved_cuts.py", "reserved_templates.py", "sixteen_detached.py", "wider_cut_targets.py",
                "double_relays.py",
+               "near_balanced_checks.py", "near_balanced_acceleration.c", "balanced_core_cnf.py",
+               "balanced_large_targets.py", "fiber_projection_cnf.py", "fiber_requirements.py",
+               "path_constraints.py", "relay_capacity_cnf.py", "priced_trees.py", "CheckPebblingLRAT.lean",
+               "heavy_frontier_acceleration.c", "seventeen_large_targets.py",
                "sole_detached_target.py", "coupled_midpoint.c", "coupled_midpoint.py",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}

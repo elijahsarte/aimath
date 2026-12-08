@@ -16,7 +16,8 @@ MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Su
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
            "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights", "ManyPacketDiscounts",
-           "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting")
+           "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting",
+           "ForestStocks")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "clique_sufficient",
@@ -46,6 +47,7 @@ THEOREMS = (
     "fiberReached_walk", "original_fiber_cut_census", "original_fiber_lobe_isolated",
     "original_fiber_star_anchor", "original_fiber_star_connected",
     "split_exit_core_demand", "split_exit_routes_four",
+    "unsolved_stock_below_walk_price", "sweep_send_at_most_excess", "sweep_stock_cap",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -74,7 +76,7 @@ def snapshot():
                "apex_packets.py", "plan_requirements.py",
                "floor_covers.py", "floor_covers.json", "midpoint_search.py", "midpoint_search.c",
                "paired_covers.py", "paired_covers.json", "twelve_cut_targets.py", "twelve_cut_acceleration.c",
-               "heavy_box_frontier.py", "fifteen_cut_exceptions.py",
+               "heavy_box_frontier.py", "fifteen_cut_exceptions.py", "forest_stock.py", "detached_shapes.py",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
                "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
@@ -138,7 +140,7 @@ def main():
                          "import ApexPackets\nimport LinearDemands\nimport PacketCovers\nimport CoreWeights\n"
                          "import ManyPacketDiscounts\n"
                          "import PartitionScores\nimport ShallowRelays\nimport IntegerFlowCuts\n"
-                         "import LemkeFiberConnectivity\nimport SplitExitRouting\n"
+                         "import LemkeFiberConnectivity\nimport SplitExitRouting\nimport ForestStocks\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

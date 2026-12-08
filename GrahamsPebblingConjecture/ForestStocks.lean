@@ -41,6 +41,31 @@ theorem packets_with_receiver_reserve {G : SimpleGraph V} {u v : V} (edge : G.Ad
   rw [← arrived]
   exact (Produces.pairs edge _).add (Produces.of_le (le_refl (pile v reserve)))
 
+theorem transfer_preserves_occupied {G : SimpleGraph V} {C : Config V} {u v : V}
+    (edge : G.Adj u v) (packets : ℕ) (stock : 2 * packets + 1 ≤ C u) :
+    ∃ D, Produces G C D ∧ C v + packets ≤ D v ∧
+      ∀ w, 1 ≤ C w → 1 ≤ D w := by
+  let reserve : Config V := C - pile u (2 * packets)
+  have separated : u ≠ v := G.ne_of_adj edge
+  have split : reserve + pile u (2 * packets) = C := by
+    ext w
+    by_cases hw : w = u
+    · subst w
+      simp only [reserve, Pi.add_apply, Pi.sub_apply, pile, ite_true]
+      omega
+    · simp [reserve, pile, hw]
+  refine ⟨reserve + pile v packets, ?_, ?_, ?_⟩
+  · rw [← split]
+    exact (Produces.of_le (le_refl reserve)).add (Produces.pairs edge packets)
+  · simp [reserve, pile, Ne.symm separated]
+  · intro w prior
+    by_cases hw : w = u
+    · subst w
+      simp only [reserve, Pi.add_apply, Pi.sub_apply, pile, separated, ite_true, ite_false, add_zero]
+      omega
+    · simp only [reserve, Pi.add_apply, Pi.sub_apply, pile, hw, ite_false, Nat.sub_zero]
+      omega
+
 theorem shared_stock_paths_cross_hole {G : SimpleGraph V} {C : Config V} {x y z r : V}
     (p : G.Walk x z) (q : G.Walk y z) (hp : p.IsPath) (hq : q.IsPath)
     (shared : ∀ v ∈ p.support.dropLast, v ∈ q.support.dropLast → 4 ≤ C v)

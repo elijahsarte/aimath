@@ -184,7 +184,9 @@ The cut `0x430101014043ea` at \((1,1)\) requires two successive empty relays. Ea
 
 In the cut `0x1430100010443ea`, both \((2,3)\) and \((3,2)\) can send to the same empty relay \((2,2)\). If they each hold four pebbles, they supply the four needed to cross the two empty relays. Any unsolved placement therefore has at most three at one of those donors. Imposing either stock cap reduces the forest bound to fifteen, below the sixteen excess available. The extended routing check covers all 592 isolated-target templates at \((1,1)\) with fifteen deletions. It checks 1,628,122 cut witnesses and 583 explicit outside profiles.
 
-The subsequent checks cover the isolated targets \((1,2)\), \((1,4)\), and \((2,4)\) at support 48. They use 2,105,983, 2,042,332, and 2,163,955 cut witnesses respectively. At \((1,2)\) the two-relay rule handles 114 witnesses. This brings support-48 coverage to twenty of the 21 root orbits. The isolated target \((2,2)\) is the remaining case.
+The subsequent checks cover the isolated targets \((1,2)\), \((1,4)\), and \((2,4)\) at support 48. They use 2,105,983, 2,042,332, and 2,163,955 cut witnesses respectively. At \((1,2)\) the two-relay rule handles 114 witnesses. The last isolated target, \((2,2)\), clears 595 templates, 1,786,309 cut witnesses, and 44,644 outside profiles. A second exact cut replay agrees, and Lean accepts a separate 4,850,869-step LRAT certificate for the same isolated target. **Support 48 is verified at all 21 root orbits.**
+
+The isolated-target SAT certificate allows a neighbor to fund four pebbles at a site while retaining one pebble at the donor. This preserves the occupied sites used by subsequent delivery paths, as Lean checks in `transfer_preserves_occupied`. If the augmented pile can reach an empty target relay by two internally disjoint occupied paths, it supplies both pebbles needed to cross. A single such path suffices at an occupied relay. The clauses encode a vertex separator for each augmented site. The exporter reproduces the 1,135,866-clause formula with `fiber_projection_cnf.py 9 48 17 output.cnf --support-upper 48 --count-excess --layered-paths --side-supply --relay-capacity --upgrade-separators --isolated-target`.
 
 At \((1,3)\) and its transpose the detached-target checks for supports 49 and 48 are also complete. They checked 426 component orbits with fourteen deletions and 1,224 with fifteen. They used 95,599,975 and 482,825,116 cut witnesses, respectively. The exact fallback checked 4,366 outside profiles with fourteen deletions and 113,898 with fifteen.
 
@@ -216,7 +218,9 @@ If the light lines share a component, every detached component lies in the heavy
 
 Lean proves the first-entry criterion in `solves_iff_first_entry`. If the largest component contains the empty target and a singleton at every other site, every solution has a first move into that component. Its preceding moves depend only on outside stock. Conversely, that first entry supplies a pebble that can follow an occupied path to the target. These two implications justify reducing such a stock profile to delivery at any vertex of the component.
 
-The detached-component census for support 46 with connected light lines covers every component boundary of size at least twelve. Boundary sizes fourteen through seventeen have 11,805 component orbits and 2,648,255 native cut witnesses. At sizes twelve and thirteen, the 443 component orbits use 38,136,500 native witnesses and 1,953 further stock checks. The latter all pass the reserve bounds without enumerating any outside stock profiles.
+The production replay for connected light lines covers 34,590 region orbits and 300,640 relay closures. The matching and relay-block bounds resolve all 73,147 cuts that reach those checks. For separated light lines, the detached-target check also passed. It uses 54,098 native routes and 4,736 reserve-aware stock checks, with 10,003,851 exact outside profiles.
+
+The detached-component census for support 46 with connected light lines covers every component boundary of size at least ten. Boundary sizes fourteen through seventeen have 11,805 component orbits and 2,648,255 native cut witnesses. At sizes twelve and thirteen, the 443 component orbits use 38,136,500 native witnesses and 1,953 further stock checks. Sizes ten and eleven use 421,943,164 native witnesses and 24,978 further stock checks across 80 component orbits. All the further checks pass the reserve bounds.
 
 ## Configurations of small support on the original square
 
@@ -250,7 +254,7 @@ The independent repository replay for antipodal stocks 27–32 at support 12 als
 
 At support 13 and \((2,2)\), one fallback placement has 47 pebbles at the antipode. A 21-batch geodesic route solves it, and Lean replays that route as `support13_antipodal_route`. A second checker purchases single-pebble offers from the large pile and joins pairs of offers along decreasing-distance edges. Auxiliary pebbles are assigned to distinct offers and each source purchase spends a separate part of the large pile. Lean checks the two-offer combination as `combine_priced_offers`. Each successful Python search expands its chosen offer into integer moves. [Uyar, priced-tree search](https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/34-graham-pebbling/search/stack.cpp#L180-L213)
 
-The exact support-13 scans at \((2,2)\) cover antipodal stocks 0–10 and 40–52. The ranges 0–10 and 40–47 visit 2,522,038,570 and 4,599,141,734 states respectively. The checker resolves all 5 and 19,246 placements sent to the respective fallbacks. The upper endpoint 52 follows from total mass 64 and the other twelve occupied sites.
+The exact support-13 scans at \((2,2)\) cover antipodal stocks 0–20 and 40–52. The ranges 0–10, 11–20 and 40–47 visit 2,522,038,570, 52,490,910,132 and 4,599,141,734 states respectively. The checker resolves all 5 and 19,246 placements sent to the fallbacks, and the middle scan needs none. The support-13 scan at \((2,5)\) also passed for all antipodal stocks in 21,542,621,852 states. At support 13 the remaining placements are at \((2,2)\) with antipodal stocks 21–39.
 
 ## Exact factor delivery for row and column transfers
 
@@ -298,6 +302,8 @@ The exact largest-pile-six case at support 44 has an accepted certificate with 5
 
 The compact geodesic formula records maximum arrivals on paths whose distances to the root decrease at each step. It shares the arrival thresholds of common path prefixes. Lean's LRAT checker accepted a certificate for supports 44–46 at \((1,3)\) when the largest pile is at least nine, with 853,913 clauses and 1,376,579 proof steps. Independently, the fiber, relay, and shortest-path formula with piles at most three at \((2,2)\) covers supports 22–48, using 176,291 clauses and 4,300,627 proof steps. The current exporter reproduces that formula byte for byte. With 64 pebbles a cap of three requires support at least 22.
 
+Lean's LRAT checker also accepts the cap-three formula at twelve other root orbits. Together with the exact results for \((1,3)\) and the seven root orbits from Uyar's pinned table, this excludes a largest pile of at most three at every root. [Uyar, root coverage](https://github.com/aliuyar1234/verified-combinatorics/blob/119cd44bb8ee8a8909150754136c0ff10288afb2/34-graham-pebbling/RESULTS.md#root-coverage)
+
 A stronger arrival can extend one delivery from a higher layer and add direct packets from other neighbors in that layer. The primary delivery uses no other stock from its own layer. Lean checks the disjoint-stock combination in `layered_arrival_step`. The same reserve allows an additional final contribution from neighbors in a lower or the same layer. For dense placements the cardinality counters can also use the equality between the number of holes and the excess above one pebble per occupied site. The accepted certificates now cover every support-44 placement at \((1,3)\) and its transpose.
 
 For a two-step relay, the verifier can require an integer vertex-capacity cut that blocks the four pebbles needed there. Route capacities reserve one pebble for a unique passing route at a singly occupied site, and two for each route at a shared site. Source arcs separately cap the number starting at each pile by its number of pairs. Lean checks the stock inequality in `capacity_pays_for_occupied_routes` and checks the replay of the four deliveries and final moves. The Python SAT encoding agreed with 1,386 independent integer flow checks.
@@ -312,6 +318,8 @@ The lower bound is the 63-pebble singleton placement on the nontarget sites. The
 
 The final formula reproduces byte for byte with `fiber_projection_cnf.py 2 44 8 output.cnf --support-upper 46 --minimum-largest-pile 6 --layered-paths --count-excess`. The input uses zero-based site 2 for the published target \((1,3)\). Run CaDiCaL with `--lrat=true`, then run `CheckPebblingLRAT.lean` with the DIMACS file and proof.
 
+For \((5,7)\), Lean accepted two certificates for supports 32–48. The 282,772-clause formula covers piles of at most four in 1,730,980 proof steps. The 528,990-clause formula covers a largest pile from nine through 31 in 4,741,881 steps. This target has eccentricity five, so a pile of at least 32 reaches it along a single shortest path. The remaining cases at this root have supports 32–47 and largest piles from five through eight.
+
 The stock-forest gate checked 30 Lean modules, 91 named results, and the 31 retained move plans in 1,033.31 seconds. The detached support-49 checks and the full support-47 light-line checks also ran as separate exact verifications.
 
 The reserve-routing gate included the final support-49 templates and the separated-light-line checks at support 47. It checked 30 Lean modules, 97 named results, and the 31 retained move plans in 1,473.06 seconds. The LRAT certificates were checked in separate runs of the standard Lean checker.
@@ -319,6 +327,8 @@ The reserve-routing gate included the final support-49 templates and the separat
 The next cumulative gate added the balanced support-46 census and six factor and connectivity lemmas. It checked 30 Lean modules, 103 named results, and the 31 retained move plans in 1,460.72 seconds.
 
 The next gate also verified the largest-component cases with eighteen and nineteen holes and audited the new layered, capacity, and stock arguments. It checked 30 Lean modules, 110 named results, and the 31 retained plans in 2,055.83 seconds.
+
+The first-entry gate checked 30 Lean modules, 115 named results, and the 31 retained plans in 1,435.47 seconds.
 
 ## A parity potential and an obstruction to reducing to Class 0
 
@@ -373,4 +383,4 @@ The dense-factor cycle checked 26,705 relay-incidence identities on all labeled 
 
 The clique reduction uses a direct edge from each discarded column to the target column. The dense-factor criterion supplies an alternative when enough common neighbors are available. The conjectured value \(\pi(L_0\square L_0)=64\) remains open. Pulaj, Wood and Yerger's bilevel computation on products of eight-vertex Lemke graphs covers initial support of size at most four. In a preprint revised December 2026, Ali Uyar reports a Lean-checked upper bound of 78 on the original Lemke square (his \(L_1\) is our \(L_0\)). The proof combines rooted weight functions with nonlinear fiber-transfer inequalities, and the exact checks accompanying the paper obtain 64 at 27 of its 64 roots. We use the preprint as a benchmark. [Pulaj, Wood and Yerger](https://arxiv.org/abs/2411.19314) · [Uyar, Theorem 1.1 and §2](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)
 
-Any 64-pebble counterexample for the original square must therefore have support between 13 and 48. Uyar also reports excluding a pile of 46 or more pebbles by exact computation. [Uyar, §3](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)
+Any 64-pebble counterexample for the original square must therefore have support between 13 and 47. Uyar also reports excluding a pile of 46 or more pebbles by exact computation. [Uyar, §3](https://aliuyar.dev/papers/math/graham-pebbling-lemke.pdf?v=8ed26c31)

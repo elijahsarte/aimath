@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from fiber_requirements import original_factor_requirements
+from occupied_upgrade_cnf import append_upgrade_separators
 from path_constraints import append_layered_arrivals, append_path_arrivals, append_path_constraints
 from relay_capacity_cnf import append_relay_capacity_caps
 from square_cut_search import square_geometry
@@ -180,7 +181,8 @@ def forbid_relay_paths(formula, stock, graph, root):
 
 def build_formula(root, support, maximum, *, support_upper=None, use_paths=False, compact_paths=False,
                   layered_paths=False, require_maximum=False, minimum_largest_pile=None,
-                  count_excess=False, side_supply=False, relay_capacity=False):
+                  count_excess=False, side_supply=False, relay_capacity=False,
+                  upgrade_separators=False, isolated_target=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -208,6 +210,11 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         append_layered_arrivals(formula, stock, graph, root, side_supply=side_supply)
     if relay_capacity:
         append_relay_capacity_caps(formula, stock, graph, root)
+    if upgrade_separators:
+        append_upgrade_separators(formula, stock, graph, root)
+    if isolated_target:
+        for relay in graph[root]:
+            formula.add(-stock[relay][1])
     return formula
 
 
@@ -227,11 +234,14 @@ if __name__ == "__main__":
     parser.add_argument("--count-excess", action="store_true")
     parser.add_argument("--side-supply", action="store_true")
     parser.add_argument("--relay-capacity", action="store_true")
+    parser.add_argument("--upgrade-separators", action="store_true")
+    parser.add_argument("--isolated-target", action="store_true")
     args = parser.parse_args()
     formula = build_formula(args.root, args.support, args.maximum_stock, support_upper=args.support_upper,
                             use_paths=args.use_paths, compact_paths=args.compact_paths,
                             layered_paths=args.layered_paths, require_maximum=args.require_maximum,
                             minimum_largest_pile=args.minimum_largest_pile, count_excess=args.count_excess,
-                            side_supply=args.side_supply, relay_capacity=args.relay_capacity)
+                            side_supply=args.side_supply, relay_capacity=args.relay_capacity,
+                            upgrade_separators=args.upgrade_separators, isolated_target=args.isolated_target)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

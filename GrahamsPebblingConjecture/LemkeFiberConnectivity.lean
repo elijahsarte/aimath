@@ -76,4 +76,46 @@ theorem original_fiber_star_anchor :
 theorem original_fiber_star_connected :
     fiberReached {3, 4, 5, 7} 4 3 = {3, 4, 5, 7} := by
   decide
+
+theorem surviving_high_coordinate_in_main_fiber (a b v : Fin 8)
+    (high : 2 ≤ v.val) (first : v ≠ a) (second : v ≠ b) : v ∈ mainFiber a b := by
+  revert a b v
+  decide
+
+theorem original_main_fiber_has_four (a b : Fin 8) : 4 ≤ (mainFiber a b).card := by
+  revert a b
+  decide
+
+theorem original_main_fiber_has_five (a b : Fin 8) (cut : ({a, b} : Finset (Fin 8)) ≠ {2, 6}) :
+    5 ≤ (mainFiber a b).card := by
+  revert a b
+  decide
+
+theorem original_fiber_lobe_zero_requires_six (a b : Fin 8)
+    (survives : (0 : Fin 8) ≠ a ∧ (0 : Fin 8) ≠ b)
+    (detached : (0 : Fin 8) ∉ mainFiber a b) : (6 : Fin 8) ∈ ({a, b} : Finset (Fin 8)) := by
+  revert a b
+  decide
+
+theorem original_fiber_lobe_one_requires_two (a b : Fin 8)
+    (survives : (1 : Fin 8) ≠ a ∧ (1 : Fin 8) ≠ b)
+    (detached : (1 : Fin 8) ∉ mainFiber a b) : (2 : Fin 8) ∈ ({a, b} : Finset (Fin 8)) := by
+  revert a b
+  decide
+
+theorem common_surviving_column {V : Type*} [DecidableEq V]
+    (columns first second : Finset V)
+    (enough : 5 ≤ columns.card) (firstHoles : first.card ≤ 2) (secondHoles : second.card ≤ 2) :
+    ∃ v ∈ columns, v ∉ first ∧ v ∉ second := by
+  by_contra absent
+  have excluded : columns ⊆ first ∪ second := by
+    intro v hv
+    by_cases hfirst : v ∈ first
+    · exact mem_union.mpr (Or.inl hfirst)
+    · by_cases hsecond : v ∈ second
+      · exact mem_union.mpr (Or.inr hsecond)
+      · exact (absent ⟨v, hv, hfirst, hsecond⟩).elim
+  have le := card_le_card excluded
+  have upper := card_union_le first second
+  omega
 end Pebbling

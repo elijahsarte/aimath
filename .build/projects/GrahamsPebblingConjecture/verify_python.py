@@ -19,6 +19,7 @@ def verify_all(accelerate_cuts=False):
     from floor_covers import verify_floor_covers
     from heavy_box_frontier import verify_heavy_box_large_targets
     from midpoint_search import verify_midpoint_support
+    from near_balanced_checks import verify_near_balanced
     from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
     from paired_covers import verify_partition_covers
@@ -55,6 +56,7 @@ def verify_all(accelerate_cuts=False):
     verify_fifteen_exceptions()
     verify_heavy_box_large_targets(16)
     verify_sixteen_large_exceptions()
+    verify_near_balanced()
     verify_factor_transfer()
     verify_path_spectrum()
     verify_square_paths(5)

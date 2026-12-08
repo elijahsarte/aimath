@@ -193,7 +193,7 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                   layered_paths=False, require_maximum=False, minimum_largest_pile=None,
                   count_excess=False, side_supply=False, relay_capacity=False,
                   upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
-                  minimum_source_stock=None):
+                  minimum_source_stock=None, theta_square_caps=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -251,6 +251,10 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
         for parent in route_trees:
             cuts.append(parent)
+    if theta_square_caps:
+        from core_deletion_cnf import append_theta_square_caps
+
+        append_theta_square_caps(formula, stock, graph, root)
     return formula
 
 
@@ -275,6 +279,8 @@ if __name__ == "__main__":
     parser.add_argument("--route-trees", type=Path, help="JSON array of rooted tree parent maps")
     parser.add_argument("--purchase-source", type=int)
     parser.add_argument("--minimum-source-stock", type=int)
+    parser.add_argument("--theta-square-caps", action="store_true",
+                        help="Apply the checked theta-square bound at a long-path internal root")
     args = parser.parse_args()
     route_trees = json.loads(args.route_trees.read_text(encoding="utf-8")) if args.route_trees else ()
     formula = build_formula(args.root, args.support, args.maximum_stock, support_upper=args.support_upper,
@@ -284,6 +290,7 @@ if __name__ == "__main__":
                             side_supply=args.side_supply, relay_capacity=args.relay_capacity,
                             upgrade_separators=args.upgrade_separators, isolated_target=args.isolated_target,
                             route_trees=route_trees, purchase_source=args.purchase_source,
-                            minimum_source_stock=args.minimum_source_stock)
+                            minimum_source_stock=args.minimum_source_stock,
+                            theta_square_caps=args.theta_square_caps)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

@@ -1,7 +1,7 @@
 """Export exact necessary conditions on a retained Lemke subproduct."""
 
 import argparse
-from itertools import permutations
+from itertools import permutations, product
 from pathlib import Path
 
 from fiber_projection_cnf import Formula, forbid_product_fiber_solutions, forbid_relay_paths
@@ -11,6 +11,7 @@ from ranked_purchases import append_ranked_purchases
 from relay_capacity_cnf import append_relay_capacity_caps
 from square_cut_search import square_geometry
 from square_paths import distances_from
+from tree_route_constraints import TreeCuts
 
 
 def rooted_automorphisms(graph, root):
@@ -30,7 +31,45 @@ def core_factor(original, kind):
     raise ValueError(f"Unknown retained factor {kind!r}")
 
 
-def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False, both_core=False):
+def theta_layer_projections(original):
+    """Give the retained sites and their incoming neighbors for each theta copy."""
+    theta = tuple(map(set, core_factor(original, "theta")))
+    twins = (3, 5, 7)
+    for omitted in twins:
+        first, second = (v for v in twins if v != omitted)
+        kept = (0, 1, 2, first, 6, second)
+        relabel = {v: i for i, v in enumerate(kept)}
+        induced = tuple({relabel[w] for w in original[v] if w in relabel} for v in kept)
+        incoming = {6: 4, 2: omitted}
+        if induced != theta or any(v not in original[u] for v, u in incoming.items()):
+            raise ValueError("The specified transfers require the original Lemke factor")
+        yield kept, incoming
+
+
+def append_theta_square_caps(formula, stock, graph, root):
+    """Apply the checked 38-pebble bound at the long-path internal roots."""
+    if any(coordinate not in (0, 1) for coordinate in divmod(root, 8)):
+        raise ValueError("The theta-square bound requires two long-path internal coordinates")
+    original, _ = square_geometry()
+    projections = tuple(theta_layer_projections(original))
+    cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+    for (kept_x, from_x), (kept_y, _) in product(projections, repeat=2):
+        for transposed in (False, True):
+            def row(x, y):
+                return stock[8 * y + x if transposed else 8 * x + y]
+
+            projected = []
+            for x in kept_x:
+                for y in range(8):
+                    own = row(x, y)[1:]
+                    arrivals = row(from_x[x], y)[2::2] if x in from_x else ()
+                    combined = cuts.merge(own, arrivals, len(own) + len(arrivals))
+                    projected.extend(combined if y in kept_y else combined[1::2])
+            formula.at_most(projected, 37)
+
+
+def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False, both_core=False,
+                       mass=None):
     original, _ = square_geometry()
     core = core_factor(original, kind)
     left = core if both_core else original
@@ -46,7 +85,7 @@ def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False,
     for row in stock:
         for lower, upper in zip(row[1:], row[2:]):
             formula.add(lower, -upper)
-    formula.count(tuple(lit for row in stock for lit in row[1:]), len(graph))
+    formula.count(tuple(lit for row in stock for lit in row[1:]), len(graph) if mass is None else mass)
     symmetries = tuple(tuple(width * a[i] + b[j] for i in range(len(left)) for j in range(width))
                        for a in rooted_automorphisms(left, first_root)
                        for b in rooted_automorphisms(core, second_root))
@@ -78,9 +117,13 @@ def main():
     parser.add_argument("--core", choices=("bipartite", "theta"), default="bipartite")
     parser.add_argument("--ranked-purchases", action="store_true")
     parser.add_argument("--both-core", action="store_true")
+    parser.add_argument("--mass", type=int, help="Total pebble count, defaulting to the product order")
     args = parser.parse_args()
+    if args.mass is not None and args.mass < 0:
+        parser.error("the pebble count must be nonnegative")
     formula = build_core_formula(args.original_root, args.core_root, args.core,
-                                 ranked_purchases=args.ranked_purchases, both_core=args.both_core)
+                                 ranked_purchases=args.ranked_purchases, both_core=args.both_core,
+                                 mass=args.mass)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.")
 

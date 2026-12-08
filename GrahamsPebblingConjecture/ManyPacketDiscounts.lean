@@ -75,6 +75,36 @@ private theorem join_piles (x : V) (m n : ℕ) : pile x m + pile x n = pile x (m
   ext y
   by_cases h : y = x <;> simp [pile, h]
 
+/-- Ship capped batches from a shared pile, using a separate pair for each pebble. -/
+theorem send_budgeted_pairs {I : Type*} {G : SimpleGraph V} {a : V}
+    (shipments : Finset I) (target : I → V) (packets : I → ℕ) (stock : ℕ)
+    (edges : ∀ i ∈ shipments, G.Adj a (target i))
+    (budget : (∑ i ∈ shipments, packets i) ≤ stock / 2) :
+    Produces G (pile a stock) (∑ i ∈ shipments, pile (target i) (packets i)) := by
+  have supply : (∑ i ∈ shipments, pile a (2 * packets i)) ≤ pile a stock := by
+    intro v
+    by_cases h : v = a
+    · simp only [Finset.sum_apply, pile, h, ite_true, ← Finset.mul_sum]
+      omega
+    · simp [Finset.sum_apply, pile, h]
+  exact (Produces.of_le supply).trans <|
+    Produces.sum shipments (fun i => pile a (2 * packets i))
+      (fun i => pile (target i) (packets i)) (fun i hi => Produces.pairs (edges i hi) (packets i))
+
+/-- The first edge receives up to its quota. The other edge can use every pair
+left after reserving that quota, and both output counts are monotone in the stock. -/
+theorem split_capped_pairs {G : SimpleGraph V} {a u v : V} (first : G.Adj a u) (second : G.Adj a v)
+    (stock quota : ℕ) :
+    Produces G (pile a stock) (pile u (min quota (stock / 2)) + pile v (stock / 2 - quota)) := by
+  have safe : 2 * min quota (stock / 2) + 2 * (stock / 2 - quota) ≤ stock := by omega
+  have available : pile a (2 * min quota (stock / 2)) + pile a (2 * (stock / 2 - quota)) ≤
+      pile a stock := by
+    rw [join_piles]
+    intro w
+    by_cases h : w = a <;> simp [pile, h, safe]
+  exact (Produces.of_le available).trans
+    ((Produces.pairs first (min quota (stock / 2))).add (Produces.pairs second (stock / 2 - quota)))
+
 theorem combine_priced_offers {G : SimpleGraph V} {a u v : V}
     {first second : Config V} {p q : ℕ} (edge : G.Adj u v)
     (left : Produces G (first + pile a p) (pile u 1))

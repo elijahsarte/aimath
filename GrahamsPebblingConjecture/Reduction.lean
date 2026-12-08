@@ -39,6 +39,12 @@ theorem push_sum {α : Type*} (f : V → W) (s : Finset α) (C : α → Config V
   | empty => ext; simp [pushConfig, Finset.sum_apply, pile]
   | @insert a s ha ih => simp only [sum_insert ha, push_add, ih]
 
+omit [DecidableEq V] [Fintype I] in
+private theorem push_comp (f : V → W) (g : W → I) (C : Config V) :
+    pushConfig g (pushConfig f C) = pushConfig (g ∘ f) C := by
+  change pushConfig g (∑ v, pile (f v) (C v)) = ∑ v, pile (g (f v)) (C v)
+  simp only [push_sum, push_pile]
+
 omit [Fintype W] in
 private theorem push_moves {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
     {C D : Config V} (h : Moves G C D) : Moves H (pushConfig f C) (pushConfig f D) := by
@@ -167,6 +173,61 @@ theorem omitted_layer_cost_of_unsolved (G : SimpleGraph V) (H : SimpleGraph I)
   have solution := (core (retainedThrough s gateway C) enough).map (includeLayers G H s)
   rw [push_pile] at solution
   exact unsolved ((retain_through_legal G H s gateway C reach).trans solution)
+
+/-- A counterexample projects to a counterexample after one deletion and
+transposition, so the next deletion can take place along the other axis. -/
+theorem transpose_retained_unsolved (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (gateway : I → s) (r : V) (t : s) (C : Config (V × I))
+    (reach : ∀ i ∉ s, H.Adj i (gateway i).val)
+    (unsolved : ¬ Solvable (G □ H) C (r, t.val)) :
+    ¬ Solvable (H.induce (s : Set I) □ G)
+      (pushConfig Prod.swap (retainedThrough s gateway C)) (t, r) := by
+  intro solved
+  let flip := (boxProdComm (H.induce (s : Set I)) G).toHom
+  have back := solved.map flip
+  rw [push_pile, push_comp] at back
+  have same : (flip ∘ Prod.swap : V × s → V × s) = id := by
+    funext z
+    cases z
+    rfl
+  rw [same] at back
+  have push_id (D : Config (V × s)) : pushConfig id D = D := by
+    ext z
+    simp [pushConfig, Finset.sum_apply, pile]
+  rw [push_id] at back
+  have lifted := back.map (includeLayers G H s)
+  rw [push_pile] at lifted
+  exact unsolved ((retain_through_legal G H s gateway C reach).trans lifted)
+
+/-- Two successive layer deletions along opposite axes have a combined cost
+given by the original ceilings and the ceilings after the first transfer. -/
+theorem two_axis_omitted_cost_of_unsolved (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (u : Finset V) (gateI : I → s) (gateV : V → u)
+    (t : s) (r : u) (C : Config (V × I)) (needed surplus : ℕ)
+    (size : needed + surplus ≤ ∑ z, C z)
+    (reachI : ∀ i ∉ s, H.Adj i (gateI i).val)
+    (reachV : ∀ v ∉ u, G.Adj v (gateV v).val)
+    (core : ∀ D : Config (s × u), needed ≤ ∑ z, D z →
+      Solvable (H.induce (s : Set I) □ G.induce (u : Set V)) D (t, r))
+    (unsolved : ¬ Solvable (G □ H) C (r.val, t.val)) :
+    let D := pushConfig Prod.swap (retainedThrough s gateI C)
+    surplus < (∑ i ∈ sᶜ, layerCost C i) + ∑ v ∈ uᶜ, layerCost D v := by
+  dsimp only
+  let D := pushConfig Prod.swap (retainedThrough s gateI C)
+  have swapMass : (∑ z, D z) = ∑ z, retainedThrough s gateI C z := by
+    simp only [D, pushConfig, Finset.sum_apply]
+    rw [Finset.sum_comm]
+    simp [pile]
+  have mass := retained_through_mass s gateI C
+  by_contra! cheap
+  change (∑ i ∈ sᶜ, layerCost C i) + (∑ v ∈ uᶜ, layerCost D v) ≤ surplus at cheap
+  have projected : needed ≤ ∑ z, retainedThrough u gateV D z := by
+    have final := retained_through_mass u gateV D
+    omega
+  have middle := transpose_retained_unsolved G H s gateI r.val t C reachI unsolved
+  have solved := (core _ projected).map (includeLayers (H.induce (s : Set I)) G u)
+  rw [push_pile] at solved
+  exact middle ((retain_through_legal (H.induce (s : Set I)) G u gateV D reachV).trans solved)
 
 /-- Deleting cheap columns adjacent to the target preserves the budget. A
 solution in the induced product lifts to the original placement. -/

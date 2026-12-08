@@ -1,4 +1,18 @@
-"""Necessary conditions from parallel collection in fixed pebbling trees."""
+"""Necessary conditions from fixed pebbling trees and acyclic move schedules."""
+
+from graphlib import TopologicalSorter
+
+
+def routing_program(graph, root, moves):
+    """Collect edge counts in topological order, with a priority at each split."""
+    successors = [{} for _ in graph]
+    order = TopologicalSorter()
+    for source, target, count in moves:
+        if not 0 <= source < len(graph) or source == root or target not in graph[source] or count <= 0:
+            raise ValueError(f"Invalid program move {(source, target, count)}")
+        successors[source][target] = successors[source].get(target, 0) + count
+        order.add(target, source)
+    return tuple((v, tuple(successors[v].items())) for v in order.static_order() if successors[v])
 def tree_order(graph, root, parent):
     """Return children in bottom-up order and reject invalid rooted trees."""
     if len(parent) != len(graph) or parent[root] is not None:
@@ -43,11 +57,12 @@ class TreeCuts:
         self.cache = {}
 
     def merge(self, first, second, cap):
-        """Add contributions whose supporting subtrees are disjoint."""
+        """Add jointly available contributions."""
         if not first:
-            return second
+            return second[:cap]
         if not second:
-            return first
+            return first[:cap]
+        first, second = first[:cap], second[:cap]
         if len(first) > len(second):
             first, second = second, first
         key = first, second, cap
@@ -78,4 +93,19 @@ class TreeCuts:
                 self.formula.add(-row[-1])
                 row = row[:-1]
             arrivals[v] = row
+        return self.formula.clauses[start:]
+
+    def append_program(self, program, cap):
+        """Cap each priority shipment and send all spare pairs on the last edge."""
+        available = [row[1:cap + 1] for row in self.stock]
+        start = len(self.formula.clauses)
+        for source, outgoing in program:
+            pairs = available[source][1::2]
+            for target, count in outgoing[:-1]:
+                available[target] = self.merge(available[target], pairs[:count], cap)
+                pairs = pairs[count:]
+            target, _ = outgoing[-1]
+            available[target] = self.merge(available[target], pairs, cap)
+        if available[self.root]:
+            self.formula.add(-available[self.root][0])
         return self.formula.clauses[start:]

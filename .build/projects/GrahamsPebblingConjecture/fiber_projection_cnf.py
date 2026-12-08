@@ -1,14 +1,17 @@
 """Export necessary conditions for an unsolved placement on the original square."""
 
 import argparse
+import json
 from pathlib import Path
 
 from fiber_requirements import original_factor_requirements
 from occupied_upgrade_cnf import append_upgrade_separators
 from path_constraints import append_layered_arrivals, append_path_arrivals, append_path_constraints
+from ranked_purchases import append_ranked_purchases
 from relay_capacity_cnf import append_relay_capacity_caps
 from square_cut_search import square_geometry
 from square_paths import MASS, ORDER, distances_from, square_action
+from tree_route_constraints import TreeCuts
 
 
 class Formula:
@@ -127,26 +130,33 @@ def stock_variables(formula, graph, action, root, support, maximum, support_uppe
 
 
 def forbid_fiber_solutions(formula, stock, root, factor, requirements):
-    x, y = divmod(root, len(factor))
-    width = len(factor)
-    for axis_root, finish, site in ((x, y, lambda i, j: width * i + j),
-                                   (y, x, lambda i, j: width * j + i)):
-        for meet, distance in enumerate(distances_from(factor, axis_root)):
+    forbid_product_fiber_solutions(formula, stock, root, factor, factor, requirements, requirements)
+
+
+def forbid_product_fiber_solutions(formula, stock, root, left, right, left_requirements, right_requirements):
+    width = len(right)
+    x, y = divmod(root, width)
+    directions = (
+        (left, x, right, y, left_requirements, right_requirements, lambda i, j: width * i + j),
+        (right, y, left, x, right_requirements, left_requirements, lambda i, j: width * j + i),
+    )
+    for source, axis_root, target, finish, source_requirements, target_requirements, site in directions:
+        for meet, distance in enumerate(distances_from(source, axis_root)):
             demand = 1 << distance
             if demand > 4:
                 continue
             offers = []
-            for j in range(width):
-                fiber = tuple(stock[site(i, j)] for i in range(width))
+            for j in range(len(target)):
+                fiber = tuple(stock[site(i, j)] for i in range(len(source)))
                 output = (0, *(formula.new() for _ in range(4)))
                 offers.append(output)
                 for q in range(1, 5):
                     if q > 1:
                         formula.add(-output[q], output[q - 1])
-                    for needed in requirements[meet, q]:
+                    for needed in source_requirements[meet, q]:
                         if all(k < len(row) for row, k in zip(fiber, needed, strict=True)):
                             formula.add(output[q], *(-fiber[i][k] for i, k in enumerate(needed) if k))
-            for needed in requirements[finish, demand]:
+            for needed in target_requirements[finish, demand]:
                 if max(needed) <= 4:
                     formula.add(*(-offers[j][k] for j, k in enumerate(needed) if k))
 
@@ -182,7 +192,8 @@ def forbid_relay_paths(formula, stock, graph, root):
 def build_formula(root, support, maximum, *, support_upper=None, use_paths=False, compact_paths=False,
                   layered_paths=False, require_maximum=False, minimum_largest_pile=None,
                   count_excess=False, side_supply=False, relay_capacity=False,
-                  upgrade_separators=False, isolated_target=False):
+                  upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
+                  minimum_source_stock=None):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -194,6 +205,10 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
     if side_supply and not layered_paths:
         raise ValueError("Side supply requires layered paths")
     graph, _, action = square_action()
+    if purchase_source is not None:
+        if not 0 <= purchase_source < ORDER:
+            raise ValueError("The purchasing site is outside the square")
+        action = tuple(p for p in action if p[purchase_source] == purchase_source)
     factor, _ = square_geometry()
     formula = Formula()
     stock = stock_variables(formula, graph, action, root, support, maximum, support_upper, count_excess)
@@ -215,6 +230,27 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
     if isolated_target:
         for relay in graph[root]:
             formula.add(-stock[relay][1])
+    if purchase_source is not None or minimum_source_stock is not None:
+        if (purchase_source is None or minimum_source_stock is None
+                or not 1 <= minimum_source_stock < len(stock[purchase_source])):
+            raise ValueError("Select a purchasing site and a feasible positive minimum stock there")
+        formula.add(stock[purchase_source][minimum_source_stock])
+        distance = tuple(distances_from(graph, v) for v in range(ORDER))
+        apex_height = distance[root][purchase_source]
+        gap = (1 << apex_height) - minimum_source_stock - 1
+        caps = list(stock)
+        for v, row in enumerate(stock):
+            if v == purchase_source or distance[root][v] + distance[purchase_source][v] != apex_height:
+                continue
+            cap = 1 + (gap >> distance[purchase_source][v])
+            if cap < len(row):
+                formula.add(-row[cap])
+                caps[v] = row[:cap]
+        append_ranked_purchases(formula, caps, distance, root, purchase_source, minimum_source_stock)
+    if route_trees:
+        cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+        for parent in route_trees:
+            cuts.append(parent)
     return formula
 
 
@@ -236,12 +272,18 @@ if __name__ == "__main__":
     parser.add_argument("--relay-capacity", action="store_true")
     parser.add_argument("--upgrade-separators", action="store_true")
     parser.add_argument("--isolated-target", action="store_true")
+    parser.add_argument("--route-trees", type=Path, help="JSON array of rooted tree parent maps")
+    parser.add_argument("--purchase-source", type=int)
+    parser.add_argument("--minimum-source-stock", type=int)
     args = parser.parse_args()
+    route_trees = json.loads(args.route_trees.read_text(encoding="utf-8")) if args.route_trees else ()
     formula = build_formula(args.root, args.support, args.maximum_stock, support_upper=args.support_upper,
                             use_paths=args.use_paths, compact_paths=args.compact_paths,
                             layered_paths=args.layered_paths, require_maximum=args.require_maximum,
                             minimum_largest_pile=args.minimum_largest_pile, count_excess=args.count_excess,
                             side_supply=args.side_supply, relay_capacity=args.relay_capacity,
-                            upgrade_separators=args.upgrade_separators, isolated_target=args.isolated_target)
+                            upgrade_separators=args.upgrade_separators, isolated_target=args.isolated_target,
+                            route_trees=route_trees, purchase_source=args.purchase_source,
+                            minimum_source_stock=args.minimum_source_stock)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

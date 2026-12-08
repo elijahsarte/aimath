@@ -71,20 +71,98 @@ theorem discounted_meeting_solves {G : SimpleGraph V} {a m r : V} (C : Config V)
   exact (pooled_discounted_packets C donors apart first second direct _ slots affordable).trans
     (by simpa using packets_along_walk finish 1)
 
+private theorem join_piles (x : V) (m n : ℕ) : pile x m + pile x n = pile x (m + n) := by
+  ext y
+  by_cases h : y = x <;> simp [pile, h]
+
 theorem combine_priced_offers {G : SimpleGraph V} {a u v : V}
     {first second : Config V} {p q : ℕ} (edge : G.Adj u v)
     (left : Produces G (first + pile a p) (pile u 1))
     (right : Produces G (second + pile a q) (pile u 1)) :
     Produces G (first + second + pile a (p + q)) (pile v 1) := by
-  have combine (x : V) (m n : ℕ) : pile x m + pile x n = pile x (m + n) := by
-    ext y
-    by_cases h : y = x <;> simp [pile, h]
   have purchases : (first + pile a p) + (second + pile a q) =
       first + second + pile a (p + q) := by
-    rw [← combine]
+    rw [← join_piles]
     ac_rfl
   have supply := left.add right
-  rw [purchases, combine] at supply
+  rw [purchases, join_piles] at supply
   exact supply.trans (Produces.move edge)
+
+theorem combine_three_source_deliveries {G : SimpleGraph V} {a b source u v : V}
+    {firstA firstB firstPrice secondA secondB secondPrice : ℕ} (edge : G.Adj u v)
+    (first : Produces G (pile a firstA + pile b firstB + pile source firstPrice) (pile u 1))
+    (second : Produces G (pile a secondA + pile b secondB + pile source secondPrice) (pile u 1)) :
+    Produces G (pile a (firstA + secondA) + pile b (firstB + secondB) +
+      pile source (firstPrice + secondPrice)) (pile v 1) := by
+  have aux : (pile a firstA + pile b firstB) + (pile a secondA + pile b secondB) =
+      pile a (firstA + secondA) + pile b (firstB + secondB) := by
+    calc
+      _ = (pile a firstA + pile a secondA) + (pile b firstB + pile b secondB) := by ac_rfl
+      _ = _ := by rw [join_piles, join_piles]
+  have delivery := combine_priced_offers edge first second
+  rwa [aux] at delivery
+
+theorem collect_from_disjoint_branches {G : SimpleGraph V} {v : V} {C : Config V}
+    (children : Finset V) (inputs : V → Config V) (packets : V → ℕ) (stock : ℕ)
+    (edges : ∀ u ∈ children, G.Adj u v)
+    (supply : ∀ u ∈ children, Produces G (inputs u) (pile u (2 * packets u)))
+    (available : (∑ u ∈ children, inputs u) + pile v stock ≤ C) :
+    Produces G C (pile v ((∑ u ∈ children, packets u) + stock)) := by
+  have moved := Produces.sum children inputs (fun u => pile v (packets u)) fun u hu =>
+    (supply u hu).trans (by
+      simpa using packets_along_walk (SimpleGraph.Walk.cons (edges u hu) .nil) (packets u))
+  have collected : (∑ u ∈ children, pile v (packets u)) + pile v stock =
+      pile v ((∑ u ∈ children, packets u) + stock) := by
+    ext x
+    by_cases hx : x = v <;> simp [Finset.sum_apply, pile, hx]
+  have result := (Produces.of_le available).trans
+    (moved.add (Produces.of_le (le_refl (pile v stock))))
+  rwa [collected] at result
+
+theorem sum_discounts_by_level {I : Type*} (coupons : Finset I) (rebate : I → ℕ)
+    (upper : ℕ) (bounded : ∀ i ∈ coupons, rebate i ≤ upper) :
+    (∑ i ∈ coupons, rebate i) =
+      ∑ t ∈ Finset.range upper, ∑ i ∈ coupons, if t < rebate i then 1 else 0 := by
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [← Finset.sum_filter]
+  have levels : (Finset.range upper).filter (fun t => t < rebate i) = Finset.range (rebate i) := by
+    ext t
+    simp only [Finset.mem_filter, Finset.mem_range]
+    exact ⟨And.right, fun h => ⟨h.trans_le (bounded i hi), h⟩⟩
+  rw [levels]
+  simp
+
+theorem count_largest_discounts (rebate : ℕ → ℕ) (sorted : Antitone rebate)
+    (slots coupons level : ℕ) (within : slots ≤ coupons) :
+    ((Finset.range slots).filter (fun i => level < rebate i)).card =
+      min slots ((Finset.range coupons).filter (fun i => level < rebate i)).card := by
+  by_cases outside : ∃ i, slots ≤ i ∧ i < coupons ∧ level < rebate i
+  · obtain ⟨i, hi, hi', qualifies⟩ := outside
+    have includes : Finset.range slots ⊆
+        (Finset.range coupons).filter (fun j => level < rebate j) := by
+      intro j hj
+      have early := Finset.mem_range.mp hj
+      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (early.trans_le within),
+        qualifies.trans_le (sorted (early.le.trans hi))⟩
+    have allSlots : (Finset.range slots).filter (fun j => level < rebate j) =
+        Finset.range slots := by
+      ext j
+      exact ⟨fun hj => (Finset.mem_filter.mp hj).1,
+        fun hj => Finset.mem_filter.mpr ⟨hj, (Finset.mem_filter.mp (includes hj)).2⟩⟩
+    have enough := Finset.card_le_card includes
+    simp only [Finset.card_range] at enough
+    rw [allSlots, Finset.card_range, min_eq_left enough]
+  · have same : (Finset.range slots).filter (fun j => level < rebate j) =
+        (Finset.range coupons).filter (fun j => level < rebate j) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_range]
+      exact ⟨fun h => ⟨h.1.trans_le within, h.2⟩,
+        fun h => ⟨lt_of_not_ge fun late => outside ⟨j, late, h.1, h.2⟩, h.2⟩⟩
+    have cap := Finset.card_le_card (Finset.filter_subset (fun j => level < rebate j)
+      (Finset.range slots))
+    rw [Finset.card_range, same] at cap
+    rw [same, min_eq_right cap]
 
 end Pebbling

@@ -189,6 +189,13 @@ theorem support13_antipodal_route : lemkePlanAccepts 9
      (48, 0, 1), (3, 2, 1), (5, 2, 1), (0, 1, 1), (2, 1, 1), (1, 9, 1)] = true := by
   decide
 
+theorem support13_midpoint_tree_route : lemkePlanAccepts 9
+    [(4, 2), (20, 2), (27, 2), (28, 4), (29, 2), (32, 2), (36, 25),
+     (37, 4), (38, 7), (39, 3), (44, 3), (52, 4), (60, 4)]
+    [(36, 28, 12), (52, 4, 2), (28, 20, 8), (60, 20, 2), (20, 12, 6),
+     (4, 12, 2), (12, 13, 4), (13, 10, 2), (10, 9, 1)] = true := by
+  decide
+
 theorem adjacent_stock_one_exit (near far : ℕ) (occupied : 1 ≤ near)
     (insufficient : near + far / 2 < 4) : (near - 1) + (far - 1) ≤ 4 := by
   omega

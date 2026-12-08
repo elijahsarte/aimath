@@ -68,25 +68,29 @@ private def includeLayers (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I)
     · exact Or.inl ⟨h.1, congrArg Subtype.val h.2⟩
     · exact Or.inr ⟨h.1, h.2⟩
 
-private def destination (s : Finset I) (t : s) (z : V × I) : V × s :=
-  (z.1, if h : z.2 ∈ s then ⟨z.2, h⟩ else t)
+private def destination (s : Finset I) (gateway : I → s) (z : V × I) : V × s :=
+  (z.1, if h : z.2 ∈ s then ⟨z.2, h⟩ else gateway z.2)
 
 private def kept (s : Finset I) (C : Config (V × I)) (z : V × I) :=
   if z.2 ∈ s then C z else C z / 2
 
-def retained (s : Finset I) (t : s) (C : Config (V × I)) : Config (V × s) :=
-  ∑ z, pile (destination s t z) (kept s C z)
+def retainedThrough (s : Finset I) (gateway : I → s) (C : Config (V × I)) : Config (V × s) :=
+  ∑ z, pile (destination s gateway z) (kept s C z)
 
-private theorem retain_legal (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I) (t : s)
-    (C : Config (V × I)) (reach : ∀ i ∉ s, H.Adj i t.val) :
-    Produces (G □ H) C (pushConfig (includeLayers G H s) (retained s t C)) := by
+def retained (s : Finset I) (t : s) (C : Config (V × I)) : Config (V × s) :=
+  retainedThrough s (fun _ => t) C
+
+private theorem retain_through_legal (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (gateway : I → s)
+    (C : Config (V × I)) (reach : ∀ i ∉ s, H.Adj i (gateway i).val) :
+    Produces (G □ H) C (pushConfig (includeLayers G H s) (retainedThrough s gateway C)) := by
   have one (z : V × I) : Produces (G □ H) (pile z (C z))
-      (pile ((includeLayers G H s) (destination s t z)) (kept s C z)) := by
+      (pile ((includeLayers G H s) (destination s gateway z)) (kept s C z)) := by
     obtain ⟨v, i⟩ := z
     by_cases h : i ∈ s
     · simpa [includeLayers, destination, kept, h] using
         (Produces.of_le (G := G □ H) (le_refl (pile (v, i) (C (v, i)))))
-    · have edge : (G □ H).Adj (v, i) (v, t.val) := boxProd_adj_right.mpr (reach i h)
+    · have edge : (G □ H).Adj (v, i) (v, (gateway i).val) := boxProd_adj_right.mpr (reach i h)
       simp only [destination, kept, h, dite_false, ite_false]
       apply Produces.trans _ (Produces.pairs edge (C (v, i) / 2))
       apply Produces.of_le
@@ -96,12 +100,17 @@ private theorem retain_legal (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset
   have assemble := Produces.sum univ _ _ (fun z _ => one z)
   have src : (∑ z, pile z (C z)) = C := by ext w; simp [Finset.sum_apply, pile]
   rw [src] at assemble
-  simpa only [retained, push_sum, push_pile] using assemble
+  simpa only [retainedThrough, push_sum, push_pile] using assemble
 
-theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
-    (∑ z, retained s t C z) + ∑ i ∈ sᶜ, layerCost C i = ∑ z, C z := by
-  have mass : (∑ z, retained s t C z) = ∑ z, kept s C z := by
-    simp only [retained, Finset.sum_apply]
+private theorem retain_legal (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I) (t : s)
+    (C : Config (V × I)) (reach : ∀ i ∉ s, H.Adj i t.val) :
+    Produces (G □ H) C (pushConfig (includeLayers G H s) (retained s t C)) :=
+  retain_through_legal G H s (fun _ => t) C reach
+
+theorem retained_through_mass (s : Finset I) (gateway : I → s) (C : Config (V × I)) :
+    (∑ z, retainedThrough s gateway C z) + ∑ i ∈ sᶜ, layerCost C i = ∑ z, C z := by
+  have mass : (∑ z, retainedThrough s gateway C z) = ∑ z, kept s C z := by
+    simp only [retainedThrough, Finset.sum_apply]
     rw [Finset.sum_comm]
     simp [pile]
   have per (i : I) : (∑ v, kept s C (v, i)) + (if i ∈ sᶜ then layerCost C i else 0) =
@@ -117,6 +126,26 @@ theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
     Finset.sum_comm (f := fun v i => C (v, i))]
   have filtered : univ.filter (fun i => i ∈ sᶜ) = sᶜ := by ext i; simp
   rwa [filtered] at total
+
+theorem retained_mass (s : Finset I) (t : s) (C : Config (V × I)) :
+    (∑ z, retained s t C z) + ∑ i ∈ sᶜ, layerCost C i = ∑ z, C z :=
+  retained_through_mass s (fun _ => t) C
+
+/-- An unsolved placement must lose more than its mass surplus when the
+omitted layers can send their pairs to chosen neighbors in the retained graph. -/
+theorem omitted_layer_cost_of_unsolved (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (gateway : I → s) (r : V) (t : s) (C : Config (V × I))
+    (needed surplus : ℕ) (size : needed + surplus ≤ ∑ z, C z)
+    (reach : ∀ i ∉ s, H.Adj i (gateway i).val)
+    (core : ∀ D : Config (V × s), needed ≤ ∑ z, D z → Solvable (G □ H.induce (s : Set I)) D (r, t))
+    (unsolved : ¬ Solvable (G □ H) C (r, t.val)) :
+    surplus < ∑ i ∈ sᶜ, layerCost C i := by
+  by_contra! cheap
+  have mass := retained_through_mass s gateway C
+  have enough : needed ≤ ∑ z, retainedThrough s gateway C z := by omega
+  have solution := (core (retainedThrough s gateway C) enough).map (includeLayers G H s)
+  rw [push_pile] at solution
+  exact unsolved ((retain_through_legal G H s gateway C reach).trans solution)
 
 /-- Deleting cheap columns adjacent to the target preserves the budget. A
 solution in the induced product lifts to the original placement. -/

@@ -4,7 +4,8 @@ import argparse
 from pathlib import Path
 
 from fiber_requirements import original_factor_requirements
-from path_constraints import append_path_constraints
+from path_constraints import append_layered_arrivals, append_path_arrivals, append_path_constraints
+from relay_capacity_cnf import append_relay_capacity_caps
 from square_cut_search import square_geometry
 from square_paths import MASS, ORDER, distances_from, square_action
 
@@ -50,6 +51,29 @@ class Formula:
         self.at_most(literals, count)
         self.at_most(tuple(-p for p in literals), len(literals) - count)
 
+    def count_thresholds(self, literals, cap):
+        """Return literals equivalent to reaching each count from one to cap."""
+        previous = ()
+        for literal in literals:
+            current = tuple(self.new() for _ in range(min(cap, len(previous) + 1)))
+            for i, reached in enumerate(current):
+                if i < len(previous):
+                    same = previous[i]
+                    self.add(-same, reached)
+                    self.add(-reached, same, literal)
+                    if i:
+                        self.add(-reached, same, previous[i - 1])
+                else:
+                    self.add(-reached, literal)
+                    if i:
+                        self.add(-reached, previous[i - 1])
+                if i:
+                    self.add(-literal, -previous[i - 1], reached)
+                else:
+                    self.add(-literal, reached)
+            previous = current
+        return previous
+
     def write(self, path):
         with path.open("w", encoding="ascii") as output:
             print(f"p cnf {self.variables} {len(self.clauses)}", file=output)
@@ -57,19 +81,39 @@ class Formula:
                 print(*clause, 0, file=output)
 
 
-def stock_variables(formula, graph, action, root, support, maximum, support_upper=None):
+def stock_variables(formula, graph, action, root, support, maximum, support_upper=None, count_excess=False):
     distance = distances_from(graph, root)
     stock = tuple((0, *(formula.new() for _ in range(min(maximum, (1 << d) - 1)))) for d in distance)
     for row in stock:
         for low, high in zip(row[1:], row[2:]):
             formula.add(low, -high)
-    formula.count(tuple(p for row in stock for p in row[1:]), MASS)
     occupied = tuple(row[1] for row in stock if len(row) > 1)
-    if support_upper is None:
-        formula.count(occupied, support)
+    if count_excess:
+        # At mass 64 the excess equals the number of holes, including the root.
+        excess = tuple(p for row in stock for p in row[2:])
+        upper = MASS - support
+        lower = MASS - (support if support_upper is None else support_upper)
+        if len(excess) < lower:
+            formula.add()
+            return stock
+        extras = formula.count_thresholds(excess, upper + 1)
+        missing = formula.count_thresholds(tuple(-p for p in occupied), upper)
+        formula.add(extras[lower - 1])
+        if upper < len(extras):
+            formula.add(-extras[upper])
+        for i, hole in enumerate(missing):
+            if i + 1 < len(extras):
+                formula.add(-hole, extras[i + 1])
+                formula.add(hole, -extras[i + 1])
+            else:
+                formula.add(-hole)
     else:
-        formula.at_most(occupied, support_upper)
-        formula.at_most(tuple(-p for p in occupied), len(occupied) - support)
+        formula.count(tuple(p for row in stock for p in row[1:]), MASS)
+        if support_upper is None:
+            formula.count(occupied, support)
+        else:
+            formula.at_most(occupied, support_upper)
+            formula.at_most(tuple(-p for p in occupied), len(occupied) - support)
 
     stabilizer = tuple(p for p in action if p[root] == root)
     order = sorted(range(ORDER), key=lambda v: (len(stock[v]), v))
@@ -134,21 +178,36 @@ def forbid_relay_paths(formula, stock, graph, root):
                     formula.add(-reach[v], -stock[w][1], removed[w], reach[w])
 
 
-def build_formula(root, support, maximum, *, support_upper=None, use_paths=False, require_maximum=False):
+def build_formula(root, support, maximum, *, support_upper=None, use_paths=False, compact_paths=False,
+                  layered_paths=False, require_maximum=False, minimum_largest_pile=None,
+                  count_excess=False, side_supply=False, relay_capacity=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
         raise ValueError("Support interval is outside the square")
+    if minimum_largest_pile is not None and not 1 <= minimum_largest_pile <= maximum:
+        raise ValueError("Minimum largest pile is outside the stock interval")
+    if sum((use_paths, compact_paths, layered_paths)) > 1:
+        raise ValueError("Select one path encoding")
+    if side_supply and not layered_paths:
+        raise ValueError("Side supply requires layered paths")
     graph, _, action = square_action()
     factor, _ = square_geometry()
     formula = Formula()
-    stock = stock_variables(formula, graph, action, root, support, maximum, support_upper)
-    if require_maximum:
-        formula.add(*(row[maximum] for row in stock if len(row) > maximum))
+    stock = stock_variables(formula, graph, action, root, support, maximum, support_upper, count_excess)
+    lower = maximum if require_maximum else minimum_largest_pile
+    if lower is not None:
+        formula.add(*(row[lower] for row in stock if len(row) > lower))
     forbid_fiber_solutions(formula, stock, root, factor, original_factor_requirements())
     forbid_relay_paths(formula, stock, graph, root)
     if use_paths:
         append_path_constraints(formula, stock, graph, root)
+    if compact_paths:
+        append_path_arrivals(formula, stock, graph, root)
+    if layered_paths:
+        append_layered_arrivals(formula, stock, graph, root, side_supply=side_supply)
+    if relay_capacity:
+        append_relay_capacity_caps(formula, stock, graph, root)
     return formula
 
 
@@ -159,10 +218,20 @@ if __name__ == "__main__":
     parser.add_argument("maximum_stock", type=int)
     parser.add_argument("output", type=Path)
     parser.add_argument("--support-upper", type=int)
-    parser.add_argument("--use-paths", action="store_true")
+    paths = parser.add_mutually_exclusive_group()
+    paths.add_argument("--use-paths", action="store_true")
+    paths.add_argument("--compact-paths", action="store_true")
+    paths.add_argument("--layered-paths", action="store_true")
     parser.add_argument("--require-maximum", action="store_true")
+    parser.add_argument("--minimum-largest-pile", type=int)
+    parser.add_argument("--count-excess", action="store_true")
+    parser.add_argument("--side-supply", action="store_true")
+    parser.add_argument("--relay-capacity", action="store_true")
     args = parser.parse_args()
     formula = build_formula(args.root, args.support, args.maximum_stock, support_upper=args.support_upper,
-                            use_paths=args.use_paths, require_maximum=args.require_maximum)
+                            use_paths=args.use_paths, compact_paths=args.compact_paths,
+                            layered_paths=args.layered_paths, require_maximum=args.require_maximum,
+                            minimum_largest_pile=args.minimum_largest_pile, count_excess=args.count_excess,
+                            side_supply=args.side_supply, relay_capacity=args.relay_capacity)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

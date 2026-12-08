@@ -44,6 +44,21 @@ theorem shallow_relay_budget (parent : V → V) (core holes : Finset V)
       _ ≤ ∑ _v ∈ holes, 2 := sum_le_sum holeWeight
       _ = _ := by simp [Nat.mul_comm]
 
+theorem capacity_pays_for_occupied_routes (stock passages sources : ℕ)
+    (startsUse : sources ≤ passages) (occupied : 0 < passages → 1 ≤ stock)
+    (startsHavePairs : sources ≤ stock / 2)
+    (capacity : passages ≤ max 1 (stock / 2)) : passages + sources ≤ stock := by
+  by_cases small : stock < 2
+  · have half : stock / 2 = 0 := by omega
+    have one : passages ≤ 1 := by simpa [half] using capacity
+    by_cases used : 0 < passages
+    · have positive := occupied used
+      omega
+    · omega
+  · have positive : 1 ≤ stock / 2 := by omega
+    rw [max_eq_right positive] at capacity
+    omega
+
 omit [Fintype V] in
 theorem occupied_routes_deliver_four {G : SimpleGraph V} {C : Config V} {a : V}
     (routes : Finset I) (held : ℕ) (count : routes.card + held = 4)

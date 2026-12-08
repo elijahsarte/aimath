@@ -118,4 +118,25 @@ theorem common_surviving_column {V : Type*} [DecidableEq V]
   have le := card_le_card excluded
   have upper := card_union_le first second
   omega
+theorem closed_cut_contains_walk {V : Type*} {G : SimpleGraph V}
+    {holes component : Set V} {a b : V} (path : G.Walk a b)
+    (closed : ∀ {x y}, x ∈ component → y ∉ holes → G.Adj x y → y ∈ component)
+    (start : a ∈ component) (surviving : ∀ v ∈ path.support, v ∉ holes) : b ∈ component := by
+  induction path with
+  | nil => exact start
+  | @cons u v w edge rest ih =>
+      apply ih (closed start (surviving v (by simp)) edge)
+      intro x hx
+      exact surviving x (by simp [hx])
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+theorem original_high_pairs_have_cross_edge (a b c d : Fin 8)
+    (high : 2 ≤ a.val ∧ 2 ≤ b.val ∧ 2 ≤ c.val ∧ 2 ≤ d.val)
+    (disjoint : a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d) :
+    originalLemke.Adj a c ∨ originalLemke.Adj a d ∨
+      originalLemke.Adj b c ∨ originalLemke.Adj b d := by
+  revert a b c d
+  decide
+
 end Pebbling

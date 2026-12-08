@@ -103,4 +103,69 @@ theorem support44_forest_route : lemkePlanAccepts 2
      (60, 1), (61, 1), (62, 1), (63, 1)]
     [(20, 28, 1), (22, 62, 1), (28, 29, 1), (28, 30, 2), (29, 26, 1), (30, 27, 1), (30, 38, 1), (38, 46, 1), (46, 45, 1), (62, 61, 1), (27, 26, 1), (45, 53, 1), (61, 53, 1), (26, 50, 1), (53, 50, 1), (50, 2, 1)] = true := by decide
 
+theorem layered_arrival_step {G : SimpleGraph V} (level : V → ℕ)
+    {C primaryStock : Config V} {u v : V} (edge : G.Adj u v)
+    (levelU : level u = level v + 1) (primaryLe : primaryStock ≤ C)
+    (primaryLevel : ∀ w, primaryStock w ≠ 0 → w = u ∨ level u < level w)
+    (peers : Finset V) (uOutside : u ∉ peers)
+    (peerLevel : ∀ w ∈ peers, level w = level u)
+    (peerEdge : ∀ w ∈ peers, G.Adj w v) (packets : ℕ)
+    (primary : Produces G primaryStock (pile u (2 * packets))) :
+    Produces G
+      (primaryStock + (∑ w ∈ peers, pile w (2 * (C w / 2))) + pile v (C v))
+      (pile v (packets + (∑ w ∈ peers, C w / 2) + C v)) ∧
+    primaryStock + (∑ w ∈ peers, pile w (2 * (C w / 2))) + pile v (C v) ≤ C := by
+  have peerStock (w : V) :
+      (∑ s ∈ peers, pile s (2 * (C s / 2))) w =
+        if w ∈ peers then 2 * (C w / 2) else 0 := by
+    rw [Finset.sum_apply]
+    by_cases hw : w ∈ peers
+    · simp [hw, pile]
+    · simp [pile, hw]
+  constructor
+  · have fromPeers := Produces.sum peers (fun w => pile w (2 * (C w / 2)))
+        (fun w => pile v (C w / 2)) (fun w hw => Produces.pairs (peerEdge w hw) (C w / 2))
+    have addPeaks : pile v packets + (∑ w ∈ peers, pile v (C w / 2)) + pile v (C v) =
+        pile v (packets + (∑ w ∈ peers, C w / 2) + C v) := by
+      ext w
+      by_cases hw : w = v <;> simp [pile, hw, Finset.sum_apply]
+    rw [← addPeaks]
+    exact ((primary.trans (Produces.pairs edge packets)).add fromPeers).add
+      (Produces.of_le (le_refl _))
+  · intro w
+    change primaryStock w + (∑ s ∈ peers, pile s (2 * (C s / 2))) w + pile v (C v) w ≤ C w
+    rw [peerStock]
+    by_cases hv : w = v
+    · subst w
+      have notPeer : v ∉ peers := fun h => by have := peerLevel v h; omega
+      have absent : primaryStock v = 0 := by
+        by_contra nonzero
+        rcases primaryLevel v nonzero with eq | larger
+        · simp [eq] at levelU
+        · omega
+      simp [notPeer, absent, pile]
+    · by_cases listed : w ∈ peers
+      · have absent : primaryStock w = 0 := by
+          by_contra nonzero
+          have same := peerLevel w listed
+          rcases primaryLevel w nonzero with eq | larger
+          · exact uOutside (eq ▸ listed)
+          · omega
+        simp only [listed, ite_true, absent, zero_add, pile, hv, ite_false, add_zero]
+        omega
+      · simpa [listed, pile, hv] using primaryLe w
+
+theorem support13_antipodal_route : lemkePlanAccepts 9
+    [(4, 1), (27, 1), (28, 2), (32, 1), (35, 2), (36, 47), (37, 2),
+     (38, 2), (44, 2), (47, 1), (61, 1), (62, 1), (63, 1)]
+    [(36, 35, 2), (36, 37, 2), (36, 38, 4), (36, 52, 14), (52, 4, 7),
+     (38, 32, 3), (35, 51, 2), (37, 53, 2), (4, 3, 1), (51, 3, 1),
+     (4, 5, 1), (53, 5, 1), (4, 6, 2), (32, 48, 2), (6, 0, 1),
+     (48, 0, 1), (3, 2, 1), (5, 2, 1), (0, 1, 1), (2, 1, 1), (1, 9, 1)] = true := by
+  decide
+
+theorem adjacent_stock_one_exit (near far : ℕ) (occupied : 1 ≤ near)
+    (insufficient : near + far / 2 < 4) : (near - 1) + (far - 1) ≤ 4 := by
+  omega
+
 end Pebbling

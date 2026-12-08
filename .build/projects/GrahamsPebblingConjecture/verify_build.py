@@ -41,18 +41,20 @@ THEOREMS = (
     "independent_fiber_delivery", "independent_fiber_packet_delivery", "fiber_projection_walk_solves",
     "centered_product_sufficient", "independent_walks_produce", "sufficient_core_packets",
     "lift_weight_bound_through_packets", "core_weight_necessary",
-    "pooled_discounted_packets", "discounted_meeting_solves",
+    "pooled_discounted_packets", "discounted_meeting_solves", "combine_priced_offers",
     "partition_score_necessary", "combine_partition_scores", "shallow_relay_budget",
-    "occupied_routes_deliver_four", "four_packets_cross_two_relays",
+    "capacity_pays_for_occupied_routes", "occupied_routes_deliver_four", "four_packets_cross_two_relays",
     "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
     "fiberReached_walk", "original_fiber_cut_census", "original_fiber_lobe_isolated",
     "original_fiber_star_anchor", "original_fiber_star_connected",
     "surviving_high_coordinate_in_main_fiber", "original_main_fiber_has_four",
     "original_main_fiber_has_five", "original_fiber_lobe_zero_requires_six",
     "original_fiber_lobe_one_requires_two", "common_surviving_column",
+    "closed_cut_contains_walk", "original_high_pairs_have_cross_edge",
     "split_exit_core_demand", "split_exit_routes_four",
     "unsolved_stock_below_walk_price", "sweep_send_at_most_excess", "sweep_stock_cap",
     "packets_with_receiver_reserve", "shared_stock_paths_cross_hole", "support44_forest_route",
+    "layered_arrival_step", "support13_antipodal_route", "adjacent_stock_one_exit",
 )
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 

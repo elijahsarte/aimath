@@ -5,6 +5,7 @@ The target itself is kept when counting the seventeen deletions.
 
 from collections import Counter
 from ctypes import POINTER, c_int, c_uint64
+from itertools import combinations_with_replacement
 from os import name as platform
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -35,22 +36,41 @@ def special_sites(square_action):
         yield divmod(special, 8)
 
 
-def near_balanced_components(neighbors, action):
+def quota_patterns(deletions):
+    return tuple(tuple(2 + extra.count(i) for i in range(8))
+                 for extra in combinations_with_replacement(range(8), deletions - 16))
+
+
+def quota_orbits(action, patterns):
+    seen = set()
+    for rows in patterns:
+        for columns in patterns:
+            extras = tuple((line, q) for line, q in zip(ROWS + COLUMNS, rows + columns, strict=True) if q > 2)
+            key = tuple(sorted(extras))
+            if key in seen:
+                continue
+            seen.update(tuple(sorted((image(line, p), q) for line, q in extras)) for p in action)
+            yield rows, columns
+
+
+def near_balanced_components(neighbors, action, deletions=DELETIONS):
     # The proof in RESEARCH.md puts every detached component within the four
-    # low-coordinate lines, plus the intersection of the two triple lines.
+    # low-coordinate lines, plus the intersections of the exceptional lines.
     low_rows = ROWS[0] | ROWS[1]
     low_columns = COLUMNS[0] | COLUMNS[1]
     found = {}
-    for row, column in special_sites(action):
-        box = low_rows | low_columns | (1 << (8 * row + column))
-        limits = (tuple((line, 2 + (i == row)) for i, line in enumerate(ROWS)) +
-                  tuple((line, 2 + (j == column)) for j, line in enumerate(COLUMNS)))
-        arms = (low_rows & ~(low_columns | COLUMNS[column]),
-                low_columns & ~(low_rows | ROWS[row]))
+    for rows, columns in quota_orbits(action, quota_patterns(deletions)):
+        exceptional_rows = sum(line for line, q in zip(ROWS, rows, strict=True) if q > 2)
+        exceptional_columns = sum(line for line, q in zip(COLUMNS, columns, strict=True) if q > 2)
+        box = low_rows | low_columns | (exceptional_rows & exceptional_columns)
+        limits = tuple(zip(ROWS + COLUMNS, rows + columns, strict=True))
+        arms = (low_rows & ~(low_columns | exceptional_columns),
+                low_columns & ~(low_rows | exceptional_rows))
+        capacities = (rows[2] + rows[6], columns[2] + columns[6])
 
         def visit(part, adjacent, available):
             while True:
-                if any((part & arm).bit_count() > 5 for arm in arms):
+                if any((part & arm).bit_count() > cap for arm, cap in zip(arms, capacities, strict=True)):
                     return
                 border = adjacent & ~part
                 fixed_holes = border & ~available

@@ -12,6 +12,7 @@ from aimath_verification import Cache
 
 
 def verify_all(accelerate_cuts=False):
+    from balanced_large_targets import verify_balanced_large_targets
     from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight
     from factor_transfer_checks import verify_factor_transfer
@@ -57,6 +58,8 @@ def verify_all(accelerate_cuts=False):
     verify_heavy_box_large_targets(16)
     verify_sixteen_large_exceptions()
     verify_near_balanced()
+    verify_balanced_large_targets(18)
+    verify_balanced_large_targets(19)
     verify_factor_transfer()
     verify_path_spectrum()
     verify_square_paths(5)

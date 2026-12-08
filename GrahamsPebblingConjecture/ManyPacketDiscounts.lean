@@ -71,4 +71,20 @@ theorem discounted_meeting_solves {G : SimpleGraph V} {a m r : V} (C : Config V)
   exact (pooled_discounted_packets C donors apart first second direct _ slots affordable).trans
     (by simpa using packets_along_walk finish 1)
 
+theorem combine_priced_offers {G : SimpleGraph V} {a u v : V}
+    {first second : Config V} {p q : ℕ} (edge : G.Adj u v)
+    (left : Produces G (first + pile a p) (pile u 1))
+    (right : Produces G (second + pile a q) (pile u 1)) :
+    Produces G (first + second + pile a (p + q)) (pile v 1) := by
+  have combine (x : V) (m n : ℕ) : pile x m + pile x n = pile x (m + n) := by
+    ext y
+    by_cases h : y = x <;> simp [pile, h]
+  have purchases : (first + pile a p) + (second + pile a q) =
+      first + second + pile a (p + q) := by
+    rw [← combine]
+    ac_rfl
+  have supply := left.add right
+  rw [purchases, combine] at supply
+  exact supply.trans (Produces.move edge)
+
 end Pebbling

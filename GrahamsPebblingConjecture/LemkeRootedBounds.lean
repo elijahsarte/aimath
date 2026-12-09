@@ -92,4 +92,48 @@ theorem original_square_rooted_order_lower (r : LemkeSite) {p : ℕ}
     (h : ∀ C : Config LemkeSite, p ≤ ∑ v, C v → Solvable originalLemkeSquare C r) : 64 ≤ p := by
   simpa only [Fintype.card_prod, Fintype.card_fin] using order_le_rooted_sufficient r h
 
+/-- The retained five-cycle is determined by the one twin layer kept. -/
+def lemkeCycleAt (twin : Fin 8) : Finset (Fin 8) := {0, 1, 2, twin, 6}
+
+def lemkeCycleTarget (twin : Fin 8) : lemkeCycleAt twin := ⟨6, by simp [lemkeCycleAt]⟩
+
+/-- An unsolved original (2,7) placement loses enough mass in all three
+five-cycle projections to fall below the retained bound. -/
+theorem original_root_2_7_cycle_omission_costs (C : Config (Fin 8 × Fin 8))
+    (needed surplus : ℕ) (mass : needed + surplus ≤ ∑ z, C z)
+    (core : ∀ j ∈ ({3, 5, 7} : Finset (Fin 8)),
+      ∀ D : Config (Fin 8 × lemkeCycleAt j), needed ≤ ∑ z, D z →
+        Solvable (originalLemke □ originalLemke.induce (lemkeCycleAt j : Set (Fin 8)))
+          D (1, lemkeCycleTarget j))
+    (bad : ¬ Solvable originalLemkeSquare C (1, 6)) :
+    surplus < layerCost C 4 + layerCost C 3 + layerCost C 5 ∧
+    surplus < layerCost C 4 + layerCost C 3 + layerCost C 7 ∧
+    surplus < layerCost C 4 + layerCost C 5 + layerCost C 7 := by
+  classical
+  have bound (j u v : Fin 8) (present : j ∈ ({3, 5, 7} : Finset (Fin 8)))
+      (outside : (lemkeCycleAt j)ᶜ = {4, u, v}) (du : (4 : Fin 8) ≠ u)
+      (dv : (4 : Fin 8) ≠ v) (distinct : u ≠ v)
+      (nearU : originalLemke.Adj u 6) (nearV : originalLemke.Adj v 6) :
+      surplus < layerCost C 4 + layerCost C u + layerCost C v := by
+    have near : ∀ z ∉ lemkeCycleAt j, originalLemke.Adj z (lemkeCycleTarget j).val := by
+      intro z hz
+      have out : z ∈ (lemkeCycleAt j)ᶜ := mem_compl.mpr hz
+      rw [outside] at out
+      rcases mem_insert.mp out with rfl | out
+      · change originalLemke.Adj 4 (6 : Fin 8)
+        decide
+      rcases mem_insert.mp out with rfl | out
+      · exact nearU
+      · rwa [mem_singleton.mp out]
+    have high := omitted_layer_cost_of_unsolved originalLemke originalLemke (lemkeCycleAt j)
+      (fun _ => lemkeCycleTarget j) 1 (lemkeCycleTarget j) C needed surplus mass
+      near (core j present) bad
+    have first : (4 : Fin 8) ∉ ({u, v} : Finset (Fin 8)) := by simp [du, dv]
+    have second : u ∉ ({v} : Finset (Fin 8)) := by simp [distinct]
+    rw [outside, sum_insert first, sum_insert second, sum_singleton] at high
+    omega
+  exact ⟨bound 7 3 5 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+    bound 5 3 7 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+    bound 3 5 7 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+
 end Pebbling

@@ -195,4 +195,25 @@ theorem count_largest_discounts (rebate : ℕ → ℕ) (sorted : Antitone rebate
     rw [Finset.card_range, same] at cap
     rw [same, min_eq_right cap]
 
+/-- Purchases drawn from a common stack can proceed together when their
+combined price and the branch stocks fit in the starting configuration. -/
+theorem paid_branches_produce {I : Type*} {G : SimpleGraph V} (branches : Finset I)
+    (source meet : V) (cost packets : I → ℕ) (reserve : I → Config V) (C : Config V)
+    (available : pile source (2 * ∑ i ∈ branches, cost i) + (∑ i ∈ branches, reserve i) ≤ C)
+    (routes : ∀ i ∈ branches,
+      Produces G (pile source (2 * cost i) + reserve i) (pile meet (packets i))) :
+    Produces G C (pile meet (∑ i ∈ branches, packets i)) := by
+  have route := Produces.sum branches _ _ routes
+  have budget : (∑ i ∈ branches, (pile source (2 * cost i) + reserve i)) =
+      pile source (2 * ∑ i ∈ branches, cost i) + (∑ i ∈ branches, reserve i) := by
+    rw [sum_add_distrib]
+    congr 1
+    ext v
+    by_cases h : v = source <;> simp [pile, h, mul_sum]
+  have arrivals : (∑ i ∈ branches, pile meet (packets i)) = pile meet (∑ i ∈ branches, packets i) := by
+    ext v
+    by_cases h : v = meet <;> simp [pile, h]
+  rw [budget, arrivals] at route
+  exact (Produces.of_le available).trans route
+
 end Pebbling

@@ -59,6 +59,63 @@ theorem gather_legal (G : SimpleGraph V) (H : SimpleGraph I) (C : Config (V × I
     · simp [Finset.sum_apply, pile, layer, Prod.ext_iff, hk]
   rwa [source, dest] at result
 
+/-- Retain the entire receiving pile while every adjacent layer sends its pairs. -/
+noncomputable def gatheredWithStock (H : SimpleGraph I) (C : Config (V × I)) (j : I) : Config V :=
+  fun v => C (v, j) + gathered H (fun z => if z.2 = j then 0 else C z) j v
+
+theorem gather_with_stock_legal (G : SimpleGraph V) (H : SimpleGraph I)
+    (C : Config (V × I)) (j : I) :
+    Produces (G □ H) C (layer j (gatheredWithStock H C j)) := by
+  let own : Config V := fun v => C (v, j)
+  let outside : Config (V × I) := fun z => if z.2 = j then 0 else C z
+  have moves := (Produces.of_le (G := G □ H) (le_refl (layer j own))).add
+    (gather_legal G H outside j)
+  have start : layer j own + outside = C := by
+    ext ⟨v, i⟩
+    by_cases h : i = j <;> simp [layer, own, outside, h]
+  have finish : layer j own + layer j (gathered H outside j) =
+      layer j (gatheredWithStock H C j) := by
+    ext ⟨v, i⟩
+    by_cases h : i = j <;> simp [layer, own, outside, gatheredWithStock, h]
+  rwa [start, finish] at moves
+
+theorem gathered_target_mass_of_unsolved {G : SimpleGraph V} {H : SimpleGraph I}
+    (r : V) (t : I) (p : ℕ) (C : Config (V × I))
+    (one : ∀ D : Config V, p ≤ ∑ v, D v → Solvable G D r)
+    (bad : ¬ Solvable (G □ H) C (r, t)) : (∑ v, gatheredWithStock H C t v) < p := by
+  by_contra! enough
+  have arrival := (one _ enough).layer H t
+  rw [layer_pile] at arrival
+  exact bad ((gather_with_stock_legal G H C t).trans arrival)
+
+theorem gathered_donor_unsolved {G : SimpleGraph V} {H : SimpleGraph I}
+    (r : V) (t j : I) (C : Config (V × I)) (edge : H.Adj j t)
+    (bad : ¬ Solvable (G □ H) C (r, t)) :
+    ¬ Produces G (gatheredWithStock H C j) (pile r 2) := by
+  intro two
+  have arrival := two.layer H j
+  rw [layer_pile] at arrival
+  exact bad (((gather_with_stock_legal G H C j).trans arrival).trans
+    (Produces.move (boxProd_adj_right.mpr edge)))
+
+theorem gathered_donor_cost_of_unsolved {G : SimpleGraph V} {H : SimpleGraph I}
+    (r : V) (t j : I) (p : ℕ) (C : Config (V × I)) (edge : H.Adj j t)
+    (two : ∀ D : Config V, p < ∑ v, (D v + 1) / 2 → Produces G D (pile r 2))
+    (bad : ¬ Solvable (G □ H) C (r, t)) :
+    (∑ v, (gatheredWithStock H C j v + 1) / 2) ≤ p := by
+  by_contra! enough
+  exact gathered_donor_unsolved r t j C edge bad (two _ enough)
+
+omit [DecidableEq I] [Fintype I] in
+/-- An additive lower bound for the ceiling cost after gathering neighbor pairs. -/
+theorem gathered_ceiling_lower (sources : Finset I) (own : ℕ) (stock : I → ℕ) :
+    (own + 1) / 2 + ∑ i ∈ sources, stock i / 4 ≤
+      (own + (∑ i ∈ sources, stock i / 2) + 1) / 2 := by
+  have twice : 2 * (∑ i ∈ sources, stock i / 4) ≤ ∑ i ∈ sources, stock i / 2 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun i _ => by omega)
+  omega
+
 private theorem relay_cap {G : SimpleGraph V} {H : SimpleGraph I} (C : Config (V × I))
     (r : V) (t : I) (p q : ℕ)
     (one : ∀ D : Config V, p ≤ ∑ v, D v → Solvable G D r)

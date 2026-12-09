@@ -24,6 +24,7 @@ def verify_all(accelerate_cuts=False):
     from nine_cut_checks import verify_square_nine
     from nine_checks import verify_nine
     from paired_covers import verify_partition_covers
+    from root38_capped_covers import verify_root38_capped_covers
     from potential_checks import verify_potential
     from path_spectrum import verify_path_spectrum
     from seven_cut_checks import verify_original_square_seven
@@ -71,6 +72,7 @@ def verify_all(accelerate_cuts=False):
     verify_midpoint_support(11)
     verify_floor_covers()
     verify_partition_covers()
+    verify_root38_capped_covers()
     verify_potential()
 
 

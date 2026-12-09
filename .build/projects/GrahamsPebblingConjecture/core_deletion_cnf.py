@@ -68,6 +68,39 @@ def append_theta_square_caps(formula, stock, graph, root):
             formula.at_most(projected, 37)
 
 
+def append_k33_retained_caps(formula, stock, graph, root):
+    """Apply certified rooted bounds after deleting layers 0 and 1."""
+    coordinates = divmod(root, 8)
+    axes = tuple(axis for axis in range(2) if coordinates[axis] >= 2 and coordinates[1 - axis] != 1)
+    if not axes:
+        raise ValueError("No certified retained K3,3 product contains the original target")
+    original, _ = square_geometry()
+    core_factor(original, "bipartite")
+    incoming = {2: 1, 6: 0}
+    if any(receiver not in original[donor] for receiver, donor in incoming.items()):
+        raise ValueError("The omitted layers must have adjacent gateways")
+    for axis in axes:
+        retained = []
+        for v, row in enumerate(stock):
+            retained.extend(row[2::2] if divmod(v, 8)[axis] < 2 else row[1:])
+        formula.at_most(retained, 47)
+    if len(axes) == 1:
+        return
+    cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+    for transposed in (False, True):
+        def row(x, y):
+            return stock[8 * y + x if transposed else 8 * x + y]
+
+        retained = []
+        for x in range(2, 8):
+            for y in range(8):
+                own = row(x, y)[1:]
+                arrivals = row(incoming[x], y)[2::2] if x in incoming else ()
+                combined = cuts.merge(own, arrivals, len(own) + len(arrivals))
+                retained.extend(combined[1::2] if y < 2 else combined)
+        formula.at_most(retained, 35)
+
+
 def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False, both_core=False,
                        mass=None):
     original, _ = square_geometry()

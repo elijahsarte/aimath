@@ -11,7 +11,7 @@ from ranked_purchases import append_ranked_purchases
 from relay_capacity_cnf import append_relay_capacity_caps
 from square_cut_search import square_geometry
 from square_paths import MASS, ORDER, distances_from, square_action
-from tree_route_constraints import TreeCuts
+from tree_route_constraints import TreeCuts, routing_program
 
 
 class Formula:
@@ -193,7 +193,8 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                   layered_paths=False, require_maximum=False, minimum_largest_pile=None,
                   count_excess=False, side_supply=False, relay_capacity=False,
                   upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
-                  minimum_source_stock=None, theta_square_caps=False):
+                  minimum_source_stock=None, theta_square_caps=False, route_programs=(),
+                  k33_retained_caps=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -247,14 +248,20 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                 formula.add(-row[cap])
                 caps[v] = row[:cap]
         append_ranked_purchases(formula, caps, distance, root, purchase_source, minimum_source_stock)
-    if route_trees:
+    if route_trees or route_programs:
         cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
         for parent in route_trees:
             cuts.append(parent)
+        for moves in route_programs:
+            cuts.append_program(routing_program(graph, root, moves), MASS)
     if theta_square_caps:
         from core_deletion_cnf import append_theta_square_caps
 
         append_theta_square_caps(formula, stock, graph, root)
+    if k33_retained_caps:
+        from core_deletion_cnf import append_k33_retained_caps
+
+        append_k33_retained_caps(formula, stock, graph, root)
     return formula
 
 
@@ -277,12 +284,16 @@ if __name__ == "__main__":
     parser.add_argument("--upgrade-separators", action="store_true")
     parser.add_argument("--isolated-target", action="store_true")
     parser.add_argument("--route-trees", type=Path, help="JSON array of rooted tree parent maps")
+    parser.add_argument("--route-programs", type=Path, help="JSON array of acyclic move sequences")
     parser.add_argument("--purchase-source", type=int)
     parser.add_argument("--minimum-source-stock", type=int)
     parser.add_argument("--theta-square-caps", action="store_true",
                         help="Apply the checked theta-square bound at a long-path internal root")
+    parser.add_argument("--k33-retained-caps", action="store_true",
+                        help="Apply the checked bounds on retained K3,3 products")
     args = parser.parse_args()
     route_trees = json.loads(args.route_trees.read_text(encoding="utf-8")) if args.route_trees else ()
+    route_programs = json.loads(args.route_programs.read_text(encoding="utf-8")) if args.route_programs else ()
     formula = build_formula(args.root, args.support, args.maximum_stock, support_upper=args.support_upper,
                             use_paths=args.use_paths, compact_paths=args.compact_paths,
                             layered_paths=args.layered_paths, require_maximum=args.require_maximum,
@@ -291,6 +302,7 @@ if __name__ == "__main__":
                             upgrade_separators=args.upgrade_separators, isolated_target=args.isolated_target,
                             route_trees=route_trees, purchase_source=args.purchase_source,
                             minimum_source_stock=args.minimum_source_stock,
-                            theta_square_caps=args.theta_square_caps)
+                            theta_square_caps=args.theta_square_caps, route_programs=route_programs,
+                            k33_retained_caps=args.k33_retained_caps)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

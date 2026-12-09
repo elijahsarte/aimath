@@ -17,10 +17,10 @@ MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Su
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
            "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights", "ManyPacketDiscounts",
            "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting",
-           "ForestStocks")
+           "ForestStocks", "LemkeRootedBounds")
 THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
-    "clique_root_bound", "order_le_sufficient", "clique_sufficient",
+    "clique_root_bound", "order_le_sufficient", "order_le_rooted_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
     "small_counterexample", "full_layer_route", "gather_legal", "dense_root_sufficient",
     "subconfig_of_size", "two_from_double", "dense_product_exact", "bounded_complement_exact",
@@ -49,6 +49,8 @@ THEOREMS = (
     "send_budgeted_pairs", "split_capped_pairs",
     "gather_with_stock_legal", "gathered_target_mass_of_unsolved", "gathered_donor_unsolved",
     "gathered_donor_cost_of_unsolved", "gathered_ceiling_lower",
+    "original_root_5_7_walk_length", "original_root_5_7_stack_price",
+    "original_root_5_7_sufficient_of_ranges", "original_square_rooted_order_lower",
     "partition_score_necessary", "combine_partition_scores", "shallow_relay_budget",
     "capacity_pays_for_occupied_routes", "occupied_routes_deliver_four", "four_packets_cross_two_relays",
     "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
@@ -92,7 +94,8 @@ def snapshot():
                "ten_cut_checks.py", "ten_cut_accelerated.py", "ten_cut_acceleration.c", "wide_cut_frontier.py",
                "eleven_cut_targets.py", "wide_cut_acceleration.c", "factor_transfer_checks.py",
                "apex_packets.py", "plan_requirements.py",
-               "floor_covers.py", "floor_covers.json", "root38_capped_covers.py", "root38_capped_covers.json",
+               "floor_covers.py", "floor_covers.json", "rooted_capped_covers.py",
+               "root3_capped_covers.json", "root38_capped_covers.json",
                "midpoint_search.py", "midpoint_search.c",
                "paired_covers.py", "paired_covers.json", "twelve_cut_targets.py", "twelve_cut_acceleration.c",
                "heavy_box_frontier.py", "fifteen_cut_exceptions.py", "forest_stock.py", "detached_shapes.py",
@@ -100,6 +103,7 @@ def snapshot():
                "double_relays.py",
                "near_balanced_checks.py", "near_balanced_acceleration.c", "balanced_core_cnf.py",
                "balanced_large_targets.py", "fiber_projection_cnf.py", "fiber_requirements.py",
+               "core_deletion_cnf.py", "fixed_cut_cnf.py", "occupied_upgrade_cnf.py",
                "path_constraints.py", "relay_capacity_cnf.py", "occupied_upgrade_cnf.py", "priced_trees.py",
                "CheckPebblingLRAT.lean",
                "heavy_frontier_acceleration.c", "seventeen_large_targets.py",
@@ -172,6 +176,7 @@ def main():
                          "import ManyPacketDiscounts\n"
                          "import PartitionScores\nimport ShallowRelays\nimport IntegerFlowCuts\n"
                          "import LemkeFiberConnectivity\nimport SplitExitRouting\nimport ForestStocks\n"
+                         "import LemkeRootedBounds\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
                          for name in THEOREMS) + checks, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)

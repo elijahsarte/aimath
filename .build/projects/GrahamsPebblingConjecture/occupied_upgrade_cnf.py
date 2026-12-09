@@ -1,4 +1,17 @@
-"""Necessary occupied separators after increasing a pile to four."""
+"""Necessary separators for packet transfers through occupied sites."""
+
+
+def occupied_reach(formula, stock, graph, relay, cut, live):
+    """Mark the occupied sites that can reach a relay after one deletion."""
+    reach = {v: formula.new() for v in live if v != relay and v != cut}
+    near = set(graph[relay])
+    for v, found in reach.items():
+        if v in near:
+            formula.add(-stock[v][1], found)
+        for u in graph[v]:
+            if u in reach:
+                formula.add(-found, -stock[u][1], reach[u])
+    return reach
 
 
 def upgraded_sites(formula, stock, graph, root):
@@ -41,15 +54,8 @@ def append_upgrade_separators(formula, stock, graph, root):
         for v, flag in centers.items():
             if relay in graph[v]:
                 formula.add(-flag)
-        near = set(graph[relay])
         for cut in (None, *(w for w in live if w != relay)):
-            reach = {w: formula.new() for w in live if w != relay and w != cut}
-            for w, found in reach.items():
-                if w in near:
-                    formula.add(-stock[w][1], found)
-                for u in graph[w]:
-                    if u in reach:
-                        formula.add(-found, -stock[u][1], reach[u])
+            reach = occupied_reach(formula, stock, graph, relay, cut, live)
             for v, witnesses in options.items():
                 if v == cut:
                     continue
@@ -62,3 +68,24 @@ def append_upgrade_separators(formula, stock, graph, root):
                 witnesses.append(blocked)
         for v, witnesses in options.items():
             formula.add(-centers[v], *witnesses)
+
+
+def append_pair_separators(formula, stock, graph, root):
+    """Separate all initial pairs from each relay by deleting at most one site.
+
+    Two occupied paths with disjoint stocks can send one pebble each to an
+    empty relay. A relay that already has a pebble needs just one path.
+    """
+    live = tuple(v for v, row in enumerate(stock) if v != root and len(row) > 1)
+    for relay in graph[root]:
+        choices = []
+        for cut in (None, *(v for v in live if v != relay)):
+            choice = formula.new()
+            choices.append(choice)
+            if cut is not None and len(stock[relay]) > 1:
+                formula.add(-choice, -stock[relay][1])
+            reach = occupied_reach(formula, stock, graph, relay, cut, live)
+            for v, found in reach.items():
+                if len(stock[v]) > 2:
+                    formula.add(-choice, -found, -stock[v][2])
+        formula.add(*choices)

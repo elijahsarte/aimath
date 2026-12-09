@@ -1,0 +1,95 @@
+import ForestStocks
+import Dense
+import Mathlib.Tactic.FinCases
+
+/-! The walk bound and case split for the original square at target (5,7)
+in the one-based labels. -/
+
+namespace Pebbling
+
+open Finset SimpleGraph
+
+local instance : DecidableRel originalLemke.Adj := by
+  intro x y
+  unfold originalLemke
+  infer_instance
+
+private theorem original_to_five (v : Fin 8) :
+    ∃ p : originalLemke.Walk v 4, p.length ≤ 3 := by
+  fin_cases v
+  · exact ⟨.cons (show originalLemke.Adj (0 : Fin 8) 6 from by decide) (.cons (show originalLemke.Adj (6 : Fin 8) 4 from by decide) (.nil)), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (1 : Fin 8) 0 from by decide) (.cons (show originalLemke.Adj (0 : Fin 8) 6 from by decide) (.cons (show originalLemke.Adj (6 : Fin 8) 4 from by decide) (.nil))), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (2 : Fin 8) 3 from by decide) (.cons (show originalLemke.Adj (3 : Fin 8) 4 from by decide) (.nil)), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (3 : Fin 8) 4 from by decide) (.nil), by decide⟩
+  · exact ⟨.nil, by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (5 : Fin 8) 4 from by decide) (.nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (6 : Fin 8) 4 from by decide) (.nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (7 : Fin 8) 4 from by decide) (.nil), by decide⟩
+
+private theorem original_to_seven (v : Fin 8) :
+    ∃ p : originalLemke.Walk v 6, p.length ≤ 2 := by
+  fin_cases v
+  · exact ⟨.cons (show originalLemke.Adj (0 : Fin 8) 6 from by decide) (.nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (1 : Fin 8) 0 from by decide) (.cons (show originalLemke.Adj (0 : Fin 8) 6 from by decide) (.nil)), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (2 : Fin 8) 3 from by decide) (.cons (show originalLemke.Adj (3 : Fin 8) 6 from by decide) (.nil)), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (3 : Fin 8) 6 from by decide) (.nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (4 : Fin 8) 6 from by decide) (.nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (5 : Fin 8) 6 from by decide) (.nil), by decide⟩
+  · exact ⟨.nil, by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (7 : Fin 8) 6 from by decide) (.nil), by decide⟩
+
+theorem original_root_5_7_walk_length (v : LemkeSite) :
+    ∃ p : originalLemkeSquare.Walk v (4, 6), p.length ≤ 5 := by
+  obtain ⟨p, hp⟩ := original_to_five v.1
+  obtain ⟨q, hq⟩ := original_to_seven v.2
+  let first : originalLemkeSquare.Walk v (4, v.2) := Walk.boxProdLeft originalLemke v.2 p
+  let second : originalLemkeSquare.Walk (4, v.2) (4, 6) := Walk.boxProdRight originalLemke 4 q
+  have firstLen : first.length = p.length := by exact Walk.length_map _ _
+  have secondLen : second.length = q.length := by exact Walk.length_map _ _
+  exact ⟨first.append second, by rw [Walk.length_append, firstLen, secondLen]; omega⟩
+
+theorem original_root_5_7_stack_price (C : Config LemkeSite) (v : LemkeSite)
+    (bad : ¬ Solvable originalLemkeSquare C (4, 6)) : C v < 32 := by
+  obtain ⟨w, hw⟩ := original_root_5_7_walk_length v
+  exact (unsolved_stock_below_walk_price w bad).trans_le (Nat.pow_le_pow_right (by decide) hw)
+
+def lemkeSupportSize (C : Config LemkeSite) :=
+  (Finset.univ.filter fun v => C v ≠ 0).card
+
+theorem original_root_5_7_sufficient_of_ranges
+    (lower : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → lemkeSupportSize C ≤ 31 →
+      Solvable originalLemkeSquare C (4, 6))
+    (upper : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → 46 ≤ lemkeSupportSize C →
+      Solvable originalLemkeSquare C (4, 6))
+    (small : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → 32 ≤ lemkeSupportSize C →
+      lemkeSupportSize C ≤ 45 → (∀ v, C v ≤ 4) → Solvable originalLemkeSquare C (4, 6))
+    (medium : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → 32 ≤ lemkeSupportSize C →
+      lemkeSupportSize C ≤ 45 → (∃ v, 5 ≤ C v) → (∀ v, C v ≤ 8) →
+        Solvable originalLemkeSquare C (4, 6))
+    (large : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → 32 ≤ lemkeSupportSize C →
+      lemkeSupportSize C ≤ 45 → (∃ v, 9 ≤ C v) → (∀ v, C v ≤ 31) →
+        Solvable originalLemkeSquare C (4, 6))
+    (C : Config LemkeSite) (mass : 64 ≤ ∑ v, C v) :
+    Solvable originalLemkeSquare C (4, 6) := by
+  obtain ⟨D, available, total⟩ := subconfig_of_size C 64 mass
+  apply (Produces.of_le available).trans
+  by_contra failure
+  by_cases sparse : lemkeSupportSize D ≤ 31
+  · exact failure (lower D total sparse)
+  by_cases dense : 46 ≤ lemkeSupportSize D
+  · exact failure (upper D total dense)
+  have lo : 32 ≤ lemkeSupportSize D := by omega
+  have hi : lemkeSupportSize D ≤ 45 := by omega
+  by_cases tiny : ∀ v, D v ≤ 4
+  · exact failure (small D total lo hi tiny)
+  by_cases heavy : ∃ v, 9 ≤ D v
+  · exact failure (large D total lo hi heavy (fun v => Nat.le_pred_of_lt (original_root_5_7_stack_price D v failure)))
+  push Not at tiny heavy
+  exact failure (medium D total lo hi (tiny.imp fun _ h => h) (fun v => Nat.le_pred_of_lt (heavy v)))
+
+
+theorem original_square_rooted_order_lower (r : LemkeSite) {p : ℕ}
+    (h : ∀ C : Config LemkeSite, p ≤ ∑ v, C v → Solvable originalLemkeSquare C r) : 64 ≤ p := by
+  simpa only [Fintype.card_prod, Fintype.card_fin] using order_le_rooted_sufficient r h
+
+end Pebbling

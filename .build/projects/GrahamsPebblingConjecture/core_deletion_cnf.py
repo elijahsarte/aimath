@@ -46,15 +46,33 @@ def theta_layer_projections(original):
         yield kept, incoming
 
 
+def theta_square_bound(root):
+    """Return the checked rooted upper bound for the retained target."""
+    coordinates = divmod(root, 8)
+    long_path = (0, 1)
+    other_sites = (2, 3, 5, 6, 7)
+    if all(coordinate in long_path for coordinate in coordinates):
+        return 38
+    if any(coordinate in long_path for coordinate in coordinates) and any(
+        coordinate in other_sites for coordinate in coordinates
+    ):
+        return 36
+    raise ValueError("No certified theta-square bound covers these target coordinates")
+
+
 def append_theta_square_caps(formula, stock, graph, root):
-    """Apply the checked 38-pebble bound at the long-path internal roots."""
-    if any(coordinate not in (0, 1) for coordinate in divmod(root, 8)):
-        raise ValueError("The theta-square bound requires two long-path internal coordinates")
+    """Apply checked rooted bounds after retaining both theta factors."""
+    coordinates = divmod(root, 8)
+    cap = theta_square_bound(root) - 1
     original, _ = square_geometry()
     projections = tuple(theta_layer_projections(original))
     cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
     for (kept_x, from_x), (kept_y, _) in product(projections, repeat=2):
         for transposed in (False, True):
+            target_x, target_y = coordinates[::-1] if transposed else coordinates
+            if target_x not in kept_x or target_y not in kept_y:
+                continue
+
             def row(x, y):
                 return stock[8 * y + x if transposed else 8 * x + y]
 
@@ -65,7 +83,7 @@ def append_theta_square_caps(formula, stock, graph, root):
                     arrivals = row(from_x[x], y)[2::2] if x in from_x else ()
                     combined = cuts.merge(own, arrivals, len(own) + len(arrivals))
                     projected.extend(combined if y in kept_y else combined[1::2])
-            formula.at_most(projected, 37)
+            formula.at_most(projected, cap)
 
 
 def append_k33_retained_caps(formula, stock, graph, root):

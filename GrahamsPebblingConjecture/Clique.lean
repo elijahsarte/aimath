@@ -177,11 +177,10 @@ private theorem step_needs_pair {G : SimpleGraph V} {C D : Config V} (h : Step G
   | @move R v w edge =>
     exact ⟨v, by simp [pile]⟩
 
-/-- A singleton at every vertex except the root gives the universal order lower bound. -/
-theorem order_le_sufficient [Nonempty V] {G : SimpleGraph V} {p : ℕ}
-    (h : Sufficient G p) : Fintype.card V ≤ p := by
+/-- A singleton at every vertex except the root gives the rooted order lower bound. -/
+theorem order_le_rooted_sufficient {G : SimpleGraph V} {p : ℕ} (r : V)
+    (h : ∀ C : Config V, p ≤ ∑ v, C v → Solvable G C r) : Fintype.card V ≤ p := by
   classical
-  let r := Classical.choice (inferInstance : Nonempty V)
   let C : Config V := fun v => if v = r then 0 else 1
   have count : ∑ v, C v = Fintype.card V - 1 := by
     rw [← sum_erase_add univ C (mem_univ r)]
@@ -189,13 +188,17 @@ theorem order_le_sufficient [Nonempty V] {G : SimpleGraph V} {p : ℕ}
       exact sum_congr rfl (fun _ hv => ite_eq_right (mem_erase.mp hv).1)
     simp [ones, C]
   by_contra! less
-  obtain ⟨R, walk⟩ := h C (by omega) r
+  obtain ⟨R, walk⟩ := h C (by omega)
   rcases walk.cases_head with eq | ⟨D, step, _⟩
   · have e := congrFun eq r
     simp [C, pile] at e
     omega
   · obtain ⟨v, hv⟩ := step_needs_pair step
     by_cases he : v = r <;> simp [C, he] at hv
+
+theorem order_le_sufficient [Nonempty V] {G : SimpleGraph V} {p : ℕ}
+    (h : Sufficient G p) : Fintype.card V ≤ p :=
+  order_le_rooted_sufficient (Classical.choice inferInstance) (fun C hC => h C hC _)
 
 private theorem rectangle_identity {n g : ℕ} (hn : 0 < n) (hg : 0 < g) :
     (n - 1) * (g - 1) + n + g = g * n + 1 := by

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from fiber_requirements import original_factor_requirements
-from occupied_upgrade_cnf import append_upgrade_separators
+from occupied_upgrade_cnf import append_pair_separators, append_upgrade_separators
 from path_constraints import append_layered_arrivals, append_path_arrivals, append_path_constraints
 from ranked_purchases import append_ranked_purchases
 from relay_capacity_cnf import append_relay_capacity_caps
@@ -194,7 +194,7 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                   count_excess=False, side_supply=False, relay_capacity=False,
                   upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
                   minimum_source_stock=None, theta_square_caps=False, route_programs=(),
-                  k33_retained_caps=False):
+                  k33_retained_caps=False, pair_separators=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -228,6 +228,8 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         append_relay_capacity_caps(formula, stock, graph, root)
     if upgrade_separators:
         append_upgrade_separators(formula, stock, graph, root)
+    if pair_separators:
+        append_pair_separators(formula, stock, graph, root)
     if isolated_target:
         for relay in graph[root]:
             formula.add(-stock[relay][1])
@@ -282,13 +284,15 @@ if __name__ == "__main__":
     parser.add_argument("--side-supply", action="store_true")
     parser.add_argument("--relay-capacity", action="store_true")
     parser.add_argument("--upgrade-separators", action="store_true")
+    parser.add_argument("--pair-separators", action="store_true",
+                        help="Require separators for occupied routes from distinct initial pairs")
     parser.add_argument("--isolated-target", action="store_true")
     parser.add_argument("--route-trees", type=Path, help="JSON array of rooted tree parent maps")
     parser.add_argument("--route-programs", type=Path, help="JSON array of acyclic move sequences")
     parser.add_argument("--purchase-source", type=int)
     parser.add_argument("--minimum-source-stock", type=int)
     parser.add_argument("--theta-square-caps", action="store_true",
-                        help="Apply the checked theta-square bound at a long-path internal root")
+                        help="Apply the checked rooted bounds on retained theta squares")
     parser.add_argument("--k33-retained-caps", action="store_true",
                         help="Apply the checked bounds on retained K3,3 products")
     args = parser.parse_args()
@@ -303,6 +307,6 @@ if __name__ == "__main__":
                             route_trees=route_trees, purchase_source=args.purchase_source,
                             minimum_source_stock=args.minimum_source_stock,
                             theta_square_caps=args.theta_square_caps, route_programs=route_programs,
-                            k33_retained_caps=args.k33_retained_caps)
+                            k33_retained_caps=args.k33_retained_caps, pair_separators=args.pair_separators)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

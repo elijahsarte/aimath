@@ -1,5 +1,6 @@
 import ForestStocks
 import Dense
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Tactic.FinCases
 
 /-! The walk bound and case split for the original square at target (5,7)
@@ -135,5 +136,140 @@ theorem original_root_2_7_cycle_omission_costs (C : Config (Fin 8 × Fin 8))
   exact ⟨bound 7 3 5 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
     bound 5 3 7 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
     bound 3 5 7 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+
+/-- Duplicate site 1, including the edge between the two copies. -/
+def lemkeTwinEdges : List (Fin 9 × Fin 9) :=
+  originalLemkeEdges.map (fun e => (e.1.castSucc, e.2.castSucc)) ++ [(8, 0), (8, 1), (8, 6)]
+
+def lemkeTwin : SimpleGraph (Fin 9) where
+  Adj x y := (x, y) ∈ lemkeTwinEdges ∨ (y, x) ∈ lemkeTwinEdges
+  symm := ⟨by intro x y h; exact h.elim Or.inr Or.inl⟩
+  loopless := ⟨show ∀ x : Fin 9, ¬ ((x, x) ∈ lemkeTwinEdges ∨ (x, x) ∈ lemkeTwinEdges) by decide⟩
+
+private def twinProject (x : Fin 9) : Fin 8 := Fin.ofNat 8 x.val
+
+local instance : DecidableRel lemkeTwin.Adj := by
+  intro x y
+  unfold lemkeTwin
+  infer_instance
+
+private theorem twin_project_edge : ∀ x y : Fin 9, lemkeTwin.Adj x y →
+    twinProject x = twinProject y ∨ originalLemke.Adj (twinProject x) (twinProject y) := by decide
+
+private theorem twin_section : ∀ x : Fin 8, twinProject x.castSucc = x := by decide
+
+theorem original_product_sufficient_of_twin {I : Type*} [Fintype I] [DecidableEq I]
+    (H : SimpleGraph I) {p : ℕ} (bound : Sufficient (lemkeTwin □ H) p) :
+    Sufficient (originalLemke □ H) p := by
+  apply sufficient_of_weak_retraction (fun z : Fin 9 × I => (twinProject z.1, z.2))
+    (fun z : Fin 8 × I => (z.1.castSucc, z.2)) _ _ bound
+  · intro z
+    exact Prod.ext (twin_section z.1) rfl
+  · rintro ⟨x, i⟩ ⟨y, j⟩ (⟨edge, same⟩ | ⟨edge, same⟩)
+    · rcases twin_project_edge x y edge with equal | adjacent
+      · exact Or.inl (Prod.ext equal same)
+      · exact Or.inr (Or.inl ⟨adjacent, same⟩)
+    · exact Or.inr (Or.inr ⟨edge, congrArg twinProject same⟩)
+
+private def cycleSite (twin : Fin 8) (i : Fin 5) : Fin 8 :=
+  match i.val with
+  | 0 => 0
+  | 1 => 1
+  | 2 => 2
+  | 3 => twin
+  | _ => 6
+
+private theorem cycleSite_mem : ∀ twin : Fin 8, ∀ i : Fin 5,
+    cycleSite twin i ∈ lemkeCycleAt twin := by decide
+
+private theorem cycleSite_surj : ∀ twin v : Fin 8, v ∈ lemkeCycleAt twin →
+    ∃ i : Fin 5, cycleSite twin i = v := by decide
+
+private theorem cycleSite_adj : ∀ twin ∈ ({3, 5, 7} : Finset (Fin 8)), ∀ a b : Fin 5,
+    (cycleGraph 5).Adj a b → originalLemke.Adj (cycleSite twin a) (cycleSite twin b) := by decide
+
+theorem original_retained_cycle_sufficient (twin : Fin 8)
+    (mem : twin ∈ ({3, 5, 7} : Finset (Fin 8))) {p : ℕ}
+    (bound : Sufficient (originalLemke □ cycleGraph 5) p) :
+    Sufficient (originalLemke □ originalLemke.induce (lemkeCycleAt twin : Set (Fin 8))) p := by
+  let f (i : Fin 5) : lemkeCycleAt twin := ⟨cycleSite twin i, cycleSite_mem twin i⟩
+  have onto (v : lemkeCycleAt twin) : ∃ i, f i = v := by
+    obtain ⟨i, hi⟩ := cycleSite_surj twin v.val v.property
+    exact ⟨i, Subtype.ext hi⟩
+  apply sufficient_of_weak_retraction (fun z : Fin 8 × Fin 5 => (z.1, f z.2))
+    (fun z : Fin 8 × lemkeCycleAt twin => (z.1, (onto z.2).choose)) _ _ bound
+  · intro z
+    exact Prod.ext rfl (onto z.2).choose_spec
+  · rintro ⟨x, a⟩ ⟨y, b⟩ (⟨edge, same⟩ | ⟨edge, same⟩)
+    · exact Or.inr (Or.inl ⟨edge, congrArg f same⟩)
+    · exact Or.inr (Or.inr ⟨cycleSite_adj twin mem a b edge, same⟩)
+
+theorem original_root_2_7_twin_cycle_costs (C : Config (Fin 8 × Fin 8))
+    (mass : 64 ≤ ∑ z, C z) (bound : Sufficient (lemkeTwin □ cycleGraph 5) 45)
+    (bad : ¬ Solvable originalLemkeSquare C (1, 6)) :
+    20 ≤ layerCost C 4 + layerCost C 3 + layerCost C 5 ∧
+    20 ≤ layerCost C 4 + layerCost C 3 + layerCost C 7 ∧
+    20 ≤ layerCost C 4 + layerCost C 5 + layerCost C 7 := by
+  exact original_root_2_7_cycle_omission_costs C 45 19 mass
+    (fun twin mem D h => original_retained_cycle_sufficient twin mem
+      (original_product_sufficient_of_twin _ bound) D h _) bad
+
+private theorem original_to_two (v : Fin 8) :
+    ∃ p : originalLemke.Walk v 1, p.length ≤ 3 := by
+  fin_cases v
+  · exact ⟨.cons (show originalLemke.Adj (0 : Fin 8) 1 from by decide) .nil, by decide⟩
+  · exact ⟨.nil, by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (2 : Fin 8) 1 from by decide) .nil, by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (3 : Fin 8) 2 from by decide)
+      (.cons (show originalLemke.Adj (2 : Fin 8) 1 from by decide) .nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (4 : Fin 8) 3 from by decide)
+      (.cons (show originalLemke.Adj (3 : Fin 8) 2 from by decide)
+      (.cons (show originalLemke.Adj (2 : Fin 8) 1 from by decide) .nil)), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (5 : Fin 8) 2 from by decide)
+      (.cons (show originalLemke.Adj (2 : Fin 8) 1 from by decide) .nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (6 : Fin 8) 0 from by decide)
+      (.cons (show originalLemke.Adj (0 : Fin 8) 1 from by decide) .nil), by decide⟩
+  · exact ⟨.cons (show originalLemke.Adj (7 : Fin 8) 2 from by decide)
+      (.cons (show originalLemke.Adj (2 : Fin 8) 1 from by decide) .nil), by decide⟩
+
+theorem original_root_2_7_stack_price (C : Config LemkeSite) (v : LemkeSite)
+    (bad : ¬ Solvable originalLemkeSquare C (1, 6)) : C v < 32 := by
+  obtain ⟨p, hp⟩ := original_to_two v.1
+  obtain ⟨q, hq⟩ := original_to_seven v.2
+  let first : originalLemkeSquare.Walk v (1, v.2) := Walk.boxProdLeft originalLemke v.2 p
+  let second : originalLemkeSquare.Walk (1, v.2) (1, 6) := Walk.boxProdRight originalLemke 1 q
+  have firstLen : first.length = p.length := Walk.length_map _ _
+  have secondLen : second.length = q.length := Walk.length_map _ _
+  have length : (first.append second).length ≤ 5 := by
+    rw [Walk.length_append, firstLen, secondLen]
+    omega
+  exact (unsolved_stock_below_walk_price (first.append second) bad).trans_le
+    (Nat.pow_le_pow_right (by decide) length)
+
+theorem original_root_2_7_sufficient_of_ranges
+    (cycleBound : Sufficient (lemkeTwin □ cycleGraph 5) 45)
+    (outside : ∀ C : Config LemkeSite, (∑ v, C v) = 64 →
+      lemkeSupportSize C ≤ 14 ∨ 46 ≤ lemkeSupportSize C → Solvable originalLemkeSquare C (1, 6))
+    (tiny : ∀ C : Config LemkeSite, (∑ v, C v) = 64 → (∀ v, C v ≤ 3) →
+      Solvable originalLemkeSquare C (1, 6))
+    (middle : ∀ C : Config LemkeSite, (∑ v, C v) = 64 →
+      15 ≤ lemkeSupportSize C → lemkeSupportSize C ≤ 45 →
+      (∃ v, 4 ≤ C v) → (∀ v, C v ≤ 31) →
+      20 ≤ layerCost C 4 + layerCost C 3 + layerCost C 5 →
+      20 ≤ layerCost C 4 + layerCost C 3 + layerCost C 7 →
+      20 ≤ layerCost C 4 + layerCost C 5 + layerCost C 7 →
+      Solvable originalLemkeSquare C (1, 6))
+    (C : Config LemkeSite) (mass : 64 ≤ ∑ v, C v) : Solvable originalLemkeSquare C (1, 6) := by
+  obtain ⟨D, available, total⟩ := subconfig_of_size C 64 mass
+  apply (Produces.of_le available).trans
+  by_contra bad
+  by_cases far : lemkeSupportSize D ≤ 14 ∨ 46 ≤ lemkeSupportSize D
+  · exact bad (outside D total far)
+  by_cases small : ∀ v, D v ≤ 3
+  · exact bad (tiny D total small)
+  push Not at small far
+  obtain ⟨cost1, cost2, cost3⟩ := original_root_2_7_twin_cycle_costs D total.ge cycleBound bad
+  exact bad (middle D total (by omega) (by omega) (small.imp fun _ h => Nat.succ_le_of_lt h)
+    (fun v => Nat.le_pred_of_lt (original_root_2_7_stack_price D v bad)) cost1 cost2 cost3)
 
 end Pebbling

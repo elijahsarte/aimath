@@ -1,7 +1,7 @@
 """Export exact necessary conditions on a retained Lemke subproduct."""
 
 import argparse
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from pathlib import Path
 
 from fiber_projection_cnf import Formula, forbid_product_fiber_solutions, forbid_relay_paths
@@ -117,6 +117,124 @@ def append_k33_retained_caps(formula, stock, graph, root):
                 combined = cuts.merge(own, arrivals, len(own) + len(arrivals))
                 retained.extend(combined[1::2] if y < 2 else combined)
         formula.at_most(retained, 35)
+
+
+def cycle_layer_projections(factor):
+    """Find retained five-cycles and a gateway for every omitted layer."""
+    for kept in combinations(range(len(factor)), 5):
+        first, *tail = kept
+        if not any(all(v in factor[u] for u, v in zip((first, *order), (*order, first)))
+                   for order in permutations(tail)):
+            continue
+        incoming = {}
+        for donor, neighbors in enumerate(factor):
+            if donor in kept:
+                continue
+            gateway = next((v for v in neighbors if v in kept), None)
+            if gateway is None:
+                break
+            incoming.setdefault(gateway, []).append(donor)
+        else:
+            yield kept, incoming
+
+
+def append_cycle_retained_caps(formula, stock, graph, root):
+    """Use the 45-pebble bound and the two-factor bounds 25 and 30.
+
+    The second projection counts pairs after the first projection, including
+    pairs formed from pebbles that arrived from different omitted layers.
+    """
+    factor, _ = square_geometry()
+    cycles = tuple(cycle_layer_projections(factor))
+    sixes = tuple((kept, {v: [u] for v, u in incoming.items()})
+                  for kept, incoming in theta_layer_projections(factor))
+    core_factor(factor, "bipartite")
+    sixes += ((tuple(range(2, 8)), {2: [1], 6: [0]}),)
+    cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+    coordinates = divmod(root, 8)
+    for transposed in (False, True):
+        first, second = coordinates[::-1] if transposed else coordinates
+
+        def row(x, y):
+            return stock[8 * y + x if transposed else 8 * x + y]
+
+        for projections, is_cycle in ((cycles, True), (sixes, False)):
+            second_cores = tuple((sites, 24 if is_cycle else 29) for sites, _ in cycles
+                                 if second in sites)
+            if is_cycle:
+                second_cores += tuple((sites, 29) for sites, _ in sixes if second in sites)
+            for kept, incoming in projections:
+                if first not in kept:
+                    continue
+                if is_cycle:
+                    formula.at_most([lit for x in range(8) for y in range(8)
+                                     for lit in (row(x, y)[1:] if x in kept else row(x, y)[2::2])], 44)
+                projected = []
+                for x in kept:
+                    for y in range(8):
+                        combined = row(x, y)[1:]
+                        for donor in incoming.get(x, ()):
+                            pairs = row(donor, y)[2::2]
+                            combined = cuts.merge(combined, pairs, len(combined) + len(pairs))
+                        projected.append((y, combined))
+                for other, cap in second_cores:
+                    formula.at_most([lit for y, values in projected
+                                     for lit in (values if y in other else values[1::2])], cap)
+
+
+def inward_projections(factor, cores):
+    """Choose a shortest path to the retained set and drain the farthest sites first."""
+    distance = tuple(distances_from(factor, v) for v in range(len(factor)))
+    for kept in cores:
+        height = tuple(min(distance[v][u] for u in kept) for v in range(len(factor)))
+        outside = sorted((v for v in range(len(factor)) if v not in kept),
+                         key=lambda v: (-height[v], v))
+        transfers = tuple((v, min(u for u in factor[v] if height[u] + 1 == height[v]))
+                          for v in outside)
+        yield kept, transfers
+
+
+def four_cycle_projections(factor):
+    """Retain four-cycles from the complete bipartite core."""
+    core_factor(factor, "bipartite")
+    cores = (left + right for left, right in product(combinations((2, 4, 6), 2),
+                                                   combinations((3, 5, 7), 2)))
+    return inward_projections(factor, cores)
+
+
+def append_inward_caps(formula, stock, graph, root, projections, cap):
+    projections = tuple(projections)
+    cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+    for axis, target in enumerate(divmod(root, 8)):
+        def row(site, fiber):
+            return stock[8 * fiber + site if axis else 8 * site + fiber][1:]
+
+        for kept, transfers in projections:
+            if target not in kept:
+                continue
+            retained = []
+            for fiber in range(8):
+                available = [row(site, fiber) for site in range(8)]
+                for source, destination in transfers:
+                    pairs = available[source][1::2]
+                    own = available[destination]
+                    available[destination] = cuts.merge(own, pairs, len(own) + len(pairs))
+                for site in kept:
+                    retained.extend(available[site])
+            formula.at_most(retained, cap)
+
+
+def append_four_cycle_caps(formula, stock, graph, root):
+    """Use the 36-pebble bound on L0 times C4 from the twin enlargement."""
+    factor, _ = square_geometry()
+    append_inward_caps(formula, stock, graph, root, four_cycle_projections(factor), 35)
+
+
+def append_edge_retained_caps(formula, stock, graph, root):
+    """Use the 16-pebble bound on the original factor times a two-site clique."""
+    factor, _ = square_geometry()
+    edges = ((v, u) for v, neighbors in enumerate(factor) for u in neighbors if v < u)
+    append_inward_caps(formula, stock, graph, root, inward_projections(factor, edges), 15)
 
 
 def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False, both_core=False,

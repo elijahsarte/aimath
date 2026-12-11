@@ -63,6 +63,52 @@ theorem Produces.map {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
   obtain ⟨R, hR⟩ := h
   exact ⟨pushConfig f R, by simpa only [push_add] using push_moves f hR⟩
 
+omit [Fintype W] in
+/-- When a move's endpoints have the same image, retain the extra pebble
+at that vertex in the projected sequence. -/
+theorem Produces.map_allowing_collapse {G : SimpleGraph V} {H : SimpleGraph W} (f : V → W)
+    (edge : ∀ ⦃v w⦄, G.Adj v w → f v = f w ∨ H.Adj (f v) (f w))
+    {C D : Config V} (h : Produces G C D) : Produces H (pushConfig f C) (pushConfig f D) := by
+  have route {A B : Config V} (steps : Moves G A B) :
+      Produces H (pushConfig f A) (pushConfig f B) := by
+    induction steps with
+    | refl => exact Produces.of_le (le_refl _)
+    | tail _ next ih =>
+      cases next with
+      | @move rest v w adj =>
+        apply ih.trans
+        rw [push_add, push_add, push_pile, push_pile]
+        rcases edge adj with collapsed | mapped
+        · rw [collapsed]
+          apply Produces.of_le
+          intro z
+          by_cases hz : z = f w <;> simp [pile, hz]
+        · exact (Produces.of_le (le_refl _)).add (Produces.move mapped)
+  obtain ⟨R, steps⟩ := h
+  have mapped := route steps
+  rw [push_add] at mapped
+  exact mapped.trans (Produces.of_le (fun _ => Nat.le_add_right _ _))
+
+/-- A retraction that maps edges to edges or single vertices preserves
+sufficient pebbling bounds. -/
+theorem sufficient_of_weak_retraction {G : SimpleGraph V} {H : SimpleGraph W}
+    (f : V → W) (lift : W → V) (section_id : Function.LeftInverse f lift)
+    (edge : ∀ ⦃v w⦄, G.Adj v w → f v = f w ∨ H.Adj (f v) (f w))
+    {p : ℕ} (sufficient : Sufficient G p) : Sufficient H p := by
+  intro C mass r
+  have lift_mass : (∑ v, pushConfig lift C v) = ∑ w, C w := by
+    simp only [pushConfig, Finset.sum_apply]
+    rw [Finset.sum_comm]
+    simp [pile]
+  have solved := sufficient (pushConfig lift C) (by rwa [lift_mass]) (lift r)
+  have mapped := solved.map_allowing_collapse f edge
+  have same : f ∘ lift = id := funext section_id
+  have push_id : pushConfig id C = C := by
+    ext w
+    simp [pushConfig, Finset.sum_apply, pile]
+  rw [push_comp, same, push_id, push_pile, section_id r] at mapped
+  exact mapped
+
 def layerCost (C : Config (V × I)) (i : I) := ∑ v, (C (v, i) + 1) / 2
 def layerPairs (C : Config (V × I)) (i : I) := ∑ v, C (v, i) / 2
 
@@ -73,6 +119,76 @@ private def includeLayers (G : SimpleGraph V) (H : SimpleGraph I) (s : Finset I)
     rintro ⟨v, i⟩ ⟨w, j⟩ (h | h)
     · exact Or.inl ⟨h.1, congrArg Subtype.val h.2⟩
     · exact Or.inr ⟨h.1, h.2⟩
+
+/-- Send every available pair along a layer edge and drop the unused odd pebbles. -/
+def sendLayerPairs (C : Config (V × I)) (source target : I) : Config (V × I) :=
+  ∑ z, if z.2 = source then pile (z.1, target) (C z / 2) else pile z (C z)
+
+theorem sendLayerPairs_produces (G : SimpleGraph V) (H : SimpleGraph I)
+    (C : Config (V × I)) {source target : I} (edge : H.Adj source target) :
+    Produces (G □ H) C (sendLayerPairs C source target) := by
+  have one (z : V × I) : Produces (G □ H) (pile z (C z))
+      (if z.2 = source then pile (z.1, target) (C z / 2) else pile z (C z)) := by
+    obtain ⟨v, i⟩ := z
+    by_cases h : i = source
+    · subst i
+      simp only [ite_true]
+      have connected : (G □ H).Adj (v, source) (v, target) := boxProd_adj_right.mpr edge
+      apply Produces.trans _ (Produces.pairs connected (C (v, source) / 2))
+      apply Produces.of_le
+      intro z
+      by_cases hz : z = (v, source) <;> simp [pile, hz]
+      omega
+    · simp only [h, ite_false]
+      exact Produces.of_le (le_refl _)
+  have result := Produces.sum univ _ _ (fun z _ => one z)
+  have original : (∑ z, pile z (C z)) = C := by ext z; simp [Finset.sum_apply, pile]
+  rwa [original] at result
+
+theorem inward_layer_route_produces (G : SimpleGraph V) (H : SimpleGraph I)
+    (C : Config (V × I)) (route : List (I × I))
+    (legal : ∀ e ∈ route, H.Adj e.1 e.2) :
+    Produces (G □ H) C (route.foldl (fun D e => sendLayerPairs D e.1 e.2) C) := by
+  induction route generalizing C with
+  | nil => exact Produces.of_le (le_refl _)
+  | cons e rest ih =>
+    exact (sendLayerPairs_produces G H C (legal e (by simp))).trans
+      (ih _ fun a ha => legal a (List.mem_cons_of_mem e ha))
+
+omit [Fintype I] in
+private theorem included_stock_le (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (F : Config (V × I)) :
+    pushConfig (includeLayers G H s) (fun z => F (z.1, z.2.val)) ≤ F := by
+  rintro ⟨v, i⟩
+  simp only [pushConfig, Finset.sum_apply]
+  change (∑ z : V × s, if (v, i) = (z.1, z.2.val) then F (z.1, z.2.val) else 0) ≤ F (v, i)
+  by_cases hi : i ∈ s
+  · let z : V × s := (v, ⟨i, hi⟩)
+    rw [Finset.sum_eq_single z]
+    · simp [z]
+    · rintro ⟨w, j⟩ _ different
+      have unequal : (v, i) ≠ (w, j.val) := fun same =>
+        different (Prod.ext (congrArg Prod.fst same).symm (Subtype.ext (congrArg Prod.snd same).symm))
+      simp [unequal]
+    · simp
+  · have zero (z : V × s) : ¬ (v, i) = (z.1, z.2.val) := by
+      intro same
+      have equal : i = z.2.val := congrArg Prod.snd same
+      exact hi (equal.symm ▸ z.2.property)
+    simp only [zero, ite_false, Finset.sum_const_zero, Nat.zero_le]
+
+theorem inward_layer_retained_cap (G : SimpleGraph V) (H : SimpleGraph I)
+    (s : Finset I) (r : V) (t : s) (C : Config (V × I)) (route : List (I × I))
+    (legal : ∀ e ∈ route, H.Adj e.1 e.2) {needed : ℕ}
+    (core : Sufficient (G □ H.induce (s : Set I)) needed)
+    (bad : ¬ Solvable (G □ H) C (r, t.val)) :
+    (∑ z : V × s, route.foldl (fun D e => sendLayerPairs D e.1 e.2) C (z.1, z.2.val)) < needed := by
+  by_contra! enough
+  let F := route.foldl (fun D e => sendLayerPairs D e.1 e.2) C
+  have solved := (core (fun z => F (z.1, z.2.val)) enough (r, t)).map (includeLayers G H s)
+  rw [push_pile] at solved
+  exact bad ((inward_layer_route_produces G H C route legal).trans
+    ((Produces.of_le (included_stock_le G H s F)).trans solved))
 
 private def destination (s : Finset I) (gateway : I → s) (z : V × I) : V × s :=
   (z.1, if h : z.2 ∈ s then ⟨z.2, h⟩ else gateway z.2)

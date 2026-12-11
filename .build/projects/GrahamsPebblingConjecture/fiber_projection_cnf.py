@@ -85,9 +85,12 @@ class Formula:
                 print(*clause, 0, file=output)
 
 
-def stock_variables(formula, graph, action, root, support, maximum, support_upper=None, count_excess=False):
+def stock_variables(formula, graph, action, root, support, maximum, support_upper=None,
+                    count_excess=False, antipodal_cap=None):
     distance = distances_from(graph, root)
-    stock = tuple((0, *(formula.new() for _ in range(min(maximum, (1 << d) - 1)))) for d in distance)
+    caps = {max(distance): antipodal_cap} if antipodal_cap is not None else {}
+    stock = tuple((0, *(formula.new() for _ in range(min(caps.get(d, maximum), (1 << d) - 1))))
+                  for d in distance)
     for row in stock:
         for low, high in zip(row[1:], row[2:]):
             formula.add(low, -high)
@@ -194,13 +197,16 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                   count_excess=False, side_supply=False, relay_capacity=False,
                   upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
                   minimum_source_stock=None, theta_square_caps=False, route_programs=(),
-                  k33_retained_caps=False, pair_separators=False):
+                  k33_retained_caps=False, pair_separators=False, cycle_retained_caps=False,
+                  antipodal_cap=None, four_cycle_caps=False, edge_retained_caps=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
         raise ValueError("Support interval is outside the square")
     if minimum_largest_pile is not None and not 1 <= minimum_largest_pile <= maximum:
         raise ValueError("Minimum largest pile is outside the stock interval")
+    if antipodal_cap is not None and not 0 <= antipodal_cap <= maximum:
+        raise ValueError("Antipodal cap is outside the stock interval")
     if sum((use_paths, compact_paths, layered_paths)) > 1:
         raise ValueError("Select one path encoding")
     if side_supply and not layered_paths:
@@ -212,7 +218,8 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         action = tuple(p for p in action if p[purchase_source] == purchase_source)
     factor, _ = square_geometry()
     formula = Formula()
-    stock = stock_variables(formula, graph, action, root, support, maximum, support_upper, count_excess)
+    stock = stock_variables(formula, graph, action, root, support, maximum, support_upper,
+                            count_excess, antipodal_cap)
     lower = maximum if require_maximum else minimum_largest_pile
     if lower is not None:
         formula.add(*(row[lower] for row in stock if len(row) > lower))
@@ -264,6 +271,18 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         from core_deletion_cnf import append_k33_retained_caps
 
         append_k33_retained_caps(formula, stock, graph, root)
+    if cycle_retained_caps:
+        from core_deletion_cnf import append_cycle_retained_caps
+
+        append_cycle_retained_caps(formula, stock, graph, root)
+    if four_cycle_caps:
+        from core_deletion_cnf import append_four_cycle_caps
+
+        append_four_cycle_caps(formula, stock, graph, root)
+    if edge_retained_caps:
+        from core_deletion_cnf import append_edge_retained_caps
+
+        append_edge_retained_caps(formula, stock, graph, root)
     return formula
 
 
@@ -280,6 +299,7 @@ if __name__ == "__main__":
     paths.add_argument("--layered-paths", action="store_true")
     parser.add_argument("--require-maximum", action="store_true")
     parser.add_argument("--minimum-largest-pile", type=int)
+    parser.add_argument("--antipodal-cap", type=int, help="Limit stocks at maximum distance from the target")
     parser.add_argument("--count-excess", action="store_true")
     parser.add_argument("--side-supply", action="store_true")
     parser.add_argument("--relay-capacity", action="store_true")
@@ -295,6 +315,12 @@ if __name__ == "__main__":
                         help="Apply the checked rooted bounds on retained theta squares")
     parser.add_argument("--k33-retained-caps", action="store_true",
                         help="Apply the checked bounds on retained K3,3 products")
+    parser.add_argument("--cycle-retained-caps", action="store_true",
+                        help="Apply retained five-cycle and mixed product bounds")
+    parser.add_argument("--four-cycle-caps", action="store_true",
+                        help="Apply the retained four-cycle product bound")
+    parser.add_argument("--edge-retained-caps", action="store_true",
+                        help="Apply the retained two-layer product bound")
     args = parser.parse_args()
     route_trees = json.loads(args.route_trees.read_text(encoding="utf-8")) if args.route_trees else ()
     route_programs = json.loads(args.route_programs.read_text(encoding="utf-8")) if args.route_programs else ()
@@ -307,6 +333,8 @@ if __name__ == "__main__":
                             route_trees=route_trees, purchase_source=args.purchase_source,
                             minimum_source_stock=args.minimum_source_stock,
                             theta_square_caps=args.theta_square_caps, route_programs=route_programs,
-                            k33_retained_caps=args.k33_retained_caps, pair_separators=args.pair_separators)
+                            k33_retained_caps=args.k33_retained_caps, pair_separators=args.pair_separators,
+                            cycle_retained_caps=args.cycle_retained_caps, antipodal_cap=args.antipodal_cap,
+                            four_cycle_caps=args.four_cycle_caps, edge_retained_caps=args.edge_retained_caps)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

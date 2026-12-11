@@ -22,6 +22,8 @@ THEOREMS = (
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "order_le_rooted_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
+    "Produces.map_allowing_collapse", "sufficient_of_weak_retraction",
+    "sendLayerPairs_produces", "inward_layer_route_produces", "inward_layer_retained_cap",
     "small_counterexample", "full_layer_route", "gather_legal", "dense_root_sufficient",
     "subconfig_of_size", "two_from_double", "dense_product_exact", "bounded_complement_exact",
     "matching_deleted_clique_exact", "exact_donor_bound", "minimal_clique_counterexample",
@@ -51,7 +53,9 @@ THEOREMS = (
     "gathered_donor_cost_of_unsolved", "gathered_ceiling_lower",
     "original_root_5_7_walk_length", "original_root_5_7_stack_price",
     "original_root_5_7_sufficient_of_ranges", "original_square_rooted_order_lower",
-    "original_root_2_7_cycle_omission_costs",
+    "original_root_2_7_cycle_omission_costs", "original_product_sufficient_of_twin",
+    "original_retained_cycle_sufficient", "original_root_2_7_twin_cycle_costs",
+    "original_root_2_7_stack_price", "original_root_2_7_sufficient_of_ranges",
     "partition_score_necessary", "combine_partition_scores", "shallow_relay_budget",
     "capacity_pays_for_occupied_routes", "occupied_routes_deliver_four", "four_packets_cross_two_relays",
     "flow_cut_identity", "residual_cut_certificate", "residual_cut_saturation",
@@ -104,7 +108,7 @@ def snapshot():
                "double_relays.py",
                "near_balanced_checks.py", "near_balanced_acceleration.c", "balanced_core_cnf.py",
                "balanced_large_targets.py", "fiber_projection_cnf.py", "fiber_requirements.py",
-               "core_deletion_cnf.py", "fixed_cut_cnf.py", "occupied_upgrade_cnf.py",
+               "core_deletion_cnf.py", "fixed_cut_cnf.py", "occupied_upgrade_cnf.py", "twin_enlargement_checks.py",
                "path_constraints.py", "relay_capacity_cnf.py", "occupied_upgrade_cnf.py", "priced_trees.py",
                "CheckPebblingLRAT.lean",
                "heavy_frontier_acceleration.c", "seventeen_large_targets.py",
@@ -129,6 +133,7 @@ def main():
     from finite_checks import LEMKE
     from reserved_templates import verify_reserved_templates
     from sixteen_detached import verify_sixteen_detached
+    from twin_enlargement_checks import verify_twin_enlargement
 
     start = time.monotonic()
     before = snapshot()
@@ -141,6 +146,7 @@ def main():
     verify_all(accelerate_cuts=True)
     verify_reserved_templates(14, (0x8, 0x800))
     verify_sixteen_detached()
+    verify_twin_enlargement()
     pin = (HERE / "lean-toolchain").read_text(encoding="utf-8").strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text(encoding="utf-8"))
     packages = HERE / manifest["packagesDir"]

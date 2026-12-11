@@ -198,7 +198,8 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
                   upgrade_separators=False, isolated_target=False, route_trees=(), purchase_source=None,
                   minimum_source_stock=None, theta_square_caps=False, route_programs=(),
                   k33_retained_caps=False, pair_separators=False, cycle_retained_caps=False,
-                  antipodal_cap=None, four_cycle_caps=False, edge_retained_caps=False):
+                  antipodal_cap=None, four_cycle_caps=False, edge_retained_caps=False,
+                  centered_grid_caps=False):
     if not 0 <= root < ORDER or not 1 <= support < ORDER or not 1 <= maximum < MASS:
         raise ValueError("Root, support or maximum stock is outside the square")
     if support_upper is not None and not support <= support_upper < ORDER:
@@ -283,6 +284,10 @@ def build_formula(root, support, maximum, *, support_upper=None, use_paths=False
         from core_deletion_cnf import append_edge_retained_caps
 
         append_edge_retained_caps(formula, stock, graph, root)
+    if centered_grid_caps:
+        from core_deletion_cnf import append_centered_grid_caps
+
+        append_centered_grid_caps(formula, stock, graph, root)
     return formula
 
 
@@ -321,6 +326,8 @@ if __name__ == "__main__":
                         help="Apply the retained four-cycle product bound")
     parser.add_argument("--edge-retained-caps", action="store_true",
                         help="Apply the retained two-layer product bound")
+    parser.add_argument("--centered-grid-caps", action="store_true",
+                        help="Apply the rooted nine-pebble bound on centered 3 by 3 grids")
     args = parser.parse_args()
     route_trees = json.loads(args.route_trees.read_text(encoding="utf-8")) if args.route_trees else ()
     route_programs = json.loads(args.route_programs.read_text(encoding="utf-8")) if args.route_programs else ()
@@ -335,6 +342,7 @@ if __name__ == "__main__":
                             theta_square_caps=args.theta_square_caps, route_programs=route_programs,
                             k33_retained_caps=args.k33_retained_caps, pair_separators=args.pair_separators,
                             cycle_retained_caps=args.cycle_retained_caps, antipodal_cap=args.antipodal_cap,
-                            four_cycle_caps=args.four_cycle_caps, edge_retained_caps=args.edge_retained_caps)
+                            four_cycle_caps=args.four_cycle_caps, edge_retained_caps=args.edge_retained_caps,
+                            centered_grid_caps=args.centered_grid_caps)
     formula.write(args.output)
     print(f"Wrote {formula.variables} variables and {len(formula.clauses)} clauses to {args.output}.", flush=True)

@@ -202,6 +202,14 @@ def four_cycle_projections(factor):
     return inward_projections(factor, cores)
 
 
+def send_inward(cuts, available, transfers):
+    for source, destination in transfers:
+        pairs = available[source][1::2]
+        own = available[destination]
+        available[destination] = cuts.merge(own, pairs, len(own) + len(pairs))
+        available[source] = ()
+
+
 def append_inward_caps(formula, stock, graph, root, projections, cap):
     projections = tuple(projections)
     cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
@@ -215,10 +223,7 @@ def append_inward_caps(formula, stock, graph, root, projections, cap):
             retained = []
             for fiber in range(8):
                 available = [row(site, fiber) for site in range(8)]
-                for source, destination in transfers:
-                    pairs = available[source][1::2]
-                    own = available[destination]
-                    available[destination] = cuts.merge(own, pairs, len(own) + len(pairs))
+                send_inward(cuts, available, transfers)
                 for site in kept:
                     retained.extend(available[site])
             formula.at_most(retained, cap)
@@ -235,6 +240,32 @@ def append_edge_retained_caps(formula, stock, graph, root):
     factor, _ = square_geometry()
     edges = ((v, u) for v, neighbors in enumerate(factor) for u in neighbors if v < u)
     append_inward_caps(formula, stock, graph, root, inward_projections(factor, edges), 15)
+
+
+def append_centered_grid_caps(formula, stock, graph, root):
+    """Retain a 3 by 3 grid whose center is the target in each coordinate."""
+    factor, _ = square_geometry()
+    cuts = TreeCuts(formula, stock, graph, root, distances_from(graph, root))
+    coordinates = divmod(root, 8)
+    for flipped in (False, True):
+        first, second = coordinates[::-1] if flipped else coordinates
+        first_cores = ((first, *leaves) for leaves in combinations(factor[first], 2))
+        second_cores = ((second, *leaves) for leaves in combinations(factor[second], 2))
+        second_steps = tuple(inward_projections(factor, second_cores))
+        for kept_x, steps_x in inward_projections(factor, first_cores):
+            columns = []
+            for y in range(8):
+                column = [stock[8*y+x if flipped else 8*x+y][1:] for x in range(8)]
+                send_inward(cuts, column, steps_x)
+                columns.append(column)
+            for kept_y, steps_y in second_steps:
+                retained = []
+                for x in kept_x:
+                    row = [column[x] for column in columns]
+                    send_inward(cuts, row, steps_y)
+                    for y in kept_y:
+                        retained.extend(row[y])
+                formula.at_most(retained, 8)
 
 
 def build_core_formula(first_root, second_root, kind, *, ranked_purchases=False, both_core=False,

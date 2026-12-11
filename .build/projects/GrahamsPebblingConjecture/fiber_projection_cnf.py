@@ -96,11 +96,12 @@ def stock_variables(formula, graph, action, root, support, maximum, support_uppe
             formula.add(low, -high)
     occupied = tuple(row[1] for row in stock if len(row) > 1)
     if count_excess:
-        # At mass 64 the excess equals the number of holes, including the root.
+        # At mass 64 each hole accounts for one excess pebble.
         excess = tuple(p for row in stock for p in row[2:])
+        fixed_holes = ORDER - len(occupied)
         upper = MASS - support
-        lower = MASS - (support if support_upper is None else support_upper)
-        if len(excess) < lower:
+        lower = max(fixed_holes, MASS - (support if support_upper is None else support_upper))
+        if len(excess) < lower or upper < lower:
             formula.add()
             return stock
         extras = formula.count_thresholds(excess, upper + 1)
@@ -109,9 +110,10 @@ def stock_variables(formula, graph, action, root, support, maximum, support_uppe
         if upper < len(extras):
             formula.add(-extras[upper])
         for i, hole in enumerate(missing):
-            if i + 1 < len(extras):
-                formula.add(-hole, extras[i + 1])
-                formula.add(hole, -extras[i + 1])
+            threshold = i + fixed_holes
+            if threshold < len(extras):
+                formula.add(-hole, extras[threshold])
+                formula.add(hole, -extras[threshold])
             else:
                 formula.add(-hole)
     else:

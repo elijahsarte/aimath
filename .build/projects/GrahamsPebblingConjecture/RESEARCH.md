@@ -334,6 +334,8 @@ Wang's complete-multipartite product theorem applies to \(L_0^+\) and \(C_4=K_{2
 
 For each target coordinate, keep it and two of its neighbors. The two retained paths span a \(3\times3\) grid with the target at its center. Exact Python solves all 24,310 nine-pebble placements at that center, and Lean accepts the certificate in 3,388 LRAT steps over 7,869 clauses. The `--centered-grid-caps` option therefore requires the retained stock to be at most eight. It sends pairs inward along the first axis, then recomputes the pairs from the merged piles on the second axis. Both axis orders agree with exact stock transfers on 720 sampled profiles at four representative targets.
 
+The same three-site path has a rooted product bound of 24 with \(L_0\) when the target is in its middle layer. If a leaf-layer ceiling cost is at most eight, send its pairs to the middle layer, leaving at least 16 pebbles on \(L_0\square K_2\). If both leaf costs exceed eight, each leaf either delivers two pebbles at its copy of the target or has at least four pairs by the exact original donor classification. In the latter case, sending both sets of pairs leaves at least eight pebbles in the middle layer. The order gives the matching lower bound. Lean checks the conditional argument in `.ci-results/pebbling/centered-grid/CenteredStar.lean`. The 24-pebble projections did not remove any of 31 sampled relaxation models at \((2,5)\); the ranked packet purchases cover all 31.
+
 In the retained 40-vertex product at \((2,7)\), the direct distance bound handles piles of at least 32. For antipodal stocks 31 and 30, the pair-transfer caps leave 11,440 and 20,878 placements, respectively, after reflecting the five-cycle about the root. Exact integer checks resolve them all. Simple routes with at most eight edges handle all but 5,005 and 6,948 cases, respectively. Every remaining case has an explicit route checked by the integer replay.
 
 ## Exact factor delivery for row and column transfers
@@ -486,3 +488,5 @@ Any 64-pebble counterexample for the original square must therefore have support
 The retained-core gate at commit `e7c1a38` verified 30 modules, 123 named results, 31 concrete move plans and source integrity in 2,258.42 seconds.
 
 The weighted-cover and gathered-layer gate verified 30 modules, 134 named results, 31 concrete move plans and source integrity in 2,990.01 seconds.
+
+The gate at `95266ba` verified 31 modules, 151 named results, 31 concrete support-six move plans, and source integrity in 876.55 seconds. The subsequent fixed-hole correction to the excess counter matched SAT assumptions against exact mass and support on 480 profiles, including 240 with the antipode constrained to be empty. The original threshold-20 input retains its bit-for-bit reproducibility when the antipodal cap is absent.

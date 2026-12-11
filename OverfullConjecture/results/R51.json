@@ -1,0 +1,85 @@
+{
+  "general": [
+    {
+      "excluded": 0,
+      "hall_rejected": 0,
+      "histograms": 0,
+      "k": 3,
+      "low_rejected": 0,
+      "old": 0,
+      "remaining": 0,
+      "sequences": 0
+    },
+    {
+      "excluded": 0,
+      "hall_rejected": 4,
+      "histograms": 27,
+      "k": 4,
+      "low_rejected": 0,
+      "old": 11,
+      "remaining": 11,
+      "sequences": 15
+    },
+    {
+      "excluded": 9,
+      "hall_rejected": 366,
+      "histograms": 837,
+      "k": 5,
+      "low_rejected": 29,
+      "old": 106,
+      "remaining": 97,
+      "sequences": 492
+    },
+    {
+      "excluded": 124,
+      "hall_rejected": 29166,
+      "histograms": 27379,
+      "k": 6,
+      "low_rejected": 1313,
+      "old": 794,
+      "remaining": 670,
+      "sequences": 31149
+    }
+  ],
+  "low_oracle": {
+    "feasible": 8657,
+    "graphs": 12812,
+    "infeasible": 24594,
+    "profiles": 806,
+    "sequences": 33251,
+    "witnesses": 8657
+  },
+  "quintic_oracle": {
+    "components": 730,
+    "feasible": 96,
+    "infeasible": 25,
+    "profiles": 121
+  },
+  "twelve": [
+    {
+      "colorings": 37445,
+      "components": 2,
+      "covered_colorable": 253298,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 37445,
+      "graphs": 253298,
+      "incidence_orbits": 18,
+      "incidences": 20,
+      "independent_labeled": 1584935520,
+      "independent_ordered": 129360,
+      "labeled": 1584935520,
+      "low": [
+        2,
+        3,
+        3,
+        4
+      ],
+      "major": 8,
+      "n": 12,
+      "negative_checks": 1,
+      "nested_excluded": 0,
+      "ordered": 129360
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "orders": [
+    {
+      "n": 0,
+      "representatives": 1,
+      "extension_maps": 0,
+      "edge_transport_checks": 0,
+      "eligible": 0,
+      "colorings": 0,
+      "overfull": 0,
+      "ineligible": 1,
+      "minimal_pair_bounds": 0
+    },
+    {
+      "n": 1,
+      "representatives": 1,
+      "extension_maps": 1,
+      "edge_transport_checks": 0,
+      "eligible": 0,
+      "colorings": 0,
+      "overfull": 0,
+      "ineligible": 1,
+      "minimal_pair_bounds": 0
+    },
+    {
+      "n": 2,
+      "representatives": 2,
+      "extension_maps": 2,
+      "edge_transport_checks": 1,
+      "eligible": 1,
+      "colorings": 1,
+      "overfull": 0,
+      "ineligible": 1,
+      "minimal_pair_bounds": 0
+    },
+    {
+      "n": 3,
+      "representatives": 4,
+      "extension_maps": 8,
+      "edge_transport_checks": 12,
+      "eligible": 2,
+      "colorings": 1,
+      "overfull": 1,
+      "ineligible": 2,
+      "minimal_pair_bounds": 3
+    },
+    {
+      "n": 4,
+      "representatives": 11,
+      "extension_maps": 32,
+      "edge_transport_checks": 96,
+      "eligible": 8,
+      "colorings": 7,
+      "overfull": 1,
+      "ineligible": 3,
+      "minimal_pair_bounds": 3
+    },
+    {
+      "n": 5,
+      "representatives": 34,
+      "extension_maps": 176,
+      "edge_transport_checks": 880,
+      "eligible": 31,
+      "colorings": 25,
+      "overfull": 6,
+      "ineligible": 3,
+      "minimal_pair_bounds": 46
+    },
+    {
+      "n": 6,
+      "representatives": 156,
+      "extension_maps": 1088,
+      "edge_transport_checks": 8160,
+      "eligible": 137,
+      "colorings": 131,
+      "overfull": 6,
+      "ineligible": 19,
+      "minimal_pair_bounds": 60
+    },
+    {
+      "n": 7,
+      "representatives": 1044,
+      "extension_maps": 9984,
+      "edge_transport_checks": 104832,
+      "eligible": 1015,
+      "colorings": 975,
+      "overfull": 40,
+      "ineligible": 29,
+      "minimal_pair_bounds": 686
+    },
+    {
+      "n": 8,
+      "representatives": 12346,
+      "extension_maps": 133632,
+      "edge_transport_checks": 1870848,
+      "eligible": 12300,
+      "colorings": 12184,
+      "overfull": 116,
+      "ineligible": 46,
+      "minimal_pair_bounds": 2040
+    }
+  ]
+}

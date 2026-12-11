@@ -1,0 +1,60 @@
+{
+  "exposure": {
+    "balanced_swaps": 886,
+    "boundary_critical": 3,
+    "boundary_relaxation_accepts": 3,
+    "colors": 2115,
+    "cover_checks": 2196,
+    "critical_cover_checks": 5317,
+    "critical_deletions": 447,
+    "critical_endpoint_disjoint": 447,
+    "critical_graphs": 67,
+    "critical_option_checks": 5317,
+    "critical_relaxed": 447,
+    "endpoint_relaxation_rejects": 2358,
+    "graphs": 2193,
+    "noncolorable": 78,
+    "option_checks": 2196,
+    "ordinary_deletions": 4870,
+    "pair_graph_checks": 258,
+    "relaxation_false_positive": 0,
+    "relaxed": 2115,
+    "subset_only": 0
+  },
+  "pairs": {
+    "combined_false_positive": 0,
+    "combined_pass": 853,
+    "component_extra_exclusion": 1,
+    "component_pass": 895,
+    "feasible": 853,
+    "instances": 2673,
+    "subset_false_positive": 1,
+    "subset_pass": 854
+  },
+  "twelve": [
+    {
+      "colorings": 15868,
+      "components": 1,
+      "covered_colorable": 697410,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 15868,
+      "graphs": 697410,
+      "incidence_orbits": 1,
+      "incidences": 1,
+      "independent_labeled": 5272419600,
+      "independent_ordered": 7560,
+      "labeled": 5272419600,
+      "low": [
+        2,
+        2,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 1,
+      "nested_excluded": 0,
+      "ordered": 7560
+    }
+  ]
+}

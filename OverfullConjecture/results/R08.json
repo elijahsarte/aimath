@@ -1,0 +1,107 @@
+{
+  "revision": "R08",
+  "kind": "Python exact tests; not Lean-certified",
+  "orders": [
+    {
+      "n": 0,
+      "representatives": 1,
+      "subset_identities": 1,
+      "overfull_cut_witnesses": 0,
+      "integer_factorizations": 1,
+      "perfect_matchings_in_lifts": 0,
+      "critical_doubles": 0,
+      "cut_pairs_checked": 0,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 1,
+      "representatives": 1,
+      "subset_identities": 2,
+      "overfull_cut_witnesses": 0,
+      "integer_factorizations": 1,
+      "perfect_matchings_in_lifts": 0,
+      "critical_doubles": 0,
+      "cut_pairs_checked": 0,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 2,
+      "representatives": 2,
+      "subset_identities": 8,
+      "overfull_cut_witnesses": 0,
+      "integer_factorizations": 2,
+      "perfect_matchings_in_lifts": 1,
+      "critical_doubles": 0,
+      "cut_pairs_checked": 0,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 3,
+      "representatives": 4,
+      "subset_identities": 32,
+      "overfull_cut_witnesses": 1,
+      "integer_factorizations": 3,
+      "perfect_matchings_in_lifts": 3,
+      "critical_doubles": 1,
+      "cut_pairs_checked": 64,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 4,
+      "representatives": 11,
+      "subset_identities": 176,
+      "overfull_cut_witnesses": 1,
+      "integer_factorizations": 10,
+      "perfect_matchings_in_lifts": 20,
+      "critical_doubles": 1,
+      "cut_pairs_checked": 256,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 5,
+      "representatives": 34,
+      "subset_identities": 1088,
+      "overfull_cut_witnesses": 6,
+      "integer_factorizations": 28,
+      "perfect_matchings_in_lifts": 81,
+      "critical_doubles": 4,
+      "cut_pairs_checked": 4096,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 6,
+      "representatives": 156,
+      "subset_identities": 9984,
+      "overfull_cut_witnesses": 11,
+      "integer_factorizations": 145,
+      "perfect_matchings_in_lifts": 540,
+      "critical_doubles": 4,
+      "cut_pairs_checked": 16384,
+      "nonoverfull_noncolorable": 0
+    },
+    {
+      "n": 7,
+      "representatives": 1044,
+      "subset_identities": 133632,
+      "overfull_cut_witnesses": 50,
+      "integer_factorizations": 994,
+      "perfect_matchings_in_lifts": 4495,
+      "critical_doubles": 26,
+      "cut_pairs_checked": 425984,
+      "nonoverfull_noncolorable": 0
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "delta": 3,
+    "double_vertices": 18,
+    "double_edges": 27,
+    "min_odd_cut": 3,
+    "cut_pairs_checked": 262144,
+    "fractional_matchings": 6,
+    "fractional_denominator": 2,
+    "perfect_matchings": 16,
+    "unsafe_perfect_matchings": 16,
+    "safe_perfect_matchings": 0
+  }
+}

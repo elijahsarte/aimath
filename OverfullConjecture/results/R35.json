@@ -1,0 +1,978 @@
+{
+  "orders": [
+    {
+      "n": 0,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "applicable": 0,
+      "odd_at_most_two": 0,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 0,
+      "split_profiles": 0,
+      "graph_valid": 0,
+      "graph_invalid": 0,
+      "fixed_extend": 0,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 0,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 0,
+      "universal_graph": 0,
+      "universal_fixed": 0,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 0,
+      "simple_extensions": 0,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 1,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "applicable": 0,
+      "odd_at_most_two": 0,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 0,
+      "split_profiles": 0,
+      "graph_valid": 0,
+      "graph_invalid": 0,
+      "fixed_extend": 0,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 0,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 0,
+      "universal_graph": 0,
+      "universal_fixed": 0,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 0,
+      "simple_extensions": 0,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 2,
+      "graphs": 2,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "applicable": 1,
+      "odd_at_most_two": 1,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 4,
+      "split_profiles": 1,
+      "graph_valid": 1,
+      "graph_invalid": 0,
+      "fixed_extend": 1,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 1,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 1,
+      "universal_graph": 1,
+      "universal_fixed": 1,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 1,
+      "simple_extensions": 1,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 3,
+      "graphs": 4,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "applicable": 0,
+      "odd_at_most_two": 0,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 0,
+      "split_profiles": 0,
+      "graph_valid": 0,
+      "graph_invalid": 0,
+      "fixed_extend": 0,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 0,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 0,
+      "universal_graph": 0,
+      "universal_fixed": 0,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 0,
+      "simple_extensions": 0,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 4,
+      "graphs": 11,
+      "nonoverfull": 9,
+      "eligible": 7,
+      "applicable": 9,
+      "odd_at_most_two": 9,
+      "balanced_swaps": 0,
+      "pair_edges": 10,
+      "pair_cut_rows": 144,
+      "split_profiles": 14,
+      "graph_valid": 14,
+      "graph_invalid": 0,
+      "fixed_extend": 14,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 14,
+      "path_reversals": 8,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 14,
+      "universal_graph": 9,
+      "universal_fixed": 9,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 10,
+      "simple_extensions": 10,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 5,
+      "graphs": 34,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "applicable": 0,
+      "odd_at_most_two": 0,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 0,
+      "split_profiles": 0,
+      "graph_valid": 0,
+      "graph_invalid": 0,
+      "fixed_extend": 0,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 0,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 0,
+      "universal_graph": 0,
+      "universal_fixed": 0,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 0,
+      "simple_extensions": 0,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 6,
+      "graphs": 156,
+      "nonoverfull": 144,
+      "eligible": 131,
+      "applicable": 95,
+      "odd_at_most_two": 64,
+      "balanced_swaps": 30,
+      "pair_edges": 257,
+      "pair_cut_rows": 6080,
+      "split_profiles": 297,
+      "graph_valid": 295,
+      "graph_invalid": 2,
+      "fixed_extend": 257,
+      "fixed_blocked": 40,
+      "repaired_by_recolor": 38,
+      "noncolorable_splits": 0,
+      "orientation_queries": 297,
+      "path_reversals": 337,
+      "obstruction_cuts": 40,
+      "explicit_extensions": 295,
+      "universal_graph": 94,
+      "universal_fixed": 75,
+      "odd4_profiles": 186,
+      "odd4_component_checks": 588,
+      "simple_profiles": 130,
+      "simple_extensions": 128,
+      "actual_odd_rows": 4864,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 7,
+      "graphs": 1044,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "applicable": 0,
+      "odd_at_most_two": 0,
+      "balanced_swaps": 0,
+      "pair_edges": 0,
+      "pair_cut_rows": 0,
+      "split_profiles": 0,
+      "graph_valid": 0,
+      "graph_invalid": 0,
+      "fixed_extend": 0,
+      "fixed_blocked": 0,
+      "repaired_by_recolor": 0,
+      "noncolorable_splits": 0,
+      "orientation_queries": 0,
+      "path_reversals": 0,
+      "obstruction_cuts": 0,
+      "explicit_extensions": 0,
+      "universal_graph": 0,
+      "universal_fixed": 0,
+      "odd4_profiles": 0,
+      "odd4_component_checks": 0,
+      "simple_profiles": 0,
+      "simple_extensions": 0,
+      "actual_odd_rows": 0,
+      "independent_cubic_matchings": 0
+    },
+    {
+      "n": 8,
+      "graphs": 12346,
+      "nonoverfull": 12214,
+      "eligible": 12184,
+      "applicable": 3723,
+      "odd_at_most_two": 1466,
+      "balanced_swaps": 4681,
+      "pair_edges": 15658,
+      "pair_cut_rows": 953088,
+      "split_profiles": 22897,
+      "graph_valid": 22865,
+      "graph_invalid": 32,
+      "fixed_extend": 16841,
+      "fixed_blocked": 6056,
+      "repaired_by_recolor": 6020,
+      "noncolorable_splits": 4,
+      "orientation_queries": 22897,
+      "path_reversals": 35938,
+      "obstruction_cuts": 6056,
+      "explicit_extensions": 22861,
+      "universal_graph": 3710,
+      "universal_fixed": 2264,
+      "odd4_profiles": 10716,
+      "odd4_component_checks": 43920,
+      "simple_profiles": 6102,
+      "simple_extensions": 6070,
+      "actual_odd_rows": 3084288,
+      "independent_cubic_matchings": 24
+    }
+  ],
+  "fixed": {
+    "n": 4,
+    "graphs": 243,
+    "nonoverfull": 239,
+    "eligible": 229,
+    "applicable": 110,
+    "odd_at_most_two": 99,
+    "balanced_swaps": 57,
+    "pair_edges": 258,
+    "pair_cut_rows": 1760,
+    "split_profiles": 869,
+    "graph_valid": 779,
+    "graph_invalid": 90,
+    "fixed_extend": 755,
+    "fixed_blocked": 114,
+    "repaired_by_recolor": 24,
+    "noncolorable_splits": 0,
+    "orientation_queries": 869,
+    "path_reversals": 1173,
+    "obstruction_cuts": 114,
+    "explicit_extensions": 779,
+    "universal_graph": 107,
+    "universal_fixed": 103,
+    "odd4_profiles": 0,
+    "odd4_component_checks": 0,
+    "simple_profiles": 167,
+    "simple_extensions": 161,
+    "actual_odd_rows": 27808,
+    "independent_cubic_matchings": 0
+  },
+  "controls": {
+    "profiles": 561,
+    "targets": 16285,
+    "feasible": 13759,
+    "infeasible": 2526,
+    "enumerated_orientations": 31121
+  },
+  "boundary": {
+    "profiles": 6,
+    "valid": 6,
+    "noncolorable": 6,
+    "independent_cubic_matchings": 60
+  },
+  "repair": {
+    "edges": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "bad": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        3,
+        9
+      ]
+    ],
+    "good": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        2,
+        9
+      ],
+      [
+        3,
+        9
+      ]
+    ],
+    "colors": [
+      2,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0,
+      2,
+      0,
+      2,
+      1
+    ],
+    "x": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "examples": [
+    {
+      "n": 8,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "x": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "obstruction": 6,
+      "completion": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "x": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "obstruction": 9,
+      "completion": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "x": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "obstruction": 20,
+      "completion": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          4,
+          9
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "x": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "obstruction": 11,
+      "completion": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ]
+      ]
+    }
+  ]
+}

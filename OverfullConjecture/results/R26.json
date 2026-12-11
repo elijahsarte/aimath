@@ -1,0 +1,818 @@
+{
+  "orders": [
+    {
+      "n": 2,
+      "graphs": 1,
+      "eligible": 1,
+      "old_guarantee": 1,
+      "new_guarantee": 1,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 1,
+      "full_cap": 1,
+      "edge_rows": 1,
+      "degree_rows": 2,
+      "odd_rows": 2,
+      "max_dp_states": 3,
+      "maximum_checks": 1,
+      "safe_minimum": 1,
+      "unsafe_minimum": 0,
+      "nonconstant": 0,
+      "improved_average": 0
+    },
+    {
+      "n": 3,
+      "graphs": 1,
+      "eligible": 1,
+      "old_guarantee": 1,
+      "new_guarantee": 1,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 1,
+      "full_cap": 1,
+      "edge_rows": 2,
+      "degree_rows": 3,
+      "odd_rows": 4,
+      "max_dp_states": 5,
+      "maximum_checks": 2,
+      "safe_minimum": 1,
+      "unsafe_minimum": 0,
+      "nonconstant": 0,
+      "improved_average": 0
+    },
+    {
+      "n": 4,
+      "graphs": 7,
+      "eligible": 7,
+      "old_guarantee": 7,
+      "new_guarantee": 7,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 7,
+      "full_cap": 7,
+      "edge_rows": 27,
+      "degree_rows": 28,
+      "odd_rows": 56,
+      "max_dp_states": 50,
+      "maximum_checks": 18,
+      "safe_minimum": 7,
+      "unsafe_minimum": 0,
+      "nonconstant": 0,
+      "improved_average": 0
+    },
+    {
+      "n": 5,
+      "graphs": 25,
+      "eligible": 25,
+      "old_guarantee": 25,
+      "new_guarantee": 25,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 25,
+      "full_cap": 25,
+      "edge_rows": 129,
+      "degree_rows": 125,
+      "odd_rows": 400,
+      "max_dp_states": 241,
+      "maximum_checks": 124,
+      "safe_minimum": 25,
+      "unsafe_minimum": 0,
+      "nonconstant": 0,
+      "improved_average": 0
+    },
+    {
+      "n": 6,
+      "graphs": 131,
+      "eligible": 131,
+      "old_guarantee": 131,
+      "new_guarantee": 131,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 131,
+      "full_cap": 123,
+      "edge_rows": 1046,
+      "degree_rows": 786,
+      "odd_rows": 4192,
+      "max_dp_states": 2050,
+      "maximum_checks": 1511,
+      "safe_minimum": 131,
+      "unsafe_minimum": 0,
+      "nonconstant": 15,
+      "improved_average": 15
+    },
+    {
+      "n": 7,
+      "graphs": 975,
+      "eligible": 975,
+      "old_guarantee": 975,
+      "new_guarantee": 975,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 975,
+      "full_cap": 870,
+      "edge_rows": 10320,
+      "degree_rows": 6825,
+      "odd_rows": 62400,
+      "max_dp_states": 22688,
+      "maximum_checks": 27044,
+      "safe_minimum": 975,
+      "unsafe_minimum": 0,
+      "nonconstant": 193,
+      "improved_average": 193
+    },
+    {
+      "n": 8,
+      "graphs": 12184,
+      "eligible": 12184,
+      "old_guarantee": 12180,
+      "new_guarantee": 12184,
+      "new_only": 4,
+      "equality_cases": 4,
+      "strictly_above_cases": 0,
+      "extractions": 12184,
+      "full_cap": 11092,
+      "edge_rows": 170919,
+      "degree_rows": 97472,
+      "odd_rows": 1559552,
+      "max_dp_states": 407076,
+      "maximum_checks": 0,
+      "safe_minimum": 12184,
+      "unsafe_minimum": 0,
+      "nonconstant": 2030,
+      "improved_average": 2030
+    }
+  ],
+  "exceptions": [
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 127017984,
+      "old": false,
+      "new": true,
+      "mean": "1",
+      "maximum": "2",
+      "lambda_": "1/3",
+      "improved": "1/2",
+      "maximum_matching": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "safe": true
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 214511617,
+      "old": false,
+      "new": true,
+      "mean": "1",
+      "maximum": "2",
+      "lambda_": "1/3",
+      "improved": "1/2",
+      "maximum_matching": [
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "safe": true
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081408,
+      "old": false,
+      "new": true,
+      "mean": "1",
+      "maximum": "5/2",
+      "lambda_": "1/3",
+      "improved": "1/4",
+      "maximum_matching": [
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "safe": true
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081409,
+      "old": false,
+      "new": true,
+      "mean": "1",
+      "maximum": "5/2",
+      "lambda_": "1/3",
+      "improved": "1/4",
+      "maximum_matching": [
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "safe": true
+    }
+  ],
+  "controls": [
+    {
+      "n": 9,
+      "graphs": 40,
+      "eligible": 40,
+      "old_guarantee": 40,
+      "new_guarantee": 40,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 40,
+      "full_cap": 40,
+      "edge_rows": 634,
+      "degree_rows": 360,
+      "odd_rows": 10240,
+      "max_dp_states": 2474,
+      "maximum_checks": 0,
+      "safe_minimum": 40,
+      "unsafe_minimum": 0,
+      "nonconstant": 14,
+      "improved_average": 14
+    },
+    {
+      "n": 10,
+      "graphs": 40,
+      "eligible": 40,
+      "old_guarantee": 40,
+      "new_guarantee": 40,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 40,
+      "full_cap": 38,
+      "edge_rows": 750,
+      "degree_rows": 400,
+      "odd_rows": 20480,
+      "max_dp_states": 3989,
+      "maximum_checks": 0,
+      "safe_minimum": 40,
+      "unsafe_minimum": 0,
+      "nonconstant": 26,
+      "improved_average": 26
+    },
+    {
+      "n": 11,
+      "graphs": 40,
+      "eligible": 40,
+      "old_guarantee": 40,
+      "new_guarantee": 40,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 40,
+      "full_cap": 38,
+      "edge_rows": 795,
+      "degree_rows": 440,
+      "odd_rows": 40960,
+      "max_dp_states": 5534,
+      "maximum_checks": 0,
+      "safe_minimum": 40,
+      "unsafe_minimum": 0,
+      "nonconstant": 28,
+      "improved_average": 28
+    },
+    {
+      "n": 12,
+      "graphs": 40,
+      "eligible": 40,
+      "old_guarantee": 40,
+      "new_guarantee": 40,
+      "new_only": 0,
+      "equality_cases": 0,
+      "strictly_above_cases": 0,
+      "extractions": 40,
+      "full_cap": 39,
+      "edge_rows": 1139,
+      "degree_rows": 480,
+      "odd_rows": 81920,
+      "max_dp_states": 10305,
+      "maximum_checks": 0,
+      "safe_minimum": 40,
+      "unsafe_minimum": 0,
+      "nonconstant": 3,
+      "improved_average": 3
+    }
+  ],
+  "control_exceptions": [],
+  "targeted": [
+    {
+      "n": 11,
+      "k": 3,
+      "edges": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "metrics": {
+        "n": 11,
+        "graphs": 1,
+        "eligible": 0,
+        "old_guarantee": 0,
+        "new_guarantee": 1,
+        "new_only": 1,
+        "equality_cases": 0,
+        "strictly_above_cases": 1,
+        "extractions": 1,
+        "full_cap": 1,
+        "edge_rows": 11,
+        "degree_rows": 11,
+        "odd_rows": 1024,
+        "max_dp_states": 28,
+        "maximum_checks": 0,
+        "safe_minimum": 1,
+        "unsafe_minimum": 0,
+        "nonconstant": 1,
+        "improved_average": 1
+      },
+      "old": false,
+      "new": true,
+      "mean": "11/9",
+      "maximum": "7/3",
+      "lambda_": "1/3",
+      "improved": "2/3",
+      "maximum_matching": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "safe": true
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "edges": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ]
+      ],
+      "metrics": {
+        "n": 14,
+        "graphs": 1,
+        "eligible": 0,
+        "old_guarantee": 0,
+        "new_guarantee": 1,
+        "new_only": 1,
+        "equality_cases": 0,
+        "strictly_above_cases": 1,
+        "extractions": 1,
+        "full_cap": 0,
+        "edge_rows": 14,
+        "degree_rows": 14,
+        "odd_rows": 8192,
+        "max_dp_states": 38,
+        "maximum_checks": 0,
+        "safe_minimum": 1,
+        "unsafe_minimum": 0,
+        "nonconstant": 1,
+        "improved_average": 1
+      },
+      "old": false,
+      "new": true,
+      "mean": "17/12",
+      "maximum": "15/4",
+      "lambda_": "1/6",
+      "improved": "19/20",
+      "maximum_matching": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          11,
+          12
+        ]
+      ],
+      "safe": true
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "edges": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          10,
+          11
+        ]
+      ],
+      "metrics": {
+        "n": 12,
+        "graphs": 1,
+        "eligible": 0,
+        "old_guarantee": 0,
+        "new_guarantee": 0,
+        "new_only": 0,
+        "equality_cases": 0,
+        "strictly_above_cases": 1,
+        "extractions": 1,
+        "full_cap": 1,
+        "edge_rows": 14,
+        "degree_rows": 12,
+        "odd_rows": 2048,
+        "max_dp_states": 31,
+        "maximum_checks": 0,
+        "safe_minimum": 1,
+        "unsafe_minimum": 0,
+        "nonconstant": 1,
+        "improved_average": 1
+      },
+      "old": false,
+      "new": false,
+      "mean": "2",
+      "maximum": "4",
+      "lambda_": "1/3",
+      "improved": "1",
+      "maximum_matching": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11
+        ]
+      ],
+      "minimum_matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11
+        ]
+      ],
+      "safe": true
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "graphs": 1,
+    "eligible": 0,
+    "old_guarantee": 0,
+    "new_guarantee": 0,
+    "new_only": 0,
+    "equality_cases": 1,
+    "strictly_above_cases": 0,
+    "extractions": 1,
+    "full_cap": 0,
+    "edge_rows": 12,
+    "degree_rows": 9,
+    "odd_rows": 256,
+    "max_dp_states": 54,
+    "maximum_checks": 6,
+    "safe_minimum": 0,
+    "unsafe_minimum": 1,
+    "nonconstant": 0,
+    "improved_average": 0
+  },
+  "boundary_witness": {
+    "old": false,
+    "new": false,
+    "mean": "1",
+    "maximum": "1",
+    "lambda_": "1/6",
+    "improved": "1",
+    "maximum_matching": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "minimum_matching": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "safe": false
+  }
+}

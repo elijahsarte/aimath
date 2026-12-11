@@ -1,0 +1,994 @@
+{
+  "orders": [
+    {
+      "n": 0,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "even_low_deficiency": 0,
+      "even_k": 0,
+      "odd_k": 0,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 0,
+      "root_signs": 0,
+      "cut_rows": 0,
+      "mixed_rows": 0,
+      "simple": 0,
+      "simple_eligible": 0,
+      "colorable_completions": 0,
+      "noncolorable_completions": 0,
+      "legacy_one": 0,
+      "legacy_two": 0,
+      "legacy_odd_rows": 0,
+      "legacy_parallel_rows": 0,
+      "saturated_graphs": 0,
+      "saturated_low_deficiency": 0,
+      "saturated_simple": 0,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 0,
+      "saturated_mixed_rows": 0,
+      "saturated_regular": 0
+    },
+    {
+      "n": 1,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "even_low_deficiency": 0,
+      "even_k": 0,
+      "odd_k": 0,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 0,
+      "root_signs": 0,
+      "cut_rows": 0,
+      "mixed_rows": 0,
+      "simple": 0,
+      "simple_eligible": 0,
+      "colorable_completions": 0,
+      "noncolorable_completions": 0,
+      "legacy_one": 0,
+      "legacy_two": 0,
+      "legacy_odd_rows": 0,
+      "legacy_parallel_rows": 0,
+      "saturated_graphs": 0,
+      "saturated_low_deficiency": 0,
+      "saturated_simple": 0,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 0,
+      "saturated_mixed_rows": 0,
+      "saturated_regular": 0
+    },
+    {
+      "n": 2,
+      "graphs": 2,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "even_low_deficiency": 1,
+      "even_k": 0,
+      "odd_k": 1,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 2,
+      "root_signs": 0,
+      "cut_rows": 8,
+      "mixed_rows": 4,
+      "simple": 1,
+      "simple_eligible": 0,
+      "colorable_completions": 1,
+      "noncolorable_completions": 0,
+      "legacy_one": 0,
+      "legacy_two": 0,
+      "legacy_odd_rows": 0,
+      "legacy_parallel_rows": 0,
+      "saturated_graphs": 1,
+      "saturated_low_deficiency": 1,
+      "saturated_simple": 1,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 8,
+      "saturated_mixed_rows": 4,
+      "saturated_regular": 1
+    },
+    {
+      "n": 3,
+      "graphs": 4,
+      "nonoverfull": 2,
+      "eligible": 1,
+      "even_low_deficiency": 0,
+      "even_k": 0,
+      "odd_k": 0,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 0,
+      "root_signs": 0,
+      "cut_rows": 0,
+      "mixed_rows": 0,
+      "simple": 0,
+      "simple_eligible": 0,
+      "colorable_completions": 0,
+      "noncolorable_completions": 0,
+      "legacy_one": 2,
+      "legacy_two": 0,
+      "legacy_odd_rows": 16,
+      "legacy_parallel_rows": 0,
+      "saturated_graphs": 0,
+      "saturated_low_deficiency": 0,
+      "saturated_simple": 0,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 0,
+      "saturated_mixed_rows": 0,
+      "saturated_regular": 0
+    },
+    {
+      "n": 4,
+      "graphs": 11,
+      "nonoverfull": 9,
+      "eligible": 7,
+      "even_low_deficiency": 9,
+      "even_k": 3,
+      "odd_k": 6,
+      "two_odd_components": 1,
+      "forest_edges": 9,
+      "parity_vertices": 36,
+      "root_signs": 2,
+      "cut_rows": 288,
+      "mixed_rows": 144,
+      "simple": 6,
+      "simple_eligible": 2,
+      "colorable_completions": 9,
+      "noncolorable_completions": 0,
+      "legacy_one": 0,
+      "legacy_two": 3,
+      "legacy_odd_rows": 96,
+      "legacy_parallel_rows": 8,
+      "saturated_graphs": 9,
+      "saturated_low_deficiency": 9,
+      "saturated_simple": 2,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 288,
+      "saturated_mixed_rows": 144,
+      "saturated_regular": 9
+    },
+    {
+      "n": 5,
+      "graphs": 34,
+      "nonoverfull": 27,
+      "eligible": 25,
+      "even_low_deficiency": 0,
+      "even_k": 0,
+      "odd_k": 0,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 0,
+      "root_signs": 0,
+      "cut_rows": 0,
+      "mixed_rows": 0,
+      "simple": 0,
+      "simple_eligible": 0,
+      "colorable_completions": 0,
+      "noncolorable_completions": 0,
+      "legacy_one": 9,
+      "legacy_two": 0,
+      "legacy_odd_rows": 288,
+      "legacy_parallel_rows": 32,
+      "saturated_graphs": 0,
+      "saturated_low_deficiency": 0,
+      "saturated_simple": 0,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 0,
+      "saturated_mixed_rows": 0,
+      "saturated_regular": 0
+    },
+    {
+      "n": 6,
+      "graphs": 156,
+      "nonoverfull": 144,
+      "eligible": 131,
+      "even_low_deficiency": 95,
+      "even_k": 44,
+      "odd_k": 51,
+      "two_odd_components": 5,
+      "forest_edges": 202,
+      "parity_vertices": 570,
+      "root_signs": 10,
+      "cut_rows": 12160,
+      "mixed_rows": 6080,
+      "simple": 46,
+      "simple_eligible": 38,
+      "colorable_completions": 95,
+      "noncolorable_completions": 0,
+      "legacy_one": 0,
+      "legacy_two": 44,
+      "legacy_odd_rows": 5632,
+      "legacy_parallel_rows": 792,
+      "saturated_graphs": 144,
+      "saturated_low_deficiency": 144,
+      "saturated_simple": 10,
+      "saturated_simple_eligible": 3,
+      "saturated_cut_rows": 18432,
+      "saturated_mixed_rows": 9216,
+      "saturated_regular": 103
+    },
+    {
+      "n": 7,
+      "graphs": 1044,
+      "nonoverfull": 993,
+      "eligible": 975,
+      "even_low_deficiency": 0,
+      "even_k": 0,
+      "odd_k": 0,
+      "two_odd_components": 0,
+      "forest_edges": 0,
+      "parity_vertices": 0,
+      "root_signs": 0,
+      "cut_rows": 0,
+      "mixed_rows": 0,
+      "simple": 0,
+      "simple_eligible": 0,
+      "colorable_completions": 0,
+      "noncolorable_completions": 0,
+      "legacy_one": 76,
+      "legacy_two": 0,
+      "legacy_odd_rows": 9728,
+      "legacy_parallel_rows": 1624,
+      "saturated_graphs": 0,
+      "saturated_low_deficiency": 0,
+      "saturated_simple": 0,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 0,
+      "saturated_mixed_rows": 0,
+      "saturated_regular": 0
+    },
+    {
+      "n": 8,
+      "graphs": 12346,
+      "nonoverfull": 12214,
+      "eligible": 12184,
+      "even_low_deficiency": 3723,
+      "even_k": 1781,
+      "odd_k": 1942,
+      "two_odd_components": 41,
+      "forest_edges": 11528,
+      "parity_vertices": 29784,
+      "root_signs": 82,
+      "cut_rows": 1906176,
+      "mixed_rows": 953088,
+      "simple": 1170,
+      "simple_eligible": 1027,
+      "colorable_completions": 3722,
+      "noncolorable_completions": 1,
+      "legacy_one": 0,
+      "legacy_two": 1781,
+      "legacy_odd_rows": 911872,
+      "legacy_parallel_rows": 201208,
+      "saturated_graphs": 12214,
+      "saturated_low_deficiency": 12214,
+      "saturated_simple": 10,
+      "saturated_simple_eligible": 0,
+      "saturated_cut_rows": 6253568,
+      "saturated_mixed_rows": 3126784,
+      "saturated_regular": 6313
+    }
+  ],
+  "fixed": {
+    "n": 4,
+    "graphs": 243,
+    "nonoverfull": 239,
+    "eligible": 229,
+    "even_low_deficiency": 110,
+    "even_k": 52,
+    "odd_k": 58,
+    "two_odd_components": 10,
+    "forest_edges": 158,
+    "parity_vertices": 440,
+    "root_signs": 20,
+    "cut_rows": 3520,
+    "mixed_rows": 1760,
+    "simple": 77,
+    "simple_eligible": 41,
+    "colorable_completions": 110,
+    "noncolorable_completions": 0,
+    "legacy_one": 0,
+    "legacy_two": 52,
+    "legacy_odd_rows": 1664,
+    "legacy_parallel_rows": 128,
+    "saturated_graphs": 0,
+    "saturated_low_deficiency": 0,
+    "saturated_simple": 0,
+    "saturated_simple_eligible": 0,
+    "saturated_cut_rows": 0,
+    "saturated_mixed_rows": 0,
+    "saturated_regular": 0
+  },
+  "controls": [
+    {
+      "name": "connected_odd",
+      "k": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "completion": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "metrics": {
+        "n": 6,
+        "graphs": 0,
+        "nonoverfull": 0,
+        "eligible": 0,
+        "even_low_deficiency": 1,
+        "even_k": 0,
+        "odd_k": 1,
+        "two_odd_components": 0,
+        "forest_edges": 4,
+        "parity_vertices": 6,
+        "root_signs": 0,
+        "cut_rows": 128,
+        "mixed_rows": 64,
+        "simple": 1,
+        "simple_eligible": 1,
+        "colorable_completions": 1,
+        "noncolorable_completions": 0,
+        "legacy_one": 0,
+        "legacy_two": 0,
+        "legacy_odd_rows": 0,
+        "legacy_parallel_rows": 0,
+        "saturated_graphs": 0,
+        "saturated_low_deficiency": 0,
+        "saturated_simple": 0,
+        "saturated_simple_eligible": 0,
+        "saturated_cut_rows": 0,
+        "saturated_mixed_rows": 0,
+        "saturated_regular": 0
+      }
+    },
+    {
+      "name": "two_odd",
+      "k": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "completion": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "metrics": {
+        "n": 6,
+        "graphs": 0,
+        "nonoverfull": 0,
+        "eligible": 0,
+        "even_low_deficiency": 1,
+        "even_k": 0,
+        "odd_k": 1,
+        "two_odd_components": 1,
+        "forest_edges": 4,
+        "parity_vertices": 6,
+        "root_signs": 2,
+        "cut_rows": 128,
+        "mixed_rows": 64,
+        "simple": 1,
+        "simple_eligible": 1,
+        "colorable_completions": 1,
+        "noncolorable_completions": 0,
+        "legacy_one": 0,
+        "legacy_two": 0,
+        "legacy_odd_rows": 0,
+        "legacy_parallel_rows": 0,
+        "saturated_graphs": 0,
+        "saturated_low_deficiency": 0,
+        "saturated_simple": 0,
+        "saturated_simple_eligible": 0,
+        "saturated_cut_rows": 0,
+        "saturated_mixed_rows": 0,
+        "saturated_regular": 0
+      }
+    },
+    {
+      "name": "two_odd_deficit_two",
+      "k": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "completion": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "metrics": {
+        "n": 10,
+        "graphs": 0,
+        "nonoverfull": 0,
+        "eligible": 0,
+        "even_low_deficiency": 1,
+        "even_k": 0,
+        "odd_k": 1,
+        "two_odd_components": 1,
+        "forest_edges": 0,
+        "parity_vertices": 10,
+        "root_signs": 2,
+        "cut_rows": 2048,
+        "mixed_rows": 1024,
+        "simple": 1,
+        "simple_eligible": 0,
+        "colorable_completions": 1,
+        "noncolorable_completions": 0,
+        "legacy_one": 0,
+        "legacy_two": 0,
+        "legacy_odd_rows": 0,
+        "legacy_parallel_rows": 0,
+        "saturated_graphs": 0,
+        "saturated_low_deficiency": 0,
+        "saturated_simple": 0,
+        "saturated_simple_eligible": 0,
+        "saturated_cut_rows": 0,
+        "saturated_mixed_rows": 0,
+        "saturated_regular": 0
+      }
+    },
+    {
+      "name": "petersen_boundary",
+      "k": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      "completion": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "metrics": {
+        "n": 10,
+        "graphs": 0,
+        "nonoverfull": 0,
+        "eligible": 0,
+        "even_low_deficiency": 1,
+        "even_k": 0,
+        "odd_k": 1,
+        "two_odd_components": 1,
+        "forest_edges": 4,
+        "parity_vertices": 10,
+        "root_signs": 2,
+        "cut_rows": 2048,
+        "mixed_rows": 1024,
+        "simple": 0,
+        "simple_eligible": 0,
+        "colorable_completions": 0,
+        "noncolorable_completions": 1,
+        "legacy_one": 0,
+        "legacy_two": 0,
+        "legacy_odd_rows": 0,
+        "legacy_parallel_rows": 0,
+        "saturated_graphs": 0,
+        "saturated_low_deficiency": 0,
+        "saturated_simple": 0,
+        "saturated_simple_eligible": 0,
+        "saturated_cut_rows": 0,
+        "saturated_mixed_rows": 0,
+        "saturated_regular": 0
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "n": 8,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "colors": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "completion": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "simple": true
+    }
+  ],
+  "legacy_controls": {
+    "n": 6,
+    "graphs": 0,
+    "nonoverfull": 0,
+    "eligible": 0,
+    "even_low_deficiency": 0,
+    "even_k": 0,
+    "odd_k": 0,
+    "two_odd_components": 0,
+    "forest_edges": 0,
+    "parity_vertices": 0,
+    "root_signs": 0,
+    "cut_rows": 0,
+    "mixed_rows": 0,
+    "simple": 0,
+    "simple_eligible": 0,
+    "colorable_completions": 0,
+    "noncolorable_completions": 0,
+    "legacy_one": 0,
+    "legacy_two": 0,
+    "legacy_odd_rows": 640,
+    "legacy_parallel_rows": 0,
+    "saturated_graphs": 0,
+    "saturated_low_deficiency": 0,
+    "saturated_simple": 0,
+    "saturated_simple_eligible": 0,
+    "saturated_cut_rows": 0,
+    "saturated_mixed_rows": 0,
+    "saturated_regular": 0
+  }
+}

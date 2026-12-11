@@ -1,0 +1,83 @@
+{
+  "cover": {
+    "colorings": 278968,
+    "covered": 15,
+    "covered_colorable": 6894613,
+    "covered_disconnected": 0,
+    "covered_overfull": 0,
+    "graphs": 6894613,
+    "labeled": 206503031730,
+    "ordered": 2166840,
+    "partial_full_ordered": 786240,
+    "partial_graphs": 1296801,
+    "partial_incidence_masks": 4,
+    "partial_profile": [
+      2,
+      3,
+      3,
+      3
+    ],
+    "partial_total_graphs": 9503316,
+    "partial_total_incidence_masks": 19,
+    "required": 29,
+    "structural_exclusions": 5
+  },
+  "critical": {
+    "block_options": 8814,
+    "blocked": 192,
+    "cases": 192,
+    "critical": 192,
+    "critical_preserved": 192,
+    "deficient_cut_rows": 1502,
+    "direct": 0,
+    "dp_states": 17045,
+    "graphs": 13,
+    "hall_cut_rows": 10404,
+    "oracle_queries": 1188,
+    "recoverable": 0
+  },
+  "oracle": {
+    "block_options": 319213,
+    "blocked": 90,
+    "cases": 1493,
+    "deficient_cut_rows": 12226,
+    "direct": 1045,
+    "dp_states": 527256,
+    "hall_cut_rows": 288215,
+    "lifts": 21064,
+    "nontrivial_block_lifts": 2257,
+    "oracle_queries": 27293,
+    "radius_distance_1": 345,
+    "radius_distance_2": 13,
+    "radius_only_block_recovered": 0,
+    "radius_recovered": 358,
+    "recoverable": 358
+  },
+  "partial": [
+    {
+      "colorings": 57143,
+      "components": 1,
+      "covered_colorable": 1296801,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 57143,
+      "graphs": 1296801,
+      "incidence_orbits": 2,
+      "incidences": 4,
+      "independent_labeled": 119636364960,
+      "independent_ordered": 317520,
+      "labeled": 119636364960,
+      "low": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 13,
+      "negative_checks": 9,
+      "nested_excluded": 0,
+      "ordered": 317520
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "orders": [
+    {
+      "n": 2,
+      "graphs": 1,
+      "eligible_nonoverfull": 1,
+      "odd_constraints": 2,
+      "automatic": 2,
+      "dominated": 0,
+      "complement": 0,
+      "tight": 0,
+      "soft": 0,
+      "guaranteed": 1,
+      "optimizer_safe": 1,
+      "optimizer_unsafe": 0,
+      "dp_states": 3,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 1,
+      "induction_steps": 1,
+      "explicit_colorings": 1,
+      "full_matching_checks": 2,
+      "dominance_checks": 3,
+      "independent_optimum_checks": 3
+    },
+    {
+      "n": 3,
+      "graphs": 1,
+      "eligible_nonoverfull": 1,
+      "odd_constraints": 4,
+      "automatic": 4,
+      "dominated": 0,
+      "complement": 0,
+      "tight": 0,
+      "soft": 0,
+      "guaranteed": 1,
+      "optimizer_safe": 1,
+      "optimizer_unsafe": 0,
+      "dp_states": 5,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 1,
+      "induction_steps": 1,
+      "explicit_colorings": 1,
+      "full_matching_checks": 3,
+      "dominance_checks": 4,
+      "independent_optimum_checks": 4
+    },
+    {
+      "n": 4,
+      "graphs": 7,
+      "eligible_nonoverfull": 7,
+      "odd_constraints": 56,
+      "automatic": 54,
+      "dominated": 0,
+      "complement": 0,
+      "tight": 2,
+      "soft": 0,
+      "guaranteed": 7,
+      "optimizer_safe": 7,
+      "optimizer_unsafe": 0,
+      "dp_states": 50,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 7,
+      "induction_steps": 7,
+      "explicit_colorings": 7,
+      "full_matching_checks": 43,
+      "dominance_checks": 33,
+      "independent_optimum_checks": 32
+    },
+    {
+      "n": 5,
+      "graphs": 25,
+      "eligible_nonoverfull": 25,
+      "odd_constraints": 400,
+      "automatic": 383,
+      "dominated": 0,
+      "complement": 0,
+      "tight": 17,
+      "soft": 0,
+      "guaranteed": 25,
+      "optimizer_safe": 25,
+      "optimizer_unsafe": 0,
+      "dp_states": 241,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 25,
+      "induction_steps": 25,
+      "explicit_colorings": 25,
+      "full_matching_checks": 247,
+      "dominance_checks": 184,
+      "independent_optimum_checks": 174
+    },
+    {
+      "n": 6,
+      "graphs": 131,
+      "eligible_nonoverfull": 131,
+      "odd_constraints": 4192,
+      "automatic": 4118,
+      "dominated": 2,
+      "complement": 1,
+      "tight": 56,
+      "soft": 15,
+      "guaranteed": 131,
+      "optimizer_safe": 131,
+      "optimizer_unsafe": 0,
+      "dp_states": 2050,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 131,
+      "induction_steps": 131,
+      "explicit_colorings": 131,
+      "full_matching_checks": 3156,
+      "dominance_checks": 1834,
+      "independent_optimum_checks": 1773
+    },
+    {
+      "n": 7,
+      "graphs": 975,
+      "eligible_nonoverfull": 975,
+      "odd_constraints": 62400,
+      "automatic": 61811,
+      "dominated": 47,
+      "complement": 0,
+      "tight": 276,
+      "soft": 266,
+      "guaranteed": 975,
+      "optimizer_safe": 975,
+      "optimizer_unsafe": 0,
+      "dp_states": 22688,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 975,
+      "induction_steps": 975,
+      "explicit_colorings": 975,
+      "full_matching_checks": 50315,
+      "dominance_checks": 29625,
+      "independent_optimum_checks": 28994
+    },
+    {
+      "n": 8,
+      "graphs": 12184,
+      "eligible_nonoverfull": 12184,
+      "odd_constraints": 1559552,
+      "automatic": 1554646,
+      "dominated": 809,
+      "complement": 15,
+      "tight": 1259,
+      "soft": 2823,
+      "guaranteed": 12180,
+      "optimizer_safe": 12184,
+      "optimizer_unsafe": 0,
+      "dp_states": 407076,
+      "fallback_matchings": 0,
+      "fallback_safe": 0,
+      "no_safe": 0,
+      "all_safe": 12184,
+      "induction_steps": 12184,
+      "explicit_colorings": 12184,
+      "full_matching_checks": 0,
+      "dominance_checks": 24368,
+      "independent_optimum_checks": 24368
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "graphs": 1,
+    "eligible_nonoverfull": 0,
+    "odd_constraints": 256,
+    "automatic": 249,
+    "dominated": 0,
+    "complement": 0,
+    "tight": 1,
+    "soft": 6,
+    "guaranteed": 0,
+    "optimizer_safe": 0,
+    "optimizer_unsafe": 1,
+    "dp_states": 54,
+    "fallback_matchings": 134,
+    "fallback_safe": 0,
+    "no_safe": 1,
+    "all_safe": 0,
+    "induction_steps": 0,
+    "explicit_colorings": 0,
+    "full_matching_checks": 134,
+    "dominance_checks": 9,
+    "independent_optimum_checks": 7
+  },
+  "exceptions": [
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 127017984,
+      "guaranteed": false,
+      "penalty": 0,
+      "average_numerator": 6,
+      "denominator": 2,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 214511617,
+      "guaranteed": false,
+      "penalty": 0,
+      "average_numerator": 6,
+      "denominator": 2,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081408,
+      "guaranteed": false,
+      "penalty": 0,
+      "average_numerator": 6,
+      "denominator": 2,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081409,
+      "guaranteed": false,
+      "penalty": 0,
+      "average_numerator": 6,
+      "denominator": 2,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    }
+  ]
+}

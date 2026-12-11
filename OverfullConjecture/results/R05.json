@@ -1,0 +1,86 @@
+{
+  "revision": "R05",
+  "kind": "Python exact orbit coverage, not Lean theorem",
+  "orders": [
+    {
+      "n": 0,
+      "representatives": 1,
+      "labeled_graphs": 1,
+      "eligible_representatives": 0,
+      "eligible_labeled": 0,
+      "colorable_labeled": 0,
+      "overfull_labeled": 0,
+      "counterexamples": 0
+    },
+    {
+      "n": 1,
+      "representatives": 1,
+      "labeled_graphs": 1,
+      "eligible_representatives": 0,
+      "eligible_labeled": 0,
+      "colorable_labeled": 0,
+      "overfull_labeled": 0,
+      "counterexamples": 0
+    },
+    {
+      "n": 2,
+      "representatives": 2,
+      "labeled_graphs": 2,
+      "eligible_representatives": 1,
+      "eligible_labeled": 1,
+      "colorable_labeled": 1,
+      "overfull_labeled": 0,
+      "counterexamples": 0
+    },
+    {
+      "n": 3,
+      "representatives": 4,
+      "labeled_graphs": 8,
+      "eligible_representatives": 2,
+      "eligible_labeled": 4,
+      "colorable_labeled": 3,
+      "overfull_labeled": 1,
+      "counterexamples": 0
+    },
+    {
+      "n": 4,
+      "representatives": 11,
+      "labeled_graphs": 64,
+      "eligible_representatives": 8,
+      "eligible_labeled": 54,
+      "colorable_labeled": 50,
+      "overfull_labeled": 4,
+      "counterexamples": 0
+    },
+    {
+      "n": 5,
+      "representatives": 34,
+      "labeled_graphs": 1024,
+      "eligible_representatives": 31,
+      "eligible_labeled": 998,
+      "colorable_labeled": 925,
+      "overfull_labeled": 73,
+      "counterexamples": 0
+    },
+    {
+      "n": 6,
+      "representatives": 156,
+      "labeled_graphs": 32768,
+      "eligible_representatives": 137,
+      "eligible_labeled": 30910,
+      "colorable_labeled": 30304,
+      "overfull_labeled": 606,
+      "counterexamples": 0
+    },
+    {
+      "n": 7,
+      "representatives": 1044,
+      "labeled_graphs": 2097152,
+      "eligible_representatives": 1015,
+      "eligible_labeled": 2081356,
+      "colorable_labeled": 2051112,
+      "overfull_labeled": 30244,
+      "counterexamples": 0
+    }
+  ]
+}

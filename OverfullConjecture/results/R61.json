@@ -1,0 +1,92 @@
+{
+  "actual": {
+    "actual_direct_partition": 164,
+    "actual_tree_verified": 164,
+    "both_tight": 18,
+    "closed": 164,
+    "closure_pairs": 344,
+    "critical": 72,
+    "critical_closed": 144,
+    "even": 18,
+    "odd": 146,
+    "outer_colors": 496,
+    "outer_tight": 18,
+    "partition_witnesses": 164,
+    "stars": 234,
+    "tree": 164,
+    "tree_rows": 394
+  },
+  "graph": {
+    "boundary": 3,
+    "closure_pairs": 5302,
+    "critical": 7,
+    "critical_preserved": 7,
+    "cut_graphs": 8,
+    "cut_orientations": 220,
+    "graphs": 111,
+    "min_sets": 386,
+    "new_graphs": 7,
+    "new_orientations": 160,
+    "noncritical_class2": 2,
+    "old_graphs": 8,
+    "old_orientations": 220,
+    "oracle_nodes": 7014,
+    "ordinary": 11,
+    "orientations": 362,
+    "partition_nodes": 6278,
+    "partition_queries": 386,
+    "partition_stage_0": 4,
+    "partition_stage_1": 76,
+    "partition_stage_2": 68,
+    "partition_stage_3": 238,
+    "partition_witnesses": 1858,
+    "tree_result_3": 4,
+    "tree_result_4": 76,
+    "tree_result_5": 68,
+    "tree_result_6": 238,
+    "trees_tested": 386,
+    "val_graphs": 20
+  },
+  "partial": [
+    {
+      "colorings": 12166,
+      "components": 1,
+      "covered_colorable": 1600128,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 12166,
+      "graphs": 1600128,
+      "incidence_orbits": 1,
+      "incidences": 6,
+      "independent_labeled": 24193935360,
+      "independent_ordered": 90720,
+      "labeled": 24193935360,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 6,
+      "nested_excluded": 0,
+      "ordered": 90720,
+      "selected": [
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          5,
+          6,
+          6
+        ]
+      ],
+      "total_graphs": 8706744,
+      "total_incidences": 23,
+      "total_ordered": 407400
+    }
+  ]
+}

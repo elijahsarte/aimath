@@ -1,0 +1,70 @@
+{
+  "closure": {
+    "balanced_states": 2146,
+    "boundary": 3,
+    "critical": 447,
+    "critical_closed": 447,
+    "critical_linked": 447,
+    "critical_truncated": 0,
+    "depth_hist": {
+      "2": 400
+    },
+    "max_depth": 2,
+    "oracle_rows": 1816,
+    "ordinary": 4870,
+    "ordinary_closed": 0,
+    "ordinary_extended": 400,
+    "ordinary_linked": 400,
+    "ordinary_truncated": 0,
+    "states": 2216,
+    "transitions": 4690
+  },
+  "extended": {
+    "balanced_states": 3766,
+    "boundary": 0,
+    "critical": 79,
+    "critical_closed": 79,
+    "critical_linked": 79,
+    "critical_truncated": 0,
+    "depth_hist": {
+      "2": 318,
+      "3": 2
+    },
+    "max_depth": 3,
+    "oracle_rows": 4192,
+    "ordinary": 1705,
+    "ordinary_closed": 0,
+    "ordinary_extended": 320,
+    "ordinary_linked": 320,
+    "ordinary_truncated": 0,
+    "states": 4512,
+    "transitions": 24545
+  },
+  "twelve": [
+    {
+      "colorings": 268792,
+      "components": 2,
+      "covered_colorable": 2539328,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 268792,
+      "graphs": 2539328,
+      "incidence_orbits": 77,
+      "incidences": 198,
+      "independent_labeled": 26397866880,
+      "independent_ordered": 2115120,
+      "labeled": 26397866880,
+      "low": [
+        3,
+        3,
+        4,
+        4
+      ],
+      "major": 8,
+      "n": 12,
+      "negative_checks": 6,
+      "nested_excluded": 0,
+      "ordered": 2115120
+    }
+  ]
+}

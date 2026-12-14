@@ -1590,3 +1590,9 @@ and checks the full target-nine counts, prefix order and direct replay.
 The solver was tested on 100 stocks from an empty template collection,
 finding 40 templates, and the validator rejected the truncated census.
 Full enumeration is pending.
+
+TREE_CRITERION.md generalizes the written tree proof to arbitrary
+thresholds p≥8 under sparse failure hypotheses. It gives finite
+path tests in the discounted and single full-interval cases.
+TreeProfile.lean checks the half-threshold reserve, spare budget,
+discounted cutoff, even activation and interval block arithmetic.

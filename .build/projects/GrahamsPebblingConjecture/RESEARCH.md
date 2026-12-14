@@ -639,3 +639,37 @@ minimizes this count and gives exactly A(h). Distances are explicit functions
 and the conclusion uses their sum. The isolated compilation treated warnings
 as errors and the theorem audit reported only the three standard axioms.
 The ongoing cumulative gate predates this standalone proof.
+
+## Thirteen marked sites with an antipodal reserve
+
+On the original square, 44 pebbles at (5,5) and one at each of ANY 13
+other sites distinct from (2,2) suffice to reach (2,2). This uses only
+57 pebbles. For 64 pebbles it excludes all failures with at least 44 at
+the antipode by the previous support-through-13 result. The new search
+does not depend on the earlier support enumeration for the 57-pebble claim.
+
+Every site is on a shortest path between these endpoints. A packet at
+depth j from the root costs 64 / 2^j from the antipode. On a rooted
+geodesic tree, process the vertices from deepest first. At v add one
+full-price rebate if v is marked. The other offers have already arrived
+at v from disjoint child subtrees. Pair offers at v, in descending order,
+completing an odd list with a zero rebate bought at full price at v.
+Each pair moves to the parent as one offer with the sum of its rebates.
+No initial marked pebble funds two offers. Payment paths may overlap
+because they use separate stocks at the antipode. A single offer at
+the target with rebate at least 20 proves the result. No optimality
+assumption on pairings or trees is needed.
+
+The exact checker antipode_trees.py validates parent edges, layer order
+and symmetries, then runs the C++ integer census. Use the lexicographically
+largest marked set in each orbit. A first adverse comparison for a
+partial set remains adverse, since the offending zero precedes a marked
+site and all future sites come later. A solved subset prunes every
+extension. A site whose full rebate already suffices needs no search.
+The census visited 646,098 states and tested 1,409,094 candidate additions.
+Of these states 3,683 complete sets needed the extended list of 500 trees.
+There were zero unresolved sets. The finite coverage is computational.
+Lean checked tree_offer_sound and tree_offer_solves with warnings fatal
+and the three standard axioms. These certify the legal move rule, including
+the requirement to pair two offers at the SAME site before sending.
+The enumerator and the individual tree choices are outside the Lean proof.

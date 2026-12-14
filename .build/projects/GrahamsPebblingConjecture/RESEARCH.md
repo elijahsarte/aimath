@@ -1115,3 +1115,26 @@ order bound for all three eight-vertex and nineteen nine-vertex
 representatives against every partner at a universal vertex. The
 conclusion extends to their spanning supergraphs by monotonicity.
 This does not settle nonuniversal targets in an arbitrary partner.
+
+### A finite reduction for partners with a dominating neighborhood
+
+CenterDonors.lean and GatewayCore.lean prove four_donors_solve and
+gateway_core. Assume rooted base sufficiency p=g+d and the TwoSeed
+condition that every donor of ceiling cost above p can solve in a
+neighboring layer with arbitrary target stock of size at least d+2.
+These are conditional Lean results with the standard three-axiom audit.
+
+In the partner, take a set S of neighbors of the target t such that
+every other vertex outside S and t has a neighbor in S. For any fixed
+nonnegative surplus b, the size bound p|H|+b follows from the corresponding
+bounds p|K|+b on induced subgraphs containing S and t of order ≤4|S|+1.
+Indeed two expensive donors adjacent to a common s can deposit a pebble
+there at the base root. Either the second can send it directly or it
+supplies at least d+2 pairs to activate the first. Four expensive donors
+give two independent deposits and solve through s. In failure retain
+t, S and at most three expensive neighbors per member of S. The other
+layers each cost at most p to remove.
+
+For a leaf target in a star, choose the center alone. With b=p this
+reduces the star bound at every order to stars of at most five vertices,
+including the two-vertex core. This does not prove those remaining cases.

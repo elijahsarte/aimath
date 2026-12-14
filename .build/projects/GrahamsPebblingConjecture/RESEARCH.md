@@ -1040,3 +1040,21 @@ remains intact. Restrict to that prism and extract B by shrinking the
 vector of ceiling halves. This is conditional only on rooted base
 sufficiency and the stated prism tests. The standalone Lean audit passed
 with the standard three axioms.
+
+### Exact prism extension thresholds
+
+The standalone prism_seed.py check subdivides coordinate boxes in the
+base mass and ceiling-unit spaces. Each successful lower witness covers
+all larger stocks in the box. The recursive children cover all remaining
+vectors, since at least one coordinate is strictly below the witness.
+A failed upper corner is accepted as a candidate only at the exact budget.
+The two runs used 20,178 boxes for the three eight-vertex graphs and
+401,863 for the nineteen nine-vertex representatives, including base checks.
+
+All four exceptional eight-vertex cores fail alone but solve after any
+one extra pebble in either prism layer. Among 86 nine-vertex cores, 60
+require one extra pebble for a uniform guarantee, 24 have exactly one
+failing singleton extension and two have exactly two failing singleton
+extensions. Every two-pebble extension solves. The check expands all
+immediate successors of every failed state. Monotonicity discharges
+successors of solved states. These thresholds are exact Python results.

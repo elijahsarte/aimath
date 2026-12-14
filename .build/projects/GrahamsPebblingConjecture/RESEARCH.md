@@ -1554,3 +1554,9 @@ move from the actual stock on the first 10,000 residuals of the
 10,000 stocks by exact Python replay. The masks were compared in order
 to the original capped output. This is only a prefix of 20,337.
 The generator declarations(cert) uses each template's minimal marks.
+
+TreeScalar.lean formalizes rooted shapes of arbitrary finite positive
+branching, the recursive greedy mass/yield relation, its sharp scalar
+threshold for every demand, and inequality (1) for arbitrary columns.
+The identification of this recursive yield with optimal legal moves
+on a graph remains the written argument in TREE_PRODUCT.md.

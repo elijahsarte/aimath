@@ -12,6 +12,8 @@ from aimath_verification import Cache
 
 
 def verify_all(accelerate_cuts=False):
+    from dyadic_checks import verify_dyadic
+    verify_dyadic()
     from balanced_large_targets import verify_balanced_large_targets
     from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight

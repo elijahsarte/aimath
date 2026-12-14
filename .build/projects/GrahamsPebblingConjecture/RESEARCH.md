@@ -496,3 +496,29 @@ The retained-core gate at commit `e7c1a38` verified 30 modules, 123 named result
 The weighted-cover and gathered-layer gate verified 30 modules, 134 named results, 31 concrete move plans and source integrity in 2,990.01 seconds.
 
 The gate at `95266ba` verified 31 modules, 151 named results, 31 concrete support-six move plans, and source integrity in 876.55 seconds. The subsequent fixed-hole correction to the excess counter matched SAT assumptions against exact mass and support on 480 profiles, including 240 with the antipode constrained to be empty. The original threshold-20 input retains its bit-for-bit reproducibility when the antipodal cap is absent.
+
+## Common thresholds for parity potentials
+
+For positive integer weights choose a power of two N at least their maximum.
+For each integer j from 0 through N−1 replace every weight w by the least
+power of two R(w) satisfying (N+j)R(w) ≥ Nw, using the same j throughout.
+For b ≤ w < 2b with b a power of two, exactly (w−b)N/b choices give 2b,
+and the others give b. Thus the mean is w. Monotonicity and the implication
+y ≤ 2x ⇒ R(y) ≤ 2R(x) preserve the edge inequalities.
+
+At a nonroot vertex take x to be the least weight in its closed neighborhood
+and y its own weight. The cheapest feasible odd coefficient is 2(y−x).
+After rounding it becomes 2(R(y)−R(x)), either zero or R(y), with mean
+exactly 2(y−x). At an empty root maximize the odd coefficient to its weight.
+An occupied root cannot give a strict obstruction. Thus for any fixed stock
+the mean of the optimized root coefficient minus the rounded potential is
+the original optimized gap. A positive gap survives at some threshold.
+Conversely these dyadic certificates are themselves parity certificates.
+This reduces the search for strict obstructions to integer heights, including
+for nonseparable weights on Cartesian products. It does not imply that
+every unsolvable configuration has such a certificate.
+
+The exact Python test checks 255 means, 5,716 ordered local comparisons
+with the closed-neighborhood minimum, and 5,135 strict gaps among all
+weights 1 through 8 satisfying the edge constraints and all stocks 0 through
+3 per site on a rooted four-cycle. These are finite tests of the argument.

@@ -1674,3 +1674,16 @@ and the eight-vertex bases after multiplication by any nontrivial
 tree or connected block graph. It gives the product bound for
 arbitrary sequences of these factors using ODD_TREE.md. The first
 factor argument is a written proof with computational premises.
+
+### Odd induction by legal Cartesian moves
+
+TreeLayout.lean realizes any recursive tree shape along edges of a
+partner H. Repeated vertex labels are allowed and loads then add.
+TreeProductOdd.lean certifies product_odd. Given rooted base sufficiency
+and the odd condition at p, for any such layout and column loads,
+totalUnits > p·(waste+1) implies Produces in the actual Cartesian
+product, with two at the prescribed base root over the layout root.
+This includes the repeated extraction and child induction, not the
+ordinary deepest-layer proof. The threshold refers to the given
+layout. No equality between it and the pebbling number of an arbitrary
+graph H is required or asserted.

@@ -891,3 +891,21 @@ Thus for a Class 0 k-connected base the clique product is Class 0 whenever
 Independent Python enumeration with dense_fan.py checked all 771 connected
 labelled graphs of orders 2 through 5 at their maximum connectivity,
 11299 rooted supports and 24260 ordered source pairs for absent roots.
+
+### Exact clique products from common neighbors
+
+CodegreeClique.lean proves codegree_clique_exact with only the standard
+three axioms in standalone Lean. Suppose each distinct nonadjacent pair
+has at least k common neighbors, 2 ≤ k ≤ g. For (n-1)k ≥ g-1 the product
+with K_n has pebbling number exactly gn. No Menger or base solvability
+hypothesis remains in this statement.
+
+In a failed base placement the root is empty. A pile of size at least
+two must be nonadjacent to the root, has size at most three and charges
+all its common neighbors with the root. Each charged site must be empty
+and no site can receive two charges. Summation pays for every excess
+above one and leaves the root deficit. For the fan, when the root is
+empty, choose a first route avoiding the second source as intermediate,
+then a second route avoiding the first route's final neighbor. Always
+take direct edges when available. This prevents the second intermediate
+from coinciding with the first source as well.

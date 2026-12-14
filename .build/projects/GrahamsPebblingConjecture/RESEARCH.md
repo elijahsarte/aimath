@@ -1287,3 +1287,66 @@ Instead of extracting nine pairs, send all thirteen to the center.
 All 18,704 resulting prism tests solve by exact legal-move search.
 This completes the cases for stars, and again gives the same bound
 for any partner containing a spanning star.
+
+### Arbitrary demand from one layer to the next
+
+PrismDemand.lean establishes across_exception and across_large.
+Write e for ceiling cost and b for pair count. Fix a sufficient size p.
+Suppose every D with e(D)>p failing to send one pebble to the given root
+of an empty adjacent layer satisfies e(D)=p+1, b(D)≥a, and has all its
+pairs in S. For demand L≥1 and e(D)>Lp, a failure forces
+
+    e(D)=Lp+1,    b(D)≥(L-1)p+a,    all pair sites in S.
+
+For L≥2, at least p+1 pairs exist since b≥e-g. Withdraw any p pairs,
+transfer them and solve once. The remaining stock fails at demand L-1.
+The cost and pair count both drop by p. Each particular pair can be
+spared in some withdrawal, proving containment by induction. If c<p
+pebbles stacked at any site in S solve the base, then for L≥2 failure
+also requires (L-1)p+a ≤ |S|(c-1). Otherwise withdraw c pairs at one
+site and use the cheaper solution. The remaining ceiling cost is too
+large for a failure at demand L-1. Standalone Lean accepted the proof
+with only the standard axioms.
+
+### All paths for the eight- and nine-vertex representatives
+
+The following proof uses the computational premises of star_prism.py,
+nine_star.py and path_profiles.py, together with the preceding demand
+lemma. It yields Graham for every path with each representative and
+the corresponding spanning supergraphs. The whole deduction has not
+been formalized.
+
+For a path of length l edges and base order p=8 or 9, prove the endpoint
+bound p 2^l by induction. At length zero use base sufficiency, at one
+the prism test and at two the star result. At length l≥3 put L=2^(l-1)
+and take exact mass 2Lp. If the far layer D has e(D)≤Lp, transfer its
+pairs one step, losing at most Lp, and use induction. Otherwise sending
+L pebbles from D to the base root one layer nearer suffices by direct
+routing. A failure must therefore meet across_exception. Here a=4
+and S is the union of pair sites of the exceptional cores for this root.
+
+For p=9, path_profiles.py checks that S is empty at 141 roots, has one
+site at 16 and two sites at 14. Every such site is within distance three
+of the root, so c=8 works. Since L≥4, (L-1)9+4>14, contrary to across_large.
+
+For p=8, a failure requires the unique exceptional core at this root,
+and all pairs are at its site x. Withdraw (L-1)8 pairs, serving L-1
+pebbles in the next layer. The remaining stock must be exactly the
+exceptional core, so D has mass 16L-3. The next layer must be empty
+because any singleton there activates the remaining core. The other
+layers have three pebbles in total. Two at (x,l-2), with the target
+indexed zero, would provide the activating singleton. Thus some marked
+site (v,j) with j≤l-2 differs from (x,l-2).
+
+Now use the original stock differently. Move all 8L-4 pairs of D to
+(x,l-1). For every v the checker verifies dist(x,v)+dist(v,r)=3.
+Hence (v,j) lies on a shortest route to (r,0) of length l+2, at
+least two steps from the new source. Its direct cost is 8L. The
+four_short_mark lemma saves at least four, proving solvability.
+
+An interior target splits the path into positive lengths a,b. If
+neither side including the target layer reaches its endpoint threshold,
+the total is strictly below p(2^a+2^b) ≤ p 2^(a+b). Thus all targets
+are covered. The ordinary path pebbling number is 2^l, by the same
+endpoint compression for a single-vertex base and the distance lower
+bound from the opposite endpoint.

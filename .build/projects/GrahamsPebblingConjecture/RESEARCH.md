@@ -745,3 +745,16 @@ column_witness.py verifies the construction on every eligible labeled
 graph of orders two through five, with 49,813 target and height cases.
 Combined with product closure this gives parity exclusion with an arbitrary
 partner and any product of such factors and the verified Lemke factors.
+
+## Forty antipodal pebbles at (2,2)
+
+The 40-plus-13 result also holds at (2,2), so it now covers every root
+of eccentricity six. The final (2,2) run visited 11,013,608 states and
+tested 25,654,451 candidate additions. It checked 657,105 complete sets
+against the longer tree list. For the remaining 271 sets the stored plans
+passed exact move replay. One set, mask 5832250475075862528, was solved
+by an unrestricted route costing just 38 antipodal pebbles. Its stored
+moves are retained in order because some are not geodesic. The result
+excludes antipodal stock at least 40 at all eccentricity-six roots of
+a 64-pebble failure by combining this proof with support through 13.
+The new tree results use no outside upper bound.

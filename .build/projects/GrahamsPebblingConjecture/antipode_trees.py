@@ -90,7 +90,7 @@ def check_output(output, root, gap, support):
 
 
 EXPECTED = {
-    (9, 22): (4192720, 11795435, 67788, 0),
+    (9, 24): (11013608, 25654451, 657105, 271),
     (12, 24): (4730151, 10346971, 54874, 15),
     (36, 24): (935157, 1958163, 5065, 0),
 }
@@ -111,7 +111,7 @@ if __name__ == "__main__":
 
 
 def antipode_declarations():
-    """Generate kernel checks in the format used for support-six batches."""
+    """Batch geodesic moves by layer, otherwise keep the original order."""
     from collections import Counter
     plans = json.loads((HERE / "antipode_plans.json").read_text(encoding="utf-8"))
     checks = []
@@ -128,7 +128,8 @@ def antipode_declarations():
             for code, count in sorted(Counter(moves).items(), key=lambda p: -depth[p[0]//64]):
                 u, v = divmod(code, 64)
                 if depth[u] != depth[v]+1:
-                    raise ValueError("Cannot batch a non-geodesic move")
+                    batches = [(code//64, code%64, 1) for code in moves]
+                    break
                 batches.append((u, v, count))
             checks.append(f"example : Pebbling.lemkePlanAccepts {root} {stock} {batches} = true := by decide")
     if len(checks) != sum(counts[3] for counts in EXPECTED.values()):

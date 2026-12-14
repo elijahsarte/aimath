@@ -846,3 +846,25 @@ The chosen k values are three at one root, four at 36 and five at 27.
 The checker verifies the geometry, weight inequalities and exact stocks
 at all roots. Lean separately accepted all 64 generated detour plans via
 lemkePlanAccepts and audited the invariant with the three standard axioms.
+
+### Clique compression with a local two-pebble threshold
+
+Standalone Lean checked ConnectedClique.lean with warnings as errors.
+Write g for the base order, p=g+d for a sufficient size and n for the
+clique order. Suppose g+2 pebbles on more than g-k occupied vertices
+suffice for two at the root (DenseDouble assumes all larger masses too).
+Then a sufficient product size is
+
+    max(p+(n-1)g, 2p-1+(n-1)(g-k))    for 0 ≤ k ≤ g.
+
+In particular Graham follows for n≥1 if (n-1)k+nd+1 ≥ g+2d and the
+hypothesis holds at every root. For d=0 the order lower bound matches.
+
+Let B count all pairs, b_i pairs and o_i odd sites in layer i. Compressing
+to i gives B+b_i+o_i with support at least o_i. In a failing configuration
+the target compression has size below p. If every other layer has
+b_i+o_i ≤ g, adding these contributions proves the first bound. Otherwise
+a violating layer forces B>k, since for B≤k it would have o_i>g-k and
+compression size at least g+2. Now every donor must have o_i≤g-k, or
+its compression delivers two and a final horizontal move solves. Doubling
+the target compression and adding donor odd counts proves the second bound.

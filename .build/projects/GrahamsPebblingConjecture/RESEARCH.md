@@ -1239,3 +1239,51 @@ through y to r of lengths a and b, with y different from x, one initial
 pebble at y replaces exactly one purchase of cost 2^a at x in the direct
 routing construction. In particular a source budget four below 2^(a+b)
 suffices for a≥2. The two walks need not have disjoint interiors.
+
+### Nine-vertex representatives against stars of every order
+
+The same star inequality holds for the 19 nine-vertex representatives
+and hence the 306 spanning supergraphs verified by representatives().
+This is a written proof using exact Python premises from nine_star.py.
+That checker repeated the 401,863-box census over 171 roots. There are
+86 exceptional cores B of mass 14 with four pairs. Each solves in the
+neighboring layer with one additional pebble anywhere in the donor,
+or two anywhere in the neighboring layer. For each B the checker also
+records precisely which singleton positions in the neighboring layer
+fail. Thus any expensive donor failing to make one center deposit on
+its own is exactly B.
+
+Use the preceding star notation with p=9. The center and m=0 cases
+follow by the universal target and prism tests. For m≥3, if one donor
+deposits unaided, two others fund the second deposit. Either one also
+deposits unaided or one sends two of its four pairs to activate the
+other. If none deposits unaided, one donor sends four pairs to the
+center, two for each of two other donors.
+
+For m=2 there are at least 45 pebbles, with at most eight in T.
+Two unaided deposits solve. Two exceptional donors leave at least nine
+center pebbles, more than the four needed. With one exceptional donor,
+two center pebbles suffice. If the center has c=0 or 1, the other
+donor has at least 23-c. Reserve 2-c pairs to activate the exceptional
+one, leaving at least 19+c for the other, which needs only 18.
+
+For m=1 take exact mass 36. If e(D)≤18, compress into the center and
+solve the remaining prism. Otherwise b(D)≥10. Remove any nine pairs,
+funding one center deposit. The remaining donor still has e≥10, so
+in a failure it must be one of the exceptional B for this root. This
+holds for every such extraction. Consequently |D|=32, |T|+|C|=4,
+and D has thirteen pairs with the same parity vector as B.
+
+Group the exceptional cores by parity. Every site with an original
+pair occurs in that group's pair supports since the pair can be among
+the four retained. Enumerate the distributions of thirteen pairs on
+this union. Every contained four-pair subdistribution must be in the
+group. The check leaves 212 possibilities over all roots. For each
+one intersect the failing singleton sets over all possible remainders.
+If the center stock plus target pairs gives two seeds, the second
+deposit is available. If it gives one, its site must belong to the
+intersection. Enumerate every remaining T and C with T empty at r.
+Instead of extracting nine pairs, send all thirteen to the center.
+All 18,704 resulting prism tests solve by exact legal-move search.
+This completes the cases for stars, and again gives the same bound
+for any partner containing a spanning star.

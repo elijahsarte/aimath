@@ -1560,3 +1560,15 @@ branching, the recursive greedy mass/yield relation, its sharp scalar
 threshold for every demand, and inequality (1) for arbitrary columns.
 The identification of this recursive yield with optimal legal moves
 on a graph remains the written argument in TREE_PRODUCT.md.
+
+### Formal universal-target and clique results for all three bases
+
+verify_frontier.py completed its expanded clean Lean audit of 17
+staged modules, 61 named results and 64 detours, with input integrity
+unchanged. For each of Graph0, Graph1 and Graph2, box_generate.py
+generated and Lean checked the complete certificates giving
+all_universal_targets and original_all_cliques. Thus a universal
+partner target needs at most 8n and the product with any nonempty
+finite clique has exact pebbling number 8n. These are kernel-checked
+statements including the finite base cases. The separate catalogue
+of spanning supergraphs still uses computational verification.

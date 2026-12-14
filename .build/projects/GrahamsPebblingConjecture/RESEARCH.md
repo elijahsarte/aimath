@@ -1578,3 +1578,9 @@ skeletons, with truncation defined recursively. TreeSaturation.lean
 combines this identity with the column inequality to obtain the exact
 spare-pair configuration and remaining mass in the tight branch case.
 Both modules passed the pinned Lean checker with warnings fatal.
+
+TreeMoves.lean now derives the greedy threshold via legal moves for
+the recursive configuration type. The proof allows arbitrary edges
+between siblings. The final section of TREE_PRODUCT.md uses this
+observation to cover all connected block graph partners in the same
+conditional product theorem, at all demands.

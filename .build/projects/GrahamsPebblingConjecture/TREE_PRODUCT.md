@@ -159,3 +159,31 @@ aside and repeat the last paragraph of the single-demand proof.
 TreeCombine.lean checks the full finite-set deficit dichotomy, with
 k=d−1. It takes the per-branch inequalities as hypotheses. The tree
 recursion and the move construction above remain written mathematics.
+
+## Block graphs and lateral edges
+
+Fix a rooted spanning tree, and allow arbitrary extra edges between
+siblings. Greedy upward yield is still optimal. A horizontal move
+consumes two at one child and adds one at another. Their respective
+subtree yields decrease by two and increase by one, so at their
+common parent the contribution falls by one and rises by at most
+one. Its ancestors cannot increase. A downward move costs two and
+can restore at most one at the sender. Upward moves preserve yield.
+If the root has less than its yield, some child has yield at least
+two. Recursing there or sending up a pair gives an upward move.
+Mass strictly decreases so the full yield is attainable.
+
+TreeMoves.lean proves this sharp legal threshold for every relation
+between the upward moves and the full set of tree and sibling moves,
+including arbitrary demand, on recursively represented configurations.
+Translation to a SimpleGraph and the product argument remain written.
+
+The product can ignore the extra edges, while the scalar threshold
+has not decreased. In particular this handles every target of every
+connected block graph. To see this, construct it from a vertex by
+attaching cliques at single existing vertices. The incidence tree
+between vertices and constituent cliques is a tree since each step
+attaches one new star. Root it at the chosen target vertex. In each
+clique keep the edges from its parent vertex to all child vertices.
+These stars form a spanning tree, and every omitted edge joins siblings.
+Thus the rooted product bound holds for every such graph and demand.

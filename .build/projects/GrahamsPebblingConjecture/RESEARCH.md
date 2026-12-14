@@ -522,3 +522,12 @@ The exact Python test checks 255 means, 5,716 ordered local comparisons
 with the closed-neighborhood minimum, and 5,135 strict gaps among all
 weights 1 through 8 satisfying the edge constraints and all stocks 0 through
 3 per site on a rooted four-cycle. These are finite tests of the argument.
+
+Lean checked the exact mean identity, preservation of the factor-two
+edge bound and strict linear separation in Dyadic.lean. In dyadic_gap
+use y for the weights, x for the closed-neighborhood minima, b for twice
+the ceiling halves and a for twice the odd remainders. This moves the
+subtracted part of the odd cost to the other side of the inequality.
+The four named lemmas passed isolated warning and axiom checks on
+4.37.0-rc1. Application to the graph-specific parity potential above
+is a mathematical argument. The cumulative gate includes the new module.

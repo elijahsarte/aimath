@@ -12,13 +12,14 @@ from pathlib import Path
 from verify_python import HERE, REPO, SOURCES, verify_all
 
 
-MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential",
+MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "Dyadic",
            "NearClique", "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers",
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
            "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights", "ManyPacketDiscounts",
            "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting",
            "ForestStocks", "LemkeRootedBounds")
 THEOREMS = (
+    "dyadic_le_iff", "dyadic_lip", "dyadic_sum", "dyadic_gap",
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "order_le_rooted_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
@@ -180,7 +181,7 @@ def main():
         audit = output / "Audit.lean"
         checks, count = witness_declarations()
         audit.write_text("import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
-                         "import CoreFeeding\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
+                         "import CoreFeeding\nimport Dyadic\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
                          "import ApexPackets\nimport LinearDemands\nimport PacketCovers\nimport CoreWeights\n"
                          "import ManyPacketDiscounts\n"
                          "import PartitionScores\nimport ShallowRelays\nimport IntegerFlowCuts\n"

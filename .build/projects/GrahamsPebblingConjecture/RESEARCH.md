@@ -631,3 +631,11 @@ though the partner need not have the two-pebbling property. The deduction
 and closure proof here are mathematical arguments, with Python-verified
 finite inputs and the Lean lemmas cited above. They do not imply that
 passing the parity test guarantees a legal solution.
+
+Lean now verifies the closure proof as column_product in ColumnHeights.lean.
+The two functions h and l encode heights and lower bounds on neighborhood
+minima, so the count is the sum of h−l. Taking the largest possible l
+minimizes this count and gives exactly A(h). Distances are explicit functions
+and the conclusion uses their sum. The isolated compilation treated warnings
+as errors and the theorem audit reported only the three standard axioms.
+The ongoing cumulative gate predates this standalone proof.

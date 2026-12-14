@@ -1071,3 +1071,25 @@ replays these plans and validates the coordinate swap to root 33.
 The recovered full census was checked against the rebuilt identical
 binary and every residual plan was replayed in Python. Exhaustive tree
 coverage is computational. No optimality at these two targets is claimed.
+
+### A target mass bound for the prism test
+
+PrismMass.lean proves quarter_prism_clique. In the second alternative of
+prism_seed_clique, replace the target layer threshold d+3 by
+ceil((g+3d+4)/4). The original alternative of total size at least 2p
+remains. Thus one can take the larger of the two target thresholds.
+Standalone Lean checked this conditional reduction with the three
+standard axioms.
+
+In a minimum failure of order n≥3, let m=n-1, B be the donor pair total
+and t the target mass. By donor_bonus, adding m-1 distinct singletons to
+any one donor leaves its pair count unchanged and its root empty. Thus
+each donor with b pairs has mass at most 2b+g-m. Summation gives
+
+    2B + t ≥ g + nd + m².
+
+Keep a donor with minimum pair count b and compress the other donors to
+the target. The retained target size t+B-b is at least t+B/2. This
+retained prism must fail, yet four times its target mass is at least
+g+nd+m² ≥ g+3d+4. This proves the reduction, including arbitrary
+nonnegative d and a single specified root.

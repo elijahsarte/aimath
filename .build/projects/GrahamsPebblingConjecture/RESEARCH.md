@@ -1639,3 +1639,8 @@ bases times any positive-dimensional hypercube, and gives exact
 order 32 for their products with the four-cycle. These applications
 use the computational prism premises. Extra edges in the base preserve
 the conclusion. No claim of publication priority is intended.
+
+ODD_TREE.md gives the written closure argument for iterated tree
+and block graph factors under the odd condition. TreeExtract.lean,
+TreePull.lean and TreeOddScalar.lean certify the scalar extraction,
+repeated allocation and odd bound in the recursive model.

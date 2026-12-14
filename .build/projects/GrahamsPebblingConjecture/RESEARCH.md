@@ -1093,3 +1093,25 @@ the target. The retained target size t+B-b is at least t+B/2. This
 retained prism must fail, yet four times its target mass is at least
 g+nd+m² ≥ g+3d+4. This proves the reduction, including arbitrary
 nonnegative d and a single specified root.
+
+### Rooted products at any universal partner vertex
+
+PrismCenter.lean proves odd_core_seed_center. Fix a universal vertex t
+in a finite partner H. No edges within its other layers are required.
+If the base root has sufficient size p=g+d, the odd-core prism tests
+with threshold min(d+2,2p-|B|) suffice for the bound p|H| at (r,t).
+The subtraction is truncated at zero. Standalone Lean checked the
+conditional theorem with only the standard axioms.
+
+Deleting a cheap donor preserves universality of the target vertex in
+the induced partner. At minimum order each donor has ceiling cost at least
+p+1. It fails to deliver two, so its root is empty, and it has at most
+g-1 odd sites. Hence it has at least d+2 pairs. If two donors exist,
+send these pairs from one to the target, leaving the other intact for
+the prism. With only one donor the full 2p threshold applies.
+
+In particular the Python results in prism_seed.py imply the rooted
+order bound for all three eight-vertex and nineteen nine-vertex
+representatives against every partner at a universal vertex. The
+conclusion extends to their spanning supergraphs by monotonicity.
+This does not settle nonuniversal targets in an arbitrary partner.

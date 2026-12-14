@@ -1572,3 +1572,9 @@ partner target needs at most 8n and the product with any nonempty
 finite clique has exact pebbling number 8n. These are kernel-checked
 statements including the finite base cases. The separate catalogue
 of spanning supergraphs still uses computational verification.
+
+TreePrune.lean verifies (2) for all finite positive-height level
+skeletons, with truncation defined recursively. TreeSaturation.lean
+combines this identity with the column inequality to obtain the exact
+spare-pair configuration and remaining mass in the tight branch case.
+Both modules passed the pinned Lean checker with warnings fatal.

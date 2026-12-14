@@ -582,3 +582,52 @@ Lean checked the conditional implication parity_of_height_cuts directly
 for parityPotential, including independent odd coefficients and the empty
 root, with only the three standard axioms. The finite network translation
 and the graph-specific premises have not been replayed in Lean.
+
+## Passing the parity test with an arbitrary partner
+
+Write A(m) for the number of vertices having a neighbor of smaller
+height, and B(k) = 2^k−1 for natural k. Use truncated subtraction. Consider
+the following condition on H for every nonnegative integer 1-Lipschitz
+height m with minimum zero, every target t and every natural d.
+
+    A(m) + Σ_y B(d − dist(t,y) − m(y)) ≥ B(d).                 (C)
+
+This is a finite test. With diameter D all shifts dist(t,y)+m(y) are
+at most 2D. Above d = 2D the left side doubles and gains |H|−A(m),
+at least one, so induction applies. At zero the inequality is automatic.
+The standalone exact check column_heights.py enumerates 23,496 profiles
+and 1,259,346 target and height cases. It verifies (C) for the three
+eight-vertex minimal Lemke graphs and the 19 spanning representatives of
+the 306 nine-vertex graphs. Extra edges preserve (C) by restricting heights,
+increasing active counts and reducing distances.
+
+**Product closure.** Suppose G and H satisfy (C). Given a product height
+f, let m(y) be the minimum of f on column y. This is 1-Lipschitz and has
+minimum zero. Within y use f(x,y)−m(y) as a G height. All its active
+sites are active in the product. Whenever m(y) has a lower neighbor m(z),
+take x attaining the minimum at z. Then f(x,y)=m(y) by the edge bound,
+so (x,y) is an additional active site, distinct from the horizontally
+active ones. Apply (C) in each G column with target r and parameter
+d−dist(t,y)−m(y). The summands become exactly the product summands
+because distances add. Summing, including the extra A(m) sites, and
+applying (C) on H proves (C) on the product.
+
+**Arbitrary partner.** Now let G be any connected graph on g vertices
+with sufficient bound p. For a normalized product height f with
+f(r,t)=d use the same minima m. Column y has maximum at least
+d−dist(t,y). Its horizontal active count plus p−g is therefore at least
+B(d−dist(t,y)−m(y)) by terminal_piles_lower_bound applied within
+that column at a maximum, marking all sites with no lower neighbor.
+For a constant column use p ≥ g. Counting the extra vertical sites as
+above and using (C) gives
+
+    A(f) + |H|(p−g) ≥ B(d).
+
+Thus the cut premise of parity_of_height_cuts holds at p|H| since every
+active vertex has its proposed lower height strictly below its height.
+No strict positive-weight parity obstruction exists at the Graham threshold
+for G times any finite product of these Lemke factors. This follows even
+though the partner need not have the two-pebbling property. The deduction
+and closure proof here are mathematical arguments, with Python-verified
+finite inputs and the Lean lemmas cited above. They do not imply that
+passing the parity test guarantees a legal solution.

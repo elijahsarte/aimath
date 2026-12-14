@@ -108,3 +108,29 @@ def verify_antipodes():
 
 if __name__ == "__main__":
     verify_antipodes()
+
+
+def antipode_declarations():
+    """Generate kernel checks in the format used for support-six batches."""
+    from collections import Counter
+    plans = json.loads((HERE / "antipode_plans.json").read_text(encoding="utf-8"))
+    checks = []
+    graph = square(0, 0)
+    for key, routes in plans.items():
+        root, gap = map(int, key.split("/"))
+        depth = distances(graph, root)
+        apex, = [v for v in depth if depth[v] == 6]
+        if EXPECTED[root, gap][3] != len(routes):
+            raise ValueError("Missing plans")
+        for raw, moves in routes.items():
+            stock = [(apex, 64-gap)] + [(v, 1) for v in range(64) if int(raw) >> v & 1]
+            batches = []
+            for code, count in sorted(Counter(moves).items(), key=lambda p: -depth[p[0]//64]):
+                u, v = divmod(code, 64)
+                if depth[u] != depth[v]+1:
+                    raise ValueError("Cannot batch a non-geodesic move")
+                batches.append((u, v, count))
+            checks.append(f"example : Pebbling.lemkePlanAccepts {root} {stock} {batches} = true := by decide")
+    if len(checks) != sum(counts[3] for counts in EXPECTED.values()):
+        raise ValueError("Incomplete batch coverage")
+    return "\n".join(checks)+"\n", len(checks)

@@ -700,3 +700,11 @@ reconstructs the 53-pebble stock from the exact residual mask, checks
 every source pair and edge, and requires a pebble at the target. Each
 integer move encodes 64 times its source plus its destination. At (5,5)
 there were no residual sets. Interchanging the axes also covers (5,2).
+
+Lean independently replayed all 15 residual plans for (2,5).
+antipode_declarations groups the moves by directed edge in decreasing
+source depth and emits lemkePlanAccepts examples. With warnings treated
+as errors, all 15 examples reduced to true by kernel computation.
+lemke_encoded_plan_solves converts acceptance to ordinary reachability.
+This replay certifies these placements individually. The orbit and tree
+coverage still use exact computation outside Lean.

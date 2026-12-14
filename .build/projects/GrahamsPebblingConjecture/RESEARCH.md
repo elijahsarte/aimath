@@ -708,3 +708,40 @@ as errors, all 15 examples reduced to true by kernel computation.
 lemke_encoded_plan_solves converts acceptance to ordinary reachability.
 This replay certifies these placements individually. The orbit and tree
 coverage still use exact computation outside Lean.
+
+## A characterization of the column inequality in diameter two
+
+For fixed m,t put k=A(m)+1 and s(v)=dist(t,v)+m(v). Condition (C)
+for these data is equivalent to the sum of the k largest values
+2^(−s(v)) being at least one. Indeed, if the sum is at least one,
+multiply by 2^d and bound each term by 1+B(d−s(v)). For necessity
+take d equal to the kth smallest shift. Every positive B term is then
+represented among those k sites, so their scaled sum is at least 2^d.
+There is always a minimum site, so k does not exceed the order.
+Lean proves sufficiency after clearing denominators in column_witness.
+
+For a connected graph of diameter at most two, (C) holds exactly when
+there is no cut vertex. In fact a cut vertex x in any connected graph
+gives a failure. Give x and one component of its deletion height one
+and the rest height zero. Only x is active. For a target t in the chosen
+component the largest weight is one half and the next at most one quarter.
+
+Conversely let z have height zero. At a target of height zero take just t.
+If t and z are adjacent take both. Otherwise let x be a common neighbor.
+If x has height zero take t and x. In the remaining cases x has height
+one and is active. A path from t to z avoiding x contains another active
+vertex of height one. If t has height one, t,x,z suffice with weights
+one half, one quarter, one quarter. If t has height two, t is also active,
+so we can afford four sites. Each of t,x,z contributes one quarter.
+A second common neighbor or any other neighbor of t of height at most
+one finishes the proof. Otherwise take another neighbor a of t and another
+neighbor b of z, which exist by the avoiding path. They are distinct
+because x is the unique common neighbor. Both contribute at least one
+eighth. Moreover a has height two and is active by a path of length two
+to z. This fourth active vertex permits all five sites.
+
+The graph argument is a mathematical proof. The finite checker
+column_witness.py verifies the construction on every eligible labeled
+graph of orders two through five, with 49,813 target and height cases.
+Combined with product closure this gives parity exclusion with an arbitrary
+partner and any product of such factors and the verified Lemke factors.

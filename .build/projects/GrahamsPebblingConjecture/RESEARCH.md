@@ -1058,3 +1058,16 @@ failing singleton extension and two have exactly two failing singleton
 extensions. Every two-pebble extension solves. The check expands all
 immediate successors of every failed state. Monotonicity discharges
 successors of solved states. These thresholds are exact Python results.
+
+### Mixed diameter-six targets at reserve 38
+
+For either mixed target (2,5) or (5,2) in the original Lemke square,
+38 pebbles at the opposite corner plus any thirteen marked sites away
+from the endpoints suffice. The exact census for root 12 visited
+31,589,430 states, tested 97,439,393 additions and reached 666,504
+leaves. The remaining 1,148 masks all have legal plans in mixed_plans.json.
+The mixed_reserve.py checker reruns the tree census, checks coverage,
+replays these plans and validates the coordinate swap to root 33.
+The recovered full census was checked against the rebuilt identical
+binary and every residual plan was replayed in Python. Exhaustive tree
+coverage is computational. No optimality at these two targets is claimed.

@@ -99,13 +99,20 @@ def build(name):
     # Resolve against the effective child PATH, not Windows CreateProcess parent PATH.
     lean=resolve('lean'); resolve('lake')
     subprocess.run([lean,'--version'],cwd=root,env=env,check=True)
-    with (out/'output.txt').open('w',encoding='utf-8',newline='') as f:
+    import dependency_guard as dg
+    info=dg.manifest(root)
+    import contextlib
+    with contextlib.ExitStack() as locks, (out/'output.txt').open('w',encoding='utf-8',newline='') as f:
         def emit(text):
             f.write(text); f.flush()
             # A broken live-console stream must not truncate the canonical log.
             try: sys.stdout.write(text); sys.stdout.flush()
             except (OSError, UnicodeError): pass
         def log(s): emit(s+'\n')
+        marker=None
+        if info:
+            store,env=dg.resolve(root,info,env,log); locks.enter_context(dg.held(store,log=log)); dg.provision(root,store,info,env,log)
+            marker=out/'dependency-blocked.txt'; marker.unlink(missing_ok=True); env=dg.guarded_env(root,store,env,marker,log)
         def run(args):
             args=[resolve(args[0]),*args[1:]]
             p=subprocess.Popen(args,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -117,12 +124,15 @@ def build(name):
                     if not data: break
                     emit(decoder.decode(data))
             emit(decoder.decode(b'',final=True)+'\n')
-            return p.wait()
+            rc=p.wait()
+            if marker and marker.exists(): raise dg.CacheBlocked(marker.read_text(encoding="utf-8"))
+            return rc
         def shell(command,stage):
             if os.name!='nt': return ['bash','-o','pipefail','-c',command]
             script=out/(stage+'.ps1')
             script.write_text("$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\n$OutputEncoding = [Console]::OutputEncoding\n$global:LASTEXITCODE = 0\ntry {\n"+command+"\n$ok = $?\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if (-not $ok) { exit 1 }; exit 0\n} catch { Write-Error $_ -ErrorAction Continue; exit 1 }\n",encoding='utf-8-sig')
             return ['powershell.exe','-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(script)]
+        if info: dg.prepare(root,store,info,env,run,log)
         report=None
         if identity['request'] and meta.get('python_zip'):
             patch=patch_path(ROOT,name)

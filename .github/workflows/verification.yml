@@ -80,24 +80,14 @@ jobs:
           path: .ci-work/${{ matrix.name }}/.lake/build
           key: research-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-${{ inputs.revision || github.sha }}
           restore-keys: research-build-v23-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ hashFiles(format('.ci-work/{0}/lean-toolchain', matrix.name), format('.ci-work/{0}/lake-manifest.json', matrix.name), format('.ci-work/{0}/lakefile.*', matrix.name)) }}-
-      - name: Retrieve Mathlib precompiled cache when applicable
-        id: mathlib-cache
-        continue-on-error: true
-        if: steps.shared-cache.outputs.cache-hit != 'true'
-        shell: bash
-        working-directory: .ci-work/${{ matrix.name }}
-        run: |
-          if grep -qi mathlib lake-manifest.json lakefile.lean lakefile.toml 2>/dev/null; then
-            lake exe cache get
-          fi
-      - name: Save shared Lean dependency cache before verification
-        if: steps.shared-cache.outputs.cache-hit != 'true' && steps.mathlib-cache.outcome == 'success'
+      - name: Execute guarded project verifier and capture output
+        run: python -X utf8 build_research.py build ${{ matrix.name }}
+      - name: Save shared Lean dependency cache after successful verification
+        if: success() && steps.shared-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ steps.dependencies.outputs.packages }}
           key: ${{ steps.shared-cache.outputs.cache-primary-key }}
-      - name: Execute project verifier and capture output
-        run: python -X utf8 build_research.py build ${{ matrix.name }}
       - name: Upload result even if Lean fails
         if: always()
         uses: actions/upload-artifact@v4

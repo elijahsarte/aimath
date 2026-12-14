@@ -1138,3 +1138,24 @@ layers each cost at most p to remove.
 For a leaf target in a star, choose the center alone. With b=p this
 reduces the star bound at every order to stars of at most five vertices,
 including the two-vertex core. This does not prove those remaining cases.
+
+### Kernel proof for the original Lemke graph against every clique
+
+Lean 4.37.0-rc1 accepted Pebbling.Box.original_all_cliques with warnings
+fatal. Its axiom report contained only propext, Classical.choice and
+Quot.sound. For the originalLemke definition and every finite nonempty
+clique of order n it proves the exact pebbling number 8n. This supplies
+a formal proof of a known mathematical result. In particular the base
+and exceptional-profile premises for L0 are now kernel checked.
+
+Generate AllEight.lean using python3 -X utf8 original_clique_certificate.py
+with stdout redirected to the file. Its verified SHA-256 is
+320c419004c82d422581d745cb377859fa08f97bb50ef157907ec4c3b07f4387.
+Regeneration matched byte for byte. Compile after BoxCover.lean and
+BoxRoutes.lean with the pinned Lean and project modules. This was a
+standalone audit using cached project imports. The generated proof has
+6,101 box lemmas. A box below budget is impossible. Otherwise a replayed
+lower witness covers all dominating vectors, and one recursive child per
+positive coordinate covers all remaining vectors. The only exceptional
+upper corner at exact budget forces equality. All sixteen single-pebble
+extensions of its prism stock have kernel-checked routes.

@@ -1596,3 +1596,46 @@ thresholds p≥8 under sparse failure hypotheses. It gives finite
 path tests in the discounted and single full-interval cases.
 TreeProfile.lean checks the half-threshold reserve, spare budget,
 discounted cutoff, even activation and interval block arithmetic.
+
+### Odd two-pebbling in the three prisms
+
+Write O(p,r) for the condition that E(C)=Σ ceil(C_v/2)>p forces
+two deliveries at r. The three 16-vertex prisms G_i □ K₂ satisfy
+O(16,r) at every root. This is an exact computational result.
+The matching ordinary pebbling number 16 follows from the separately
+kernel-checked all-clique theorems.
+
+Run python3 -X utf8 prism_square.py in this directory. The C++
+enumerator and Python checker covered all 24 roots up to interchange
+of layers, visiting 119,021,464 recursion nodes. For E>16 choose
+a subvector u of the ceilings with sum 17. The original stock
+dominates max(2u−1,0) coordinatewise. prism_square.cpp enumerates
+these vectors by assigning coordinates in order. Once a partial
+vector achieves two by straight transfers up a shortest-path tree,
+all larger choices of that coordinate work too. Its bounded search
+can only discard a vector by legal moves or another successful tree
+transfer. Failed and timed-out searches are retained. There were
+15,925,027 terminal tests and 531 residuals. For every residual
+prism_price.cpp constructed a plan by partitioning the multiplicities
+of the non-source sites between two delivery trees. Python replayed
+each move against the actual graph, with no outstanding residuals.
+No correctness assumption about the optimizer is needed.
+
+OddClique.lean proves that rooted sufficiency at p and O(p,r) give
+both rooted sufficiency and O at np for a clique of any order n.
+For the second result choose a column with E>p. If it is the target
+column, finish there. Otherwise keep ceiling mass p+1 by removing
+pairs. This gives two there and hence one at the target. Compress
+all other stock to the target layer, including the removed pairs.
+Every unreserved non-target column loses at most p in ceiling units
+and the reserved one loses p+1. Hence at least p pebbles arrive for
+the second delivery. Lean checked both implications with only the
+three standard axioms.
+
+Iterating from any of the three prisms gives exact order and the
+odd two-pebbling condition for its product with any finite sequence
+of nonempty cliques. In particular this includes the original three
+bases times any positive-dimensional hypercube, and gives exact
+order 32 for their products with the four-cycle. These applications
+use the computational prism premises. Extra edges in the base preserve
+the conclusion. No claim of publication priority is intended.

@@ -543,7 +543,17 @@ free pebble. Thus a strict obstruction with p pebbles requires
 
     p + |active ∪ {r}| < |V| + 2^d.
 
-At d = 0 this is impossible for p ≥ |V|. For d positive, truncate both
+At d = 0 this is impossible for p ≥ |V|. At d positive **one extra
+unit is essential**. The optimized potential is even because all pair
+costs and all optimized odd costs are even. The target value 2^d is
+even too, so a strict gap is at least two. Consequently
+
+    p + |active ∪ {r}| + 1 < |V| + 2^d.
+
+The earlier non-strict cut criterion alone would have required one
+additional active vertex at equality. The strengthened Lean theorem
+parity_of_sharp_cuts supplies exactly this correction.
+For d positive, truncate both
 heights and minima at d, which can only decrease the active set. The
 following construction also works if l is merely a lower bound on the
 closed neighborhood with h ≤ l+1. Create threshold nodes H(v,i), L(v,i)
@@ -578,7 +588,7 @@ of the specified family detects a 64-pebble failure on any of these products.
 The conclusion extends to spanning supergraphs since the new edges only
 restrict the coefficients. This is a limitation of these certificates.
 It leaves reachability open. The finite flow checks are exact Python.
-Lean checked the conditional implication parity_of_height_cuts directly
+Lean checked the conditional implication parity_of_sharp_cuts directly
 for parityPotential, including independent odd coefficients and the empty
 root, with only the three standard axioms. The finite network translation
 and the graph-specific premises have not been replayed in Lean.
@@ -623,13 +633,13 @@ above and using (C) gives
 
     A(f) + |H|(p−g) ≥ B(d).
 
-Thus the cut premise of parity_of_height_cuts holds at p|H| since every
+Thus the cut premise of parity_of_sharp_cuts holds at p|H| since every
 active vertex has its proposed lower height strictly below its height.
 No strict positive-weight parity obstruction exists at the Graham threshold
 for G times any finite product of these Lemke factors. This follows even
-though the partner need not have the two-pebbling property. The deduction
-and closure proof here are mathematical arguments, with Python-verified
-finite inputs and the Lean lemmas cited above. They do not imply that
+though the partner need not have the two-pebbling property. Lean now checks this deduction in partner_parity, with an explicit
+walk bound for the distance function and a sufficient bound expressed
+as the order plus a natural excess. The finite inputs are Python-verified. They do not imply that
 passing the parity test guarantees a legal solution.
 
 Lean now verifies the closure proof as column_product in ColumnHeights.lean.

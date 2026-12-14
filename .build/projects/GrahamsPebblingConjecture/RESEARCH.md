@@ -927,3 +927,19 @@ g+2. Either case delivers two. Thus each failed donor has ceiling cost at
 most p, leaving at least p after target compression at total mass np.
 For two common neighbors the charging proof now exhibits a witness using
 at most four pebbles. Together with the fan construction this gives k=2.
+
+### Arbitrary partners with sufficient excess
+
+CheapPartner.lean proves cheap_partner. If every placement of size at
+least p has a solving subconfiguration of size at most c at each root,
+and H has order h and sufficient size q, the product has sufficient size
+
+    (p-1)h + c(q-1) + 1.
+
+Extract disjoint witnesses in each fiber until fewer than p remain. If
+the resulting credits total at least q, independent_fiber_delivery solves.
+Otherwise the witnesses cost at most c(q-1) altogether. The codegree
+family takes p=g and c=4. For actual positive pebbling numbers this
+proves Graham whenever (g-4)(q-h) ≥ 3(h-1), without a connectivity or
+two-pebbling assumption on the partner beyond its sufficient size.
+Standalone Lean audited codegree_partner with the three standard axioms.

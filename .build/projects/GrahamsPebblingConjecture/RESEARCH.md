@@ -1376,3 +1376,49 @@ arm for these four pebbles and a different arm for its tip stock.
 Their combined stock on the latter path reaches its endpoint bound.
 This proves the claim without any assumption about the number of arms.
 It does not give the rooted bound at an arbitrary off-center vertex.
+
+### Multiple central deliveries and off-center targets
+
+Let R=1+Σ(2^h_i−1) and M=max({1}∪{2^h_i}). The bound for d≥1
+simultaneous deliveries to (r,center) is p(R+(d−1)M).
+This is a written deduction with the same computational hypotheses.
+
+Induct on d and then total length. One delivery was proved above.
+With no arms use d disjoint base blocks, and with one arm use d
+disjoint endpoint path blocks. If a tip of scale 2a=2^h has
+ceilingMass at most ap, shorten as before since M cannot increase.
+If its mass is at least 2ap, use a path block of that size for
+one delivery and induct at demand d−1 on the original spider.
+If the tip alone can serve one delivery, use the entire tip and
+shorten its arm. The threshold drops by at least p(a+M), enough.
+
+Thus every tip is costly and fails alone. As in the single-demand
+proof use two tips of scales 2a,2b to deliver one, consuming only
+their initial stocks. Shorten both and reduce demand by one.
+Their total cost is at most 2p(a+b) and the threshold drops by
+at least p(a+b+M). Previously delivered pebbles can always be
+held aside by additivity. This establishes the induction.
+
+For any two distinct arms with scales A,M, the ordinary unrooted
+pebbling number is at least AM+Σ_other(2^h_i−1). Target the A tip,
+place AM−1 on the M tip and 2^h_i−1 on each other tip. No other arm
+can first contribute to the center from its own stock. More precisely,
+each such arm returns at most as many as were sent into it, by the
+weight with values 2^(−distance to center). Hence excursions into
+those arms can be omitted, and the remaining path fails by distance.
+
+Consider a target b≥1 steps from the center on one arm, with c steps
+beyond it. Set L=2^b, N=2^c. Let M be the largest other scale and
+U the sum of scale minus one on all arms except these two. The
+central subtree after removing the target arm needs p(LM+U) for L
+deliveries, which suffice by direct routing. The b layers from the
+center's neighbor through the target must have less than pL/2 in
+failure by the path result. In particular their mass is ≤p(L−1).
+If c>0 the c layers beyond the target have less than pN as well.
+The inequality LM+N+(L−1) ≤ LNM proves Graham in this case.
+
+If c=0 and two other scales M≥B are strictly larger than L, write
+U=B−1+W. Then LM+(B−1)+(L−1) ≤ MB+(L−1), using B≥2L.
+Apply the scalar lower bound with arms M,B and remaining contribution
+L−1+W. This handles all such leaves. Leaves among the two largest
+scales (including ties) still require an argument in general.

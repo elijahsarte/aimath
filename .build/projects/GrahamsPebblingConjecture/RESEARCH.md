@@ -1023,3 +1023,20 @@ pair bound k+d+(n-2)+1 holds by quadratic_donor_pairs.
 
 Standalone Lean checked both modules with warnings fatal and reported
 only the standard axioms for both conclusions.
+
+### A prism test with at most d+3 extra pebbles
+
+PrismSeed.lean proves odd_core_seed_clique. Fix the base root, a sufficient
+size p=g+d and a vector u of nonnegative integers summing to p+1. Put
+B(x)=max(0,2u(x)-1). Only when B fails to deliver two must one check a
+prism. Place B in the donor and add arbitrary pebbles in either layer
+totalling at least min(d+3,2p-|B|), interpreting subtraction in naturals.
+If all these tests solve in the opposite layer, every clique order follows.
+
+Indeed a minimal failure with just one donor gives the 2p case. With two
+or more donors, one can send at least n+d ≥ d+3 pairs from a different
+donor to the target layer by universal_donor_pairs. The selected donor
+remains intact. Restrict to that prism and extract B by shrinking the
+vector of ceiling halves. This is conditional only on rooted base
+sufficiency and the stated prism tests. The standalone Lean audit passed
+with the standard three axioms.

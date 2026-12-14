@@ -1159,3 +1159,74 @@ lower witness covers all dominating vectors, and one recursive child per
 positive coordinate covers all remaining vectors. The only exceptional
 upper corner at exact budget forces equality. All sixteen single-pebble
 extensions of its prism stock have kernel-checked routes.
+
+### Stars of all orders for the three eight-vertex representatives
+
+For each of L0, L1 and L2, and every star H on n≥3 vertices,
+
+    π(L □ H) ≤ 8(n+1) = π(L)π(H).
+
+The argument below uses the exact Python premises in star_prism.py.
+It is a mathematical deduction with computational premises. The full
+star argument has not been checked in Lean. The upper bound also holds
+for any partner containing a spanning star. Hence Graham follows there
+whenever its pebbling number is at least n+1. Adding edges to the first
+factor preserves this conclusion on the same eight vertices.
+
+Fix the base root r. For stock D put e(D)=sum ceil(D(x)/2) and let
+b(D) count pairs, so |D|=e(D)+b(D). A leaf donor with e>8 can deposit
+one at r in the center using any one center pebble. Moreover, if it
+cannot do so with the center empty, it equals a unique exceptional B
+for this root, with mass 13, nine at one site x and four other singles.
+Indeed shrink the vector of ceilings to sum nine and take its odd core.
+If the core can deliver two internally, send one horizontally. For the
+remaining cores the exact check proves that any one extra pebble in
+either prism layer suffices. In particular an extra donor pebble also
+suffices. Some roots have no exceptional core.
+
+The center target follows from odd_core_seed_center. For a leaf target
+write T for its stock, C for the center. Start at exact mass 8(n+1).
+If |T|≥8, solve within T. Remove each other leaf of ceiling cost ≤8,
+sending its pairs into C. This loses at most eight per removed leaf.
+With m other leaves remaining the total is at least 8(m+3). All m
+donors are expensive. For m≥2 we
+never need to trim any donor. Two independently funded center deposits
+at r solve by one move to the target. All uses of independent routes
+are justified by additivity, even if their walks overlap.
+
+* For m≥3, if one donor deposits with the center empty, use two others
+  for the next deposit. One supplies a pair to activate the other.
+  Otherwise all are exceptional and one sends two of its four pairs
+  to supply separate singletons for two other donors.
+* For m=2, two center pebbles suffice. If there is exactly one, the
+  donors total at least 32 since |T|≤7. One has at least 16 and delivers
+  two internally by splitting into two stocks of eight. Use the center
+  pebble for the other. With no center pebbles the donors total at least
+  33. Unless both deposit independently, one is exceptional of mass 13,
+  so the other has at least 20. Reserve a pair from it to seed the
+  exceptional donor, retaining at least 16 for its own deposit.
+* For m=0, the target and center solve by the prism bound at 16, which
+  follows by compressing a cheap donor or applying the core check.
+* For m=1 write D for the only donor. Trim the combined placement to
+  exactly 32. If e(D)≤16, send all its pairs to the center, leaving at
+  least 16 in the target prism. Otherwise b(D)≥e(D)-8≥9. Extract any
+  eight pairs. Their sixteen pebbles fund one center deposit. The
+  remainder D' has e(D')=e(D)-8≥9. It funds another deposit unless
+  D'=B, C is empty and T has no pair (a target pair can seed C).
+
+  In a failure this last conclusion holds for every extraction. The
+  original pairs must therefore all be at the same site x. Indeed if
+  two sites have pairs, choose one pair at each and seven further pairs
+  avoiding those two. Replacing the eighth extracted pair by the other
+  gives two distinct remainders, contradicting uniqueness. B has four
+  pairs at x. Thus D has twelve pairs all at x and mass 29. The target
+  has three singles. Instead send all twelve pairs to x in the center.
+  The exact checker solves this prism for all 56 target triples at
+  each of the four exceptional graph/root combinations.
+
+Finally a star needs at least n+1 pebbles at a leaf. Put three on a
+different leaf and one on each other leaf except the target. The only
+possible first move leaves no pair. For the upper bound, with n+1
+pebbles and an empty target, the center stock plus the pairs available
+from the other n-2 leaves is at least two. The center target is easier
+by the same count. Thus its pebbling number is exactly n+1.

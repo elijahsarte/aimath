@@ -821,3 +821,28 @@ smaller positive sentinel, since truncation preserves these inequalities.
 The minimum over all masks gives the lower bound. Python independently
 replays 49 moves in each graph at the matching upper bound. The tables
 are computational certificates, not kernel replays.
+
+## Every target can require a lateral move at mass 64
+
+For each of the 64 targets r of the original square there is a 64-pebble
+placement that admits no strictly distance-decreasing solution but has a
+solution with exactly one lateral move and no increasing move. In particular
+a proof restricted to greedy routes cannot settle even one of these targets.
+
+Let a be at distance k from r, and I the vertices lying on shortest paths
+from a to r. Put 2^k−2 pebbles at a, leave the rest of I empty and put
+singletons outside I to bring the total to 64. A decreasing edge leaving
+a vertex in I stays in I. Consequently the outside singletons can never
+move in a greedy solution. Inside I use weights 2^(k−distance to r).
+The initial weight is two short and no decreasing move increases it.
+Lean checks this invariant in descending_obstruction.
+
+The checker greedy_gap.py finds a detour a,x,y,z. The first step is
+lateral, the next two decrease distance, x and y are outside I and
+marked, and z is in I. The three moves therefore cost just two pebbles
+at a and leave one at z. The remaining 2^k−4 at a supply 2^(k−2)−1
+more at z along a shortest two-edge path. Their union reaches r.
+The chosen k values are three at one root, four at 36 and five at 27.
+The checker verifies the geometry, weight inequalities and exact stocks
+at all roots. Lean separately accepted all 64 generated detour plans via
+lemkePlanAccepts and audited the invariant with the three standard axioms.

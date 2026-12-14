@@ -1464,3 +1464,66 @@ All deliveries using the shortened arms act on untouched stock.
 
 For an interior target, delete the segment beyond it and apply this
 leaf bound to the rest, or use the earlier interior argument.
+
+### Caterpillars of arbitrary diameter
+
+For the same representatives and spanning supergraphs, Graham holds
+against every caterpillar (a tree whose non-leaves lie on a path).
+This written deduction uses the preceding exact profile and path
+results. SiblingReserve.lean checks the allocation and spare-pair
+steps. The whole proof is not kernel certified.
+
+First consider m≥2 donor leaves sharing a parent. Let B_i count pairs
+in each, e_i=ceilingMass(D_i)−p>0, so B_i≥e_i. If Σe_i>kp,
+they can supply k+1 pebbles at the base root in the parent layer.
+Indeed designate i and allocate kp pairs with q_j≤e_j and q_i<e_i
+by sibling_allocation. Send the pairs to the parent, partition them
+into k blocks of p and solve each. If the remaining donor i cannot
+supply a further delivery by itself, its positive excess makes it
+exceptional. Therefore B_i=q_i+4 and e_i=q_i+1. In a failure this
+argument applies to every designation. Thus B_j=e_j+3 for all j.
+With any one designation, a different donor has at least three pairs
+left by sibling_spare. Two of them give two arbitrary parent pebbles,
+activating the exceptional donor. This proves the assertion.
+
+Take a path indexed 0 through h with s extra leaves attached at
+internal vertices. At target 0 the bound is p(2^h+s). Induct on the
+order, using the path result if s=0. An extra leaf of ceilingMass
+at most p can be compressed and deleted. This also works for the
+last path vertex if it has a sibling, by exchanging their roles.
+Put d=2^(h−1). If the m leaves at h−1 (including vertex h) have
+total ceilingMass ≤p(d+m−1), compress and delete them all. This
+leaves a path through h−1 with s−m+1 extras and exactly the required
+budget or more. Otherwise for m≥2 the preceding result with k=d−1
+gives d deliveries at h−1, solving by direct routing.
+
+For m=1 the last layer has ceilingMass >dp. Unless it supplies d
+deliveries at h−1, spider_reserve gives it mass ≥2dp−4. Take any
+extra leaf attached at j. It has ceilingMass >p. If it cannot
+serve one delivery at j, it supplies four arbitrary pebbles there
+by spider_reserve at k=0, completing the path budget. If it can,
+use the last layer for 2^j−1 further deliveries to j by disjoint
+path blocks. Their cost is p(2^h−2^(h−j)), within the available
+mass. This completes the one-sided induction.
+
+Now take a diameter path of length H and s extra leaves. The scalar
+number is at least 2^H+s by placing one on each extra leaf and
+2^H−1 at the far endpoint. A leaf excursion cannot return more
+than was sent in. For an internal path target splitting the diameter
+into lengths a,b, use the two one-sided bounds, deleting cheap extras
+at the target or using an expensive extra that delivers directly.
+More explicitly, extras attached to the target can simply be treated
+as separate one-edge sides, but their individual bounds cost 2p.
+To avoid this loss, first remove all such leaves of ceilingMass ≤p.
+If one remains, it either solves or is exceptional, of mass p+5.
+Two remaining leaves solve by the sibling result. With just one,
+the spare 5 is covered by the slack p(2^(a+b)−2^a−2^b) if either
+length exceeds one. If both equal one the graph is a star.
+
+For an extra leaf target attached at the split, if min(a,b)=1,
+exchange it with the corresponding diameter endpoint. Otherwise
+use the two paths starting at the target and continuing along each
+side, assigning the other extras at the split to just one path.
+Their one-sided budgets sum to p(2^(a+1)+2^(b+1)+s−1), at most
+p(2^(a+b)+s) since a,b≥2. The overlap can only help this counting
+argument. Thus every target is covered.

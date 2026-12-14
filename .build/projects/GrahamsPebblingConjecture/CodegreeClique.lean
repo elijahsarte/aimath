@@ -69,35 +69,42 @@ theorem RootCodegree.fan {G : SimpleGraph V} {r : V} {k : ℕ}
     · exact (first z h).elim (fun e => e.symm ▸ hx) (fun h => (clean (h.1.symm ▸ ar) h.2).2)
     · exact (second z h).elim (fun e => e.symm ▸ hy) (fun h => (clean (h.1.symm ▸ br) h.2).2)
 
-theorem RootCodegree.base {G : SimpleGraph V} {r : V} {k : ℕ}
+theorem RootCodegree.cheap {G : SimpleGraph V} {r : V} {k : ℕ}
     (deg : RootCodegree G r k) (hk : 2 ≤ k) (C : Config V)
-    (size : Fintype.card V ≤ ∑ v, C v) : Solvable G C r := by
+    (size : Fintype.card V ≤ ∑ v, C v) :
+    ∃ D : Config V, D ≤ C ∧ (∑ x, D x) ≤ 4 ∧ Solvable G D r := by
   classical
   by_contra bad
-  have zero : C r = 0 := Nat.eq_zero_of_not_pos (fun h => bad (root_present h))
+  have zero : C r = 0 := by
+    by_contra! pos
+    refine bad ⟨pile r 1, ?_, by simp [pile], Produces.of_le le_rfl⟩
+    intro z
+    by_cases e : z = r <;> simp [pile,e]
+    omega
+  have join (a : V) : pile a 1 + pile a 1 = pile a 2 := by
+    ext z
+    by_cases e : z = a <;> simp [pile,e]
   let P := fun x a => 2 ≤ C x ∧ G.Adj x a ∧ G.Adj a r
   have hole {x a} (h : P x a) : C a = 0 := by
     obtain ⟨hx,e,f⟩ := h
     by_contra! pos
-    apply bad
-    apply occupied_walk_solves (.cons e (.cons f .nil)) _ hx
-    · intro v hv
-      simp [List.dropLast] at hv
-      rcases hv with rfl|rfl <;> omega
-    · have ne : x ≠ r := by intro eq; subst x; omega
-      simp [SimpleGraph.Walk.isPath_def,e.ne,f.ne,ne]
+    refine bad ⟨pile x 2 + pile a 1, ?_, by simp [Pi.add_apply,sum_add_distrib,pile], ?_⟩
+    · intro z
+      have := e.ne
+      by_cases i : z = x <;> by_cases j : z = a <;> simp [pile,i,j] <;> grind
+    · have route := (Produces.move e).add (Produces.of_le (le_refl (pile a 1)))
+      rw [join] at route
+      exact route.trans (Produces.move f)
   have clash {x y a} (h : P x a) (j : P y a) : x = y ∧ C x ≤ 3 := by
     by_contra fail
-    apply bad
-    apply two_paths_cross_hole (.cons h.2.1 .nil) (.cons j.2.1 .nil) _ _ _ _
-      h.1 j.1 _ h.2.2
-    · simp [SimpleGraph.Walk.isPath_def,h.2.1.ne]
-    · simp [SimpleGraph.Walk.isPath_def,j.2.1.ne]
-    · simp
-    · have := h.1
+    refine bad ⟨pile x 2 + pile y 2, ?_, by simp [Pi.add_apply,sum_add_distrib,pile], ?_⟩
+    · intro z
+      have := h.1
       have := j.1
-      simp; grind
-    · grind
+      by_cases i : z = x <;> by_cases u : z = y <;> simp [pile,i,u] <;> grind
+    · have route := (Produces.move h.2.1).add (Produces.move j.2.1)
+      rw [join] at route
+      exact route.trans (Produces.move h.2.2)
   let w := fun x a => if P x a then 1 else 0
   have charge (x : V) : C x + (∑ y, w y x) + (if x = r then 1 else 0) ≤
       1 + ∑ a, w x a := by
@@ -123,9 +130,7 @@ theorem RootCodegree.base {G : SimpleGraph V} {r : V} {k : ℕ}
     by_cases pair : 2 ≤ C x
     · have far : ¬ G.Adj x r := by
         intro e
-        apply bad
-        apply Produces.trans _ (Produces.move e)
-        apply Produces.of_le
+        refine bad ⟨pile x 2, ?_, by simp [pile], Produces.move e⟩
         intro z
         by_cases hz : z = x <;> simp [pile,hz,pair]
       obtain ⟨A,card,adj⟩ := deg x eq far
@@ -145,6 +150,12 @@ theorem RootCodegree.base {G : SimpleGraph V} {r : V} {k : ℕ}
     mul_one] at total
   rw [sum_comm (f := fun x y => w y x)] at total
   omega
+
+theorem RootCodegree.base {G : SimpleGraph V} {r : V} {k : ℕ}
+    (deg : RootCodegree G r k) (hk : 2 ≤ k) (C : Config V)
+    (size : Fintype.card V ≤ ∑ v, C v) : Solvable G C r := by
+  obtain ⟨_,le,_,route⟩ := deg.cheap hk C size
+  exact (Produces.of_le le).trans route
 
 theorem codegree_clique_exact [Nonempty V] [Nonempty I] {G : SimpleGraph V} {k : ℕ}
     (deg : ∀ r, RootCodegree G r k) (hk : 2 ≤ k) (upper : k ≤ Fintype.card V)

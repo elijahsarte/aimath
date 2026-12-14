@@ -909,3 +909,21 @@ empty, choose a first route avoiding the second source as intermediate,
 then a second route avoiding the first route's final neighbor. Always
 take direct edges when available. This prevents the second intermediate
 from coinciding with the first source as well.
+
+### Removing the clique order restriction
+
+CheapClique.lean proves common_two_all_cliques for every nonempty finite
+clique. Each nonedge of the nonempty base must have two common neighbors.
+Standalone Lean audited the conclusion with only the three standard axioms.
+This is a formal specialization related to the known odd-two-pebbling
+route for complete multipartite factors, with no claim of literature priority.
+
+More generally suppose p ≥ g, each placement of size at least p contains
+a solving subconfiguration of mass at most k+2, and DenseDouble holds at
+k. A donor of ceiling cost above p has mass plus odd count at least 2p+2.
+If its mass is at least p+k+2, pay for one solution and solve again on the
+remainder. Otherwise it has more than g-k occupied sites and mass at least
+g+2. Either case delivers two. Thus each failed donor has ceiling cost at
+most p, leaving at least p after target compression at total mass np.
+For two common neighbors the charging proof now exhibits a witness using
+at most four pebbles. Together with the fan construction this gives k=2.

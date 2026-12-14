@@ -1655,3 +1655,22 @@ The checker used only the three standard axioms.
 Lean also finished the individual decision proofs for the 937
 target-nine templates in reserve9_prefix.json at their required
 supports. Coverage by symmetry and expansion is computational.
+
+### Nine-vertex prisms and the first nontrivial tree
+
+PRISM_ODD.md explains the application of prism_residual. The
+prism_nine.py check passed twice, including the final count guards.
+At 171 roots it found 86 cores and checked 39,936 candidate prism
+stocks. Of these, 10,518 needed more than the all-pairs transfer.
+Splitting off five retained pairs reduced the final list to 502,
+all solved by individually replayed two-delivery plans. Thus the
+19 representative prisms and the 306 spanning supergraph prisms
+have the odd condition at 18. This conclusion is computational.
+The internal extension check first_tree.py also passed all 32
+eight-vertex tests.
+
+FIRST_TREE.md extends the odd condition to each of these families
+and the eight-vertex bases after multiplication by any nontrivial
+tree or connected block graph. It gives the product bound for
+arbitrary sequences of these factors using ODD_TREE.md. The first
+factor argument is a written proof with computational premises.

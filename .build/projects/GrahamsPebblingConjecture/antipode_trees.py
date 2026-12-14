@@ -1,4 +1,5 @@
 """Legal geodesic purchase trees on the original Lemke square."""
+import json
 from pathlib import Path
 from random import Random
 from subprocess import run
@@ -48,26 +49,61 @@ def build(binary):
          str(HERE / "antipode_trees.cpp"), "-o", str(binary)], check=True)
 
 
-def verify(binary, root, gap, support):
-    result = run([str(binary)], text=True, input=instance(root, gap, support),
-                 capture_output=True, check=True)
-    lines = result.stdout.splitlines()
+def replay_residuals(lines, root, gap, support, plans):
+    graph = square(0, 0)
+    apex, = [v for v, d in distances(graph, root).items() if d == 6]
+    seen = set()
+    for line in lines:
+        label, raw = line.split()
+        mask = int(raw)
+        if (label != "residual" or raw in seen or not 0 < mask < 2**64
+                or mask.bit_count() != support or mask & ((1 << root) | (1 << apex))):
+            raise ValueError("Invalid residual")
+        seen.add(raw)
+        stock = [(mask >> v) & 1 for v in range(64)]
+        stock[apex] = 64-gap
+        for move in plans[raw]:
+            if type(move) is not int or not 0 <= move < 4096:
+                raise ValueError("Invalid move encoding")
+            u, v = divmod(move, 64)
+            if v not in graph[u] or stock[u] < 2:
+                raise ValueError(("Illegal move", raw, u, v))
+            stock[u] -= 2
+            stock[v] += 1
+        if not stock[root]:
+            raise ValueError(("Target missed", raw))
+    if seen != set(plans):
+        raise ValueError("Residual coverage")
+
+
+def check_output(output, root, gap, support):
+    lines = output.splitlines()
     label, *counts = lines[-1].split()
     if label != "total" or len(counts) != 4:
         raise ValueError("Census incomplete")
     visits, trials, leaves, failures = map(int, counts)
+    if failures != len(lines)-1 or (visits, trials, leaves, failures) != EXPECTED[root, gap]:
+        raise ValueError(("Unexpected search coverage", root, gap, counts))
+    plans = json.loads((HERE / "antipode_plans.json").read_text(encoding="utf-8"))
+    replay_residuals(lines[:-1], root, gap, support, plans.get(f"{root}/{gap}", {}))
     print(root, gap, support, visits, trials, leaves, failures, flush=True)
-    if failures or len(lines) != 1:
-        raise ValueError(("Unresolved", lines[:3]))
-    return visits, trials, leaves
+
+
+EXPECTED = {
+    (9, 22): (4192720, 11795435, 67788, 0),
+    (12, 24): (4730151, 10346971, 54874, 15),
+    (36, 24): (935157, 1958163, 5065, 0),
+}
 
 
 def verify_antipodes():
     with TemporaryDirectory() as tmp:
         binary = Path(tmp) / "trees"
         build(binary)
-        if verify(binary, 9, 22, 13) != (4192720, 11795435, 67788):
-            raise ValueError("Unexpected search coverage")
+        for root, gap in EXPECTED:
+            result = run([str(binary)], text=True, input=instance(root, gap, 13),
+                         capture_output=True, check=True)
+            check_output(result.stdout, root, gap, 13)
 
 
 if __name__ == "__main__":

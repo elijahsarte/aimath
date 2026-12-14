@@ -690,3 +690,13 @@ tested 11,795,435 candidate additions. All 67,788 sets submitted to the
 longer tree list were solved. The checked 55-pebble statement implies
 that any 64-pebble failure at (2,2) with support at least 14 has at
 most 41 pebbles at (5,5). Smaller supports are already covered.
+
+For targets (2,5) and (5,5), **40 at the antipode plus 13 arbitrary
+marked sites** suffice. The antipodes are (5,2) and (2,2), respectively.
+The two runs visited 4,730,151 and 935,157 states, respectively. At
+(2,5) the 500 fixed trees left 15 sets. Each is resolved by a separate
+legal move sequence in antipode_plans.json. The checker independently
+reconstructs the 53-pebble stock from the exact residual mask, checks
+every source pair and edge, and requires a pebble at the target. Each
+integer move encodes 64 times its source plus its destination. At (5,5)
+there were no residual sets. Interchanging the axes also covers (5,2).

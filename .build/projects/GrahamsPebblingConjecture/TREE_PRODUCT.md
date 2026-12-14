@@ -142,3 +142,20 @@ one at (r,v). In the latter case use 2^j−1 disjoint path blocks
 from the far stock to v, costing p(2^H−2^(H−j))≤p·2^H−4.
 Route the resulting 2^j to the target. Both outcomes contradict
 failure, proving the claim.
+
+## Multiple deliveries
+
+For every d≥1 the same proof gives the rooted bound
+p(R+(d−1)2^H) for d pebbles at the same product target. The scalar
+factor is sharp by the equality examples with y=d−1. Fix d throughout
+minimal-counterexample pruning. A singleton uses d base blocks. The
+height falls by one exactly when all deepest leaves are deleted, so
+the strict inequality for F becomes precisely (3). Proper-subset and
+side-branch inequalities are unchanged. The deepest-leaf lemma now
+gives all d deliveries or, on a unique longest path, d−1 deliveries
+and the same residual mass p·2^H−4 or more. Hold those deliveries
+aside and repeat the last paragraph of the single-demand proof.
+
+TreeCombine.lean checks the full finite-set deficit dichotomy, with
+k=d−1. It takes the per-branch inequalities as hypotheses. The tree
+recursion and the move construction above remain written mathematics.

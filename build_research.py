@@ -2,7 +2,7 @@
 import hashlib,json,os,re,shutil,subprocess,sys,zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent/'.build'))
-from actions_repo import NAMES,manifest,source_path,read_json,request_path,patch_path,write_json
+from actions_repo import ALL_NAMES as NAMES,manifest,source_path,read_json,request_path,patch_path,write_json
 from cloud_files import snapshot,pack,filehash
 ROOT=Path(__file__).resolve().parent
 

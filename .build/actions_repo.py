@@ -2,18 +2,19 @@
 import json, os, shutil, subprocess, threading, hashlib, re, tempfile
 from pathlib import Path
 from cloud_files import snapshot, linked, filehash, allowed
-NAMES=('BlochsConstant','GoldmanConjecture','HadamardMaximalDeterminant','GrahamsPebblingConjecture')
+NAMES=('BlochsConstant','GoldmanConjecture','HadamardMaximalDeterminant')
+ALL_NAMES=(*NAMES,'OverfullConjecture')
 LOCK=threading.RLock()
 ROOT=Path(__file__).resolve().parent
 
 def classify(c):
     text=(c.get('name','')+' '+c.get('local','')).casefold()
-    matches=[n for n, terms in zip(NAMES,('bloch','goldman','hadamard','pebbling')) if terms in text or (terms=='goldman' and 'goodman' in text)]
+    matches=[n for n, terms in zip(ALL_NAMES,('bloch','goldman','hadamard','overfull')) if terms in text or (terms=='goldman' and 'goodman' in text)]
     return matches[0] if len(matches)==1 else None
 
 def run(args,cwd=None,timeout=180):
-    r=subprocess.run([str(x) for x in args],cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),env={**os.environ,'GIT_TERMINAL_PROMPT':'0'})
-    if r.returncode: raise RuntimeError(f'{args[0]} {args[1]} failed ({r.returncode}): '+r.stderr.decode(errors='replace')[-4000:])
+    r=subprocess.run([str(x) for x in args],cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'Never'})
+    if r.returncode: raise RuntimeError(f'{args[0]} {args[1]} failed ({r.returncode}): '+re.sub(r'(https?://)[^\s/@]+@',r'\1[redacted]@',(r.stderr+r.stdout).decode(errors='replace'))[-4000:])
     return r.stdout.decode('utf-8',errors='replace').rstrip('\r\n')
 
 def git(repo,*args): return run(['git','-C',repo,*args],timeout=900 if args and args[0] in ('push','pull','fetch') else 180)
@@ -25,6 +26,10 @@ def write_json(p,x):
     p=Path(p); p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps(x,indent=2,sort_keys=True)+'\n',encoding='utf-8')
 
 def source_path(repo,name,rel):
+    # The existing Overfull repository is self-contained. Preserve that layout.
+    # Older split-layout Overfull installations remain supported.
+    if name=='OverfullConjecture' and (Path(repo)/name/'lean-toolchain').is_file():
+        return Path(repo)/name/rel
     # Lake configuration is build support, even though lakefile.lean is Lean syntax.
     return Path(repo)/(name if rel.lower().endswith('.lean') and rel!='lakefile.lean' else '.build/projects/'+name)/rel
 

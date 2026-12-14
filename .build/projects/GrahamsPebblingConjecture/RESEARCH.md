@@ -943,3 +943,20 @@ family takes p=g and c=4. For actual positive pebbling numbers this
 proves Graham whenever (g-4)(q-h) ≥ 3(h-1), without a connectivity or
 two-pebbling assumption on the partner beyond its sufficient size.
 Standalone Lean audited codegree_partner with the three standard axioms.
+
+### Minimum reserve census for archived residuals
+
+reserve_census.py recomputed every split inequality and replayed an
+optimal route for each of the 309 masks in the archived sets. The exact
+Python/C++ counts by minimum source mass are below. These histograms
+concern only the residual masks from each specified tree search.
+
+| root / gap | 28 | 30 | 32 | 34 | 36 | 38 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 / 24 | 0 | 13 | 23 | 88 | 120 | 27 |
+| 12 / 24 | 0 | 1 | 2 | 11 | 1 | 0 |
+| 36 / 26 | 4 | 8 | 7 | 4 | 0 | 0 |
+
+The 27 masks in the last column rule out a universal reserve below 38
+at root 9 for thirteen marks. Establishing sufficiency at 38 also needs
+coverage of the sets pruned earlier at reserve 40.

@@ -17,8 +17,12 @@ MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Su
            "RelayDiscount", "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements",
            "ApexPackets", "LinearDemands", "PacketCovers", "CoreWeights", "ManyPacketDiscounts",
            "PartitionScores", "ShallowRelays", "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting",
-           "ForestStocks", "LemkeRootedBounds")
+           "ForestStocks", "LemkeRootedBounds", "Assembly", "ColumnHeights", "ColumnWitness", "TreeOffers")
 THEOREMS = (
+    "Assembly.sound", "Assembly.substitute", "assembly_iff_solvable",
+    "column_product", "sufficient_height_cost", "partner_height_cost", "sharp_active_bound",
+    "no_gap_of_sharp_cuts", "parity_of_sharp_cuts", "partner_parity", "column_witness",
+    "tree_offer_sound", "tree_offer_solves",
     "dyadic_le_iff", "dyadic_lip", "dyadic_sum", "dyadic_gap",
     "dyadic_mono", "dyadic_active_bound", "no_gap_of_height_cuts", "parity_of_height_cuts",
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
@@ -96,7 +100,8 @@ def snapshot():
         if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
                      path.read_text(encoding="utf-8"), flags=re.MULTILINE):
             raise ValueError(f"Unapproved declaration or proof escape in {path.name}")
-    support = {"finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
+    support = {"column_heights.py", "column_witness.py", "antipode_trees.cpp", "antipode_trees.py",
+               "antipode_plans.json", "finite_checks.py", "eight_checks.py", "nine_checks.py", "lemke9.txt",
                "support_checks.py", "six_cut_checks.py", "seven_cut_checks.py", "square_cut_search.py",
                "nine_cut_checks.py", "square_paths.py", "potential_checks.py",
                "ten_cut_checks.py", "ten_cut_accelerated.py", "ten_cut_acceleration.c", "wide_cut_frontier.py",
@@ -181,7 +186,10 @@ def main():
             print(f"Kernel checked {module} without warnings", flush=True)
         audit = output / "Audit.lean"
         checks, count = witness_declarations()
-        audit.write_text("import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
+        from antipode_trees import antipode_declarations
+        routes, route_count = antipode_declarations()
+        audit.write_text("import Assembly\nimport ColumnWitness\nimport TreeOffers\n"
+                         "import NearClique\nimport PathTransfers\nimport LemkeReplay\nimport RelayDiscount\n"
                          "import CoreFeeding\nimport Dyadic\nimport Potential\nimport LargeSupportRouting\nimport PlanRequirements\n"
                          "import ApexPackets\nimport LinearDemands\nimport PacketCovers\nimport CoreWeights\n"
                          "import ManyPacketDiscounts\n"
@@ -189,7 +197,7 @@ def main():
                          "import LemkeFiberConnectivity\nimport SplitExitRouting\nimport ForestStocks\n"
                          "import LemkeRootedBounds\n"
                          + "".join(f"#print axioms Pebbling.{name}\n"
-                         for name in THEOREMS) + checks, encoding="utf-8")
+                         for name in THEOREMS) + checks + routes, encoding="utf-8")
         report = run(lean + ["-j", "2", "-DwarningAsError=true", str(audit)], output, env, strict=True)
         for name in THEOREMS:
             match = re.search(rf"'Pebbling\.{name}' (?:depends on axioms:\s*\[([^]]*)\]|"
@@ -200,7 +208,7 @@ def main():
             if not axioms <= STANDARD_AXIOMS:
                 raise ValueError(f"Unexpected axioms for {name}: {axioms}")
         print(report)
-        print(f"Kernel replayed {count} concrete support-six move plans without warnings", flush=True)
+        print(f"Kernel replayed {count} concrete support-six move plans and {route_count} antipodal plans without warnings", flush=True)
     if before != snapshot():
         raise RuntimeError("Research inputs changed during verification")
     print(f"Verified {len(MODULES)} modules, {len(THEOREMS)} named results, and source integrity "

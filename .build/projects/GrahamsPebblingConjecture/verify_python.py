@@ -78,6 +78,12 @@ def verify_all(accelerate_cuts=False):
     verify_partition_covers()
     verify_rooted_capped_covers()
     verify_potential()
+    from column_heights import verify_columns
+    from column_witness import verify_witnesses
+    from antipode_trees import verify_antipodes
+    verify_columns()
+    verify_witnesses()
+    verify_antipodes()
 
 
 if __name__ == "__main__":

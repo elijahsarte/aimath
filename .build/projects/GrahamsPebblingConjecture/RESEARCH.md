@@ -758,3 +758,21 @@ moves are retained in order because some are not geodesic. The result
 excludes antipodal stock at least 40 at all eccentricity-six roots of
 a 64-pebble failure by combining this proof with support through 13.
 The new tree results use no outside upper bound.
+
+## Reducing the reserve at (5,5)
+
+At (5,5) only **38** pebbles at (2,2) and 13 arbitrary other
+occupied sites distinct from the target and source are required.
+The completed census for saving 26 visited 13,459,671 states, tested
+46,344,101 additions, and checked 91,329 terminal subsets. The 23
+residual placements are included in antipode_plans.json. Independent
+Python replay checked their legal moves. With the previous small-support
+results this reduces the allowed stock at (2,2) in a 64-pebble failure
+at (5,5) to at most 37.
+
+The cumulative build now includes the separate column, witness, assembly
+and purchase proofs and all 309 antipodal move checks. The new replay
+orders moves by the dependencies of the directed move graph. Acyclicity
+is checked before batching, so all incoming moves precede outgoing moves
+at a vertex, including for an edge within a distance layer. The full
+gate must complete before claiming cumulative certification.

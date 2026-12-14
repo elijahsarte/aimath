@@ -92,7 +92,7 @@ def check_output(output, root, gap, support):
 EXPECTED = {
     (9, 24): (11013608, 25654451, 657105, 271),
     (12, 24): (4730151, 10346971, 54874, 15),
-    (36, 24): (935157, 1958163, 5065, 0),
+    (36, 26): (13459671, 46344101, 91329, 23),
 }
 
 
@@ -111,8 +111,9 @@ if __name__ == "__main__":
 
 
 def antipode_declarations():
-    """Batch geodesic moves by layer, otherwise keep the original order."""
+    """Batch identical moves in a topological order of their directed edges."""
     from collections import Counter
+    from graphlib import TopologicalSorter
     plans = json.loads((HERE / "antipode_plans.json").read_text(encoding="utf-8"))
     checks = []
     graph = square(0, 0)
@@ -124,13 +125,12 @@ def antipode_declarations():
             raise ValueError("Missing plans")
         for raw, moves in routes.items():
             stock = [(apex, 64-gap)] + [(v, 1) for v in range(64) if int(raw) >> v & 1]
-            batches = []
-            for code, count in sorted(Counter(moves).items(), key=lambda p: -depth[p[0]//64]):
-                u, v = divmod(code, 64)
-                if depth[u] != depth[v]+1:
-                    batches = [(code//64, code%64, 1) for code in moves]
-                    break
-                batches.append((u, v, count))
+            dependencies = TopologicalSorter()
+            for code in moves:
+                dependencies.add(code % 64, code // 64)
+            rank = {v: i for i, v in enumerate(dependencies.static_order())}
+            batches = [(code // 64, code % 64, count) for code, count in
+                       sorted(Counter(moves).items(), key=lambda p: rank[p[0] // 64])]
             checks.append(f"example : Pebbling.lemkePlanAccepts {root} {stock} {batches} = true := by decide")
     if len(checks) != sum(counts[3] for counts in EXPECTED.values()):
         raise ValueError("Incomplete batch coverage")

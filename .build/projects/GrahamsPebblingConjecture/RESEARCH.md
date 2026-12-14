@@ -1527,3 +1527,13 @@ side, assigning the other extras at the split to just one path.
 Their one-sided budgets sum to p(2^(a+1)+2^(b+1)+s−1), at most
 p(2^(a+b)+s) since a,b≥2. The overlap can only help this counting
 argument. Thus every target is covered.
+
+### Arbitrary tree partners
+
+TREE_PRODUCT.md extends these arguments to every finite tree, at the
+rooted threshold, via the deepest-leaf lemma. This is a written proof
+conditioned on the finite profile and path inputs above. TreeQuota.lean
+checks the deficit and spare-stock calculations. Running tree_check.py
+independently checked 23,520 pruning subsets on the rooted shapes through
+order eleven and 1,192,074 quota states. These checks do not constitute
+Lean verification of the tree theorem.

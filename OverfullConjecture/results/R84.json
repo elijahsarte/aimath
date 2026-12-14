@@ -1,0 +1,2026 @@
+{
+  "cover": {
+    "colorings": 4260589,
+    "covered": 19,
+    "covered_colorable": 48700835,
+    "covered_disconnected": 0,
+    "covered_overfull": 0,
+    "graphs": 48700835,
+    "labeled": 805545059510,
+    "ordered": 144033880,
+    "partial_complete": true,
+    "partial_full_ordered": 786240,
+    "partial_graphs": 9503316,
+    "partial_incidence_masks": 19,
+    "partial_incidence_orbits": 6,
+    "partial_profile": [
+      2,
+      3,
+      3,
+      3
+    ],
+    "partial_total_graphs": 9503316,
+    "partial_total_incidence_masks": 19,
+    "r76_components": 3,
+    "r76_graphs": 1417541,
+    "r76_profile": [
+      2,
+      4,
+      4,
+      4,
+      4
+    ],
+    "r76_total_components": 7,
+    "r76_total_graphs": 5738214,
+    "r77_complete": true,
+    "r77_components": 7,
+    "r77_graphs": 4320673,
+    "r77_profile_graphs": 5738214,
+    "r78_complete": true,
+    "r78_components": 2,
+    "r78_graphs": 7397720,
+    "r78_profile": [
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "r78_total_components": 2,
+    "r78_total_graphs": 7397720,
+    "r79_complete": false,
+    "r79_components": 6,
+    "r79_graphs": 2744570,
+    "r79_profile": [
+      3,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "r79_total_components": 13,
+    "r79_total_graphs": 13867046,
+    "r80_complete": false,
+    "r80_components": 9,
+    "r80_graphs": 3899976,
+    "r80_profile_graphs": 6644546,
+    "r81_complete": true,
+    "r81_components": 13,
+    "r81_graphs": 7222500,
+    "r81_profile_graphs": 13867046,
+    "r82_complete": false,
+    "r82_components": 1,
+    "r82_graphs": 425682,
+    "r82_profile": [
+      3,
+      3,
+      4,
+      4,
+      4
+    ],
+    "r82_total_components": 7,
+    "r82_total_graphs": 36583088,
+    "r83_blocks": 40,
+    "r83_graphs": 1427433,
+    "r83_low": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "r83_profile_graphs": 1853115,
+    "r83_total_blocks": 92,
+    "r84_blocks": 92,
+    "r84_graphs": 4743612,
+    "r84_profile_graphs": 6596727,
+    "r84_triangle_complete": true,
+    "r84_triangle_graphs": 6171045,
+    "required": 29,
+    "structural_exclusions": 5
+  },
+  "rows": [
+    {
+      "burnside": {
+        "fixed_sum": 5576,
+        "group": 4,
+        "histogram": {
+          "172": 2,
+          "42": 1,
+          "5190": 1
+        },
+        "orbits": 1394
+      },
+      "colorings": 1394,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 31140,
+      "labeled": 627782400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1394,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        2,
+        5,
+        10,
+        18,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 5576,
+        "group": 4,
+        "histogram": {
+          "172": 2,
+          "42": 1,
+          "5190": 1
+        },
+        "orbits": 1394
+      },
+      "colorings": 1394,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 31140,
+      "labeled": 627782400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1394,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        3,
+        4,
+        10,
+        18,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 5576,
+        "group": 4,
+        "histogram": {
+          "172": 2,
+          "42": 1,
+          "5190": 1
+        },
+        "orbits": 1394
+      },
+      "colorings": 1394,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 15570,
+      "labeled": 313891200,
+      "legacy": 0,
+      "masks": 3,
+      "matching": 1394,
+      "ordered": 60480,
+      "seed": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        4,
+        24,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 5576,
+        "group": 4,
+        "histogram": {
+          "172": 2,
+          "42": 1,
+          "5190": 1
+        },
+        "orbits": 1394
+      },
+      "colorings": 1394,
+      "comparison": {
+        "cases": 16,
+        "new_only": 1,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 15
+      },
+      "exact": 0,
+      "graphs": 31140,
+      "labeled": 627782400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1394,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        3,
+        3,
+        4,
+        8,
+        18,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15840,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 3,
+          "78": 1,
+          "82": 3
+        },
+        "orbits": 1980
+      },
+      "colorings": 1980,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1980,
+      "ordered": 60480,
+      "seed": [
+        1,
+        1,
+        3,
+        4,
+        4,
+        10,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15840,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 3,
+          "78": 1,
+          "82": 3
+        },
+        "orbits": 1980
+      },
+      "colorings": 1980,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1980,
+      "ordered": 60480,
+      "seed": [
+        1,
+        1,
+        3,
+        4,
+        8,
+        12,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15840,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 3,
+          "78": 1,
+          "82": 3
+        },
+        "orbits": 1980
+      },
+      "colorings": 1980,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 1980,
+      "ordered": 60480,
+      "seed": [
+        1,
+        1,
+        4,
+        4,
+        9,
+        10,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15920,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "370": 1,
+          "82": 4
+        },
+        "orbits": 1990
+      },
+      "colorings": 1990,
+      "comparison": {
+        "cases": 16,
+        "new_only": 11,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 5
+      },
+      "exact": 0,
+      "graphs": 43902,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 3,
+      "matching": 1990,
+      "ordered": 60480,
+      "seed": [
+        1,
+        2,
+        3,
+        3,
+        4,
+        8,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15920,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "370": 1,
+          "82": 4
+        },
+        "orbits": 1990
+      },
+      "colorings": 1990,
+      "comparison": {
+        "cases": 16,
+        "new_only": 5,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 11
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 1990,
+      "ordered": 60480,
+      "seed": [
+        3,
+        3,
+        4,
+        4,
+        8,
+        9,
+        16,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15992,
+        "group": 8,
+        "histogram": {
+          "14634": 1,
+          "294": 1,
+          "370": 2,
+          "78": 1,
+          "82": 3
+        },
+        "orbits": 1999
+      },
+      "colorings": 1999,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 43902,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 3,
+      "matching": 1999,
+      "ordered": 60480,
+      "seed": [
+        1,
+        2,
+        4,
+        4,
+        9,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 16064,
+        "group": 8,
+        "histogram": {
+          "12": 2,
+          "14634": 1,
+          "294": 2,
+          "370": 2,
+          "78": 1
+        },
+        "orbits": 2008
+      },
+      "colorings": 2008,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2008,
+      "ordered": 60480,
+      "seed": [
+        1,
+        1,
+        2,
+        2,
+        5,
+        10,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9156,
+        "group": 4,
+        "histogram": {
+          "190": 1,
+          "52": 1,
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 2289
+      },
+      "colorings": 2289,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2289,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        3,
+        6,
+        10,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9236,
+        "group": 4,
+        "histogram": {
+          "256": 1,
+          "66": 1,
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 2309
+      },
+      "colorings": 2309,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 26460,
+      "labeled": 533433600,
+      "legacy": 0,
+      "masks": 3,
+      "matching": 2309,
+      "ordered": 60480,
+      "seed": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        24,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9236,
+        "group": 4,
+        "histogram": {
+          "256": 1,
+          "66": 1,
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 2309
+      },
+      "colorings": 2309,
+      "comparison": {
+        "cases": 16,
+        "new_only": 7,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 9
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2309,
+      "ordered": 120960,
+      "seed": [
+        0,
+        3,
+        4,
+        5,
+        8,
+        9,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9332,
+        "group": 4,
+        "histogram": {
+          "190": 1,
+          "256": 1,
+          "66": 1,
+          "8820": 1
+        },
+        "orbits": 2333
+      },
+      "colorings": 2333,
+      "comparison": {
+        "cases": 16,
+        "new_only": 1,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 15
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2333,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        5,
+        6,
+        10,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9332,
+        "group": 4,
+        "histogram": {
+          "190": 1,
+          "256": 1,
+          "66": 1,
+          "8820": 1
+        },
+        "orbits": 2333
+      },
+      "colorings": 2333,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 2333,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        5,
+        10,
+        10,
+        18,
+        20
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9384,
+        "group": 4,
+        "histogram": {
+          "256": 2,
+          "52": 1,
+          "8820": 1
+        },
+        "orbits": 2346
+      },
+      "colorings": 2346,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2346,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        2,
+        5,
+        5,
+        10,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9384,
+        "group": 4,
+        "histogram": {
+          "256": 2,
+          "52": 1,
+          "8820": 1
+        },
+        "orbits": 2346
+      },
+      "colorings": 2346,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 533433600,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2346,
+      "ordered": 60480,
+      "seed": [
+        0,
+        1,
+        3,
+        3,
+        4,
+        6,
+        24,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9384,
+        "group": 4,
+        "histogram": {
+          "256": 2,
+          "52": 1,
+          "8820": 1
+        },
+        "orbits": 2346
+      },
+      "colorings": 2346,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 2346,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        4,
+        6,
+        9,
+        9,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9384,
+        "group": 4,
+        "histogram": {
+          "256": 2,
+          "52": 1,
+          "8820": 1
+        },
+        "orbits": 2346
+      },
+      "colorings": 2346,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 1066867200,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2346,
+      "ordered": 120960,
+      "seed": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        8,
+        18,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 5232,
+        "group": 2,
+        "histogram": {
+          "42": 1,
+          "5190": 1
+        },
+        "orbits": 2616
+      },
+      "colorings": 2616,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 31140,
+      "labeled": 1255564800,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 2616,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        9,
+        18,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 5362,
+        "group": 2,
+        "histogram": {
+          "172": 1,
+          "5190": 1
+        },
+        "orbits": 2681
+      },
+      "colorings": 2681,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 31140,
+      "labeled": 627782400,
+      "legacy": 1,
+      "masks": 6,
+      "matching": 2680,
+      "ordered": 120960,
+      "seed": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        6,
+        24,
+        28
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15092,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 1,
+          "82": 2
+        },
+        "orbits": 3773
+      },
+      "colorings": 3773,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3773,
+      "ordered": 120960,
+      "seed": [
+        1,
+        1,
+        4,
+        6,
+        8,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15092,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 1,
+          "82": 2
+        },
+        "orbits": 3773
+      },
+      "colorings": 3773,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3773,
+      "ordered": 120960,
+      "seed": [
+        1,
+        2,
+        3,
+        4,
+        4,
+        9,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15092,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 1,
+          "82": 2
+        },
+        "orbits": 3773
+      },
+      "colorings": 3773,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 43902,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 3,
+      "matching": 3773,
+      "ordered": 120960,
+      "seed": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        12,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15092,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 1,
+          "82": 2
+        },
+        "orbits": 3773
+      },
+      "colorings": 3773,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3773,
+      "ordered": 120960,
+      "seed": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 885064320,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3826,
+      "ordered": 60480,
+      "seed": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        6,
+        24,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        1,
+        2,
+        4,
+        5,
+        10,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        1,
+        2,
+        4,
+        9,
+        12,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        1,
+        4,
+        5,
+        8,
+        10,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 16,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 0
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        3,
+        3,
+        4,
+        4,
+        8,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 12,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 4
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        3,
+        3,
+        4,
+        6,
+        8,
+        16,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15304,
+        "group": 4,
+        "histogram": {
+          "14634": 1,
+          "294": 2,
+          "82": 1
+        },
+        "orbits": 3826
+      },
+      "colorings": 3826,
+      "comparison": {
+        "cases": 16,
+        "new_only": 3,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 13
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 1770128640,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 3826,
+      "ordered": 120960,
+      "seed": [
+        1,
+        3,
+        4,
+        4,
+        8,
+        9,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8872,
+        "group": 2,
+        "histogram": {
+          "52": 1,
+          "8820": 1
+        },
+        "orbits": 4436
+      },
+      "colorings": 4436,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 4436,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        4,
+        6,
+        9,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8914,
+        "group": 2,
+        "histogram": {
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 4457
+      },
+      "colorings": 4457,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 4457,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        10,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8914,
+        "group": 2,
+        "histogram": {
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 4457
+      },
+      "colorings": 4457,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 4457,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        9,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8914,
+        "group": 2,
+        "histogram": {
+          "8820": 1,
+          "94": 1
+        },
+        "orbits": 4457
+      },
+      "colorings": 4457,
+      "comparison": {
+        "cases": 16,
+        "new_only": 8,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 8
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 4457,
+      "ordered": 241920,
+      "seed": [
+        0,
+        3,
+        4,
+        5,
+        8,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9076,
+        "group": 2,
+        "histogram": {
+          "256": 1,
+          "8820": 1
+        },
+        "orbits": 4538
+      },
+      "colorings": 4538,
+      "comparison": {
+        "cases": 16,
+        "new_only": 5,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 11
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 4538,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        3,
+        3,
+        4,
+        10,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9076,
+        "group": 2,
+        "histogram": {
+          "256": 1,
+          "8820": 1
+        },
+        "orbits": 4538
+      },
+      "colorings": 4538,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 52920,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 4538,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        10,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9076,
+        "group": 2,
+        "histogram": {
+          "256": 1,
+          "8820": 1
+        },
+        "orbits": 4538
+      },
+      "colorings": 4538,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 4538,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        12,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9076,
+        "group": 2,
+        "histogram": {
+          "256": 1,
+          "8820": 1
+        },
+        "orbits": 4538
+      },
+      "colorings": 4538,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 4538,
+      "ordered": 241920,
+      "seed": [
+        0,
+        1,
+        4,
+        5,
+        9,
+        10,
+        18,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 9076,
+        "group": 2,
+        "histogram": {
+          "256": 1,
+          "8820": 1
+        },
+        "orbits": 4538
+      },
+      "colorings": 4538,
+      "comparison": {
+        "cases": 16,
+        "new_only": 3,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 13
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 2133734400,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 4538,
+      "ordered": 241920,
+      "seed": [
+        0,
+        3,
+        3,
+        4,
+        5,
+        8,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14716,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "82": 1
+        },
+        "orbits": 7358
+      },
+      "colorings": 7358,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 7358,
+      "ordered": 241920,
+      "seed": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        10,
+        16,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14928,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "294": 1
+        },
+        "orbits": 7464
+      },
+      "colorings": 7464,
+      "comparison": {
+        "cases": 16,
+        "new_only": 1,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 15
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 7464,
+      "ordered": 241920,
+      "seed": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        10,
+        20,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14928,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "294": 1
+        },
+        "orbits": 7464
+      },
+      "colorings": 7464,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 7464,
+      "ordered": 241920,
+      "seed": [
+        1,
+        1,
+        2,
+        4,
+        6,
+        9,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14928,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "294": 1
+        },
+        "orbits": 7464
+      },
+      "colorings": 7464,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 7464,
+      "ordered": 241920,
+      "seed": [
+        1,
+        1,
+        2,
+        4,
+        9,
+        10,
+        18,
+        20
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14928,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "294": 1
+        },
+        "orbits": 7464
+      },
+      "colorings": 7464,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 7464,
+      "ordered": 241920,
+      "seed": [
+        1,
+        1,
+        3,
+        4,
+        6,
+        8,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14928,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "294": 1
+        },
+        "orbits": 7464
+      },
+      "colorings": 7464,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 7464,
+      "ordered": 241920,
+      "seed": [
+        1,
+        3,
+        4,
+        4,
+        8,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 15004,
+        "group": 2,
+        "histogram": {
+          "14634": 1,
+          "370": 1
+        },
+        "orbits": 7502
+      },
+      "colorings": 7502,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 87804,
+      "labeled": 3540257280,
+      "legacy": 0,
+      "masks": 6,
+      "matching": 7502,
+      "ordered": 241920,
+      "seed": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        10,
+        17,
+        18
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8820,
+        "group": 1,
+        "histogram": {
+          "8820": 1
+        },
+        "orbits": 8820
+      },
+      "colorings": 8820,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 4267468800,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 8820,
+      "ordered": 483840,
+      "seed": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        9,
+        18,
+        24
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 8820,
+        "group": 1,
+        "histogram": {
+          "8820": 1
+        },
+        "orbits": 8820
+      },
+      "colorings": 8820,
+      "comparison": {
+        "cases": 16,
+        "new_only": 2,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 14
+      },
+      "exact": 0,
+      "graphs": 105840,
+      "labeled": 4267468800,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 8820,
+      "ordered": 483840,
+      "seed": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        18,
+        20
+      ]
+    },
+    {
+      "burnside": {
+        "fixed_sum": 14634,
+        "group": 1,
+        "histogram": {
+          "14634": 1
+        },
+        "orbits": 14634
+      },
+      "colorings": 14634,
+      "comparison": {
+        "cases": 16,
+        "new_only": 0,
+        "new_success": 16,
+        "old_only": 0,
+        "old_success": 16
+      },
+      "exact": 0,
+      "graphs": 175608,
+      "labeled": 7080514560,
+      "legacy": 0,
+      "masks": 12,
+      "matching": 14634,
+      "ordered": 483840,
+      "seed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        18,
+        24
+      ]
+    }
+  ]
+}

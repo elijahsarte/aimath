@@ -68,10 +68,24 @@ from palette_block_checks import run as palette_block_run
 from palette_deficit_checks import run as palette_deficit_run
 from batch_seven_checks import run as batch_seven_run
 from palette_transversal_checks import run as palette_transversal_run
+from quintic_r74_checks import run as quintic_r74_run
+from quintic_r75_checks import run as quintic_r75_run
+from quintic_r76_checks import run as quintic_r76_run
+from quintic_r77_checks import run as quintic_r77_run
+from quintic_r78_checks import run as quintic_r78_run
+from quintic_r79_checks import run as quintic_r79_run
+from quintic_r80_checks import run as quintic_r80_run
+from quintic_r81_checks import run as quintic_r81_run
+from quintic_r82_checks import run as quintic_r82_run
+from quintic_r83_checks import run as quintic_r83_run
+from quintic_r84_checks import run as quintic_r84_run
+from quintic_r85_checks import run as quintic_r85_run
+from quintic_r86_checks import run as quintic_r86_run
+from quintic_r87_checks import run as quintic_r87_run
 ROOT=Path(__file__).resolve().parent
 
 def main():
-    print('=== OVERFULL CONJECTURE R73 | PYTHON-ONLY ===',flush=True)
+    print('=== OVERFULL CONJECTURE R87 | PYTHON-ONLY ===',flush=True)
     old=json.loads((ROOT/'results/R01.json').read_text(encoding='utf-8'))
     if hashlib.sha256((ROOT/'overfull_checks.py').read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=old['script_sha256']:
         raise RuntimeError('Original checker changed; explicit review required')
@@ -290,6 +304,20 @@ def main():
     verify_batch_seven()
     verify_r72_sum_repair()
     verify_palette_transversals()
+    verify_quintic_r74()
+    verify_quintic_r75()
+    verify_quintic_r76()
+    verify_quintic_r77()
+    verify_quintic_r78()
+    verify_quintic_r79()
+    verify_quintic_r80()
+    verify_quintic_r81()
+    verify_quintic_r82()
+    verify_quintic_r83()
+    verify_quintic_r84()
+    verify_quintic_r85()
+    verify_quintic_r86()
+    verify_quintic_r87()
 
 def verify_saturation(odd_rows):
     sat_rows, sat_fixed, sat_boundary, sharp = saturation_run()
@@ -1652,5 +1680,104 @@ def verify_palette_transversals():
     expected=json.loads((ROOT/'results/R73.json').read_text(encoding='utf-8'))
     if result!=expected:raise RuntimeError('R73 exact transversal ledger mismatch')
     print('[R73 PASS] '+json.dumps(result,sort_keys=True)+'; 243 previously audited Lean declarations retained; no new Lean promotion.',flush=True)
+
+def verify_quintic_r74():
+    result=quintic_r74_run()
+    expected=json.loads((ROOT/'results/R74.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R74 exact incidence and Burnside ledger mismatch')
+    c=result['cover'];r=result['partial'][0];b=result['burnside']
+    print(f'[R74 PASS] {r["graphs"]:,} new configurations; {r["colorings"]:,} verified representative colorings; Burnside {b["fixed_sum"]:,}/{b["group"]}={b["orbits"]:,}; {c["partial_graphs"]:,}/{c["partial_total_graphs"]:,} partial profile; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r75():
+    result=quintic_r75_run()
+    expected=json.loads((ROOT/'results/R75.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R75 exact final incidence and Burnside ledger mismatch')
+    c=result['cover']; rows=result['partial']; b=result['burnside']
+    print(f'[R75 PASS] {sum(r["graphs"] for r in rows):,} new configurations; {sum(r["colorings"] for r in rows):,} verified representative colorings; Burnside counts {[(x["fixed_sum"],x["group"],x["orbits"]) for x in b]}; {c["partial_graphs"]:,}/{c["partial_total_graphs"]:,} completed profile; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r76():
+    result=quintic_r76_run()
+    expected=json.loads((ROOT/'results/R76.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R76 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R76 PASS] {c["r76_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r76_graphs"]:,}/{c["r76_total_graphs"]:,} new partial profile; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r77(workers=1):
+    result=quintic_r77_run(workers=workers)
+    expected=json.loads((ROOT/'results/R77.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R77 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R77 PASS] {c["r77_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r77_profile_graphs"]:,}/{c["r76_total_graphs"]:,} profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r78():
+    result=quintic_r78_run()
+    expected=json.loads((ROOT/'results/R78.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R78 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R78 PASS] {c["r78_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r78_graphs"]:,}/{c["r78_total_graphs"]:,} profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r79(workers=1):
+    result=quintic_r79_run(workers=workers)
+    expected=json.loads((ROOT/'results/R79.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R79 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R79 PASS] {c["r79_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r79_graphs"]:,}/{c["r79_total_graphs"]:,} partial profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r80(workers=1):
+    result=quintic_r80_run(workers=workers)
+    expected=json.loads((ROOT/'results/R80.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R80 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R80 PASS] {c["r80_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r80_profile_graphs"]:,}/{c["r79_total_graphs"]:,} profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r81(workers=1):
+    result=quintic_r81_run(workers=workers)
+    expected=json.loads((ROOT/'results/R81.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R81 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R81 PASS] {c["r81_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r81_profile_graphs"]:,}/{c["r79_total_graphs"]:,} profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r82(workers=1):
+    result=quintic_r82_run(workers=workers)
+    expected=json.loads((ROOT/'results/R82.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R82 exact low-component coverage and Burnside ledger mismatch')
+    c=result['cover'];rows=result['rows'];census=result['census']
+    print(f'[R82 CENSUS PASS] {len(census)} low strata; {sum(x["graphs"] for x in census):,} enumerated configurations; {sum(x["graph_orbits"] for x in census):,} counted orbit representatives; {sum(x["incidence_orbits"] for x in census):,} independent Burnside counts. Census alone is not a colorability certificate.',flush=True)
+    print(f'[R82 PASS] {c["r82_graphs"]:,} new configurations; {sum(x["row"]["colorings"] for x in rows):,} verified representative colorings; {sum(len(x["burnside"]) for x in rows)} independent Burnside counts; {c["r82_graphs"]:,}/{c["r82_total_graphs"]:,} partial profile configurations; {c["covered"]}/{c["required"]} complete profiles; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r83():
+    result=quintic_r83_run()
+    expected=json.loads((ROOT/'results/R83.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R83 matching and incidence-block ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R83 PASS] {c["r83_graphs"]:,} new configurations; {sum(x["colorings"] for x in rows):,} verified representative colorings; {len(rows)} independent Burnside blocks; {c["r83_profile_graphs"]:,}/{c["r82_total_graphs"]:,} partial profile configurations; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r84(workers=1):
+    result=quintic_r84_run(workers=workers)
+    expected=json.loads((ROOT/'results/R84.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R84 exact triangle closure ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R84 PASS] {c["r84_graphs"]:,} new configurations; {sum(x["colorings"] for x in rows):,} verified representative colorings; {len(rows)} independent Burnside blocks; {c["r84_blocks"]}/92 triangle blocks; {c["r84_profile_graphs"]:,}/{c["r82_total_graphs"]:,} profile configurations; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r85(workers=1):
+    result=quintic_r85_run(workers=workers)
+    expected=json.loads((ROOT/'results/R85.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R85 exact degree-four-edge ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R85 PASS] {c["r85_graphs"]:,} new configurations; {sum(x["colorings"] for x in rows):,} verified representative colorings; {len(rows)} independent Burnside blocks; {c["r85_blocks"]}/{c["r85_total_blocks"]} degree-four-edge blocks; {c["r85_profile_graphs"]:,}/{c["r82_total_graphs"]:,} profile configurations; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r86(workers=1):
+    result=quintic_r86_run(workers=workers)
+    expected=json.loads((ROOT/'results/R86.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R86 exact mixed-degree-edge ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R86 PASS] {c["r86_graphs"]:,} new configurations; {sum(x["colorings"] for x in rows):,} verified representative colorings; {len(rows)} independent Burnside blocks; {c["r86_blocks"]}/{c["r86_total_blocks"]} mixed-degree-edge blocks; {c["r86_profile_graphs"]:,}/{c["r82_total_graphs"]:,} profile configurations; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
+
+def verify_quintic_r87(workers=1):
+    result=quintic_r87_run(workers=workers)
+    expected=json.loads((ROOT/'results/R87.json').read_text(encoding='utf-8'))
+    if result!=expected:raise RuntimeError('R87 exact two-edge-path ledger mismatch')
+    c=result['cover'];rows=result['rows']
+    print(f'[R87 PASS] {c["r87_graphs"]:,} new configurations; {sum(x["colorings"] for x in rows):,} verified representative colorings; {len(rows)} independent Burnside blocks; {c["r87_blocks"]}/{c["r87_total_blocks"]} two-edge-path blocks; {c["r87_profile_graphs"]:,}/{c["r82_total_graphs"]:,} profile configurations; {c["graphs"]:,} cumulative configurations. Conditional on Vizing premises; 243 audited Lean declarations unchanged.',flush=True)
 
 if __name__=='__main__': main()

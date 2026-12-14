@@ -960,3 +960,22 @@ concern only the residual masks from each specified tree search.
 The 27 masks in the last column rule out a universal reserve below 38
 at root 9 for thirteen marks. Establishing sufficiency at 38 also needs
 coverage of the sets pruned earlier at reserve 40.
+
+### Compressing into a donor of a minimum-order counterexample
+
+DonorCompression.lean proves clique_small_of_double and dense_clique_reduction.
+Write p=g+d. Assume mass p+c always delivers two at the base root and
+DenseDouble holds at k. Then it suffices to verify order one and the
+clique orders n≥2 satisfying
+
+    (n-1)(k+d+1) + 2 ≤ c.
+
+Indeed remove a donor of ceiling cost at most p by the retained-layer
+lemma. Minimality thus makes every donor cost at least p+1. It cannot
+deliver two, so at least k sites are empty (its mass is at least g+2).
+Hence each donor has at least k+d+1 pairs. Compress into any donor.
+It receives the global pair count plus its own ceiling cost. This must
+stay below p+c or one last horizontal move solves. The bound follows.
+For example k=3,d=0,c=8 leaves only orders one and two, independently
+of the order of the base. The hypotheses are local to a root.
+Standalone Lean audited dense_clique_reduction with the standard axioms.

@@ -20,6 +20,7 @@ MODULES = ("Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Su
            "ForestStocks", "LemkeRootedBounds")
 THEOREMS = (
     "dyadic_le_iff", "dyadic_lip", "dyadic_sum", "dyadic_gap",
+    "dyadic_mono", "dyadic_active_bound", "no_gap_of_height_cuts", "parity_of_height_cuts",
     "occupied_path", "full_layer_solves", "compress_legal", "clique_obstruction",
     "clique_root_bound", "order_le_sufficient", "order_le_rooted_sufficient", "clique_sufficient",
     "large_clique_exact", "graham_clique_of_excess", "retained_mass", "retain_bound",
@@ -117,7 +118,7 @@ def snapshot():
                "heavy_frontier_acceleration.c", "seventeen_large_targets.py",
                "sole_detached_target.py", "coupled_midpoint.c", "coupled_midpoint.py",
                "path_spectrum.py", "geodesic_demands.py", "support6_moves.json",
-               "dyadic_checks.py", "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
+               "height_cuts.py", "dyadic_checks.py", "verify_python.py", "verify_build.py", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}
     files = sources | {HERE / name for name in support} | {REPO / ".build" / "aimath_verification.py"}
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
 

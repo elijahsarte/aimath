@@ -531,3 +531,54 @@ subtracted part of the odd cost to the other side of the inequality.
 The four named lemmas passed isolated warning and axiom checks on
 4.37.0-rc1. Application to the graph-specific parity potential above
 is a mathematical argument. The cumulative gate includes the new module.
+
+## Exact cut test for the entire parity family
+
+Normalize rounded heights by subtracting their minimum. For a root r of
+height d and a zero z, write l(v) for the least height in the closed
+neighborhood of v. A vertex is active if l(v) < h(v). At an active vertex
+the optimized odd coefficient equals the full dyadic weight. Elsewhere
+at most one pebble escapes the cost. An empty target contributes no such
+free pebble. Thus a strict obstruction with p pebbles requires
+
+    p + |active ∪ {r}| < |V| + 2^d.
+
+At d = 0 this is impossible for p ≥ |V|. For d positive, truncate both
+heights and minima at d, which can only decrease the active set. The
+following construction also works if l is merely a lower bound on the
+closed neighborhood with h ≤ l+1. Create threshold nodes H(v,i), L(v,i)
+for 1 ≤ i ≤ d. The source is H(r,d) and the sink H(z,1). Give each
+H(v,i) → L(v,i) capacity one. Give all the following implications capacity
+|V|+1.
+
+* L(v,i) implies H(u,i) for u in the closed neighborhood of v.
+* H(v,i) implies L(v,i−1) for i > 1.
+
+The true thresholds form a cut costing exactly the active count. Conversely
+a cut costing at most |V| respects the implications, which force initial
+segments for both node types. It gives a height with at most that many
+active sites. The checker constructs an integer flow, checks capacity and
+conservation, and separately verifies an attaining height on the graph.
+No optimizer or floating point arithmetic is required.
+
+Over all ordered root and zero pairs and positive d through their distance,
+the six products have 68,096 cases. Minimum active counts by d are
+
+| Product | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| 00 | 1 | 5 | 10 | 23 | 40 | 63 |
+| 01 | 1 | 5 | 9 | 22 | 38 | 63 |
+| 02 | 1 | 5 | 10 | 23 | 40 | 63 |
+| 11 | 1 | 5 | 9 | 21 | 38 | 63 |
+| 12 | 1 | 5 | 9 | 23 | 38 | 63 |
+| 22 | 1 | 5 | 11 | 23 | 41 | 63 |
+
+Each entry is at least 2^d−1. Thus no positive integer parity potential
+of the specified family detects a 64-pebble failure on any of these products.
+The conclusion extends to spanning supergraphs since the new edges only
+restrict the coefficients. This is a limitation of these certificates.
+It leaves reachability open. The finite flow checks are exact Python.
+Lean checked the conditional implication parity_of_height_cuts directly
+for parityPotential, including independent odd coefficients and the empty
+root, with only the three standard axioms. The finite network translation
+and the graph-specific premises have not been replayed in Lean.

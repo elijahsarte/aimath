@@ -673,3 +673,10 @@ Lean checked tree_offer_sound and tree_offer_solves with warnings fatal
 and the three standard axioms. These certify the legal move rule, including
 the requirement to pair two offers at the SAME site before sending.
 The enumerator and the individual tree choices are outside the Lean proof.
+
+The next run strengthens 44 to **42** on the same 13 arbitrary marked
+sites. At required saving 22 the search visited 4,192,720 states and
+tested 11,795,435 candidate additions. All 67,788 sets submitted to the
+longer tree list were solved. The checked 55-pebble statement implies
+that any 64-pebble failure at (2,2) with support at least 14 has at
+most 41 pebbles at (5,5). Smaller supports are already covered.

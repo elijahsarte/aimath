@@ -66,7 +66,7 @@ def verify_antipodes():
     with TemporaryDirectory() as tmp:
         binary = Path(tmp) / "trees"
         build(binary)
-        if verify(binary, 9, 20, 13) != (646098, 1409094, 3683):
+        if verify(binary, 9, 22, 13) != (4192720, 11795435, 67788):
             raise ValueError("Unexpected search coverage")
 
 

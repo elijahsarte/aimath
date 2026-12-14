@@ -1422,3 +1422,45 @@ U=B−1+W. Then LM+(B−1)+(L−1) ≤ MB+(L−1), using B≥2L.
 Apply the scalar lower bound with arms M,B and remaining contribution
 L−1+W. This handles all such leaves. Leaves among the two largest
 scales (including ties) still require an argument in general.
+
+### Closing all spider leaves
+
+In fact all spider leaves satisfy the rooted bound p(LM+U), even for
+ties. This gives Graham for all spiders with the eight- and nine-vertex
+representatives and their spanning supergraphs. The proof below uses
+the computational path and profile premises above. SpiderLeaf.lean
+checks the budget inequalities, not the whole graph argument.
+
+Fix the target arm of scale L≥2. Induct on total length of the other
+arms. With at most one other arm use the path bound. Otherwise let
+R=1+Σ_other(scale−1)=M+U. The budget is p(R+(L−1)M).
+Let Q include the entire target arm except the center.
+
+If Q≥p, compress all other arms straight to the center. On an arm of
+scale A, stock s yielding y central pebbles satisfies s+p ≤ A(y+p).
+Indeed start with the tip as stock at scale one, then incorporate
+each nearer layer z after moving the pairs of the current layer x.
+The inequality x+z+p ≤ 2(y+p) holds for the resulting y by at most
+p odd sites. Apply column_step, taking z=0 at the center. Thus if
+Y is the new center total including its old stock, initial mass was
+at most Q+MY+p(R−1). By compression, Q+Y≥pL and the target path solves.
+
+Assume Q<p. Shorten any other tip of scale 2a if its ceilingMass is
+at most ap. The threshold drops by at least ap even if M changes.
+If a tip can serve one center delivery by itself, spend at most 2ap
+on it, using a path block if necessary. Discard the tip and Q, hold
+the delivery aside and apply the multiple-center result for L−1
+on the shortened other arms. The threshold drops by at least
+p(M+a), enough by credit. Then route L pebbles to the target.
+
+Otherwise take two costly tips of scales 2a,2b. The first has at
+least 2ap−4 by spider_reserve. The second can deliver four arbitrary
+pebbles at center straight down columns. Select just four of those
+outputs, each using exactly 2b initial pebbles. Together with at
+most 2ap from the first tip this serves one center delivery by the
+path bound. Shorten both arms, discard Q and proceed as before.
+The threshold drops by at least p(M+a+b), enough by joint.
+All deliveries using the shortened arms act on untouched stock.
+
+For an interior target, delete the segment beyond it and apply this
+leaf bound to the rest, or use the earlier interior argument.

@@ -56,7 +56,7 @@ $$
 \pi(L_i\square K_n)=8n\qquad(n\geq1).
 $$
 
-**Verification status.** Lean certifies the reduction for arbitrary graphs. Exact Python coverage verifies its graph-specific hypotheses and the two-column case. These graph-specific finite premises have not been replayed in Lean. The first graph’s all-clique result was previously proved by Gao and Yin. Kenter, Skipper and Wilson certify clique orders 8 and 12 for all three and discuss the arbitrary-order question. The order bounds and computational coverage here do not establish publication priority. [Gao and Yin](https://doi.org/10.1016/j.disc.2016.09.004) · [Kenter, Skipper and Wilson, Proposition 13 and §5.4](https://arxiv.org/pdf/1905.08683)
+**Verification status.** Lean certifies the reduction for arbitrary graphs. Exact Python coverage verifies its graph-specific hypotheses and the two-column case. A separate proof through BoxProduct.lean and box_generate.py now certifies the all-clique theorem in Lean for all three graphs, including its finite premises. The first graph’s all-clique result was previously proved by Gao and Yin. Kenter, Skipper and Wilson certify clique orders 8 and 12 for all three and discuss the arbitrary-order question. The order bounds and computational coverage here do not establish publication priority. [Gao and Yin](https://doi.org/10.1016/j.disc.2016.09.004) · [Kenter, Skipper and Wilson, Proposition 13 and §5.4](https://arxiv.org/pdf/1905.08683)
 
 To enumerate the relevant columns, suppose \(e(D)>8\). Choose nonnegative \(u_x\leq\lceil D(x)/2\rceil\) with \(\sum u_x=9\). Then \(D\) contains the configuration \(B(x)=\max(0,2u_x-1)\). Reachability is monotone under adding pebbles. It therefore suffices to check exactly \(\binom{16}{7}=11,440\) minimal profiles per target. The check uses the edge labelings from the published authors’ implementation. [Pulaj, Wood and Yerger, graph data](https://github.com/KenanWood/Bilevel-Programming-for-Pebbling-Numbers/blob/af7e35c4829a3b1cd78892152c9ba803b3003bd1/pebbling_number_bilevel.py)
 
@@ -1584,3 +1584,9 @@ the recursive configuration type. The proof allows arbitrary edges
 between siblings. The final section of TREE_PRODUCT.md uses this
 observation to cover all connected block graph partners in the same
 conditional product theorem, at all demands.
+
+reserve_extend.py removes the census output cap in a temporary source
+and checks the full target-nine counts, prefix order and direct replay.
+The solver was tested on 100 stocks from an empty template collection,
+finding 40 templates, and the validator rejected the truncated census.
+Full enumeration is pending.

@@ -995,3 +995,31 @@ from each donor to the target layer would solve. Otherwise the assembly
 preserves any initial singleton at z. Send one to it from the first donor
 and use the resulting pair to get a second pebble at the root. This again
 solves. The standard three-axiom audit passed.
+
+### A quadratic reduction for every clique product
+
+QuadraticClique.lean proves quadratic_clique_reduction, with no hypothesis
+beyond a rooted sufficient size p=g+d and the indicated small cases.
+For each root, it suffices to check exact mass np for the positive orders
+
+    (n-1)(n+d+1) ≤ g+d, equivalently n² + (n-2)d ≤ g+1.
+
+In particular the largest necessary order for Class 0 is at most
+floor(sqrt(g+1)). This is a reduction to small cases, not an assertion
+that each larger individual order is independently settled.
+
+Choose a minimum-order failure of exact mass. Each donor has ceiling
+cost at least p+1. Its root is empty since reserving one there would
+leave enough to solve again. Choose for each donor a final neighbor at
+which it can assemble a pair. By final_unique these neighbors are distinct.
+By final_hole each is vacant in all other donors. Fix a donor j. Send
+one pebble from every other donor to its chosen site in j. DonorBonus.lean
+proves the augmented layer still fails to deliver two, with unchanged pair
+count and ceiling cost increased by n-2. Its root is still empty, so
+its odd count is at most g-1. This forces at least n+d pairs in j. Each
+original donor therefore costs at least p+1+n+d in total mass. Summing
+over n-1 donors proves the bound. Under DenseDouble at k the stronger
+pair bound k+d+(n-2)+1 holds by quadratic_donor_pairs.
+
+Standalone Lean checked both modules with warnings fatal and reported
+only the standard axioms for both conclusions.

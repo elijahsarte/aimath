@@ -1350,3 +1350,29 @@ the total is strictly below p(2^a+2^b) ≤ p 2^(a+b). Thus all targets
 are covered. The ordinary path pebbling number is 2^l, by the same
 endpoint compression for a single-vertex base and the distance lower
 bound from the opposite endpoint.
+
+### Spiders at their center
+
+For the same representatives and spanning supergraphs we obtain the
+root-specific bound p times the rooted pebbling number of a spider at
+its center. Only the reserve inequality in SpiderReserve.lean is newly
+kernel checked. This deduction uses the preceding path result and finite
+Python profile hypotheses.
+
+For positive arm lengths h_i the scalar threshold is 1+Σ(2^h_i−1).
+Placing 2^h_i−1 at each tip cannot reach the center (consider the first
+arrival). Conversely one arm must meet its path threshold if the center
+is empty. Induct on total length for the product. Zero or one arm is
+already covered. If a tip layer C on an arm of length h has ceilingMass
+at most Lp for L=2^(h−1), transfer its pairs and delete the tip. This
+loses at most the threshold decrease Lp, including when h=1.
+
+Otherwise every tip exceeds this cutoff. Failure precludes across at
+demand L for each tip, since those pebbles could continue straight to
+the root. Apply spider_reserve with k=L−1. Each tip alone has mass at
+least 2Lp−4 and can deliver at least four arbitrary pebbles to the
+center by independent straight transfers down its columns. Use one
+arm for these four pebbles and a different arm for its tip stock.
+Their combined stock on the latter path reaches its endpoint bound.
+This proves the claim without any assumption about the number of arms.
+It does not give the rooted bound at an arbitrary off-center vertex.

@@ -1687,3 +1687,21 @@ This includes the repeated extraction and child induction, not the
 ordinary deepest-layer proof. The threshold refers to the given
 layout. No equality between it and the pebbling number of an arbitrary
 graph H is required or asserted.
+
+### Sharp thirteen-mark reserve at the (2,2) target
+
+In the original Lemke square 38 at (5,5) plus any thirteen distinct
+singletons off the endpoints suffice to reach (2,2). The uncapped
+gap-26 search visited 46,745,423 states, tested 132,012,343 additions
+and examined 4,831,430 complete candidates. All 20,337 residuals
+have now been replayed. The 937 prefix templates covered 16,781,
+and 809 additional templates complete the cover. reserve_sharp.py
+reproduces the census and checks each expanded plan from its own
+actual stock. The existing lower-bound checker was rerun and gave
+38 with lateral moves, 42 without them, for the archived obstruction.
+Thus 38 is sharp, even though the stock has only 51 pebbles. The
+exhaustive coverage and numeric lower bound are computational.
+This also excludes all 64-pebble failures at this target with an
+antipodal stack of at least 38, using the earlier small-support tests.
+Together with the other three roots this gives a sharp uniform
+worst-case reserve of 38 for the four diameter-six targets.

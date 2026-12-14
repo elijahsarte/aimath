@@ -979,3 +979,19 @@ stay below p+c or one last horizontal move solves. The bound follows.
 For example k=3,d=0,c=8 leaves only orders one and two, independently
 of the order of the base. The hypotheses are local to a root.
 Standalone Lean audited dense_clique_reduction with the standard axioms.
+
+### Supplemental proof audit and final neighbors
+
+verify_frontier.py passed on the eight staged modules through
+DonorCompression, rebuilding their dependencies in a fresh output directory,
+checking all 20 named proofs, all 64 detours and source integrity. This is
+separate from the cumulative verify_build.py run.
+
+The subsequent standalone FinalNeighbor.lean proves final_hole. In a failed
+clique product suppose one donor can produce a pair at z adjacent to the
+base root. Any other donor that solves at the base root must be empty at z.
+Indeed an assembly using z must at some stage have two at z. Sending one
+from each donor to the target layer would solve. Otherwise the assembly
+preserves any initial singleton at z. Send one to it from the first donor
+and use the resulting pair to get a second pebble at the root. This again
+solves. The standard three-axiom audit passed.

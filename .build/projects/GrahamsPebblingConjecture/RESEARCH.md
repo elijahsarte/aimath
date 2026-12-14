@@ -1230,3 +1230,12 @@ possible first move leaves no pair. For the upper bound, with n+1
 pebbles and an empty target, the center stock plus the pairs available
 from the other n-2 leaves is at least two. The center target is easier
 by the same count. Thus its pebbling number is exactly n+1.
+
+### A four-unit saving from one marked vertex
+
+IntervalSavings.lean proves marked_walk_saving and four_short_mark in
+standalone Lean with only the standard three axioms. On a route from x
+through y to r of lengths a and b, with y different from x, one initial
+pebble at y replaces exactly one purchase of cost 2^a at x in the direct
+routing construction. In particular a source budget four below 2^(a+b)
+suffices for a≥2. The two walks need not have disjoint interiors.

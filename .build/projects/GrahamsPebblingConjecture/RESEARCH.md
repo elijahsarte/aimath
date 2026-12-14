@@ -1644,3 +1644,14 @@ ODD_TREE.md gives the written closure argument for iterated tree
 and block graph factors under the odd condition. TreeExtract.lean,
 TreePull.lean and TreeOddScalar.lean certify the scalar extraction,
 repeated allocation and odd bound in the recursive model.
+
+PrismResidual.lean certifies a reduction for odd two-pebbling in a
+prism. In a failure with E(A)+E(D)=2p+1, for every extraction of
+p−E(A) donor pairs Q and every reserved T≤A+Q with |T|≤B(A), the
+residual donor has E=p+1 and cannot deliver even once with T at the
+target side. This uses additivity and the rooted base threshold.
+The checker used only the three standard axioms.
+
+Lean also finished the individual decision proofs for the 937
+target-nine templates in reserve9_prefix.json at their required
+supports. Coverage by symmetry and expansion is computational.

@@ -868,3 +868,26 @@ a violating layer forces B>k, since for B≤k it would have o_i>g-k and
 compression size at least g+2. Now every donor must have o_i≤g-k, or
 its compression delivers two and a final horizontal move solves. Doubling
 the target compression and adding donor odd counts proves the second bound.
+
+### Dense routing via fans
+
+DenseFan.lean proves DenseFan.double. The two new standalone Lean results
+DenseFan.double and graham_dense_clique passed the standard three-axiom audit.
+With an occupied root, preserve its singleton and route a pair through the
+support. With an empty root, mass g+2 forces two pairs since otherwise one
+triple and g-2 singletons give at most g+1. The fan routes both pairs.
+
+The following implication uses the classical vertex version of Menger's
+theorem on paper. For a k-connected graph (1 ≤ k < g), deleting fewer than
+k vertices leaves a connected graph. If the root is absent from the support,
+delete only the other missing sites, at most k-2. The remaining graph is
+2-connected. For distinct sources add a new vertex adjacent to both, then
+take two internally disjoint paths from it to the root and remove their
+initial edges. For equal sources take two internally disjoint paths to the
+root, repeating the direct edge when adjacent. This gives exactly DenseFan.
+Thus for a Class 0 k-connected base the clique product is Class 0 whenever
+(n-1)k ≥ g-1. The connectivity implication remains outside Lean.
+
+Independent Python enumeration with dense_fan.py checked all 771 connected
+labelled graphs of orders 2 through 5 at their maximum connectivity,
+11299 rooted supports and 24260 ordered source pairs for absent roots.

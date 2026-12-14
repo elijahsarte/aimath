@@ -776,3 +776,48 @@ orders moves by the dependencies of the directed move graph. Acyclicity
 is checked before batching, so all incoming moves precede outgoing moves
 at a vertex, including for an edge within a distance layer. The full
 gate must complete before claiming cumulative certification.
+
+## Complete source prices and an exact lateral-move gap
+
+Fix any source a and stock C. An assembly is a binary tree whose leaves
+are initial pebbles. Two outputs at u can be combined to give one output
+at a neighbor. Lean proves both directions of assembly_iff_solvable.
+For the reverse direction pull a tree back across one legal move. If a
+leaf at the destination is used, substitute two leaves at the source
+joined by that move. Otherwise the tree remains affordable.
+
+For each off-source substock D and destination v, store a natural price
+P(D,v) bounded above by C(a)+1. Require P(0,a) ≤ 1, zero cost at each
+available off-source singleton, and for every edge uv and every affordable
+sum of off-source leaf multisets,
+
+    P(A+B,v) ≤ P(A,u) + P(B,u).
+
+Every assembly costs at least the price indexed by its exact off-source
+leaves, by induction. Conversely the minimum number of source leaves in
+such an assembly, capped by the sentinel C(a)+1 even for unreachable
+entries, is itself a valid table. Thus a placement fails exactly when
+one table has P(D,r)>C(a) at every affordable D. The theorem
+solvable_iff_reserve_prices in ReservePrice.lean checks this equivalence
+without finiteness or connectivity assumptions. This and reserve_price_lower
+passed isolated kernel checks with warnings fatal and only the standard
+three axioms. The finite interpretation only needs entries on the box
+0 ≤ D ≤ away(a,C).
+
+For source 36 and target 9 (zero-based row-major labels), mark precisely
+the bits of 5832250475075862528 and place one pebble on each. The minimum
+reserve is **38**, rising to **42** if edges between equal target distances
+are removed, even when moves increasing distance are permitted. In
+particular, the 53-pebble instance with reserve 40 genuinely requires
+at least one lateral move. This is below the conjectured threshold.
+
+Run reserve_price.py to reproduce both exact checks. The optimizer first
+splits each nonempty mark mask into two proper disjoint parts. It then
+relaxes moves that use a second input paid entirely from the source.
+A separate verification pass checks the initial entries and all 3^13
+ordered disjoint splits at all vertices against the maximum destination
+cost on allowed edges. Prices capped at 65 can also be truncated to any
+smaller positive sentinel, since truncation preserves these inequalities.
+The minimum over all masks gives the lower bound. Python independently
+replays 49 moves in each graph at the matching upper bound. The tables
+are computational certificates, not kernel replays.

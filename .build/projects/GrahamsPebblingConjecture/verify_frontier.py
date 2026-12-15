@@ -24,7 +24,11 @@ GatewayCharge CodegreePartner CodegreeExact GatewayCover LeafReserve ExitReserve
 LateralReserve PentagonCost PentagonReserve PairTopUp PentagonBarrier
 RelayBarrier PentagonRelay LayerValue LateralSingle PentagonMass
 PentagonCombined PentagonFeed PentagonSeven LateralSpare PentagonThirds
-RowPentagon RowStock RowAsymmetric QuadTransfer PentagonEighths""".split()
+RowPentagon RowStock RowAsymmetric QuadTransfer PentagonEighths
+PentagonArithmetic SoloArm QuadOrder FlatBridge RowOptimum RowBalance RowExact
+PentagonFifths RowOdd PentagonDemand PentagonSharp RowFrame RowBridge RowMatching
+MatchedPentagon LinearPartner CeilingPartner RowUpgrade PentagonBoundary OddBoundary
+PentagonNeighbor PentagonImprove PentagonDegree OddStock OddImprove OddDegree""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -74,7 +78,24 @@ center_budget pentagon_mass relay_alternative pentagon_three_quarters
 feed_center feed_alternative pentagon_sevenths lateral_spare spare_alternative
 pentagon_thirds pentagon_uniform Row.cross_choice Row.short_send Row.cross_send
 Row.yield row_stock Row.asymmetric row_asymmetric quad_transfer strengthened_cap
-pentagon_eighths""".split()
+pentagon_eighths
+Pentagon.replenishment_budget solo_arm quad_order_transfer flat_bridge
+Row.optimum_symm Row.one_way Row.optimum_attained Row.count_moves Row.flow_bound
+Row.exact_deliveries asymmetric_cap pentagon_fifths pentagon_order_fifths
+pentagon_three_fifths Row.arm_bound Row.arm_tight Row.odd_budget Row.route_bound
+Row.odd_demand Row.ordinary_demand Row.sharp_demand Row.Frame.bounds Row.Frame.route
+Row.Frame.regular Row.Frame.add_far Row.Frame.delta Row.Frame.off_add Row.Frame.donor
+Row.Frame.boost_full Row.Frame.boost_cases Row.Frame.boost_transfer
+Row.Frame.pair_route Row.Frame.match_sum Row.Frame.matched_stock match_arm_cap
+pentagon_matching linear_partner_demand linear_partner_graham ceiling_partner_demand
+double_at_twice pentagon_large_partner upgrade_row exact_budget frame_pair
+active_credit remove_pair_mass pentagon_boundary pentagon_ceiling_boundary
+pentagon_partner_step Pentagon.score_bound Pentagon.amount_total Pentagon.send
+Pentagon.receivers Pentagon.donor_exists Pentagon.double_upgrade
+Pentagon.single_upgrade Pentagon.fill Pentagon.degree_bound Pentagon.degree_graham
+OddStock.stock_bound OddStock.bounds OddStock.pay OddStock.send OddStock.receivers
+OddStock.donor_exists OddStock.double_upgrade OddStock.single_upgrade OddStock.fill
+OddStock.degree_bound OddStock.degree_graham""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -99,9 +120,15 @@ def inputs():
             prefix = "Spider."
         if path.stem == "GatewayPatterns":
             prefix = "Gateway."
-        if path.stem in ("PentagonBarrier", "RelayBarrier"):
+        if path.stem in ("PentagonBarrier", "RelayBarrier", "PentagonArithmetic",
+                         "PentagonNeighbor", "PentagonImprove", "PentagonDegree"):
             prefix = "Pentagon."
-        if path.stem == "RowPentagon":
+        if path.stem in ("RowFrame", "RowBridge", "RowMatching"):
+            prefix = "Row.Frame."
+        if path.stem in ("OddStock", "OddImprove", "OddDegree"):
+            prefix = "OddStock."
+        if path.stem in ("RowPentagon", "RowOptimum", "RowBalance", "RowExact",
+                         "RowOdd", "PentagonDemand", "PentagonSharp"):
             prefix = "Row."
         names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
                       else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))

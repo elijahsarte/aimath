@@ -1721,3 +1721,25 @@ This also excludes all 64-pebble failures at this target with an
 antipodal stack of at least 38, using the earlier small-support tests.
 Together with the other three roots this gives a sharp uniform
 worst-case reserve of 38 for the four diameter-six targets.
+
+### Arbitrary demands and weighted rooted layouts
+
+Lean checked TreeDemand, TreeRead and TreeTransfer. Under rooted
+sufficiency p and the odd condition at p, any spanning layout that
+visits each partner vertex exactly once gives a bound
+p(w+1+kM) for k+1 deliveries, with w the waste of the shape and
+M its height scale. The argument removes a subload with at most
+M pebbles spent per straight arrival, using p arrivals for each
+additional delivery. transfer_odd also transports the odd condition
+to the partner at threshold p(w+1). Both conclusions quantify over
+arbitrary configurations on the actual graph product.
+
+For partial layouts with no repeated label, weighted_layout allows
+nonnegative integer weights a_i. If each vertex is covered to weight
+at least m, failure implies
+
+    m |C| ≤ Σ a_i [p(w_i+1+kM_i)−1].
+
+The strict integer saving is per layout. These checks used Lean
+4.37.0-rc1 with warnings fatal and only the standard axioms. The
+weighted result does not imply that suitable covers always exist.

@@ -177,3 +177,19 @@ counts at most two pairs, and every pair is counted at least
 twice. The pair count is at most z, contradicting the ceiling
 bound. DeepTriple, LongCap, LongCount and LongSlack passed
 standalone strict Lean checks.
+
+LongSpread extends this to p=n+1 with at least three final
+neighbors per deep vertex and p=n with at least four, assuming
+in the latter case that every deep vertex has two length-three
+routes disjoint away from the endpoints. This last condition
+excludes the case of a single empty target and only p+3 total
+pebbles. In that case any second donor's route can be combined
+with one of the first donor's disjoint routes, switching to the
+corresponding suffix if their intermediates coincide.
+
+LongGraham packages these conditions and Forked as Routed.
+It proves Graham's inequality for a Routed base at its pebbling
+number and an arbitrary partner admitting an exterior chain at
+each target. Under just TwoLong at every target, the product
+threshold is at most max(p,n+2) times the partner order.
+Both files passed standalone strict Lean checks.

@@ -101,3 +101,24 @@ from groups of four at the other far layer. PentagonEighths.lean
 uses both routes to prove sufficiency at 5p+d whenever 5p≤8d+4.
 In particular d=⌊(5p+3)/8⌋ works. All these results passed direct
 Lean checks under the same base assumptions.
+
+## Exact deliveries on the chordless pentagon
+
+For an isolated row t-a-i-j-b-t, let A,X,Y,B be the off-target
+stocks in that order. First compute the direct reward
+⌊(2A+X)/4⌋ + ⌊(2B+Y)/4⌋. Also compute it after one legal move
+i to j or j to i, if available. The largest reward plus the initial
+target stock is the exact maximum at t.
+
+RowOptimum.lean constructs these routes. RowBalance.lean counts every
+directed move, including moves leaving t. Subtract the opposing
+lateral counts and orient the remaining difference k. For k even
+the direct route dominates. For k odd one lateral move suffices
+if its source has a pair. Otherwise a reverse move from its gateway
+has already cost enough to let the direct route dominate.
+RowExact.lean proves the resulting equivalence for every requested
+delivery count, with no bound on initial stocks. All three files
+passed strict direct Lean checks. Independently, pentagon_rows.py
+tested 10,000 configurations with each off-target stock from 0 to 9
+against exhaustive move recursion with an absorbing target.
+This row formula allows no moves between different rows.

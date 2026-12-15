@@ -30,3 +30,38 @@ Graham bound for any partner admitting exterior chains at every target.
 All four modules CliqueDefect, CliqueSlack, HeavyTriangle and
 IndependentCenter passed individual Lean checks with warnings fatal
 and axiom reports. These checks are separate from the base build.
+
+## A second bound from the base root
+
+For TwoLong, an expensive layer which cannot produce two at r can
+produce a pair at a neighbor of r avoiding any one prescribed vertex.
+Here is the count behind donor_avoid.
+
+Minimize mass among *reachable* failures with E above p. Every pair
+then has occupied neighbors. The earlier short bound gives mass at
+most p+6, and long_slack at p+1 gives E=p+1. Write k for pair mass,
+so k ≤ 5. Suppose every attainable final neighbor equals f. Each pair
+source has two distinct final neighbors on length-three paths. A final
+neighbor other than f on such a path is empty, since a resident pebble
+would let the source relay a pair there. Along with the empty root
+this forces mass at least p+4. Thus the vacancy lemma also applies
+to f. There are at most k−2 empty vertices outside the root.
+
+Count pair units incident to these final neighbors. There are at least
+2k incidences. At any final other than f there can be at most two.
+Two different intermediates could deliver one each, and three pair
+units using a common occupied intermediate could send two through it.
+Even allowing five incidences at f gives at most 2(k−2)+3, impossible.
+Reachability transfers the conclusion to the initial configuration.
+
+At different donor layers adjacent to t the attainable final sets must
+be disjoint. Otherwise one pair from each reaches the same vertex in
+the target layer, solving immediately. Thus final_packing bounds their
+number by half the degree of r, even without a universal target.
+
+For universal t, star_reduction removes all cheap layers in a minimal
+counterexample. At overhead d the surviving star has strictly more
+than d leaves, at most floor(deg(r)/2), each with E=p+1. In particular
+degree_center gives that last quantity as an unconditional overhead
+under TwoLong. For degree at most three, small_center reduces zero
+overhead to the stated prism seed. The seed is still a hypothesis.

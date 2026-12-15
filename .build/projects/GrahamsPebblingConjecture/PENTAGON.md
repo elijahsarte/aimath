@@ -601,3 +601,14 @@ d when minimum degree is at least d and 8N+d+2≤4P. Standalone strict
 Lean checks passed with standard axioms. These additions are outside
 the running 167-module frontier audit. Exact Graham still requires
 eliminating the excess over 5P for small P/N.
+
+### Degree savings persist
+
+Start at order n with threshold p and minimum degree at least d such
+that 8n+d+2≤4p. Each left pentagon multiplies order by five, increases
+the guaranteed minimum degree by two, and sends (p,n,d) to threshold
+4p+4n−d−3, preserving the entry inequality. After j steps the saving
+over the affine tower is ((3d+2)(4^j−1)−6j)/9. PentagonGrowth,
+PentagonSlope and PentagonSaving passed direct strict Lean checks,
+including the degree injection, propagation and savings identity.
+These are separate from the 167-module audit.

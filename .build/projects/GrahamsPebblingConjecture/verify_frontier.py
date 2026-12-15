@@ -17,7 +17,14 @@ PrismSeed PrismMass PrismCenter BoxCover BoxRoutes BoxProduct
 IntervalSavings PrismDemand SpiderReserve SpiderBudget SpiderLeaf SiblingReserve
 TreeQuota TreeCombine TreeScalar TreePrune TreeSaturation TreeMoves
 TreeExtract TreePull TreeOddScalar TreeLayout TreeProductOdd
-TreeYield TreeOrdinary""".split()
+TreeYield TreeOrdinary
+TreeDemand TreeRead TreeTransfer OddClique TreeProfile PrismResidual
+CommonGateway FourCycle GatewayProduct GatewayOdd GatewayBudget GatewayPatterns
+GatewayCharge CodegreePartner CodegreeExact GatewayCover LeafReserve ExitReserve EarTransfer
+LateralReserve PentagonCost PentagonReserve PairTopUp PentagonBarrier
+RelayBarrier PentagonRelay LayerValue LateralSingle PentagonMass
+PentagonCombined PentagonFeed PentagonSeven LateralSpare PentagonThirds
+RowPentagon RowStock RowAsymmetric QuadTransfer PentagonEighths""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -48,7 +55,26 @@ RootTree.layer_double RootTree.pair_join RootTree.branch_choice RootTree.product
 RootTree.join_pile RootTree.twice_many RootTree.arrive RootTree.yield_root
 RootTree.arrive_children RootTree.initial_children RootTree.sum_credits
 RootTree.budget_merge RootTree.mass_decompose RootTree.yield_capacity
-RootTree.product_bound""".split()
+RootTree.product_bound
+RootTree.split_mass RootTree.extract_mass RootTree.product_demand
+RootTree.read_mass RootTree.read_units RootTree.read_column RootTree.read_stock
+RootTree.read_initial RootTree.transfer_demand RootTree.transfer_odd
+RootTree.weighted_layout odd_clique odd_clique_bound half_reserve half_spare
+finite_demand_cutoff interval_blocks even_activation prism_residual
+common_gateway unique_expensive_donor square_bound single_far gateway_product
+extract_gateway complete_gateway gateway_allocation Gateway.two_private
+Gateway.triangle Gateway.shared_pair Gateway.pool Gateway.private_charge
+edge_prism_double gateway_charge charged_sum two_ways_product RootCodegree.ways
+codegree_product_exact codegree_graham gateway_cover_product leaf_reserve
+leaf_cover_graham exit_reserve exit_cover_graham ear_transfer pentagon_bound
+lateral_reserve pentagon_ear_cost pentagon_parity pentagon_improved
+pentagon_order_bound pair_top_up lateral_top_up Pentagon.exact_barrier
+Pentagon.relay_barrier relay_cap pentagon_relay send_layer_value lateral_single
+center_budget pentagon_mass relay_alternative pentagon_three_quarters
+feed_center feed_alternative pentagon_sevenths lateral_spare spare_alternative
+pentagon_thirds pentagon_uniform Row.cross_choice Row.short_send Row.cross_send
+Row.yield row_stock Row.asymmetric row_asymmetric quad_transfer strengthened_cap
+pentagon_eighths""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -66,11 +92,19 @@ def inputs():
             prefix = "TreeQuota."
         if path.stem in ("TreeScalar", "TreePrune", "TreeSaturation", "TreeMoves",
                          "TreeExtract", "TreePull", "TreeOddScalar", "TreeLayout",
-                         "TreeProductOdd", "TreeYield", "TreeOrdinary"):
+                         "TreeProductOdd", "TreeYield", "TreeOrdinary",
+                         "TreeDemand", "TreeRead", "TreeTransfer"):
             prefix = "RootTree."
         if path.stem in ("SpiderLeaf", "SpiderBudget"):
             prefix = "Spider."
-        names.extend(prefix + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+        if path.stem == "GatewayPatterns":
+            prefix = "Gateway."
+        if path.stem in ("PentagonBarrier", "RelayBarrier"):
+            prefix = "Pentagon."
+        if path.stem == "RowPentagon":
+            prefix = "Row."
+        names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
+                      else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
         raise ValueError(names)
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",

@@ -1846,3 +1846,13 @@ The remaining 3,960 and 1,200 cases overestimate by one and two
 respectively. The first gaps occur at order 5, including the pentagon
 with threshold 5 and cover bound 7. These are Python checks of
 single-graph rooted numbers, not product calculations.
+
+### Removing a length-three ear at the target
+
+EarTransfer.lean retains an arbitrary rooted core with threshold q.
+For a path t-a-i-j with t,j retained and a,i the two omitted vertices,
+send pairs from a to t and i to j. In a failure gateway_charge for i,a
+bounds the combined loss by 2p. Thus q+2p suffices, even if j is far.
+Applying this to the pentagon leaves a three-vertex path with bound
+4p, yielding 6p. This improves the cover bound 7p but misses the
+desired 5p. Both theorems passed strict direct Lean checks.

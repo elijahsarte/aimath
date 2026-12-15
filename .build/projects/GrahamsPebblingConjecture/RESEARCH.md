@@ -1786,3 +1786,14 @@ threshold np for every target t with at least two common neighbors
 with each of its nonneighbors. No further common adjacency is
 needed. The proof uses the rooted base threshold p and the rooted
 odd condition at p. All standalone checks used the standard axioms.
+
+### Exact products for two common neighbors
+
+CodegreeExact.lean combines two_ways_product with the rooted base and
+double-delivery theorems. For nonempty finite graphs in which every
+nonadjacent distinct pair in each factor has at least two common
+neighbors, the product pebbling number equals the product of the
+orders. The lower bound uses order_le_sufficient. Both this equality
+and the corresponding Graham inequality passed direct Lean checks
+with only propext, Classical.choice and Quot.sound. This result
+does not depend on the written odd closure proof.

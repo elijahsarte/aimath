@@ -1,0 +1,104 @@
+# Two common neighbors suffice for the odd bound
+
+Let G have the rooted odd condition at p and ordinary sufficiency at
+p, both at r. Let t be a vertex of H of order n. Assume each vertex
+z outside the closed neighborhood of t has **at least two** common
+neighbors with t. Then E(C)>np suffices for two pebbles at (r,t).
+No overlap between different pairs of common neighbors is required.
+
+This is a written proof. It concerns the ceiling threshold for two.
+For the ordinary threshold np the earlier gateway_product proof
+assumes pairwise overlap. CodegreePartner.lean removes it.
+
+Use the base, clique, and transfer facts in TWO_GATEWAYS.md.
+Call a layer heavy if its ceiling mass exceeds p. Denote its excess
+by d_i. All other layers have deficits δ_i≥0 relative to p.
+The sum of excesses strictly exceeds the sum of deficits.
+A heavy target layer finishes immediately. Two heavy neighbors also
+finish. Let L consist of the heavy layers outside the closed target
+neighborhood. For i in L let N_i be the set of its common neighbors
+with t. Call these neighbors gateways.
+
+A heavy donor i can reserve one payment to (r,u) for any u∈N_i
+and additionally distribute d_i−1 arbitrary pairs among its
+gateways. Each pair gives one free pebble there. Indeed it has
+at least d_i pairs, and its remaining ceiling mass after those
+withdrawals is p+1. A donor making no reserved payment can instead
+distribute d_i pairs. At a nonheavy gateway u one reserved payment
+and δ_u free pebbles suffice to send one to t. Two reserved payments
+to u from different donors also suffice. These rules always use
+disjoint initial stocks when the donors and gateways are disjoint.
+
+If one neighbor w is heavy, assume its edge with t does not give two.
+By odd_clique, d_w≤δ_t. Any pair of donors sharing a gateway other
+than w gives the second delivery. So does any i with d_i>δ_v at
+some v∈N_i other than w. Otherwise choose such a v for every i.
+They are all distinct, so the deficits pay all excesses, impossible.
+
+Hence all gateways are nonheavy. If an edge i,u of this incidence
+system has d_i>δ_u, use the following argument. One payment through
+u is available. Unless we have already won, δ_t≥1 and all other
+donors have disjoint gateway sets outside u. Also d_j≤δ_w whenever
+j≠i and w∈N_j differs from u. Choose v∈N_i different from u.
+
+If every other donor has a gateway outside {u,v}, charge each d_j
+to such a gateway. The charges are disjoint, forcing
+d_i>δ_u+δ_v+δ_t. This solves twice on the four-cycle t,u,i,v
+by two applications of odd_clique. Otherwise exactly one other
+donor j has N_j={u,v}. Charge all remaining donors as before.
+Now d_i+d_j≥δ_u+δ_v+2. Use one reserved payment at each of u,v
+and distribute the remaining capacity to fill both deficits.
+This argument uses the initial stocks afresh in each alternative.
+
+It remains to handle d_i≤δ_u for every incidence. If a gateway u
+meets at least four donors, no other gateway can meet two donors,
+since the two there and two different ones at u would solve.
+Selecting one gateway other than u per donor charges the excesses
+injectively. If every gateway meets at most two donors, sum the
+incidence inequalities. Each excess occurs at least twice and
+each deficit at most twice, again impossible.
+
+Thus some gateway u meets exactly three donors, say X. If a gateway
+v≠u meets a donor outside X and any other donor, that pair and two
+unused donors of X solve. All outside donors can therefore be
+charged to distinct gateways disjoint from the neighborhood of X.
+The three remaining donors cannot have three distinct gateway
+representatives. Such representatives would pay all remaining
+excesses. Since each has at least two choices, the only obstruction
+is that their union has size two. Indeed assign distinct choices
+to the first two. If both choices exhaust the third set and some
+other choice exists, reassign its owner there and give its old
+choice to the third donor.
+
+Consequently all three have the same two gateways u,v. If δ_t=0,
+the target pays one and any two donors pay another. Otherwise the
+three excesses sum to at least δ_u+δ_v+2. Reserve one payment
+each from two donors and use the third without reservation. The
+remaining capacity fills both deficits as required.
+
+This proves the assertion. In particular at a target satisfying the
+pairwise-overlap hypothesis for ordinary sufficiency, both properties
+are preserved, and these partners may be iterated. It does not follow
+solely from the odd conclusion that np is ordinarily sufficient.
+
+## Ordinary threshold without the overlap assumption
+
+The theorem two_ways_product in CodegreePartner.lean establishes
+ordinary sufficiency np under exactly the same local hypothesis.
+Take a minimum-order failing partner. A nonheavy far vertex could
+be deleted by sending its pairs to any gateway. This loses at most
+p and preserves the condition on all remaining vertices. Thus all
+far vertices are heavy. Their gateway sets are disjoint, since two
+heavy layers sharing a gateway would send it a pair at r.
+
+Choose distinct gateways a_i,b_i for each far vertex i. On the edge
+i,b_i one has e_i+e_{b_i}≤2p. Otherwise odd_clique would give two
+at (r,b_i), which solves. Delete all far layers and all b_i layers
+simultaneously, sending the former into a_i and the latter into t.
+The destinations are retained by disjointness. The sum of the
+deletion costs is at most 2p per pair of deleted layers. The
+remaining target is universal and the existing centered-product
+theorem finishes. This part is kernel checked.
+
+Therefore both bounds hold under the two-common-neighbor hypothesis.
+The proof of the odd conclusion above is still a written argument.

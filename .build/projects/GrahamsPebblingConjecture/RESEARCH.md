@@ -1770,3 +1770,19 @@ withdrawal allocation and legal moves for a reserved donor and
 a receiving gateway. The overall proof is written. This permits
 arbitrarily many complete multipartite factors with at least two
 vertices outside each part, starting for example from the prisms.
+
+### Removing pairwise overlap
+
+ODD_CODEGREE.md proves the odd conclusion by a written incidence
+argument. GatewayPatterns.lean checks numerical and injective
+charging lemmas. The exact test gateway_patterns.py covers a
+restricted subcase with pairwise intersecting neighborhoods of
+two or three heavy donors on at most five gateways. It checked
+1,946 systems and 11,313,364 boundary cases. The unrestricted
+argument does not depend on this test.
+
+GatewayCharge.lean and CodegreePartner.lean certify the ordinary
+threshold np for every target t with at least two common neighbors
+with each of its nonneighbors. No further common adjacency is
+needed. The proof uses the rooted base threshold p and the rooted
+odd condition at p. All standalone checks used the standard axioms.

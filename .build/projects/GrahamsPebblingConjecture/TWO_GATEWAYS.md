@@ -86,3 +86,21 @@ for one decomposition with a TwoWays core. ExteriorTransfer can
 also be used recursively. ExteriorCost, ExteriorTransfer,
 ExteriorCore, ForcedExterior and ExteriorNecessary passed strict
 standalone Lean checks, including the product and iff theorems.
+
+## Radius and exact products
+
+ExteriorBase projects the one-vertex product along its second
+coordinate to show that passing the forced test gives ordinary
+sufficiency at the order. By RadiusOdd the same target has the
+odd property. ExteriorExact proves the following consequences.
+
+* Passing at all targets implies pebbling number equal to order.
+* Two such graphs have product pebbling number equal to product
+  order.
+* A graph with diameter at most two and a graph passing at all
+  targets satisfy Graham's inequality, with no additional odd
+  hypothesis.
+
+These are standalone Lean theorems. They do not settle arbitrary
+diameter-two pairs. In particular the pentagon fails the forced
+test because the two far vertices each have one sole gateway.

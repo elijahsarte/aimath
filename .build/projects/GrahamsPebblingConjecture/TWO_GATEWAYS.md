@@ -140,3 +140,32 @@ on the graph with masks 30,97,65,129,129,66,166,88 at target zero.
 Ranks 0,2,1,0,0,2,1,0 work. Depth one fails by the forced test.
 Thus eight pebbles suffice at zero. This example makes no claim
 about other targets. All three files passed strict direct Lean.
+
+### Exact finite searches
+
+exterior_census.py enumerates labeled graphs with target zero by
+fixing the target degree and the near and far sets. Edges within
+the near set never change the conditions. Weight by the choices
+of near set and these unused edges. A missing route of length at
+most two excludes any chain. Otherwise search all nonempty pairs
+of deleted near and far subsets. Steps deleting only near vertices
+can be postponed indefinitely by keeping those vertices throughout.
+A nonempty far deletion requires a near deletion. Check the results
+at depths zero and one against the forced test.
+
+exterior_order.py instead orders the target neighbors. At each new
+gateway add all its incident far vertices having a previously added
+neighbor. This constructs a chain starting with the target alone.
+Conversely add the rank-zero gateways in any order, then other
+gateways by increasing rank. Each rank-zero far vertex is present
+by the second of its two gateways. Each later vertex is present by
+its designated same-rank gateway since the lower neighbor is already
+present. Permuting far vertices gives the multiplicities used here.
+
+Both counts at fixed target give 104687360 labeled graphs at order
+eight. Of those, 72727040 pass TwoWays, 30670080 more pass at depth
+one and 1290240 first pass at depth two. The independent exhaustive
+C++ bit-mask census exterior_all.cpp checked all targets through
+order seven. At seven, 136728 graphs pass TwoWays everywhere and
+207288 pass the one-stage test everywhere. Counts are exact finite
+computations. Lean proves the transfer theorems and selected examples.

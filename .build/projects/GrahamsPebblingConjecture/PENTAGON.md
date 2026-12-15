@@ -570,3 +570,16 @@ If both gateways have at most one and a far pair faces a singleton
 gateway, sending it through that gateway raises W by one and clears
 the local overlap. Apply the joint sweep to the resulting rows and
 use 3d+2 ≤ p+T from the two arm caps. Direct Lean checks passed.
+
+### Iterating the ordinary and odd thresholds
+
+PentagonOddFork and PentagonClosed give a common rooted threshold
+P=5p+max(floor(p/2),floor((6p+12n)/35)) from ordinary sufficiency
+and odd two-pebbling at p ≥ 2 on n vertices. The next order is at
+most 5n. Since n ≤ p and p ≤ 3 floor(p/2), we get 16(5n) ≤ 15P.
+Under this invariant the second term in the maximum is at most the
+first, and each further pentagon step takes P to floor(11P/2) while
+preserving the invariant and both delivery properties. PentagonIterate
+passed the standalone Lean check with the three standard axioms.
+The updated frontier inventory accounts for 167 staged modules and
+396 audit targets including the generated graph results.

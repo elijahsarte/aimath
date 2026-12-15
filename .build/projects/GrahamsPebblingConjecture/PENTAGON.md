@@ -630,3 +630,19 @@ by one and the receiver gains one, precisely simulating the move.
 VirtualMove, VirtualStock, VirtualDegree and VirtualGraham passed
 standalone Lean checks. The previous 167-module audit passed with
 396 named results and 64 replay examples before these additions.
+
+## Four occupied vertices
+
+OddFour proves the sharp threshold 4k−1 for k ≥ 2 when the row
+contains four distinct singles as a subconfiguration. The ordinary
+upper bound needs only the spanning cycle. With no pebble at the
+target both near vertices are occupied. The sum of the two arm
+weights is at least 4k+1. If direct routing fails, their residues
+modulo four must be 2 and 3 or both 3. The crossing options in
+stocked_many resolve these cases. On the chordless cycle the row
+(0,1,4k−5,1,1) in target-first cyclic order fails by Row.exact_deliveries.
+The reserve_many, reserve and sharp_four proofs passed standalone
+Lean with warning errors and the three standard axioms. Independently
+four_support.py checked 177852 rows for demands 2 through 9 and the
+eight lower witnesses. These additions follow the successful staged
+audit through VirtualGraham (177 modules, 412 results, 64 detours).

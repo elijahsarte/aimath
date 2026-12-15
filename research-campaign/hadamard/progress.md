@@ -72,3 +72,33 @@ The script maximizes over every possible integer S. Let c bound the squared volu
 * If cyclic, either there is a triangle plus a fourth edge or a four-cycle. A triangle contains a product 11 by positivity of the squared row sum. Use the triangle and book bounds above. The script checks each case strictly below the record.
 
 This does not yet exclude a single 11. Further progress needs a stronger isolated block bound or better control of the interaction between a distinguished pair and the remaining rows.
+
+## Forced pair via block cloning
+
+**Every row and column pair in an order-23 sign matrix at or above the record has absolute product at most 7.** This is an informal proof with exact rational checks in `python3 -B research-campaign/hadamard/clone.py`. The preceding shifted Gram result is published at 0a7d6a7 on research/five-codex. This advance awaits publication and Lean verification.
+
+Normalize the rows to have evenly many negatives. Maximize determinant over positive definite symmetric matrices of size n ≤ 23 with diagonal 23 and every other entry congruent to −1 modulo four. These entries lie strictly between −23 and 23. The relaxation includes each corresponding principal submatrix of a nonsingular normalized Gram matrix. Column bounds follow by applying the same proof to the transpose.
+
+**Cloning lemma.** Choose a pair where the entry g differs from −1, so |g|≥3. Delete the two indices, leaving H, and let x,y be their columns to H. Write a,b,z for the two squared lengths and cross term in the H⁻¹ metric, with a≤b. The determinant divided by det H is
+
+    (23−a)(23−b)−(g−z)².
+
+Suppose this quotient exceeds 400. Then a<3. Replace y by x and g by 3. The new matrix is positive definite by the Schur criterion, with quotient (23−a)²−(3−a)². It improves strictly unless g=3 and x=y. Indeed for |z|≤a the old squared penalty is at least (3−a)². Equality throughout forces a=b and |z|=a, g=3 and z=a, hence x=y. For |z|=a+u with u>0, Cauchy gives b−a≥2u. The possible saving in squared penalty is at most 2(3−a)u, strictly less than (23−a)(b−a).
+
+**Unconstrained maxima.** For each partition p of n put
+
+    W = Σ s/(20+4s),     M(p) = 20^(n−length(p)) · Π(20+4s) · (1−W).
+
+This is the determinant of 20I plus four times the diagonal blocks of ones, minus the all-ones matrix. The determinant lemma gives the formula and congruence reduction by the positive unshifted matrix gives positive definiteness exactly at W<1. Write M_n for the maximum. The script checks M_n>400 M_(n−2) for 2≤n≤23. Induct on n, starting at size zero and one. Any maximizer has determinant at least M_n, so the lemma applies to every non−1 pair by the inductive bound on det H. Consequently each such pair has value 3 and has identical columns away from the pair. These pairs form disjoint cliques by transitivity. This gives the claimed block formula for the relaxation maxima, yielding normalized order-23 ceiling 711034613. The argument recovers a classical block form, without a claim of literature priority.
+
+**Preserving one designated pair.** Fix its entry g of magnitude at least 9. Suppose the constrained maximum at size 23 reaches the squared record. Deleting any other two indices leaves a matrix with determinant at most (529−g²)M₁₉≤448 M₁₉ by the Schur complement bound. The script checks that 400·448 M₁₉ is strictly below the squared record. The lemma can therefore clone any non−1 pair among the remaining 21 indices without changing g. Those 21 indices form a block matrix H as above, with each designated column constant on each block.
+
+Pass to the half-sum and half-difference of the designated pair, of squared lengths k=(23+g)/2 and l=(23−g)/2. In block s let A_s,B_s be their cross entries to H. They have the form (x+y)/2,(x−y)/2 with x,y admissible off-diagonal entries. Write w_s=s/(20+4s). By the rank-one inverse formula, the fractional projection loss for the first vector is
+
+    (Σ w_s A_s² + (Σ w_s A_s)²/(1−W))/k,
+
+and similarly for the second. Let v be the sum of the two losses. A_s is odd, so v≥W/k. For c=2/max(k,l) the script checks A_s²/k+B_s²/l ≥ 1/k+c(A_s+1) on every allowed pair of entries. Summing and completing the square in Σ w_s A_s gives
+
+    v ≥ W(1/k+c) − c² k(1−W)/4.
+
+Dropping the projected cross term and applying AM-GM to the two remaining length fractions bounds the determinant by 4kl det H (1−v/2)². Here v<2 by positive definiteness. The exact enumeration over all partitions of 21 and seven possible g gives worst normalized ceiling 647188051, below 662671875. A single entry 7 still survives this relaxation. The next question is how many 7s can coexist, and whether sign realizability rules out the surviving maximizers.

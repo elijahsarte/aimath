@@ -51,3 +51,23 @@ The largest antipodal multipliers cluster around angles in the upper half-plane.
 `python3 -B research-campaign/bloch/center.py` searches conservative linear constraints on η, requiring a margin (C−L)W²/8 at both ends for each interval. The final, sharper two-endpoint check above succeeds with rational offset **0.00187**, target center **0.14913i**, threshold **0.44857182** and radius **0.4486**. This is a conditional exact consequence of the inherited shifted sample floor. No optimality of the offset is asserted.
 
 `python3 -B research-campaign/bloch/transfer_cells.py` checks all twelve stored revision-58 frontier cells at the raised threshold. For each of the 26 revision-59 records and two supplementary revision-54 records, raising the antipodal threshold by δ adds exactly δ times the sum of the three nonnegative dual multipliers to the pre-existing lower bound. At the remaining five near-antipodal corners use the independent odd Parseval loss without the conditional energy refinement. For that comparison the old floor is 0.448568993414 and the new one **0.448570313414**, exceeding 0.448570313 by exact rational comparison. These are minima over a subset and remain subject to the analytic reductions. The full partition has 1512 retained cells. No published lower endpoint or Lean result is raised by this experiment alone.
+
+### Exact shifted samples, 2026-12-15
+
+The earlier center and conditional twelve-cell checks are published
+at 0a7d6a7aef772a16a124e2f7f9b9aed968681063 on research/five-codex.
+The recovered sample_center.py now verifies a fixed rational choice.
+Run `python3 -B research-campaign/bloch/sample_center.py`. It recomputes
+all 256 shifted dual lower values, checks them against the prior floor,
+reuses the original nonnegative multipliers and checks both endpoints of
+every interval by the angular minimum test. The comparison succeeds for
+exact center **0.0981335i**, threshold **0.44860164** and shifted radius
+**0.4486**. Using actual sample slack allows a much larger center shift
+than the uniform floor. The discrete search reached 0.448601642 with
+a different offset. Only the fixed rational choice is used downstream.
+
+These are exact arithmetic implications conditional on the normalized
+derivative envelope, coefficient bounds and angular minimum lemma.
+The antipodal condition is a single upper bound in this branch.
+Coverage for the complementary branch needs an independent replay
+across the full angular partition. No new Lean promotion.

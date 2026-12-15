@@ -34,3 +34,28 @@ All nodes are outside the open interval for consecutive squares, hence E h ≤ 0
 Exact Python evidence from `python3 -X utf8 research-campaign/goldman/transport.py` passed all 8,672 inputs for p from 2 through 6, nonzero magnitude vectors over {0,1,2}, n in {p+1,2p}, m-n in {1,5}, r in {0,2}. No new Lean verification. Publication pending on research/five-codex from remote main b865c15 and local recovery eb0b3b1.
 
 Next derive the optimal mean-free cap and test whether observed means at two indices force stronger constraints at a third. Coefficient magnitudes alone lose the cancellations needed to connect the majorants back to valence.
+
+### Mean-free cap and a third target
+
+Optimizing the upper chord gives a sharp uniform cap on u-z. Write M = R(1), N = R(p²), d = p²-1. At the endpoint law with upper mass t the gap is d(M-N)t(1-t)/((1-t)M+tN). The denominator exceeds t(1-t)(√M+√N)² by ((1-t)√M-t√N)². Thus the sharp cap is d(√M-√N)/(√M+√N), attained for t = √M/(√M+√N).
+
+Now fix p ≥ 3 and three increasing target indices with squares A < B < C. Let u,z,w be the corresponding means. The first two give sharp bounds on w by the following informal argument. Keep the earlier law P. Expanding E_P[(x-z)(A-x)/(B-x)] = 0 gives
+
+    e = E_P[1/(B-x)] = (u-z+B-A)/((B-A)(B-z)).
+
+Define Q by dQ = dP/(e(B-x)). Its first and second moments are h = B-1/e, j = B²-(B+u)/e. Conversely every Q matching h,j recovers a law P by this formula with the prescribed u,z.
+
+Choose l the least node. If h=l the law is forced. Otherwise s = (j-lh)/(h-l) is the mean on remaining nodes after weighting by x-l. Choose consecutive remaining nodes a,b bracketing s. There is a matching distribution q on l,a,b with weights
+
+    q_x = (j-(y+z')h+yz') / ((x-y)(x-z')),   {x,y,z'} = {l,a,b}.
+
+Quadratic interpolation proves moment matching. The weight at l is nonnegative since (x-a)(x-b) is nonnegative on the grid. The other two signs follow by bracketing s. The same construction works with l the greatest node, using weight l-x.
+
+Let v be the third mean recovered from q and put H(x) = (x-v)(A-x)(B-x)/(C-x). The quadratic interpolant L at l,a,b obeys
+
+    H(x)-L(x) = (C-v)(A-C)(B-C)(x-l)(x-a)(x-b)
+                 / [(C-x)(C-l)(C-a)(C-b)].
+
+The remainder is nonnegative for least l and nonpositive for greatest l. Since E_Q L = E_q H = 0, and E_Q H has the sign of w-v, these give the sharp lower and upper bound respectively. Equality requires support inside the matching triple. Sharpness again refers to the abstract law.
+
+Standalone `python3 -X utf8 research-campaign/goldman/triple.py` passed all 19,644 exact cases, all nonzero earlier mass vectors in {0,1,2}^p for p=3 through 8, indices (p+1,p+2,p+3) and (p+2,2p,4p), both equality tests included. This is Python evidence accompanying the informal proof. Lean promotion and remote publication remain pending.

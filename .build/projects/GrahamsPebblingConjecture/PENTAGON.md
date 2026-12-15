@@ -518,3 +518,36 @@ position can be sent without reducing the quota. EvenDonation.lean,
 ScaledSweep.lean and ScaledStock.lean formalize the legal moves and
 induction. ScaledBudget.lean and PentagonScaledBound.lean give the
 product estimate. All eight files passed direct Lean checking.
+
+### Quarter prices and the 18/35 bound
+
+PentagonQuarter.lean proves the sufficient size
+
+    5p + max(floor(p/2), floor((6p+12n)/35)).
+
+Thus 5p+floor(18p/35) suffices uniformly, and the overhead is at most
+floor(p/2) for 24n ≤ 23p. The assumptions on the partner are unchanged.
+
+When both gateway piles equal one, give the row two quarter-units
+if both far stocks are zero modulo four, four if both are one modulo
+four, and three otherwise. Keep the earlier integer price on all other
+rows, now in quarters. A single far arrival raises the price by at
+most one quarter. Two arrivals raise it by at most two quarters.
+
+QuarterCases.lean and QuarterRoute.lean address isolated edges. When
+a singleton-only donor of residual three has both gateways occupied,
+its price is three. If the paired estimate is still deficient, the
+other row must be full with price zero. Its even far stocks either
+give an extra local delivery or provide a pair at the position of
+the donor's far singleton. The latter gives the extra delivery there.
+QuarterFee.lean, EvenQuarter.lean, QuarterSweep.lean and QuarterStock.lean
+give the resulting induction. QuarterCharge.lean and QuarterBudget.lean
+combine this with the arm bounds, forcing 35d+35 ≤ 6p+12n on failure.
+The ten modules through PentagonQuarterBound.lean and PentagonQuarter.lean
+passed direct Lean checks with warnings fatal.
+
+Standalone price_check.py verifies 4,096 rows per denominator and
+integer primal and dual witnesses for both normalized price models.
+The thirds witness has 625 rows with overhead 325. The quarters witness
+has 455 rows with overhead 234. As with bilateral_check.py these are
+sharpness statements for relaxed inequalities only.

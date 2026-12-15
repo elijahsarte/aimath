@@ -139,3 +139,20 @@ For those cases put B=A−J, verified positive definite, T=adj(B), d=det(B), and
     tr(T(P−J)) ≥ W min_x (x−r1)ᵀ T (x−r1) − (1+r²) 1ᵀ T 1 = L.
 
 The minimum covers the whole four-letter alphabet in every position. By AM-GM on the eigenvalues after conjugating A−P by B^(−1/2), det(A−P) ≤ d (1−L/(kd))^k. The script takes the better of this and the previous tangent estimate. Among cases needing projection, normalized upper bounds are 659698157 for the first triangle family, 661953991 for the second, and 661805452 for the disjoint family. Next examine how an additional row can meet the surviving configurations, retaining the same designated block throughout the descent.
+
+## Exact classification of attachments to two sevens in the relaxation
+
+**At or above the record, after even row normalization, every further row meets a double-seven core only at −1 or 3.** More precisely, order the two endpoints of each disjoint pair by their attachment values, then order the pairs lexicographically. For a wedge put the center first and order its leaves. The only possibilities are
+
+* Disjoint with all cross products 3, each pair receives identical attachments. Both row differences in index space are therefore independent eigenvectors of the full Gram matrix of eigenvalue 16.
+* Disjoint with all cross products −1, either all attachments are 3 or the first pair receives (−1,−1).
+* Wedge, the center value lies between the two leaf values, inclusively.
+
+This applies separately to columns. All eleven listed patterns occur in the positive definite congruence relaxation above the record square. None of these witnesses is claimed to arise from sign matrices. Proof informal, exact finite arithmetic by `python3 -B research-campaign/hadamard/tuned.py` and `python3 -B research-campaign/hadamard/local_search.py` using `extensions.py`. Lean and publication pending.
+
+Designate the core plus one new index as A. Enumerate all 60 sorted attachments from {−5,−1,3}. Thirty fail the preceding triangle restrictions, nineteen more fail the determinant test and eleven survive. Use the same cloning descent, with entries outside A restricted to {−5,−1,3}, allowed because two 7s already occur and cloning preserves this alphabet. The previous tangents suffice at positive deletion levels. For the final level, if needed, retain the exact residual square with a vector shift r (coordinates in thousandths in SHIFTS or all ones). Using B,T,d,P from the preceding section and q(x)=xᵀTx gives the identity
+
+    tr(T(P−J)) = Σ w_s q(x_s−r) − q(r) − q(1)
+                    + q(S+(1−W)r)/(1−W).
+
+Since B is checked positive definite, the last term is nonnegative. Sort all columns x by q(x−r), complete each unassigned block with the minimum cost, and drop the residual until all blocks are assigned. The resulting AM-GM upper bound decreases with the cost. Thus when a branch falls short, all later costs at that depth fall short. Equal block sizes can use lexicographically sorted columns by permutation symmetry. Only 174 leaves require testing the residual. The positive witnesses append one block with the reported column and put −1 in every other cross entry to A. The script verifies positive pivots and the exact determinant of the Schur complement with fraction-free elimination. This exhausts what single attachments can exclude via the relaxation. Next test simultaneous attachments and the integrality of Gram square roots.

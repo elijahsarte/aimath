@@ -140,3 +140,14 @@ where the single projection failed. Both third and fourth rows now have
 informal proofs in ninth.md and an exact 5,314-leaf replay in ninth.py.
 Higher rows for that degree are still under investigation. No Lean
 verification. Publication of this step is pending.
+
+## Degree nine completed informally
+
+The remaining rows now follow from a quadratic modulus estimate on
+centered moments, a weighted Fourier bound, and a joint projection
+of M₂ and M₃ using the nonnegative slack in the second projection.
+See upper_ninth.md and upper_ninth.py. All 272 upper-row rational leaves
+passed. Together with ninth.md this gives an informal proof for
+all bivalent polynomials of degree at most nine. Higher degrees and
+the unrestricted analytic theorem remain open. No new Lean check.
+Publication pending.

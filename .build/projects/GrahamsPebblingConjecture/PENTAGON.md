@@ -87,3 +87,17 @@ Direct Lean verification passed for spare_alternative,
 pentagon_thirds and pentagon_uniform with the standard three
 axioms. The base sufficiency and odd double-delivery hypotheses
 are unchanged. The desired bound is still 5p.
+
+## Rows and replenishment in groups of four
+
+RowPentagon.lean verifies a scalar route requiring at most one lateral
+move before sending pairs toward the target. With k deliveries, the
+four off-target cells contain at most 4k+4 pebbles. RowStock.lean
+sums this across the product. For total size S and target layer
+stock T, failure forces S+3T+4≤4p+4n.
+
+QuadTransfer.lean handles a nonheavy far layer by replenishing it
+from groups of four at the other far layer. PentagonEighths.lean
+uses both routes to prove sufficiency at 5p+d whenever 5p≤8d+4.
+In particular d=⌊(5p+3)/8⌋ works. All these results passed direct
+Lean checks under the same base assumptions.

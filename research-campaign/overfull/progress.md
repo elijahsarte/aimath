@@ -86,3 +86,8 @@ case for every palette, informally. The k=t+1 construction in
 python3 -B borderline.py passed 2,971 sorted profiles with 2≤t≤30.
 This covers full cliques and subgraphs admitting the same completion.
 High ports and missing edges blocking completion remain open.
+
+SplitBudget.lean passed pinned standalone Lean with warnings as
+errors and the three standard axioms. It verifies the borderline
+parity budget and critical range arithmetic only. The combinatorial
+fan and integral splitting steps remain informal.

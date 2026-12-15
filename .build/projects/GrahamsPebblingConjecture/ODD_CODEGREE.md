@@ -267,3 +267,42 @@ agree, all counts balance and the initial stock already covers
 the output. ResidualReach and IntegralTransport prove integral
 flow existence from cut lower bounds, using the project residual
 cut identity. All three files passed strict standalone Lean.
+
+## Two final neighbors at every positive slack
+
+TwoLongOne proves long_slack. If each vertex beyond distance
+two has three-step routes through two distinct final neighbors,
+ordinary sufficiency at any p greater than the order implies
+odd sufficiency there. The only remaining slack after LongSlack
+was p=n+1. In the shared-intermediate case of the WaveOdd proof,
+the empty vertices are r,a,b and all five pairs can send to the
+same x adjacent to both a and b.
+
+Form a network with source capacities equal to the pair counts.
+A vertex may relay one arrival using its singleton, except that
+r,a,b,x have no relay capacity. Directed edges of the graph carry
+up to two arrivals each. Either gateway a,b may receive both
+units of the required flow. A cut below two would leave at most
+one pair outside the source-side outgoing vertices R. No vertex
+of R is adjacent to a or b. Apart from r and x at most one
+additional vertex outside R can neighbor R. This follows by
+summing the crossing unit capacities.
+
+Choose a donor in R. The singletons with one extra there cannot
+solve r, since the other four pairs pay once via x. For the cut
+argument take the same five special vertices as before, replacing
+the second intermediate by the additional boundary vertex if
+present. The boundary vertices that can receive pairs form the
+separator; an unreachable boundary vertex is unnecessary.
+WaveBarrier verifies that removing the separator singletons
+prevents reaching either gateway, using another parity potential.
+WaveLimit contradicts ordinary sufficiency.
+
+The integral two-unit flow therefore exists. The input to each
+relay, together with its singleton, pays for forwarding. BalanceExact
+turns these inequalities into actual moves. The remaining three
+pairs send to x and give four there. If the two arrivals went
+to the same gateway they already pay once. Otherwise x sends
+one to each. Both cases finish twice. RelayNetwork, RelayTally,
+RelayCut, WaveBarrier, BypassCut, BypassPay and TwoLongOne passed
+strict standalone Lean and standard axiom checks.

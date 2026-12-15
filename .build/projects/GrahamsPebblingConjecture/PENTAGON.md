@@ -612,3 +612,21 @@ over the affine tower is ((3d+2)(4^j−1)−6j)/9. PentagonGrowth,
 PentagonSlope and PentagonSaving passed direct strict Lean checks,
 including the degree injection, propagation and savings identity.
 These are separate from the 167-module audit.
+
+### Simulating the first use of a virtual pebble
+
+VirtualGraham strengthens the ordinary sufficient condition to
+4n ≤ p+d+4 where d is minimum degree. No odd assumption. More
+generally if 4n+d+4<4p then mass 4p+4n−d−4 suffices. The previous
+fill lemma settles every case except Q=p−1 and exactly d holes.
+Then every row has mass at least 4q+3 for its quota q. Choose a
+row i of quota at least two and provisionally increase that quota
+by one. The base solves. A marked pair at i can either be left
+alone (one suffices) or used first, since moves from other origins
+commute past the reserved pair. Thus the original quotas solve or
+we can replace one quota at i by one at a neighbor j. Send two
+pairs across to j. Their four-pebble cost lowers the donor quota
+by one and the receiver gains one, precisely simulating the move.
+VirtualMove, VirtualStock, VirtualDegree and VirtualGraham passed
+standalone Lean checks. The previous 167-module audit passed with
+396 named results and 64 replay examples before these additions.

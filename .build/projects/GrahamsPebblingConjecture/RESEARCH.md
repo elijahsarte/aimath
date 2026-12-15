@@ -1797,3 +1797,13 @@ orders. The lower bound uses order_le_sufficient. Both this equality
 and the corresponding Graham inequality passed direct Lean checks
 with only propext, Classical.choice and Quot.sound. This result
 does not depend on the written odd closure proof.
+
+### Exceptional far vertices
+
+GatewayCover.lean allows a set F of far vertices assigned to gateways
+adjacent to both the vertex and the target. The remaining far vertices
+need two common neighbors with the target. The rooted threshold is
+(n + |g(F)|)p. In a failure the assignment on heavy members is
+injective by common_gateway. Each costs at most 2p by gateway_charge.
+Transfer all of F and apply two_ways_product on the remaining layers.
+Direct Lean verification passed with the standard three axioms.

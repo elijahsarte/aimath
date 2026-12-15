@@ -42,7 +42,7 @@ EvenQuarter QuarterSweep QuarterStock QuarterCharge QuarterBudget
 PentagonQuarterBound PentagonQuarter GatewayProfit ProfitStock PentagonProfit
 OddArm OddFork OddAssist OddBalance OddBridge PentagonOddFork PentagonClosed PentagonIterate
 PentagonAffine PentagonLinear PentagonTower PentagonGrowth PentagonSlope PentagonSaving
-VirtualMove VirtualStock VirtualDegree VirtualGraham""".split()
+VirtualMove VirtualStock VirtualDegree VirtualGraham OddFour SupportCredit""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -145,7 +145,8 @@ OddArm.allocation OddArm.cash OddArm.balance OddArm.fork pentagon_odd_fraction
 pentagon_closed pentagon_enter PentagonReady.step
 pentagon_affine pentagon_linear Row.Frame.order PentagonTower.extend PentagonTower.start
 PentagonTower.step Row.Frame.neighbors pentagon_growth PentagonSlope.step slope_closed slope_net
-virtual_move Pentagon.redeem Pentagon.simulate Pentagon.virtual_degree Pentagon.virtual_graham""".split()
+virtual_move Pentagon.redeem Pentagon.simulate Pentagon.virtual_degree Pentagon.virtual_graham
+OddStock.stocked_many OddStock.reserve_many OddStock.reserve Row.sharp_four Pentagon.support_credit""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -177,7 +178,7 @@ def inputs():
         if path.stem in ("RowFrame", "RowBridge", "RowMatching", "PartialStock",
                          "CascadeRows", "JointPair", "JointSweep", "JointStock"):
             prefix = "Row.Frame."
-        if path.stem in ("OddStock", "OddImprove", "OddDegree", "BlockedOdd"):
+        if path.stem in ("OddFour", "OddStock", "OddImprove", "OddDegree", "BlockedOdd"):
             prefix = "OddStock."
         if path.stem in ("RowPentagon", "RowOptimum", "RowBalance", "RowExact",
                          "RowOdd", "PentagonDemand", "PentagonSharp"):
@@ -198,7 +199,7 @@ def inputs():
                          'QuarterCases', 'QuarterRoute', 'EvenQuarter', 'QuarterSweep',
                          'QuarterStock', 'GatewayProfit', 'ProfitStock'):
             prefix = "Row.Frame."
-        if path.stem in ('VirtualStock', 'VirtualDegree', 'VirtualGraham', 'OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
+        if path.stem in ("SupportCredit", "VirtualStock", "VirtualDegree", 'VirtualGraham', 'OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
                          'ScaledBudget', 'QuarterBudget'):
             prefix = "Pentagon."
         if path.stem in ('ParityCharge', 'BilateralCharge', 'CombinedCharge', 'MatchedCharge',
@@ -206,14 +207,14 @@ def inputs():
             names.extend(("" if name.startswith("row_") else "Row.") + name for name in
                          re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
             continue
-        names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
+        names.extend(("Row." if (path.stem, name) in (("RowAsymmetric", "asymmetric"), ("OddFour", "sharp_four"))
                       else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
         raise ValueError(names)
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
                  "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
-                 "bilateral_check.py", "price_check.py", "pentagon_rows.py",
+                 "bilateral_check.py", "price_check.py", "pentagon_rows.py", "four_support.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

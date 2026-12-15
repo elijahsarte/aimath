@@ -40,7 +40,9 @@ PentagonMatchedBound ScaledFee EvenDonation ScaledSweep ScaledStock ScaledCharge
 ScaledBudget PentagonScaledBound PentagonScaled QuarterFee QuarterCases QuarterRoute
 EvenQuarter QuarterSweep QuarterStock QuarterCharge QuarterBudget
 PentagonQuarterBound PentagonQuarter GatewayProfit ProfitStock PentagonProfit
-OddArm OddFork OddAssist OddBalance OddBridge PentagonOddFork PentagonClosed PentagonIterate""".split()
+OddArm OddFork OddAssist OddBalance OddBridge PentagonOddFork PentagonClosed PentagonIterate
+PentagonAffine PentagonLinear PentagonTower PentagonGrowth PentagonSlope PentagonSaving
+VirtualMove VirtualStock VirtualDegree VirtualGraham""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -140,7 +142,10 @@ Row.Frame.withdraw Row.Frame.gateway_pay Row.Frame.short_pay
 Row.Frame.prepare Row.Frame.profit_stock pentagon_profit
 OddArm.finish OddArm.shift OddArm.feed OddArm.loan OddArm.cross OddArm.token_bound
 OddArm.allocation OddArm.cash OddArm.balance OddArm.fork pentagon_odd_fraction
-pentagon_closed pentagon_enter PentagonReady.step""".split()
+pentagon_closed pentagon_enter PentagonReady.step
+pentagon_affine pentagon_linear Row.Frame.order PentagonTower.extend PentagonTower.start
+PentagonTower.step Row.Frame.neighbors pentagon_growth PentagonSlope.step slope_closed slope_net
+virtual_move Pentagon.redeem Pentagon.simulate Pentagon.virtual_degree Pentagon.virtual_graham""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -193,7 +198,7 @@ def inputs():
                          'QuarterCases', 'QuarterRoute', 'EvenQuarter', 'QuarterSweep',
                          'QuarterStock', 'GatewayProfit', 'ProfitStock'):
             prefix = "Row.Frame."
-        if path.stem in ('OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
+        if path.stem in ('VirtualStock', 'VirtualDegree', 'VirtualGraham', 'OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
                          'ScaledBudget', 'QuarterBudget'):
             prefix = "Pentagon."
         if path.stem in ('ParityCharge', 'BilateralCharge', 'CombinedCharge', 'MatchedCharge',

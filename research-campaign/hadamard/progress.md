@@ -102,3 +102,28 @@ and similarly for the second. Let v be the sum of the two losses. A_s is odd, so
     v ≥ W(1/k+c) − c² k(1−W)/4.
 
 Dropping the projected cross term and applying AM-GM to the two remaining length fractions bounds the determinant by 4kl det H (1−v/2)². Here v<2 by positive definiteness. The exact enumeration over all partitions of 21 and seven possible g gives worst normalized ceiling 647188051, below 662671875. A single entry 7 still survives this relaxation. The next question is how many 7s can coexist, and whether sign realizability rules out the surviving maximizers.
+
+## Three pairs of magnitude seven
+
+**At most two unordered row pairs have magnitude 7, and similarly for columns.** Informal proof with exact arithmetic in `python3 -B research-campaign/hadamard/seven.py`. This uses the preceding exclusion, no new Lean claim. Under the parity normalization every off-diagonal entry is now in {−5,−1,3,7}.
+
+Choose any three entries equal to 7 above the diagonal. They form a triangle, a star, a path, a wedge plus a disjoint edge, or a matching. Keep their incident indices designated. For the first three types fix the internal Gram matrix A on these indices. For a wedge plus an edge take A just on the wedge, for a matching just on the first pair. The other e pairs have fixed internal product 7. All other entries are allowed to range over the four values. In a star the three entries among leaves can be sorted by relabeling, and reversing a path interchanges its two short diagonals. This gives 1, 20, 40, 4 and 1 matrices A respectively. All are positive definite by the exact check.
+
+Let k be the size of A. At level j keep size 23−2j with these same designated data and seek a determinant ≥record²/400^j. Write m=23−2j−k−2e for the nondesignated size. The coarse bound det A · 480^e M_m excludes every level 2 case. Descend to levels 1 and 0. Whenever the coarse bound is insufficient, a maximizer reaching this threshold has the block form on the m nondesignated indices. Indeed deleting two of them yields determinant below the level j+1 threshold, so the cloning lemma applies. All cross columns on each such block are constant.
+
+For a partition p of m write H for the nondesignated Gram matrix. Project A and the extra pairs off H and drop cross terms between these groups by Fischer's determinant inequality. Let x_s be the column of products from a representative of block s to A, and S=Σ w_s x_s. The trace L of the fractional loss for A (conjugate the projection loss by A^(−1/2)) satisfies
+
+    L = Σ w_s x_sᵀ A⁻¹ x_s + Sᵀ A⁻¹ S/(1−W)
+      ≥ W min_x (xᵀ A⁻¹ x − 2c Σ x_i) − (1−W)c² Σ A_ij.
+
+The inequality follows by completing a square with S+(1−W)c A1. Take the largest of the sixteen lower bounds c=10/1000,12/1000,...,40/1000 with x ranging over the four permitted entries independently. AM-GM bounds the remaining determinant by det A · (1−L/k)^k. For the matching use the following pair estimate throughout.
+
+For any designated pair with product 7 use the half-sum and half-difference variables a_s,b_s with lengths squared 15 and 8 as in the forced pair argument. Put U=Σ w_s over blocks where b_s≠0, Y=Σ w_s a_s and v=(4W−1)/15. The script checks a_s²≥1+2(a_s+1)−4[b_s≠0], with extra slack at least 32 if b_s=0 and a_s is neither −1 nor 3. Each nonzero b_s has magnitude at least two. Hence the first fractional projection loss is at least
+
+    v − 4U/15 + (Y+1−W)²/(15(1−W)),
+
+and the second at least U/2. The projected pair determinant is bounded by 480 times the product of the remaining fractions. Since 0≤v<1/5 in the required cases, this product is at most 1−v−2U/15. This suffices for all wedge cases and all but two matching partitions.
+
+The remaining partitions are (3,3,3,4,4) and (2,3,4,4,4), with 0.49≤W≤0.51. Each weight is at least 1/24. Any nonzero U therefore contributes an extra loss of at least 1/180. Otherwise an a_s outside {−1,3} gives at least 32/(15·24) extra, and a 3 with all others in {−1,3} forces Y+1−W≥1−2W+4/24>0. Finally if every cross entry to H is −1, between any two different pairs every projected cross entry has magnitude |x−W/(1−W)|≥19/10. The ratio of the joint determinant of those two projected pairs to their separate determinants is at most 1−(19/230)². To see this, orthogonalize one chosen row in each pair first within its own pair, keeping those chosen rows fixed, then use the squared area of the chosen rows and the squared lengths of both residual rows. The chosen rows have squared lengths at most 23. All cases are below the record. The largest normalized cap among cases requiring projection is 662600935.
+
+Two disjoint 7s remain possible under the relaxation. For example with all cross entries −1 and complement partition (3,4,4,4,4) the relaxed normalized bound exceeds the record. The square and sign realizability conditions remain to be used.

@@ -156,3 +156,5 @@ Designate the core plus one new index as A. Enumerate all 60 sorted attachments 
                     + q(S+(1−W)r)/(1−W).
 
 Since B is checked positive definite, the last term is nonnegative. Sort all columns x by q(x−r), complete each unassigned block with the minimum cost, and drop the residual until all blocks are assigned. The resulting AM-GM upper bound decreases with the cost. Thus when a branch falls short, all later costs at that depth fall short. Equal block sizes can use lexicographically sorted columns by permutation symmetry. Only 174 leaves require testing the residual. The positive witnesses append one block with the reported column and put −1 in every other cross entry to A. The script verifies positive pivots and the exact determinant of the Schur complement with fraction-free elimination. This exhausts what single attachments can exclude via the relaxation. Next test simultaneous attachments and the integrality of Gram square roots.
+
+GitHub research/five-codex last observed at 181db46. New local work is pending publication after HTTP 403.

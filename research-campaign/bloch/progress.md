@@ -164,3 +164,5 @@ mass. Exact Python regression in flux.py passed 6,200 matrix-vector
 and 114,788 admissible scalar tests. The analytic argument needs Lean
 formalization. The global deformation and quantitative forcing control
 remain open. Publication pending.
+
+GitHub research/five-codex last observed at 181db46. New local work is pending publication after HTTP 403.

@@ -130,3 +130,5 @@ eighth.md and eighth.py for the informal argument and the 2,115-leaf
 rational certificate. No Lean claim. Higher degrees reduce the force of
 the projected second-coefficient inequality, so the next candidate is to
 retain a third coefficient in the signed area test. Publication pending.
+
+GitHub research/five-codex last observed at 181db46. New local work is pending publication after HTTP 403.

@@ -1743,3 +1743,20 @@ at least m, failure implies
 The strict integer saving is per layout. These checks used Lean
 4.37.0-rc1 with warnings fatal and only the standard axioms. The
 weighted result does not imply that suitable covers always exist.
+
+### A rooted common-neighbor criterion
+
+CommonGateway.lean, FourCycle.lean and GatewayProduct.lean are
+standalone kernel checks. Suppose the base has rooted sufficiency
+p and the odd condition at p. Each nonneighbor of t other than t
+itself must have two distinct common neighbors with t. For every
+pair of distinct such nonneighbors assume one neighbor of t is
+adjacent to both. Then p times the partner order suffices at (r,t).
+
+Two expensive nonneighbors would each deliver two internally and
+send one to their common gateway. Thus there is at most one. Delete
+the cheap nonneighbors through gateways. If a nonneighbor remains,
+retain a four-cycle through it and t, deleting the other neighbors
+into t unless they already solve. Two applications of the clique
+bound solve the four-cycle. In particular this covers any complete
+multipartite partner with at least two vertices outside each part.

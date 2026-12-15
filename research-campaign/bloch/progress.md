@@ -117,3 +117,37 @@ The minimum exceeds .44860013 and stays unchanged. The analytic argument
 is informal and the twelve cells alone give no global endpoint. Remote
 publication of this extension is pending. Next apply this cap in a full
 replay and sharpen the phase choice beyond the three frozen directions.
+
+### Moving phase and a tangent to the even energy budget
+
+Use the same hypotheses at R=.59 and the raised antipodal threshold
+A=.44860164. In moving.py the common phase velocity can also subtract
+the barycentric angular velocity or half an individual velocity.
+Each smooth choice has an antiderivative and an arbitrary integration
+constant. Enclose the coefficient 2w′g+w g′ of the angular derivative
+as a single interval after this subtraction. This gives a small further
+gain on one of the twelve frontier cells.
+
+A larger change comes from the even coefficients. For radius ρ let
+C=(1−ρ²)⁻²−1 and let M and S be the inherited squared dual norm upper
+bounds of the even and odd parts. The even norm uses modulus at most
+one for every angular moment. Let E≥A be the weighted even projection
+including R, z=R−E and d=R−A. The contribution x to z at degree two
+satisfies |x|≤u=R³/3 by the normalized coefficient bound. Its squared
+norm scale is m=u²/ρ⁴. By Cauchy–Schwarz, even Parseval energy is at least
+
+    x²/m + (z−x)²/(M−m).
+
+At z=d minimize this over x≤u, obtaining x₀=min(u,dm/M) and value F.
+Set λ=(d−x₀)/(M−m). The tangent plane there has x derivative
+2(x₀/m−λ), either zero or nonpositive with x₀=u. Therefore energy is
+at least F−2λ(E−A). Write H=C−F>0. The odd loss is at most
+√(S(H+2λ(E−A))). If λ²S≤H, this is at most √(SH)+(E−A)
+by squaring. Thus the total projection is at least A−√(SH). Unlike
+a bound at E=A alone this also covers arbitrarily large E.
+
+Run python3 -B research-campaign/bloch/tangent.py. Exact arithmetic
+improved five of 33 nodes and three cell bounds, raising the twelve-cell
+minimum above **.4486006987**. Only these twelve cells have been compared
+at this level. The tangent argument remains informal, conditional on
+the normalized envelope and antipodal hypothesis. No Lean promotion.

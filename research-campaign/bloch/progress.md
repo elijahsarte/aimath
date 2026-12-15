@@ -166,3 +166,11 @@ formalization. The global deformation and quantitative forcing control
 remain open. Publication pending.
 
 GitHub research/five-codex last observed at 181db46. New local work is pending publication after HTTP 403.
+
+The regular-value supplement in flux.md also proves the logarithmic
+identity informally when K is holomorphic and regular near zero. A
+standalone pinned Lean check of GreenFlux.lean with -j1 and warnings
+as errors passed for stream, forcing and cutoff. All three depend only
+on propext, Classical.choice and Quot.sound. These are algebraic
+components of the proof. Neither the analytic argument nor the full
+project received a new Lean certification here.

@@ -103,3 +103,37 @@ The exact finite regression in flux.py exercises the matrix identities
 and scalar inequality only. Run python3 -B research-campaign/bloch/flux.py.
 This does not establish the analytic proof in Lean or improve a numerical
 upper endpoint by itself.
+
+## Recovering the regular value
+
+Assume in addition that K is holomorphic near zero with nonzero derivative.
+Then u extends continuously there with value −log|K′(0)| and T=I there
+a.e. In the notation above A belongs to L² by ellipticity and the energy
+estimate. For a smooth compactly supported test in D, multiply it by
+the same finite-point cutoffs on a neighborhood of its support. As
+n tends to infinity the gradients converge in L². Thus A is divergence
+free on all of D.
+
+For 0<δ<1 use φδ=min(R,−log δ), with the capped value at zero. This
+is a valid test by first replacing it by (φδ−ε)₊ and then smoothing
+inside D. Its gradient is 1_{|z|>δ}∇R. For each fixed δ,
+
+    ∫_D ∇u·∇φδ = ∫₀²π u(δ exp(iθ)) dθ.
+
+For a smooth compactly supported u this follows by polar integration of
+the radial derivative. To pass to our u use the compact approximants
+above, choosing the exceptional-point cutoff balls so small that they
+miss the circle of radius δ. This works for every δ sufficiently small
+since K is holomorphic and regular near zero and H′ has isolated zeros.
+For each ε the finitely many points can be treated separately. The
+approximants then converge uniformly on that circle by choosing each
+mollification sufficiently fine, while retaining L² gradient convergence.
+
+Testing with φδ and letting δ decrease to zero now gives
+
+    2πu(0) = −∫_D ∇R·(T−I)∇R − ∫_D f·∇u
+            = −∫_D ∇R·(T−I)∇R + E.
+
+There is no singular integral limit for the last two terms, because
+T−I vanishes near the pole. Dividing by 2π recovers the regular-value
+formula with normalized area measure dA/(2π).

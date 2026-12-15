@@ -163,7 +163,7 @@ static int visit(struct Search *s, int i, int mass, int used, int average,
 #ifdef _WIN32
 #define EXPORT __declspec(dllexport)
 #else
-#define EXPORT
+#define EXPORT __attribute__((visibility("default")))
 #endif
 
 EXPORT Mask midpoint_workspace_size(void) {

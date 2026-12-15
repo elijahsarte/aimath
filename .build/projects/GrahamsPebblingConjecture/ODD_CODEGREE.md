@@ -155,3 +155,25 @@ empty vertices contradicts ceiling mass above p.
 
 OddMinimal, DeepRoutes, DeepDouble, DeepStock, DeepSize,
 DeepEmpty and ForkedOdd passed strict standalone Lean checks.
+
+## Two final neighbors with slack
+
+LongSlack proves the odd bound at p ≥ n+2 under ordinary
+sufficiency at p if each deep vertex can reach the target in
+three steps through at least two distinct final neighbors.
+There is no requirement on how the first steps overlap.
+
+In a minimal failure let N be the total. For z empty vertices,
+N+n ≥ 2p+2+z, so N ≥ p+4. Every pair lies at a deep vertex
+and all reachable final neighbors are empty. Thus z ≥ 3 and
+N ≥ p+7. But LongFailure.short rules out N ≥ p+7 even without
+the order slack. For each final neighbor, count pairs at all
+donors able to use it. If two distinct donors can use distinct
+intermediates, six pebbles pay once. Otherwise all donors for
+this final neighbor can reach a common occupied intermediate.
+Three pairs there would suffice, by spending six on arrivals
+and using the one already present. Thus each final neighbor
+counts at most two pairs, and every pair is counted at least
+twice. The pair count is at most z, contradicting the ceiling
+bound. DeepTriple, LongCap, LongCount and LongSlack passed
+standalone strict Lean checks.

@@ -106,3 +106,17 @@ is an informal polynomial argument. For the fourth row, the direct
 quintic analogue of the earlier cubic cancellation is too weak near
 five aligned reciprocal factors. Additional restrictions from a second
 fiber or a modulus estimate seem necessary.
+
+## Signed area closes both low rows in degree seven
+
+The argument in area.md gives an informal proof of rows three and four for
+all bivalent polynomials of degree at most seven. Combined with seventh.md
+it gives every required row for degree seven. The new ingredient is a
+signed-area bound for the outer inverse square root in a saturated zero
+fiber, with Schur complement estimates yielding a disk for its second
+coefficient. The bound itself extends to higher degrees. Exact Python
+replay in area.py covers 627 third-row and 36 fourth-row boxes. No new
+Lean claim. The next question is how far the area bounds extend with six
+or more exterior factors. Without a nearby second preimage this argument
+does not provide a global analytic coefficient theorem. Publication of
+the signed-area work is pending on research/five-codex.

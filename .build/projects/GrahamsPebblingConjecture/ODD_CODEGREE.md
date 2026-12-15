@@ -102,3 +102,25 @@ theorem finishes. This part is kernel checked.
 
 Therefore both bounds hold under the two-common-neighbor hypothesis.
 The proof of the odd conclusion above is still a written argument.
+
+## A rooted two-step base
+
+RadiusOdd proves an independent base theorem. If every vertex
+is within two steps of r and p is ordinarily sufficient there,
+ceiling mass above p suffices for two deliveries. This applies
+to the base itself. The product may have larger radius, so the
+written odd product closure above remains separate.
+
+For any set of z empty vertices, twice ceiling mass is at most
+total mass plus order minus z. Thus at least p+2+z pebbles are
+available. Any first delivery costing at most 2+z leaves the
+ordinary guarantee intact. In failure the target is therefore
+empty and its neighbors have no pair. For each vertex with a
+pair choose an intermediate neighbor of the target. It must be
+empty since a three-pebble route would work. There are now two
+empty vertices, permitting a four-pebble route. Thus no vertex
+has four pebbles and no two vertices with pairs can share the
+chosen intermediate vertex. The ceiling contribution above
+one at each pile can be charged to a distinct empty vertex,
+contradicting the premise. RadiusBudget, RadiusSmall, RadiusFour
+and RadiusOdd passed standalone strict Lean and axiom checks.

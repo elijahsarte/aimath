@@ -160,3 +160,27 @@ vertices. RowOdd.lean, PentagonDemand.lean and PentagonSharp.lean
 passed strict direct Lean verification, including the exact lower
 witness for every k. In particular p=5 gives ordinary sufficiency
 and the odd condition on this base.
+
+## Pairing adjacent rows
+
+For adjacent base vertices, let W be the sum of the four off-target
+stocks in the two rows plus four times their target stock. Let N
+be the total at the two gateway positions in those rows. There are
+simultaneously achievable deliveries k and l to their respective
+target positions satisfying 2W ≤ 8(k+l)+12+N.
+
+Each row of positive off-target mass m has a guaranteed quota
+⌊(m−1)/4⌋ in addition to its target stock. If the residues after
+those quotas sum to more than six, one residue is four and the
+other is at least three. A donor with a pair can give it to the
+row of residue four, increasing the latter's quota. If the
+residue-three donor has only singletons and N<2, both far positions
+and one gateway there are occupied. A pair from either far position
+of the other row then gives the extra delivery. RowFrame.lean,
+RowBridge.lean and RowMatching.lean certify the details.
+
+MatchedPentagon.lean combines this estimate over a perfect matching
+of the base graph with the two arm bounds. The rooted product
+threshold becomes 5p+⌊(4p+1)/7⌋, under the original base hypotheses.
+The order-sensitive fifths bound remains available as well.
+These are direct Lean results with the three standard axioms.

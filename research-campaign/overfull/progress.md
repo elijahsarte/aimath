@@ -15,3 +15,23 @@ Informal theorem improving R20 in the dense palette regime. For a tight odd set 
 Label those s vertices first, starting at zero. Color every exterior edge by the label sum modulo t. This is proper and color 2i is absent at vertex i. Reserve one such color for a crossing at each of the first min(s,t/gcd(t,2)) vertices. The reserved colors are distinct by the period of doubling. Give the other crossings distinct colors from t through k−1. This proves the assertion even with a complete exterior. Restrict to the desired edges and glue by R19 if the interior is k-colorable. For odd t and all vertices carrying ports this needs zero deficiency. For even t repeated doubles prevent that argument.
 
 Exact Python replay via python3 -X utf8 research-campaign/overfull/cyclic.py checked 32,537 sorted port profiles with complete exterior, 3 ≤ t ≤ 16 and t ≤ k ≤ 20. Of these 15,225 violate the earlier sufficient deficiency inequality. No new Lean claim. Next exploit holes in the exterior and unused labels. Publication blocked by GitHub integration HTTP 403, contents write required. Upstream main b865c15.
+
+## Even exterior with a deleted cyclic label
+
+For even t and k ≥ t+1 let h count vertices needing at least two ports.
+Decompose doubling modulo t+1 on the nonzero labels into cycles. Let L
+be the sum of their half lengths rounded down separately. Then a sufficient
+condition is c ≤ k−t−1+s+min(h,t−s,L). Label the exterior by the nonzero
+residues. A vertex with label a misses a and 2a in the sum coloring.
+Give all active vertices their own label. For each of min(h,t−s,L)
+disjoint pairs (a,2a) from alternating edges of the cycles, place a
+heavy vertex at a and an inactive vertex at 2a. This gives a distinct
+second port. Use the remaining k−t−1 colors for the rest.
+
+Informal proof. Exact phantom.py verified 25,993 complete exterior
+profiles through even order 16 and palette 20. Of these 13,652 fall
+outside cyclic.py, whose original 32,537 checks passed again. This
+does not address arbitrary quotient coloring. Next exploit longer
+intervals of absent labels and the cases with saturated ports.
+The earlier cyclic result is published on research/five-codex at
+0d27fe40cc477062cdbb6b1a5d3d907e393ac027 via the GitHub connector.

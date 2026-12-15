@@ -71,3 +71,15 @@ derivative envelope, coefficient bounds and angular minimum lemma.
 The antipodal condition is a single upper bound in this branch.
 Coverage for the complementary branch needs an independent replay
 across the full angular partition. No new Lean promotion.
+
+### Direct verification of the angular partition
+
+`python3 -B research-campaign/bloch/slab_cover.py` recovers the exact 1512
+retained cells by replacing the revision-50 parents inside the revision-47
+list. Across 253 consecutive closed horizontal-coordinate slabs it
+enumerates all vertical gaps, proving disjoint interiors. Each of the
+21 missing rectangles fails the canonical inequality already at its
+lower-left corner. Since t²(3−t²)v + 3t² increases on the whole parameter
+rectangle, their closures are redundant. The combined area is exactly
+3/5 and the independent closed slab sweep also passes. This standalone
+geometry check says nothing by itself about the numerical lower bounds.

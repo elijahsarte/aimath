@@ -240,3 +240,32 @@ bound is valid across the needed subinterval, and vertical interpolation
 can use the longer segment. All 73 pass with exact rational arithmetic.
 This rectangle is only part of the parameter region. No Lean promotion.
 Publication pending.
+
+### A different deformation using mirror antisymmetry
+
+As detailed in mirror.md, replacing the signed primitive by half
+its difference with its vertical reflection preserves first variation
+and removes *all* deformation on the three neighboring faces. This
+saves one entire crossing layer. The exact checks in mirror.py give
+a conditional upper candidate **.471861448466** at t=.000430.
+The proof also constructs the local branching needed by RawFaceCover31
+from the homotopy. The centered R13 tessellation and first-variation
+data remain assumptions. No new Lean check. Publication pending.
+
+### Complete conditional lower replay at .4485655
+
+Run python3 -B research-campaign/bloch/angle_cover.py. The first attempt
+at .448565 missed four cells at a shared corner t=83/320, v=794993/800000.
+The circular dual there gave only about .448564877. Interpolating instead
+from d=394997/400000 to the antipodal edge v=1 gives the uniform bound
+
+    y(d)+(A−y(d))(v−d)/(1−d)−M(v−d)(1−v)/2 > .44881391,
+
+with M from moving.py and A=.44860164. The revised exact replay passed
+**.4485655** over all 1,512 cells with 1,933 distinct corners. The
+minimum was approximately .448565544977, with zero outstanding cells.
+In conjunction with the previously checked shifted sample_center.py
+branch at .4486 this raises the conditional lower candidate above R59's
+.44856406. The full analytic reductions, source audits and Lean promotion
+are separate obligations. No change to the certified endpoint.
+Next combine the antipodal rectangle with horizontal anchors near t=0.

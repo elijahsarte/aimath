@@ -184,3 +184,13 @@ of the base graph with the two arm bounds. The rooted product
 threshold becomes 5p+⌊(4p+1)/7⌋, under the original base hypotheses.
 The order-sensitive fifths bound remains available as well.
 These are direct Lean results with the three standard axioms.
+
+## Large rooted partner threshold
+
+LinearPartner.lean and CeilingPartner.lean lift affine single-factor
+demand bounds to Cartesian products by gathering independent deliveries
+in a common layer. For the pentagon and any rooted partner of order n
+with ordinary threshold p satisfying p+3 ≥ 4n, both the ordinary
+threshold 5p and the odd two-pebbling condition at 5p follow. No odd
+condition is needed in the partner. Both files were rechecked directly
+with warnings fatal and only the three standard axioms.

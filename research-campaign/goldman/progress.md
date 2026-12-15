@@ -151,3 +151,13 @@ passed. Together with ninth.md this gives an informal proof for
 all bivalent polynomials of degree at most nine. Higher degrees and
 the unrestricted analytic theorem remain open. No new Lean check.
 Publication pending.
+
+## Arbitrary analytic valence with an initial gap
+
+The signed-area argument in gap.md no longer assumes a polynomial or
+valence two. For order p at zero and a next possible coefficient at
+p+d it gives the sharp ratio 2p/d, classifies equality, gives a stability
+estimate for the outer power and proves the Goodman rows up to p+3d−1
+when d≥2. The analytic proof is informal. Exact regression checks in
+gap.py cover 144 pairs p,d. Extensions to later rows and to nonsaturated
+initial data remain open. No Lean claim. Publication pending.

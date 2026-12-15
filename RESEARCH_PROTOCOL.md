@@ -28,3 +28,11 @@ at major results, using dedicated research branches if necessary. Verify remote
 reachability independently. Preserve unpublished checkpoints on access failure.
 Never force push, discard concurrent changes, expose secrets or stage caches.
 Continue autonomously until solved, interrupted or genuinely resource limited.
+
+Keep the five lanes recoverable across interruptions. Recheck remote heads
+and unpublished local work before restarting a computation. Use python3,
+existing compatible Lean packages and bounded CPU workloads. When direct
+Git writes fail, a GitHub connector checkpoint must match the intended Git
+tree and be independently confirmed with a remote ref lookup. Keep local
+commit history intact even if the connector checkpoints several commits
+together. Record both the publication status and verification scope.

@@ -35,3 +35,15 @@ Start a forest traversal instead with two rows of absolute inner product h and t
 * At threshold 9 and r=4 no diamond occurs. Use its shared edge, t=2, a=9 if h≥11. When h=9 every common neighbor has at least one incident edge of magnitude ≥11 by the triangle argument, so use a=10. The closest exclusion is h=11, normalized ceiling 662076950.
 
 The script tests the 20 scalar bounds and enumerates graphs on up to six vertices. For a connected component of rank s there are s+1 vertices. An upper bound from all graphs on that many vertices avoiding the forbidden subgraphs extends to disconnected graphs by maximizing over sums for smaller ranks. For threshold 9 and r≤3 the trivial complete-graph bound gives at most six edges. A remaining obstacle is the six-edge case, including a potential six-cycle. Next test a sharp cycle volume bound using the minimum projection forced by each earlier path.
+
+## Six-edge exclusion, 2026-12-15
+
+Reviewed `Hadamard/Core.lean` and the upstream checkpoint 510202c. The sibling checkout's eb0b3b1 has the same informal lead above. Rechecked the pair, double-pair and large-graph scripts and repaired the previously unfinished six-edge topology check. The missing case was a triangle and a square sharing one edge.
+
+**At or above the record, at most five unordered row pairs have absolute product ≥9. The same holds separately for columns.** This is an informal proof with exact finite checks in `python3 -B research-campaign/hadamard/six_edges.py`. Publication pending. Use the preceding six-edge ceiling, and suppose equality.
+
+* Forest rank three requires a four-clique. After even-parity normalization the script tests all 4⁶ possible internal products. It skips nonpositive squared lengths of row sums. Each outside row either has a product of magnitude ≥3 with one of the four, or all four products equal −1 by congruence modulo four. Its projection loss is at least the minimum of 9/23 and 16 divided by the squared four-row sum.
+* At rank four the only disconnected possibility without a diamond is two triangles, counting component ranks. For a connected graph the exact check of 210 six-edge masks on five vertices leaves K₂,₃, two triangles meeting at a vertex, or the triangle plus square. Use the book bound for K₂,₃. For the two triangles multiply their squared volumes, dividing by 23 if they share a vertex by orthogonalizing that vertex first. The triangle plus square starts with the triangle, adds one forest child, then the last child with two earlier neighbors whose absolute product is ≤7 since its diagonal is missing. This last projection loses at least 162/30.
+* At rank five take a cycle, necessarily of length at least five, and close it with a child having two earlier neighbors whose diagonal is absent. Complete the forest. There are four ordinary child factors and one closing factor, with at least sixteen isolated vertices.
+
+In the last two ranks charge each isolated vertex the 1/7 loss as before. The largest normalized ceiling across all cases is 656791009 for K₂,₃, strictly below 662671875. No Lean proof added. The next obstruction is five-edge forests and unicyclic configurations.

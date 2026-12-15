@@ -180,3 +180,26 @@ At level zero use the same projected determinant test with scalar shifts 0.4,0.5
 **An order-23 sign matrix with determinant magnitude at least 2779447296000000 has at most one unordered row pair of absolute product 7, and at most one unordered column pair of absolute product 7. All remaining pairs have absolute product ≤5.** This improves the two-pair ceiling. Informal proof with exact Python enumeration, no new Lean certification. Publication pending.
 
 See `reverse.md` for the inverse move, support and symmetry arguments. Run `python3 -B research-campaign/hadamard/reverse.py` after the earlier checks in this lane. Always clone a maximum-improvement nontwin exterior 3 in a two-seven matrix. The previous deletion bound makes this strict until terminal. Enumerate every possible reverse step up to permutations of twins, retaining every tied maximum. Integer arithmetic checks the determinant threshold and square obstruction at each visited matrix. Across the three core types 379 terminal, 496 first-level and 29 second-level representatives occur. None has square determinant. Next tackle a single 7 together with one or more −5s. A single 7 alone has a larger relaxed determinant range, which limits the support bound for naive reverse enumeration.
+
+## A nineteen-row binary principal submatrix
+
+**In either normalized Gram matrix of an order-23 record candidate, all entries of magnitude at least 5 are covered by at most four indices. If a 7 is present, at most three suffice.** Thus deleting the cover leaves at least 19 (respectively 20) indices with every off-diagonal entry −1 or 3. This is independent of the square-determinant argument. Informal proof with exact recurrence in `python3 -B research-campaign/hadamard/cover.py`, no new Lean claim. Publication pending.
+
+For the whole positive definite congruence relaxation with diagonal 23, let U(n,k) bound determinant when the graph of off-diagonal magnitudes ≥5 has vertex cover number at least k. Take U(n,0)=M_n from the block maxima. The only additional parameters needed are n=19,21,23 with 1≤k≤n−18. Select such an edge g, choosing a positive one if present. Delete its endpoints to leave H of determinant d and cover number ≥max(k−2,0). Write x,y for their columns to H and a,b,c for their squared lengths and cross product in the inverse metric, a≤b. Let h=b−a. The original determinant is dQ where Q=(23−a)(23−b)−(g−c)².
+
+If dQ≤380M_(n−2), retain this bound. Otherwise Q>380, so a≤(a+b)/2<4 and |c|<4 by AM-GM. Every eigenvalue of the original matrix is <72 by the checked AM-GM inequality at 72, using the trace 23n. Clone y from x and set g to 3. This gives a positive definite matrix of determinant dP where P=520−40a. Only one row and column are modified, so its cover number is ≥k−1.
+
+For g≤−5 write t=(x+y)ᵀH⁻¹(x+y)=a+b+2c. Each entry of x+y is 2 modulo 4, giving t≥z=4(n−2)/72. Expand the squared penalty using |g−c|≥5+c. Then
+
+    P−Q ≥ 16−4a + 18h + (5−a)t + (t−h)²/4
+          ≥ 16−4a + (5−a)z + z²/4.
+
+Indeed the first line increases in t≥0 because 5−a−h/2=5−(a+b)/2>1, and after replacing t by z it increases in h≥0. For g≥7 use t=(x−y)ᵀH⁻¹(x−y) and |g−c|≥7−c instead. This gives
+
+    P−Q ≥ 40−8a + 16h + (7−a)t + (t−h)²/4 ≥ 40−8a.
+
+This dominates the previous lower bound since a<4 and z≤7/6. Substitution of P now bounds dQ by
+
+    (9/10−z/40) U(n,k−1) + (36+8z−z²/4) U(n−2,max(k−2,0)).
+
+Take the maximum with the small case. When a positive edge was selected, use coefficients 4/5 and 64 instead for this step only. The resulting normalized upper bounds at k=5 in general and k=4 with a positive edge are 660789041 and 660535043. The next smaller values of k still survive. Next exploit the cover while keeping the precise adjacencies to it.

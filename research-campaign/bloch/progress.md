@@ -151,3 +151,16 @@ improved five of 33 nodes and three cell bounds, raising the twelve-cell
 minimum above **.4486006987**. Only these twelve cells have been compared
 at this level. The tangent argument remains informal, conditional on
 the normalized envelope and antipodal hypothesis. No Lean promotion.
+
+### Source-disk Green identity
+
+See flux.md for a direct informal derivation of E=−∫∇u·(T−I)∇R≤W,
+and zero-trace gradient approximation. It uses local inverse branches,
+a rotated angle gradient and logarithmic cutoffs at the discrete
+exceptional set. The proof avoids global area transport, radial ACL
+and an assumed density result for this self-test. It still requires
+bounded correction near the pole, the Stoilow data and finite forcing
+mass. Exact Python regression in flux.py passed 6,200 matrix-vector
+and 114,788 admissible scalar tests. The analytic argument needs Lean
+formalization. The global deformation and quantitative forcing control
+remain open. Publication pending.

@@ -646,3 +646,12 @@ Lean with warning errors and the three standard axioms. Independently
 four_support.py checked 177852 rows for demands 2 through 9 and the
 eight lower witnesses. These additions follow the successful staged
 audit through VirtualGraham (177 modules, 412 results, 64 detours).
+
+SupportCredit gives the product consequence for arbitrary demand.
+If H needs p for that demand and has n vertices, select s rows
+of mass at least five containing four distinct singles. Then
+4p+4n−2s−3 suffices. In each selected row of mass m we can
+deliver floor((m+1)/4), using ordinary sufficiency when the
+quota is one. Each other row uses floor(max(m−1,0)/4).
+Thus at mass 5p a failure requires 2s+p+3 < 4n.
+This conditional reduction passed standalone Lean.

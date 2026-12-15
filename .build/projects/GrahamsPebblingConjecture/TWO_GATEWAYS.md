@@ -112,3 +112,17 @@ gateway 4. Nevertheless every target passes ExteriorTest, the
 graph has pebbling number 7, and its Cartesian square has
 pebbling number 49. Direct Lean checked the finite test with
 decide and all four named results with standard axioms.
+
+## Recursive transfer
+
+ExteriorChain k permits k successive reductions ending in a
+TwoWays core. Depth zero is TwoWays, depth one is equivalent
+to ExteriorTest, and taking the whole graph as the next core
+allows padding. The induced graph type changes at each step.
+ExteriorChain.product proves ordinary sufficiency at order times
+the base bound for every finite depth by induction. ExteriorChain.radius
+and ExteriorChain.base give the hypotheses for the left factor.
+ChainExact allows a different depth for each target. The exact
+product theorem and the Graham bound with a diameter-two partner
+therefore extend to this family. Both modules passed standalone
+Lean with standard axioms.

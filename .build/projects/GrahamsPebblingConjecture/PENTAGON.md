@@ -412,3 +412,26 @@ uses a gateway pair locally or sends a far pair, preserving L on
 the receiving row. For edge deletion the extra case of a full donor
 with a gateway pair can likewise be solved locally. Lean directly
 checked all three modules with warnings fatal.
+
+### Parity charge and gateway overlap
+
+PentagonSeventeenths.lean gives 5p+d for 9p ≤ 17d+10 under the
+same ordinary and odd partner assumptions, with no matching needed.
+Equivalently d=floor((9p+6)/17) suffices.
+
+ParityCharge.lean charges the local ceiling gain F against the asymmetric
+row bound, obtaining 2v+2a+x+2T+2 ≤ 3n+u+2F+2p where a and b now
+denote gateway ceiling masses, A and B their ordinary masses.
+GainCeiling.lean sends every j pair to i before applying the gateway
+bound, so x+a+F ≤ 2p. Also the sum of local gateway minima is at most
+b+A−a. OverlapBudget.lean and OverlapArm.lean combine these estimates.
+In the nonheavy case set q=p+1−x as before. Failure of the residual
+sender mass condition would imply
+
+    6d+4 ≤ 3p+q,
+    3B+11d+7 ≤ 6p+5q,
+    11d+5q+6 ≤ 6p+2B.
+
+These force 85d+52 ≤ 45p, impossible at the stated threshold.
+The five new modules passed direct Lean checking. The graph-level
+conclusion uses only the three standard axioms.

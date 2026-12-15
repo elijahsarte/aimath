@@ -366,3 +366,11 @@ gives T+v ≥ p+d+A−B. Also E(a) ≥ d+q and B+d < p. Substitution forces
 F ≥ q. The exact gain transfer now applies, using the asymmetric
 bound for the remaining sender mass. Direct Lean checks passed for all
 three modules with the standard axioms.
+
+### Partial matchings
+
+PartialStock.lean and PartialMatching.lean extend the cascade result to
+a matching leaving u vertices uncovered. The sufficient inequalities
+are 8p ≤ 15d+7 and 4p+6n+2u ≤ 19d+18. The unmatched rows use ordinary
+independent delivery, costing two extra units in the doubled weight
+estimate for each such row. Both proofs passed direct Lean checking.

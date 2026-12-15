@@ -172,3 +172,15 @@ and a binomial convolution to lift finite inequalities. The exact checker
 cones.py passed 572 lifted endpoints plus eight fixed-valence endpoints.
 The remaining unbounded tail and nonsaturated coefficients are open.
 No new Lean claim. Publication pending on research/five-codex.
+
+## Unbounded analytic tail for p≥3
+
+The logarithmic area argument in tail.md closes all remaining offsets
+in the saturated initial-gap subclass when p≥3. An average over radii
+controls growth, and a second area inequality for |f'|²/|f| recovers
+the missing power in the coefficient estimate. Combined with cones.md,
+this is an informal proof for every analytic row when ord₀ f=p≥3 and
+bₚ₊₁=0. The integral upper bound 1.43 and final scalar comparisons were
+checked by exact arithmetic in tail.py. No Lean certification. The
+p=2 tail and removal of both initial hypotheses remain open. Publication
+pending on research/five-codex.

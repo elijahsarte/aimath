@@ -161,3 +161,14 @@ estimate for the outer power and proves the Goodman rows up to p+3d−1
 when d≥2. The analytic proof is informal. Exact regression checks in
 gap.py cover 144 pairs p,d. Extensions to later rows and to nonsaturated
 initial data remain open. No Lean claim. Publication pending.
+
+## Long analytic ranges
+
+For a saturated zero and vanishing coefficient at p+1, cones.md proves
+strict rows through offset 56 at p=2, through 100p at p≥3 and through
+10000p at p≥100 with intermediate ranges. The analytic proof uses the
+signed-area norm at 21 choices of radius and weight, then log-concavity
+and a binomial convolution to lift finite inequalities. The exact checker
+cones.py passed 572 lifted endpoints plus eight fixed-valence endpoints.
+The remaining unbounded tail and nonsaturated coefficients are open.
+No new Lean claim. Publication pending on research/five-codex.

@@ -399,3 +399,16 @@ neighbor weight by one without increasing its gateway stock. The
 induction hypothesis on the modified rows recovers exactly the two
 units needed in the doubled bound. These four modules passed direct
 Lean checking with warnings fatal and the standard axioms.
+
+### Local overlap of the gateways
+
+JointPair.lean, JointSweep.lean and JointStock.lean improve the
+supported-row estimate to W+4 ≤ 4p+3n+L, where L is the sum over
+rows of the minimum of the two gateway stocks in that row. Thus
+the doubled estimate saves the full sum of absolute differences
+between the two gateway stocks. No uniformity hypothesis is needed.
+For deletion, a row of residual four with one empty gateway either
+uses a gateway pair locally or sends a far pair, preserving L on
+the receiving row. For edge deletion the extra case of a full donor
+with a gateway pair can likewise be solved locally. Lean directly
+checked all three modules with warnings fatal.

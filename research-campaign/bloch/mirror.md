@@ -86,3 +86,46 @@ This changes the deformation and requires the centered source data
 above. The energy comparison uses the informal flux.md argument.
 Neither the geometric and first-variation inputs nor the entire analytic
 bridge has been checked in Lean.
+
+## Tracking which shear directions can already have changed
+
+Use flat axis labels 0,1,2 for the three unoriented edge directions,
+choosing source labels in matching order. Reflection through edge i
+sends label j to 2i−j modulo three. Thus along a word the current
+label permutation P, initially the identity, changes to
+j ↦ P(2i−j) after edge i. This rule uses that the map across that
+edge is the reflected equilateral chart. With continuous holomorphic
+F this follows by Schwarz reflection along each geodesic side.
+
+A single scalar shear primitive is affine on each flat face. Its
+coefficient cannot change across edges transverse to its shear axis,
+since the two affine expressions agree on an interval along which the
+transverse coordinate varies. Start with an empty set of labels after
+the first crossing. On every later crossing i add P(i) to the set
+before updating P. Every potentially nonzero sign is then in that
+set. The third cost tier cannot begin until the set has size three.
+At depth ten conservatively activate all remaining labels, so there
+is no tail assumption.
+
+For a prospective side let p and c be the oriented coefficient and
+center from shells.md. A side crossed outwards from its positive
+half-plane must have p>0. Indeed its signed expression divided by
+2r on a ray is p(r+1/r)/2 minus a constant, strictly decreasing
+only if p>0. The next exit maximizes c·e among the prospective
+positive-p sides, since this is the earliest crossing. The backward
+edge is omitted. Along a valid path these maxima decrease, because
+(r+1/r)/2 strictly decreases. The code bounds all projections on
+a bin simultaneously using the common positive denominator 1+x².
+It discards a candidate only if its numerator upper bound falls below
+a competing lower bound or cannot exceed the denominator. It caps the
+numerator by each ancestor's upper bound. Record the largest possible
+numerator at first activation of each tier, taking zero if absent.
+The resulting word bounds are invariant under a simultaneous
+permutation of the axis labels and triangle symmetries.
+
+Run python3 -B research-campaign/bloch/ordered.py. The same 8,192
+rational bins now give third-tier angular mass below .195785 and
+total coefficient below 1.054666. Exact matrix and scalar checks at
+t=.000464 give the conditional upper candidate **.471861432182**.
+This refinement uses the same underlying geometric assumptions and
+does not promote an unconditional endpoint.

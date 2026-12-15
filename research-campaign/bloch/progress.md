@@ -269,3 +269,12 @@ branch at .4486 this raises the conditional lower candidate above R59's
 .44856406. The full analytic reductions, source audits and Lean promotion
 are separate obligations. No change to the certified endpoint.
 Next combine the antipodal rectangle with horizontal anchors near t=0.
+
+### Tracking distinct shear axes
+
+The ordered.py proof in mirror.md tracks possible nonzero signs
+through ten successive crossings. Third-tier cost starts only after
+three distinct post-central axes, with all tiers conservatively active
+at the depth cap. Exact rational bins and matrix checks gave the
+conditional candidate **.471861432182** at t=.000464. No new Lean
+certification. Publication pending.

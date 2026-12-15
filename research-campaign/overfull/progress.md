@@ -35,3 +35,22 @@ does not address arbitrary quotient coloring. Next exploit longer
 intervals of absent labels and the cases with saturated ports.
 The earlier cyclic result is published on research/five-codex at
 0d27fe40cc477062cdbb6b1a5d3d907e393ac027 via the GitHub connector.
+
+## Packing missing intervals
+
+For any exterior of order t with maximum port count M>0 the conditions
+M ≤ k−t and c < k suffice. Put b=t+M. Label vertices bijectively from
+M through b−1 and color exterior edges by the sum modulo b. At label i
+the entire interval i through i+M−1 modulo b is absent. Reserve label
+b−1 for a maximum vertex, using b−1 and 0 through M−2 there. Pack the
+other port requests consecutively in M through b−2, assigning the first
+label of each nonempty block to its vertex. Any unassigned vertices get
+unused labels. Overflow is at most max(0,c−(b−1)) ≤ k−b, paid by distinct
+external colors. This construction leaves residue M−1 unused at the apex.
+
+Informal proof. The exact Python replay intervals.py checked all 56,835
+sorted profiles with 3 ≤ t ≤ 16, t < k ≤ 20 and the indicated hypotheses.
+14,023 are outside both earlier constructions. The open cases here are
+c=k and M=k−t+1. A possible improvement is to exploit a missing double
+at a vertex in addition to its missing interval. The phantom result is
+published on research/five-codex at c8eda533e9d0c0989c713a5f5e32181af351f5de.

@@ -345,3 +345,24 @@ fails, the two row inequalities imply
 
 Since d+q ≤ A, this contradicts the stated ratio. The previous matching
 result remains available. These are direct Lean checks.
+
+### Direct delivery when ceiling gains are scarce
+
+RowCascade.lean, GainTransfer.lean and CascadeMatching.lean improve the
+matched result to 8p ≤ 15d+7, preserving the same base hypotheses.
+In fact cascade_arm_cap at that ratio no longer uses a matching.
+
+Let F be the exact sum of the local available gains from j to i.
+When the i ceiling mass x is at most p, set q=p+1−x. Sending all j
+pairs through i and then a gives the row inequality
+
+    v + 2 E(a) + T + 1 ≤ p + 2F + A + n
+
+for any unsolved configuration. Indeed a local pair count exceeding
+twice its ceiling gain does so by one and produces a pair at i. If a
+is odd, that pair then produces a pebble at the target of this row.
+In the nonheavy alternative, x+y+B ≤ 3p and the opposite arm cap
+gives T+v ≥ p+d+A−B. Also E(a) ≥ d+q and B+d < p. Substitution forces
+F ≥ q. The exact gain transfer now applies, using the asymmetric
+bound for the remaining sender mass. Direct Lean checks passed for all
+three modules with the standard axioms.

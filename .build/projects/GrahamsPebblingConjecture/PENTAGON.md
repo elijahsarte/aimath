@@ -289,3 +289,34 @@ of the two, the ordinary single upgrade works, and in the odd case such
 a donor is impossible. Each upgrade raises Q by one while adding at most
 c to total deficit. Thus Q≤L, contradicting the test. This argument
 keeps the initial T fixed even as ordinary moves consume pebbles.
+
+### A degree cutoff with exceptions
+
+DegreeBudget.lean and SparseDegrees.lean give a linear-size test.
+For one delivery let cap(i)+1 suffice from i, and use the ordinary
+rooted threshold p. Choose d with 4n ≤ p+d+2. Sum cap(i) over vertices
+of degree below d and min(1,cap(i)) elsewhere, obtaining L. If
+4L+6n ≤ 5p, both product conclusions follow at 5p. Indeed every
+blocked vertex has degree at most |B|. For |B|<d the ordinary count
+is at most L and the odd count at most 2L+n by doubling each source
+cost. Larger sets pass by the global threshold. Lean checked these
+conditional theorems directly using only the three standard axioms.
+
+The separate Python check blocked_rows.py uses a path from the root
+of length D−1, h additional vertices forming a clique together with
+the other endpoint, and l leaves attached to the root. A spanning
+tree yields p=2^D+h−1+l. To see this directly, project pairs from
+the h tips to the endpoint and pairs from the leaves to the root.
+If no pebble reaches the root, the l leaves had at most l pebbles.
+The resulting path has weighted sum below 2^(D−1) in units of its
+last vertex (greedy collection is exact on the path). Thus original
+mass is at most 2(2^(D−1)−1)+h+l. A stack of 2^D−1 at a tip and
+singletons on the l leaves and h−1 remaining tips proves sharpness
+on the spanning tree. No sharpness on the clique extension is needed.
+
+For (D,h,l)=(5,5,1),(6,13,2),(6,14,2), the thresholds are 37,78,79.
+All fail the minimum-degree ratio, and all pass both the degree cutoff
+and the exact subset tests. Counts of explicitly checked subsets are
+(232,562), (232,1562), (35443,110056) for ordinary and odd respectively.
+The example instantiations are arithmetic checks with a written graph
+argument. Only the general implications are formalized here.

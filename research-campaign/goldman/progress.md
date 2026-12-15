@@ -65,3 +65,23 @@ Standalone `python3 -X utf8 research-campaign/goldman/triple.py` passed all 19,6
 Read the original Goodman.Core problem and the read-only sibling checkout's eb0b3b1. Its provisional bracket interpretation is superseded. R103 remains the last reported project-wide Lean gate. Reproduced the exact transport and triple counts above and all 177 signed-grid exclusions in line.py. The recovered informal argument in line.md covers signed collinear reciprocals for third and fourth rows of the bivalent zero-pair sextic. The new strip.md removes collinearity whenever every reciprocal has imaginary part of absolute value at most 2/25 in the frame of their sum. It also bounds the real squared energy required by any third-row violation, without assuming a strip.
 
 Exact arithmetic in python3 -X utf8 research-campaign/goldman/strip.py verified every rational comparison and the whole interval via 20,000 subintervals. The analytic arguments are informal. There is no new Lean certification. The negative reciprocal needs a separate denominator estimate as documented in line.md. The remaining obstacle is wide angular dispersion. Next exploit stationary minima and the common angle in the four denominators rather than treating them independently. Local campaign branch research/five-codex, publication pending confirmation from the coordinator.
+
+## Bivalent sextics, arbitrary phases
+
+The earlier strip restriction is removed in sextic.md. A centered cubic
+identity on four reciprocal roots controls the combination SE−F. The
+opposite fiber then gives the third bound directly. In the zero fiber
+a fourth violation forces |a₃|/|a₁| > 142/25, permitting an opposite
+fiber small enough to rule out that violation too. In combination with
+the repository's bivalent_sextic_counterexample_region this is an
+informal proof for all rows at degree six and p=2. No new Lean claim.
+The unrestricted problem remains open. The exact Python script cubic.py
+checked the rational endpoints and 35,960 Gaussian grid multisets.
+A next step is promotion of the centered complex estimate and
+opposite-pair argument into Lean. Extending past degree six requires
+sharper bounds on higher odd terms or a replacement for the quadratic
+root estimate.
+
+Earlier complex strip checkpoint confirmed on research/five-codex
+at c8eda533e9d0c0989c713a5f5e32181af351f5de. The new cubic proof is
+ready for publication by the coordinator.

@@ -704,3 +704,24 @@ has enough neighbors. The final virtual move requires no degree
 condition. For example a low-degree vertex two steps away may use
 allowance three. LocalFill, LocalDegree and LocalGraham passed
 strict standalone Lean checks.
+
+## Joint bounds on low-degree rows
+
+SparseDegree replaces individual allowances by a joint bound m
+on unsolved base configurations in which every pile of at least
+two occurs at a vertex of degree below d. It suffices that the
+product size N satisfies both N+d+5 ≥ 4p+4n and N > 4m+4n.
+Indeed at every step the projected score exceeds m, forcing a
+donor at a vertex of degree at least d unless already solved.
+
+SparseCover supplies m=n+|S|−1 if every low-degree vertex outside
+the closed target neighborhood has a common neighbor with the
+target in S. A pile of at least two has at most three pebbles,
+its chosen common neighbor is empty, and no two such piles can
+choose the same neighbor. Count at most one per vertex, subtract
+the target and chosen empty vertices, and add two per large pile.
+SparseGraham takes d=max(0,4n−p−5), obtaining 5p if
+8n+4|S| ≤ 5p+3. These are sufficient criteria. In particular this
+last inequality does not handle the general case p=n. SparseFill,
+SparseDegree, SparsePairs, SparseCover and SparseGraham passed
+standalone strict Lean checks.

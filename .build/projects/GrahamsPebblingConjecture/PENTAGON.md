@@ -480,3 +480,21 @@ dropping additive constants. They are neither graph configurations on
 specified partners nor lower bounds on the product pebbling number.
 Progress beyond these ratios needs information missing from the
 corresponding relaxations.
+
+### Residuals in matched rows
+
+PentagonMatchedBound.lean reduces the sufficient overhead conditions
+for partners with a perfect matching to p ≤ 2d+1 and 4p+9n ≤ 25d+24,
+so d=floor(13p/25) suffices. MatchTax.lean and TaxStock.lean charge
+one unit only when both gateway stocks are one and the ordinary
+off-target residual is at least three. If either row has residual
+at most two, the two ordinary quotas suffice for the paired estimate.
+If a gateway has a pair in a high-residual row it gives an extra
+delivery. Otherwise the joint estimate applies.
+
+With L now the sum of these binary charges, MatchedCharge.lean proves
+
+    2(u+v)+3L+T+1 ≤ x+y+A+B+F+R+p.
+
+MatchedBudget.lean combines this with the bilateral arm bounds.
+All five files passed direct Lean checks.

@@ -68,3 +68,12 @@ repair.py replayed explicit alternating-path assignments for 12,755 full
 port profiles and found 204 overfull triples in the stated finite ranges.
 Run both with python3 -B from this directory. No new Lean certification.
 GitHub five-codex last observed at 181db46. Push rejected with HTTP 403.
+
+### Detachment after critical fan reduction
+
+The stronger informal detachment.md criterion covers k≤2q(q+1)
+or maximum multiplicity ≤q+1 when q=k−t≥2 and no triangle is
+overfull. Exact python3 -B detach.py verified all 18 example
+colorings. Open cases include q=1 and high multiplicity with
+k>2q(q+1). Next bound marks by reusing common nonneighbors.
+No new Lean certification. Remote publication blocked as above.

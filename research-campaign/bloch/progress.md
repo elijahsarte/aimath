@@ -83,3 +83,37 @@ lower-left corner. Since t²(3−t²)v + 3t² increases on the whole parameter
 rectangle, their closures are redundant. The combined area is exactly
 3/5 and the independent closed slab sweep also passes. This standalone
 geometry check says nothing by itself about the numerical lower bounds.
+
+### Angular curvature from a double zero
+
+Assume the normalized derivative envelope |f′(z)| ≤ 1/(1−|z|²)
+with f′(0)=1. Then f″(0)=0 by taking the directional derivative at
+the maximum of (1−|z|²)²|f′(z)|². Put R=.59, b=.829, a=1−b²,
+ζ=R exp(iθ)/b and t=R/b. The map g(w)=a f′(bw) maps the open disk
+into itself. The order-two Schwarz lemma applied to (g−a)/(1−ag)
+gives g=(a+w²h)/(1+aw²h), with |h| ≤ 1. For
+y=Re(exp(−iθ) f(R exp(iθ))) one obtains
+
+    y″+y = (R/a) Re(g(ζ)−ζg′(ζ)),
+    g(w)−wg′(w) = a−(1−a²)w²((1−aw²h)h+wh′)/(1+aw²h)².
+
+Write r=|h(ζ)|, c=t/(1−t²), v=at². Schwarz–Pick for h and the
+inherited affine bound y ≥ .55−.135 imply
+
+    y″ ≤ .175 + R(1−a²)t²/a · (c+r+(v−c)r²)/(1−vr)².
+
+The rational maximum occurs at r=(1+2cv)/(2c−3v), giving y″ <
+1.838257. The recovered draft omitted R−.55 in the computed cap.
+Adding it still passes the same strict bound. A common moving rotation
+may freeze any one of the three directions over each interpolation
+interval. Endpoint estimates are uniform over the common phase, so
+the best of these three estimates survives nested interpolation. The
+canonical weights are nonnegative there. This also follows from
+w3=(1−t²)(1+t²v²)/(2(1−t⁴v²)) for the angular variables t,v.
+
+Exact Python check with python3 -B research-campaign/bloch/curvature.py
+improves seven of the twelve frontier cells at raised threshold .44860164.
+The minimum exceeds .44860013 and stays unchanged. The analytic argument
+is informal and the twelve cells alone give no global endpoint. Remote
+publication of this extension is pending. Next apply this cap in a full
+replay and sharpen the phase choice beyond the three frozen directions.

@@ -320,3 +320,28 @@ and the exact subset tests. Counts of explicitly checked subsets are
 (232,562), (232,1562), (35443,110056) for ordinary and odd respectively.
 The example instantiations are arithmetic checks with a written graph
 argument. Only the general implications are formalized here.
+
+### Parity-sensitive transfer
+
+ParityTransfer.lean proves that increasing the ceiling mass of i by q
+using at most 2q pairs from j is possible if x+2q ≤ u+v. Here x and y
+are the ceiling masses at i,j, and u and v their pair counts.
+Indeed at each vertex with stocks D,J the available gain is
+
+    ceil((D+floor(J/2))/2) − ceil(D/2).
+
+Twice the gain is at least floor(J/2)+floor(D/2)−ceil(D/2).
+Select local gains w totaling q and send min(2w,floor(J/2)) pebbles
+at each vertex. The receiving layer gains exactly q and the sending
+layer retains the required pair and mass lower bounds.
+
+ParityBudget.lean and ParityMatching.lean combine this with the matched
+row bound and the asymmetric row estimate. The new sufficient overhead
+d for the same matched partners satisfies 17p ≤ 31d+14. In the nonheavy
+case let q=p+1−x, A and B be gateway masses. If the transfer condition
+fails, the two row inequalities imply
+
+    3A+4d+5 ≤ 4p+2q,     p+9d+9 ≤ 7A+6q.
+
+Since d+q ≤ A, this contradicts the stated ratio. The previous matching
+result remains available. These are direct Lean checks.

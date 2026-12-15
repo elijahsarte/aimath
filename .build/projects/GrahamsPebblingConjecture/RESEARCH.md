@@ -1688,6 +1688,22 @@ ordinary deepest-layer proof. The threshold refers to the given
 layout. No equality between it and the pebbling number of an arbitrary
 graph H is required or asserted.
 
+### Ordinary tree yield
+
+TreeYield.lean and TreeOrdinary.lean give a second proof for bases
+with rooted sufficiency at p and the odd condition at p. Let w be
+waste and M the height scale. After straight column transfers let B
+be the resulting pair count. The proof constructs k pairs at the
+prescribed product root with initial mass at most
+B + p(w+M) + p(2M−1)k. If one delivery is impossible, the summed
+child credits vanish. In that case initial mass is at most pw plus
+the total column arrivals. At mass p(w+1) these arrivals suffice by
+the base hypothesis. This applies to a load on the given layout,
+without an assumption that the partner is itself a tree.
+
+The standalone Lean checks passed with standard axioms. The expanded
+frontier audit is separate from the previous 102-result audit.
+
 ### Sharp thirteen-mark reserve at the (2,2) target
 
 In the original Lemke square 38 at (5,5) plus any thirteen distinct

@@ -672,3 +672,21 @@ losing only one quota. Otherwise two transfers still suffice.
 The small-order case uses TwoWays directly. VirtualThird,
 ThirdDegree and ThirdGraham passed standalone Lean with strict
 warnings and standard axiom reports.
+
+## Iterated ordinary products
+
+ThirdTower propagates 4n+d+6 ≤ 4b, starting with ordinary
+sufficiency b, by replacing (n,b,d) with
+(5n,4b+4n−d−5,d+2). ThirdClosed.start and ThirdClosed.step
+give after j extensions the sufficient threshold
+
+    b·4^j + 4n(5^j−4^j) − slopeSaving (d+5) j.
+
+The earlier slope_closed identity evaluates the saving exactly.
+ThirdClosed.product proves the 5^j b bound whenever
+(4n−b)(5^j−4^j) ≤ slopeSaving (d+5) j over the integers.
+In particular ThirdClosed.uniform applies throughout the tower
+for b ≥ 4n under the initial condition. These statements concern
+ordinary delivery. The earlier stronger starting hypothesis and
+larger recurrence still give the additional odd guarantee.
+All three new modules passed standalone strict Lean checks.

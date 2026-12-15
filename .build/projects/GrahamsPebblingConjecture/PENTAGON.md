@@ -215,3 +215,26 @@ pebbles. Sending a pair preserves its quota and raises a neighbor
 to ordinary mass at least five. Use P=p and P=2p respectively to
 obtain pentagon_partner_step. RowUpgrade.lean, PentagonBoundary.lean
 and OddBoundary.lean passed direct Lean checks with warnings fatal.
+
+## Savings from minimum degree
+
+Let the partner have minimum degree at least d and a rooted threshold
+P for any fixed demand. Suppose 4n+d+3 < 4P. Then ordinary mass
+4P+4n−d−3 suffices on the product. In particular Graham's rooted
+bound 5p holds when 4n ≤ p+d+3, without any odd assumption on the
+partner. PentagonNeighbor.lean, PentagonImprove.lean and
+PentagonDegree.lean certify the following argument.
+
+A row of mass m has quota q=max(0,ceil((m−4)/4)). Call it full
+if m=4q+4. With Q the sum of quotas and h the number of nonfull
+rows, total mass plus h is at most 4Q+4n. When short by k=P−Q>0
+we have Q>n and h+4k≤d+3, hence h+2k≤d+1.
+
+Maintain the latter inequality until k vanishes. Choose a row with
+quota at least two. It has mass at least nine. If two neighbors are
+full, give a pair to each. After the first transfer the donor still
+has mass at least seven, so there is another pair. The donor loses
+one quota, both recipients gain one, and h increases by at most two.
+If fewer than two full neighbors exist, the invariant forces k=1,
+one full neighbor and a full donor. Sending one pair then preserves
+the donor quota and finishes. All transfers are actual legal moves.

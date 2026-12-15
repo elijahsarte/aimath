@@ -218,3 +218,40 @@ none of the 4 and 1314 tested profiles respectively fail. The
 script pins the graph, target, profile and outcome digest. These
 catalogue counts are Python checks. The reduction is standalone
 Lean verified with strict warnings and standard axioms.
+
+## Split routes at one unit of slack
+
+WaveOdd proves ordinary sufficiency at n+1 implies odd delivery
+there if every deep vertex admits two internally disjoint routes
+of length three. Here is the additional argument beyond LongSlack.
+
+A minimal normalized failure has exactly n+7 pebbles, five pairs
+and just three empty vertices r,a,b. Both final neighbors a,b
+are available to every donor. Suppose one donor i has routes
+through distinct intermediates x,y to a,b. Every donor can send
+to x and to y, since using a different intermediate for the same
+gateway with two distinct donors would pay once at cost six.
+
+Reserve four pairs, leaving one pair at i. Call the remaining
+configuration P and remove the singletons at x,y to form Q.
+If P solves, send all four reserves to x for the second delivery.
+If Q can reach a, send reserves one to x and three to y. With
+the saved singletons this pays through both gateways. Likewise
+for b. Thus these routes must all fail.
+
+WaveCut uses a parity potential. Weights are 8 at r, 4 at a,b,
+2 at x,y, and elsewhere 1 if Q makes a pair there, otherwise 2
+if P makes a pair there, otherwise 4. Odd coefficients equal
+weights on the five special vertices and zero elsewhere.
+An attainable pair propagates to every occupied neighbor,
+which verifies the edge inequalities. But putting seven at i,
+zero on the five special vertices and one elsewhere gives n+1
+pebbles of potential six, below the required eight. This
+contradicts ordinary sufficiency.
+
+WaveEdge, WaveCut, WaveLimit, WaveSend, WaveForce, WaveProfile
+and WaveOdd passed standalone strict Lean with standard axioms.
+The separate cumulative audit through LadderExact passed with
+213 staged modules, 475 results and 64 replay examples. The
+ordinary full build passed with 36 modules, 174 named results,
+31 support-six plans, 309 antipodal plans and input integrity.

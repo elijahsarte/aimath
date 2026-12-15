@@ -120,3 +120,13 @@ Lean claim. The next question is how far the area bounds extend with six
 or more exterior factors. Without a nearby second preimage this argument
 does not provide a global analytic coefficient theorem. Publication of
 the signed-area work is pending on research/five-codex.
+
+## Degree eight by a centered fourth-power cancellation
+
+The same signed-area disk, with a larger admissible second-zero radius,
+covers all bivalent polynomials of degree at most eight. The fifth row
+uses cancellation of M₃ in 8(SF−G) and a centered estimate on M₂. See
+eighth.md and eighth.py for the informal argument and the 2,115-leaf
+rational certificate. No Lean claim. Higher degrees reduce the force of
+the projected second-coefficient inequality, so the next candidate is to
+retain a third coefficient in the signed area test. Publication pending.

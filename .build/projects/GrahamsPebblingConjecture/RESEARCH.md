@@ -1833,3 +1833,16 @@ selected representatives have many neighbors. For the matching
 rooted upper bound every group member must be adjacent to the exit,
 and the ungrouped far vertices must have two gateways. Both the
 lower bound and exit_cover_graham passed strict direct Lean checks.
+
+### Exact census at target zero
+
+gateway_census.py enumerated every labeled simple graph of orders
+2 through 6 with all vertices within distance two of vertex zero.
+It solves configurations recursively by all legal moves, quotienting
+graphs by permutations within the two distance classes. For order 6
+the bound n plus the number of distinct mandatory gateways was exact
+in 7,264 double, 5,035 leaf and 845 additional single-exit cases.
+The remaining 3,960 and 1,200 cases overestimate by one and two
+respectively. The first gaps occur at order 5, including the pentagon
+with threshold 5 and cover bound 7. These are Python checks of
+single-graph rooted numbers, not product calculations.

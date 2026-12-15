@@ -583,3 +583,21 @@ preserving the invariant and both delivery properties. PentagonIterate
 passed the standalone Lean check with the three standard axioms.
 The updated frontier inventory accounts for 167 staged modules and
 396 audit targets including the generated graph results.
+
+### Affine tower bound
+
+For order n and any rooted ordinary threshold b, add j ≥ 1 pentagon
+frames on the left. PentagonTower.start and .step give order 5^j n and
+ordinary plus odd delivery with common threshold
+
+    P_j = 4·5^j n + 1 − 4^j (4n + 1 − b).
+
+This is an integer identity, also when b exceeds 4n+1. The one-step
+rule P ↦ 4P+4N−3 uses ordinary delivery at order N only. For b≤4n
+the ratio P_j/(5^j n) stays below four, whereas repeated multiplication
+by 11/2 has an exponentially growing ratio. For smaller j use the
+earlier bounds when applicable. PentagonAffine separately saves another
+d when minimum degree is at least d and 8N+d+2≤4P. Standalone strict
+Lean checks passed with standard axioms. These additions are outside
+the running 167-module frontier audit. Exact Graham still requires
+eliminating the excess over 5P for small P/N.

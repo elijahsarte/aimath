@@ -174,3 +174,39 @@ as errors passed for stream, forcing and cutoff. All three depend only
 on propext, Classical.choice and Quot.sound. These are algebraic
 components of the proof. Neither the analytic argument nor the full
 project received a new Lean certification here.
+
+### A smaller conditional upper candidate from the entire central face
+
+Assume the centered triangle is undeformed, with the three side
+geodesics having centers C times the cube roots of unity up to rotation,
+C²=(5+3√3)/2 as in R24. Each geodesic has radius √(C²−1). For a ray
+whose nearest such axis is at angle θ∈[0,π/3], the first exit occurs at
+
+    ρ(θ) = C cos θ − √(C² cos² θ − 1).
+
+Indeed the chosen axis maximizes the dot product and C>2. Therefore
+the normalized integral of |∇R|² over the complement, R=−log|z|,
+is B=(3/π)∫₀^{π/3} acosh(C cos θ) dθ. This integrand is concave
+because cosine is positive concave there and acosh is concave
+increasing above one. The midpoint average on 64 equal intervals
+bounds B from above. This exploits the whole face and replaces
+the inradius estimate 1.46 from R29 by **1.200806**.
+
+Run python3 -B research-campaign/bloch/triangle.py. Machin's formula
+with alternating bounds supplies π>3.14159265. The degree-12 cosine
+upper partial sum at each reduced angle and degree-14 cosh lower
+partial sum at the proposed positive value prove every comparison
+exactly. Floating point only proposes values. The rational midpoint
+upper average is 1.200805925. At t=.000214 the R15 checker verifies
+all 27 face matrices for energy coefficient 3.000001 and shape
+coefficient 1.125001. Under q≤−.002022 the gain
+
+    .002022 t − (3.000001 B + 1.125001)t²
+
+exceeds .0000002162. Using the existing AG enclosure and the R29
+witness hypotheses at this parameter, the new **conditional**
+candidate is **.47186155144**, below .471861565876. This does not
+construct the deformation, verify its radius cap or establish its
+first variation. It assumes the stated central support geometry and
+the same integral normalization dA/(2π) as the flux argument.
+No unconditional upper endpoint or Lean promotion. Publication pending.

@@ -34,3 +34,20 @@ by the larger odd-pile count of the two far layers. The base ordinary
 and odd hypotheses are required. All three files passed strict direct
 Lean checks, with only the standard axioms. This is a strict improvement
 on 6p for p≥1 and n≤p but leaves a gap to 5p in general.
+
+## Projection with pair replenishment
+
+PairTopUp.lean chooses transfers from j into i that raise the pair
+count at i to exactly k if its initial count is at most k and
+the size at i plus the pair count at j is at least 2k+n. Each
+coordinate receives only as many pebbles as its chosen pairs need.
+This gives a second delivery test via lateral_top_up.
+
+RelayBarrier.lean verifies the scalar model in which either
+x+y+a≤3p or x+y+2a+u≤4p, with the symmetric alternatives at j,
+the ear tests, and x+y+a+b+u+v>4p+d. For n=p the model has
+solutions precisely when d<⌊3p/4⌋. The witness uses q=⌊3p/4⌋,
+x=2p−q, y=2q, a=2q−p, b=p−q, u=p−q and v=2q.
+This is a statement about inequalities. The independent Python
+projection in relay_budget.py checks 25,704 arm cases and the
+two sides of the threshold through p=80.

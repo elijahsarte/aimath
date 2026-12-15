@@ -28,7 +28,11 @@ RowPentagon RowStock RowAsymmetric QuadTransfer PentagonEighths
 PentagonArithmetic SoloArm QuadOrder FlatBridge RowOptimum RowBalance RowExact
 PentagonFifths RowOdd PentagonDemand PentagonSharp RowFrame RowBridge RowMatching
 MatchedPentagon LinearPartner CeilingPartner RowUpgrade PentagonBoundary OddBoundary
-PentagonNeighbor PentagonImprove PentagonDegree OddStock OddImprove OddDegree""".split()
+PentagonNeighbor PentagonImprove PentagonDegree OddStock OddImprove OddDegree
+BlockedRows BlockedPentagon BlockedOdd DegreeBudget SparseDegrees ParityTransfer
+ParityBudget ParityMatching RowCascade GainTransfer CascadeMatching PartialStock
+PartialMatching CascadeDelete CascadeRows SupportedStock PentagonFifteenths
+JointPair JointSweep JointStock""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -95,7 +99,19 @@ Pentagon.receivers Pentagon.donor_exists Pentagon.double_upgrade
 Pentagon.single_upgrade Pentagon.fill Pentagon.degree_bound Pentagon.degree_graham
 OddStock.stock_bound OddStock.bounds OddStock.pay OddStock.send OddStock.receivers
 OddStock.donor_exists OddStock.double_upgrade OddStock.single_upgrade OddStock.fill
-OddStock.degree_bound OddStock.degree_graham""".split()
+OddStock.degree_bound OddStock.degree_graham
+BlockedRows.saturate BlockedRows.mask_size BlockedRows.upper BlockedRows.certificate
+BlockedRows.escape Pentagon.single_cost Pentagon.blocked_bound OddStock.blocked_bound
+BlockedRows.blocked_card BlockedRows.budget_le BlockedRows.test
+BlockedRows.sparse_degrees parity_transfer Pentagon.parity_budget parity_arm_cap
+pentagon_parity_matching Row.cascade row_cascade gain_transfer cascade_arm_cap
+pentagon_cascade_matching Row.Frame.partial_sum Row.Frame.partial_stock
+pentagon_partial_matching Row.delete_step Row.Frame.donate Row.Frame.weight_add
+Row.Frame.near_add Row.Frame.update_sum Row.Frame.pack_add Row.Frame.pack_one
+Row.Frame.sweep pile_neighbor rooted_supported Row.Frame.supported_stock
+pentagon_eight_fifteenths Row.Frame.gateway_bonus Row.Frame.joint_cases
+Row.Frame.joint_route Row.Frame.joint_donate Row.Frame.joint_sweep
+Row.Frame.joint_stock""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -121,22 +137,32 @@ def inputs():
         if path.stem == "GatewayPatterns":
             prefix = "Gateway."
         if path.stem in ("PentagonBarrier", "RelayBarrier", "PentagonArithmetic",
-                         "PentagonNeighbor", "PentagonImprove", "PentagonDegree"):
+                         "PentagonNeighbor", "PentagonImprove", "PentagonDegree",
+                         "BlockedPentagon", "ParityBudget"):
             prefix = "Pentagon."
-        if path.stem in ("RowFrame", "RowBridge", "RowMatching"):
+        if path.stem in ("RowFrame", "RowBridge", "RowMatching", "PartialStock",
+                         "CascadeRows", "JointPair", "JointSweep", "JointStock"):
             prefix = "Row.Frame."
-        if path.stem in ("OddStock", "OddImprove", "OddDegree"):
+        if path.stem in ("OddStock", "OddImprove", "OddDegree", "BlockedOdd"):
             prefix = "OddStock."
         if path.stem in ("RowPentagon", "RowOptimum", "RowBalance", "RowExact",
                          "RowOdd", "PentagonDemand", "PentagonSharp"):
             prefix = "Row."
+        if path.stem in ("BlockedRows", "DegreeBudget", "SparseDegrees"):
+            prefix = "BlockedRows."
+        if path.stem in ("CascadeDelete", "SupportedStock", "RowCascade"):
+            special = {"delete_step": "Row.", "donate": "Row.Frame.",
+                       "supported_stock": "Row.Frame.", "cascade": "Row."}
+            names.extend(special.get(name, "") + name for name in
+                         re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+            continue
         names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
                       else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
         raise ValueError(names)
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
-                 "box_generate.py", "mixed_reserve.py", "mixed_plans.json",
+                 "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

@@ -42,7 +42,12 @@ EvenQuarter QuarterSweep QuarterStock QuarterCharge QuarterBudget
 PentagonQuarterBound PentagonQuarter GatewayProfit ProfitStock PentagonProfit
 OddArm OddFork OddAssist OddBalance OddBridge PentagonOddFork PentagonClosed PentagonIterate
 PentagonAffine PentagonLinear PentagonTower PentagonGrowth PentagonSlope PentagonSaving
-VirtualMove VirtualStock VirtualDegree VirtualGraham OddFour SupportCredit""".split()
+VirtualMove VirtualStock VirtualDegree VirtualGraham OddFour SupportCredit
+VirtualThird ThirdDegree ThirdGraham ThirdTower ThirdClosed ThirdProduct
+LocalFill LocalDegree LocalGraham SparseFill SparseDegree SparsePairs SparseCover SparseGraham
+ExteriorCost ExteriorTransfer ExteriorCore ForcedExterior ExteriorNecessary
+RadiusBudget RadiusSmall RadiusFour RadiusOdd ExteriorBase ExteriorExact ExteriorSeven ExteriorChain ChainExact
+ExteriorRank ExteriorHeight ExteriorEight LadderGraph LadderStep LadderExact""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -146,7 +151,20 @@ pentagon_closed pentagon_enter PentagonReady.step
 pentagon_affine pentagon_linear Row.Frame.order PentagonTower.extend PentagonTower.start
 PentagonTower.step Row.Frame.neighbors pentagon_growth PentagonSlope.step slope_closed slope_net
 virtual_move Pentagon.redeem Pentagon.simulate Pentagon.virtual_degree Pentagon.virtual_graham
-OddStock.stocked_many OddStock.reserve_many OddStock.reserve Row.sharp_four Pentagon.support_credit""".split()
+OddStock.stocked_many OddStock.reserve_many OddStock.reserve Row.sharp_four Pentagon.support_credit
+Pentagon.simulate_third Pentagon.third_degree Pentagon.third_graham
+ThirdTower.step ThirdClosed.start ThirdClosed.step ThirdClosed.product ThirdClosed.uniform
+Pentagon.local_fill Pentagon.local_degree Pentagon.local_graham
+Pentagon.sparse_fill Pentagon.sparse_degree Pentagon.empty_target Pentagon.no_direct
+Pentagon.sparse_pair Pentagon.sparse_cover Pentagon.sparse_graham
+exterior_cost exterior_transfer exterior_product exterior_core exterior_test_product
+forced_core forced_exterior exterior_necessary exterior_iff
+empty_budget short_payment radius_small radius_four radius_odd
+radius_exterior exterior_base exterior_exact exterior_product_exact radius_exterior_graham
+seven_not_two seven_test seven_exact seven_square
+ExteriorChain.one ExteriorChain.product ExteriorChain.radius ExteriorChain.base chain_product_exact chain_graham
+ExitRank.chain ExteriorChain.rank chain_iff_rank eight_chain eight_not_one eight_root
+Ladder.ranks Ladder.force_step Ladder.depth_bound Ladder.exact_depth Ladder.sufficient""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -160,6 +178,8 @@ def inputs():
                      source, re.MULTILINE):
             raise ValueError(path)
         prefix = "Box." if path.stem in ("BoxCover", "BoxRoutes", "BoxProduct") else ""
+        if path.stem in ("LadderGraph", "LadderStep", "LadderExact"):
+            prefix = "Ladder."
         if path.stem in ("TreeQuota", "TreeCombine"):
             prefix = "TreeQuota."
         if path.stem in ("TreeScalar", "TreePrune", "TreeSaturation", "TreeMoves",
@@ -199,7 +219,9 @@ def inputs():
                          'QuarterCases', 'QuarterRoute', 'EvenQuarter', 'QuarterSweep',
                          'QuarterStock', 'GatewayProfit', 'ProfitStock'):
             prefix = "Row.Frame."
-        if path.stem in ("SupportCredit", "VirtualStock", "VirtualDegree", 'VirtualGraham', 'OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
+        if path.stem in ("VirtualThird", "ThirdDegree", "ThirdGraham", "LocalFill", "LocalDegree",
+                         "LocalGraham", "SparseFill", "SparseDegree", "SparsePairs", "SparseCover",
+                         "SparseGraham", "SupportCredit", "VirtualStock", "VirtualDegree", 'VirtualGraham', 'OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
                          'ScaledBudget', 'QuarterBudget'):
             prefix = "Pentagon."
         if path.stem in ('ParityCharge', 'BilateralCharge', 'CombinedCharge', 'MatchedCharge',
@@ -215,6 +237,7 @@ def inputs():
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
                  "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
                  "bilateral_check.py", "price_check.py", "pentagon_rows.py", "four_support.py",
+                 "exterior_all.cpp", "exterior_census.py", "exterior_order.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

@@ -77,3 +77,12 @@ overfull. Exact python3 -B detach.py verified all 18 example
 colorings. Open cases include q=1 and high multiplicity with
 k>2q(q+1). Next bound marks by reusing common nonneighbors.
 No new Lean certification. Remote publication blocked as above.
+
+### Complete exteriors
+
+borderline.md combines the previous criterion with explicit core
+coloring and a parity calculation to settle the complete exterior
+case for every palette, informally. The k=t+1 construction in
+python3 -B borderline.py passed 2,971 sorted profiles with 2≤t≤30.
+This covers full cliques and subgraphs admitting the same completion.
+High ports and missing edges blocking completion remain open.

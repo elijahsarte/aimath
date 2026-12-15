@@ -7,6 +7,10 @@ from itertools import permutations
 
 
 def enumerate_core(t):
+    return enumerate_attachments(t,data)
+
+
+def enumerate_attachments(t,data):
     A,X,_ = data(t)
     n = len(A)
     B = [[a-1 for a in row] for row in A]

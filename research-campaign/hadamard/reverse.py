@@ -9,6 +9,10 @@ LIMIT=RECORD**2
 
 
 def terminal(t,blocks):
+    return terminal_matrix(t,blocks,data)
+
+
+def terminal_matrix(t,blocks,data):
     A,X,_=data(t)
     n=len(A)
     partition=[(b,col) for b,(size,col) in enumerate(blocks) for _ in range(size)]

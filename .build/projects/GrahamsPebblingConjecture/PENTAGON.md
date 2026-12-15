@@ -194,3 +194,24 @@ with ordinary threshold p satisfying p+3 ≥ 4n, both the ordinary
 threshold 5p and the odd two-pebbling condition at 5p follow. No odd
 condition is needed in the partner. Both files were rechecked directly
 with warnings fatal and only the three standard axioms.
+
+## The equality case for row transfers
+
+If every partner vertex has a neighbor, the condition for both results
+improves to p+4 ≥ 4n. In fact, given an arbitrary delivery demand on the
+partner with threshold P, the product meets that demand at ordinary
+mass 4P+4n−4 for P≥2 or ceiling mass 2P+4n−3 for P≥3.
+
+For ordinary mass use row quota max(0,ceil((m−4)/4)) for mass m.
+If total quota is below P, it must equal P−1 and every row has
+m=4q+4. A positive-quota row has a pair. Giving it to any neighbor
+preserves the donor quota and increases the recipient quota.
+
+For ceiling mass e use zero through four and floor((e−2)/2) above
+four. A positive quota costs one unit of slack in e≤2q+4.
+Thus failure forces exactly one active row with q=P−1 and e=2q+3.
+Every other row has ceiling mass four. The donor has at least seven
+pebbles. Sending a pair preserves its quota and raises a neighbor
+to ordinary mass at least five. Use P=p and P=2p respectively to
+obtain pentagon_partner_step. RowUpgrade.lean, PentagonBoundary.lean
+and OddBoundary.lean passed direct Lean checks with warnings fatal.

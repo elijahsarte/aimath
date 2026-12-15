@@ -124,3 +124,34 @@ chosen intermediate vertex. The ceiling contribution above
 one at each pile can be charged to a distinct empty vertex,
 contradicting the premise. RadiusBudget, RadiusSmall, RadiusFour
 and RadiusOdd passed standalone strict Lean and axiom checks.
+
+## An extension to three steps
+
+ForkedOdd proves ordinary sufficiency at p implies odd delivery at
+p under a local condition. Each vertex i beyond distance two must
+have length-three routes to r ending through three distinct
+neighbors a,b,c of r. For a there must be two choices of the
+first vertex after i. No further disjointness is needed.
+
+Choose a counterexample of least total mass. All neighbors of
+a pair must be occupied, since sending onto an empty vertex
+preserves ceiling mass and lowers total mass. RadiusSmall now
+puts every pair beyond distance two. If the total is below
+p+4, the target is the only empty vertex by empty_budget.
+There are at least two pairs counting multiplicity. Route the
+second through a gateway different from the first donor's a.
+Use the first donor's choice of intermediates to avoid the
+second intermediate. All intermediates and gateways are
+occupied, and their distance classes ensure disjoint supplies.
+
+Otherwise any accessible gateway must be empty or the four
+pebbles along a route pay once with p left over. So there are
+at least four empty vertices including the target. Now p+6
+pebbles are available. Each donor has at most three pebbles
+and its chosen a cannot be reached by another donor. Otherwise
+two pairs via different occupied intermediates pay through a
+at cost six. Charging the excess ceiling mass to these distinct
+empty vertices contradicts ceiling mass above p.
+
+OddMinimal, DeepRoutes, DeepDouble, DeepStock, DeepSize,
+DeepEmpty and ForkedOdd passed strict standalone Lean checks.

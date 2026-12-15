@@ -104,3 +104,11 @@ odd property. ExteriorExact proves the following consequences.
 These are standalone Lean theorems. They do not settle arbitrary
 diameter-two pairs. In particular the pentagon fails the forced
 test because the two far vertices each have one sole gateway.
+
+ExteriorSeven supplies a kernel-checked example beyond TwoWays.
+Number vertices from zero and use binary neighborhood masks
+120, 112, 104, 21, 11, 7, 7. At target 1 vertex 3 can use only
+gateway 4. Nevertheless every target passes ExteriorTest, the
+graph has pebbling number 7, and its Cartesian square has
+pebbling number 49. Direct Lean checked the finite test with
+decide and all four named results with standard axioms.

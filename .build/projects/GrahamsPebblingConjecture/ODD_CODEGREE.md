@@ -255,3 +255,15 @@ The separate cumulative audit through LadderExact passed with
 213 staged modules, 475 results and 64 replay examples. The
 ordinary full build passed with 36 modules, 174 named results,
 31 support-six plans, 309 antipodal plans and input integrity.
+
+### General flow tools
+
+BalanceExact proves that a nonnegative integral table of legal
+move counts satisfying all vertex balance inequalities realizes
+the requested output. Execute an affordable prescribed move and
+decrease the table. If there is no affordable origin, each vertex
+has at least as many incoming as outgoing moves. Since the sums
+agree, all counts balance and the initial stock already covers
+the output. ResidualReach and IntegralTransport prove integral
+flow existence from cut lower bounds, using the project residual
+cut identity. All three files passed strict standalone Lean.

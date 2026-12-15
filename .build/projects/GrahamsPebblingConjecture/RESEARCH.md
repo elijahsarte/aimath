@@ -56,7 +56,7 @@ $$
 \pi(L_i\square K_n)=8n\qquad(n\geq1).
 $$
 
-**Verification status.** Lean certifies the reduction for arbitrary graphs. Exact Python coverage verifies its graph-specific hypotheses and the two-column case. These graph-specific finite premises have not been replayed in Lean. The first graph’s all-clique result was previously proved by Gao and Yin. Kenter, Skipper and Wilson certify clique orders 8 and 12 for all three and discuss the arbitrary-order question. The order bounds and computational coverage here do not establish publication priority. [Gao and Yin](https://doi.org/10.1016/j.disc.2016.09.004) · [Kenter, Skipper and Wilson, Proposition 13 and §5.4](https://arxiv.org/pdf/1905.08683)
+**Verification status.** Lean certifies the reduction for arbitrary graphs. Exact Python coverage verifies its graph-specific hypotheses and the two-column case. A separate proof through BoxProduct.lean and box_generate.py now certifies the all-clique theorem in Lean for all three graphs, including its finite premises. The first graph’s all-clique result was previously proved by Gao and Yin. Kenter, Skipper and Wilson certify clique orders 8 and 12 for all three and discuss the arbitrary-order question. The order bounds and computational coverage here do not establish publication priority. [Gao and Yin](https://doi.org/10.1016/j.disc.2016.09.004) · [Kenter, Skipper and Wilson, Proposition 13 and §5.4](https://arxiv.org/pdf/1905.08683)
 
 To enumerate the relevant columns, suppose \(e(D)>8\). Choose nonnegative \(u_x\leq\lceil D(x)/2\rceil\) with \(\sum u_x=9\). Then \(D\) contains the configuration \(B(x)=\max(0,2u_x-1)\). Reachability is monotone under adding pebbles. It therefore suffices to check exactly \(\binom{16}{7}=11,440\) minimal profiles per target. The check uses the edge labelings from the published authors’ implementation. [Pulaj, Wood and Yerger, graph data](https://github.com/KenanWood/Bilevel-Programming-for-Pebbling-Numbers/blob/af7e35c4829a3b1cd78892152c9ba803b3003bd1/pebbling_number_bilevel.py)
 
@@ -1040,3 +1040,819 @@ remains intact. Restrict to that prism and extract B by shrinking the
 vector of ceiling halves. This is conditional only on rooted base
 sufficiency and the stated prism tests. The standalone Lean audit passed
 with the standard three axioms.
+
+### Exact prism extension thresholds
+
+The standalone prism_seed.py check subdivides coordinate boxes in the
+base mass and ceiling-unit spaces. Each successful lower witness covers
+all larger stocks in the box. The recursive children cover all remaining
+vectors, since at least one coordinate is strictly below the witness.
+A failed upper corner is accepted as a candidate only at the exact budget.
+The two runs used 20,178 boxes for the three eight-vertex graphs and
+401,863 for the nineteen nine-vertex representatives, including base checks.
+
+All four exceptional eight-vertex cores fail alone but solve after any
+one extra pebble in either prism layer. Among 86 nine-vertex cores, 60
+require one extra pebble for a uniform guarantee, 24 have exactly one
+failing singleton extension and two have exactly two failing singleton
+extensions. Every two-pebble extension solves. The check expands all
+immediate successors of every failed state. Monotonicity discharges
+successors of solved states. These thresholds are exact Python results.
+
+### Mixed diameter-six targets at reserve 38
+
+For either mixed target (2,5) or (5,2) in the original Lemke square,
+38 pebbles at the opposite corner plus any thirteen marked sites away
+from the endpoints suffice. The exact census for root 12 visited
+31,589,430 states, tested 97,439,393 additions and reached 666,504
+leaves. The remaining 1,148 masks all have legal plans in mixed_plans.json.
+The mixed_reserve.py checker reruns the tree census, checks coverage,
+replays these plans and validates the coordinate swap to root 33.
+The recovered full census was checked against the rebuilt identical
+binary and every residual plan was replayed in Python. Exhaustive tree
+coverage is computational. No optimality at these two targets is claimed.
+
+### A target mass bound for the prism test
+
+PrismMass.lean proves quarter_prism_clique. In the second alternative of
+prism_seed_clique, replace the target layer threshold d+3 by
+ceil((g+3d+4)/4). The original alternative of total size at least 2p
+remains. Thus one can take the larger of the two target thresholds.
+Standalone Lean checked this conditional reduction with the three
+standard axioms.
+
+In a minimum failure of order n≥3, let m=n-1, B be the donor pair total
+and t the target mass. By donor_bonus, adding m-1 distinct singletons to
+any one donor leaves its pair count unchanged and its root empty. Thus
+each donor with b pairs has mass at most 2b+g-m. Summation gives
+
+    2B + t ≥ g + nd + m².
+
+Keep a donor with minimum pair count b and compress the other donors to
+the target. The retained target size t+B-b is at least t+B/2. This
+retained prism must fail, yet four times its target mass is at least
+g+nd+m² ≥ g+3d+4. This proves the reduction, including arbitrary
+nonnegative d and a single specified root.
+
+### Rooted products at any universal partner vertex
+
+PrismCenter.lean proves odd_core_seed_center. Fix a universal vertex t
+in a finite partner H. No edges within its other layers are required.
+If the base root has sufficient size p=g+d, the odd-core prism tests
+with threshold min(d+2,2p-|B|) suffice for the bound p|H| at (r,t).
+The subtraction is truncated at zero. Standalone Lean checked the
+conditional theorem with only the standard axioms.
+
+Deleting a cheap donor preserves universality of the target vertex in
+the induced partner. At minimum order each donor has ceiling cost at least
+p+1. It fails to deliver two, so its root is empty, and it has at most
+g-1 odd sites. Hence it has at least d+2 pairs. If two donors exist,
+send these pairs from one to the target, leaving the other intact for
+the prism. With only one donor the full 2p threshold applies.
+
+In particular the Python results in prism_seed.py imply the rooted
+order bound for all three eight-vertex and nineteen nine-vertex
+representatives against every partner at a universal vertex. The
+conclusion extends to their spanning supergraphs by monotonicity.
+This does not settle nonuniversal targets in an arbitrary partner.
+
+### A finite reduction for partners with a dominating neighborhood
+
+CenterDonors.lean and GatewayCore.lean prove four_donors_solve and
+gateway_core. Assume rooted base sufficiency p=g+d and the TwoSeed
+condition that every donor of ceiling cost above p can solve in a
+neighboring layer with arbitrary target stock of size at least d+2.
+These are conditional Lean results with the standard three-axiom audit.
+
+In the partner, take a set S of neighbors of the target t such that
+every other vertex outside S and t has a neighbor in S. For any fixed
+nonnegative surplus b, the size bound p|H|+b follows from the corresponding
+bounds p|K|+b on induced subgraphs containing S and t of order ≤4|S|+1.
+Indeed two expensive donors adjacent to a common s can deposit a pebble
+there at the base root. Either the second can send it directly or it
+supplies at least d+2 pairs to activate the first. Four expensive donors
+give two independent deposits and solve through s. In failure retain
+t, S and at most three expensive neighbors per member of S. The other
+layers each cost at most p to remove.
+
+For a leaf target in a star, choose the center alone. With b=p this
+reduces the star bound at every order to stars of at most five vertices,
+including the two-vertex core. This does not prove those remaining cases.
+
+### Kernel proof for the original Lemke graph against every clique
+
+Lean 4.37.0-rc1 accepted Pebbling.Box.original_all_cliques with warnings
+fatal. Its axiom report contained only propext, Classical.choice and
+Quot.sound. For the originalLemke definition and every finite nonempty
+clique of order n it proves the exact pebbling number 8n. This supplies
+a formal proof of a known mathematical result. In particular the base
+and exceptional-profile premises for L0 are now kernel checked.
+
+Generate AllEight.lean using python3 -X utf8 original_clique_certificate.py
+with stdout redirected to the file. Its verified SHA-256 is
+320c419004c82d422581d745cb377859fa08f97bb50ef157907ec4c3b07f4387.
+Regeneration matched byte for byte. Compile after BoxCover.lean and
+BoxRoutes.lean with the pinned Lean and project modules. This was a
+standalone audit using cached project imports. The generated proof has
+6,101 box lemmas. A box below budget is impossible. Otherwise a replayed
+lower witness covers all dominating vectors, and one recursive child per
+positive coordinate covers all remaining vectors. The only exceptional
+upper corner at exact budget forces equality. All sixteen single-pebble
+extensions of its prism stock have kernel-checked routes.
+
+### Stars of all orders for the three eight-vertex representatives
+
+For each of L0, L1 and L2, and every star H on n≥3 vertices,
+
+    π(L □ H) ≤ 8(n+1) = π(L)π(H).
+
+The argument below uses the exact Python premises in star_prism.py.
+It is a mathematical deduction with computational premises. The full
+star argument has not been checked in Lean. The upper bound also holds
+for any partner containing a spanning star. Hence Graham follows there
+whenever its pebbling number is at least n+1. Adding edges to the first
+factor preserves this conclusion on the same eight vertices.
+
+Fix the base root r. For stock D put e(D)=sum ceil(D(x)/2) and let
+b(D) count pairs, so |D|=e(D)+b(D). A leaf donor with e>8 can deposit
+one at r in the center using any one center pebble. Moreover, if it
+cannot do so with the center empty, it equals a unique exceptional B
+for this root, with mass 13, nine at one site x and four other singles.
+Indeed shrink the vector of ceilings to sum nine and take its odd core.
+If the core can deliver two internally, send one horizontally. For the
+remaining cores the exact check proves that any one extra pebble in
+either prism layer suffices. In particular an extra donor pebble also
+suffices. Some roots have no exceptional core.
+
+The center target follows from odd_core_seed_center. For a leaf target
+write T for its stock, C for the center. Start at exact mass 8(n+1).
+If |T|≥8, solve within T. Remove each other leaf of ceiling cost ≤8,
+sending its pairs into C. This loses at most eight per removed leaf.
+With m other leaves remaining the total is at least 8(m+3). All m
+donors are expensive. For m≥2 we
+never need to trim any donor. Two independently funded center deposits
+at r solve by one move to the target. All uses of independent routes
+are justified by additivity, even if their walks overlap.
+
+* For m≥3, if one donor deposits with the center empty, use two others
+  for the next deposit. One supplies a pair to activate the other.
+  Otherwise all are exceptional and one sends two of its four pairs
+  to supply separate singletons for two other donors.
+* For m=2, two center pebbles suffice. If there is exactly one, the
+  donors total at least 32 since |T|≤7. One has at least 16 and delivers
+  two internally by splitting into two stocks of eight. Use the center
+  pebble for the other. With no center pebbles the donors total at least
+  33. Unless both deposit independently, one is exceptional of mass 13,
+  so the other has at least 20. Reserve a pair from it to seed the
+  exceptional donor, retaining at least 16 for its own deposit.
+* For m=0, the target and center solve by the prism bound at 16, which
+  follows by compressing a cheap donor or applying the core check.
+* For m=1 write D for the only donor. Trim the combined placement to
+  exactly 32. If e(D)≤16, send all its pairs to the center, leaving at
+  least 16 in the target prism. Otherwise b(D)≥e(D)-8≥9. Extract any
+  eight pairs. Their sixteen pebbles fund one center deposit. The
+  remainder D' has e(D')=e(D)-8≥9. It funds another deposit unless
+  D'=B, C is empty and T has no pair (a target pair can seed C).
+
+  In a failure this last conclusion holds for every extraction. The
+  original pairs must therefore all be at the same site x. Indeed if
+  two sites have pairs, choose one pair at each and seven further pairs
+  avoiding those two. Replacing the eighth extracted pair by the other
+  gives two distinct remainders, contradicting uniqueness. B has four
+  pairs at x. Thus D has twelve pairs all at x and mass 29. The target
+  has three singles. Instead send all twelve pairs to x in the center.
+  The exact checker solves this prism for all 56 target triples at
+  each of the four exceptional graph/root combinations.
+
+Finally a star needs at least n+1 pebbles at a leaf. Put three on a
+different leaf and one on each other leaf except the target. The only
+possible first move leaves no pair. For the upper bound, with n+1
+pebbles and an empty target, the center stock plus the pairs available
+from the other n-2 leaves is at least two. The center target is easier
+by the same count. Thus its pebbling number is exactly n+1.
+
+### A four-unit saving from one marked vertex
+
+IntervalSavings.lean proves marked_walk_saving and four_short_mark in
+standalone Lean with only the standard three axioms. On a route from x
+through y to r of lengths a and b, with y different from x, one initial
+pebble at y replaces exactly one purchase of cost 2^a at x in the direct
+routing construction. In particular a source budget four below 2^(a+b)
+suffices for a≥2. The two walks need not have disjoint interiors.
+
+### Nine-vertex representatives against stars of every order
+
+The same star inequality holds for the 19 nine-vertex representatives
+and hence the 306 spanning supergraphs verified by representatives().
+This is a written proof using exact Python premises from nine_star.py.
+That checker repeated the 401,863-box census over 171 roots. There are
+86 exceptional cores B of mass 14 with four pairs. Each solves in the
+neighboring layer with one additional pebble anywhere in the donor,
+or two anywhere in the neighboring layer. For each B the checker also
+records precisely which singleton positions in the neighboring layer
+fail. Thus any expensive donor failing to make one center deposit on
+its own is exactly B.
+
+Use the preceding star notation with p=9. The center and m=0 cases
+follow by the universal target and prism tests. For m≥3, if one donor
+deposits unaided, two others fund the second deposit. Either one also
+deposits unaided or one sends two of its four pairs to activate the
+other. If none deposits unaided, one donor sends four pairs to the
+center, two for each of two other donors.
+
+For m=2 there are at least 45 pebbles, with at most eight in T.
+Two unaided deposits solve. Two exceptional donors leave at least nine
+center pebbles, more than the four needed. With one exceptional donor,
+two center pebbles suffice. If the center has c=0 or 1, the other
+donor has at least 23-c. Reserve 2-c pairs to activate the exceptional
+one, leaving at least 19+c for the other, which needs only 18.
+
+For m=1 take exact mass 36. If e(D)≤18, compress into the center and
+solve the remaining prism. Otherwise b(D)≥10. Remove any nine pairs,
+funding one center deposit. The remaining donor still has e≥10, so
+in a failure it must be one of the exceptional B for this root. This
+holds for every such extraction. Consequently |D|=32, |T|+|C|=4,
+and D has thirteen pairs with the same parity vector as B.
+
+Group the exceptional cores by parity. Every site with an original
+pair occurs in that group's pair supports since the pair can be among
+the four retained. Enumerate the distributions of thirteen pairs on
+this union. Every contained four-pair subdistribution must be in the
+group. The check leaves 212 possibilities over all roots. For each
+one intersect the failing singleton sets over all possible remainders.
+If the center stock plus target pairs gives two seeds, the second
+deposit is available. If it gives one, its site must belong to the
+intersection. Enumerate every remaining T and C with T empty at r.
+Instead of extracting nine pairs, send all thirteen to the center.
+All 18,704 resulting prism tests solve by exact legal-move search.
+This completes the cases for stars, and again gives the same bound
+for any partner containing a spanning star.
+
+### Arbitrary demand from one layer to the next
+
+PrismDemand.lean establishes across_exception and across_large.
+Write e for ceiling cost and b for pair count. Fix a sufficient size p.
+Suppose every D with e(D)>p failing to send one pebble to the given root
+of an empty adjacent layer satisfies e(D)=p+1, b(D)≥a, and has all its
+pairs in S. For demand L≥1 and e(D)>Lp, a failure forces
+
+    e(D)=Lp+1,    b(D)≥(L-1)p+a,    all pair sites in S.
+
+For L≥2, at least p+1 pairs exist since b≥e-g. Withdraw any p pairs,
+transfer them and solve once. The remaining stock fails at demand L-1.
+The cost and pair count both drop by p. Each particular pair can be
+spared in some withdrawal, proving containment by induction. If c<p
+pebbles stacked at any site in S solve the base, then for L≥2 failure
+also requires (L-1)p+a ≤ |S|(c-1). Otherwise withdraw c pairs at one
+site and use the cheaper solution. The remaining ceiling cost is too
+large for a failure at demand L-1. Standalone Lean accepted the proof
+with only the standard axioms.
+
+### All paths for the eight- and nine-vertex representatives
+
+The following proof uses the computational premises of star_prism.py,
+nine_star.py and path_profiles.py, together with the preceding demand
+lemma. It yields Graham for every path with each representative and
+the corresponding spanning supergraphs. The whole deduction has not
+been formalized.
+
+For a path of length l edges and base order p=8 or 9, prove the endpoint
+bound p 2^l by induction. At length zero use base sufficiency, at one
+the prism test and at two the star result. At length l≥3 put L=2^(l-1)
+and take exact mass 2Lp. If the far layer D has e(D)≤Lp, transfer its
+pairs one step, losing at most Lp, and use induction. Otherwise sending
+L pebbles from D to the base root one layer nearer suffices by direct
+routing. A failure must therefore meet across_exception. Here a=4
+and S is the union of pair sites of the exceptional cores for this root.
+
+For p=9, path_profiles.py checks that S is empty at 141 roots, has one
+site at 16 and two sites at 14. Every such site is within distance three
+of the root, so c=8 works. Since L≥4, (L-1)9+4>14, contrary to across_large.
+
+For p=8, a failure requires the unique exceptional core at this root,
+and all pairs are at its site x. Withdraw (L-1)8 pairs, serving L-1
+pebbles in the next layer. The remaining stock must be exactly the
+exceptional core, so D has mass 16L-3. The next layer must be empty
+because any singleton there activates the remaining core. The other
+layers have three pebbles in total. Two at (x,l-2), with the target
+indexed zero, would provide the activating singleton. Thus some marked
+site (v,j) with j≤l-2 differs from (x,l-2).
+
+Now use the original stock differently. Move all 8L-4 pairs of D to
+(x,l-1). For every v the checker verifies dist(x,v)+dist(v,r)=3.
+Hence (v,j) lies on a shortest route to (r,0) of length l+2, at
+least two steps from the new source. Its direct cost is 8L. The
+four_short_mark lemma saves at least four, proving solvability.
+
+An interior target splits the path into positive lengths a,b. If
+neither side including the target layer reaches its endpoint threshold,
+the total is strictly below p(2^a+2^b) ≤ p 2^(a+b). Thus all targets
+are covered. The ordinary path pebbling number is 2^l, by the same
+endpoint compression for a single-vertex base and the distance lower
+bound from the opposite endpoint.
+
+### Spiders at their center
+
+For the same representatives and spanning supergraphs we obtain the
+root-specific bound p times the rooted pebbling number of a spider at
+its center. Only the reserve inequality in SpiderReserve.lean is newly
+kernel checked. This deduction uses the preceding path result and finite
+Python profile hypotheses.
+
+For positive arm lengths h_i the scalar threshold is 1+Σ(2^h_i−1).
+Placing 2^h_i−1 at each tip cannot reach the center (consider the first
+arrival). Conversely one arm must meet its path threshold if the center
+is empty. Induct on total length for the product. Zero or one arm is
+already covered. If a tip layer C on an arm of length h has ceilingMass
+at most Lp for L=2^(h−1), transfer its pairs and delete the tip. This
+loses at most the threshold decrease Lp, including when h=1.
+
+Otherwise every tip exceeds this cutoff. Failure precludes across at
+demand L for each tip, since those pebbles could continue straight to
+the root. Apply spider_reserve with k=L−1. Each tip alone has mass at
+least 2Lp−4 and can deliver at least four arbitrary pebbles to the
+center by independent straight transfers down its columns. Use one
+arm for these four pebbles and a different arm for its tip stock.
+Their combined stock on the latter path reaches its endpoint bound.
+This proves the claim without any assumption about the number of arms.
+It does not give the rooted bound at an arbitrary off-center vertex.
+
+### Multiple central deliveries and off-center targets
+
+Let R=1+Σ(2^h_i−1) and M=max({1}∪{2^h_i}). The bound for d≥1
+simultaneous deliveries to (r,center) is p(R+(d−1)M).
+This is a written deduction with the same computational hypotheses.
+
+Induct on d and then total length. One delivery was proved above.
+With no arms use d disjoint base blocks, and with one arm use d
+disjoint endpoint path blocks. If a tip of scale 2a=2^h has
+ceilingMass at most ap, shorten as before since M cannot increase.
+If its mass is at least 2ap, use a path block of that size for
+one delivery and induct at demand d−1 on the original spider.
+If the tip alone can serve one delivery, use the entire tip and
+shorten its arm. The threshold drops by at least p(a+M), enough.
+
+Thus every tip is costly and fails alone. As in the single-demand
+proof use two tips of scales 2a,2b to deliver one, consuming only
+their initial stocks. Shorten both and reduce demand by one.
+Their total cost is at most 2p(a+b) and the threshold drops by
+at least p(a+b+M). Previously delivered pebbles can always be
+held aside by additivity. This establishes the induction.
+
+For any two distinct arms with scales A,M, the ordinary unrooted
+pebbling number is at least AM+Σ_other(2^h_i−1). Target the A tip,
+place AM−1 on the M tip and 2^h_i−1 on each other tip. No other arm
+can first contribute to the center from its own stock. More precisely,
+each such arm returns at most as many as were sent into it, by the
+weight with values 2^(−distance to center). Hence excursions into
+those arms can be omitted, and the remaining path fails by distance.
+
+Consider a target b≥1 steps from the center on one arm, with c steps
+beyond it. Set L=2^b, N=2^c. Let M be the largest other scale and
+U the sum of scale minus one on all arms except these two. The
+central subtree after removing the target arm needs p(LM+U) for L
+deliveries, which suffice by direct routing. The b layers from the
+center's neighbor through the target must have less than pL/2 in
+failure by the path result. In particular their mass is ≤p(L−1).
+If c>0 the c layers beyond the target have less than pN as well.
+The inequality LM+N+(L−1) ≤ LNM proves Graham in this case.
+
+If c=0 and two other scales M≥B are strictly larger than L, write
+U=B−1+W. Then LM+(B−1)+(L−1) ≤ MB+(L−1), using B≥2L.
+Apply the scalar lower bound with arms M,B and remaining contribution
+L−1+W. This handles all such leaves. Leaves among the two largest
+scales (including ties) still require an argument in general.
+
+### Closing all spider leaves
+
+In fact all spider leaves satisfy the rooted bound p(LM+U), even for
+ties. This gives Graham for all spiders with the eight- and nine-vertex
+representatives and their spanning supergraphs. The proof below uses
+the computational path and profile premises above. SpiderLeaf.lean
+checks the budget inequalities, not the whole graph argument.
+
+Fix the target arm of scale L≥2. Induct on total length of the other
+arms. With at most one other arm use the path bound. Otherwise let
+R=1+Σ_other(scale−1)=M+U. The budget is p(R+(L−1)M).
+Let Q include the entire target arm except the center.
+
+If Q≥p, compress all other arms straight to the center. On an arm of
+scale A, stock s yielding y central pebbles satisfies s+p ≤ A(y+p).
+Indeed start with the tip as stock at scale one, then incorporate
+each nearer layer z after moving the pairs of the current layer x.
+The inequality x+z+p ≤ 2(y+p) holds for the resulting y by at most
+p odd sites. Apply column_step, taking z=0 at the center. Thus if
+Y is the new center total including its old stock, initial mass was
+at most Q+MY+p(R−1). By compression, Q+Y≥pL and the target path solves.
+
+Assume Q<p. Shorten any other tip of scale 2a if its ceilingMass is
+at most ap. The threshold drops by at least ap even if M changes.
+If a tip can serve one center delivery by itself, spend at most 2ap
+on it, using a path block if necessary. Discard the tip and Q, hold
+the delivery aside and apply the multiple-center result for L−1
+on the shortened other arms. The threshold drops by at least
+p(M+a), enough by credit. Then route L pebbles to the target.
+
+Otherwise take two costly tips of scales 2a,2b. The first has at
+least 2ap−4 by spider_reserve. The second can deliver four arbitrary
+pebbles at center straight down columns. Select just four of those
+outputs, each using exactly 2b initial pebbles. Together with at
+most 2ap from the first tip this serves one center delivery by the
+path bound. Shorten both arms, discard Q and proceed as before.
+The threshold drops by at least p(M+a+b), enough by joint.
+All deliveries using the shortened arms act on untouched stock.
+
+For an interior target, delete the segment beyond it and apply this
+leaf bound to the rest, or use the earlier interior argument.
+
+### Caterpillars of arbitrary diameter
+
+For the same representatives and spanning supergraphs, Graham holds
+against every caterpillar (a tree whose non-leaves lie on a path).
+This written deduction uses the preceding exact profile and path
+results. SiblingReserve.lean checks the allocation and spare-pair
+steps. The whole proof is not kernel certified.
+
+First consider m≥2 donor leaves sharing a parent. Let B_i count pairs
+in each, e_i=ceilingMass(D_i)−p>0, so B_i≥e_i. If Σe_i>kp,
+they can supply k+1 pebbles at the base root in the parent layer.
+Indeed designate i and allocate kp pairs with q_j≤e_j and q_i<e_i
+by sibling_allocation. Send the pairs to the parent, partition them
+into k blocks of p and solve each. If the remaining donor i cannot
+supply a further delivery by itself, its positive excess makes it
+exceptional. Therefore B_i=q_i+4 and e_i=q_i+1. In a failure this
+argument applies to every designation. Thus B_j=e_j+3 for all j.
+With any one designation, a different donor has at least three pairs
+left by sibling_spare. Two of them give two arbitrary parent pebbles,
+activating the exceptional donor. This proves the assertion.
+
+Take a path indexed 0 through h with s extra leaves attached at
+internal vertices. At target 0 the bound is p(2^h+s). Induct on the
+order, using the path result if s=0. An extra leaf of ceilingMass
+at most p can be compressed and deleted. This also works for the
+last path vertex if it has a sibling, by exchanging their roles.
+Put d=2^(h−1). If the m leaves at h−1 (including vertex h) have
+total ceilingMass ≤p(d+m−1), compress and delete them all. This
+leaves a path through h−1 with s−m+1 extras and exactly the required
+budget or more. Otherwise for m≥2 the preceding result with k=d−1
+gives d deliveries at h−1, solving by direct routing.
+
+For m=1 the last layer has ceilingMass >dp. Unless it supplies d
+deliveries at h−1, spider_reserve gives it mass ≥2dp−4. Take any
+extra leaf attached at j. It has ceilingMass >p. If it cannot
+serve one delivery at j, it supplies four arbitrary pebbles there
+by spider_reserve at k=0, completing the path budget. If it can,
+use the last layer for 2^j−1 further deliveries to j by disjoint
+path blocks. Their cost is p(2^h−2^(h−j)), within the available
+mass. This completes the one-sided induction.
+
+Now take a diameter path of length H and s extra leaves. The scalar
+number is at least 2^H+s by placing one on each extra leaf and
+2^H−1 at the far endpoint. A leaf excursion cannot return more
+than was sent in. For an internal path target splitting the diameter
+into lengths a,b, use the two one-sided bounds, deleting cheap extras
+at the target or using an expensive extra that delivers directly.
+More explicitly, extras attached to the target can simply be treated
+as separate one-edge sides, but their individual bounds cost 2p.
+To avoid this loss, first remove all such leaves of ceilingMass ≤p.
+If one remains, it either solves or is exceptional, of mass p+5.
+Two remaining leaves solve by the sibling result. With just one,
+the spare 5 is covered by the slack p(2^(a+b)−2^a−2^b) if either
+length exceeds one. If both equal one the graph is a star.
+
+For an extra leaf target attached at the split, if min(a,b)=1,
+exchange it with the corresponding diameter endpoint. Otherwise
+use the two paths starting at the target and continuing along each
+side, assigning the other extras at the split to just one path.
+Their one-sided budgets sum to p(2^(a+1)+2^(b+1)+s−1), at most
+p(2^(a+b)+s) since a,b≥2. The overlap can only help this counting
+argument. Thus every target is covered.
+
+### Arbitrary tree partners
+
+TREE_PRODUCT.md extends these arguments to every finite tree, at the
+rooted threshold, via the deepest-leaf lemma. This is a written proof
+conditioned on the finite profile and path inputs above. TreeQuota.lean
+checks the deficit and spare-stock calculations. Running tree_check.py
+independently checked 23,520 pruning subsets on the rooted shapes through
+order eleven and 1,192,074 quota states. These checks do not constitute
+Lean verification of the tree theorem.
+
+The final section of TREE_PRODUCT.md gives the arbitrary-demand
+extension and TreeCombine.lean checks the finite-set quota dichotomy.
+Separately, Lean 4.37.0-rc1 accepted the 1,148 individual decision
+proofs generated by mixed_reserve.declarations for target 12 with
+reserve 38. Census completeness and coordinate exchange still rely
+on computational verification outside Lean.
+
+### Target 9 residual prefix
+
+reserve_cover.py expands 937 move templates via support containment
+and 72 target symmetries, then independently checks every individual
+move from the actual stock on the first 10,000 residuals of the
+13-mark, gap-26 census. This proves sufficiency of 38 for these
+10,000 stocks by exact Python replay. The masks were compared in order
+to the original capped output. This is only a prefix of 20,337.
+The generator declarations(cert) uses each template's minimal marks.
+
+TreeScalar.lean formalizes rooted shapes of arbitrary finite positive
+branching, the recursive greedy mass/yield relation, its sharp scalar
+threshold for every demand, and inequality (1) for arbitrary columns.
+The identification of this recursive yield with optimal legal moves
+on a graph remains the written argument in TREE_PRODUCT.md.
+
+### Formal universal-target and clique results for all three bases
+
+verify_frontier.py completed its expanded clean Lean audit of 17
+staged modules, 61 named results and 64 detours, with input integrity
+unchanged. For each of Graph0, Graph1 and Graph2, box_generate.py
+generated and Lean checked the complete certificates giving
+all_universal_targets and original_all_cliques. Thus a universal
+partner target needs at most 8n and the product with any nonempty
+finite clique has exact pebbling number 8n. These are kernel-checked
+statements including the finite base cases. The separate catalogue
+of spanning supergraphs still uses computational verification.
+
+TreePrune.lean verifies (2) for all finite positive-height level
+skeletons, with truncation defined recursively. TreeSaturation.lean
+combines this identity with the column inequality to obtain the exact
+spare-pair configuration and remaining mass in the tight branch case.
+Both modules passed the pinned Lean checker with warnings fatal.
+
+TreeMoves.lean now derives the greedy threshold via legal moves for
+the recursive configuration type. The proof allows arbitrary edges
+between siblings. The final section of TREE_PRODUCT.md uses this
+observation to cover all connected block graph partners in the same
+conditional product theorem, at all demands.
+
+reserve_extend.py removes the census output cap in a temporary source
+and checks the full target-nine counts, prefix order and direct replay.
+The solver was tested on 100 stocks from an empty template collection,
+finding 40 templates, and the validator rejected the truncated census.
+Full enumeration is pending.
+
+TREE_CRITERION.md generalizes the written tree proof to arbitrary
+thresholds p≥8 under sparse failure hypotheses. It gives finite
+path tests in the discounted and single full-interval cases.
+TreeProfile.lean checks the half-threshold reserve, spare budget,
+discounted cutoff, even activation and interval block arithmetic.
+
+### Odd two-pebbling in the three prisms
+
+Write O(p,r) for the condition that E(C)=Σ ceil(C_v/2)>p forces
+two deliveries at r. The three 16-vertex prisms G_i □ K₂ satisfy
+O(16,r) at every root. This is an exact computational result.
+The matching ordinary pebbling number 16 follows from the separately
+kernel-checked all-clique theorems.
+
+Run python3 -X utf8 prism_square.py in this directory. The C++
+enumerator and Python checker covered all 24 roots up to interchange
+of layers, visiting 119,021,464 recursion nodes. For E>16 choose
+a subvector u of the ceilings with sum 17. The original stock
+dominates max(2u−1,0) coordinatewise. prism_square.cpp enumerates
+these vectors by assigning coordinates in order. Once a partial
+vector achieves two by straight transfers up a shortest-path tree,
+all larger choices of that coordinate work too. Its bounded search
+can only discard a vector by legal moves or another successful tree
+transfer. Failed and timed-out searches are retained. There were
+15,925,027 terminal tests and 531 residuals. For every residual
+prism_price.cpp constructed a plan by partitioning the multiplicities
+of the non-source sites between two delivery trees. Python replayed
+each move against the actual graph, with no outstanding residuals.
+No correctness assumption about the optimizer is needed.
+
+OddClique.lean proves that rooted sufficiency at p and O(p,r) give
+both rooted sufficiency and O at np for a clique of any order n.
+For the second result choose a column with E>p. If it is the target
+column, finish there. Otherwise keep ceiling mass p+1 by removing
+pairs. This gives two there and hence one at the target. Compress
+all other stock to the target layer, including the removed pairs.
+Every unreserved non-target column loses at most p in ceiling units
+and the reserved one loses p+1. Hence at least p pebbles arrive for
+the second delivery. Lean checked both implications with only the
+three standard axioms.
+
+Iterating from any of the three prisms gives exact order and the
+odd two-pebbling condition for its product with any finite sequence
+of nonempty cliques. In particular this includes the original three
+bases times any positive-dimensional hypercube, and gives exact
+order 32 for their products with the four-cycle. These applications
+use the computational prism premises. Extra edges in the base preserve
+the conclusion. No claim of publication priority is intended.
+
+ODD_TREE.md gives the written closure argument for iterated tree
+and block graph factors under the odd condition. TreeExtract.lean,
+TreePull.lean and TreeOddScalar.lean certify the scalar extraction,
+repeated allocation and odd bound in the recursive model.
+
+PrismResidual.lean certifies a reduction for odd two-pebbling in a
+prism. In a failure with E(A)+E(D)=2p+1, for every extraction of
+p−E(A) donor pairs Q and every reserved T≤A+Q with |T|≤B(A), the
+residual donor has E=p+1 and cannot deliver even once with T at the
+target side. This uses additivity and the rooted base threshold.
+The checker used only the three standard axioms.
+
+Lean also finished the individual decision proofs for the 937
+target-nine templates in reserve9_prefix.json at their required
+supports. Coverage by symmetry and expansion is computational.
+
+### Nine-vertex prisms and the first nontrivial tree
+
+PRISM_ODD.md explains the application of prism_residual. The
+prism_nine.py check passed twice, including the final count guards.
+At 171 roots it found 86 cores and checked 39,936 candidate prism
+stocks. Of these, 10,518 needed more than the all-pairs transfer.
+Splitting off five retained pairs reduced the final list to 502,
+all solved by individually replayed two-delivery plans. Thus the
+19 representative prisms and the 306 spanning supergraph prisms
+have the odd condition at 18. This conclusion is computational.
+The internal extension check first_tree.py also passed all 32
+eight-vertex tests.
+
+FIRST_TREE.md extends the odd condition to each of these families
+and the eight-vertex bases after multiplication by any nontrivial
+tree or connected block graph. It gives the product bound for
+arbitrary sequences of these factors using ODD_TREE.md. The first
+factor argument is a written proof with computational premises.
+
+### Odd induction by legal Cartesian moves
+
+TreeLayout.lean realizes any recursive tree shape along edges of a
+partner H. Repeated vertex labels are allowed and loads then add.
+TreeProductOdd.lean certifies product_odd. Given rooted base sufficiency
+and the odd condition at p, for any such layout and column loads,
+totalUnits > p·(waste+1) implies Produces in the actual Cartesian
+product, with two at the prescribed base root over the layout root.
+This includes the repeated extraction and child induction, not the
+ordinary deepest-layer proof. The threshold refers to the given
+layout. No equality between it and the pebbling number of an arbitrary
+graph H is required or asserted.
+
+### Ordinary tree yield
+
+TreeYield.lean and TreeOrdinary.lean give a second proof for bases
+with rooted sufficiency at p and the odd condition at p. Let w be
+waste and M the height scale. After straight column transfers let B
+be the resulting pair count. The proof constructs k pairs at the
+prescribed product root with initial mass at most
+B + p(w+M) + p(2M−1)k. If one delivery is impossible, the summed
+child credits vanish. In that case initial mass is at most pw plus
+the total column arrivals. At mass p(w+1) these arrivals suffice by
+the base hypothesis. This applies to a load on the given layout,
+without an assumption that the partner is itself a tree.
+
+The standalone Lean checks passed with standard axioms. The expanded
+frontier audit is separate from the previous 102-result audit.
+
+### Sharp thirteen-mark reserve at the (2,2) target
+
+In the original Lemke square 38 at (5,5) plus any thirteen distinct
+singletons off the endpoints suffice to reach (2,2). The uncapped
+gap-26 search visited 46,745,423 states, tested 132,012,343 additions
+and examined 4,831,430 complete candidates. All 20,337 residuals
+have now been replayed. The 937 prefix templates covered 16,781,
+and 809 additional templates complete the cover. reserve_sharp.py
+reproduces the census and checks each expanded plan from its own
+actual stock. The existing lower-bound checker was rerun and gave
+38 with lateral moves, 42 without them, for the archived obstruction.
+Thus 38 is sharp, even though the stock has only 51 pebbles. The
+exhaustive coverage and numeric lower bound are computational.
+This also excludes all 64-pebble failures at this target with an
+antipodal stack of at least 38, using the earlier small-support tests.
+Together with the other three roots this gives a sharp uniform
+worst-case reserve of 38 for the four diameter-six targets.
+
+### Arbitrary demands and weighted rooted layouts
+
+Lean checked TreeDemand, TreeRead and TreeTransfer. Under rooted
+sufficiency p and the odd condition at p, any spanning layout that
+visits each partner vertex exactly once gives a bound
+p(w+1+kM) for k+1 deliveries, with w the waste of the shape and
+M its height scale. The argument removes a subload with at most
+M pebbles spent per straight arrival, using p arrivals for each
+additional delivery. transfer_odd also transports the odd condition
+to the partner at threshold p(w+1). Both conclusions quantify over
+arbitrary configurations on the actual graph product.
+
+For partial layouts with no repeated label, weighted_layout allows
+nonnegative integer weights a_i. If each vertex is covered to weight
+at least m, failure implies
+
+    m |C| ≤ Σ a_i [p(w_i+1+kM_i)−1].
+
+The strict integer saving is per layout. These checks used Lean
+4.37.0-rc1 with warnings fatal and only the standard axioms. The
+weighted result does not imply that suitable covers always exist.
+
+### A rooted common-neighbor criterion
+
+CommonGateway.lean, FourCycle.lean and GatewayProduct.lean are
+standalone kernel checks. Suppose the base has rooted sufficiency
+p and the odd condition at p. Each nonneighbor of t other than t
+itself must have two distinct common neighbors with t. For every
+pair of distinct such nonneighbors assume one neighbor of t is
+adjacent to both. Then p times the partner order suffices at (r,t).
+
+Two expensive nonneighbors would each deliver two internally and
+send one to their common gateway. Thus there is at most one. Delete
+the cheap nonneighbors through gateways. If a nonneighbor remains,
+retain a four-cycle through it and t, deleting the other neighbors
+into t unless they already solve. Two applications of the clique
+bound solve the four-cycle. In particular this covers any complete
+multipartite partner with at least two vertices outside each part.
+
+### Two shared gateways
+
+TWO_GATEWAYS.md derives odd closure when the same two neighbors
+of the target work for all its nonneighbors. Lean checked
+GatewayOdd.lean and GatewayBudget.lean, including the simultaneous
+withdrawal allocation and legal moves for a reserved donor and
+a receiving gateway. The overall proof is written. This permits
+arbitrarily many complete multipartite factors with at least two
+vertices outside each part, starting for example from the prisms.
+
+### Removing pairwise overlap
+
+ODD_CODEGREE.md proves the odd conclusion by a written incidence
+argument. GatewayPatterns.lean checks numerical and injective
+charging lemmas. The exact test gateway_patterns.py covers a
+restricted subcase with pairwise intersecting neighborhoods of
+two or three heavy donors on at most five gateways. It checked
+1,946 systems and 11,313,364 boundary cases. The unrestricted
+argument does not depend on this test.
+
+GatewayCharge.lean and CodegreePartner.lean certify the ordinary
+threshold np for every target t with at least two common neighbors
+with each of its nonneighbors. No further common adjacency is
+needed. The proof uses the rooted base threshold p and the rooted
+odd condition at p. All standalone checks used the standard axioms.
+
+### Exact products for two common neighbors
+
+CodegreeExact.lean combines two_ways_product with the rooted base and
+double-delivery theorems. For nonempty finite graphs in which every
+nonadjacent distinct pair in each factor has at least two common
+neighbors, the product pebbling number equals the product of the
+orders. The lower bound uses order_le_sufficient. Both this equality
+and the corresponding Graham inequality passed direct Lean checks
+with only propext, Classical.choice and Quot.sound. This result
+does not depend on the written odd closure proof.
+
+### Exceptional far vertices
+
+GatewayCover.lean allows a set F of far vertices assigned to gateways
+adjacent to both the vertex and the target. The remaining far vertices
+need two common neighbors with the target. The rooted threshold is
+(n + |g(F)|)p. In a failure the assignment on heavy members is
+injective by common_gateway. Each costs at most 2p by gateway_charge.
+Transfer all of F and apply two_ways_product on the remaining layers.
+Direct Lean verification passed with the standard three axioms.
+
+### Matching leaf obstruction
+
+LeafReserve.lean supplies the extra |g(F)| in the partner lower bound
+if each used gateway has a representative leaf in F. Empty the target
+and the chosen gateways, put three on each representative, one
+elsewhere. Outside the representatives every entry stays at most one,
+and each representative plus twice its gateway stays at most three.
+Only a representative can move, and only into its own gateway.
+Hence the target stays empty. The resulting leaf_cover_graham is
+rooted at the specified target and requires the base odd condition.
+Both proofs passed direct Lean checks. The separate completed
+frontier audit covers 36 earlier modules, 128 results and 64 detours.
+
+### Groups with a single exit
+
+ExitReserve.lean extends the leaf obstruction to disjoint groups
+whose only edges leaving each group go to its assigned gateway.
+The invariant tracks every vertex with two or more pebbles. It lies
+inside a group, holds at most three, has an empty gateway and is
+the only such vertex in that group. A move may relocate that pair
+but cannot split it. This gives the same lower bound, even if the
+selected representatives have many neighbors. For the matching
+rooted upper bound every group member must be adjacent to the exit,
+and the ungrouped far vertices must have two gateways. Both the
+lower bound and exit_cover_graham passed strict direct Lean checks.
+
+### Exact census at target zero
+
+gateway_census.py enumerated every labeled simple graph of orders
+2 through 6 with all vertices within distance two of vertex zero.
+It solves configurations recursively by all legal moves, quotienting
+graphs by permutations within the two distance classes. For order 6
+the bound n plus the number of distinct mandatory gateways was exact
+in 7,264 double, 5,035 leaf and 845 additional single-exit cases.
+The remaining 3,960 and 1,200 cases overestimate by one and two
+respectively. The first gaps occur at order 5, including the pentagon
+with threshold 5 and cover bound 7. These are Python checks of
+single-graph rooted numbers, not product calculations.
+
+### Removing a length-three ear at the target
+
+EarTransfer.lean retains an arbitrary rooted core with threshold q.
+For a path t-a-i-j with t,j retained and a,i the two omitted vertices,
+send pairs from a to t and i to j. In a failure gateway_charge for i,a
+bounds the combined loss by 2p. Thus q+2p suffices, even if j is far.
+Applying this to the pentagon leaves a three-vertex path with bound
+4p, yielding 6p. This improves the cover bound 7p but misses the
+desired 5p. Both theorems passed strict direct Lean checks.

@@ -10,14 +10,110 @@ from verify_build import HERE, SOURCES, STANDARD_AXIOMS, run, snapshot
 from greedy_gap import detour_declarations
 
 BASE = """Pebbling Clique Reduction Lifting Support PacketRouting LinearDemands
-OriginalLemke MovePlans LemkeReplay Assembly""".split()
+OriginalLemke MovePlans LemkeReplay Assembly Dense""".split()
 STAGED = """ReservePrice GreedyGap ConnectedClique DenseFan CodegreeClique
-CheapClique CheapPartner DonorCompression""".split()
+CheapClique CheapPartner DonorCompression FinalNeighbor DonorBonus QuadraticClique
+PrismSeed PrismMass PrismCenter BoxCover BoxRoutes BoxProduct
+IntervalSavings PrismDemand SpiderReserve SpiderBudget SpiderLeaf SiblingReserve
+TreeQuota TreeCombine TreeScalar TreePrune TreeSaturation TreeMoves
+TreeExtract TreePull TreeOddScalar TreeLayout TreeProductOdd
+TreeYield TreeOrdinary
+TreeDemand TreeRead TreeTransfer OddClique TreeProfile PrismResidual
+CommonGateway FourCycle GatewayProduct GatewayOdd GatewayBudget GatewayPatterns
+GatewayCharge CodegreePartner CodegreeExact GatewayCover LeafReserve ExitReserve EarTransfer
+LateralReserve PentagonCost PentagonReserve PairTopUp PentagonBarrier
+RelayBarrier PentagonRelay LayerValue LateralSingle PentagonMass
+PentagonCombined PentagonFeed PentagonSeven LateralSpare PentagonThirds
+RowPentagon RowStock RowAsymmetric QuadTransfer PentagonEighths
+PentagonArithmetic SoloArm QuadOrder FlatBridge RowOptimum RowBalance RowExact
+PentagonFifths RowOdd PentagonDemand PentagonSharp RowFrame RowBridge RowMatching
+MatchedPentagon LinearPartner CeilingPartner RowUpgrade PentagonBoundary OddBoundary
+PentagonNeighbor PentagonImprove PentagonDegree OddStock OddImprove OddDegree
+BlockedRows BlockedPentagon BlockedOdd DegreeBudget SparseDegrees ParityTransfer
+ParityBudget ParityMatching RowCascade GainTransfer CascadeMatching PartialStock
+PartialMatching CascadeDelete CascadeRows SupportedStock PentagonFifteenths
+JointPair JointSweep JointStock""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
 cheap_dense_clique common_two_all_cliques cheap_extract cheap_partner codegree_partner
-donor_compression_limit clique_small_of_double DenseDouble.critical dense_clique_reduction""".split()
+donor_compression_limit clique_small_of_double DenseDouble.critical dense_clique_reduction
+unit_pair Assembly.used_pair final_neighbor occupied_final_neighbor final_send distinct_supply
+final_unique final_hole expensive_solves expensive_finals donor_bonus quadratic_donor_pairs
+expensive_empty universal_donor_pairs donor_mass_bound quadratic_clique_reduction
+prism_lift shift_other_pairs prism_seed_clique odd_core_seed_clique donor_mass_deficit
+prism_mass quarter_prism_clique
+edge_prism_lift shift_to_center prism_seed_center odd_core_seed_center Box.read_sum Box.need Box.prune Box.cut Box.finish
+Box.route Box.same_mass Box.universal_root
+marked_walk_saving four_short_mark withdraw_pairs expensive_pair_mass across_exception
+across_large column_rounding spider_reserve Spider.two_tips Spider.interior
+Spider.short_leaf Spider.column_step Spider.compression Spider.credit Spider.joint
+sibling_allocation sibling_spare TreeQuota.many TreeQuota.unique TreeQuota.spare
+TreeQuota.combine RootTree.mass_bound RootTree.attain RootTree.columns
+RootTree.threshold RootTree.level_height RootTree.level_cut RootTree.pruning_balance
+RootTree.drop_identity RootTree.saturated_stock RootTree.saturated_pairs
+RootTree.greedy_add RootTree.load_profile RootTree.realize RootTree.step_bound
+RootTree.greedy_lower RootTree.take_pair RootTree.upward_legal RootTree.advance
+RootTree.greedy_reachable RootTree.legal_threshold
+RootTree.split_units RootTree.extract RootTree.extract_pair
+RootTree.pull_pairs RootTree.branch_budget
+RootTree.odd_scalar_bound RootTree.scalar_odd
+RootTree.column_split RootTree.column_greedy RootTree.pull_legal RootTree.fork_stock
+RootTree.layer_double RootTree.pair_join RootTree.branch_choice RootTree.product_odd
+RootTree.join_pile RootTree.twice_many RootTree.arrive RootTree.yield_root
+RootTree.arrive_children RootTree.initial_children RootTree.sum_credits
+RootTree.budget_merge RootTree.mass_decompose RootTree.yield_capacity
+RootTree.product_bound
+RootTree.split_mass RootTree.extract_mass RootTree.product_demand
+RootTree.read_mass RootTree.read_units RootTree.read_column RootTree.read_stock
+RootTree.read_initial RootTree.transfer_demand RootTree.transfer_odd
+RootTree.weighted_layout odd_clique odd_clique_bound half_reserve half_spare
+finite_demand_cutoff interval_blocks even_activation prism_residual
+common_gateway unique_expensive_donor square_bound single_far gateway_product
+extract_gateway complete_gateway gateway_allocation Gateway.two_private
+Gateway.triangle Gateway.shared_pair Gateway.pool Gateway.private_charge
+edge_prism_double gateway_charge charged_sum two_ways_product RootCodegree.ways
+codegree_product_exact codegree_graham gateway_cover_product leaf_reserve
+leaf_cover_graham exit_reserve exit_cover_graham ear_transfer pentagon_bound
+lateral_reserve pentagon_ear_cost pentagon_parity pentagon_improved
+pentagon_order_bound pair_top_up lateral_top_up Pentagon.exact_barrier
+Pentagon.relay_barrier relay_cap pentagon_relay send_layer_value lateral_single
+center_budget pentagon_mass relay_alternative pentagon_three_quarters
+feed_center feed_alternative pentagon_sevenths lateral_spare spare_alternative
+pentagon_thirds pentagon_uniform Row.cross_choice Row.short_send Row.cross_send
+Row.yield row_stock Row.asymmetric row_asymmetric quad_transfer strengthened_cap
+pentagon_eighths
+Pentagon.replenishment_budget solo_arm quad_order_transfer flat_bridge
+Row.optimum_symm Row.one_way Row.optimum_attained Row.count_moves Row.flow_bound
+Row.exact_deliveries asymmetric_cap pentagon_fifths pentagon_order_fifths
+pentagon_three_fifths Row.arm_bound Row.arm_tight Row.odd_budget Row.route_bound
+Row.odd_demand Row.ordinary_demand Row.sharp_demand Row.Frame.bounds Row.Frame.route
+Row.Frame.regular Row.Frame.add_far Row.Frame.delta Row.Frame.off_add Row.Frame.donor
+Row.Frame.boost_full Row.Frame.boost_cases Row.Frame.boost_transfer
+Row.Frame.pair_route Row.Frame.match_sum Row.Frame.matched_stock match_arm_cap
+pentagon_matching linear_partner_demand linear_partner_graham ceiling_partner_demand
+double_at_twice pentagon_large_partner upgrade_row exact_budget frame_pair
+active_credit remove_pair_mass pentagon_boundary pentagon_ceiling_boundary
+pentagon_partner_step Pentagon.score_bound Pentagon.amount_total Pentagon.send
+Pentagon.receivers Pentagon.donor_exists Pentagon.double_upgrade
+Pentagon.single_upgrade Pentagon.fill Pentagon.degree_bound Pentagon.degree_graham
+OddStock.stock_bound OddStock.bounds OddStock.pay OddStock.send OddStock.receivers
+OddStock.donor_exists OddStock.double_upgrade OddStock.single_upgrade OddStock.fill
+OddStock.degree_bound OddStock.degree_graham
+BlockedRows.saturate BlockedRows.mask_size BlockedRows.upper BlockedRows.certificate
+BlockedRows.escape Pentagon.single_cost Pentagon.blocked_bound OddStock.blocked_bound
+BlockedRows.blocked_card BlockedRows.budget_le BlockedRows.test
+BlockedRows.sparse_degrees parity_transfer Pentagon.parity_budget parity_arm_cap
+pentagon_parity_matching Row.cascade row_cascade gain_transfer cascade_arm_cap
+pentagon_cascade_matching Row.Frame.partial_sum Row.Frame.partial_stock
+pentagon_partial_matching Row.delete_step Row.Frame.donate Row.Frame.weight_add
+Row.Frame.near_add Row.Frame.update_sum Row.Frame.pack_add Row.Frame.pack_one
+Row.Frame.sweep pile_neighbor rooted_supported Row.Frame.supported_stock
+pentagon_eight_fifteenths Row.Frame.gateway_bonus Row.Frame.joint_cases
+Row.Frame.joint_route Row.Frame.joint_donate Row.Frame.joint_sweep
+Row.Frame.joint_stock""".split()
+GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
+          ("all_universal_targets", "original_all_cliques")]
 
 
 def inputs():
@@ -28,11 +124,47 @@ def inputs():
         if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
                      source, re.MULTILINE):
             raise ValueError(path)
-        names.extend(re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+        prefix = "Box." if path.stem in ("BoxCover", "BoxRoutes", "BoxProduct") else ""
+        if path.stem in ("TreeQuota", "TreeCombine"):
+            prefix = "TreeQuota."
+        if path.stem in ("TreeScalar", "TreePrune", "TreeSaturation", "TreeMoves",
+                         "TreeExtract", "TreePull", "TreeOddScalar", "TreeLayout",
+                         "TreeProductOdd", "TreeYield", "TreeOrdinary",
+                         "TreeDemand", "TreeRead", "TreeTransfer"):
+            prefix = "RootTree."
+        if path.stem in ("SpiderLeaf", "SpiderBudget"):
+            prefix = "Spider."
+        if path.stem == "GatewayPatterns":
+            prefix = "Gateway."
+        if path.stem in ("PentagonBarrier", "RelayBarrier", "PentagonArithmetic",
+                         "PentagonNeighbor", "PentagonImprove", "PentagonDegree",
+                         "BlockedPentagon", "ParityBudget"):
+            prefix = "Pentagon."
+        if path.stem in ("RowFrame", "RowBridge", "RowMatching", "PartialStock",
+                         "CascadeRows", "JointPair", "JointSweep", "JointStock"):
+            prefix = "Row.Frame."
+        if path.stem in ("OddStock", "OddImprove", "OddDegree", "BlockedOdd"):
+            prefix = "OddStock."
+        if path.stem in ("RowPentagon", "RowOptimum", "RowBalance", "RowExact",
+                         "RowOdd", "PentagonDemand", "PentagonSharp"):
+            prefix = "Row."
+        if path.stem in ("BlockedRows", "DegreeBudget", "SparseDegrees"):
+            prefix = "BlockedRows."
+        if path.stem in ("CascadeDelete", "SupportedStock", "RowCascade"):
+            special = {"delete_step": "Row.", "donate": "Row.Frame.",
+                       "supported_stock": "Row.Frame.", "cascade": "Row."}
+            names.extend(special.get(name, "") + name for name in
+                         re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+            continue
+        names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
+                      else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
         raise ValueError(names)
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",
-                 "reserve_price.cpp", "reserve_census.py", "greedy_gap.py"))
+                 "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
+                 "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
+                 "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
+                 "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}
 
 
@@ -64,15 +196,25 @@ def verify():
             run(lean + ["-R", str(src), "-o", str(out / (name + ".olean")),
                         str(src / (name + ".lean"))], src, env, strict=True)
             print("Checked", name, flush=True)
+        from box_generate import module
+        for i in range(3):
+            generated = module(i)
+            if re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|implemented_by)\b|^\s*#?exit\b",
+                         generated, re.MULTILINE):
+                raise ValueError(f"Unapproved declaration in graph {i}")
+            src = out / f"Graph{i}.lean"
+            src.write_text(generated, encoding="utf-8")
+            run(lean + ["-o", str(src.with_suffix(".olean")), str(src)], out, env, strict=True)
+            print("Checked graph", i, flush=True)
         audit = out / "Frontier.lean"
         checks = detour_declarations()
         if checks.count("example :") != 64:
             raise ValueError("Replay coverage")
-        audit.write_text("".join(f"import {m}\n" for m in ["LemkeReplay", *STAGED])
-                         + "".join(f"#print axioms Pebbling.{n}\n" for n in RESULTS)
+        audit.write_text("".join(f"import {m}\n" for m in ["LemkeReplay", *STAGED, "Graph0", "Graph1", "Graph2"])
+                         + "".join(f"#print axioms Pebbling.{n}\n" for n in RESULTS + GRAPHS)
                          + checks, encoding="utf-8")
         report = run(lean + [str(audit)], out, env, strict=True)
-        for name in RESULTS:
+        for name in RESULTS + GRAPHS:
             match = re.search(rf"'Pebbling\.{re.escape(name)}' (?:depends on axioms:\s*\[([^]]*)\]|"
                               r"does not depend on any axioms)", report)
             if not match or not {x.strip() for x in (match[1] or "").split(",")
@@ -81,7 +223,7 @@ def verify():
         print(report)
     if inputs() != before:
         raise ValueError("Research inputs changed")
-    print("Verified", len(STAGED), "staged modules,", len(RESULTS), "results, 64 detours and integrity")
+    print("Verified", len(STAGED), "staged modules,", len(RESULTS + GRAPHS), "results, 64 detours and integrity")
 
 
 if __name__ == "__main__":

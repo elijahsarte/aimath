@@ -143,3 +143,20 @@ The caps on the two arms imply 3d+2 ≤ p+T for a failure.
 The row bound gives p+d+3T+4 ≤ 4n. Together these imply
 5d+5 ≤ p+2n. Direct Lean checks of all four named theorems
 passed with propext, Classical.choice and Quot.sound only.
+
+## Sharp ordinary and ceiling-mass demand thresholds
+
+For k≥0, a pentagon with any added chords delivers k+1 pebbles at the
+specified target when the size exceeds 4k+4, or when the ceiling
+mass exceeds max(4,2k+3). For the ceiling bound, each arm's ceiling
+mass is at most twice its direct deliveries plus two. If both arms
+are tight, the two far piles are odd and both arms leave a singleton
+at the gateway. A lateral move gains one delivery unless neither far
+pile has a pair. That last case has off-target ceiling mass at most four.
+
+Both thresholds are sharp without chords. For k=0 put one at every
+off-target vertex. For positive k put 4k+3 and one on the two far
+vertices. RowOdd.lean, PentagonDemand.lean and PentagonSharp.lean
+passed strict direct Lean verification, including the exact lower
+witness for every k. In particular p=5 gives ordinary sufficiency
+and the odd condition on this base.

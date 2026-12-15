@@ -193,3 +193,28 @@ number and an arbitrary partner admitting an exterior chain at
 each target. Under just TwoLong at every target, the product
 threshold is at most max(p,n+2) times the partner order.
 Both files passed standalone strict Lean checks.
+
+## Five-pair criterion
+
+LongProfile and FivePairs establish a finite equivalence for
+every target satisfying TwoLong and ordinary sufficiency at p.
+It suffices to test configurations with all positive piles odd,
+ceiling mass p+1, and two to five pairs counted with multiplicity.
+The number z of empty vertices is determined by the pair count P
+through P+n=p+1+z. Every pair must be deep with occupied neighbors.
+When P≥3 all accessible final neighbors must be empty, and SplitLong
+also excludes P=2. This is a test for existence of a failure.
+It need not list every failing configuration.
+
+The separate exact script five_pairs.py recounts ordinary
+sufficiency at the order on the three eight-vertex Lemke graphs
+and the 19 spanning representatives for the 306 nine-vertex
+catalogue entries. It checks the spanning maps, and tests the
+reduced profiles on every catalogue graph itself. At p=n the
+eight-vertex graphs give four profiles, all failing, and the
+nine-vertex graphs give 1832 profiles and 380 failing targets.
+All failures have three empty vertices and four pairs. At p=n+1
+none of the 4 and 1314 tested profiles respectively fail. The
+script pins the graph, target, profile and outcome digest. These
+catalogue counts are Python checks. The reduction is standalone
+Lean verified with strict warnings and standard axioms.

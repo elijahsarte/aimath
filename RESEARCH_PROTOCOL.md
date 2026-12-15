@@ -1,3 +1,30 @@
 # Staged mathematical research
 
 Use exact Python computations for exploratory revisions, with separate read-only `verify_python.py` entry points where supported. Every mathematical candidate must retain complete exact input and coverage checks. Periodically consolidate advances into Lean statements and proofs, then run the ordinary full `verify_build.py` (or configured full verifier). Python-only candidates are not formally certified. Preserve source-integrity, warning, axiom, and named theorem-promotion audits and distinguish conditional/external assumptions. Failed candidates do not invalidate earlier verified checkpoints. Eight distinct exactly checked candidates is a recommended automatic target, not a required research loop; zero, one, fewer, or more exploratory steps are acceptable. Request formal verification whenever mathematically appropriate, and never postpone a mandatory gate. Publishing source alone does not certify a result. Explicit CI dispatch always performs full verification.
+
+## Five-project research campaign
+
+Continue Graham without dropping unpublished work. Maintain independent lanes for
+GrahamsPebblingConjecture, BlochsConstant, GoldmanConjecture,
+HadamardMaximalDeterminant and OverfullConjecture. Read each actual source
+statement and its latest local and upstream history. Inspect the sibling
+aimath-four-projects checkout read-only. Preserve existing instructions and
+verification gates. Check shell, Git, Python and utility access before assigning
+exclusive project ownership to independent agents. Interleave remaining lanes
+fairly and continue unaffected work through local failures.
+
+Prioritize new proofs, structural reductions, exact Python certificates and
+counterexample searches. Label numerical evidence, exact finite checks,
+conjectures, informal arguments and Lean results separately. Serialize heavy
+builds, reuse the installed pinned toolchain and compiled packages. Aim for
+targeted Lean checks hourly or at milestones in the four additional lanes and
+the established Graham cadence. Never weaken audits or claims to pass a check.
+
+Maintain per-project progress.md files in research-campaign with the strongest
+results, evidence, failed approaches, obstacles, next directions and remote
+status. Inspect branch, remote, upstream and changes before publishing. Commit
+only intended source and records. Push every 15–30 minutes with changes and
+at major results, using dedicated research branches if necessary. Verify remote
+reachability independently. Preserve unpublished checkpoints on access failure.
+Never force push, discard concurrent changes, expose secrets or stage caches.
+Continue autonomously until solved, interrupted or genuinely resource limited.

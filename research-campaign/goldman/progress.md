@@ -1,0 +1,61 @@
+# Goldman
+
+## Prior session — informal, unchecked
+
+Conditional on surface bracket interpretation. For primitive words of lengths m <= n, try n > m + 2R(Y) with R longest repeat. Align equal cyclic products by their shorter shift and use uniqueness of the remaining long factor. Check actual problem statement first.
+
+## Correction and recovery
+
+The surface-bracket idea is unrelated. The source Goodman/Core.lean asks for A. W. Goodman's coefficient inequality. For a series f(z) = Σ b_k z^k with b₀ = 0 representing an analytic function on the whole open unit disk having at most p distinct preimages of each value, prove
+
+    |b_n| ≤ Σ_{k=1}^p D(p,k,n) |b_k|,  1 ≤ p < n,
+    D(p,k,n) = 2k(n+p)! / [(p+k)!(p-k)!(n-p-1)!(n²-k²)].
+
+The repository verification-status.json reports R103 Lean PASS, conjecture open. The R103 research note predates that gate. Existing results include the exact bridge variance identity and endpoint upper bound for the unnormalized moment difference, plus conditional restrictions on sextic third-coefficient violations. These do not supply an unrestricted analytic transfer from finite valence.
+
+## Sharp normalized transport at fixed earlier mean
+
+Informal proof. Fix p ≥ 2, m > n > p, integer r ≥ 0. Take the probability law P on x = k² proportional to x^r D(p,k,n)|b_k|. Exclude zero total mass, for which all unnormalized moments vanish. Let u be its mean and z the analogous mean at m. By the factorial formula, the later law is P reweighted by R(x) = (n²-x)/(m²-x) and renormalized.
+
+For square nodes a < c bracketing u put
+
+    G(a,c) = (u-a)(c-u)(R(a)-R(c)) / ((c-u)R(a)+(u-a)R(c)).
+
+For consecutive squares a,c bracketing u we have
+
+    G(a,c) ≤ u-z ≤ G(1,p²).
+
+Indeed let v = u-G(a,c), the later mean of the two-point law on a,c with initial mean u. The chord L of h(x) = (x-v)R(x) through a,c satisfies L(u) = 0. Direct subtraction gives
+
+    h(x)-L(x) = -(m²-n²)(m²-v)(x-a)(x-c) / [(m²-x)(m²-a)(m²-c)].
+
+All nodes are outside the open interval for consecutive squares, hence E h ≤ 0. For the endpoint chord all nodes are inside the closed interval, hence E h ≥ 0. In either case E h = (z-v) E R. Equality requires all mass on the two chord nodes, which also suffices. This establishes sharpness for arbitrary coefficient magnitudes. Realizability of such extremal data by an analytic extremizer is a separate issue.
+
+Exact Python evidence from `python3 -X utf8 research-campaign/goldman/transport.py` passed all 8,672 inputs for p from 2 through 6, nonzero magnitude vectors over {0,1,2}, n in {p+1,2p}, m-n in {1,5}, r in {0,2}. No new Lean verification. Publication pending on research/five-codex from remote main b865c15 and local recovery eb0b3b1.
+
+Next derive the optimal mean-free cap and test whether observed means at two indices force stronger constraints at a third. Coefficient magnitudes alone lose the cancellations needed to connect the majorants back to valence.
+
+### Mean-free cap and a third target
+
+Optimizing the upper chord gives a sharp uniform cap on u-z. Write M = R(1), N = R(p²), d = p²-1. At the endpoint law with upper mass t the gap is d(M-N)t(1-t)/((1-t)M+tN). The denominator exceeds t(1-t)(√M+√N)² by ((1-t)√M-t√N)². Thus the sharp cap is d(√M-√N)/(√M+√N), attained for t = √M/(√M+√N).
+
+Now fix p ≥ 3 and three increasing target indices with squares A < B < C. Let u,z,w be the corresponding means. The first two give sharp bounds on w by the following informal argument. Keep the earlier law P. Expanding E_P[(x-z)(A-x)/(B-x)] = 0 gives
+
+    e = E_P[1/(B-x)] = (u-z+B-A)/((B-A)(B-z)).
+
+Define Q by dQ = dP/(e(B-x)). Its first and second moments are h = B-1/e, j = B²-(B+u)/e. Conversely every Q matching h,j recovers a law P by this formula with the prescribed u,z.
+
+Choose l the least node. If h=l the law is forced. Otherwise s = (j-lh)/(h-l) is the mean on remaining nodes after weighting by x-l. Choose consecutive remaining nodes a,b bracketing s. There is a matching distribution q on l,a,b with weights
+
+    q_x = (j-(y+z')h+yz') / ((x-y)(x-z')),   {x,y,z'} = {l,a,b}.
+
+Quadratic interpolation proves moment matching. The weight at l is nonnegative since (x-a)(x-b) is nonnegative on the grid. The other two signs follow by bracketing s. The same construction works with l the greatest node, using weight l-x.
+
+Let v be the third mean recovered from q and put H(x) = (x-v)(A-x)(B-x)/(C-x). The quadratic interpolant L at l,a,b obeys
+
+    H(x)-L(x) = (C-v)(A-C)(B-C)(x-l)(x-a)(x-b)
+                 / [(C-x)(C-l)(C-a)(C-b)].
+
+The remainder is nonnegative for least l and nonpositive for greatest l. Since E_Q L = E_q H = 0, and E_Q H has the sign of w-v, these give the sharp lower and upper bound respectively. Equality requires support inside the matching triple. Sharpness again refers to the abstract law.
+
+Standalone `python3 -X utf8 research-campaign/goldman/triple.py` passed all 19,644 exact cases, all nonzero earlier mass vectors in {0,1,2}^p for p=3 through 8, indices (p+1,p+2,p+3) and (p+2,2p,4p), both equality tests included. This is Python evidence accompanying the informal proof. Lean promotion and remote publication remain pending.

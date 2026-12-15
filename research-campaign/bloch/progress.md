@@ -23,3 +23,23 @@ The constant boundary-valued case is immediate. In a quadrant let u=exp(iθ), θ
 The absolute value of the second scalar factor is 4/(1+t²)^(3/2), at most 4. Radial integration from zero gives |f(z)|≤qM. Thus
 `|H″| ≤ 4(S² M₂ + S M + q M + |C₀|) < 34.156`,
 down from 75.7343 approximately. The real part has the same curvature bound. The error on a grid interval of length 1/64 is at most this bound divided by 32768. Raising the allowed antipodal threshold by δ subtracts exactly λδ from the former dual lower bound, since its original upward rounding remains safe after adding the exact increment. The 256 samples include the first point of each quadrant and wrap around at the final endpoint.
+
+Run `python3 -B research-campaign/bloch/transfer.py` to verify the exact arithmetic consequence of the existing revision 56 shifted gate. Its target 0.4486 alone suffices. The curvature saving minus 0.00000048 times the largest of the 256 multipliers leaves a shifted lower bound strictly above 0.44859228 at the raised threshold 0.44857098. This calculation assumes the original shifted certificate and the informal lemma above. The complementary angular branch now has a stronger premise. Any angular bound at the old threshold remains valid there. A full angular replay is needed before claiming a global numerical improvement.
+
+### Angular minimum test, 2026-12-15
+
+Recovered `/workspaces/aimath-four-projects` at eb0b3b1 read-only. Its Bloch entry is the prior five-line informal lead already preserved above. Replayed `hybrid.py` and `transfer.py` successfully. The new test improves the shifted branch by using angle itself and retaining the Schwarz–Pick factor.
+
+Let y(θ) be the real part of H above, parameterized by θ. Then
+`y″ + y = Re(S f′(z) − S² u f″(z))`.
+Within one quadrant |z|² is monotone since A₀ is positive imaginary. Let q² be its larger endpoint value on the sample interval. For q<b<1 put K=b/((1−b²)(b²−q²)). Schwarz–Pick gives
+`|f″(z)| ≤ K(1−(1−b²)²|f′(z)|²)`.
+Maximizing the resulting quadratic in |f′| bounds y″ + y by
+`C = S²K + 1/(4K(1−b²)²)`.
+For each interval take the smallest such bound among 44 rational choices of b.
+
+Suppose the global minimum m were below target L, attained in this interval. The derivative vanishes there by periodicity. Since y ≥ m, integration gives y ≤ m + (C−m)d²/2 at either endpoint, where d is the angular distance from the minimum. This is strictly less than L + (C−L)d²/2 because the entire interval has angular length less than one. For lower endpoint values A,B≥L write a=2(A−L)/(C−L), b'=2(B−L)/(C−L). The length would exceed √a + √b'. But the arctangent subtraction formula bounds it above by W=2(t₁−t₀)/(1+t₀t₁) on this quadrant, including its terminal point at t₁=1. We rule out that strict inequality by checking
+`max(0,W²−a−b')² ≤ 4ab'`.
+This argument also applies if the minimum lies at the boundary.
+
+`python3 -B research-campaign/bloch/shifted_floor.py` passed the 256 exact rational comparisons using the inherited revision 56 shifted sample floor and the original dual weights. It raises the admissible antipodal threshold from 0.4485705 to **0.448571146** while retaining the shifted target **0.4486**. Conditional on the analytic hypotheses, old lower certificate and the informal proof above. The complementary angular branch still needs its own transfer and coverage. No Lean or global endpoint promotion. Publication pending coordination.

@@ -97,3 +97,8 @@ all port multiplicities are at most two. An equitable core coloring
 absorbs the one-edge deficit at full apex degree. The 22 remaining
 types passed python3 -B puncture.py. Proof informal with finite checks.
 The next obstruction is a tip needing three ports or more.
+
+cubic.md improves the arbitrary-multiplicity range to k≤(q+1)(q²+2)
+for q≥2 under the same hypotheses. CubicBudget.lean passed standalone
+pinned Lean with warnings as errors and standard axioms. Only the
+arithmetic inequalities are formal. The balanced core proof is informal.

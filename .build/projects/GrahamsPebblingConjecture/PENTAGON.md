@@ -65,3 +65,25 @@ checks with the standard axioms. They retain both base hypotheses.
 LateralSpare.lean separately verifies that an expensive layer can
 supply its neighbor with one rooted pebble plus its ceiling excess
 minus one in arbitrary pair transfers.
+
+## Uniform two-thirds overhead
+
+PentagonThirds.lean proves rooted sufficiency at 5p+⌊2p/3⌋ with
+no order term. Write A,B,I,J for the actual stocks at a,b,i,j.
+For a failing placement of size at least 5p+d the ear tests give
+x+a>p+d and y+b>p+d, while x+y>2p+d.
+
+On the i arm let k=max(0,p−A). If i has fewer than k pairs,
+lateral_top_up forces I+y+2A≤4p. Otherwise lateral_reserve
+forces x+y+A≤3p. When y>p, lateral_spare also forces I+y+2A≤4p.
+The same alternatives hold after reversing the cycle.
+If 3d+2≥2p and x≤p then a>d, contradicting either alternative
+on the i arm. Thus x,y>p. Adding the two stronger bounds yields
+I+J+x+y+2A+2B≤8p. The target with all available pairs from a,b
+must have fewer than p pebbles, so I+J+a+b>4p+d. The ear bounds
+now contradict 3d+2≥2p.
+
+Direct Lean verification passed for spare_alternative,
+pentagon_thirds and pentagon_uniform with the standard three
+axioms. The base sufficiency and odd double-delivery hypotheses
+are unchanged. The desired bound is still 5p.

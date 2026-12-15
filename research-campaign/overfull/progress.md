@@ -54,3 +54,17 @@ sorted profiles with 3 ≤ t ≤ 16, t < k ≤ 20 and the indicated hypotheses.
 c=k and M=k−t+1. A possible improvement is to exploit a missing double
 at a vertex in addition to its missing interval. The phantom result is
 published on research/five-codex at c8eda533e9d0c0989c713a5f5e32181af351f5de.
+
+### Critical fan correction
+
+The informal fan.md proof now excludes contracted obstructions whenever
+q=k−t≥2 and k<(q+1)(q+2), with no overfull triangle. The earlier draft's
+off-by-one error is witnessed by K₅ with a doubled edge. For q≥2 the
+remaining obstructions need an adjacent pair without ports and q+2 saturated
+exterior vertices. Try counting the common saturated neighbors of such edges.
+The exact fan_check.py necessary-condition sieve retained 2,537 of 110,730
+profiles. These are unresolved profiles, not counterexamples. Separately
+repair.py replayed explicit alternating-path assignments for 12,755 full
+port profiles and found 204 overfull triples in the stated finite ranges.
+Run both with python3 -B from this directory. No new Lean certification.
+GitHub five-codex last observed at 181db46. Push rejected with HTTP 403.

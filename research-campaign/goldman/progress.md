@@ -132,3 +132,11 @@ the projected second-coefficient inequality, so the next candidate is to
 retain a third coefficient in the signed area test. Publication pending.
 
 GitHub research/five-codex last observed at 181db46. New local work is pending publication after HTTP 403.
+
+## Joint signed-area disk at degree nine
+
+A new joint ellipsoid for h₂,h₃ gives the fourth row at degree nine,
+where the single projection failed. Both third and fourth rows now have
+informal proofs in ninth.md and an exact 5,314-leaf replay in ninth.py.
+Higher rows for that degree are still under investigation. No Lean
+verification. Publication of this step is pending.

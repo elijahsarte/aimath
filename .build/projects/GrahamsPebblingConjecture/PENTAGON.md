@@ -498,3 +498,23 @@ With L now the sum of these binary charges, MatchedCharge.lean proves
 
 MatchedBudget.lean combines this with the bilateral arm bounds.
 All five files passed direct Lean checks.
+
+### The 13/25 bound without matching
+
+PentagonScaled.lean gives 5p+max(floor(p/2),floor((4p+9n)/25)),
+and in particular 5p+floor(13p/25), without a matching hypothesis.
+The proof uses the same partner hypotheses as PentagonFraction.lean.
+ScaledFee.lean and ScaledCharge.lean use thirds of a unit. Rows with
+one pebble at each gateway get two thirds plus a third when residual
+is high. Other rows get at most a third. The price can rise by at most
+one third under additional far stock. A full row with positive price
+can therefore afford to send one pair to a surviving neighbor, unless
+it already meets the estimate or solves an extra unit locally.
+
+A zero-price full row has empty gateways and even far stocks. If the
+two far stocks are divisible by four, direct delivery improves the
+quota. Otherwise both are two modulo four, so one pair from each far
+position can be sent without reducing the quota. EvenDonation.lean,
+ScaledSweep.lean and ScaledStock.lean formalize the legal moves and
+induction. ScaledBudget.lean and PentagonScaledBound.lean give the
+product estimate. All eight files passed direct Lean checking.

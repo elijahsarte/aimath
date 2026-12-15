@@ -122,3 +122,24 @@ passed strict direct Lean checks. Independently, pentagon_rows.py
 tested 10,000 configurations with each off-target stock from 0 to 9
 against exhaustive move recursion with an absorbing target.
 This row formula allows no moves between different rows.
+
+## Order-sensitive fifths bound
+
+PentagonFifths.lean gives the rooted product threshold
+5p + ⌊(p+2n)/5⌋, hence also 5p + ⌊3p/5⌋. Here n is the
+order of G. The ordinary and odd delivery hypotheses on G are
+unchanged. The pentagon may have chords.
+
+Write q=p+1−x when x≤p. The asymmetric row estimate forces
+p+5d+2q+3 ≤ 2n+2B+v in the remaining nonheavy case.
+PentagonArithmetic.lean separates the cases where groups of four
+suffice, the j arm suffices on its own, or p=3. In the last case
+the i layer is all ones. A pair in j away from r uses its matching
+singleton to supplement a. The remaining j layer supplies a pebble
+at (r,i), which combines with the singleton there. If there is no
+such pair, the stack at (r,j) already solves via b.
+
+The caps on the two arms imply 3d+2 ≤ p+T for a failure.
+The row bound gives p+d+3T+4 ≤ 4n. Together these imply
+5d+5 ≤ p+2n. Direct Lean checks of all four named theorems
+passed with propext, Classical.choice and Quot.sound only.

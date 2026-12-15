@@ -263,3 +263,29 @@ Two zero-deficit neighbors permit two transfers, gaining one credit
 in total and increasing h by two. If there are fewer, counting the
 donor deficit forces k=1, one available neighbor and donor deficit
 one. Then s=2q+3 and one transfer preserves donor credit, finishing.
+
+### Finite neighborhood certificates
+
+BlockedRows.certificate, Pentagon.blocked_bound and OddStock.blocked_bound
+give sufficient tests using single-source delivery costs. For each i let
+cap(i)+1 suffice from i alone for the specified partner demand, and let P
+be an ordinary threshold for that demand. For every subset B of partner
+vertices, count cap(i) if the closed neighborhood of i contains at most
+one vertex outside B. Otherwise count min(a,cap(i)). Write L for the sum
+of these counts. Require
+
+    c min(P−1,L) + 4n < T + |B|.
+
+Use (a,c)=(1,4) for product mass T and (2,2) for product ceiling mass T.
+The tests apply to arbitrary demand. They require no odd partner hypothesis.
+
+In an unsolved configuration maximize the total quota Q among reachable
+states retaining T+sum(deficits) ≤ cQ+4n. This is possible since Q<P.
+Here ordinary deficit is the binary miss indicator and odd deficit is
+the exact stock deficit. Take B to be the positive-deficit rows. If a
+row exceeds a and has two closed neighbors outside B, two distinct open
+neighbors outside B allow a double upgrade. If the donor itself is one
+of the two, the ordinary single upgrade works, and in the odd case such
+a donor is impossible. Each upgrade raises Q by one while adding at most
+c to total deficit. Thus Q≤L, contradicting the test. This argument
+keeps the initial T fixed even as ordinary moves consume pebbles.

@@ -85,3 +85,13 @@ root estimate.
 Earlier complex strip checkpoint confirmed on research/five-codex
 at c8eda533e9d0c0989c713a5f5e32181af351f5de. The new cubic proof is
 ready for publication by the coordinator.
+
+## Uniform margins in both low rows
+
+A new informal argument in margins.md gives 4.96 and 3.96 as third-row
+weights and 15.8 and 9.6 as fourth-row weights for every at-most-bivalent
+polynomial of degree at most six. It uses an AM–GM bound on the opposite
+fiber boundary, including the case of a double root at zero. Arithmetic
+checks in margins.py passed with exact fractions. The fourth corner
+minimum is 1/40. Sharp constants, the degree-seven case and the full
+analytic conjecture remain open. No new Lean certification.

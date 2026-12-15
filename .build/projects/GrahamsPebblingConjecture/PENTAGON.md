@@ -690,3 +690,17 @@ for b ≥ 4n under the initial condition. These statements concern
 ordinary delivery. The earlier stronger starting hypothesis and
 larger recurrence still give the additional odd guarantee.
 All three new modules passed standalone strict Lean checks.
+
+## Local degrees
+
+LocalGraham removes the degree condition at the target and all
+its neighbors from ThirdGraham. For the remaining vertices take
+any common degree lower bound d. The same inequality 4n ≤ p+d+5
+suffices. More generally LocalDegree allows any positive integer
+allowances u_i with 4 sum(u_i)+d+5 < 4p. A vertex of degree below
+d must solve from a pile of u_i+1. During the filling induction,
+a row above its allowance either solves the instance directly or
+has enough neighbors. The final virtual move requires no degree
+condition. For example a low-degree vertex two steps away may use
+allowance three. LocalFill, LocalDegree and LocalGraham passed
+strict standalone Lean checks.

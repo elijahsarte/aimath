@@ -57,3 +57,32 @@ The ordinary result is kernel checked in GatewayProduct.lean.
 The odd argument here uses the kernel-checked clique closure and
 the legal withdrawal and completion lemmas in GatewayOdd.lean.
 The case distinction is a written proof.
+
+## Shared exterior gateways
+
+ExteriorTransfer allows an arbitrary retained induced core S
+containing the target. Require every exterior vertex to have a
+neighbor in S and every exterior nonneighbor of the target to
+have a common neighbor with it outside S. Then a product bound
+q on S gives q+p|Sᶜ| for the enlarged graph under ordinary and
+odd base hypotheses at p. In a failure every exterior layer of
+cost above p is far. Assign it an exterior gateway. The assigned
+gateways are distinct since two heavy layers sharing one solve.
+Each assigned pair costs at most 2p and every unmatched layer at
+most p. The core receives all exterior pairs via the edges to S.
+
+For a TwoWays core the total is exactly the order times p.
+ExteriorNecessary proves exterior_iff, a test for existence of
+such a decomposition. Every far vertex needs a common neighbor
+with the target. Mark each gateway which is the sole choice of
+some far vertex. Each far vertex must either have an unmarked
+choice or be adjacent to a far vertex with two unmarked choices.
+Necessity follows because no marked gateway can remain in S.
+For sufficiency take the target, all unmarked target neighbors,
+and all far vertices with at least two unmarked choices. A far
+vertex outside this core has a marked gateway, since otherwise
+its unique gateway would itself be marked. This equivalence is
+for one decomposition with a TwoWays core. ExteriorTransfer can
+also be used recursively. ExteriorCost, ExteriorTransfer,
+ExteriorCore, ForcedExterior and ExteriorNecessary passed strict
+standalone Lean checks, including the product and iff theorems.

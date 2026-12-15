@@ -127,3 +127,15 @@ and the second at least U/2. The projected pair determinant is bounded by 480 ti
 The remaining partitions are (3,3,3,4,4) and (2,3,4,4,4), with 0.49≤W≤0.51. Each weight is at least 1/24. Any nonzero U therefore contributes an extra loss of at least 1/180. Otherwise an a_s outside {−1,3} gives at least 32/(15·24) extra, and a 3 with all others in {−1,3} forces Y+1−W≥1−2W+4/24>0. Finally if every cross entry to H is −1, between any two different pairs every projected cross entry has magnitude |x−W/(1−W)|≥19/10. The ratio of the joint determinant of those two projected pairs to their separate determinants is at most 1−(19/230)². To see this, orthogonalize one chosen row in each pair first within its own pair, keeping those chosen rows fixed, then use the squared area of the chosen rows and the squared lengths of both residual rows. The chosen rows have squared lengths at most 23. All cases are below the record. The largest normalized cap among cases requiring projection is 662600935.
 
 Two disjoint 7s remain possible under the relaxation. For example with all cross entries −1 and complement partition (3,4,4,4,4) the relaxed normalized bound exceeds the record. The square and sign realizability conditions remain to be used.
+
+## Rigidity around sevens
+
+**At order 23 and determinant at least the record, in even-negative row normalization, adjacent 7s must close with a 3, and adjacent 7 and −5 must close with a −1. For disjoint 7s, all four cross products agree, either all −1 or all 3.** Again this holds separately for columns. Informal proof with exact arithmetic in `python3 -B research-campaign/hadamard/twins.py`. No new Lean claim. Local checkpoint awaiting publication.
+
+Use the same cloning descent for a fixed designated submatrix A, of size k=3 or 4. Test the six forbidden triangles and the 79 forbidden disjoint configurations (four cross entries in {−5,−1,3}, since three 7s are excluded). Swapping endpoints and interchanging pairs reduce the latter to 19 representatives. The existing tangents suffice except for some disjoint cases with mixed −1 and 3 cross products.
+
+For those cases put B=A−J, verified positive definite, T=adj(B), d=det(B), and use r=17/20 for a single 3 and r=1 otherwise. The projection loss matrix P on the k designated rows equals Σ w_s x_s x_sᵀ + S Sᵀ/(1−W), with S as in the preceding section. Complete the square using S+(1−W)r1 to get
+
+    tr(T(P−J)) ≥ W min_x (x−r1)ᵀ T (x−r1) − (1+r²) 1ᵀ T 1 = L.
+
+The minimum covers the whole four-letter alphabet in every position. By AM-GM on the eigenvalues after conjugating A−P by B^(−1/2), det(A−P) ≤ d (1−L/(kd))^k. The script takes the better of this and the previous tangent estimate. Among cases needing projection, normalized upper bounds are 659698157 for the first triangle family, 661953991 for the second, and 661805452 for the disjoint family. Next examine how an additional row can meet the surviving configurations, retaining the same designated block throughout the descent.

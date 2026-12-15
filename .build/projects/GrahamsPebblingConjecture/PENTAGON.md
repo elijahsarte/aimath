@@ -22,3 +22,15 @@ for d < max(⌊2p/3⌋, n−1). These abstract integer witnesses are
 neither graph configurations nor counterexamples. The separate
 pentagon_budget.py checks the projection at 13,104 inputs and
 enumerates 11,968 threshold cases through p=32.
+
+## Graph theorem
+
+LateralReserve.lean implements the reserved withdrawal and prism
+delivery using disjoint parts of the stock. PentagonCost.lean forces
+the ear inequalities. PentagonReserve.lean combines them to prove
+ordinary rooted sufficiency at 5p + max(⌊2p/3⌋,n−1) for a spanning
+pentagon. The same argument permits n in this formula to be replaced
+by the larger odd-pile count of the two far layers. The base ordinary
+and odd hypotheses are required. All three files passed strict direct
+Lean checks, with only the standard axioms. This is a strict improvement
+on 6p for p≥1 and n≤p but leaves a gap to 5p in general.

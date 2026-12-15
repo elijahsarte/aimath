@@ -169,3 +169,18 @@ C++ bit-mask census exterior_all.cpp checked all targets through
 order seven. At seven, 136728 graphs pass TwoWays everywhere and
 207288 pass the one-stage test everywhere. Counts are exact finite
 computations. Lean proves the transfer theorems and selected examples.
+
+## Unbounded depth
+
+For k ≥ 0 take a target, k+2 gateways a₀,…,aₖ₊₁ and a far path
+x₀,…,xₖ. Connect each xᵢ to aᵢ, and to aᵢ₋₁ when i>0. Also connect
+xₖ to aₖ₊₁. Every gateway is adjacent to the target. There are
+no other edges. Assign rank max(k−i,0) to xᵢ and aᵢ, and zero
+to the target. This certifies depth k. Conversely for i<k,
+the previous gateway and previous far vertex, if present, have
+strictly larger rank by induction. Consequently xᵢ cannot have
+two rank-zero gateways. It must share rank with aᵢ and use xᵢ₊₁
+as lower neighbor. This gives k strict drops. LadderGraph,
+LadderStep and LadderExact formally establish the exact minimum
+depth and sufficiency of 2k+4 at this target. This lower bound
+on reduction depth does not lower-bound pebbling moves.

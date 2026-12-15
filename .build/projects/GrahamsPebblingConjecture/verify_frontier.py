@@ -13,7 +13,11 @@ BASE = """Pebbling Clique Reduction Lifting Support PacketRouting LinearDemands
 OriginalLemke MovePlans LemkeReplay Assembly Dense""".split()
 STAGED = """ReservePrice GreedyGap ConnectedClique DenseFan CodegreeClique
 CheapClique CheapPartner DonorCompression FinalNeighbor DonorBonus QuadraticClique
-PrismSeed PrismMass PrismCenter BoxCover BoxRoutes BoxProduct""".split()
+PrismSeed PrismMass PrismCenter BoxCover BoxRoutes BoxProduct
+IntervalSavings PrismDemand SpiderReserve SpiderBudget SpiderLeaf SiblingReserve
+TreeQuota TreeCombine TreeScalar TreePrune TreeSaturation TreeMoves
+TreeExtract TreePull TreeOddScalar TreeLayout TreeProductOdd
+TreeYield TreeOrdinary""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -25,7 +29,26 @@ expensive_empty universal_donor_pairs donor_mass_bound quadratic_clique_reductio
 prism_lift shift_other_pairs prism_seed_clique odd_core_seed_clique donor_mass_deficit
 prism_mass quarter_prism_clique
 edge_prism_lift shift_to_center prism_seed_center odd_core_seed_center Box.read_sum Box.need Box.prune Box.cut Box.finish
-Box.route Box.same_mass Box.universal_root""".split()
+Box.route Box.same_mass Box.universal_root
+marked_walk_saving four_short_mark withdraw_pairs expensive_pair_mass across_exception
+across_large column_rounding spider_reserve Spider.two_tips Spider.interior
+Spider.short_leaf Spider.column_step Spider.compression Spider.credit Spider.joint
+sibling_allocation sibling_spare TreeQuota.many TreeQuota.unique TreeQuota.spare
+TreeQuota.combine RootTree.mass_bound RootTree.attain RootTree.columns
+RootTree.threshold RootTree.level_height RootTree.level_cut RootTree.pruning_balance
+RootTree.drop_identity RootTree.saturated_stock RootTree.saturated_pairs
+RootTree.greedy_add RootTree.load_profile RootTree.realize RootTree.step_bound
+RootTree.greedy_lower RootTree.take_pair RootTree.upward_legal RootTree.advance
+RootTree.greedy_reachable RootTree.legal_threshold
+RootTree.split_units RootTree.extract RootTree.extract_pair
+RootTree.pull_pairs RootTree.branch_budget
+RootTree.odd_scalar_bound RootTree.scalar_odd
+RootTree.column_split RootTree.column_greedy RootTree.pull_legal RootTree.fork_stock
+RootTree.layer_double RootTree.pair_join RootTree.branch_choice RootTree.product_odd
+RootTree.join_pile RootTree.twice_many RootTree.arrive RootTree.yield_root
+RootTree.arrive_children RootTree.initial_children RootTree.sum_credits
+RootTree.budget_merge RootTree.mass_decompose RootTree.yield_capacity
+RootTree.product_bound""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -39,12 +62,22 @@ def inputs():
                      source, re.MULTILINE):
             raise ValueError(path)
         prefix = "Box." if path.stem in ("BoxCover", "BoxRoutes", "BoxProduct") else ""
+        if path.stem in ("TreeQuota", "TreeCombine"):
+            prefix = "TreeQuota."
+        if path.stem in ("TreeScalar", "TreePrune", "TreeSaturation", "TreeMoves",
+                         "TreeExtract", "TreePull", "TreeOddScalar", "TreeLayout",
+                         "TreeProductOdd", "TreeYield", "TreeOrdinary"):
+            prefix = "RootTree."
+        if path.stem in ("SpiderLeaf", "SpiderBudget"):
+            prefix = "Spider."
         names.extend(prefix + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
         raise ValueError(names)
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
-                 "box_generate.py", "mixed_reserve.py", "mixed_plans.json"))
+                 "box_generate.py", "mixed_reserve.py", "mixed_plans.json",
+                 "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
+                 "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}
 
 

@@ -91,3 +91,9 @@ SplitBudget.lean passed pinned standalone Lean with warnings as
 errors and the three standard axioms. It verifies the borderline
 parity budget and critical range arithmetic only. The combinatorial
 fan and integral splitting steps remain informal.
+
+The q=1 extension in puncture.md handles arbitrary exteriors when
+all port multiplicities are at most two. An equitable core coloring
+absorbs the one-edge deficit at full apex degree. The 22 remaining
+types passed python3 -B puncture.py. Proof informal with finite checks.
+The next obstruction is a tip needing three ports or more.

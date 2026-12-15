@@ -210,3 +210,14 @@ construct the deformation, verify its radius cap or establish its
 first variation. It assumes the stated central support geometry and
 the same integral normalization dA/(2π) as the flux argument.
 No unconditional upper endpoint or Lean promotion. Publication pending.
+
+### Two adjacent layers
+
+The sign-change and geodesic-word arguments in shells.md improve
+the preceding conditional upper candidate to **.471861514218** at
+t=.000292. This uses the additional reflected-face geometry. The
+rank-one restriction alone fails for differences such as (−2,1,−2),
+so the adjacent-layer proof tracks the first two steps explicitly.
+Exact arithmetic checks passed in shells.py. No new Lean result.
+Next integrate the direction-dependent second and third crossings.
+Publication pending.

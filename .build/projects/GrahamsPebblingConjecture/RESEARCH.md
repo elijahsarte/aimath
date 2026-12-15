@@ -1760,3 +1760,13 @@ retain a four-cycle through it and t, deleting the other neighbors
 into t unless they already solve. Two applications of the clique
 bound solve the four-cycle. In particular this covers any complete
 multipartite partner with at least two vertices outside each part.
+
+### Two shared gateways
+
+TWO_GATEWAYS.md derives odd closure when the same two neighbors
+of the target work for all its nonneighbors. Lean checked
+GatewayOdd.lean and GatewayBudget.lean, including the simultaneous
+withdrawal allocation and legal moves for a reserved donor and
+a receiving gateway. The overall proof is written. This permits
+arbitrarily many complete multipartite factors with at least two
+vertices outside each part, starting for example from the prisms.

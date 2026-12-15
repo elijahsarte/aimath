@@ -238,3 +238,28 @@ one quota, both recipients gain one, and h increases by at most two.
 If fewer than two full neighbors exist, the invariant forces k=1,
 one full neighbor and a full donor. Sending one pair then preserves
 the donor quota and finishes. All transfers are actual legal moves.
+
+### Minimum degree and odd two-pebbling
+
+OddStock.degree_bound proves the analogous arbitrary-demand statement.
+For a partner of order n, minimum degree at least d and threshold P for
+the requested demand, assume 8n+d+2 ≤ 2P. Ceiling mass at least
+2P+4n−d−2 suffices. Taking P=2p gives OddStock.degree_graham, both
+the ordinary and odd conclusions at 5p whenever p+d+3 ≥ 4n. This
+uses only the ordinary rooted threshold p of the partner.
+
+For a row of mass m and ceiling mass E, set s=max(E,min(5,m)).
+Credit zero for s≤4 and floor((s−2)/2) otherwise. At s=5 the
+ordinary pentagon theorem suffices. Above five use the odd demand
+theorem. Write q for this credit and h for the sum of 2q+4−s.
+Zero deficit means precisely m=4. Sending a pair from s≥6 to a
+zero-deficit neighbor decreases donor stock by one and increases
+recipient stock by one.
+
+For positive shortage k=P−Q the size hypothesis gives h+2k≤d+2
+and Q≥2n. Equality Q=2n forces h=0 and therefore Q=0, impossible.
+A donor of credit at least three has s≥8 and deficit at least one.
+Two zero-deficit neighbors permit two transfers, gaining one credit
+in total and increasing h by two. If there are fewer, counting the
+donor deficit forces k=1, one available neighbor and donor deficit
+one. Then s=2q+3 and one transfer preserves donor credit, finishing.

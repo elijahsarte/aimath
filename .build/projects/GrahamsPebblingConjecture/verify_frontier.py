@@ -32,7 +32,15 @@ PentagonNeighbor PentagonImprove PentagonDegree OddStock OddImprove OddDegree
 BlockedRows BlockedPentagon BlockedOdd DegreeBudget SparseDegrees ParityTransfer
 ParityBudget ParityMatching RowCascade GainTransfer CascadeMatching PartialStock
 PartialMatching CascadeDelete CascadeRows SupportedStock PentagonFifteenths
-JointPair JointSweep JointStock""".split()
+JointPair JointSweep JointStock
+ParityCharge GainCeiling OverlapBudget OverlapArm PentagonSeventeenths
+BilateralBudget BilateralCharge BilateralArm CombinedBudget CombinedCharge
+PentagonCombinedBound PentagonFraction MatchTax TaxStock MatchedCharge MatchedBudget
+PentagonMatchedBound ScaledFee EvenDonation ScaledSweep ScaledStock ScaledCharge
+ScaledBudget PentagonScaledBound PentagonScaled QuarterFee QuarterCases QuarterRoute
+EvenQuarter QuarterSweep QuarterStock QuarterCharge QuarterBudget
+PentagonQuarterBound PentagonQuarter GatewayProfit ProfitStock PentagonProfit
+OddArm OddFork OddAssist OddBalance OddBridge PentagonOddFork PentagonClosed PentagonIterate""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -111,7 +119,28 @@ Row.Frame.near_add Row.Frame.update_sum Row.Frame.pack_add Row.Frame.pack_one
 Row.Frame.sweep pile_neighbor rooted_supported Row.Frame.supported_stock
 pentagon_eight_fifteenths Row.Frame.gateway_bonus Row.Frame.joint_cases
 Row.Frame.joint_route Row.Frame.joint_donate Row.Frame.joint_sweep
-Row.Frame.joint_stock""".split()
+Row.Frame.joint_stock
+Row.parity_charge row_parity_charge gain_ceiling Pentagon.overlap_budget
+overlap_arm_cap pentagon_nine_seventeenths Pentagon.bilateral_budget
+Row.bilateral_charge row_bilateral_charge bilateral_arm_cap Pentagon.combined_budget
+Row.combined_charge row_combined_charge pentagon_combined_bound
+pentagon_order_fraction pentagon_twelve_twenty_thirds Row.Frame.tax_route
+Row.Frame.tax_stock Row.fee_bound Row.matched_charge row_matched_charge
+Pentagon.matched_budget pentagon_matched_bound Row.scaled_bound Row.scaled_floor
+Row.scaled_change Row.scaled_zero Row.Frame.price_le Row.Frame.even_donate
+Row.Frame.scaled_donate Row.Frame.scaled_sweep Row.Frame.scaled_stock
+Row.scaled_charge row_scaled_charge Pentagon.scaled_budget pentagon_scaled_bound
+pentagon_scaled_order pentagon_thirteen_twenty_fifths Row.quarter_bound
+Row.quarter_change Row.quarter_step Row.quarter_zero Row.Frame.exceeds
+Row.Frame.corner Row.Frame.quarter_cases Row.Frame.quarter_route
+Row.Frame.even_quarter Row.Frame.quarter_donate Row.Frame.quarter_sweep
+Row.Frame.quarter_stock Row.quarter_charge row_quarter_charge Pentagon.quarter_budget
+pentagon_quarter_bound pentagon_quarter_order pentagon_eighteen_thirty_fifths
+Row.Frame.withdraw Row.Frame.gateway_pay Row.Frame.short_pay
+Row.Frame.prepare Row.Frame.profit_stock pentagon_profit
+OddArm.finish OddArm.shift OddArm.feed OddArm.loan OddArm.cross OddArm.token_bound
+OddArm.allocation OddArm.cash OddArm.balance OddArm.fork pentagon_odd_fraction
+pentagon_closed pentagon_enter PentagonReady.step""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -156,6 +185,22 @@ def inputs():
             names.extend(special.get(name, "") + name for name in
                          re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
             continue
+        if path.stem in ('OddArm', 'OddFork', 'OddAssist', 'OddBalance', 'OddBridge'):
+            prefix = "OddArm."
+        if path.stem in ('ScaledFee', 'QuarterFee'):
+            prefix = "Row."
+        if path.stem in ('MatchTax', 'TaxStock', 'EvenDonation', 'ScaledSweep', 'ScaledStock',
+                         'QuarterCases', 'QuarterRoute', 'EvenQuarter', 'QuarterSweep',
+                         'QuarterStock', 'GatewayProfit', 'ProfitStock'):
+            prefix = "Row.Frame."
+        if path.stem in ('OverlapBudget', 'BilateralBudget', 'CombinedBudget', 'MatchedBudget',
+                         'ScaledBudget', 'QuarterBudget'):
+            prefix = "Pentagon."
+        if path.stem in ('ParityCharge', 'BilateralCharge', 'CombinedCharge', 'MatchedCharge',
+                         'ScaledCharge', 'QuarterCharge'):
+            names.extend(("" if name.startswith("row_") else "Row.") + name for name in
+                         re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+            continue
         names.extend(("Row." if path.stem == "RowAsymmetric" and name == "asymmetric"
                       else prefix) + name for name in re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
     if names != RESULTS:
@@ -163,6 +208,7 @@ def inputs():
     files.extend(HERE / name for name in ("verify_frontier.py", "dense_fan.py", "reserve_price.py",
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
                  "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
+                 "bilateral_check.py", "price_check.py", "pentagon_rows.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

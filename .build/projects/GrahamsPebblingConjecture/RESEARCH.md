@@ -1820,3 +1820,16 @@ Hence the target stays empty. The resulting leaf_cover_graham is
 rooted at the specified target and requires the base odd condition.
 Both proofs passed direct Lean checks. The separate completed
 frontier audit covers 36 earlier modules, 128 results and 64 detours.
+
+### Groups with a single exit
+
+ExitReserve.lean extends the leaf obstruction to disjoint groups
+whose only edges leaving each group go to its assigned gateway.
+The invariant tracks every vertex with two or more pebbles. It lies
+inside a group, holds at most three, has an empty gateway and is
+the only such vertex in that group. A move may relocate that pair
+but cannot split it. This gives the same lower bound, even if the
+selected representatives have many neighbors. For the matching
+rooted upper bound every group member must be adjacent to the exit,
+and the ungrouped far vertices must have two gateways. Both the
+lower bound and exit_cover_graham passed strict direct Lean checks.

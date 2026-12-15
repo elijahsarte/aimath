@@ -47,3 +47,28 @@ Reviewed `Hadamard/Core.lean` and the upstream checkpoint 510202c. The sibling c
 * At rank five take a cycle, necessarily of length at least five, and close it with a child having two earlier neighbors whose diagonal is absent. Complete the forest. There are four ordinary child factors and one closing factor, with at least sixteen isolated vertices.
 
 In the last two ranks charge each isolated vertex the 1/7 loss as before. The largest normalized ceiling across all cases is 656791009 for K₂,₃, strictly below 662671875. No Lean proof added. The next obstruction is five-edge forests and unicyclic configurations.
+
+## Shifted Gram bound, 2026-12-15
+
+**All absolute products between different rows of an order-23 record candidate are ≤11. At most one unordered pair attains 11. At most three unordered pairs reach 9.** Each conclusion holds separately for columns. This supersedes the six-edge estimate. Informal proof with exact rational certificates from `python3 -B research-campaign/hadamard/shifted_gram.py`. No new Lean certification. GitHub publication pending.
+
+Normalize signs of the rows to have even negative parity. Every off-diagonal product is then −1+4X for an integer X between −3 and 4 by the single-pair bound. Separate a distinguished set of rows and let H be the Gram matrix of the remaining m rows. It is positive definite. Let S be the sum of X over the unordered pairs of these m rows. Write J for the matrix of ones, and R = 24m−m²+8S for the positive sum of all entries of H.
+
+Set B=2H+J. Its diagonal is 47, and its off-diagonal entries are 8X−1. Thus tr((B−47I)²) ≥ m(m−1)+128|S|−32S by the integer inequality X² ≥ |X|. Let t be the square root of the actual trace divided by m(m−1), taking the division inside the root. Then
+
+    det B ≤ (47+(m−1)t)(47−t)^(m−1).
+
+Indeed 0≤t<47 since all eigenvalues are positive with sum 47m. No eigenvalue exceeds b=47+(m−1)t by Cauchy on the other m−1 centered eigenvalues. For t positive, interpolate log by the quadratic matching its value and derivative at a=47−t and its value at b. It majorizes log on (0,b] since the third derivative is positive and (x−a)²(x−b)≤0 (Hermite remainder, also immediate by three applications of Rolle). Sum the quadratic at the eigenvalues. Their first two moments agree with those of b once and a repeated m−1 times. This proves the inequality, also trivial at t=0. The bound decreases in t. The script rounds the guaranteed lower bound on t down to six decimal places using integer square roots and verifies each rounding inequality.
+
+By the determinant lemma and Cauchy applied to the all-ones vector,
+
+    det H = 2^(−m) det B (1−1ᵀ B⁻¹ 1) ≤ 2^(−m) det B · 2R/(2R+m²).
+
+The script maximizes over every possible integer S. Let c bound the squared volume of the distinguished rows. The whole determinant square is at most c det H, by orthogonal projection. Furthermore λ_max(H)<L whenever c L ((23m−L)/(m−1))^(m−1) is below the record square and L≥23, by ordinary AM-GM and monotonicity. This gives a sharper bound for a distinguished component consisting of one edge with odd half-sum support u. Process H first, then this pair via its half-sum and half-difference. The cross products of the half-sum with all m rows are odd, so projection onto H loses squared norm at least m/L by the inverse Gram formula. The pair's squared area upper bound gains the factor 1−m/(uL). Multiply these discounts for disjoint pair components.
+
+* Test a single 15 or −13. The latter uses u=5, L=57. The worst normalized ceiling is 660510922.
+* Two products 11 give either a rank-two forest sharing a vertex, or two pair components with u=17 each.
+* Select any four pairs with magnitude at least 9. If acyclic, apply the four forest factors. For 15 or 16 undistinguished rows there are respectively four or two isolated pair components. Each has u=7 if all products are −9. Otherwise charge one factor of magnitude 11 instead. For 17 or 18 undistinguished rows no discounts are needed.
+* If cyclic, either there is a triangle plus a fourth edge or a four-cycle. A triangle contains a product 11 by positivity of the squared row sum. Use the triangle and book bounds above. The script checks each case strictly below the record.
+
+This does not yet exclude a single 11. Further progress needs a stronger isolated block bound or better control of the interaction between a distinguished pair and the remaining rows.

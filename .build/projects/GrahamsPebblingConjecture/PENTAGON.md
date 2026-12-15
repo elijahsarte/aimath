@@ -655,3 +655,20 @@ deliver floor((m+1)/4), using ordinary sufficiency when the
 quota is one. Each other row uses floor(max(m−1,0)/4).
 Thus at mass 5p a failure requires 2s+p+3 < 4n.
 This conditional reduction passed standalone Lean.
+
+## A third transfer
+
+ThirdGraham proves ordinary sufficiency of 5p when 4n ≤ p+d+5,
+where d is a lower bound for minimum degree and p is an ordinary
+rooted sufficient bound. ThirdDegree proves sufficiency of
+4p+4n−d−5 when 4n+d+5 < 4p. If fill cannot settle the instance,
+the score is p−1 and at most one unit of slack remains after
+counting holes. Each row therefore has residue at least two
+above four times its quota, and at most one has residue two.
+For the simulated move, a receiver of residue two needs three
+incoming pebbles. Its donor necessarily has residue at least
+three and quota at least two, so it can spend six pebbles while
+losing only one quota. Otherwise two transfers still suffice.
+The small-order case uses TwoWays directly. VirtualThird,
+ThirdDegree and ThirdGraham passed standalone Lean with strict
+warnings and standard axiom reports.

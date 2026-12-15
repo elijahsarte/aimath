@@ -51,3 +51,17 @@ x=2p−q, y=2q, a=2q−p, b=p−q, u=p−q and v=2q.
 This is a statement about inequalities. The independent Python
 projection in relay_budget.py checks 25,704 arm cases and the
 two sides of the threshold through p=80.
+
+## Graph refinements
+
+PentagonRelay.lean gives an initial bound 5p+⌊4p/5⌋ by combining
+the two orientations. PentagonMass.lean and PentagonCombined.lean
+use the target stock and the neighboring pair counts to obtain
+5p+⌊3p/4⌋. PentagonFeed.lean also moves all available pairs from
+one far layer into its gateway before estimating the target stock.
+Using that inequality in the mixed case improves the bound to
+5p+⌊5p/7⌋ in PentagonSeven.lean. These results passed direct Lean
+checks with the standard axioms. They retain both base hypotheses.
+LateralSpare.lean separately verifies that an expensive layer can
+supply its neighbor with one rooted pebble plus its ceiling excess
+minus one in arbitrary pair transfers.

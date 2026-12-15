@@ -221,3 +221,22 @@ so the adjacent-layer proof tracks the first two steps explicitly.
 Exact arithmetic checks passed in shells.py. No new Lean result.
 Next integrate the direction-dependent second and third crossings.
 Publication pending.
+
+### Direction-dependent reflection and antipodal interpolation
+
+The directional refinement in shells.md and angular_layers.py gave
+a conditional **.4718615** upper candidate at t=.000322. The 16,384
+bins for each of the second and third crossing layers and all exact
+matrix tests passed. This remains subject to the geometric and
+analytic hypotheses above.
+
+For the lower track, antipodal_strip.py checks the full rectangle
+[.05,.4] × [.974995,1] at **.44860164** under the antipodal
+hypothesis. Interpolate horizontally at v=.974995 and then vertically
+to the exact antipodal edge at v=1. Four of 73 intervals failed at
+first. In these cases start instead at a wider horizontal interval at
+v=.95 containing the shorter interval. The improved common endpoint
+bound is valid across the needed subinterval, and vertical interpolation
+can use the longer segment. All 73 pass with exact rational arithmetic.
+This rectangle is only part of the parameter region. No Lean promotion.
+Publication pending.

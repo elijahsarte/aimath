@@ -60,3 +60,41 @@ gain >.00000029507 and the conditional upper candidate .471861514218.
 Run python3 -B research-campaign/bloch/shells.py for the exact matrix,
 reflection, log and scalar checks. The analytic and geometric deductions
 are informal. No unconditional upper bound or Lean promotion.
+
+## Directional integration of later crossings
+
+There is no need to replace the second and third crossing radii by
+their global minima. For each level j=2,3 form the set of centers of
+all supporting geodesics from the reflection words above. These are
+
+    c = C/p · ((3h₀−Σhᵢ)/2, √3 (h₁−h₂)/2).
+
+For a unit direction e the logarithmic radial mass beyond its jth
+crossing, if present, is acosh(c·e) for the actual crossing center.
+This follows from 1+r²=2r c·e at that crossing. Therefore
+
+    Lⱼ(e) = acosh(max(1, max_c c·e))
+
+bounds its mass even if the maximum comes from an inapplicable
+extension of a side. The angular average is invariant under the
+dihedral symmetry of the central triangle. Integrate over [0,π/3]
+using x=tan(θ/2). With e=((1−x²),2x)/(1+x²) this gives the average
+as (6/π)∫ Lⱼ(e(x))/(1+x²) dx on [0,1/√3].
+
+The exact check angular_layers.py rounds the right endpoint up to
+.577351, which is safe for the nonnegative majorant. For each of
+16,384 equal bins of the expanded interval, bound each component
+of the center upward by a rational using exact sign and square tests
+in Q(√3). Both coordinates of e are nonnegative here. Bound the
+dot-product numerator by separate endpoint maxima for each signed
+term. Its upper maximum over all centers is positive. Use the left
+endpoint denominator twice, once for the projection and once for the
+measure factor. The outward acosh test and π lower estimate are those
+of triangle.py, and the final sum rounds each term upward.
+
+This proves average caps .586047 and .349330, respectively. Using
+the exact tighter values in the script gives the coefficient below
+2.017943. All sign-dependent matrix inequalities are checked again
+at t=.000322. Under the preceding hypotheses the logarithmic gain
+exceeds .00000032521 and the rational comparison with the existing
+AG enclosure yields **.4718615**. The candidate remains conditional.

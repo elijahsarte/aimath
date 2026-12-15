@@ -126,3 +126,17 @@ ChainExact allows a different depth for each target. The exact
 product theorem and the Graham bound with a diameter-two partner
 therefore extend to this family. Both modules passed standalone
 Lean with standard axioms.
+
+## Rank certificates
+
+ExteriorRank and ExteriorHeight prove chain_iff_rank. Assign
+ranks from 0 through k with the target at zero. Each far vertex
+of rank zero needs two distinct rank-zero gateways. Each far
+vertex of positive rank needs a gateway of the same rank and
+a neighbor of strictly lower rank. Removing the top rank gives
+exactly the transfer step, and conversely the exterior of each
+step can take the top rank. ExteriorEight uses this equivalence
+on the graph with masks 30,97,65,129,129,66,166,88 at target zero.
+Ranks 0,2,1,0,0,2,1,0 work. Depth one fails by the forced test.
+Thus eight pebbles suffice at zero. This example makes no claim
+about other targets. All three files passed strict direct Lean.

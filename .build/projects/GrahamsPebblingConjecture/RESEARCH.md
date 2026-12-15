@@ -1807,3 +1807,16 @@ need two common neighbors with the target. The rooted threshold is
 injective by common_gateway. Each costs at most 2p by gateway_charge.
 Transfer all of F and apply two_ways_product on the remaining layers.
 Direct Lean verification passed with the standard three axioms.
+
+### Matching leaf obstruction
+
+LeafReserve.lean supplies the extra |g(F)| in the partner lower bound
+if each used gateway has a representative leaf in F. Empty the target
+and the chosen gateways, put three on each representative, one
+elsewhere. Outside the representatives every entry stays at most one,
+and each representative plus twice its gateway stays at most three.
+Only a representative can move, and only into its own gateway.
+Hence the target stays empty. The resulting leaf_cover_graham is
+rooted at the specified target and requires the base odd condition.
+Both proofs passed direct Lean checks. The separate completed
+frontier audit covers 36 earlier modules, 128 results and 64 detours.

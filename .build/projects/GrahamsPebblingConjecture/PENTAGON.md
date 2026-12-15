@@ -374,3 +374,28 @@ a matching leaving u vertices uncovered. The sufficient inequalities
 are 8p ≤ 15d+7 and 4p+6n+2u ≤ 19d+18. The unmatched rows use ordinary
 independent delivery, costing two extra units in the doubled weight
 estimate for each such row. Both proofs passed direct Lean checking.
+
+### Removing the matching hypothesis
+
+PentagonFifteenths.lean proves the bound 5p+d for 8p ≤ 15d+7 with
+only the ordinary and odd partner hypotheses. In particular one may
+take d=floor((8p+7)/15). No matching hypothesis remains.
+
+CascadeDelete.lean gives the graph reduction. In a nonempty finite set
+without isolated vertices, either a vertex can be deleted while keeping
+that property or an isolated edge can be deleted. Indeed if deleting v
+isolates i then i is a leaf, and deleting i works unless v has no other
+neighbor. SupportedStock.lean derives the initial property from rooted
+solvability for partners of order at least two by considering a stack
+away from the target. The singleton case uses the earlier fifths bound.
+
+CascadeRows.lean proves the matching estimate by induction on this
+deletion process. A deleted edge uses pair_route. A deleted single row
+delivers its ordinary quota and target stock. If its doubled residual
+exceeds six plus the gateway stock, its residual is four and it has at
+most one gateway pebble. There must be a far pair. Sending the pair to
+a surviving neighbor preserves the donor quota and increases the
+neighbor weight by one without increasing its gateway stock. The
+induction hypothesis on the modified rows recovers exactly the two
+units needed in the doubled bound. These four modules passed direct
+Lean checking with warnings fatal and the standard axioms.

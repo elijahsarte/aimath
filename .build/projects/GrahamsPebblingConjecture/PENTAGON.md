@@ -551,3 +551,22 @@ integer primal and dual witnesses for both normalized price models.
 The thirds witness has 625 rows with overhead 325. The quarters witness
 has 455 rows with overhead 234. As with bilateral_check.py these are
 sharpness statements for relaxed inequalities only.
+
+### Configuration-dependent half overhead
+
+GatewayProfit.lean, ProfitStock.lean and PentagonProfit.lean certify
+another sufficient condition for the same ordinary and odd base. Let
+Z count rows with both gateway stocks one and neither far stock above
+one. In each row take the larger gateway pair count, raised to at least
+one if a far pair faces its own singleton gateway. Let P sum these
+credits. The sufficient size is 5p+d when
+
+    p ≤ 2d+1,     2p+3n+Z ≤ 10d+9+P.
+
+In particular d=floor(p/2) works whenever Z ≤ P, including when the
+gateway supports are disjoint. Directly sending all pairs from the
+larger gateway leaves at most one there. Each pair increases W by two.
+If both gateways have at most one and a far pair faces a singleton
+gateway, sending it through that gateway raises W by one and clears
+the local overlap. Apply the joint sweep to the resulting rows and
+use 3d+2 ≤ p+T from the two arm caps. Direct Lean checks passed.

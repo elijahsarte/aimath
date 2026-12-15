@@ -435,3 +435,48 @@ sender mass condition would imply
 These force 85d+52 ≤ 45p, impossible at the stated threshold.
 The five new modules passed direct Lean checking. The graph-level
 conclusion uses only the three standard axioms.
+
+### Two directions and the 12/23 bound
+
+PentagonFraction.lean proves a sufficient rooted product size
+
+    5p + max(floor(p/2), floor((4p+8n)/23)).
+
+In particular 5p+floor(12p/23) suffices. The base hypotheses are
+ordinary solvability at p and two-pebble delivery above ceiling mass p.
+The five-vertex factor may have extra edges. The general conjecture
+still asks for zero overhead and no odd hypothesis.
+
+Let F and R denote the available ceiling gains from j to i and from
+i to j. The gateway bounds give x+a+F ≤ 2p and y+b+R ≤ 2p.
+BilateralCharge.lean shows that a failed configuration satisfies
+
+    2u+3v+2a+2B+4T+4 ≤ 3n+b+2F+R+4p.
+
+If the obvious independent arm deliveries do not give the local
+estimate, both arms have odd remainders and moving a pair from j to i
+gives the needed improvement. BilateralBudget.lean and BilateralArm.lean
+use both gateway bounds to obtain the arm caps for p ≤ 2d+1.
+
+CombinedCharge.lean proves a different local estimate for using those
+caps together. With L the sum of local minima of the gateway stocks,
+
+    2(u+v+L)+3T+3 ≤ 2n+3p+F+R.
+
+The only local obstruction to the straight delivery has empty gateways,
+both far pair counts odd and at least one far stock odd. A lateral
+transfer toward that odd stock increases the delivery. Combining this
+estimate with the joint sweep, both ear tests and both arm caps gives
+23d+23 ≤ 4p+8n on failure. CombinedBudget.lean and
+PentagonCombinedBound.lean certify that implication. All seven new
+modules passed direct Lean verification with warnings fatal.
+
+The accompanying standalone bilateral_check.py checks both local
+estimates on 14,400 rows against recursive exact move search. It also
+supplies integer primal and dual certificates for the two normalized
+row relaxations at ratios 1/2 and 12/23. The witnesses use respectively
+20 and 69 rows. They saturate the relaxed aggregate inequalities after
+dropping additive constants. They are neither graph configurations on
+specified partners nor lower bounds on the product pebbling number.
+Progress beyond these ratios needs information missing from the
+corresponding relaxations.

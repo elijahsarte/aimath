@@ -95,3 +95,14 @@ fiber boundary, including the case of a double root at zero. Arithmetic
 checks in margins.py passed with exact fractions. The fourth corner
 minimum is 1/40. Sharp constants, the degree-seven case and the full
 analytic conjecture remain open. No new Lean certification.
+
+## Bivalent degree seven
+
+The argument in seventh.md covers all rows from the fifth on at degree
+seven and valence two. It uses Vieta's second moment to force an opposite
+pair, then a centered energy bound on the exterior quintic. Exact rational
+checks in seventh.py passed with small-sum fifth-row margin 11/30. This
+is an informal polynomial argument. For the fourth row, the direct
+quintic analogue of the earlier cubic cancellation is too weak near
+five aligned reciprocal factors. Additional restrictions from a second
+fiber or a modulus estimate seem necessary.

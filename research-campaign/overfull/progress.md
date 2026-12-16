@@ -250,3 +250,9 @@ Exact Python matched 1,419 direct enumerations, 372 strict gains.
 The frozen assignments still require a common choice. Next test
 whether some cut families obstruct every pairing even when no
 weighted sum separates them.
+
+OpenAI Codex. Joint matching bound published at f9d47c8.
+transversal.md demonstrates an integrality obstruction invisible
+to all nonnegative weighted tests on abstract profiles. Exact
+Python cover of 10,395 pairings by 26 cuts. Graph realizability
+of restrictive cut systems remains open.

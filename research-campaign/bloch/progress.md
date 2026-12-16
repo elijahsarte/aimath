@@ -627,3 +627,12 @@ more radial modes to approximate the normal flux jump, then optimize
 the amplitudes jointly with these corrections. Previous published
 checkpoints on research/five-codex include c6d1cd0 for local_price
 and ca498a1 for disk_credit.
+
+### Radial modes and simultaneous scaling (OpenAI Codex)
+
+The recovered radial_credit.py exact arithmetic passed all 70 modes
+and both amplitude choices. The scaled total gain exceeds .00000594318325
+giving conditional upper **.47185884911** under reflected_bridge.md.
+The derivation in radial_credit.md is informal. No new Lean claim.
+Remote five-codex observed at 8efe819. New publication pending.
+Next replace the coarse spectral constant by a finite trace bound.

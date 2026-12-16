@@ -41,7 +41,7 @@ def terms(m,e,h):
     return [test(k,m,e,h) for k in range(N)]
 
 @lru_cache(None)
-def gradients(word,l):
+def coefficients(word,l):
     U=zero,0,0
     for i in word:U=step(U,i)
     z,s,o=U
@@ -54,6 +54,11 @@ def gradients(word,l):
     for i in range(1,N):
         e.append(-sum(e[j]*c[i-j] for j in range(i))*inv)
     g=[u*n[(k+1)*l%3] for k,u in enumerate(e)]
+    return o,g
+
+@lru_cache(None)
+def gradients(word,l):
+    o,g=coefficients(word,l)
     return o,[(sum(x*y for x,y in zip(g,terms(m,e,0))),
                sum(x*y for x,y in zip(g,terms(m,e,1)))) for m,e in modes]
 
@@ -166,7 +171,18 @@ def select(center,pairs):
     remove={k for p in chosen for k in p}
     return sum(pairs[p] for p in chosen)+sum(v for k,v in center.items() if k not in remove)
 
-def lower(weights):
+def pair_value(weights,p,q,w,w2,l,tail):
+    left=half(weights,p,w,l)
+    right=half(weights,q,w2,l)
+    v=0
+    for (m,e),b,c in zip(modes,left,right):
+        err=Q('.025')*tail*(m+2)*rho**(m+3)/2
+        energy=rho**(2*m+4)/(m+2 if m else 1)
+        f=b+c*((-1)**(m+e))
+        v+=square(f+box(-err,err))/(Q('1.025')*energy)
+    return v
+
+def lower(weights,price=pair_value):
     a=Q(max(weights),10**6)
     assert 3*(a+R*a*a)<Q('.012')
     assert (1+Q('.012'))/(1-Q('.012'))<Q('1.025')
@@ -182,14 +198,7 @@ def lower(weights):
     total=sum(center.values())
     pairs={}
     for p,q,w,w2,l in edges():
-        left=half(weights,p,w,l)
-        right=half(weights,q,w2,l)
-        v=0
-        for (m,e),b,c in zip(modes,left,right):
-            err=Q('.025')*tail*(m+2)*rho**(m+3)/2
-            energy=rho**(2*m+4)/(m+2 if m else 1)
-            f=b+c*((-1)**(m+e))
-            v+=square(f+box(-err,err))/(Q('1.025')*energy)
+        v=price(weights,p,q,w,w2,l,tail)
         for j in range(3):
             for eps in (-1,1):
                 def image(u):

@@ -141,3 +141,10 @@ partial_group.md changes the identity of the single partial group,
 raising the informal exterior range to k ≤ 4q²(q−3) for q ≥ 6.
 Exact Python passed 19990 endpoint checks. Two partial groups with
 prescribed overlap are the next obstruction. Interior gluing remains.
+
+New informal exterior theorem in private_marks.md for ALL q≥2.
+Combining the smaller of two mark classes with an aggregate flow
+constraint removes the cubic restriction. Python passed 1400000
+minimal budget checks and the omission invariant through n=100.
+The fan proof and integral splitting need independent review. Next
+address interior coloring, gluing and the exceptional gap one.

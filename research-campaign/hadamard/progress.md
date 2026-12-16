@@ -825,3 +825,11 @@ python3 -B isolate27.py local reduces 6,026 surviving refinements
 to 785, leaving dual types (2,5), (3,5), (3,4), (4,4). With isolates
 on both sides the reduced adjacency nullities have the same excess
 above s−1 and r−1. Informal proof in isolate27.md. No Lean claim.
+
+### Transpose at degree five — OpenAI Codex
+
+1993ff3 records the local isolate capacities. dual27.md now gives a
+separate transpose compression that works also at degree five.
+Exact dual27.py and dual_walk27.py enumerate six profiles, with walk
+counts independently checked against walk28.splits. Next compare
+the two axes using xᵀRd=yᵀCb and both squared norms. Informal only.

@@ -207,3 +207,26 @@ reports against STANDARD_AXIOMS, and compared input hashes before
 and after. The replay needs previously built local prerequisites
 in .proof and the pinned shared package builds. It does not replace
 verify_build.py or verify_frontier.py.
+
+## Order eight
+
+OpenAI Codex. CrossFamily.oddEight, exact_partner_eight and
+exact_codegree_eight passed standalone Lean with warnings fatal,
+using only the three standard axioms. This lowers the order
+assumption from twelve to eight in the exact product conclusions.
+The lower limit matters for a distance-three pair, where a pile
+of seven cannot cross three edges.
+
+For M≤n+3 the empty-root argument and CrossLayers.last still work.
+For M≥n+4 a delivery costing at most four leaves n for the second.
+Otherwise apply the existing four-phase allocation to the residual.
+The ceiling mass is bounded above by
+
+    ceil(Z/2) + u + 2e + d + 2l + h
+
+in CrossPhases notation. Indeed every triple and double initially
+contributes at least one pair, and mixed double-single groups
+contribute at most two units of ceiling mass. The phase inequalities
+force at least two deliveries when this expression exceeds n≥8.
+This uses only the CrossLayers back condition on the near side.
+The standalone checks extend beyond the prior 31-module replay.

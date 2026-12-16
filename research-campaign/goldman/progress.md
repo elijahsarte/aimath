@@ -522,3 +522,13 @@ constant strictly between .556 and .557. Exact typical_sharp.py
 passed 1344 positive tests and supplied rational positive slopes
 for all 1002 failures through p=70. Informal proof only. This is
 a limit of the transfer, not of Goodman. Publication pending.
+
+## Quintic polynomial family
+
+quintic_lift.md uses the forced inverse coefficient at the first
+offset to recover the failed transfer column for actual degree-five
+complex polynomials of a real-coefficient univalent φ. All rows
+follow. Exact Python passed 150 offsets and 1350 inverse examples.
+This informal proof covers a subclass of the full
+five-valent class. Next target is degree six, where the absolute
+tail estimate also fails at infinity. Publication pending.

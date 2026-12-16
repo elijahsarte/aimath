@@ -525,3 +525,13 @@ corrected orbit and angular checks the resulting conditional upper
 is **.471861236100**. This uses the stated analytic geometry,
 deformation, Green comparison and radius assumptions. No Lean
 promotion. Next enlarge the disjoint strip family at other heights.
+
+### Fourteen selected strips
+
+The seven negative variation intervals in strip_family.md are
+strictly disjoint, proving disjointness of strips even at coincident
+heights. Their mirrors contribute with opposite sign. The exact
+Taylor checks in strip_family.py gave a one-sided sum above .000586.
+The independent matrix check at t=.000826 gives conditional upper
+**.471860967955** under the same analytic hypotheses. No Lean upgrade.
+Next bound actual energy on these strips using conformal invariance.

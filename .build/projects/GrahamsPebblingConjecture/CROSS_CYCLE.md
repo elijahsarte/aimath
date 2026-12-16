@@ -178,3 +178,9 @@ including the swapped product when the left root has codegree two.
 CrossFamily.exact_corner_cycle gives the exact pebbling number
 under the stated local partition and matching hypotheses. Standalone
 Lean passed with warnings fatal and standard axioms.
+
+OpenAI Codex completed the restarted full gate with
+python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_build.py.
+It exited zero after checking 36 base modules, 174 named results,
+31 support-six plans, 309 antipodal plans and source integrity.
+The Cross extensions have separate standalone and supplemental checks.

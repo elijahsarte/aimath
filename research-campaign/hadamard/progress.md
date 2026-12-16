@@ -845,3 +845,11 @@ The dual keys are committed in e333c95. python3 -B isolate27.py match
 completed on all 23,722 walk refinements and leaves 753, down from
 785 after local capacities. The four-isolate degree-four dual part
 drops to 15 combinations. Informal and exact Python only.
+
+### Paired mask realization — OpenAI Codex
+
+448cc67 records the full 753-refinement matching screen. The new
+pair_masks27.py implements exact simple-graph existence for two
+marked isolate sets with specified neighbor types. Independent brute
+enumeration agrees on 3,876 small profiles. Informal proof in
+pair_masks27.md. The order-23 effect remains to be measured.

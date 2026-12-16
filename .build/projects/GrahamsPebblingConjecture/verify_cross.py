@@ -27,7 +27,13 @@ def verify():
             raise ValueError(key)
         names.extend(re.findall(r"^theorem\s+(\S+)", src, re.M))
         graph.add(key, *re.findall(r"^import (Cross\w+)", src, re.M))
-    if len(modules) < 67 or len(set(names)) < 128 or not {
+    if len(modules) < 73 or len(set(names)) < 143 or not {
+        "stock_prepend", "six_edge_middle_stock", "six_edge_middle_empty",
+        "corner_four_stock", "corner_square_stock",
+        "corner_triplet_credit", "corner_two_triplets", "matched_square_ceiling",
+        "matched_square_saving_one_full", "cycle_eighteen_corner_budget",
+        "corner_odd_fiber_budget",
+        "cycle_spread_weighted", "cycle_rotated_budget",
         "CrossFamily.exact_codegree", "CrossFamily.odd_two", "CrossFamily.dense",
         "CrossFamily.exact_pair_corner_cycle", "CrossFamily.exact_corner_cycle",
         "CrossLayers.centered", "CrossFamily.exact_sharper_cycle", "CrossFamily.spaced", "CrossFamily.long", "CycleMatch.short",

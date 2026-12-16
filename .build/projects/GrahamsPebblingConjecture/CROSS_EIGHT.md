@@ -185,3 +185,5 @@ The same `corner_grid.py` replay checks the two routes together.
 with eight holes or at most one full triple, and the order-18
 scalar alternatives. All five theorems passed pinned Lean with
 warnings fatal and the standard axioms.
+`CrossSplitStock.lean` formally verifies the separate four-pebble
+delivery and the combined eight-pebble route under the same gate.

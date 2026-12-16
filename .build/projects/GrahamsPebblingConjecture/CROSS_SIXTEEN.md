@@ -159,6 +159,9 @@ the cyclic interfaces with both far layers cliques. The proof
 uses the informal rotations and the routing and counting
 arguments above. The Python replay verifies the component
 formula on 3,547 finite allocations and checks 27,182 bounded
-pair budgets.
+pair budgets. `CrossOddFiberBudget.lean` verifies the bounded
+arithmetic implication under pinned Lean with warnings fatal and
+the standard axioms. The graph reduction and parity routing
+proof remain informal.
 This extends the special family and leaves the unrestricted
 Graham conjecture open.

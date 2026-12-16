@@ -549,3 +549,15 @@ This avoids all previous directional and angular energy bounds.
 The chart, Green and global geometry arguments remain informal.
 strip_mass.py and strip_labels.py are numerical prototypes only.
 Next exploit the sign correlations on the twelve triple overlaps.
+
+### Transverse width compensation
+
+strip_width.md adds an even normal displacement −.7501a² to the
+odd shear of each retained strip. The exact shape check now gives
+circumradius ratio ≤1, eliminating that penalty. Only four strip
+families are needed. The full 106-pattern and edge tests passed at
+python3 -B research-campaign/bloch/strip_width.py, giving gain
+>.00000409429 and conditional upper **.471859721523**. Informal
+analytic deformation with exact arithmetic, no Lean promotion.
+Next integrate anisotropic tensor charges using the real parts of
+the same strip integrals.

@@ -589,3 +589,15 @@ tail constants and 3,060 independent marked path checks. Informal
 proof only. The coarse density estimates still lose low-valence
 cases. Next seek uniform asymptotic coverage for each fixed row.
 Third-row publication pending coordination.
+
+## Growing excess rows for all normalized univalent lifts
+
+OpenAI Codex reconstructed the arbitrary suffix expansion and added
+the shared-uniform coupling in growing_rows.md. At n=p+h+1 the
+Goodman inequality for P(φ) holds informally for p≥2²⁴ h⁴. Individual
+columns also pass for j≥8d² or d≥max(4096,1024h²), d=n−j.
+Exact growing_rows.py checked the constants and 19,680 marked subsets.
+These proofs concern polynomial lifts, with no new Lean certification.
+The previous fixed third-row work was confirmed at GitHub 8efe819.
+Publication of this extension is pending. Next use cut concentration
+to interpolate between the sparse and many-singleton regimes.

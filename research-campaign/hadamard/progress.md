@@ -512,3 +512,15 @@ from lone.py excludes both. Together with the asymmetric case this
 forces a nontwin exterior 3 in any realization of this domain.
 A full inverse-cloning search remains necessary for nonterminal
 matrices. Informal argument and exact Python, pending publication.
+
+### One inverse step excluded for the uniform cross
+
+For the seven and −5 with uniform −1 cross products, all 3006
+terminal representatives have nonsquare determinant. Now every
+matrix reaching one by a single maximum clone is also excluded.
+Run python3 -B research-campaign/hadamard/disjoint_level.py.
+The partial support search over those roots gives 16121 inverse
+candidates counting repetitions, with zero square determinants.
+The maximum-clone tie check is unnecessary for nonsquares. This
+shows at least two strict maximum clones would be required.
+Informal deduction with exact Python evidence, pending publication.

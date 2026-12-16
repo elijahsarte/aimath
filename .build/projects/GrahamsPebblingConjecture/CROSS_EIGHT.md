@@ -181,3 +181,7 @@ triples, and a solved target is forbidden, so at most one of the
 eight triples is full. This forces at least seven zero entries,
 and `2(L_a+L_b)≤4n−5` still implies the same three-unit saving.
 The same `corner_grid.py` replay checks the two routes together.
+`CrossSquareCharge.lean` formally verifies the ceiling estimates
+with eight holes or at most one full triple, and the order-18
+scalar alternatives. All five theorems passed pinned Lean with
+warnings fatal and the standard axioms.

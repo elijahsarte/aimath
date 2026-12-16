@@ -577,3 +577,15 @@ Exact singleton_paths.py passed both finite ranges and 8,184 direct
 path checks. Neither general p-valent functions nor higher rows follow
 yet. Next investigate signed path expansions at n=p+3 and beyond.
 Publication pending coordination.
+
+## Third excess row at large valence
+
+The second-row milestone was confirmed remote at c6d1cd0.
+pair_paths.md now treats n=p+3 for every complex univalent polynomial
+lift at p≥79. Pair insertion pays for the two negative terms on paths
+with enough singletons. A separate test uses the all-singleton term
+for small degree gaps. Exact pair_paths.py passed the finite ranges,
+tail constants and 3,060 independent marked path checks. Informal
+proof only. The coarse density estimates still lose low-valence
+cases. Next seek uniform asymptotic coverage for each fixed row.
+Third-row publication pending coordination.

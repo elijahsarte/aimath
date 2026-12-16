@@ -613,3 +613,17 @@ The new credit is >.00000016447355, giving conditional upper
 **.471858874174** under reflected_bridge.md. The weak Poisson test
 argument of disk_credit.md is informal. No new Lean claim. Next use
 test disks crossing edges to capture changes of normal flux.
+
+### Crossing edges with Poisson test disks
+
+edge_credit.py certifies exact incidence matches by reflection-word
+relations and prices thirteen real polynomial test functions on
+each selected edge disk. Combining disjoint incircles and edge disks
+gives credit >.00000020138575 and conditional upper **.471858856757**.
+The analytic argument is informal under reflected_bridge.md. See
+edge_credit.md. No new Lean claim. A radial-only edge calculation
+yielded just .000000129925, below the incircle credit. Next resolve
+more radial modes to approximate the normal flux jump, then optimize
+the amplitudes jointly with these corrections. Previous published
+checkpoints on research/five-codex include c6d1cd0 for local_price
+and ca498a1 for disk_credit.

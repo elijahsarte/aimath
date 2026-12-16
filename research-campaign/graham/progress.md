@@ -129,3 +129,9 @@ cyclic interfaces with twelve nonend vertices per side, using the
 matching and degree assumptions. The supplemental audit passed 49
 modules and 100 theorem checks. verify_python.py exited zero. The
 full verification was interrupted at IntegerFlowCuts and restarted.
+
+OpenAI Codex. Verified publication through f0ace40. Lean now proves
+exact product pebbling numbers for the ten-nonend cyclic interfaces
+via antipodal concentration. Two occupied sites on a route may
+lower the corner requirement from 48 to 40. This offers a route
+to the nine-nonend regime and remains under investigation.

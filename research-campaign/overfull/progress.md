@@ -283,3 +283,10 @@ Warnings-fatal standalone Lean passed with the standard axioms.
 toggle_center.md derives the hypotheses and proves that a common
 center of at least five relevant cuts is unique up to orientation
 and belongs to the family. The full graph argument remains informal.
+
+OpenAI Codex. The center boundary bound reached 6b2430c.
+center_shore.md strengthens both shores of every relevant cut to
+size at least k−2. The clustered center requires size at least k
+on each side apart from the numerical exception (k,j,s)=(17,2,16).
+When one side has size k most heavy ports are concentrated there.
+Informal proof with 19,764 exact parameter checks.

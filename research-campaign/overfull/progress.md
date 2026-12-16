@@ -194,3 +194,9 @@ absorb_star.md forces a larger odd set with strictly smaller deficit
 and independent complement. For j=1 the only surviving graph is
 itself tight. Arithmetic endpoints through j=1000 passed in Python.
 Proof informal. Next study the independent low-degree complement.
+
+SignedPath.lean passed standalone Lean 4.37.0-rc1, warnings fatal
+with only propext, Classical.choice and Quot.sound. It proves the
+alternating signed endpoint identity for arbitrary lists, the
+three possible balances for unit signs, and the absorption deficit
+identity. The graph decomposition and its application remain informal.

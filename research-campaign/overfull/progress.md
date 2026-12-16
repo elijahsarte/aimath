@@ -256,3 +256,9 @@ transversal.md demonstrates an integrality obstruction invisible
 to all nonnegative weighted tests on abstract profiles. Exact
 Python cover of 10,395 pairings by 26 cuts. Graph realizability
 of restrictive cut systems remains open.
+
+OpenAI Codex. Published transversal example a43280c. New close_cuts.md
+rules out that cut family in the actual critical-star regime. Relevant
+cuts have diameter two up to orientation and five or more admit a
+common one-toggle center. Informal proof plus exact endpoint checks.
+Next reduce simultaneous split constraints around that center.

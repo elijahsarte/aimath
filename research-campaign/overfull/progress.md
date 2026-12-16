@@ -136,3 +136,8 @@ GitHub d703185 has the single-miss argument. SingleMiss.lean now
 verifies the final balanced inequalities from R+b ≤ r at this improved
 threshold. Standalone pinned Lean passed with warnings fatal and
 only the standard three axioms. The fan deduction remains informal.
+
+partial_group.md changes the identity of the single partial group,
+raising the informal exterior range to k ≤ 4q²(q−3) for q ≥ 6.
+Exact Python passed 19990 endpoint checks. Two partial groups with
+prescribed overlap are the next obstruction. Interior gluing remains.

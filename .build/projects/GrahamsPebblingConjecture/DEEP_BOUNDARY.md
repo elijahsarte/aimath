@@ -37,3 +37,35 @@ pairs and a source with minimum cut two. Exactly 54 order-nine failures
 allowed three distinct final neighbors, the rest allowed two. All eight
 order-nine test profiles at roots with minimum deep cut three passed.
 This finite observation does not prove the threshold three in general.
+
+## Three final neighbors suffice without a connectivity condition
+
+ThreeLong asks for three distinct possible final neighbors along
+three-edge routes from each deep vertex. The routes may share their
+first intermediate. ThreeLong.odd proves that E above any ordinary
+bound p suffices for two at this root. Thus three_long_chain proves
+the product bound with every partner admitting exterior chains at
+all targets, including the order-equal case.
+
+In a reachable failure the available four or five pairs leave at most
+three even positions outside the root. Every possible final neighbor
+of each pair source is empty. Thus there are five pairs, exactly three
+even sites outside the root and the same three final neighbors at
+every source. Two distinct sources using different intermediates for
+the same final would spend only six pebbles to deliver one, leaving p.
+Consequently every used intermediate is adjacent to every source.
+
+GatePrune gives an assembly using at most one shared intermediate
+singleton per pair. Indeed a subtree joining at such an intermediate
+can use its resident singleton and a pair already in the subtree,
+transported directly. Reserve three pairs. The stock remaining has
+mass at least p and just two pairs. If there are three intermediates,
+one is unused in this shortened delivery. The reserved pairs and
+that singleton can then make another delivery.
+
+OrderFork treats two intermediates by a parity potential with three
+exceptional final sites and two intermediates. OrderBypass and
+OrderPay handle one intermediate by integral flow. A failed flow
+again gives a parity obstruction of size at most five outside the
+root. SharedEnds assembles these cases. The three-final theorem
+does not settle the two-final case or arbitrary partners.

@@ -20,6 +20,12 @@ def replay():
     # by simplicity is 19; realize it with deficits (11,0,...,0).
     for r in range(1, 18):
         assert r * (18 - r) >= 17 > 11
+    # Under the ambient order bound and oddness, every possible shore
+    # size is in this range. Its induced edge count is overfull by 3.
+    for r in range(19, 32, 2):
+        e_twice = 17 * r - 11
+        assert e_twice % 2 == 0
+        assert e_twice // 2 - 17 * (r // 2) == 3
     r = 19
     deficits = [11] + [0] * (r - 1)
     degrees = [17 - x for x in deficits]
@@ -27,8 +33,9 @@ def replay():
     assert max(degrees) <= r - 1
     assert graphical(degrees)
     assert sum(degrees) == 17 * r - 11
-    print("odd r<19 excluded; r=19 degree sequence graphical:",
-          sorted(degrees), "sum", sum(degrees))
+    print("all odd r=19..31 are overfull by 3 edges;")
+    print("r=19 local degree sequence is graphical:", sorted(degrees),
+          "sum", sum(degrees))
 
 
 if __name__ == "__main__":

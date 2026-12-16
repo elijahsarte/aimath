@@ -46,10 +46,21 @@ Consequently
 Writing r=|R|, simplicity gives r(18−r)≤11. Handshaking gives
 17r−11 even, hence r odd. For 1≤r≤17 the left side is at least
 17, so r≥19. Under the ambient n<51 and exterior order at least
-three, r≤31. The exception is not eliminated: at r=19 the residual
-degree sequence (17 repeated 18 times, 6 once) is graphical by the
-Erdős–Gallai inequalities. The exact replay in exception17.py checks
-these arithmetic and graphical claims. Thus any graph-level attack
-on this exception can start from a forced K_16 shore with exactly
-11 crossing edges and a 17-regular-on-S residual shore of odd size
-19 through 31.
+three, r≤31. The local degree constraints alone are realizable at
+r=19: the residual degree sequence (17 repeated 18 times, 6 once)
+is graphical by Erdős–Gallai.
+
+However, R itself is overfull. Its induced edge count is
+e(R)=(17r−11)/2, while its odd-set threshold is
+17(r−1)/2. The difference is exactly three. Thus under the
+no-overfull-set hypothesis of the converse proof, the numerical
+exception is impossible. This removes the exception to the claim
+that both shores of a clustered center have size at least k. The
+replay in exception17.py checks the arithmetic for all odd sizes
+19 through 31 and the Erdős–Gallai test showing why the local
+degree constraints by themselves did not suffice.
+CenterShore.lean now formally proves the residual odd-set inequality
+for odd r≥19 and combines it with the scalar center-shore bound to
+eliminate the exception under the residual no-overfull capacity,
+with warnings fatal and only the standard Lean axioms. The graph
+equality-to-structure deduction remains informal.

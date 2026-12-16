@@ -298,13 +298,18 @@ graph-to-inequalities argument remains informal.
 
 ### Numerical shore exception narrowed structurally
 
-For the surviving parameter exception (k,j,s)=(17,2,16), equality
-in the established shore inequalities forces a K16 shore, exactly
-11 crossing edges, and deficiency zero on the other shore R. Hence
-each R vertex has degree 17 inside S and
-Σ(17−deg_R)=11. Simplicity and parity force |R| to be odd and at
-least 19; the ambient order bound gives |R|≤31. This does not
-eliminate the case: the r=19 residual degree sequence is graphical.
-exception17.py checks the inequalities and Erdős–Gallai criterion
-exactly. The graph-level obstruction beyond this forced structure
-remains open.
+For the apparent exception (k,j,s)=(17,2,16), equality in the
+shore inequalities forces a K16 shore, 11 crossing edges, and
+deficiency zero on the other shore R. Every R vertex then has
+degree 17 inside S and e(R)=(17|R|−11)/2. Since |R| is odd, R is
+overfull by exactly three edges. This contradicts the no-overfull
+hypothesis of the converse proof and removes the only exception to
+the k-sized center-shore bound. The r=19 local degree constraints
+are graphically realizable in isolation, so the global overfull
+test is essential. exception17.py checks the arithmetic on every
+odd |R| from 19 through 31 and the Erdős–Gallai local example.
+`CenterShore.lean` formally proves the arithmetic implication for
+odd residual orders at least 19 and combines it with the center-shore
+scalar theorem to eliminate the exception under the residual
+no-overfull capacity. Warnings fatal; standard axioms only. The
+equality-to-structure graph deduction remains informal.

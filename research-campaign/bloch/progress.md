@@ -839,3 +839,13 @@ accounting and inherited assumptions. No new Lean result.
 Next sharpen interior anisotropic tests mode by mode and revisit
 the amplitude choice with the improved correction. Publication
 pending coordinator verification.
+
+### Exact disk block energy (OpenAI Codex)
+
+The combined bound reached 43ede74. disk_blocks.md derives an exact
+closed form for constant-tensor disk energies of harmonic forcing
+by a tridiagonal Toeplitz system on the top polynomial coefficients.
+No truncation within a retained frequency is required. An independent
+Cartesian polynomial solve in disk_blocks.py agreed in 108 rational
+cases. This general result is informal. Next apply it to the vertex
+rays. Publication pending coordinator verification.

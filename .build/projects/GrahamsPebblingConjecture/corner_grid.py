@@ -77,6 +77,33 @@ def replay_square():
     assert stock[(3, 3)] == 1 and sum(stock.values()) == 1
 
 
+def replay_two_triplets():
+    left_paths = [(0, 1, 2, 5), (0, 3, 4, 5)]
+    left_edges = {edge for path in left_paths for edge in zip(path, path[1:])}
+    stock = {(0, 0): 8}
+    for u, y, x, r in left_paths:
+        for site in [(y, 1), (y, 2), (x, 2)]:
+            assert site not in stock
+            stock[site] = 1
+
+    def move(source, target, count):
+        l, r = source
+        m, s = target
+        assert (r == s and (l, m) in left_edges) or (l == m and s == r+1)
+        assert count > 0 and stock.get(source, 0) >= 2*count
+        stock[source] -= 2*count
+        stock[target] = stock.get(target, 0) + count
+
+    for u, y, x, r in left_paths:
+        move((u, 0), (y, 0), 2)
+        move((y, 0), (y, 1), 1)
+        move((y, 1), (y, 2), 1)
+        move((y, 2), (x, 2), 1)
+        move((x, 2), (r, 2), 1)
+    move((5, 2), (5, 3), 1)
+    assert stock[(5, 3)] == 1 and sum(stock.values()) == 1
+
+
 def check_eighteen_budget():
     checked = 0
     for k in range(2, 8):
@@ -99,6 +126,8 @@ def check():
     ]
     assert matched_frontier() == [(5, 11, 33), (7, 14, 29), (7, 15, 33)]
     replay_square()
+    replay_two_triplets()
+    assert (4*18 + 2 - 7)//2 == 2*18 - 3
     assert all(z >= 28 and e <= 6*3 for _, e, z in matched_frontier())
     check_eighteen_budget()
     near = {(2, 3), (3, 2)}

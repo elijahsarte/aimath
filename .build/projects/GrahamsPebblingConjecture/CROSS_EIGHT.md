@@ -166,4 +166,18 @@ singleton lower bound gives equality.
 
 `corner_grid.py` exactly replays the 12 batches of moves and
 checks the scalar alternatives over 1,222 integer mass profiles.
-The full graph deduction remains informal.
+`CrossSquareStock.lean` formally checks the 28-pebble route with
+pinned Lean, warnings fatal and the standard axioms. The full graph
+deduction remains informal.
+
+## Two disjoint triples need only eight at the corner
+
+For a fixed right pair, two fully occupied matching triples
+`(y,b),(y,a),(x,a)` suffice when the corner holds eight. Spend four
+per triple by sending two pebbles to `(y,w)`, then one through
+each of its three occupied sites and onward to `(r,a)`. The two
+arrivals can be combined. Distinct matching edges supply disjoint
+triples, and a solved target is forbidden, so at most one of the
+eight triples is full. This forces at least seven zero entries,
+and `2(L_a+L_b)≤4n−5` still implies the same three-unit saving.
+The same `corner_grid.py` replay checks the two routes together.

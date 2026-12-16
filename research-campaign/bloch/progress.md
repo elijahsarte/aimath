@@ -712,3 +712,12 @@ projection off 153 smooth modes. spectral_modes.md gives the informal
 argument. spectral_modes.py verified the rational comparison, including
 adaptive chart-tail bounds. The conditional upper is **.471856469152**.
 No Lean claim. Next resolve the residual jump with a radial basis.
+
+### Polynomial interface jumps (OpenAI Codex)
+
+The 16 residual kink tests of kink_basis.md improved the conditional
+upper to **.471856464146**. The initial π enclosure failed on the
+sixth pivot. After a Machin refinement kink_basis.py verified all
+pivots and energy comparisons exactly. Analytic assumptions remain
+informal. Next replace the spectral divisor on each edge by a direct
+integral with the local metric.

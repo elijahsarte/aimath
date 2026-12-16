@@ -490,3 +490,13 @@ This does not contradict Goodman because valence is not asserted.
 Exact lift_limits.py passed 894 obstructions. Next study p=2 or
 use additional lower information beyond row magnitudes.
 Publication pending coordination.
+
+## Typical real lifting
+
+typical_lift.md proves all rows for parameter two with any typical
+real factor, and parameter three when its representing variance is
+at most two. This includes degree-three complex polynomials of any
+normalized real-coefficient univalent φ. Exact typical_lift.py passed
+300 budgets and 5340 discrete moment cases. Informal proof. Next
+seek a structural replacement for the reciprocal derivative budget
+at higher p. Publication pending coordination.

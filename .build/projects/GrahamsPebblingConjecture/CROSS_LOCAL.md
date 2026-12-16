@@ -233,3 +233,35 @@ The standalone checks extend beyond the prior 31-module replay.
 
 OpenAI Codex reran verify_cross.py with the order-eight coverage
 required. All 36 modules and 80 named theorem axiom checks passed.
+
+## Both factors can have diameter three
+
+OpenAI Codex. CrossCube.lean passed standalone Lean. At a layered
+target suppose an eight-vertex set containing both ends admits a
+spanning three-cube, expressed as the crown on four indices. Require
+each B vertex outside the set to touch an A vertex outside it.
+The core preserves odd bounds by crown_four_partner. Outside A
+vertices touch t and outside B vertices touch z, so the existing
+extension theorem applies. The alternate degree test in
+CrossLayers.cube guarantees the exterior neighbor by counting.
+CrossFamily.exact_cube allows either the cube test or codegree two
+at each partner root independently.
+
+For examples start with two sides each containing an end and k
+other vertices. Within each side join all pairs, deleting the edge
+between labels 1 and 2 when k≥5. Join the nonends across sides by
+disjoint alternating cycles covering all nonends. The ends have
+distance three. Every other nonadjacent pair has two common
+neighbors, since for a nonedge between nonends across sides at
+most two of the four witnesses were lost, and within a side the
+deleted edge has at least k−1 witnesses. An alternating six-cycle
+and the two ends give the cube for either exceptional root. All
+remaining cycles lie entirely outside that core. When an edge is
+deleted in a side, its endpoints and the opposite end form an
+independent triple, precluding a partition into two cliques.
+
+cross_cube_examples.py checked the graph hypotheses for 22 left
+and 23 right examples, giving 506 products of orders 96 through
+2800 (range endpoints). This is a Python instance check. The
+generic implication is formal. The cube argument does not supply
+a six-cycle when both interfaces consist of longer cycles.

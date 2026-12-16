@@ -636,3 +636,12 @@ giving conditional upper **.47185884911** under reflected_bridge.md.
 The derivation in radial_credit.md is informal. No new Lean claim.
 Remote five-codex observed at 8efe819. New publication pending.
 Next replace the coarse spectral constant by a finite trace bound.
+
+### Exact trace and mixed-face price rebates (OpenAI Codex)
+
+trace_credit.py passed exact spectral checks for 106 masks and harmonic
+moments on 78 mixed faces. The unused price rebate exceeds .00000087948277,
+giving conditional upper **.471858432079** under reflected_bridge.md and
+the assumptions in trace_credit.md. This gain comes mainly from the
+same-sign rotated shears. No new Lean result. Next integrate the price
+rebate on corner disks and reoptimize amplitudes.

@@ -298,3 +298,34 @@ normalized square root 663468750, neither admitting even a single
 column, and one terminal square at 664062500 with 30 possible sums.
 Its block moment equation fails the mod-three span test. The next
 case is a seven disjoint from every negative five.
+
+## Disjoint 7 and −5 force a common negative-one endpoint, 2026-12-16
+
+**For each −5 edge disjoint from the seven, one endpoint has product
+−1 to both endpoints of the seven.** Thus the vertices of common
+product −1 cover every −5 edge. This informal proof uses the preceding
+mixed exclusion and exact computation. The mixed work was committed
+at f678146. This development awaits publication.
+
+For fixed edges 7 and −5, express the four cross entries in row-major
+order with the seven first. The mixed exclusion restricts each cross
+entry to −1 or 3. Independent swaps of either edge leave seven orbits.
+Run python3 -B research-campaign/hadamard/disjoint_shift.py to see the
+preliminary trace inequalities and
+python3 -B research-campaign/hadamard/disjoint_residual.py for the
+decisive enumeration. The same four-row descent and residual test as
+above apply. The 36 allowed attachment types have first two entries in
+{−1,3} and last two in {−5,−1,3}. Cloning on the exterior remains legal
+even if there are other −5 edges in that exterior, because cloning sets
+the chosen edge to 3 and preserves the alphabet. An exclusion at
+terminal level therefore implies an exclusion for all matrices with
+the fixed four rows' mutual products.
+
+Only three patterns have any terminal matrices at the threshold.
+They are (−1,−1,−1,−1), (−1,−1,−1,3), (−1,3,−1,3), with respectively
+5710, 69, 2150 surviving signed attachment lists after ordering equal
+blocks. These counts include possible symmetries. Each pattern has a
+column consisting entirely of −1. An exact maximum over these relaxed
+terminal classes would strengthen the cover recurrence for independent
+additional −5 edges. No square criterion is assumed for the terminal
+matrices, and signs realizing them have not been inferred.

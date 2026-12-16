@@ -214,3 +214,11 @@ conditional on the previous star reduction. python3 -B port_orbit.py
 verified 2,520 states over six small actions. Next study the frozen
 labels and the graph induced outside the forbidden endpoint set.
 Previous verified remote checkpoint 19d47b1.
+
+OpenAI Codex, 2026-12-16. hole_screen.md gives an uncolored graph
+test using the sum of excess interior deficiencies at heavy-pair
+neighbors. Exact Python compared 13,104 sorted minima with direct
+incidence enumeration. The graph proof remains informal. Next impose
+color compatibility among deleted incidences and remaining frozen holes.
+Published orbit reduction on research/five-codex at 16c5502
+(the orbit commit is 392e731).

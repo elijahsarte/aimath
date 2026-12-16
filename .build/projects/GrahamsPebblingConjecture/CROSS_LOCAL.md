@@ -99,3 +99,30 @@ Lean checks with warnings fatal and standard axioms. The product
 theorem is CrossFamily.dominate. The example argument is informal.
 cross_pool.py checks 580 exact local optima and 51 strict double-star
 parameter comparisons.
+
+## Fractional covers with singleton costs
+
+OpenAI Codex. CrossFamily.fractional permits a finite indexed list
+of neighborhoods with nonnegative integer weights. Require each
+vertex covered to weight at least q>0. A singleton center with no
+neighbors selected costs max(0,4L+8−n). Other neighborhoods cost
+max(0,8L+12−n). Multiply the fixed part of the test and the available
+budget by q, and use the sum of weighted costs. This gives the
+rational fractional relaxation by clearing denominators. The Lean
+proof sums the individual charge inequalities with multiplicities
+and compares with q times the total charge. Standalone pinned Lean
+passed with warnings fatal and only the three standard axioms.
+
+cross_fractional.py checks a strict separation of the tests.
+The graph has two triangles joined by all edges except a perfect
+matching, and a seventh vertex joined to the first triangle. At this
+vertex the integral cost for n=16 is eight. Half of each center
+neighborhood on the first triangle together with the free target
+neighborhood costs six, covering all three opposite vertices. The
+other roots cost four. For p=9 the budget is six. An initial example
+without the edges of the second triangle failed at the outer roots.
+The final graph actually has pebbling number seven by exhaustive
+Python search at seven (12,012 rooted cases) and the standard
+all-singletons lower bound. The script also checked 35,035 rooted
+cases at nine. Thus the example separates sufficient tests at a
+nonminimal threshold and does not settle the sharp product there.

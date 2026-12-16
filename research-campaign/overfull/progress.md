@@ -159,3 +159,8 @@ minimal counterexample and a conditional near-tight gluing test.
 Balance makes every exceptional class miss exactly three vertices.
 Local Hall checks passed under Python, no formal gluing claim.
 Next allow exceptional matchings to cover saturated exterior vertices.
+
+parity_exchange.md extends the informal exterior theorem to gap one
+for k≥24 under degree and odd-set bounds. It uses a different core
+choice and parity optimization of tip stubs. Python passed 1351100
+endpoint budgets. Small orders and gap zero remain. No Lean claim.

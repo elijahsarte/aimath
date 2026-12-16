@@ -500,3 +500,13 @@ normalized real-coefficient univalent φ. Exact typical_lift.py passed
 300 budgets and 5340 discrete moment cases. Informal proof. Next
 seek a structural replacement for the reciprocal derivative budget
 at higher p. Publication pending coordination.
+
+## First-row reduction for typical factors
+
+typical_columns.md proves all rows at p=4 for complex polynomials
+of a normalized real-coefficient univalent φ. In every parameter p
+it covers P(φ) vanishing after constant removal to order at least
+p−max(floor(11p/20),floor(p/2)+1). A first-row test pays the
+reciprocal tail using a Schur complement or area. Exact Python
+passed 6774 finite tests and 4356 offset checks. Informal proof,
+no Lean claim. First failed test at p=5,k=4. Publication pending.

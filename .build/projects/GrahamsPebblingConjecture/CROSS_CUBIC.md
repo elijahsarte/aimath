@@ -71,3 +71,10 @@ triangle or use two twins and a third vertex sharing two different
 edges with their original, both impossible. cross_weights.py checks
 this example exhaustively and the rectangle formula through size 40.
 Sharpness concerns the six-cycle guarantee only.
+
+CrossCharge.lean passed the pinned standalone Lean gate with warnings
+fatal and only standard axioms. It proves the scaled star and empty
+rectangle estimates and the final size implication. The graph double
+count and equality classification remain informal. The existing
+verify_python.py suite also passed, including all three antipode runs.
+The new cross scripts were run separately.

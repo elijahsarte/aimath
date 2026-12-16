@@ -672,3 +672,14 @@ passed in compensated_kernel.py, including the four signed comparisons.
 See compensated_kernel.md for the informal argument. Further work
 could exploit the exact imaginary and real variation of the derivative
 kernel instead of bounding each term. Publication pending coordination.
+
+## Infinitesimal path law
+
+OpenAI Codex obtains independent internal cuts of probability 2/3 in
+the unsigned logarithmic path law by differentiating the reversed
+transfer at exponent zero. The resulting informal bounds give the
+high columns d≤p/18 at p≥864 and the entire row n=p+1+h for
+polynomial lifts at p≥288h. log_paths.py passed exact rational
+checks. See log_paths.md. No Lean verification of this extension.
+The kernel loss still dominates short exponents. A direct estimate
+of the divided difference A could help. Publication pending coordination.

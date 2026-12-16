@@ -347,3 +347,12 @@ value minus M(h−x)(y−h)/2, valid for every common rotation. Using
 horizontal neighbors gives over .4488683, vertical over .4488339.
 Both exact checks passed in python3 -B research-campaign/bloch/bridges.py.
 The application to the full conditional cover is pending.
+
+The complete current evaluator replay passed at **.44858** via
+python3 -B -u -c 'from weighted_cover import *; refined(Q(".44858"))'
+from research-campaign/bloch. This target now runs by default. Of
+1,162 interior cells, 160 needed price refinement (258 nodes), then
+five needed longer interpolation (14 nodes), and one needed the final
+curvature bound. None remained. The printed minimum .4485800290559992
+occurred near v=.9. This supersedes .448575 conditionally and does
+not require the independent bridges.py argument. No Lean claim.

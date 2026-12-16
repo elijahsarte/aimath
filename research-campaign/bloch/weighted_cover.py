@@ -59,4 +59,4 @@ def refined(target):
 
 
 if __name__=="__main__":
-    refined(Q('.448575'))
+    refined(Q('.44858'))

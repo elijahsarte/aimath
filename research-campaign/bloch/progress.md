@@ -330,3 +330,11 @@ falls below .448571. Multiplication by a quadratic gives over .44858304
 and a quartic gives over .44858305218. See weighted.md for the informal
 argument. These are conditional single-node estimates. Extending them
 uniformly remains open. No Lean claim. Pending coordinated publication.
+
+Weighted coverage reached conditional **.448575** on all 1,512 cells
+in python3 -B research-campaign/bloch/weighted_cover.py. Of the 1,162
+interior cells 154 needed refinement using 243 corners, then none
+remained. The weakest cell was [1/80,1/40] × [0,1/10]. This run used
+the quadratic multiplier with two rounding operations in the recurrence.
+A follow-up replay with the quartic-capable evaluator's one extra unit
+of rounding allowance is underway. No new formal certification.

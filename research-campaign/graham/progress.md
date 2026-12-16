@@ -46,3 +46,9 @@ last neighbors. Two choices still admit Lemke failures at order equality.
 The exact finite deep_cuts.py inventory is separate from Lean. Next extend
 the partner family by asymmetric vertex additions and seek prism seeds
 that work when the base fails the odd property. General Graham remains open.
+
+GitHub research/graham-codex verified through f203ca1, including 64ca03c
+on unequal crowns. TWO_CLIQUES.md derives an informal partner criterion
+for two cliques with a removable cross six-cycle. Exact Python finds
+6713 of 7343 witnesses at cross minimum degree two on four active
+vertices per side. The other 630 cases need another argument.

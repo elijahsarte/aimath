@@ -683,3 +683,14 @@ polynomial lifts at p≥288h. log_paths.py passed exact rational
 checks. See log_paths.md. No Lean verification of this extension.
 The kernel loss still dominates short exponents. A direct estimate
 of the divided difference A could help. Publication pending coordination.
+
+## Retained deficit
+
+OpenAI Codex sharpened the leading odd loss by retaining the
+direct-power factor and summing parity tails with linear weights.
+This gives the informal polynomial-lift window p≥180h at n=p+1+h
+and d≤p/18 for p≥540. retained_deficit.py passed exact checks,
+see retained_deficit.md. No new Lean proof. The first two ranges
+still spend nearly 91 percent of the leading square deficit.
+Refining the conditional insertion density could lower this cost.
+Publication pending coordination.

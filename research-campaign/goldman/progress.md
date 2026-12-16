@@ -401,3 +401,14 @@ passed the missing-constant and reserve checks plus the earlier
 root, 1,000 endpoint and 567 radial comparisons. Informal
 analytic proof. Finding such a value remains a restriction.
 Publication pending central coordination.
+
+## A divided-difference recurrence beyond small first derivatives
+
+The Euler derivative identity of euler_kernel.md proves all rows
+for P exp(pT) with |T₁|≤1.30 and n|Tₙ|≤.06 for n≥2, without
+any root radius or valence assumption. Exact euler_kernel.py
+passed the endpoint and induction constants and 3,276 separate
+row checks. Informal proof. The higher coefficient condition
+is not known from valence. A next question is to exploit the
+opposite signs in the kernel recurrence for correlated λₙ.
+Publication pending central coordination.

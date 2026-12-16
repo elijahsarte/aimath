@@ -71,3 +71,9 @@ d((d−1)(d−2)+2)/2 and includes equality for odd d. At degree four
 a 16 by 16 incidence example defeats the cycle test. CrossCharge.lean
 verifies arithmetic only, using the pinned cache. Next seek a partner
 proof for doubled incidence graphs without a cross six-cycle.
+
+Published through 1502d13. CROSS_TOKENS.md gives a direct informal
+ordinary and odd proof at the distinguished root for minimum-two
+layered graphs with ≥4 vertices in the layer next to the antipode.
+No clique edges needed there. Exact matching searches and local
+token checks passed. A product analogue is still missing.

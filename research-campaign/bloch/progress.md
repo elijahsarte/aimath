@@ -424,3 +424,15 @@ The printed minimum .4486006397231762 is near t=.001, v=.05.
 The independently checked shifted() returns exactly .4486006, hence
 the combined conditional candidate rises to **.4486006**. The short
 paired.py wrapper repeats both calculations. No Lean promotion.
+
+### Two orthogonal Green modes
+
+harmonic.md and python3 -B research-campaign/bloch/harmonic.py
+replace the prior six-disk loss by **>.005019**. The key is to use
+the central and three adjacent flat faces to control the derivative
+norm on a larger disk and to retain a first harmonic orthogonal to
+the constant test in the threefold invariant weight. The resulting
+conditional upper is **.471861431508**. The exact rational checks
+passed after correcting an initial square-root rounding expression
+that failed its own upward-bound assertion. This is conditional on
+the same geometry and analytic assumptions, with no Lean promotion.

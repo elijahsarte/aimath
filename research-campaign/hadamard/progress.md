@@ -571,3 +571,26 @@ the earlier grouped search for a seven touching a negative five.
 
 Therefore any seven and −5 must have uniform −1 cross products.
 Informal deduction with exact Python, pending publication.
+
+### A seven excludes all negative fives
+
+Both normalized Gram matrices of an order-23 record candidate
+obey the following implication separately. If a seven occurs,
+every other off-diagonal pair has product −1 or 3.
+
+Indeed the earlier exclusions leave only a single −5 with
+uniform −1 cross products. Run python3 -B
+research-campaign/hadamard/disjoint_full.py. From the 3006 terminal
+representatives computed by disjoint_metric.py the partial support
+and updated adjugate search accepts 12930, 4319 and 54 further
+representatives at depths one, two and three, then terminates.
+None of the 20309 determinants is square. The order-21 deletion
+bound is the earlier disjoint_match.py bound for this core. Only
+identical labeled matrices are memoized via the strict lower
+triangle, with fixed diagonal 23. For each accepted inverse move
+the maximum clone is checked explicitly.
+
+This completes all seven-with-−5 cases. The remaining domains
+are a single seven with binary exterior and no seven at all.
+This is an informal argument with exact Python certificates,
+pending publication. It does not settle the maximum determinant.

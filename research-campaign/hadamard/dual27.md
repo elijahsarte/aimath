@@ -58,3 +58,32 @@ The result agrees with the original walk28.splits enumeration.
 These assignments are necessary data only. They need not come from
 graphs. Replay python3 -B dual27.py and python3 -B dual_walk27.py.
 No Lean claim.
+
+## Two further moments
+
+For each list assignment compute the centered neighbor residual
+exactly within each degree class. In the notation of joint_four.md
+with det G=N and q=Nc, put
+
+    Hᵢ = 16 ( t Σ sⱼ² − (Σ sⱼ)² ),
+
+where sⱼ is the sum of neighbor entries of q at vertex j in a
+degree-i class of size t. This is tN² times the sum of squared
+residuals on that class. Thus the earlier inverse bounds now apply
+with exact endpoint sums Hᵢ/(t(24±4i)). Multiply through by a common
+multiple to compare against N²δ. The endpoints add across classes.
+
+Two additional quantities are also additive across classes. The
+neighbor lists give the entries of y and Cb exactly, so require
+
+    yᵀy = dᵀRd,     yᵀCb = xᵀRd.
+
+Both follow from R=ZZᵀ, C=ZᵀZ and RZ=ZC. For the right sides
+the original row neighbor lists suffice. On the dual side each
+degree class may discard repeated choices with the same four values
+(two inverse bounds and two moments). Run python3 -B dual_pair27.py.
+In table order above, the exact numbers of distinct five-entry
+keys are 721, 312, 882, 109, 52, 511. The numbers of distinct first
+three entries drop only for the third profile, from 19 to 18. This
+constructs a necessary signature set and does not assert that any
+matching pair of graphs exists.

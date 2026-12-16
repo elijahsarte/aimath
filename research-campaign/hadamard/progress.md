@@ -833,3 +833,8 @@ separate transpose compression that works also at degree five.
 Exact dual27.py and dual_walk27.py enumerate six profiles, with walk
 counts independently checked against walk28.splits. Next compare
 the two axes using xᵀRd=yᵀCb and both squared norms. Informal only.
+
+The degree-five compression first appeared in f8a056a. Exact
+dual_pair27.py constructs five-entry dual keys including yᵀCb
+using the exact residual variance for each neighbor multiset.
+This combines the two axes without imposing degree four on the dual.

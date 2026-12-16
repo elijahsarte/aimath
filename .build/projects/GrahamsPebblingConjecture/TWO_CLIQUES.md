@@ -49,3 +49,20 @@ covered indices. Swapping sides at covered indices gives a spanning
 crown. For three indices the required cross edges form a six-cycle.
 The standalone pinned Lean check passed with warnings fatal and
 only the three standard axioms. The combinatorial census is Python.
+
+## Two remaining models
+
+The exact cross_minima.py reduction leaves just **two** sufficient
+test graphs for all 630 failed masks. There are 90 labelled minimal
+failures, 72 eight-cycles and 18 pairs of disjoint four-cycles.
+For each mask the program checks containment of a minimal failure,
+and canonizes these by permuting rows, sorting columns and allowing
+transposition. Integers encode the four bits of a column, so
+(3,5,10,12) is the eight-cycle and (3,3,12,12) the pair of squares.
+
+Adding edges preserves the partner conclusion by OddPartner.map.
+At covered vertices the cross-neighbor theorem already applies.
+Each model has an automorphism interchanging the two sides (reflect
+each even cycle through opposite edge midpoints and exchange the
+distinguished points). Thus one distinguished target in each model
+suffices. Neither remaining partner assertion has been established.

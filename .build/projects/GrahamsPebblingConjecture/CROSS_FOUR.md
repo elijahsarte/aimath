@@ -57,3 +57,8 @@ eight and remainder at most seven prove the claim. Otherwise:
 Each previously reserved delivery adds at most four to the bound.
 Apply the capped-sum proof as before. cross_four.py checks 229625
 arithmetic endpoints. These checks do not certify the routing.
+
+CrossFour.lean passed standalone Lean 4.37.0-rc1 with warnings
+fatal and only standard axioms. Pebbling.cross_credit_four certifies
+the conditional product theorem from the new per-root credit and
+ratio. Its hypotheses keep the graph routing explicit.

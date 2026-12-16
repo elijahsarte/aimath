@@ -90,7 +90,7 @@ def energy(weights,p,w,l,values):
     return ((x+y)*mass/2+(y-x)*real/2-b*imag*((-1)**o)).hi()
 
 
-def pair_price(weights,p,q,w,u,l):
+def pair_price(weights,p,q,w,u,l,*,rescale=False):
     left,err1 = half(weights,p,w,l)
     right,err2 = half(weights,q,u,l)
     allowance = max(err1,err2)
@@ -113,10 +113,17 @@ def pair_price(weights,p,q,w,u,l):
     force += sum(pay(kink[k],v,k[0]+1) for k,v in d.items())
     price = energy(weights,p,w,l,L)+energy(weights,q,u,l,R)
     assert price>=0
-    return max(Q(0),2*force-price)
+    original = max(Q(0),2*force-price)
+    if rescale and force>0 and price>0:
+        # Trial multiplied by force/price. Round the certified credit
+        # down before summing to avoid multiplying large denominators.
+        v = force**2/price
+        assert v>=original
+        return max(original,Q(v.numerator*SCALE//v.denominator,SCALE))
+    return original
 
 
-def tests(weights):
+def tests(weights,*,rescale=False,translated=False):
     weights = tuple(weights)
     records = {}
     lab = labels(records)
@@ -126,7 +133,10 @@ def tests(weights):
     center = {k:credit(weights,v,16)/caps[k] for k,v in records.items()}
     pairs = {}
     for p,q,w,u,l in edges():
-        raw = pair_price(weights,p,q,w,u,l)
+        raw = pair_price(weights,p,q,w,u,l,rescale=rescale)
+        if translated:
+            from side_disks import side
+            raw += side(weights,p,q,w,u,l)
         for j in range(3):
             for sign in (-1,1):
                 def image(v):

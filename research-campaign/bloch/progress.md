@@ -742,3 +742,13 @@ illustrates a limitation of the surrogate model, which omits closure
 selection and nonlinear tensor energy. No new Lean or analytic
 bridge verification. Next test unused space on active edges.
 Publication pending coordinator check.
+
+### Disks translated along each edge (OpenAI Codex)
+
+For each selected edge retain its .433 midpoint disk, optimizing
+the trial by one scalar, and fit two .107 disks at offsets ±.54.
+See side_disks.md. Exact Python replay of optimized_metric.py
+gave correction above .000001186465583 and conditional upper
+**.471856433441**. The reflected bridge is still informal.
+Next reduce the translated disks' Cauchy error by integration
+and allow larger radii. Publication pending coordinator check.

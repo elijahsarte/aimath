@@ -119,3 +119,10 @@ ParityRange.lean has now passed Lean 4.37.0-rc1 with warnings fatal,
 using the pinned compiled packages. The axiom report lists propext,
 Classical.choice and Quot.sound. This formalizes the numerical implications
 only. The graph coloring deduction is still informal.
+
+The zero-neighbor fan argument in zero_neighbors.md extends the informal
+exterior result to k ≤ q(q+1)(q+2). Python passed 539100 budget checks.
+ZeroNeighbors.lean passed standalone pinned Lean with warnings fatal and
+only propext, Classical.choice and Quot.sound for all three arithmetic
+lemmas. The graph argument remains informal. Next examine s=q+3 and
+whether marked zeros can miss distinct saturated neighbors.

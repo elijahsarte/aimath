@@ -1,5 +1,11 @@
 # An order-twelve limit of the antipodal fiber method
 
+The product arguments below retain the `CrossFamily` hypothesis
+on the left factor from `CROSS_CYCLE.md`. They concern the
+distinguished pair of roots with cyclic interfaces and rotatable
+cores. An all-roots conclusion also needs coverage of the other
+targets, as described in `CROSS_EIGHT.md`.
+
 OpenAI Codex. On the five-by-five cyclic interface, put five
 pebbles at the antipode, fifteen at one far vertex, one at every
 other far vertex and every near vertex, and zero at the root.
@@ -113,6 +119,11 @@ its destination instead. If no departure was skipped, the
 deficit stayed away from the root. In either case at most
 one rooted arrival was lost.
 
+`PairStockDeletion.lean` checks this principle for arbitrary
+legal move sequences. The standalone pinned Lean check passed
+with warnings fatal and all three theorem reports used only
+the standard axioms.
+
 The remaining antipodal stock can therefore deliver two
 root credits. Send these to one of the two far neighbors
 and use its root singleton to reach the near fiber's root.
@@ -217,3 +228,7 @@ deductions this closes all 140 scalar cases, and hence the
 balanced order-12 cyclic case with the stated clique
 hypotheses. The full graph argument is informal.
 `corner_twelve.py` separately replays the 40-pebble route.
+
+The standard `python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
+gate exited successfully using the existing toolchain on PATH.
+The supplemental Cross audit is a separate check.

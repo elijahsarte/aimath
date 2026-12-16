@@ -298,3 +298,28 @@ tied exit bins and subdivide only those where the competing prefix
 changes a tier. New files await coordinated publication to research/five-codex.
 
 Publication confirmed on GitHub research/five-codex at f202430, including Goodman 08e24f2 and Bloch f202430.
+
+### Complete stretch replay and integrated projection bounds
+
+The previous uncommitted stretch.py passed python3 -B
+research-campaign/bloch/stretch.py. The 1,512 original cells split into
+350 covered by the antipodal rectangle (73 rational intervals) and
+1,162 interior cells, with 1,428 distinct interior corners. Circular
+pricing left 149 weak cells at **.44857**. The analytic, tangent and
+conditional dual updates on their 240 corners resolved all of them
+before the longer interpolation loop. The printed minimum was about
+.44857183558443. The exact asserted threshold is .44857. This raises
+the conditional lower candidate from .4485655, with the prior shifted
+branch at .4486 and threshold .44860164. No unconditional endpoint or
+Lean promotion is asserted.
+
+The new mean_angle.md derivation integrates the excess above one
+against the angular Jacobian before applying concavity of acosh.
+python3 -B research-campaign/bloch/mean_angle.py passed exact checks
+on 8,192 bins and all 27 face cases with coefficient below 1.053063,
+giving the tighter conditional upper candidate **.471861432018**.
+An early development run reused the depth counter and erroneously lost
+two tiers. The corrected version keeps the variables distinct and
+asserts nontrivial lower checks on all three masses. The conditional
+assumptions in mirror.md remain necessary. Next focus on the shared
+interior corner t=49/8000, v=13/20. Pending coordinated publication.

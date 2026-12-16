@@ -53,3 +53,10 @@ If a checkpoint cannot be committed and published, pause all mathematical
 work until publication succeeds. Resume only after independently verifying
 the remote refs. A local commit or bundle alone is insufficient. Use only
 authorized GitHub credentials and never put their values in files or logs.
+
+### Research attribution
+
+Credit new research produced by OpenAI Codex to OpenAI Codex in the
+research notes and Git author field. Preserve existing contributors'
+attribution and commit history. Use command-scoped Git identity settings
+so the shared checkout retains its configuration.

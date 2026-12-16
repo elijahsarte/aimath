@@ -21,7 +21,8 @@ def picks(counts,left):
         for l in picks(counts[1:],left-k):yield [k]+l
 
 def star(m,rows,s,q,t):
-    assert m>4
+    center_degree=rows[-1][0]
+    assert center_degree in (4,5) and m>center_degree
     ct=Counter(x for x in rows if x[0] in (1,2,3))
     d=[i for i,j in rows]
     f=[Q(1,24-4*i) for i in d]
@@ -38,22 +39,22 @@ def star(m,rows,s,q,t):
         h=w[-1]-sum(b*k for b,k in zip(w,d))/m
         return w,[w[l]+h+Q((i==l)*m-1,4*m) for l in range(22)]
     mat={}
-    for pick in picks(list(ct.values()),4):
+    for pick in picks(list(ct.values()),center_degree):
         ix=[rows.index(z)+j for z,a in zip(ct,pick) for j in range(a)]
         A=[]
         for i in ix:
             if i not in mat:mat[i]=column(i)
             A.append([mat[i][1][l] for l in ix]+[q[i]+q[-1]-t])
         A.append([q[l]+q[-1]-t for l in ix]+[s])
-        for i in range(4):
+        for i in range(center_degree):
             assert A[i][i]>0
-            for j in range(i+1,5):
+            for j in range(i+1,center_degree+1):
                 h=A[j][i]/A[i][i]
-                for k in range(i+1,5):A[j][k]-=h*A[i][k]
+                for k in range(i+1,center_degree+1):A[j][k]-=h*A[i][k]
         if A[-1][-1]<0:continue
-        beta=[0]*4
-        for i in reversed(range(4)):
-            beta[i]=(A[i][-1]-sum(A[i][k]*beta[k] for k in range(i+1,4)))/A[i][i]
+        beta=[0]*center_degree
+        for i in reversed(range(center_degree)):
+            beta[i]=(A[i][-1]-sum(A[i][k]*beta[k] for k in range(i+1,center_degree)))/A[i][i]
         qq=[v-sum(mat[j][0][i]*b for j,b in zip(ix,beta)) for i,v in enumerate(q)]
         dd=[j-(i in ix) if i!=22 else 0 for i,j in enumerate(d)]
         yield ix,qq,dd,A[-1][-1]

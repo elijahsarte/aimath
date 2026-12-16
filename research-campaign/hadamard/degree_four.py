@@ -14,7 +14,8 @@ def opts(k,par):
     if k==0:return [(0,0)]
     return sorted({(h+2*z*z-z,s+z) for h,s in opts(k-1,par) for z in range(-5+1-par,7,2) if h+2*z*z-z<=46})
 def states(c):
-    a=[10,12,15,20,30]
+    assert 1 <= len(c) <= 6
+    a=[240//(24-4*i) for i in range(len(c))]
     m=sum(i*t for i,t in enumerate(c))//2
     x,y,z=[sum(w*t*i**j for i,(w,t) in enumerate(zip(a,c))) for j in range(3)]
     z+=60*m
@@ -29,7 +30,7 @@ def states(c):
             if cost>left:break
             r=a[d]*(4*s-c[d])
             yield from visit(d-1,left-cost,L+a[d]*(8*cost+c[d]),F+r,K+d*r,[(cost,s)]+row)
-    yield from visit(4,m,0,0,0,[])
+    yield from visit(len(c)-1,m,0,0,0,[])
 if __name__=='__main__':
     for k in range(1,24):
         total=Counter(m-h for c in profiles(k) for m,h,row in states(c))

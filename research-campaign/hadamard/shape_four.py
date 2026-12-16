@@ -14,9 +14,10 @@ def cases():
 
 
 def shapes(m,r,ix,qq,dd,b,vs,count):
-    w=lcm(*(v.denominator for v in qq))*(m-4)
+    residual_edges=m-len(ix)
+    w=lcm(*(v.denominator for v in qq))*residual_edges
     kinds=sorted((t,d,z,u,i) for (d,z,u,i),t in Counter((j,int(v*w),u,i) for j,v,(i,u) in zip(dd,qq,r) if j).items())
-    t=sum(k*d*z for k,d,z,u,i in kinds)//(m-4)
+    t=sum(k*d*z for k,d,z,u,i in kinds)//residual_edges
     weights=[[(x[2]+y[2]-t)**2 for y in kinds] for x in kinds]
     upper=3*b*w*w
     den=upper.denominator
@@ -53,7 +54,7 @@ def solve(mat, rhs):
 def project(r,ix,kinds,edges):
     # Add zero residual degrees and the center.
     zero=Counter(r[i] for i in range(22) if r[i][0]==(i in ix))
-    K=kinds+[(t,0,0,u,i) for (i,u),t in zero.items()]+[(1,0,0,r[-1][1],4)]
+    K=kinds+[(t,0,0,u,i) for (i,u),t in zero.items()]+[(1,0,0,r[-1][1],r[-1][0])]
     n=len(K)
     L=[[0]*n for _ in K]
     for i,j,e in edges:

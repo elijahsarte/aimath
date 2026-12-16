@@ -919,3 +919,17 @@ with a weighted adjacency quadratic form on the other.
 Exact checks passed 32 seeded sign matrices and 98,304 graph and
 type instances. Distinct-neighbor bounds improved the upper
 interval in 91,297 cases. No new order-23 exclusion by this test.
+
+### One degree five and subcubic remainder (OpenAI Codex)
+
+The fourth Gram moment was published in cc96445. The unique
+degree-five row case forces a binary transpose and leaves 237
+star configurations. Exact one_five.py and audit_five.py checks
+passed, the latter verifying 923 explicit inverse vectors.
+The degree-four residual and dual regressions reproduce the
+published counts. The low-edge replay shape_five.py excludes
+20 edges because the dual zero-label degrees cannot meet the
+count forced by the squared norm of Zv. The remaining edge
+counts are 17, 21, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35.
+At 17 edges 119 projected pairings survive the previous dual
+obstructions. See one_five.md. Exact Python with informal proof.

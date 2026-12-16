@@ -436,3 +436,24 @@ conditional upper is **.471861431508**. The exact rational checks
 passed after correcting an initial square-root rounding expression
 that failed its own upward-bound assertion. This is conditional on
 the same geometry and analytic assumptions, with no Lean promotion.
+
+Harmonic.lean passed the coordinator's pinned 4.37.0-rc1 targeted
+Lean check with warnings fatal. The three theorems tail, six_disks
+and comparison each report only propext, Classical.choice and
+Quot.sound. They formally prove an arithmetic tail bound, a two-test
+variational deduction of the .005019 saving and a cleared upper
+comparison. The moment estimates, quadratic variational inequality
+and global analytic inputs remain assumptions. This does not
+formalize the Bloch inequality.
+
+### Reflection sign and inradius iteration
+
+New reflection_gain.md uses the flat midpoint reflection equation
+to show h₃>0 after a four-step inradius bootstrap. Both moment
+numerators benefit from this sign. python3 -B
+research-campaign/bloch/reflection_gain.py passed the crossing,
+area, quadratic-field and loss checks. Saving >.007896 gives the
+conditional upper **.471861431215** with the normalized mirror and
+development hypotheses. This proof is informal. It uses the same
+two-test mechanism as Harmonic.lean with sharper inputs and does
+not upgrade the formal endpoint.

@@ -412,3 +412,14 @@ row checks. Informal proof. The higher coefficient condition
 is not known from valence. A next question is to exploit the
 opposite signs in the kernel recurrence for correlated λₙ.
 Publication pending central coordination.
+
+## Formal Euler recurrence step
+
+The coordinator verified EulerKernel.lean with the pinned Lean
+toolchain and warnings fatal. All three axiom prints list only
+propext, Classical.choice and Quot.sound. The formal result
+propagates the cleared real recurrence comparison from the prior
+row to the next. Construction of the generating functions, the
+initial range and the transfer to analytic coefficients remain
+informal. Euler kernel notes and Python work reached checkpoint
+fe70cfc. Lean publication pending central coordination.

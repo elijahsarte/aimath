@@ -594,3 +594,21 @@ This completes all seven-with-−5 cases. The remaining domains
 are a single seven with binary exterior and no seven at all.
 This is an informal argument with exact Python certificates,
 pending publication. It does not settle the maximum determinant.
+
+### Lean checkpoint for the matching reduction
+
+Matching.lean passed the targeted pinned Lean 4.37.0-rc1 check
+with warnings fatal. All three axiom prints list only propext,
+Classical.choice and Quot.sound. HadamardResearch.coverElimination
+and belowRecord formally prove the linear elimination and the final
+strict comparison for the three matching cases, assuming the clone
+identity, the penalty at z=28/23 and the worst numerical caps.
+The integer A is the shorter attachment column evaluated in the
+adjugate quadratic form of the deletion. HadamardResearch.commonCenter
+proves that a nonempty loopless symmetric graph with neither a
+disjoint pair nor a triangle is a star.
+
+These formal statements are conditional. The determinant identities,
+bounds and exhaustive enumerations establishing the hypotheses in
+this application remain informal arguments with exact Python checks.
+Publication pending.

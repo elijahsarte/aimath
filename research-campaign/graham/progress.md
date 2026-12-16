@@ -77,3 +77,8 @@ ordinary and odd proof at the distinguished root for minimum-two
 layered graphs with ≥4 vertices in the layer next to the antipode.
 No clique edges needed there. Exact matching searches and local
 token checks passed. A product analogue is still missing.
+
+Verified research/graham-codex through 2c1c188. Order eight is the
+sharp threshold in the two-layer minimum-two theorem including
+unbalanced sizes. TokenBudget.lean passed all four arithmetic checks
+with standard axioms. The routing remains informal.

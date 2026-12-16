@@ -814,3 +814,14 @@ cubic Taylor terms in the regular-value comparison for a
 conditional upper of **.471856240817**. See corner_disks.md.
 No Lean or unconditional assertion. Next exploit three vertex
 rays in every active tile. Publication pending coordinator check.
+
+### Anisotropic angular identity (OpenAI Codex)
+
+Terminal supports reached 87b6f9d. The new angular_tensor.md
+lemma shows that the integrated squared complex gradient of an
+interior Poisson trial depends only on frequency one. This improves
+the tensor cap to (3C+1/C)/4 on full disks. angular_tensor.py
+passed 961 exact ordered mode pairs and checked a uniform factor
+above 1.0005414 on the active tile credits. The general identity
+is informal. Next combine this improvement with the extra interior
+supports. Publication pending coordinator verification.

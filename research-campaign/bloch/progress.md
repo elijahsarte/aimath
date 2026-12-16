@@ -994,3 +994,21 @@ closed in the target. At the 10⁻¹² grid point
 passes the full 508-row nonlinear gate; the next grid point and the
 .449 ceiling have no feasible affine center. This certifies the
 sampled affine gate threshold, not a theorem about Bloch's constant.
+
+### Unequal endpoint affine optimum (OpenAI Codex)
+
+`unequal_affine_center.py` passed the 508-arc exact replay at
+**.448602291402**, with vertical offset .05361929585 and horizontal
+offset zero. This adds .000000162532 to the symmetric-margin affine
+optimum. Concavity of the capped endpoint function and reflection
+reduce all affine competitors to vertical offsets. At .448602291403,
+arcs 112 and 269 fail at the same rational split and exclude opposite
+vertical half-lines. Target monotonicity gives the exact 10⁻¹² grid
+optimum through .449 for these sample values, curvature caps, and
+widths. `unequal_affine_center.md` gives the argument and replay command.
+
+This is a Python-verified interpolation gate under the shifted branch's
+analytic hypotheses. The next lower-bound step is to retune the
+complementary angular replay at the stronger threshold and identify
+cells requiring improved duals or interpolation. Lean promotion and
+publication are pending.

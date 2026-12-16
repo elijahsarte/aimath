@@ -100,6 +100,9 @@ def run(m):
                                graphic=5932, graphs=14657, checks=85)
     if m == 21:
         assert not results
+    if m == 25:
+        assert results == dict(stars=37, shapes=1691, duals=1634, walks=5861,
+                               graphic=5409, graphs=136143, checks=590)
     print(m, dict(results), flush=True)
     return results
 

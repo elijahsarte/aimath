@@ -1032,3 +1032,9 @@ performed 298,269 rational fallback checks and found no survivors.
 This excludes 24 edges under the documented informal graph
 reduction; the finite computation completed exactly. The remaining
 binary counts in the two-degree-four case are 25 and 27–35.
+
+OpenAI Codex. The exact 25-edge replay completed with 1,634 type
+matrices after the dual screen, 136,143 graph outputs and 590
+rational fallback checks. No graph survived. Under the informal
+graph reduction the remaining binary counts are 27–35. The
+nonbinary cases require a separate analysis. See `two_four.md`.

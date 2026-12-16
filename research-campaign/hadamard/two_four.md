@@ -113,3 +113,9 @@ outputs. The exact replay performed 298,269 rational fallback
 checks and found no survivors. Replayed with `python3 -X utf8
 two_four_low.py 24`; the graph reduction is informal and the
 finite enumeration is exact.
+
+At 25 edges, 37 full-star cases give 1,691 type matrices, of which
+1,634 pass the dual screen. There are 5,861 walk refinements,
+5,409 graphical refinements, and 136,143 graph outputs. The
+exact replay performs 590 rational fallback checks and reports
+zero survivors. Replay with `python3 -X utf8 two_four_low.py 25`.

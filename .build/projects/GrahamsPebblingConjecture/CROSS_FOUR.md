@@ -84,3 +84,32 @@ Both files passed pinned Lean with warnings fatal and standard axioms.
 Extraction of the cheap reserve, matching and counts for a general
 configuration are still informal. These are standalone checks outside
 the base audit.
+
+## Complete formal four-cost routing for layered roots
+
+OpenAI Codex. The earlier routing gap on this page is now closed
+for the explicit CrossLayers hypotheses. The graph has a partition
+into t, A, B, z (expressed by summation against every weight function).
+The edges from t to A and z to B must be present, B has at least
+two vertices, each b in B has at least two neighbors in A, and
+each a in A has a neighbor in B. Extra edges are allowed.
+
+CrossResidual and CrossPacking prove the cheap-free restrictions
+and Z≥2 directly by counting the disjoint empty neighborhoods of
+heavy sites. CrossGroups constructs the two successive maximal
+matchings by deleting pairs. CrossPlan and CrossRoute obtain the
+phase sizes and the exceptional second-stage inequality, and assemble
+the legal offers. CrossLayers and CrossLayerRoute reconstruct all
+stocks and prove the route at arbitrary configurations.
+
+CrossFamily requires each target either to admit these layers or
+to have at least two common neighbors with every nonneighbor other
+than itself. For order n≥8, CrossFamily.sufficient gives threshold n.
+CrossFamily.product gives product threshold np under the ratio at
+the start of this file for any partner of order m with sufficient
+threshold p≥m. CrossFamily.local_product gives the alternative
+joint-cap test in CROSS_LOCAL.md. No odd partner assumption is used.
+These standalone Lean 4.37.0-rc1 checks passed with warnings fatal.
+The three final theorems depend only on propext, Classical.choice
+and Quot.sound. They are outside the earlier 177-module audit.
+The unrestricted product conjecture remains open.

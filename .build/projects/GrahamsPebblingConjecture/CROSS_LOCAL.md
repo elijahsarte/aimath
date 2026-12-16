@@ -126,3 +126,23 @@ Python search at seven (12,012 rooted cases) and the standard
 all-singletons lower bound. The script also checked 35,035 rooted
 cases at nine. Thus the example separates sufficient tests at a
 nonminimal threshold and does not settle the sharp product there.
+
+## Direct transfers into the target fiber
+
+OpenAI Codex. CrossVertical.lean and CrossRebate.lean passed strict
+standalone Lean checks. Suppose n≥12. For each target t choose a
+subset S of neighbors in the partner. Take L=0 at t and on S,
+and individual pile caps elsewhere. A sufficient budget is
+
+    (n−1)m + 2(p−1) + Σ max(2L,6L+8−n) + 1 ≤ np.
+
+In a failing configuration the target fiber plus all pairs sent
+directly from S have mass below n. This is a separate possible play,
+so the original independent credit bounds still apply. In any
+selected neighbor the credit is at most one. For one credit the
+fiber mass M is at most n+3. Its pair count P satisfies M≤n+2P,
+so M−P≤n+1. Thus the base charge of four per credit can be reduced
+to two after using the target slack. The estimate does not assume
+the odd two-pebbling property. The unselected fibers pay the
+displayed correction. With no distant sites, the criterion becomes
+(n−2)(p−m)≥m−1.

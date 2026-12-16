@@ -604,3 +604,12 @@ Lean claim. Next capture the positive correction energy discarded from
 flux.md with test functions supported across deformed edges.
 
 Simpson checkpoint published at 619425f on research/five-codex.
+
+### Recovering positive energy in the comparison
+
+disk_credit.py passed in exact arithmetic. It uses sixteen harmonic
+modes per incircle and minimizes over possible collision partitions.
+The new credit is >.00000016447355, giving conditional upper
+**.471858874174** under reflected_bridge.md. The weak Poisson test
+argument of disk_credit.md is informal. No new Lean claim. Next use
+test disks crossing edges to capture changes of normal flux.

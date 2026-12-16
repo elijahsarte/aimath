@@ -735,3 +735,19 @@ regular case, cycle23.py leaves two of 88 cycle partitions after
 Fourier energy tests, both excluded by cyclic sign autocorrelation.
 The argument applies equally to columns. No Lean claim. Next target
 degree three or small departures from the regular case.
+
+### Subcubic exclusion at order 23
+
+Informal theorem in degree_three.md, with exact Python checks. If every
+off-diagonal row product is −1 or 3 and the graph of 3s is nonempty,
+some row has at least four such neighbors. The same holds for columns.
+No dual product hypothesis. This extends the degree-two result.
+Schur comparison by itself left 604 states over 270 of 1144 profiles.
+The centered edge variance and inverse residual reduce to three profiles
+after dual constraints. Isolate images exclude 19 and 27 edges, and
+the 22-edge profile forces a pendant cycle whose 213444 sign-block
+candidates all fail. Replayed degree_two.py, cycle23.py, degree_three.py,
+edge_energy.py, isolate.py and pendant_cycle.py with python3 -B. No new
+Lean certification. General order-23 maximality remains open here.
+Next investigate degree four using stronger incidence bounds or a
+small number of high-degree vertices. Publication pending coordinator.

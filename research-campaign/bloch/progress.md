@@ -775,3 +775,13 @@ gave correction above .000001308906178 and conditional upper
 unchanged, no Lean claim. Next test the exact metric energy for
 translated trials with the positive coefficient estimate.
 Publication pending coordinator check.
+
+### Positive majorant and true metric on both side disks (OpenAI Codex)
+
+Adaptive pricing reached 4f74275. The positive inverse coefficient
+estimate now permits radius .144 at every translated center.
+side_metric.py and side_metric.md give correction above
+.000001590118081 by exact Python and a conditional upper of
+**.471856242977**. The reflected chart argument remains informal.
+Next price interior gaps after selection. Publication pending
+coordinator verification.

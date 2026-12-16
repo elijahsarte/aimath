@@ -146,3 +146,23 @@ to two after using the target slack. The estimate does not assume
 the odd two-pebbling property. The unselected fibers pay the
 displayed correction. With no distant sites, the criterion becomes
 (n−2)(p−m)≥m−1.
+
+## One credit and odd two-pebbling
+
+OpenAI Codex. CrossTight, CrossLast, CrossTightRoute and CrossUnit passed
+standalone Lean with warnings fatal. For n≥12 the same hypotheses now
+suffice with
+
+    (n−1)m + (p−1) + Σ max(3L,7L+8−n) + 1 ≤ np.
+
+Indeed if M−P>n yet the route gives just one credit, M≤n+3.
+One pebble already at the root leaves enough for another delivery.
+With an empty root M≤n−1+2P, forcing P=2 and M=n+3. All other
+vertices have odd occupancy. A delivery costing at most three
+settles this case by subtraction. Otherwise all pairs lie on the
+last vertex, and two distinct intermediate vertices can relay
+through distinct occupied neighbors of the root. This proves
+CrossFamily.odd_two and permits the one-credit charge. For p≥m
+and n≥20 the new fee is nine per distant vertex reachable in two
+steps. At p=m the fee still prevents applying this test to a
+nonuniversal target. The general product conjecture remains open.

@@ -732,3 +732,17 @@ max(p−j,h)≤p/14 for p≥180. Rational scalar and cut checks passed.
 The worst signed range still costs over .99. Next use the actual
 missing count on exceptional paths to reduce that cost. No new
 Lean certification. Publication pending coordination.
+
+## Nonnegative Cayley numerators
+
+OpenAI Codex. cayley_positive.md gives every Goodman row from the
+(p)th coefficient alone for right-half-plane (p)-valent
+polynomials of degree (2p) with a nonnegative Cayley numerator.
+The trace constraint follows from the two large roots near the
+imaginary axis. The binomial comparison follows from covariance
+with a decreasing sequence of weights. Exact Python checked 1,930
+root profiles and 10,462 coefficient profiles. The analytic proof
+is informal and still requires the pole and numerator hypotheses.
+Next identify actual valence from the entire boundary-angle curve
+and investigate whether the covariance argument tolerates signed
+numerators. Publication pending coordination.

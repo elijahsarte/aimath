@@ -724,3 +724,11 @@ The informal polynomial-lift row improves to p≥80h. Exact scalar,
 cut DP and 19,803 normalization checks passed. No new Lean theorem.
 The high-column gap is now controlled by the large kernel cap when
 the inverse order is large. Publication pending coordination.
+
+OpenAI Codex. sign_caps.md, sign_caps.py and sign_rows.py use
+opposite signs of real phase loss and the exact insertion prefactor
+to obtain the informal polynomial-lift row p≥60h and high columns
+max(p−j,h)≤p/14 for p≥180. Rational scalar and cut checks passed.
+The worst signed range still costs over .99. Next use the actual
+missing count on exceptional paths to reduce that cost. No new
+Lean certification. Publication pending coordination.

@@ -175,3 +175,8 @@ sat_cover.md removes the input exterior degree restriction in
 triple_glue.md given a residual port cap K−3 and t≤K−2. The proof
 is informal. Exact Python checked 30885 failed matching instances.
 The remaining obstruction is a single tip carrying almost all ports.
+
+port_exchange.md uses balanced two-color swaps to remove the port
+cap and reach t≤K−1 for K≥7. Python passed 40590 matching endpoints
+and the odd-set budgets. Initial assignment and final triangle
+restrictions remain. No new formal gluing assertion.

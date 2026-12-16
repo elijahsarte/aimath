@@ -415,3 +415,12 @@ giving conditional upper **.471861431994**. The informal proof requires
 the specified reflected development and mirror assumptions, including
 the first-variation estimate. No Lean proof. Next optimize the disk
 radius and use a sharper central image area bound.
+
+The exact **.4486006** angular check now passed via
+python3 -B -u -c 'from bridge_cover import *; replay(Q(".4486006"))'
+in this folder. After first pricing 183 cells needed 287 corner
+updates, then 74 needed 142 bridged corner updates, then none.
+The printed minimum .4486006397231762 is near t=.001, v=.05.
+The independently checked shifted() returns exactly .4486006, hence
+the combined conditional candidate rises to **.4486006**. The short
+paired.py wrapper repeats both calculations. No Lean promotion.

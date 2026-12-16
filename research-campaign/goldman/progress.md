@@ -709,3 +709,10 @@ retain the falling numerator, and longer ranges use geometric tails.
 Exact scalar checks passed. Informal theorem only. The last range
 c=1 currently spends .995 or less. Next improve concentration by
 including exact missing-cut probabilities. Publication pending.
+
+OpenAI Codex. absorb_even.md and absorb_even.py eliminate the need
+to bound any positive-even loss via weighted Cauchy and give the
+informal polynomial-lift theorem p≥100h. Exact scalar and cut
+distribution checks passed. The largest signed loss bound is below
+.9. Next sharpen direct ratios with h-dependent estimates. No new
+Lean theorem. Publication pending coordination.

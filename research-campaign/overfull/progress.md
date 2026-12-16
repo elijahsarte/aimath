@@ -207,3 +207,10 @@ Python passed 28,863 size and 22,880 local completion tests. Pinned
 Lean with warnings fatal passed StarBudget.lean for the arithmetic
 only with the standard three axioms. Next investigate the simultaneous
 path constraints. Previous remote research/five-codex head c6d1cd0.
+
+OpenAI Codex derived the simultaneous endpoint exclusion and full
+even orbit of the movable ports in port_orbit.md. Informal proof
+conditional on the previous star reduction. python3 -B port_orbit.py
+verified 2,520 states over six small actions. Next study the frozen
+labels and the graph induced outside the forbidden endpoint set.
+Previous verified remote checkpoint 19d47b1.

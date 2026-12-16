@@ -68,3 +68,32 @@ strengthens CROSS_MATCHING.md and gives Graham with every odd partner
 at order. It does not establish the universal partner property here.
 cross_tokens.py checks finite budgets and the star classification
 through six sites. The proof is informal.
+
+## Sharp order threshold
+
+Replace m≥4 by **|A|+|B|≥6**, retaining minimum degree two. This
+is best possible because seven pebbles at z cannot reach t.
+Here are the changes needed when m is two or three.
+
+For ordinary d=1 there is still at least one singleton when H+b≤1.
+For d=2 now a=|A|≥6−m. Thus a+b≥4 unless m=3 and b=0, when
+the disjoint neighborhoods give a≥6. For d=3 use a+b≥6.
+
+For odd d>m+b, the star argument works unchanged for m=3 when the
+intersection graph is a star. In the triangle case any occupied A
+site takes a token from a neighbor, leaving the other two donors
+to supply a delivery. Any extra token similarly gives two arrivals
+from one donor while the others pair. Failure therefore requires
+a≥3, P=0, d≤4+b, contradicting P+d≥a+b+2.
+
+For m=2 both donors touch every A site. After activation there are
+at least T=2+P+floor((d−2−b)/2) tokens. If T=2 then P=0 and
+d≤3+b, forcing a≤1, hence at least three occupied A sites.
+If T=3 then P+d≤5+b, forcing a≤3 and at least one occupied site.
+Two tokens with two occupied sites, three with one, or four without
+any suffice. This completes the proof. cross_small.py checks the
+small-case budgets for up to fifty A sites and P,d≤7.
+
+In particular the two-clique family at active minimum degree two
+has both base bounds exactly when its order is at least eight,
+with no balance requirement on the two sides.

@@ -269,3 +269,9 @@ and symmetric difference arithmetic for all k≥6j+5, j≥2. Direct
 Lean 4.37.0-rc1 with warnings fatal passed with standard axioms.
 The graph-to-inequalities reduction and diameter-two family
 classification remain informal.
+
+OpenAI Codex. Lean arithmetic published at d1ad830. star_cuts.md
+reduces the one-toggle family to bounded circulations for each
+center split count and interval branch. Three algorithms agreed
+on 4,000 seeded profiles. This tests pairing for fixed frozen
+choices. Full interior edge coloring remains open.

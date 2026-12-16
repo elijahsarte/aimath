@@ -122,3 +122,9 @@ For k≥4 even a B vertex without credits can send one to A with
 help from z. Thus all deleted B neighbors in deleted A are paid,
 giving paid≥b−2 by expansion. These sharpened savings yield the
 new thresholds by cycle_paid. The generic implication is formal.
+
+OpenAI Codex reran the strict supplemental audit with the long-interface
+results required. All 49 modules and 100 theorem axiom checks passed.
+The standalone exact Python gate also exited successfully. The full
+build reached kernel verification of IntegerFlowCuts before the
+workspace interruption. That invocation has no completed audit record.

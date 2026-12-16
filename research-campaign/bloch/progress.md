@@ -891,3 +891,24 @@ and the gain exceeds .000011490168875. The conditional upper is
 amplitudes and transports the previously computed correction. The
 analytic dependencies remain the reflected bridge and flux. Next
 optimize the scaled amplitudes and the reference norm multiplier.
+
+### Branch load and shape constraints (OpenAI Codex)
+
+The first transport reached 98870be. vertex_variation.md derives
+the first variation as a sum of residues at branch vertices and
+shows finite-support affine perturbations cannot keep all original
+unit circumradius bounds. A quantitative version bounds the integral
+of the squared gradient by twice the patch area times the increase
+in squared radius. Exact rational local checks passed on 6,875
+radial model tests, 2,009 directions and 13,624 matrices of positive
+determinant. The graph-wide deformation argument remains informal.
+
+### Divergence-free comparison (OpenAI Codex)
+
+hodge_transport.md derives an energy subtraction from the transport
+error via disjoint compactly supported divergence-free tests.
+Exact comparisons over 672 incircles and the full upper replay
+passed with conditional upper **.471856231711** at the first
+transported amplitudes. The angular block argument remains informal.
+A scale sweep also located a different candidate. Its combined
+replay is pending.

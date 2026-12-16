@@ -612,3 +612,28 @@ These formal statements are conditional. The determinant identities,
 bounds and exhaustive enumerations establishing the hypotheses in
 this application remain informal arguments with exact Python checks.
 Publication pending.
+
+### Strict lower bound on a terminal descendant of a lone seven
+
+Start with a seven in a record candidate. All attachments and
+exterior edges are now binary. Repeatedly clone along an exterior
+3 with maximum determinant improvement, stopping when no strict
+improvement remains. Every such terminal descendant must have
+scaled square root strictly greater than 667000000.
+
+Run python3 -B research-campaign/hadamard/lone_threshold.py.
+The terminal enumeration and deletion check use the same
+enumerate_attachments routine as lone.py with four binary
+attachments. Of 11164 terminal classes, 4779 meet the upper
+cutoff. The inverse replay below these roots visits 19417,
+2588 and 7 further representatives at depths one, two and three.
+The support bound with two sevens still applies with one seven.
+Apply the updated adjugate formula with two fixed vertices.
+All six square representatives fail the mod-three moment test.
+For this test the implementation keeps the first two exterior
+vertices as extra singletons, a valid refinement of twin groups.
+
+This lower bound concerns the terminal descendant only, since
+the original normalized Gram need not be terminal. Larger roots
+remain to investigate. Informal argument with exact Python,
+pending publication.

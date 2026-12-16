@@ -457,3 +457,9 @@ conditional upper **.471861431215** with the normalized mirror and
 development hypotheses. This proof is informal. It uses the same
 two-test mechanism as Harmonic.lean with sharper inputs and does
 not upgrade the formal endpoint.
+
+The shifted branch now reaches the full current antipodal assumption
+value **.44860164**. python3 -B research-campaign/bloch/capped_shift.py
+passes all 256 exact interval comparisons at unchanged center .0981335i.
+This is shifted-only. The paired lower remains .4486006 pending the
+next complementary angular computation.

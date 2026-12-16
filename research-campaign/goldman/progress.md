@@ -953,3 +953,22 @@ passed 30 Rodrigues and Sturm profiles, 15,360 binomial weight
 comparisons, 6,720 rational coefficient checks and one rational
 two-preimage fiber. There is no new Lean verification. The full
 complex-phase family remains open. Publication pending coordination.
+
+## Complex quartic Möbius powers
+
+OpenAI Codex. `mobius_complex_quartic.md` extends the polygon
+valence calculation to complex $A,B$ in the closed unit disk and
+proves all bivalent Goodman rows for $((1+A z)/(1-B z))^m-1$
+when $2\le m\le4$. Both early terms enter a convex bound in
+$|C_2/C_1|$, with an endpoint test that includes $C_2=0$. A
+degree-20 bivalent binomial power gives $|C_3/C_1|=513/100>5$,
+so the first term alone fails in general. The opposite-phase
+examples already show failure of the second term alone.
+`python3 -X utf8 research-campaign/goldman/mobius_complex_quartic.py`
+passed 3,072 Gaussian-rational coefficient checks, 27 exact
+disk-image identities, three Sturm winding witnesses and 717 cubic
+rows beyond degree four. The cubic row holds in every degree under
+bivalence by the exact polygon criterion and the identity relating
+$C_3/C_1$ to $(C_2/C_1)^2$. Informal proof. No new Lean verification.
+The higher coefficient rows in degrees $m>4$ remain open here.
+Publication pending coordination.

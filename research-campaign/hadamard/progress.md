@@ -877,3 +877,12 @@ for the informal reasoning. Not yet applied to all order-23 cases.
 reduces 432 refinements to 183 with exact pairwise graph existence,
 excluding all four-isolate duals. See pair_masks27.md. The remaining
 dual has two or three isolates. Exact Python and informal only.
+
+### Degree-four transpose excluded — OpenAI Codex
+
+reverse27.py --degree-four and audit27.py passed with exact integer
+arithmetic. Neither degree-four dual profile admits simultaneous
+isolate graphs. Both remaining dual profiles have a unique vertex
+of degree five. reverse27.md describes the proof, corrected scaling
+and independent norm replay. The marked enumeration passed the
+small independent cycle check (24 orbits). No Lean claim.

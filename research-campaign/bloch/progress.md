@@ -664,3 +664,10 @@ is numerical, and the final integer amplitudes were checked by
 direct_price.py in exact arithmetic. No Lean promotion. The previous
 endpoint .471857881289 already used the full-face formula. Next apply
 the Poisson correction to this deformation.
+
+### Signed pricing with Poisson tests (OpenAI Codex)
+
+direct_correction.py passed the 106 trace checks and 70-mode edge
+tests. New conditional upper **.471856609051**, given the same
+informal assumptions. No new Lean assertion. The signed comparison
+alone was committed at 80b7d23. A simultaneous rescaling is underway.

@@ -60,3 +60,15 @@ Run python3 -B research-campaign/bloch/direct_price.py. The optional
 explore_price.py uses floating coordinate updates on the quadratic
 approximation and verifies its proposed amplitudes by direct pricing.
 The full comparison is informal and no Lean certification is claimed.
+
+## Correction step
+
+Recompute the disjoint incircle/edge tests from radial_credit.md for
+the same amplitudes. In direct_correction.py the 106-matrix trace check
+proves T≤1.011 I and ||T−I||≤.011 since the determinant is one. Thus
+the earlier Cauchy estimate using .025 remains valid. Divide the sum
+of squared pairings over Euclidean energies by 1.011, retaining the
+old error allowances. The correction energy exceeds .00000069913326.
+With the signed price this gives a conditional upper **.471856609051**.
+Run python3 -B research-campaign/bloch/direct_correction.py after
+direct_price.py.

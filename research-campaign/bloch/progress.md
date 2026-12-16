@@ -278,3 +278,21 @@ three distinct post-central axes, with all tiers conservatively active
 at the depth cap. Exact rational bins and matrix checks gave the
 conditional candidate **.471861432182** at t=.000464. No new Lean
 certification. Publication pending.
+
+### 2026-12-16 — twelve crossings with Bernstein projection bounds
+
+Recovered the five-project branch through confirmed GitHub checkpoint
+52db0dd, the sibling checkout's informal first lead, and the normalized
+right-inverse definition in BlochFresh/Core.lean. The previous conditional
+lower checkpoint .4485655 remains intact. The longer-axis stretch.py
+experiment is being replayed separately.
+
+The rational Bernstein projection argument and arctangent bin weight
+in bezier.md improve the conditional upper candidate to **.471861432040**
+at t=.000464. Run python3 -B research-campaign/bloch/bezier.py. All
+8,192 bins, 27 matrix cases, and the tier tests passed with exact
+comparisons. Gain is above .000000469234. This tightens the previous
+.471861432182 calculation. The geometric realization and analytic
+first-variation assumptions persist. No new Lean proof. Next isolate
+tied exit bins and subdivide only those where the competing prefix
+changes a tier. New files await coordinated publication to research/five-codex.

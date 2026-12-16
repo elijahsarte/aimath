@@ -16,6 +16,10 @@ def inspect(blocks,V):
     v,A=adjugate(G)
     assert v==V
     sizes=[1,1]+[s for s,x in blocks]
+    return inspect_column(G,V,A,sizes)
+
+
+def inspect_column(G,V,A,sizes):
     starts=[sum(sizes[:i]) for i in range(len(sizes))]
     groups=range(len(sizes))
     c=sum(s*(A[i][i]-A[i][i+s-1]) for s,i in zip(sizes,starts))

@@ -49,9 +49,13 @@ def groups(G,n):
 
 
 def predecessors(G,V,t,A):
-    n=len(data(t)[0])
+    return binary_predecessors(G,V,data(t)[1],A,True)
+
+
+def binary_predecessors(G,V,allowed,A,double_seven=False):
+    n=len(allowed[0])
     exterior=groups(G,n)
-    L = min(69,max(sum(row)+N for row in G))
+    L = min(69,max(sum(abs(z+1) for z in row) for row in G))
     for group in exterior:
         if len(group)<2:
             continue
@@ -62,7 +66,9 @@ def predecessors(G,V,t,A):
         # Bound the number of changed entries by two Cauchy inequalities.
         max_changes=0
         for k in range(1,N-1):
-            norm=min(L*k,k*(20+3*k)+min(8*k*(k-1)//2,16))
+            norm=L*k
+            if double_seven:
+                norm=min(norm,k*(20+3*k)+min(8*k*(k-1)//2,16))
             if 4*(V-20*gamma)*V*k*k<=5*room*norm:
                 max_changes=k
         if not max_changes:
@@ -95,9 +101,9 @@ def predecessors(G,V,t,A):
                                      f+count*(b+(count-1)*c+2*inc))
                 for i in p[:top]:
                     delta[i]=0
-        for x in data(t)[1]:
+        for x in allowed:
             delta[:n]=[(a-b)//4 for a,b in zip(x,G[v][:n])]
-            changed=sum(map(abs,delta))
+            changed=sum(z!=0 for z in delta)
             if changed>max_changes:
                 continue
             e=sum(a*z for a,z in zip(A[v],delta) if z)

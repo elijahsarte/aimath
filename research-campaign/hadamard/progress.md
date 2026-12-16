@@ -257,3 +257,44 @@ volume calculation. This leaves precisely the binary alphabet outside
 the two special edges. The mixed case still needs reverse cloning and
 a sign-factor obstruction. A lone seven with disjoint −5 edges remains
 a separate obstacle, as does the family with no sevens.
+
+## Complete mixed-core exclusion, 2026-12-16
+
+**A seven cannot touch a negative five** in either normalized Gram of
+an order-23 sign matrix at least as good as the record. Informal
+mathematical deduction with exact Python, pending publication. The
+previously uncommitted grouped.py, mixed_reverse.py and shared routines
+in lone.py and reverse.py were recovered. Running
+python3 -B research-campaign/hadamard/mixed_reverse.py completed the
+census. mixed_check.py pins that same run's exact counts for replay.
+
+Use the earlier mixed.py argument for binary exterior and its bound on
+the deleted matrix at size 21. In fact the normalized bound for 400
+times the 21-row determinant is 629515573, below the record. Keep all
+18 allowed attachments to the mixed triangle, so this test does not
+depend on the newer fourth-row restriction. The reverse.md argument
+applies verbatim to exterior pairs except that a change in a core
+attachment can give |zᵢ|=2. The support bound used here is different.
+At any partial assignment z₀ of z, zero outside assigned coordinates,
+Cauchy gives
+
+    V (z₀ᵀz₀)² = V (z₀ᵀz)² ≤ (z₀ᵀGz₀) f.
+
+This is necessary at each recursion node because the final f satisfies
+4(V−20γ)f ≤ 5(V−D)V. A nonzero single chosen coordinate also gives
+V ≤ 23f. The cost increment for changing c members of a twin class
+has self-term 23c+3c(c−1), with cross term from the already assigned
+coordinates. Equal-sized twin classes with identical entries to
+every index outside their union can be interchanged because all
+within-class off-diagonals are 3 and all between-class entries
+are constant. Select one source class up to these swaps. After
+fixing u,v, the remaining class swaps preserve both of them, so
+the counts of changed entries may be sorted. The maximum-clone and
+modular-column arguments are unchanged.
+
+At reverse depths 0,1,2,3 the accepted counts are 1678,5196,1605,26.
+Of 8505 visited representatives there are two depth-one squares with
+normalized square root 663468750, neither admitting even a single
+column, and one terminal square at 664062500 with 30 possible sums.
+Its block moment equation fails the mod-three span test. The next
+case is a seven disjoint from every negative five.

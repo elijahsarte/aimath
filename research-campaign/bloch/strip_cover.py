@@ -4,7 +4,7 @@ paths=('12','202','0101','021','1020','1201','2120')
 def move(V,i):
     z,s,o,b=V
     return *step(V[:3],i),b+n[(s+(-1)**o*i)%3]*((-1)**o)
-def labels():
+def labels(records=None):
     d={}
     for r,path in enumerate(paths,1):
         for sign in (1,-1):
@@ -29,6 +29,8 @@ def labels():
                         assert (abs(z.y*10**7-ty*S)+z.e*10**7)*2<S
                         l=d.setdefault((*coord,tx,ty),[set() for _ in range(3)])
                         l[j].add(sign*r)
+                        if records is not None and (k or not side):
+                            records.setdefault((*coord,tx,ty),[]).append((j,sign*r,W[:3]))
                     word.append(ctr(W[:3])[side])
                     W=move(W,word[-1])
     return d

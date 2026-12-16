@@ -592,3 +592,15 @@ reflected_bridge.md assumptions. See strip_simpson.md. No new Lean
 claim. The preceding tensor endpoint was published at adab733 on
 research/five-codex. Next localize the overlap penalties to the
 specific tiles where two or more shears actually meet.
+
+### Local tensor overlap costs
+
+local_price.py uses a separate scalar fee at each possible overlap,
+with all 106 exact activation checks and individual Simpson tile
+masses. This permits positive shear in family 5 and cheaper shear in
+family 3. See local_price.md. Exact Python passed, gain >.00000572559089,
+conditional upper **.471858951782** given reflected_bridge.md. No new
+Lean claim. Next capture the positive correction energy discarded from
+flux.md with test functions supported across deformed edges.
+
+Simpson checkpoint published at 619425f on research/five-codex.

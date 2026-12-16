@@ -565,3 +565,15 @@ Bonferroni and central Dyck heights. Exact inverse_deficit.py
 passed 185 height checks and 49 direct inverse tests. Informal
 proof. Near-Koebe behavior and lower input remain obstacles.
 Publication pending.
+
+## All complex univalent polynomial lifts through the second excess row
+
+singleton_paths.md proves the sharp n=p+2 row for every polynomial
+of degree ≤p in an arbitrary normalized univalent map. This informal
+result needs no lower-valence hypothesis. The inverse Loewner expansion
+has independent internal cuts. Inserting a singleton absorbs all but
+a small negative part, controlled by the first moment of the driver.
+Exact singleton_paths.py passed both finite ranges and 8,184 direct
+path checks. Neither general p-valent functions nor higher rows follow
+yet. Next investigate signed path expansions at n=p+3 and beyond.
+Publication pending coordination.

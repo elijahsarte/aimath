@@ -463,3 +463,12 @@ value **.44860164**. python3 -B research-campaign/bloch/capped_shift.py
 passes all 256 exact interval comparisons at unchanged center .0981335i.
 This is shifted-only. The paired lower remains .4486006 pending the
 next complementary angular computation.
+
+### Twelve more disjoint test disks
+
+wings.md and wings.py add two off-center disks per second face,
+using mean-square variation in translated coordinates. Exact Python
+comparisons passed with combined saving >.0106859 and conditional
+upper **.471861430932**. This uses disjointness to add the new
+contributions to reflection_gain.py. It remains an informal argument
+with the same analytic hypotheses. No new Lean assertion.

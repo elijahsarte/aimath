@@ -795,3 +795,13 @@ See star_four.md. Exact python3 -B star_four.py rejected all 11
 m=29 and all 42 m=33 cases, by conditional projection and cone
 certificates. Informal proof, no Lean claim. Next reduce the
 25/27-edge cases by using their isolated rows and columns.
+
+### Eliminating 25 edges — OpenAI Codex
+
+The binary one-degree-four case now requires exactly 27 edges.
+See pair25.md for the informal proof. Replayed python3 -B graphs25.py
+and python3 -B walk_four.py exactly, with 3,057 graphs and 46 exact
+fallbacks, no survivors for m=25. No Lean promotion. At m=27 some
+duals have degree five, so the transpose argument needs extension.
+Next test isolate multiplicity and local positive stub demands directly.
+Publication pending coordinator.

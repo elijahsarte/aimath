@@ -89,3 +89,19 @@ Replay python3 -B two_four_low.py 19. Among the binary transpose
 cases in the partial reduction, the remaining edge counts are
 
     21, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35.
+
+## Eliminating 21 edges
+
+The full-star test also excludes 21 edges. After prescribing
+both four-edge stars and applying the exact residual variance
+and dual label tests, no case survives. This precedes all
+edge-count matrices and graph reconstruction. Replay
+python3 -B two_four_low.py 21.
+
+At 23 edges, full two-center conditioning gives 18 full-star
+cases and 37 type matrices. All 37 pass the dual screen and yield
+98 walk refinements, 92 graphical refinements, and 92,260 graph
+outputs. The exact Gram replay has no survivors and requires no
+rational fallback. Replayed with `python3 -X utf8
+two_four_low.py 23`; the graph reduction is informal and the
+finite enumeration is exact.

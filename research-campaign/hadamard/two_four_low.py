@@ -98,6 +98,8 @@ def run(m):
     if m == 19:
         assert results == dict(stars=205, shapes=39016, duals=12655, walks=15659,
                                graphic=5932, graphs=14657, checks=85)
+    if m == 21:
+        assert not results
     print(m, dict(results), flush=True)
     return results
 

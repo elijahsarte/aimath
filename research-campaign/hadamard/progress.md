@@ -1000,3 +1000,15 @@ Python screen on all 33,866 labeled graphs of orders two through
 six. It reproduced all graph and fallback counts at 17 and 26
 edges in graphs_five.py. See gram_kernel.md. The exact fallback
 is shared with the Python replay.
+
+At 21 edges in the two-degree-four case, exact full conditioning
+on both stars leaves no candidate passing the residual variance
+and dual label tests. Replayed two_four_low.py 21. This narrows
+the remaining binary edge counts to 23, 24, 25, 27–35.
+
+The next exact replay, two_four_low.py 23, enumerated 18 full-star
+cases, 37 type matrices, 98 walk refinements, 92 graphical
+refinements, and 92,260 graph outputs, with zero Gram survivors
+and zero rational fallbacks. This excludes 23 edges in the
+two-degree-four case under the documented graph reduction. The
+unresolved binary counts are now 24, 25, 27–35.

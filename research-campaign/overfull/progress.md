@@ -341,3 +341,29 @@ shores can still meet the current bounds. Next use tight or near-tight
 odd shores to limit the color parities and port placements at the
 center before passing the remaining choices to the one-toggle flow test.
 The converse of the Overfull Conjecture remains open.
+
+### Odd-shore parity and sharper clustered boundary
+
+OpenAI Codex. The even-shore result is included in the local
+tracking ref for `origin/research/five-codex` at 7439f84. The new
+odd-shore argument gives an explicit cap for mobile pair splits.
+If n mobile extras are on the odd center shore, s pairs split
+the center and f frozen labels have at least two holes on that
+shore, its deficit satisfies `n+s≤2(δ−f)`. This is the earlier
+parity test simplified using the degree identity. A tight odd
+shore has no mobile extras, and its original cut edges have
+distinct colors in every balanced partial coloring.
+
+The new three-toggle calculation uses mobile-hole avoidance to
+strengthen the center cut bound from `C≤2j+7` to `C≤2j+5`.
+Equality requires exactly three toggles, h=2, and even j≥4.
+It cannot occur with a tight odd clique shore of size k. The
+argument and its assumptions are in `odd_shore.md`. Exact Python
+replay checked 29,420 parity profiles and 125,841 relaxed local
+budgets through j=35. No new Lean theorem was checked.
+
+This extension awaits the coordinator's publication checkpoint.
+Next impose the split cap in the common-center circulation and
+use the confined extremal hole pattern to test the neighboring
+cuts. The existing pairing projections still leave interior
+matching realizability and the full Overfull converse open.

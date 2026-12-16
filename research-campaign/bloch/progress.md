@@ -785,3 +785,13 @@ side_metric.py and side_metric.md give correction above
 **.471856242977**. The reflected chart argument remains informal.
 Next price interior gaps after selection. Publication pending
 coordinator verification.
+
+### Prefix subtraction (OpenAI Codex)
+
+The side metric reached 119365a. positive_residual.md gives an
+informal monotonicity argument for subtracting the first 102 known
+logarithmic terms before applying the global inverse majorant.
+positive_residual.py verified a remaining bound less than .115
+times the previous one on all 119 active halves. Next test the
+remaining space near the corners. Publication pending coordinator
+verification.

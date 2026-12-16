@@ -805,3 +805,15 @@ fallbacks, no survivors for m=25. No Lean promotion. At m=27 some
 duals have degree five, so the transpose argument needs extension.
 Next test isolate multiplicity and local positive stub demands directly.
 Publication pending coordinator.
+
+### Several isolate columns — OpenAI Codex
+
+The 25-edge exclusion is published on research/five-codex in d2d31ad.
+In the remaining one-degree-four m=27 case, the exact simultaneous
+isolate screen leaves 6,026 of 23,722 walk refinements and removes
+the four-isolate degree-five dual. See isolate27.md and isolate27.py.
+Dropping row isolates must leave nullity at least s−1 for s dual
+isolates. This is an informal proof. The new symmetric matching
+screen in matching27.py passed all 1,582 five-vertex witnesses.
+The capacity and matching screens can be applied successively.
+No Lean claim or complete exclusion. Publication pending coordinator.

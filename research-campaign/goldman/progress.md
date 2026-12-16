@@ -623,3 +623,15 @@ formal series identities passed. No Lean claim. The previous square-root
 range and this window complement each other. Next control marked paths
 when d=n−j is comparable to p but h=n−p−1 is a small fraction of d.
 Publication pending coordination.
+
+## Linear excess range across all lift columns
+
+OpenAI Codex obtains the Goodman row at n=p+1+h for every complex
+polynomial lift P(φ) when p≥2²² h. The new step compares the
+nonnegative phase losses of two inverse path laws by interleaving
+independent singletons, retaining the true direct powers. See
+linear_rows.md and linear_rows.py. Exact arithmetic verified the
+endpoint constants, 53,100 shuffle-law checks and 2,400 column
+checks. Informal analytic proof only. Full valence remains open.
+Next sharpen the constants and test how far the law comparison
+persists without exponential loss in r. Publication pending.

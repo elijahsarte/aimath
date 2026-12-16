@@ -12,7 +12,7 @@ assert delta>=Q('.433')+radius and (delta+2*radius)**2<Q('.75')
 assert chart**2>=Q('.25')+(delta+radius)**2
 
 @lru_cache(None)
-def moment(a,b):
+def moment(a,b,radius=radius):
     d=a-b
     v=radius**(a+b+2)/(a+b+2)
     if not d:return exact(v)
@@ -20,18 +20,18 @@ def moment(a,b):
     return invpi*exact((2 if d%4==3 else -2)*v/d)
 
 @lru_cache(None)
-def shifted(sign,k,a,b):
-    if not k:return moment(a,b)
+def shifted(sign,k,a,b,radius,delta):
+    if not k:return moment(a,b,radius)
     c=one/2+ii*exact(sign*delta)
-    return c*shifted(sign,k-1,a,b)+shifted(sign,k-1,a+1,b)
+    return c*shifted(sign,k-1,a,b,radius,delta)+shifted(sign,k-1,a+1,b,radius,delta)
 
 @lru_cache(None)
-def terms(sign,m,e,conj):
+def terms(sign,m,e,conj,radius,delta):
     a=ii if e else one
     if conj:a=a.cc()
     def calc(k):
         def integral(x,y):
-            return shifted(sign,k,y,x) if conj else shifted(sign,k,x,y)
+            return shifted(sign,k,y,x,radius,delta) if conj else shifted(sign,k,x,y,radius,delta)
         v=-a*integral(m+1,0)-a.cc()*integral(1,m)*(m+1)
         if m:v+=a.cc()*integral(0,m-1)*exact(m*radius**2)
         return v/2
@@ -53,14 +53,14 @@ def tail(word):
             bounds.append(mx*(chart/r)**N/(1-chart/r))
     return min(bounds,default=None)
 
-def half(weights,p,w,l,sign):
+def half(weights,p,w,l,sign,radius=radius,delta=delta):
     if not any(p):return [zero]*len(modes)
     o,g=coefficients(w,l)
     x,y,b=tensor(weights,p)
     t,d=(x+y)/2-one,(y-x)/2-ii*b*((-1)**o)
     values=[]
     for m,e in modes:
-        v,h=(sum(a*b for a,b in zip(g,terms(sign,m,e,j))) for j in (0,1))
+        v,h=(sum(a*b for a,b in zip(g,terms(sign,m,e,j,radius,delta))) for j in (0,1))
         values.append(t*v+d*h)
     return values
 

@@ -752,3 +752,16 @@ gave correction above .000001186465583 and conditional upper
 **.471856433441**. The reflected bridge is still informal.
 Next reduce the translated disks' Cauchy error by integration
 and allow larger radii. Publication pending coordinator check.
+
+### Positive chart series (OpenAI Codex)
+
+The .471856433441 conditional upper reached research/five-codex
+in 7a9769c. See integrated_tail.md and positive_chart.md. Positivity
+of the vertex-oriented inverse coefficients bounds their entire sum
+by the source vertex modulus below .607. Applying the corresponding
+logarithmic majorant gave strictly better derivative tails on all
+119 midpoint halves and 586 previously certified translated cases,
+plus nine new cases. Exact Python checks in integrated_tail.py,
+side_kinks.py and positive_chart.py passed. These rely on informal
+analytic hypotheses. Next price the enlarged supports with this
+majorant. Publication pending coordinator verification.

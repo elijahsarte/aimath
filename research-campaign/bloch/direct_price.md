@@ -83,3 +83,22 @@ and Poisson tests with trace cap 1.01134 give a total gain above
 .00001074223997. The resulting conditional upper is **.471856584657**.
 Run python3 -B research-campaign/bloch/rescale_credit.py after
 direct_price.py.
+
+## The seventh sign
+
+In the quadratic search of explore_price.py allow either sign for
+each strength. The seventh becomes negative because its overlap
+with family two compensates the adverse first variation. Reversing
+the shear on both members of this pair preserves the mirror symmetry
+and normal displacement. For a negative strength a, the coefficient
+a/w in the isolated gain is negative, so use the upper endpoint of
+the variation magnitude from strip_family.py. The other two terms
+keep their original bounds. signed_direct verifies this case; direct
+still requires nonnegative amplitudes.
+
+Take (5997,8667,6547,1298,3560,3152,−1033), in millionths. Execute
+python3 -B research-campaign/bloch/reverse_shear.py following
+direct_price.py. Its checks include the seventh real integral,
+magnitude upper and mass bounds, all 106 masks and the trace test
+for 1.01145. The total exceeds .00001075379563, improving the
+conditional upper to **.471856579204**.

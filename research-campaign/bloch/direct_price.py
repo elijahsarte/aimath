@@ -24,6 +24,10 @@ def moments():
     return pats,out
 
 def direct(weights):
+    assert min(weights)>=0
+    return signed_direct(weights)
+
+def signed_direct(weights):
     pats,out=moments()
     for p in pats:
         s=[Q((1 if j>0 else -1)*weights[abs(j)],10**6) for j in p]
@@ -47,8 +51,14 @@ def direct(weights):
         w=1-R*a*a
         h=((1-a*a)/w-w)/2
         k=(w+(1+a*a)/w)/2-1
-        assert min(h,k,a)>=0
-        gain+=6*(a/w*L[i]+h*U[i]-k*M[i])/10**9
+        assert min(h,k)>=0
+        if a<0:
+            from strip_family import strip
+            _,upper=strip(list(map(int,paths[i-1])))
+            gain+=6*(a/w*upper+(h*U[i]-k*M[i])/10**9)
+        else:
+            assert min(h,k,a)>=0
+            gain+=6*(a/w*L[i]+h*U[i]-k*M[i])/10**9
     extra=Q(0)
     for p,mass,G2 in out:
         tx,ty,txy=tensor(weights,p)

@@ -678,3 +678,12 @@ The scaled six-family deformation is priced by rescale_credit.py.
 The total gain exceeds .00001074223997 in exact arithmetic, giving
 conditional upper **.471856584657**, still outside Lean. Next
 try reversing the seventh variation to reduce interaction costs.
+
+### Reversing an isolated variation (OpenAI Codex)
+
+The seventh family now uses negative shear and the rigorous upper
+endpoint of the variation magnitude. With the combined signed
+interactions, the exact Python replay of reverse_shear.py gives
+conditional upper **.471856579204**. See direct_price.md. The
+analytic assumptions remain outside Lean. Next optimize using
+the first-order projection of the correction energy.

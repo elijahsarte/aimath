@@ -211,3 +211,17 @@ Remote research/five-codex was confirmed at 52db0dd before this
 checkpoint. The new work awaits coordinated publication.
 
 Publication confirmed on GitHub research/five-codex at f202430, including Goodman 08e24f2 and Bloch f202430.
+
+## Two-thirds logarithmic averaging
+
+The prior near-gap theorem was published at 08e24f2. Averaging the
+logarithmic energy on the shorter radius-exponent interval [0,2/3]
+improves the informal all-row result to |bₚ₊₁|≤3p|bₚ|/100 for p≥2,
+ord₀ f=p. See two_thirds.md. Python exact checks in two_thirds.py
+passed 24 endpoints, 567 radial cells, the monotonicity and integral
+bounds, and the terminal scalar tests. The coarser 1.390 integral
+bound fails the last bivalent growth comparison. No Lean verification
+of this argument. The main remaining obstacles are large first
+coefficients and smaller vanishing order. A next step is to retain the
+weighted circle information instead of estimating individual
+coefficients with a single radius. New work awaits central publication.

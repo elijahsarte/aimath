@@ -28,3 +28,28 @@ k+h−4j−7 ports of the heavy endpoints lie in the k-vertex shore.
 center_shore.py checks 19,764 parameter pairs through k=500 with
 exact integers. The graph proof is informal and independent of
 the finite checks.
+
+### Structure forced by the numerical exception
+
+In the exceptional case (k,j,s)=(17,2,16), let W be the shore of
+size 16 and R=S\\W. The proof above gives
+
+    32 = s(k+1−s) ≤ D(W)+C ≤ D(S)+C ≤ 21+11 = 32,
+
+where C is the center cut size. Every inequality is therefore an
+equality. Since D(W)+C=17|W|−2e(W), equality forces W=K_16.
+Also C=11 and D(R)=0, so every vertex of R has degree 17 in G[S].
+Consequently
+
+    Σ_{v∈R}(17−deg_R(v)) = C = 11.
+
+Writing r=|R|, simplicity gives r(18−r)≤11. Handshaking gives
+17r−11 even, hence r odd. For 1≤r≤17 the left side is at least
+17, so r≥19. Under the ambient n<51 and exterior order at least
+three, r≤31. The exception is not eliminated: at r=19 the residual
+degree sequence (17 repeated 18 times, 6 once) is graphical by the
+Erdős–Gallai inequalities. The exact replay in exception17.py checks
+these arithmetic and graphical claims. Thus any graph-level attack
+on this exception can start from a forced K_16 shore with exactly
+11 crossing edges and a 17-regular-on-S residual shore of odd size
+19 through 31.

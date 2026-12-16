@@ -295,3 +295,16 @@ OpenAI Codex. Published center_shore.md and its exact replay at
 0a35252. CenterShore.lean verifies all three scalar implications
 in pinned Lean with warnings fatal and standard axioms. The
 graph-to-inequalities argument remains informal.
+
+### Numerical shore exception narrowed structurally
+
+For the surviving parameter exception (k,j,s)=(17,2,16), equality
+in the established shore inequalities forces a K16 shore, exactly
+11 crossing edges, and deficiency zero on the other shore R. Hence
+each R vertex has degree 17 inside S and
+Σ(17−deg_R)=11. Simplicity and parity force |R| to be odd and at
+least 19; the ambient order bound gives |R|≤31. This does not
+eliminate the case: the r=19 residual degree sequence is graphical.
+exception17.py checks the inequalities and Erdős–Gallai criterion
+exactly. The graph-level obstruction beyond this forced structure
+remains open.

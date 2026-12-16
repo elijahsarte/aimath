@@ -359,3 +359,27 @@ The three scaled square roots round up to 662369301, 661646904,
 The preliminary five-row grid in wedge_shift.py alone excludes
 only one of 23 shared-endpoint patterns. The remaining patterns
 require stronger bounds or terminal enumeration.
+
+### Triangle excluded, hence a two-vertex cover with a seven
+
+Run python3 -B research-campaign/hadamard/wedge_residual.py.
+After the matching exclusion, any triangle of −5s exhausts the
+negative edges of magnitude five. No −5 can touch the seven.
+Consequently every exterior attachment to the five specified
+vertices is binary and all exterior edges are binary. This class
+is closed under exterior cloning. The five triangle representatives
+from wedge_shift.py include duplicates if one permutes the center
+with a leaf, which causes no loss.
+
+The five-row residual formula with the single shift (6,6,0,0,0)
+in tenths eliminates all five patterns without reaching any leaf,
+even at the lower squared target (659100000·2²²)². The original
+grid missing zero did poorly on the all −1 cross pattern. As in
+the four-row argument, the initial bound is det(A) M₁₄ · 400²,
+then terminal checks on 16 and 18 exterior vertices suffice.
+
+Thus all −5s form a star. Its center and one endpoint of the
+unique seven cover all large entries, leaving a binary principal
+submatrix of size 21. This is an informal argument with an exact
+Python check, pending publication. The next issue is whether a
+star can have two or more leaves.

@@ -239,3 +239,15 @@ prior .03 threshold remains. Next investigate replacing the circle
 bound by simultaneous radial estimates, or sharpening the energy
 kernel. Smaller vanishing orders remain open. Publication pending
 central coordination.
+
+## Dyadic energy
+
+The exact moment identity in dyadic.md gives a necessary condition
+for infinitely many violations involving the entire logarithmic
+sequence at one common angle. It also extends the bivalent all-row
+result to |b₃|≤|b₂|/15. Exact dyadic.py checks passed 6 endpoints,
+567 radial cells, both growth constants and both tail comparisons.
+Analytic argument informal. The loss is small near Koebe rotations,
+where it cannot yet rule out violations. Try retaining the angular
+dependence inside the coefficient integral. Publication pending
+central coordination.

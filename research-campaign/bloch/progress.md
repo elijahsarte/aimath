@@ -363,3 +363,18 @@ passes exact comparisons at (49/8000,3/5) and (183/16000,9/10) with
 fixed bracketing neighbors. Both old prices are below .448582. These
 are conditional node results only. The broader adaptive test now
 targets .44859.
+
+python3 -B research-campaign/bloch/bridge_cover.py passed the full
+conditional **.44859** test. Of 1,162 interior cells, 171 received
+price refinement at 275 nodes. Then 48 remained weak. Two-sided
+interpolation over the three nearest neighbors on each side of the
+104 remaining candidate corners sufficed in one sweep. All updates
+use already established lower bounds and preserve validity under
+every common rotation. The smallest printed value .448600100688
+motivates a repeat with an explicit final assertion of .4486.
+
+All 256 shifted samples in python3 -B research-campaign/bloch/matched.py
+passed the exact angular minimum test at **.4486006**, threshold
+.44860164, center .0981335i. This is a shifted-only improvement under
+the same analytic assumptions. The complementary branch must also pass
+before claiming this combined threshold.

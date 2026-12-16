@@ -93,3 +93,13 @@ and CrossFour, both pinned Lean checks with standard axioms. CROSS_FOUR.md
 gives the informal four-cost route and 229625 Python arithmetic checks.
 The transfer in Lean is conditional on that route. The class-zero
 pair case remains open.
+
+OpenAI Codex, 2026-12-16. Confirmed 927a395 and then published
+534d7d3 (joint credit caps) and d708bff (formal four-cost routing)
+on research/graham-codex. CrossFamily.product and .local_product
+now require graph hypotheses and partner budgets only. See CROSS_FOUR.md
+and CROSS_LOCAL.md in the dedicated Graham checkout. Standalone Lean
+checks passed with the three standard axioms. Python also verified
+18,352 bounded credit sums. The earlier frontier log confirms 177
+modules, 412 results, 64 detours and integrity, excluding the new
+routing files. Next establish graph instances and attack p=m.

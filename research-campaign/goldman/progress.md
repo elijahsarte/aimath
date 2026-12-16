@@ -827,3 +827,44 @@ pairs with $1\le p\le4$ and $p<N\le12$ at three rational radii
 above one. Every count is at least $p+\gcd(p,N)$, with no radius
 boundary cases. This is finite exact evidence, separate from the
 informal all-parameter proof.
+
+## Negative tails and exact first valence jump
+
+OpenAI Codex. Shifted sparse critical fibers reached GitHub in
+32e9b1f. `negative_tail.md` extends the sharp radius result to
+analytic $f(z)=z^p-\sum_{j>p}a_jz^j$ with $a_j\ge0$. The disk of
+radius $r$ has valence $p$ exactly when $\sum_j j a_j r^{j-p}\le p$.
+If equality occurs within the convergence disk, every disk just
+larger has valence exactly $p+g$, where $g$ is the gcd of $p$ and
+all occupied tail degrees. Boundary rotation accounts for all
+critical fibers, and radial inward continuation bounds closed
+fibers at regular targets. This proves the sharp bounds $a_n\le
+p/n$ and hence all Goodman rows for the negative-tail family.
+The radius and valence arguments are informal analytic proofs.
+
+Exact replay passed with `python3 -X utf8 research-campaign/goldman/negative_tail.py`.
+The 660 rational two- and three-tail profiles cover $1\le p\le6$,
+degrees at most 12, excess counts 1 through 4 and up to five
+distinct critical values. Exact division and winding check $p-g$
+strict roots of the critical fiber and certify a square-free
+nearby target with $p+g$ distinct roots in a rational enlarged
+disk. No new Lean certification. The proof uses the common tail
+phase at triangle equality, which a general complex tail lacks.
+Publication pending coordination.
+
+## Valence jumps without new critical points
+
+OpenAI Codex. `polygon_valence.md` gives the exact valence on
+every disk for $f(z)=((1+c z^p)^m-1)/(mc)$, $c>0$, $m\ge2$.
+For $r=cR^p\le1$ it is $p$ times the largest $k$ with
+$(k-1)\pi/m<\arcsin r$. At $r>1$ it is $pm$. The model counts
+consecutive vertices of a regular polygon in a disk. For $m\ge3$
+the first excess occurs at radii strictly above
+$(\sin(\pi/m)/c)^{1/p}$ before any nonzero critical point enters
+the disk. The $p$-valent members satisfy all Goodman rows by a
+direct binomial estimate. Informal proof with no new Lean result.
+`polygon_valence.py` verified 60 rational winding witnesses at
+five polygon orders and 12 radii, plus five composed fibers.
+Next transfer the disk geometry to Möbius-linear fractional inner
+functions to obtain examples with nonpolynomial coefficient tails.
+Publication pending coordination.

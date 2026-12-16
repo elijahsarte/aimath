@@ -43,3 +43,9 @@ as the lowest k=5 exception. The k=6,7 estimates are unchanged.
 rotating_core.py verifies the incidence count in 5,892 exact
 patterns through b=10. These checks and the routing proof above
 do not establish the full eight-nonend product theorem.
+
+CrossRotate.lean formally verifies the weighted incidence inequality
+and the final rotation budget. The cyclic labeling that realizes
+the capacity assumptions remains an informal argument. At the
+balanced order 18 the six remaining (k,e) pairs are (5,11), (5,12),
+(6,14), (7,14), (7,15), and (7,16).

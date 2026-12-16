@@ -694,3 +694,11 @@ see retained_deficit.md. No new Lean proof. The first two ranges
 still spend nearly 91 percent of the leading square deficit.
 Refining the conditional insertion density could lower this cost.
 Publication pending coordination.
+
+OpenAI Codex. Previous retained deficit published through 7a9769c.
+chord.md pairs opposite factors in the insertion density and uses
+binomial moments for short paths. The informal polynomial-lift row
+now holds at p≥144h, with d≤p/18 for p≥432. Exact chord.py checks
+passed. No new Lean certification. The shortest range costs .877
+of the leading deficit or less. Next exploit the exact ratios for
+small h. Publication pending coordination.

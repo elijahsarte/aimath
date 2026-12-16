@@ -385,3 +385,20 @@ sweep. Together with matched.py this reaches a combined conditional
 lower .4486. The minimum printed .448600100688 near (33/80,.99999).
 No analytic assumption has been discharged by this replay and no new
 Lean theorem is claimed. Publication pending after 97bbfbf.
+
+### Adaptive angular cost and exact matrix refinement
+
+python3 -B research-campaign/bloch/adaptive.py passed. In each initial
+bin of mean_angle.md, split at the midpoint if two exit candidates
+survive or one candidate straddles projection one. Recurse at most
+six levels. This partitions all 8,192 bins into 10,000 leaves. Apply
+the same Jensen upper estimate per leaf, multiplying by its exact
+dyadic length. The weight sum retains full coverage regardless of
+whether the pruning criterion catches every possible change. In the
+separate crossing recursion charge every remaining axis at depth 16.
+With t=.00046417, the three exact remainder coefficients are bounded
+by 1, 1.500603218 and 3.000000728. The shape inequality holds with
+9/8 exactly for all 27 faces. Combined cost below 1.05306196 yields
+gain above .00000046928003 and conditional upper **.471861432017531**.
+The geometric and first-variation assumptions in mirror.md remain.
+No Lean certificate. Pending publication.

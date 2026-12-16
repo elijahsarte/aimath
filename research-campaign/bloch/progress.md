@@ -487,3 +487,15 @@ the outer disks. The 54-disk saving exceeds .028091, giving the
 conditional upper **.471861429162**. This uses the same deformation
 and variation assumptions plus the stated geometric lemma. No new
 Lean result.
+
+### Dihedral six-direction estimate
+
+orbit.md combines six projections with the same unknown derivative
+direction before minimizing their quadratic form. This avoids the
+derivative budget and replaces the translated disk packing.
+python3 -B research-campaign/bloch/orbit.py checks 161331 cells
+using integer singular-value error bounds. Saving >.04567137 gives
+conditional upper **.471861427375** under the reflected geometry
+and mirror assumptions. Informal proof and exact Python only.
+A next direction is to retain the restricted phase from metric_peak
+where the least singular direction would require a large phase.

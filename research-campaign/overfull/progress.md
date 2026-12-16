@@ -126,3 +126,8 @@ ZeroNeighbors.lean passed standalone pinned Lean with warnings fatal and
 only propext, Classical.choice and Quot.sound for all three arithmetic
 lemmas. The graph argument remains informal. Next examine s=q+3 and
 whether marked zeros can miss distinct saturated neighbors.
+
+GitHub 6c7d21f contains the zero-neighbor step. The informal refinement
+single_miss.md now reaches (q+1)(q²+3q−1) by counting saturated
+neighbors at the fan center. Exact Python passed 9999 boundary checks.
+No Lean claim for this step. Next study unsaturated overloaded tips.

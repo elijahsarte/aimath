@@ -510,3 +510,18 @@ The arithmetic Lean statements and metric peak proof are unaffected.
 The corrected orbit.py passed all 161331 cells, saving **>.05128970**
 for a conditional upper of **.471861426804**. This replaces all
 prior directional estimates, under the same analytic assumptions.
+
+### Independent lifted strips
+
+New strip_certs.md replaces the original compact-cylinder variation
+input by two explicit single-strip integrals and their opposite
+mirror images. The inverse chart Schwarzian satisfies an elliptic
+ODE, giving a Taylor recurrence with exact normalization checks.
+python3 -B research-campaign/bloch/strip_certs.py passed the ball,
+infinite-end and matrix tests. The two single-strip variations
+are negative with magnitudes above .00031807 and .00013914.
+Combined magnitude >.00091442 before three rotations. With the
+corrected orbit and angular checks the resulting conditional upper
+is **.471861236100**. This uses the stated analytic geometry,
+deformation, Green comparison and radius assumptions. No Lean
+promotion. Next enlarge the disjoint strip family at other heights.

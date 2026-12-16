@@ -27,7 +27,7 @@ def pair_floors():
     return savings
 
 
-def minimum_credit(pairs, even):
+def minimum_credit(pairs, even, corner_limit=None):
     lower = 99
     for er, ez in product(range(2), repeat=2):
         for ea in range(7):
@@ -37,6 +37,8 @@ def minimum_credit(pairs, even):
             for r in range(pairs+1):
                 for a in range(pairs-r+1):
                     for z in range(pairs-r-a+1):
+                        if corner_limit is not None and 2*z+1-ez > corner_limit:
+                            continue
                         b = pairs-r-a-z
                         extra = max(0,z-(6-eb))//2
                         total = b+min(z,6-eb)+extra
@@ -75,7 +77,11 @@ def check():
     assert residual == ([(6,10,37)] + [(7,10,m) for m in range(35,42)]
                         + [(7,11,m) for m in range(37,42)]
                         + [(7,12,m) for m in range(39,42)])
-    print(dict(cleared), "ruled out by extra credits;", residual, "remaining")
+    for k,e,mass in residual:
+        assert e <= savings[k]
+        assert minimum_credit(mass-14-e,mass-14-2*e,corner_limit=7) >= 8
+    print(dict(cleared), "ruled out by extra credits;",
+          len(residual), "more ruled out using the corner cap")
 
 
 if __name__ == "__main__":

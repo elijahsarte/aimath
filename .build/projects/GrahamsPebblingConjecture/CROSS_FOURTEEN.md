@@ -54,5 +54,13 @@ are `(6,10,37)`, and the following with `k=7):
 
 All remaining profiles are in the lower-mass alternative
 where the centered construction supplies no corner pile
-bound. The Python replay verifies the finite arithmetic.
-The counting and routing reductions are informal.
+bound. However, their excesses are all within the paired-fiber
+savings for the corresponding `k`. A pile of at least eight
+would therefore already solve under the matched-fiber argument.
+The corner must have at most seven pebbles. Replaying the same
+odd-stock budget with this cap gives at least eight arrivals
+in every one of the last 16 profiles.
+
+This closes the balanced order-14 cyclic case with the stated
+clique hypotheses. The Python replay verifies the finite
+arithmetic. The counting and routing reductions are informal.

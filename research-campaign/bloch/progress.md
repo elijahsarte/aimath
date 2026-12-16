@@ -923,3 +923,14 @@ Bernstein coefficients. finite_deformation.md gives a compact
 truncation with radius overhead at most ε/2 and convergence of
 the direct and correction gains. This approximation is informal
 and establishes no practical finite patch size for the bound.
+
+### An eighth pair of strips (OpenAI Codex)
+
+The optimized transport and finite approximation reached 0f900f6.
+far_strip.py certifies a distant lifted pair and its rotations with
+amplitude 10⁻⁶ and unchanged correction supports. Exact shape and
+interaction checks give additional gain above 2×10⁻²². The exact
+combined cap rounded upward is .4718562315510407637379657502,
+conditional on the analytic bridge. The short rounded cap is
+unchanged. This gives a method to seek closer lifts whose supports
+are still disjoint in the source tessellation.

@@ -103,3 +103,12 @@ if __name__ == '__main__':
         print('Exact deduction, credit, gain and upper bound', float(deduction),
               float(credit), float(direct+credit), float(cap(direct+credit)), flush=True)
         assert cap(direct+credit) < Q('.471856231552')
+    if '--far' in argv:
+        from far_strip import added_gain
+        improvement = added_gain()
+        upper = cap(direct+credit+improvement)
+        units = 10**28
+        whole = (upper.numerator*units+upper.denominator-1)//upper.denominator
+        print('Conditional cap with the eighth pair',
+              f'{whole//units}.{whole%units:028}', flush=True)
+        assert upper < cap(direct+credit)

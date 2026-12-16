@@ -323,3 +323,10 @@ two tiers. The corrected version keeps the variables distinct and
 asserts nontrivial lower checks on all three masses. The conditional
 assumptions in mirror.md remain necessary. Next focus on the shared
 interior corner t=49/8000, v=13/20. Pending coordinated publication.
+
+Weighted parity refinement. python3 -B research-campaign/bloch/weighted.py
+passes exact comparisons at (49/8000,13/20). The unweighted tangent
+falls below .448571. Multiplication by a quadratic gives over .44858304
+and a quartic gives over .44858305218. See weighted.md for the informal
+argument. These are conditional single-node estimates. Extending them
+uniformly remains open. No Lean claim. Pending coordinated publication.

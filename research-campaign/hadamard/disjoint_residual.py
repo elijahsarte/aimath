@@ -4,7 +4,7 @@ from itertools import product
 from local_search import volume
 from disjoint_shift import data,blocks,det,minor,RECORD,ceiling
 
-def census(A):
+def census(A, threshold=RECORD**2):
     n=4
     B=[[a-1 for a in row] for row in A]
     for matrix in A,B:
@@ -19,13 +19,13 @@ def census(A):
     for r in product((4,5,6,7,8,9,10),repeat=n):
         cost=sorted((q([10*a-b for a,b in zip(y,r)]),y) for y in allowed)
         trials.append((cost[0][0],q(r)+100*sum(map(sum,T)),r,cost))
-    assert D*blocks(15)[0][0]*400**2<RECORD**2
+    assert D*blocks(15)[0][0]*400**2<threshold
     hits=0
     visits=0
     checks=0
     for j in (1,0):
         for h,w,p in blocks(19-2*j):
-            if h*D*400**j<RECORD**2:
+            if h*D*400**j<threshold:
                 break
             den=lcm(*(20+4*i for i in p))
             vals=[i*den//(20+4*i) for i in p]
@@ -34,7 +34,7 @@ def census(A):
             assert rest>0
             base,c,r,cost=max(trials,key=lambda t:t[0]*mass-t[1]*den)
             whole=n*d*100*den*rest
-            target=RECORD**2*whole**n
+            target=threshold*whole**n
             def reject(loss):
                 return h*d*400**j*max(0,whole-loss)**n<target
             init=base*mass-c*den
@@ -51,7 +51,7 @@ def census(A):
                     if not reject(loss*rest+q(z)):
                         checks+=1
                         v=volume(A,p,stack,h)
-                        if v>=RECORD**2:
+                        if v>=threshold:
                             hits+=1
                     return
                 for price,y in cost:

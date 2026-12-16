@@ -225,3 +225,17 @@ of this argument. The main remaining obstacles are large first
 coefficients and smaller vanishing order. A next step is to retain the
 weighted circle information instead of estimating individual
 coefficients with a single radius. New work awaits central publication.
+
+## A tenth for valence at least three
+
+Recovering the two_thirds result, tenth.md extends the all-row
+saturated theorem to |bₚ₊₁|≤p|bₚ|/10 for p≥3. Retaining the negative
+quadratic first term and integrating the square-root radial factor
+before rounding both matter. Dropping the quadratic term misses the
+.661 terminal bound. Exact Python checks in tenth.py passed the
+prior derivative, integral, 567 radial intervals, 18 new endpoints
+and both tail ranges. Informal analytic proof only. For p=2 the
+prior .03 threshold remains. Next investigate replacing the circle
+bound by simultaneous radial estimates, or sharpening the energy
+kernel. Smaller vanishing orders remain open. Publication pending
+central coordination.

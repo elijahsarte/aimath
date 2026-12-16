@@ -329,3 +329,33 @@ column consisting entirely of −1. An exact maximum over these relaxed
 terminal classes would strengthen the cover recurrence for independent
 additional −5 edges. No square criterion is assumed for the terminal
 matrices, and signs realizing them have not been inferred.
+
+### Excluding a matching alongside a seven
+
+In an order-23 record candidate with a seven, any two −5 edges
+intersect. Thus the −5 graph is a star (possibly empty) or a triangle.
+Indeed, given two intersecting edges, any edge missing their common
+vertex must join the two leaves, and then every edge lies in that
+triangle. This is an informal deduction with exact Python bounds,
+pending publication, without new Lean verification.
+
+Run python3 -B research-campaign/hadamard/disjoint_match.py.
+Suppose the second −5 edge misses the fixed four vertices above.
+Deleting that edge's endpoints gives determinant d ≤ low, using
+the four-row trace bound at order 21 with descent to order 19.
+Cloning across that edge as in the cover argument keeps all four
+fixed vertices and satisfies the attachment alphabet. Its determinant
+is at most HIGH = (671000000·2²²)² by replaying the four-row
+residual census at this relaxed threshold. The three classes in
+the preceding order yield (leaves, exact checks, hits) equal to
+(212777,671,0), (414,0,0), (4099,10,0).
+
+Since 400·low is below the record square, Q > 400. The eigenvalue
+test at 69 now gives z = 84/69. Substituting P = 520−40a into
+the cover penalty gives
+    dQ ≤ (9/10−z/40) HIGH + (36+8z−z²/4) low.
+The three scaled square roots round up to 662369301, 661646904,
+661684944, all below 662671875. This rules out the matching.
+The preliminary five-row grid in wedge_shift.py alone excludes
+only one of 23 shared-endpoint patterns. The remaining patterns
+require stronger bounds or terminal enumeration.

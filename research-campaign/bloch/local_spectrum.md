@@ -33,3 +33,15 @@ Using the verified reverse_shear.py lower gain .00000994089320 and
 the same strengths, python3 -B research-campaign/bloch/local_spectrum.py
 gives correction above .00000081526400, total above .00001075615720
 and conditional upper **.471856578090**. No Lean claim.
+
+## Projected optimization
+
+OpenAI Codex. For choosing the seven amplitudes, linearize each
+pairing at zero, retaining the quadratic part of its squared lower
+credit and ignoring the incircle disks. This is a floating heuristic
+in explore_correction.py. Its integer candidate in millionths
+(6044,8862,6812,1110,3298,3011,−1121) must be repriced exactly.
+Run projected_price.py after direct_price.py and reverse_shear.py.
+The isolated and mixed tensor tests yield more than .00000991384115
+and the correction more than .00000084412277. The conditional upper
+is **.471856577237**, with no reliance on the accuracy of the search.

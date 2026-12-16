@@ -696,3 +696,11 @@ conditional upper is **.471856578090** under the same analytic
 hypotheses, with an exact Python comparison and informal proof in
 local_spectrum.md. No Lean claim. Previous remote 649ad75. Next
 use the projected correction to reselect the amplitudes.
+
+### Recovered projected optimization (OpenAI Codex)
+
+The interrupted numerical search in explore_correction.py now has
+an exact repricing in projected_price.py and an informal argument in
+local_spectrum.md. The conditional endpoint is **.471856577237**.
+No new Lean certification. Next sharpen the half-disk expansion
+and include functions with an explicit derivative jump.

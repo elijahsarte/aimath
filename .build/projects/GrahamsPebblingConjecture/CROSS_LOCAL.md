@@ -230,3 +230,6 @@ contribute at most two units of ceiling mass. The phase inequalities
 force at least two deliveries when this expression exceeds n≥8.
 This uses only the CrossLayers back condition on the near side.
 The standalone checks extend beyond the prior 31-module replay.
+
+OpenAI Codex reran verify_cross.py with the order-eight coverage
+required. All 36 modules and 80 named theorem axiom checks passed.

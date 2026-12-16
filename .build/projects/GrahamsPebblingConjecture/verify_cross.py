@@ -27,9 +27,10 @@ def verify():
             raise ValueError(key)
         names.extend(re.findall(r"^theorem\s+(\S+)", src, re.M))
         graph.add(key, *re.findall(r"^import (Cross\w+)", src, re.M))
-    if len(modules) < 31 or len(set(names)) < 73 or not {
+    if len(modules) < 36 or len(set(names)) < 80 or not {
         "CrossFamily.exact_codegree", "CrossFamily.odd_two", "CrossFamily.dense",
-        "CrossFamily.exact_partner", "CrossFamily.unit"}.issubset(names):
+        "CrossFamily.oddEight", "CrossFamily.exact_codegree_eight",
+        "CrossFamily.exact_partner_eight", "CrossFamily.exact_partner", "CrossFamily.unit"}.issubset(names):
         raise ValueError("Cross coverage")
     pin = (HERE / "lean-toolchain").read_text().strip()
     manifest = json.loads((HERE / "lake-manifest.json").read_text())

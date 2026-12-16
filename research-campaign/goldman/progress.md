@@ -662,3 +662,13 @@ missing-cut probability. signed_tail.md gives an informal proof at
 p≥1024h for n=p+1+h in the polynomial lift setting. Exact rational
 replay signed_tail.py passed all three regimes. Full valence and
 larger displacement remain open. Publication pending coordination.
+
+## Compensated kernel
+
+OpenAI Codex recovers the Euler loss from the product of power ratios,
+doubling the high-column window for p≥1536. The resulting all-column
+range for polynomial lifts is p≥512h at n=p+1+h. Exact scalar checks
+passed in compensated_kernel.py, including the four signed comparisons.
+See compensated_kernel.md for the informal argument. Further work
+could exploit the exact imaginary and real variation of the derivative
+kernel instead of bounding each term. Publication pending coordination.

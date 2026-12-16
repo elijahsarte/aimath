@@ -510,3 +510,15 @@ p−max(floor(11p/20),floor(p/2)+1). A first-row test pays the
 reciprocal tail using a Schur complement or area. Exact Python
 passed 6774 finite tests and 4356 offset checks. Informal proof,
 no Lean claim. First failed test at p=5,k=4. Publication pending.
+
+## Sharp real lift classification
+
+typical_sharp.md proves the preceding first-row test is necessary
+as well as sufficient for transfer on each column of the lower
+coefficient cone. A symmetric slit perturbation attains the test
+to first order. The maximal unrestricted real-factor parameter is
+four. The proportion of passing columns tends to an algebraic
+constant strictly between .556 and .557. Exact typical_sharp.py
+passed 1344 positive tests and supplied rational positive slopes
+for all 1002 failures through p=70. Informal proof only. This is
+a limit of the transfer, not of Goodman. Publication pending.

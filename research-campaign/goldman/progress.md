@@ -1026,3 +1026,50 @@ passed 462 exact negative-root counts and 4,032 Gaussian-rational
 phase comparisons. Informal proof with no new Lean verification.
 Next use the boundary formulas to optimize the trivalent phase
 loss for $n\ge5$. Publication pending coordination.
+
+## All trivalent complex Möbius powers
+
+OpenAI Codex. `mobius_trivalent_large.md` proves the fourth Goodman
+row in every degree and handles $m\ge24$ for all later rows via the
+signed majorant and a one-dimensional phase bound. Exact replay
+certified nine rational interval leaves and 60 Gaussian-rational
+fourth-row profiles. `mobius_trivalent_finite.md` and its replay
+close the degrees 2 through 23 for all later rows. The rational
+certificate covered the entire feasible magnitude rectangle in
+1,632 box leaves, using phase lower bounds and the real-rooted
+factorization of $C_3/C_1$. These results establish the complete
+trivalent Goodman inequality for the complex Möbius-power family
+with $|A|,|B|\le1$. The proofs combine informal analytic reductions
+with exact rational certificates. No new Lean verification.
+The unrestricted trivalent conjecture remains open. Next test
+higher-valence phase loss and alternate model families.
+Publication pending coordination.
+
+## Four-valent complex fifth row
+
+OpenAI Codex. `mobius_four_valent_first.md` proves the fifth
+Goodman coefficient inequality for every complex Möbius power
+of valence at most four with $|A|,|B|\le1$. It factors $C_5/C_1$
+through $C_4/C_1$ and $C_3/C_1$ and uses the polygon valence bound
+on $(m-1)|A+B|$ to control the remaining terms. Exact Python replay
+passed all rational constants and 270 Gaussian-rational fifth-row
+profiles. Uniform proof informal. No new Lean verification.
+The later rows are addressed in the subsequent entry.
+Publication pending coordination.
+
+## All four-valent complex Möbius powers
+
+OpenAI Codex. `mobius_four_valent_tail.md` closes all higher rows
+for the four-valent complex Möbius family. The majorant phase
+comparison at order six implies every later row by increasing
+relative Goodman weights. The exact replay covered 278 rational
+boxes for the full range $m\ge32$ and 1,847 rational boxes across
+the finite degrees 2 through 31. The large-degree certificate
+uses opposite-phase comparison and the low-degree certificate
+isolates the real coefficient slopes by Sturm sequences and
+uses the explicit admissible phase bounds. Together with the
+fifth-row proof, this establishes full Goodman for this family
+under a valence cap of four. Analytic reductions are informal.
+No new Lean verification. Next test the same phase strategy at
+valence five, where no early-row split may be needed.
+Publication pending coordination.

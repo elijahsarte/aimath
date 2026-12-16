@@ -45,5 +45,35 @@ def replay():
     print("mass 29, ceiling excess 8, corner 5, exact rooted reach seven")
 
 
+def replay_far_route():
+    left_paths = [(0,1,2,5),(0,3,4,5)]
+    left_edges = {edge for path in left_paths for edge in zip(path,path[1:])}
+    stock = {(0,0): 40}
+    for _,y,x,_ in left_paths:
+        stock[y,1] = stock[x,1] = 1
+
+    def move(source,target,count):
+        x,i = source
+        y,j = target
+        assert (i == j and (x,y) in left_edges) or (x == y and j == i+1)
+        assert count > 0 and stock.get(source,0) >= 2*count
+        stock[source] -= 2*count
+        stock[target] = stock.get(target,0)+count
+
+    for u,y,x,r in left_paths:
+        move((u,0),(y,0),2)
+        move((y,0),(y,1),1)
+        move((y,1),(x,1),1)
+        move((x,1),(r,1),1)
+    move((5,1),(5,2),1)
+    path = [(0,0),(1,0),(2,0),(5,0),(5,1),(5,2)]
+    for k,(u,v) in enumerate(zip(path,path[1:])):
+        move(u,v,16 >> k)
+    move((5,2),(5,3),1)
+    assert stock[5,3] == 1 and sum(stock.values()) == 1
+    print("far-fiber route succeeds with forty at the corner")
+
+
 if __name__ == "__main__":
     replay()
+    replay_far_route()

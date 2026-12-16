@@ -654,3 +654,11 @@ of adjacent cut pairs. See parity_paths.md for the informal proof.
 Exact Python scalar bounds passed in parity_paths.py. No Lean claim.
 Next exploit the exact second moment of joint cut correlations.
 Remote publication pending coordination.
+
+## Signed comparison at p≥1024h
+
+OpenAI Codex uses the parity of the signed loss terms and the average
+missing-cut probability. signed_tail.md gives an informal proof at
+p≥1024h for n=p+1+h in the polynomial lift setting. Exact rational
+replay signed_tail.py passed all three regimes. Full valence and
+larger displacement remain open. Publication pending coordination.

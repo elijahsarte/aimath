@@ -389,3 +389,15 @@ radius .93. Exact root_spectrum.py passed the new endpoint and
 root tests plus the prior 1,000 kernel and 567 radial comparisons.
 Informal analytic proof. The method still needs p roots above
 the value f(0). Publication pending central coordination.
+
+## Any target value with a controlled root product
+
+The kernel and flux theorem now allows an arbitrary w. The
+monic leading coefficient of P absorbs the missing constant
+term when the geometric mean root radius is ≤.30. See
+free_level.md. In particular the .10 fixed-radius theorem for
+p≥100 no longer requires p preimages of f(0). Exact free_level.py
+passed the missing-constant and reserve checks plus the earlier
+root, 1,000 endpoint and 567 radial comparisons. Informal
+analytic proof. Finding such a value remains a restriction.
+Publication pending central coordination.

@@ -351,3 +351,18 @@ balanced_roots.py checks passed the margins and uniform induction.
 The analytic argument is informal. Retaining power sum phases
 or choosing a different comparison circle may enlarge the test.
 Publication pending central coordination.
+
+## Coefficient kernel with two independently chosen radii
+
+A review of cluster.md and balanced_roots.md found no further
+correction. The new identity in kernel.md uses all first p
+coefficients by factoring out the zero polynomial at w=f(0).
+Taking complementary sums permits independent radii for A and
+its inverse. The result is all rows for p≥20 with p preimages
+of f(0) of modulus ≤.01 and |L'(0)|≤.1. Exact kernel.py checks
+passed 160 positive endpoints, inverse comparisons and induction,
+tail checks, derivative, integral and 567 radial cells. Informal
+analytic proof. For larger root radii the accumulated error in
+the long-offset estimate is restrictive. A next step is to
+derive the flux identity directly for A and its inverse. Awaiting
+central publication.

@@ -769,3 +769,13 @@ cyclotomic norm to obtain odd valence. All Goodman rows hold
 for these examples by direct estimates. Exact Python checked
 333 parameter profiles and 210 divided-difference identities.
 Analytic proof informal. Publication pending coordination.
+
+OpenAI Codex. Nonlift examples reached GitHub in 245663c.
+polynomial_grid.md gives a direct reduction from an analytic
+strict violation to a rational polynomial with a certified
+closed-disk multiplicity cap. A mesh certificate replay proved
+the cubic $z-17z^3/50$ exactly bivalent and outside the quadratic
+lift closure. Exact Python completed 204,738 cubic prefix checks
+and 96 independent full-mesh comparisons. The analytic reduction
+is informal. No counterexample was found or claimed. Publication
+pending coordination.

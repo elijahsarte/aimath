@@ -36,3 +36,20 @@ Git writes fail, a GitHub connector checkpoint must match the intended Git
 tree and be independently confirmed with a remote ref lookup. Keep local
 commit history intact even if the connector checkpoints several commits
 together. Record both the publication status and verification scope.
+
+### Publication gate and recovery across checkouts
+
+The five ongoing lanes are GrahamsPebblingConjecture, BlochsConstant,
+GoldmanConjecture (the Goodman question in its Lean sources),
+HadamardMaximalDeterminant and OverfullConjecture. Use independent
+owners after testing shell, Python, source and toolchain access. When
+slots are limited, interleave the remaining lanes in the parent session.
+Compare local branches, other checkouts and dashboard snapshots read-only.
+Never overwrite another session's working files. Preserve the Graham
+research branch separately from the five-project campaign.
+
+The latest publication instruction supersedes offline continuation.
+If a checkpoint cannot be committed and published, pause all mathematical
+work until publication succeeds. Resume only after independently verifying
+the remote refs. A local commit or bundle alone is insufficient. Use only
+authorized GitHub credentials and never put their values in files or logs.

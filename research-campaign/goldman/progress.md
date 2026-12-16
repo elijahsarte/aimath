@@ -209,3 +209,5 @@ orders below p remain open. Next try tracking the first term's
 negative quadratic contribution and its phase in the energy slack.
 Remote research/five-codex was confirmed at 52db0dd before this
 checkpoint. The new work awaits coordinated publication.
+
+Publication confirmed on GitHub research/five-codex at f202430, including Goodman 08e24f2 and Bloch f202430.

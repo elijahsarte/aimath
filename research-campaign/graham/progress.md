@@ -27,3 +27,22 @@ standard axioms. The 36-module, 174-result base gate completed per
 these three additions. See .proof/frontier167b.log. Next improve
 the small-ratio regime and combine degree savings at each step.
 No exact general Graham result. Publication returned HTTP 403.
+
+## 2026-12-16 recovery
+
+Confirmed GitHub research/graham-codex at ca3845d27ccee0242cb9d63581ffcc27c4e611cc.
+Use the dedicated /workspaces/graham-research checkout. The second base gate
+verified 36 modules and 174 named results with 31 support-six and 309
+antipodal plans. The later frontier269.log recorded 269 staged modules,
+588 results, 64 detours and integrity. Subsequent odd transfer and crown
+modules passed strict standalone Lean checks and await cumulative inclusion.
+
+TwoWaysOdd establishes full two-gateway odd closure. ChainOdd extends it
+through every exterior chain. OddPartner and PartnerRules close transfer
+under products, tree layouts, spanning maps and exterior extensions.
+CrownPartner gives exact product numbers 4mn for two crowns on m,n indices
+at least four. ThreeLong gives odd delivery for three distinct possible
+last neighbors. Two choices still admit Lemke failures at order equality.
+The exact finite deep_cuts.py inventory is separate from Lean. Next extend
+the partner family by asymmetric vertex additions and seek prism seeds
+that work when the base fails the odd property. General Graham remains open.

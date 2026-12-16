@@ -296,3 +296,5 @@ comparisons. Gain is above .000000469234. This tightens the previous
 first-variation assumptions persist. No new Lean proof. Next isolate
 tied exit bins and subdivide only those where the competing prefix
 changes a tier. New files await coordinated publication to research/five-codex.
+
+Publication confirmed on GitHub research/five-codex at f202430, including Goodman 08e24f2 and Bloch f202430.

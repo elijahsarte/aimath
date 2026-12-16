@@ -316,3 +316,14 @@ first two coefficients, offsets 1 through 30, two tails and 567
 radial cells. Informal analytic proof. Next try a p-dependent
 displacement for arbitrary p or remove the ramification hypothesis.
 Publication pending central coordination.
+
+## Uniform displacement for p≥3
+
+The all-row moving-zero argument extends to every p≥3, with
+|φ(0)|≤1/(20000p²) and |cₚ₊₁|≤p/10. See displacement_all.md.
+Exact displacement_all.py checks passed low coefficients, 18
+endpoints, two uniform tail ranges, derivative, integral and 567
+radial cells. Informal analytic proof. The displacement forces
+a nearby fully ramified point. A next question is to replace it
+by a cluster of p distinct zeros without a critical point of
+multiplicity p−1. Publication pending central coordination.

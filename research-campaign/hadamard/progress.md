@@ -464,3 +464,23 @@ qualifying predecessors. The two remaining cross patterns are
 (−1,−1,−1,−1) and (−1,3,−1,3), where terminal enumeration alone
 is insufficient. Informal proof with exact Python computation,
 pending publication.
+
+### Prefix bounds for reverse cloning
+
+A search refinement in partial_support.py independently reproduces
+the absence of any qualifying predecessor for all 69 asymmetric
+roots. Informal derivation and exact Python check, pending publication.
+
+In reverse.md write w for the restriction of the unknown change z
+to ANY subset of its support, extended by zero. If w has k nonzeros,
+Cauchy gives f · (wᵀG w) ≥ V k² since wᵀz=k. Thus the support test
+applies to every prefix using its exact quadratic form. For a new
+twin group with c changes of sign ε, add c(20+3c+2ε(Gw)ᵢ) for any
+representative i of that group. This prunes all suffixes at once.
+
+If a new exterior product 3 appears between i and the changed v,
+cloning i onto v is allowed. Its result is independent of the
+changes since v is overwritten, so it can be computed in the parent
+G. Reject the whole choice when this would beat the required
+maximum V. The independent replay uses both refinements and still
+finds zero candidates prior to testing the maximum clone.

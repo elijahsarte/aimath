@@ -57,3 +57,9 @@ Verified on GitHub through a8319db. TwoCliques.lean and CrossCore.lean
 passed targeted Lean 4.37.0-rc1 checks using cached dependencies and
 only standard axioms. The partner extension, two cross-neighbors and
 labelled crown identification are formal. The census remains Python.
+
+GitHub research/graham-codex through 04aba6c. The 630 failed masks
+reduce to two models. Exact Python verifies ordinary and odd base
+bounds at both distinguished roots by symmetry and 520676 searches.
+The two partner cases remain open. CROSS_DENSITY.md gives an informal
+removable-cycle criterion and 12096 exact endpoint checks.

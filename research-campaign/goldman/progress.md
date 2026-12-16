@@ -756,3 +756,16 @@ numerators. Exact checks passed 300,996 recurrence comparisons
 and 1,339 signed profiles of exact valence p. These are informal
 theorems with Python checks. Next construct explicit valence-p
 examples that cannot be approximated by polynomial lifts.
+
+## Exact valence outside polynomial lift closure
+
+OpenAI Codex. The real-rooted valence formula and signed Cayley
+bounds reached GitHub in 0e9e860. nonlift_dense.md gives explicit
+polynomials of exact valence $p$ for every $p\ge2$ with more than
+$p-1$ interior critical points. Local uniform approximation by
+polynomial lifts of degree at most $p$ is impossible for them.
+The construction uses divided differences for bivalence and a
+cyclotomic norm to obtain odd valence. All Goodman rows hold
+for these examples by direct estimates. Exact Python checked
+333 parameter profiles and 210 divided-difference identities.
+Analytic proof informal. Publication pending coordination.

@@ -97,3 +97,7 @@ small-case budgets for up to fifty A sites and P,d≤7.
 In particular the two-clique family at active minimum degree two
 has both base bounds exactly when its order is at least eight,
 with no balance requirement on the two sides.
+
+TokenBudget.lean passed standalone Lean 4.37.0-rc1 with warnings
+fatal and standard axioms. It verifies the activation, star,
+two-donor and ordinary two-pair arithmetic, not the routing.

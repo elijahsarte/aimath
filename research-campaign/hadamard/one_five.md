@@ -83,3 +83,34 @@ graph generator and determinant test from graphs25.py examine
 525 graph outputs. Seventeen require the exact determinant and
 inverse test after modular elimination. None pass. Thus 17 edges
 are also impossible in the degree-five case.
+
+## Removing 26 edges
+
+The same calculation for python3 -B graphs_five.py 26 takes two
+conditioned stars. Their row profile has eight degree-one and
+eleven degree-three vertices with label one, two degree-two
+vertices with label zero, a degree-two vertex with label two,
+and the degree-five vertex with label one. Both stars have
+the same candidate dual label multiset, with twenty ones, two
+zeros and one two. After pairing the compressed shape and dual
+profile data, eight walk refinements remain. Five pass the
+graphical test. There are 4520 graph outputs, with 52 rational
+fallback checks and zero survivors. Thus 26 edges are impossible.
+
+The dual profile recursion now caches suffixes with their
+remaining degree, degree square and signed weighted sums,
+keeping the previous label order and the ascending degree order
+within each group. No condition is added beyond necessary
+suffix bounds and the parity of the degree and its square.
+The historical dual_four.py replay reproduced all counts after
+this change.
+
+## Removing 21 edges
+
+The replay for 21 edges used the 31 star cases of one_five.py.
+It yielded 2244 neighbor-list refinements, 644 graphical
+refinements, 331542 graph outputs, and 2332 rational fallbacks.
+There were no survivors. Thus after removing 17, 20, 21 and 26,
+the edge counts still possible are
+
+    23, 25, 27, 29, 30, 31, 32, 33, 34, 35.

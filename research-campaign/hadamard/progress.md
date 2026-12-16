@@ -953,3 +953,12 @@ Gram determinant and root inverse by independent connected
 components, verified on 1024 graphs. Informal formulas and
 exact Python. These open a smaller enumeration for two high
 degree vertices.
+
+### Eliminating 21 and 26 edges from the degree-five case (OpenAI Codex)
+
+Exact graphs_five.py replays gave 331,542 graph outputs and 2,332
+rational fallbacks at 21 edges, and 4,520 outputs and 52 fallbacks
+at 26 edges. Neither case had any survivor. The remaining edge
+counts are 23, 25, 27, 29, 30, 31, 32, 33, 34 and 35. The cached
+dual profile generator keeps the historical dual_four.py counts.
+See one_five.md. Exact Python with informal reduction.

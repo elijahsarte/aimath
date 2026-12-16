@@ -16,20 +16,33 @@ def dual_profiles(m,r,v,weighted):
     allowed={z:tuple(b for b in range((m+z)%2,23,2)
                        if range_dot(u,z)[0]<=b+z<=range_dot(u,z)[1]) for z,k in groups}
     ordv=[z for z,k in groups for _ in range(k)]
-    def visit(i,t,p,s,L):
+    if any(not allowed[z] for z in ordv):
+        return ()
+    sizes = [(0,0,0,0,0,0)]*24
+    for i in reversed(range(23)):
+        z=ordv[i]
+        a,b=allowed[z][0],allowed[z][-1]
+        add=a,b,a*a,b*b,min(z*a,z*b),max(z*a,z*b)
+        sizes[i]=tuple(x+y for x,y in zip(sizes[i+1],add))
+
+    @lru_cache(None)
+    def visit(i,t,p,s,last):
         n=23-i
-        if t<0 or s<0 or n*s<t*t:return
+        lo,hi,lo_s,hi_s,lo_p,hi_p=sizes[i]
+        if not (lo<=t<=hi and lo_s<=s<=hi_s and lo_p<=p<=hi_p
+                and n*s>=t*t and (t+s)%2==0):
+            return ()
         if i==23:
-            if not (t or p or s):
-                yield tuple(zip(ordv,L))
-            return
+            return ((),)
         z=ordv[i]
         mn,mx=min(ordv[i:]),max(ordv[i:])
-        if not mn*t<=p<=mx*t:return
-        for b in allowed[z]:
-            if i and z==ordv[i-1] and L[-1]>b:continue
-            yield from visit(i+1,t-b,p-z*b,s-b*b,L+[b])
-    return tuple(visit(0,2*m,P,S,[]))
+        if not mn*t<=p<=mx*t:
+            return ()
+        bound=last if i and z==ordv[i-1] else 0
+        return tuple(((z,b),)+tail for b in allowed[z] if bound<=b
+                     for tail in visit(i+1,t-b,p-z*b,s-b*b,b))
+
+    return visit(0,2*m,P,S,0)
 
 
 def candidates():

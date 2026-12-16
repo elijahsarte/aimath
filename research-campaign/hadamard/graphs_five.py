@@ -24,6 +24,10 @@ def run(m):
                 print("unresolved", m, rows, types, refinement, profiles, flush=True)
     if m == 17:
         assert sums == dict(refinements=1111, graphic=222, graphs=525, checks=17)
+    if m == 21:
+        assert sums == dict(refinements=2244, graphic=644, graphs=331542, checks=2332)
+    if m == 26:
+        assert sums == dict(refinements=8, graphic=5, graphs=4520, checks=52)
     print(m, dict(sums), flush=True)
     return sums
 

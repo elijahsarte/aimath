@@ -44,3 +44,32 @@ The new result gives Graham against any previously certified odd
 partner at order. It does not assert that the bare matching is itself
 a partner. The base tests are exact Python and the extension argument
 here is informal.
+
+## Minimum degree three suffices, even with a six-cycle
+
+Fix a distinguished root and a six-cycle. Let A be its three vertices
+on the root side. Call an active vertex across trapped if it has no
+cross neighbor outside A. Minimum degree three makes every trapped
+vertex adjacent to all of A. If there are at most three trapped
+vertices, retain them all in the three opposite slots of the cycle,
+keeping trapped cycle vertices in place and replacing untrapped
+cycle vertices as necessary. The required six edges persist.
+Now every omitted opposite vertex has an exterior gateway. Omitted
+vertices on the root side are adjacent to the root. Thus the partner
+extension works at this root.
+
+If there are more than three trapped vertices, retain A, the two
+distinguished points and all trapped vertices across, dropping every
+other vertex. This core satisfies both base bounds at order by
+induction on the trapped count. At three use the spanning cube.
+At four or more, if some trapped vertex has at most one pebble,
+discard it. Both the ordinary mass and ceiling mass drop by at most
+one, exactly the allowance from decreasing the order. Otherwise send
+one pair from each of four trapped vertices to the same member of A
+and then two pairs to the root. This proves both assertions. Apply
+the same singleton exterior extension as above.
+
+In particular this proves base bounds at every root for every active
+minimum cross degree at least three. In the six-cycle case the argument
+is entirely independent of the Python matching test. The deletion
+step uses individual pebbles and does not assert the partner property.

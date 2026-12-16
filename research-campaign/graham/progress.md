@@ -82,3 +82,14 @@ Verified research/graham-codex through 2c1c188. Order eight is the
 sharp threshold in the two-layer minimum-two theorem including
 unbalanced sizes. TokenBudget.lean passed all four arithmetic checks
 with standard axioms. The routing remains informal.
+
+Verified GitHub through 413de79. Full base gate run from
+/workspaces/graham-research using python3 -X utf8
+.build/projects/GrahamsPebblingConjecture/verify_build.py passed in
+841.24 seconds with the pinned shared cache. The strict audit verified
+36 modules, 174 named results, 31 support-six and 309 antipodal plans,
+and source integrity. This is separate from standalone CrossCredit
+and CrossFour, both pinned Lean checks with standard axioms. CROSS_FOUR.md
+gives the informal four-cost route and 229625 Python arithmetic checks.
+The transfer in Lean is conditional on that route. The class-zero
+pair case remains open.

@@ -554,3 +554,20 @@ Using partial support and this update, the replay checks every
 rejection against fraction-free elimination and compares the
 whole adjugate on accepted moves. It recovers the same 904
 representatives for two sevens. Exact Python, pending publication.
+
+### Complete exclusion of the nonuniform symmetric cross
+
+For the cross (−1,3,−1,3), the complete inverse-clone search
+accepts 2097, 9020, 3252 and 31 representatives at depths zero
+through three and none deeper. Only the previously excluded two
+terminal squares and one first-step square occur. Every square
+was tested by collapsed column moments modulo three.
+Run python3 -B research-campaign/hadamard/symmetric_full.py.
+This replay uses the original binary predecessor search in
+reverse.py with recomputation of every adjugate. It is independent
+of the faster update and partial support filters. The prefix
+inequality in partial_support.py is the binary specialization of
+the earlier grouped search for a seven touching a negative five.
+
+Therefore any seven and −5 must have uniform −1 cross products.
+Informal deduction with exact Python, pending publication.

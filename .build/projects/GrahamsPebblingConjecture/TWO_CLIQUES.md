@@ -40,3 +40,12 @@ fatal and only propext, Classical.choice and Quot.sound. It formally
 certifies the two cross-neighbor case and the residual extension
 given a partner core meeting both sides. The six-cycle identification
 of the core is still informal.
+
+CrossCore.lean now formally certifies the core identification too.
+Label each physical side by a distinguished point and J covered
+points with |J| ≥ 3. Require edges from each distinguished point
+to its own covered points and opposite-side edges for unequal
+covered indices. Swapping sides at covered indices gives a spanning
+crown. For three indices the required cross edges form a six-cycle.
+The standalone pinned Lean check passed with warnings fatal and
+only the three standard axioms. The combinatorial census is Python.

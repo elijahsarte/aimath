@@ -611,3 +611,15 @@ exact rational endpoint and infinite-tail constants checked by
 cut_interpolation.py. Sparse comparison penalty below 851/1000.
 No new Lean certification. Publication pending. Remaining limitation
 is the quadratic demand on p from the mixed-mark estimates.
+
+## Linear high-column window for complex lifts
+
+OpenAI Codex removes the diagonal Cauchy singularity exactly via a
+two-variable Euler derivative. Controlling real coefficient losses and
+imaginary errors separately then proves an informal Koebe comparison
+for every column with n−j≤p/2048 in complex univalent polynomial lifts.
+See lift_euler.md and lift_euler.py. Exact scalar inequalities and 612
+formal series identities passed. No Lean claim. The previous square-root
+range and this window complement each other. Next control marked paths
+when d=n−j is comparable to p but h=n−p−1 is a small fraction of d.
+Publication pending coordination.

@@ -170,3 +170,8 @@ small_apex.py independently verified 3539 maximal labeled cases
 with sorted excess profiles through k=9. Thus the informal
 contracted exterior result now covers t≤k−1 with odd-set bounds.
 The unrestricted Overfull Conjecture remains open.
+
+sat_cover.md removes the input exterior degree restriction in
+triple_glue.md given a residual port cap K−3 and t≤K−2. The proof
+is informal. Exact Python checked 30885 failed matching instances.
+The remaining obstruction is a single tip carrying almost all ports.

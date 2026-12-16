@@ -366,3 +366,15 @@ analytic proof. For larger root radii the accumulated error in
 the long-offset estimate is restrictive. A next step is to
 derive the flux identity directly for A and its inverse. Awaiting
 central publication.
+
+## Exact cancellation for the zero polynomial
+
+Direct expansion with b=log|P| cancels the mixed flux exactly.
+polynomial_flux.md uses this to obtain all rows for p≥100, with
+p zeros over f(0) of modulus ≤.10 and |T'(0)|≤.10 for the
+polynomial residual logarithm. Distinguish T from the Blaschke
+logarithm L. Exact polynomial_flux.py passed small estimates,
+1,000 endpoints, inverse and tail checks, derivative, integral
+and 567 radial cells. Informal proof. Use the precise moment
+error instead of a maximal radius to treat less concentrated
+root sets. Publication pending central coordination.

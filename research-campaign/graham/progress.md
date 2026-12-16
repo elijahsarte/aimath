@@ -143,3 +143,27 @@ and 128 theorem checks. f65b070 proves exact cyclic products at
 nine nonends. 0b3f503 gives informal adaptive core selection
 settling three scalar cases at eight nonends. Six scalar cases
 remain in this approach. The general conjecture remains open.
+
+OpenAI Codex. Confirmed `research/graham-codex` through
+`9db3bb0b70c7204cb498550659ccbb1c2834a0b7`. The cyclic
+rooted-product reductions now close at balanced orders 18,
+16, 14 and 12 under the hypotheses stated in `CROSS_EIGHT.md`,
+`CROSS_SIXTEEN.md`, `CROSS_FOURTEEN.md` and `CROSS_TWELVE.md`
+in the Graham checkout. These are informal graph arguments
+with exact scalar and route replays. At order 12 the final
+replay excludes all 140 profiles, including 21 by a relay
+that reserves one pair and leaves two of three rooted
+credits. A sample fiber of mass 29 has exact rooted reach
+seven by distance weight, so requiring eight from every
+fiber would fail.
+
+Lean checked the 28-pebble square, the eight-pebble two-triplet
+route, the square ceiling inequalities, the order-16 scalar
+budget, and the general reserved-pair theorem in separate
+targeted runs with standard axioms. The standard Python
+verifier exited zero after setting PATH to the existing
+Lean toolchain. The expanded 73-module Cross replay is
+still running and its completion is unconfirmed. The next
+mathematical obstacle is order ten and the next verification
+obstacle is formalizing the graph deductions. The unrestricted
+conjecture remains open.

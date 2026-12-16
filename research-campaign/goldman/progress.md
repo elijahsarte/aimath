@@ -800,3 +800,13 @@ excluding the degree-$p$ lift closure. Exact Python replay checked
 256 residual profiles, 49 peak enclosures, and 25 rational fibers
 just beyond the thresholds. Analytic proof informal. Publication
 pending coordination.
+
+## Shifted sparse family
+
+For $f(z)=z^p-a z^N$, the exact upper polar bound in
+`sparse_shift.md` gives a sufficient $p$-valence condition
+$|a|\le p/N$ through the classical multivalent starlikeness
+criterion. It recovers the exact sparse threshold for $p=1$ and
+extends the criterion to shifted sparse powers. The bound is not
+claimed sharp and is not Lean-certified. `sparse_shift.py` checks
+13,370 rational disk points and exact threshold identities.

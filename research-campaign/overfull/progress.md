@@ -222,3 +222,9 @@ incidence enumeration. The graph proof remains informal. Next impose
 color compatibility among deleted incidences and remaining frozen holes.
 Published orbit reduction on research/five-codex at 16c5502
 (the orbit commit is 392e731).
+
+OpenAI Codex. Published hole screen 953626d. New incidence.md and
+incidence.py give an exact projected feasibility test by matching
+decomposition, strictly stronger on abstract profiles. Python agreed
+with 795 explicit checks. Informal graph argument only. Next incorporate
+the exterior leaf destinations of the paired mobile holes.

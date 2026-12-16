@@ -103,3 +103,9 @@ checks passed with the three standard axioms. Python also verified
 18,352 bounded credit sums. The earlier frontier log confirms 177
 modules, 412 results, 64 detours and integrity, excluding the new
 routing files. Next establish graph instances and attack p=m.
+
+OpenAI Codex. Confirmed research/graham-codex through a574899 after
+31d421e. CrossFamily.odd_two and CrossFamily.unit passed standalone
+Lean for order at least twelve. Target slack now pays all but one
+unit per neighboring credit. The distant fee remains an obstacle
+at p=m. These files are outside the older aggregate verification.

@@ -356,3 +356,10 @@ five needed longer interpolation (14 nodes), and one needed the final
 curvature bound. None remained. The printed minimum .4485800290559992
 occurred near v=.9. This supersedes .448575 conditionally and does
 not require the independent bridges.py argument. No Lean claim.
+
+Two particularly weak corners of the .44858 cover now exceed .44860164
+individually. python3 -B research-campaign/bloch/bridge_samples.py
+passes exact comparisons at (49/8000,3/5) and (183/16000,9/10) with
+fixed bracketing neighbors. Both old prices are below .448582. These
+are conditional node results only. The broader adaptive test now
+targets .44859.

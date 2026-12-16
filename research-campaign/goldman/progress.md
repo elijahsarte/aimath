@@ -287,3 +287,13 @@ information for closely spaced or near-boundary roots and cannot
 handle missing roots. Keep the first logarithmic coefficient in
 the square completion to use b_{p−d+1}. Publication pending central
 coordination.
+
+## One further root for all p≥2
+
+Keeping the first square in the shifted estimate proves eventual
+strictness at order p−1 if another zero lies between .57/p and
+.92 in modulus. See one_root.md. Exact one_root.py checks passed
+both convex endpoint comparisons. The argument includes the
+bivalent case and remains informal. Roots near zero or near the
+unit circle require a different estimate. Publication pending
+central coordination.

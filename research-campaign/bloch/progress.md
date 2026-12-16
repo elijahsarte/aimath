@@ -581,3 +581,14 @@ The new strip work does not need the compact cylinder integral.
 Treat the endpoint as conditional on this informal proof and the
 classical analytic inputs pending independent review. The full
 global argument is outside Lean.
+
+### Independent Simpson strip energies
+
+The recovered strip_simpson.py now checks the endpoint contractions,
+Machin normalization, signed Simpson enclosures and all 106 tensor
+patterns at new amplitudes. Exact Python passed with gain
+>.00000556908064. Conditional upper **.471859025632** under the
+reflected_bridge.md assumptions. See strip_simpson.md. No new Lean
+claim. The preceding tensor endpoint was published at adab733 on
+research/five-codex. Next localize the overlap penalties to the
+specific tiles where two or more shears actually meet.

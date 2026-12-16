@@ -184,3 +184,24 @@ python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_build.py.
 It exited zero after checking 36 base modules, 174 named results,
 31 support-six plans, 309 antipodal plans and source integrity.
 The Cross extensions have separate standalone and supplemental checks.
+
+## Nine nonends by matching two occupied sites
+
+OpenAI Codex. CrossFamily.exact_pair_corner_cycle passed direct
+warnings-fatal Lean with standard axioms. For the balanced cyclic
+example it lowers the threshold to nine nonends per side.
+
+If the earlier losses do not absorb the excess in the farthest
+fiber, the concentration bound forces at least 40 pebbles on the
+antipode. Along a six-step path, a pebble at step three saves
+eight from the initial requirement of 64 and one at step four
+saves sixteen. Thus, for a far vertex b and its matched near
+neighbor a, the two fibers cannot both occupy any given vertex
+of the left near layer. The near fiber has mass below n. The
+far fiber has mass at most n+3 by the four-per-credit route,
+since two local credits together with the farthest fiber would
+solve. With at least nine left near vertices, the two ceiling
+masses sum to at most 2n−4. The layer matching supplies at least
+b−2 disjoint pairs. The total four-unit savings settle the
+remaining case. The exact scalar script checked 82 exceptional
+cases over 34 finite parameter triples.

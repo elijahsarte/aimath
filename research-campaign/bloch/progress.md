@@ -849,3 +849,12 @@ No truncation within a retained frequency is required. An independent
 Cartesian polynomial solve in disk_blocks.py agreed in 108 rational
 cases. This general result is informal. Next apply it to the vertex
 rays. Publication pending coordinator verification.
+
+### Harmonic degree pricing (OpenAI Codex)
+
+The closed disk theorem reached b5cb12c. Applying it to the 2016
+ray supports by ray_blocks.py gave credit above .000000003088036
+and a conditional upper of **.471856239253**. See ray_blocks.md.
+The exact Python result remains conditional on informal analysis.
+Next account for the actual chosen edges instead of minimizing
+each tile independently. Publication pending coordinator check.

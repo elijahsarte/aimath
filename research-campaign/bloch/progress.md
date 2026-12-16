@@ -645,3 +645,12 @@ giving conditional upper **.471858432079** under reflected_bridge.md and
 the assumptions in trace_credit.md. This gain comes mainly from the
 same-sign rotated shears. No new Lean result. Next integrate the price
 rebate on corner disks and reoptimize amplitudes.
+
+### Whole-face price integration (OpenAI Codex)
+
+face_credit.py passed the exact recurrence and 90-panel quadrature
+checks for all 78 mixed faces. The radial analytic identity and
+vertex removal proof in face_credit.md give conditional upper
+**.471857881289** under reflected_bridge.md. No Lean promotion.
+Next optimize shear amplitudes using the mixed moments as a quadratic
+correction and retain the exact final tensor tests.

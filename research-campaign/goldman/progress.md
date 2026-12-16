@@ -436,3 +436,14 @@ Exact reciprocal.py checked 18,720 entries and 2,880 zero
 boundaries. Informal analytic and algebraic proof. Next try
 to replace exact reciprocity by a positive mixture preserving
 the lower coefficient phases. Publication pending coordination.
+
+## Cross-valence lifting without common products
+
+lifting.md reduces the coefficient inequalities by one parameter
+whenever (1−uz)(1−vz)(f−f(0))/z satisfies the lower rows.
+Pairs can vary independently at each step. Exact lifting.py
+checked 65,520 cross-valence multiplier identities and 10,500
+varying-product basis entries. Informal proof. The principal
+new question is whether a pair always exists that reduces
+valence or at least yields the needed lower inequalities.
+Publication pending central coordination.

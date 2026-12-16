@@ -1,0 +1,106 @@
+"""OpenAI Codex. Finish the small edge counts for two degree-four vertices."""
+
+from collections import Counter, defaultdict
+from math import lcm
+
+from dual_four import dual_profiles
+from graphs25 import replay
+from residual_four import patterns
+from shape_five import known_degree_case, label_edge_test
+from two_four import candidates, conditioned_low_rank, dual, loss, precondition, product, profiles, refine, states, vectors
+from walk_four import graphic, refine as walks
+
+
+def full_stars(m):
+    for profile in profiles(2):
+        if sum(i*t for i,t in enumerate(profile)) != 2*m:
+            continue
+        for _,h,compressed in states(profile):
+            for groups in product(*(vectors(t,c,s,(i+m)%2) for i,(t,(c,s)) in enumerate(zip(profile,compressed)))):
+                rows = [(i,u) for i, us in enumerate(groups) for u in us]
+                surplus, minimum, q, _ = loss(m,rows)
+                if 5*surplus < minimum:
+                    continue
+                degree = [k for k,_ in rows]
+                inverse = precondition(rows,m)
+                cache = {}
+                vs = list(dual(m,rows))
+                if not vs:
+                    continue
+                for fixed in candidates(rows, fixed_per_center=4):
+                    q2, residual, s = conditioned_low_rank(degree,fixed,m,q,surplus,inverse,cache)
+                    if s >= 0 and refine(q2,residual,s):
+                        assert m == h
+                        yield rows, fixed, q2, residual, s, vs
+
+
+def shapes(m, rows, known, q, residual, surplus):
+    remaining = m-len(known)
+    scale = lcm(*(x.denominator for x in q))*remaining
+    weights = [int(x*scale) for x in q]
+    mean = sum(x*d for x,d in zip(weights,residual))//remaining
+    by_type = defaultdict(list)
+    for i,((d,u),e,w) in enumerate(zip(rows,residual,weights)):
+        mark = i if d == 4 else tuple(b for a,b in known if i == a)
+        by_type[d,u,e,w,mark].append(i)
+    types = [(len(members),e,w,u,d) for (d,u,e,w,_),members in by_type.items()]
+    colors = {a:i for i,members in enumerate(by_type.values()) for a in members}
+    bases = [[0] * len(types) for _ in types]
+    for a,b in known:
+        i,j = colors[a],colors[b]
+        bases[i][j] += 1
+        bases[j][i] += 1
+    target = surplus*scale**2
+    for pattern in patterns([kind[:4] for kind in types]):
+        variance = 4*sum(n*(types[i][2]+types[j][2]-mean)**2 for i,j,n in pattern)
+        if not target <= variance <= 3*target:
+            continue
+        counts = [r[:] for r in bases]
+        for i,j,n in pattern:
+            counts[i][j] += n
+            counts[j][i] += n
+        assert all(sum(r)==t*d for r,(t,e,w,u,d) in zip(counts,types))
+        yield types, counts
+
+
+def run(m):
+    results = Counter()
+    for rows,known,q,residual,s,vs in full_stars(m):
+        results["stars"] += 1
+        if m == 17:
+            assert Counter(rows) == {(0,1):11, (2,1):4, (3,0):6, (4,1):2}
+            assert all(Counter(v) == {0:6, 1:17} for v in vs)
+        for types,counts in shapes(m,rows,known,q,residual,s):
+            results["shapes"] += 1
+            weighted = sum(types[i][3]*types[j][3]*v for i,row in enumerate(counts) for j,v in enumerate(row))
+            if m == 17:
+                assert weighted == 2
+            compatible = [w for v in vs for w in dual_profiles(m,tuple(rows),v,weighted)
+                          if label_edge_test(rows,w) and not known_degree_case(w)]
+            if not compatible:
+                continue
+            results["duals"] += 1
+            for g in walks(types,counts):
+                results["walks"] += 1
+                if not graphic(types,g):
+                    continue
+                results["graphic"] += 1
+                n, checks, hits = replay(types,g)
+                results["graphs"] += n
+                results["checks"] += checks
+                if hits:
+                    results["hits"] += hits
+                    print("unresolved", m, rows, types, g, compatible, flush=True)
+    if m == 17:
+        assert results == dict(stars=9, shapes=116)
+    if m == 18:
+        assert results == dict(stars=7, shapes=87, duals=86, walks=18, graphic=11, graphs=11, checks=0)
+    print(m, dict(results), flush=True)
+    return results
+
+
+if __name__ == "__main__":
+    from sys import argv
+
+    for m in map(int,argv[1:]):
+        run(m)

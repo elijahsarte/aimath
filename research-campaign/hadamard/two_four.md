@@ -41,3 +41,39 @@ or (33,29) and (35,31). Thus the dual is binary except possibly
 in the last two cases. The result is an informal reduction with
 exact Python checks. It does not assert realizability of any
 surviving shape.
+
+## Eliminating 17 and 18 edges
+
+For these cases the partial projection forces h=m. Fix the
+full star of each center by the same overlap enumeration, with
+four incident edges per center. Group the remaining vertices
+by original degree and label, residual degree, inverse value,
+and the set of centers joined by fixed edges. Keep the two
+centers in separate singleton classes. A residual edge-count
+matrix is admissible only if its exact incidence energy belongs
+to [s,3s]. The recorded graph type of each vertex also determines
+all its fixed edges, so these matrices are sound inputs to the
+full neighbor-list and graph filters. The existing walk argument
+has the same norm bounds with two centers, since the projected
+residual vanishes at both singleton classes.
+
+At 17 edges the nine full-star cases leave 116 type matrices.
+They all have row multiplicities (d,u)=(0,1) eleven times,
+(2,1) four times, (3,0) six times and (4,1) twice. Each computed
+matrix has just one edge between vertices labeled one. Here
+u and v each have seventeen ones and six zeros. Hence dᵀu=16
+and the dual identity gives
+
+    ‖b‖² = 23·17 − 17² + 8 − 2·16 = 78.
+
+On the dual, the seventeen even degrees sum to sixteen and
+the six odd degrees sum to eighteen. Their minimum total
+square sum is 32+54=86, excluding 17 edges.
+
+At 18 edges there are seven full-star cases and 87 type matrices.
+Of these, 86 pass the dual screen. The walk filter leaves
+18 refinements, eleven of which are graphical. The final
+graph replay outputs eleven graphs, all rejected by modular
+elimination. Thus 18 edges are also impossible.
+Replay python3 -B two_four_low.py 17 18. Exact computation and
+informal graph reduction.

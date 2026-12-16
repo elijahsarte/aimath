@@ -977,3 +977,12 @@ The component calculation also gives a modular singularity
 screen for the root Gram modification. component_mod.py agreed
 with direct pivoted modular elimination on all decisive cases in
 4096 graph and prime comparisons. No singular case was rejected.
+
+### Two degree-four vertices at 17 and 18 edges (OpenAI Codex)
+
+The partial-star reduction is published at 8077c63. Exact
+two_four_low.py rules out 17 edges by the dual square sum
+78<86 after all 116 residual type matrices give one edge
+between labels one. At 18 edges the eleven graph outputs
+are all rejected by the modular determinant. The two-center
+low-edge reduction is informal with exact Python replay.

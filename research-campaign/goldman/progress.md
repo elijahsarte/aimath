@@ -635,3 +635,13 @@ endpoint constants, 53,100 shuffle-law checks and 2,400 column
 checks. Informal analytic proof only. Full valence remains open.
 Next sharpen the constants and test how far the law comparison
 persists without exponential loss in r. Publication pending.
+
+## Componentwise lift variation
+
+OpenAI Codex recovered the unfinished lift_variations.py and supplied
+the proof in lift_variations.md. The high-column range improves to
+n−j≤p/64 and the all-column window to p≥65536h for n=p+1+h.
+Exact rational checks passed through degree 40 with geometric
+remainders. Analytic proof informal, no new Lean certification.
+Next improve the insertion density tail and exploit smaller variation
+of logarithmic coefficients. Publication pending coordination.

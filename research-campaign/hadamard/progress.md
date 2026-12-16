@@ -1038,3 +1038,11 @@ matrices after the dual screen, 136,143 graph outputs and 590
 rational fallback checks. No graph survived. Under the informal
 graph reduction the remaining binary counts are 27–35. The
 nonbinary cases require a separate analysis. See `two_four.md`.
+
+`two_four_low.py --star-range START STOP` now replays a bounded
+range of conditioned stars and checks how many it processed.
+Summing disjoint ranges reproduced the unpartitioned 17- and
+18-edge counters exactly. The 27-edge prefilter found 44 full-star
+cases in five degree-label profiles. Range [0,2) passed four
+type matrices through the dual screen and produced no walk
+refinement. Full 27-edge coverage is still pending.

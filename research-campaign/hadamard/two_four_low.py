@@ -1,6 +1,7 @@
 """OpenAI Codex. Finish the small edge counts for two degree-four vertices."""
 
 from collections import Counter, defaultdict
+from itertools import islice
 from math import lcm
 
 from dual_four import dual_profiles
@@ -63,9 +64,15 @@ def shapes(m, rows, known, q, residual, surplus):
         yield types, counts
 
 
-def run(m):
+def run(m, *, star_range=None):
     results = Counter()
-    for rows,known,q,residual,s,vs in full_stars(m):
+    stars = full_stars(m)
+    if star_range is not None:
+        start, stop = star_range
+        if not 0 <= start < stop:
+            raise ValueError("expected a nonempty range of zero-based star indices")
+        stars = islice(stars, start, stop)
+    for rows,known,q,residual,s,vs in stars:
         results["stars"] += 1
         if m == 17:
             assert Counter(rows) == {(0,1):11, (2,1):4, (3,0):6, (4,1):2}
@@ -91,6 +98,10 @@ def run(m):
                 if hits:
                     results["hits"] += hits
                     print("unresolved", m, rows, types, g, compatible, flush=True)
+    if star_range is not None:
+        assert results["stars"] == stop-start, (m, star_range, results)
+        print(m, "stars", start, stop, dict(results), flush=True)
+        return results
     if m == 17:
         assert results == dict(stars=9, shapes=116)
     if m == 18:
@@ -108,7 +119,12 @@ def run(m):
 
 
 if __name__ == "__main__":
-    from sys import argv
+    from argparse import ArgumentParser
 
-    for m in map(int,argv[1:]):
-        run(m)
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument("edges", type=int, nargs="+")
+    cli.add_argument("--star-range", type=int, nargs=2, metavar=("START", "STOP"),
+                     help="replay the zero-based range [START, STOP) and check its coverage")
+    args = cli.parse_args()
+    for m in args.edges:
+        run(m, star_range=args.star_range)

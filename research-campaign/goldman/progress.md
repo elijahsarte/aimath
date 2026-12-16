@@ -865,6 +865,91 @@ the disk. The $p$-valent members satisfy all Goodman rows by a
 direct binomial estimate. Informal proof with no new Lean result.
 `polygon_valence.py` verified 60 rational winding witnesses at
 five polygon orders and 12 radii, plus five composed fibers.
-Next transfer the disk geometry to Möbius-linear fractional inner
-functions to obtain examples with nonpolynomial coefficient tails.
 Publication pending coordination.
+
+## Möbius powers and coefficient monotonicity
+
+OpenAI Codex. `mobius_polygon.md` extends the exact valence count
+to powers of $(1+a z^s)/(1-b z^s)$ on disks and at the pole-radius
+half-plane limit. For $s=1$, the ratio of its $n$th and $p$th
+coefficients is nondecreasing separately in $a$ and $b$, by
+binomial likelihood-ratio comparisons. A reduction to $a=b=1$
+then gives every Goodman row using only the $p$th term when
+$0\le a,b\le1$ and $m\le2p$. The result covers families with
+nonzero earlier coefficients and exact valence $p$. At $m>2p$ the
+exact disk valence formula still applies, but the numerator mean
+argument at $a=b=1$ cannot establish this coefficient comparison.
+Next optimize coefficient ratios over the actual disk valence
+constraint instead of the full parameter square.
+
+`python3 -X utf8 research-campaign/goldman/mobius_polygon.py`
+passed 70 exact rational winding witnesses and 42,980 exact
+coefficient comparisons. Informal proof. No new Lean verification.
+Publication pending coordination.
+
+## Large Möbius powers
+
+OpenAI Codex. `mobius_large_degree.md` uses the actual disk valence
+constraint and a positive coefficient recurrence to prove all
+Goodman rows using only the $p$th term also for $m\ge4p$ when
+$p\ge3$, and for $m\ge5p$ when $p=2$. The exact replay with
+`python3 -X utf8 research-campaign/goldman/mobius_large_degree.py`
+passed the recurrence, moment identity and nine coefficient rows
+on 665 rational parameter profiles. The analytic and algebraic
+proof has no new Lean verification. The intermediate range
+$2p<m<4p$ (or $4<m<10$ at $p=2$) is still open for this approach.
+An exact numerator-index moment identity gives a Jensen lower
+bound on the gain dropped from the recurrence. Next retain the
+gain or use accumulated slack to test those intermediate degrees.
+Publication pending coordination.
+
+## Intermediate-degree certificates for small valence
+
+OpenAI Codex. `mobius_small_valence.md` closes the intermediate
+Möbius-degree gaps for $p=2,3,4,5$. The adjacency inequality on the
+continuous parameter domain reduces to positivity of rational
+polynomials on $[0,1]$ using a rational upper sine bound and the
+ratio monotonicity theorem. A recurrence then handles all remaining
+coefficient orders beyond the finite cutoff. The exact replay
+`python3 -X utf8 research-campaign/goldman/mobius_small_valence.py`
+certified 3,644 whole coefficient intervals across 26 degree
+profiles by Bernstein positivity or exact rational Sturm counts.
+This is exact computational evidence combined with the analytic
+reduction, with no new Lean verification. The analogous intermediate
+range for $p\ge6$ is covered by the subsequent analytic proof.
+Publication pending coordination.
+
+## All Möbius degrees
+
+OpenAI Codex. `mobius_all_degrees.md` proves the $p$th-term Goodman
+bound in the real-parameter Möbius-power family for all $p\ge1$ and
+$m\ge2$. For $m>2p$, Jensen's inequality and the exact numerator-index
+moment identity reduce coefficient growth to a scalar inequality.
+Cayley coordinates turn the geometric valence condition into a
+product bound, and AM–GM optimizes the resulting rational expression.
+Two scalar estimates finish the comparison for all integer levels.
+For $m\le2p$ use the prior coefficient monotonicity theorem.
+`python3 -X utf8 research-campaign/goldman/mobius_all_degrees.py`
+passed 1,920 exact scalar comparisons and 2,952 exact coefficient
+comparisons. Informal proof with no new Lean verification. This family
+is closed in its stated nonnegative parameter range. The unrestricted
+Goodman conjecture remains open. Next investigate complex phases,
+where the coefficient ratios may suffer cancellation.
+Publication pending coordination.
+
+## Opposite phases and vanishing coefficient at the valence
+
+OpenAI Codex. `mobius_opposite_phase.md` proves Goodman using only
+the first term for $((1-a z)/(1-bz))^m-1$ with $0\le b\le a\le1$
+and $m\le2p$. An exact Bernstein expansion bounds coefficients and
+binomial padding proves the Goodman weight comparison. The same
+family with $a=1$, $m=2p$ is exactly $p$-valent and has $p-1$ distinct
+parameters $0<b<1$ with $C_p=0$ and a genuine pole. These show why
+the nonnegative-parameter $p$th-term estimate cannot extend to
+all phases, although these examples satisfy the full conjecture.
+Jacobi orthogonality is proved directly from Rodrigues' formula.
+The exact replay `python3 -X utf8 research-campaign/goldman/mobius_opposite_phase.py`
+passed 30 Rodrigues and Sturm profiles, 15,360 binomial weight
+comparisons, 6,720 rational coefficient checks and one rational
+two-preimage fiber. There is no new Lean verification. The full
+complex-phase family remains open. Publication pending coordination.

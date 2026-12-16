@@ -1,7 +1,7 @@
 """OpenAI Codex. Test a distant lift while keeping the selected correction tests."""
 from itertools import product
 
-from edge_credit import tensor, Q, one
+from edge_credit import tensor, Q, one, key
 from strip_cover import move, paths
 from strip_certs import B, S, n, C, k, ctr, zero, raw_tile
 from precision_direct import pi_lo, pi_hi, tail_bound
@@ -29,10 +29,10 @@ def check_contraction(v, side):
     assert 2*(k.hi()-1) < (C.lo()+Q('.68'))**2
 
 
-def strip_bounds(depth=22):
-    start = state(PATH)
+def strip_bounds(depth=22, path=PATH, closest=16, overlap_keys=None, with_upper=False):
+    start = state(path)
     flat = start[3]
-    assert flat.lo()-Q(1,2) >= 16
+    assert flat.lo()-Q(1,2) >= closest
     for word in paths:
         v = state(word)
         second = move(v,ctr(v[:3])[0])
@@ -45,23 +45,29 @@ def strip_bounds(depth=22):
     tail = Q(0)
     assert Q('.607')**2/(2*((Q('.995')-Q('.607'))*(1-Q('.607')))**2) < 8
 
-    def price(v):
+    def price(v, word):
         z, _, _, b = v
         u = z*z.cc()
         assert u.lo()>Q('.995')**2 and u.hi()<1
         upper = 8*(1-u.lo())**2
         mixed = any(a.lo() <= Q(7,2) and a.hi() >= -Q(7,2)
                     for a in (b*n[1],b*n[2]))
+        if mixed and overlap_keys is not None:
+            mixed = key(word)[0] in overlap_keys
         return upper, upper*int(mixed)
 
-    mass, overlap = price(start)
+    base = tuple(map(int,path))
+    mass, overlap = price(start, base)
     for side in (0,1):
         v = start
+        word = base
         for _ in range(depth):
-            v = move(v,ctr(v[:3])[side])
+            j = ctr(v[:3])[side]
+            v = move(v,j)
+            word += (j,)
             z, s, o, _ = v
             raw += raw_tile(z,*reversed(ctr((z,s,o))),o)
-            a, b = price(v)
+            a, b = price(v, word)
             mass += a
             overlap += b
         check_contraction(v,side)
@@ -79,6 +85,9 @@ def strip_bounds(depth=22):
     assert raw.imag().hi() < 0
     variation = -raw.imag().hi()/(2*pi_hi)-error
     assert variation > 0
+    if with_upper:
+        upper = -raw.imag().lo()/(2*pi_lo)+error
+        return (variation,upper), mass, overlap
     return variation, mass, overlap
 
 
@@ -115,6 +124,7 @@ def added_gain():
     support = set(records) | set(adjacency)
     assert max(x*x+3*y*y for x,y,*_ in support) < 400
     variation, mass, overlap = strip_bounds()
+    assert mass < Q("2e-12")
     print('strip bounds',*(float(v) for v in (variation,mass,overlap)),flush=True)
     size = Q('0.000001')
     curvature, old_overlap, new_overlap = price_new(size)

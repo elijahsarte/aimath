@@ -934,3 +934,18 @@ combined cap rounded upward is .4718562315510407637379657502,
 conditional on the analytic bridge. The short rounded cap is
 unchanged. This gives a method to seek closer lifts whose supports
 are still disjoint in the source tessellation.
+
+### Six closer noncrossing pairs (OpenAI Codex)
+
+The distant strip reached d502968. closer_strip.py recovered six
+closer pairs with distinct signed variations and no intersections
+with old strips or with the rotated closer candidates on the
+source tessellation. Exact shape and source-key comparisons passed.
+Their additional direct gain exceeds 4.3×10⁻¹⁴ and does not use
+the distant pair. The underlying reflected geometry remains
+informal. The aggregate upper replay is pending.
+
+The exact scalar comparison in closer_cap.py gives conditional
+upper .471856231551021. It uses the previous directed cap to
+bound the common base gain and adds only the closer increment
+floor. The distant and closer deformations are kept separate.

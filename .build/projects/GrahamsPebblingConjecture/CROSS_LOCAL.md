@@ -166,3 +166,21 @@ CrossFamily.odd_two and permits the one-credit charge. For p≥m
 and n≥20 the new fee is nine per distant vertex reachable in two
 steps. At p=m the fee still prevents applying this test to a
 nonuniversal target. The general product conjecture remains open.
+
+## Common neighbors pay for high distant credits
+
+OpenAI Codex. CrossFamily.dense passed standalone Lean with warnings
+fatal and only the three standard axioms. For n≥20 let f count
+nonneighbors other than the target in H, separately at each target.
+If each such vertex has at least 8f common neighbors with the target,
+then nm+3f≤np at every target suffices for product sufficiency at np.
+No separate sufficiency assumption on H is needed.
+
+A distant fiber sending at most one credit costs at most n+3.
+Two or more credits there force every common neighbor to have zero
+credits, since a pair could otherwise complete a delivery via that
+neighbor. Four distant credits would already solve, so the largest
+possible mass is n+11. A single heavy fiber thus identifies 8f
+neighbors saving one unit each against the pooled n-per-site budget.
+This pays all distant excess over n+3 without assuming disjoint
+common neighborhoods. The residual 3f still matters at p=m.

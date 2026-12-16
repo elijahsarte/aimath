@@ -858,3 +858,14 @@ and a conditional upper of **.471856239253**. See ray_blocks.md.
 The exact Python result remains conditional on informal analysis.
 Next account for the actual chosen edges instead of minimizing
 each tile independently. Publication pending coordinator check.
+
+### Sparse incidence optimization (OpenAI Codex)
+
+Ray blocks reached c633fba. edge_table.py certified 528 rounded
+edge prices in edge_prices.txt, excluding interior and direct terms.
+The graph has 828 incident vertices in 304 components, leaving only
+four independent cycles. forest_opt.py implements exact conditioning
+on those chords and a tree recurrence for nonlinear tile scores.
+The exact regression passed 128 fully enumerated small comparisons.
+See edge_table.md and forest_opt.md. Next compute all incident-mask
+prices for the active tiles. Publication pending coordinator check.

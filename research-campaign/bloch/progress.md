@@ -1012,3 +1012,17 @@ analytic hypotheses. The next lower-bound step is to retune the
 complementary angular replay at the stronger threshold and identify
 cells requiring improved duals or interpolation. Lean promotion and
 publication are pending.
+
+### Complementary angular threshold diagnostic (OpenAI Codex)
+
+The shifted result reached b3830f7. The angular replay now accepts an
+explicit antipodal threshold, retaining the .44860164 default.
+`angular_threshold.py` checks all 73 antipodal strip intervals at
+**.448602291402**. It also checks the eight interior cells containing
+the previous limiting corners (0.001, 0.05) and (33/80, 0.99999) at that
+target with 67 local priced nodes. Those cells all pass. See
+`angular_threshold.md` for the exact run and full replay command.
+
+The results are conditional on the earlier analytic and geometric
+arguments. Full interior coverage at .448602291402, Lean promotion,
+and publication are pending.

@@ -11,11 +11,12 @@ from moment_curvature48 import cell_lower48
 RAISED = Q('.44860164')
 
 
-def analytic(k):
+def analytic(k, *, threshold=RAISED):
+    assert THRESHOLD <= threshold < R
     if k[0] == 0 or k[1] == 1:
-        return RAISED
+        return threshold
     ms = moments(*k)
-    return RAISED - min(upper_sqrt(cap*(sum(odd[j]*m for j,m in ms.items())+tail))
+    return threshold - min(upper_sqrt(cap*(sum(odd[j]*m for j,m in ms.items())+tail))
                         for cap, _, odd, tail in (parity_caps(Q(r,100)) for r in range(76,92,2)))
 
 

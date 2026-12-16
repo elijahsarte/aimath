@@ -1,5 +1,5 @@
 """Even/odd Parseval with the analytic weight 1+a z²+b z⁴ on the scaled derivative."""
-from hybrid import D, Q, R, j, powers, upper_sqrt, ceil
+from hybrid import D, Q, R, THRESHOLD, j, powers, upper_sqrt, ceil
 from angle_cover import RAISED
 from functools import lru_cache
 
@@ -21,10 +21,11 @@ def coefficients(rho):
     return [R*(R/rho)**n/(n+1) for n in range(j.N+1)]
 
 
-def weighted(k,rho=Q('.81'),a=Q('.65'),b=Q(0)):
+def weighted(k,rho=Q('.81'),a=Q('.65'),b=Q(0), *, threshold=RAISED):
+    assert THRESHOLD <= threshold < R
     assert __debug__ and 0<=a and a+abs(b)<1 and j.N==100 and D>=10**20
     if k[0]==0 or k[1]==1:
-        return RAISED
+        return threshold
     v=moments(k)
     h=coefficients(rho)
     c=[[0,0] for _ in range(j.N+5)]
@@ -46,7 +47,7 @@ def weighted(k,rho=Q('.81'),a=Q('.65'),b=Q(0)):
             M+=(abs(x)+error)**2+(abs(y)+error)**2
     M,S=Q(M,D*D),Q(S,D*D)
     tail=R*(R/rho)**(j.N+1)/((j.N+2)*(1-R/rho)*(1-rho*rho))
-    d=RAISED
+    d=threshold
     # Fixed tangent at the constrained first real coefficient.
     gap=R-d-tail-rho*rho*U-b*Q(c[4][0],D)-abs(b)*Q(error,D)
     if M==0 or gap<=0:

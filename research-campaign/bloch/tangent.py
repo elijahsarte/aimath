@@ -7,10 +7,10 @@ A=Q('.44860164')
 
 
 @lru_cache(maxsize=64)
-def budget(rho):
-    assert __debug__ and R==Q('.59') and THRESHOLD<A<R and R<rho<1
+def budget(rho, *, threshold=A):
+    assert __debug__ and R==Q('.59') and THRESHOLD <= threshold < R and R<rho<1
     cap,M,odd,tail=parity_caps(rho)
-    d=R-A
+    d=R-threshold
     u=R**3/3
     m=u*u/rho**4
     assert 0<m<M and d>u
@@ -25,16 +25,17 @@ def budget(rho):
     return cap-energy,slope,odd,tail
 
 
-def bound(k,step=2):
+def bound(k,step=2, *, threshold=A):
+    assert THRESHOLD <= threshold < R
     if k[0]==0 or k[1]==1:
-        return A
+        return threshold
     ms=moments(*k)
     out=[]
     for i in range(76,92,step):
-        slack,slope,odd,tail=budget(Q(i,100))
+        slack,slope,odd,tail=budget(Q(i,100), threshold=threshold)
         S=sum(odd[j]*m for j,m in ms.items())+tail
         if slope*slope*S<=slack:
-            out.append(A-upper_sqrt(slack*S))
+            out.append(threshold-upper_sqrt(slack*S))
     return max(out,default=Q(-1))
 
 

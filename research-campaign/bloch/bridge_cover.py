@@ -5,12 +5,25 @@ from moving import moving
 from bridges import bridge
 
 
-def replay(target):
-    assert __debug__ and target<=RAISED
+def reprice(k, base, record, threshold, strip_start):
+    value = max(base, weighted(k, threshold=threshold),
+                bound(k, threshold=threshold), analytic(k, threshold=threshold))
+    t, v = k
+    if Q('.05') <= t <= Q('.4') and strip_start <= v:
+        value = max(value, threshold)
+    if record is not None:
+        multipliers = tuple(map(Q, record['lambda']))
+        assert all(multiplier >= 0 for multiplier in multipliers)
+        value = max(value, hybrid(record) + (threshold - THRESHOLD) * sum(multipliers))
+    return value
+
+
+def replay(target, *, threshold=RAISED):
+    assert __debug__ and target <= threshold and RAISED <= threshold < R
     sharp_cap()
     d=Q('.974995')
-    stripe=strips(d)
-    assert len(stripe)==73 and stripe[0][0]>=RAISED
+    stripe = strips(d, threshold=threshold)
+    assert len(stripe) == 73 and stripe[0][0] >= threshold
     cells=tiles()
     interior=[c for c in cells if not (Q('.05')<=c[0] and c[1]<=Q('.4') and d<=c[2])]
     nodes=sorted({k for c in interior for k in corners(c)})
@@ -25,14 +38,8 @@ def replay(target):
         keys=sorted({k for c in bad for k in corners(c)})
         print(len(bad),len(keys),flush=True)
         return keys
-    for t,v in need():
-        k=(t,v)
-        p[k]=max(p[k],weighted(k),bound(k),analytic(k))
-        if Q('.05')<=t<=Q('.4') and d<=v:
-            p[k]=max(p[k],RAISED)
-        if k in conditional:
-            r=conditional[k]
-            p[k]=max(p[k],hybrid(r)+(RAISED-THRESHOLD)*sum(map(Q,r['lambda'])))
+    for k in need():
+        p[k] = reprice(k, p[k], conditional.get(k), threshold, d)
     for _ in range(2):
         keys=need()
         if not keys:

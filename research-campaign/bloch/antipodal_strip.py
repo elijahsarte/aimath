@@ -3,8 +3,8 @@ from angle_cover import Q,R,RAISED,point_lower52,records,constants
 from curvature import curvature,interval_lower,sharp_cap
 
 
-def strips(d):
-    assert __debug__ and d<1
+def strips(d, *, threshold=RAISED):
+    assert __debug__ and d<1 and 0 < threshold < R
     constants()
     sharp_cap()
     plain,_=records()
@@ -19,8 +19,8 @@ def strips(d):
     for a,b in zip(xs,xs[1:]):
         edge=interval_lower(row[a],row[b],curvature((a,b,d,d),0),b-a)
         vertical=curvature((a,b,d,Q(1)),1)
-        lower=interval_lower(edge,RAISED,vertical,1-d)
-        if lower<RAISED:
+        lower=interval_lower(edge,threshold,vertical,1-d)
+        if lower<threshold:
             u=max(x for x in xs2 if x<=a)
             w=min(x for x in xs2 if x>=b)
             for key in (u,w):
@@ -28,7 +28,7 @@ def strips(d):
                     vals[key]=point_lower52(plain[key,alt],R)
             base=interval_lower(vals[u],vals[w],curvature((u,w,alt,alt),0),w-u)
             assert alt<d
-            lower=max(lower,interval_lower(base,RAISED,curvature((a,b,alt,Q(1)),1),1-alt))
+            lower=max(lower,interval_lower(base,threshold,curvature((a,b,alt,Q(1)),1),1-alt))
         levels.append((lower,a,b))
     return sorted(levels)
 

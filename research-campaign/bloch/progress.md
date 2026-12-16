@@ -825,3 +825,17 @@ passed 961 exact ordered mode pairs and checked a uniform factor
 above 1.0005414 on the active tile credits. The general identity
 is informal. Next combine this improvement with the extra interior
 supports. Publication pending coordinator verification.
+
+### Extra vertex rays and signed gain (OpenAI Codex)
+
+The angular identity reached ff65176. Three extra supports on each
+of 672 active tiles add more than .000000003060075 independently
+of the selection. A squared-derivative truncation from the positive
+logarithmic series improves the direct gain by more than
+.000000000227436. Exact Python checks in interior_rays.py,
+precision_direct.py and combined_cap.py give a conditional upper
+of **.471856239265**. See precision_direct.md for the additive
+accounting and inherited assumptions. No new Lean result.
+Next sharpen interior anisotropic tests mode by mode and revisit
+the amplitude choice with the improved correction. Publication
+pending coordinator verification.

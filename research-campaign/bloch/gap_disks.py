@@ -27,8 +27,8 @@ def geometry(touched):
             assert Q('.25')-dot+offset**2>=(r+Q('.433'))**2
     return n[k]*exact(offset),abs(offset),r
 
-def shifted(z,center,d,count=12):
-    h=hessian(z,N-1)
+def shifted(z,center,d,count=12,*,coeffs=None):
+    h=hessian(z,N-1) if coeffs is None else coeffs
     assert len(h)==N-1
     powers=[exact(Q(1))]
     for _ in range(len(h)):

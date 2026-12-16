@@ -679,3 +679,15 @@ exact Python counts from lone_bands.run, recorded in lone_next.py
 for reproducible replay. No new Lean statement. This proves the
 terminal threshold exceeds 669 million subject to the earlier
 informal reverse-coverage argument. Higher bands remain to check.
+
+### Strict threshold above 670 million
+
+The same cumulative run from above 668 through 670 million now
+checks 1480+40989+34304+3486+31 representatives. Of the twenty
+square records including repetitions, all fail the necessary
+column moment test. Thirteen are new in the last band. One is
+the terminal scaled root exactly 670000000, admitting no collapsed
+column. This strict boundary uses the actual determinant comparison,
+including equality at the upper endpoint. The cumulative expected
+records are in lone_next.py. Exact Python with the previous informal
+coverage argument. No change to the Lean claims.

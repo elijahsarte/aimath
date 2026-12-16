@@ -535,3 +535,17 @@ Taylor checks in strip_family.py gave a one-sided sum above .000586.
 The independent matrix check at t=.000826 gives conditional upper
 **.471860967955** under the same analytic hypotheses. No Lean upgrade.
 Next bound actual energy on these strips using conformal invariance.
+
+### Variable amplitudes and measured strip energy
+
+strip_weights.md computes Green mass by signed boundary integrals
+over each finite chain and an end bound. A separate exact source
+and flat coordinate overlap test gives 106 possible signed patterns.
+The resulting matrix checks permit independent amplitudes on the
+seven strip pairs. python3 -B research-campaign/bloch/strip_family.py
+and python3 -B research-campaign/bloch/strip_weights.py both passed.
+New conditional upper **.471860842601** with gain >.000001718414.
+This avoids all previous directional and angular energy bounds.
+The chart, Green and global geometry arguments remain informal.
+strip_mass.py and strip_labels.py are numerical prototypes only.
+Next exploit the sign correlations on the twelve triple overlaps.

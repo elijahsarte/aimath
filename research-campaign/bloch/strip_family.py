@@ -29,9 +29,10 @@ if __name__=='__main__':
     assert __debug__
     prev=Q(1)
     val=0
+    floors=[318075,139144,50654,39851,21318,9030,8245]
     for path in ('12','202','0101','021','1020','1201','2120'):
         a,b=strip(list(map(int,path)))
-        assert 0<a<=b<prev
+        assert Q(floors.pop(0),10**9)<a<=b<prev
         prev=a
         val+=a
     print(float(val))

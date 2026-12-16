@@ -532,3 +532,14 @@ follow. Exact Python passed 150 offsets and 1350 inverse examples.
 This informal proof covers a subclass of the full
 five-valent class. Next target is degree six, where the absolute
 tail estimate also fails at infinity. Publication pending.
+
+## Sextic polynomial family
+
+sextic_lift.md couples two steps of the inverse expansion through
+ψ²−ψ. The signed moment polynomial now fits all charges, giving
+every row for arbitrary complex polynomials of degree at most six
+in any real-coefficient normalized univalent function. Exact
+sextic_lift.py passed 768 Bernstein coefficients (maximum −4/21),
+area constants and 100 coupled rows. Informal proof. Next explore
+higher coupled powers and any structural recurrence in the degree.
+Publication pending.

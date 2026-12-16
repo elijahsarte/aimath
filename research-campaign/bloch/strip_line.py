@@ -51,5 +51,6 @@ def strip(path):
             if l<3: print(a,l,V,ctr(V),v)
         print(abs(V[0]),v)
     print(r)
-strip([1,2])
-strip([2,0,2])
+if __name__=="__main__":
+    strip([1,2])
+    strip([2,0,2])

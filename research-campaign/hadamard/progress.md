@@ -909,3 +909,13 @@ exactly one degree-four vertex and all other degrees at most
 three. The statement also applies to columns by transposition.
 See reverse27.md. Exact Python with an informal graph reduction.
 Next treat two degree-four vertices and the isolated degree-five case.
+
+### Fourth Gram moment (OpenAI Codex)
+
+The one-degree-four exclusion is published in ba70163. The new
+identity in fourth27.md constrains two degree-list refinements by
+comparing the fourth moment of the all-ones vector on one axis
+with a weighted adjacency quadratic form on the other.
+Exact checks passed 32 seeded sign matrices and 98,304 graph and
+type instances. Distinct-neighbor bounds improved the upper
+interval in 91,297 cases. No new order-23 exclusion by this test.

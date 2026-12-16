@@ -63,3 +63,11 @@ reduce to two models. Exact Python verifies ordinary and odd base
 bounds at both distinguished roots by symmetry and 520676 searches.
 The two partner cases remain open. CROSS_DENSITY.md gives an informal
 removable-cycle criterion and 12096 exact endpoint checks.
+
+Verified GitHub research/graham-codex bfa2505. Full verify_python.py
+passed including all three antipode enumerations. CROSS_CUBIC.md
+improves the density guarantee to smaller active side below
+d((d−1)(d−2)+2)/2 and includes equality for odd d. At degree four
+a 16 by 16 incidence example defeats the cycle test. CrossCharge.lean
+verifies arithmetic only, using the pinned cache. Next seek a partner
+proof for doubled incidence graphs without a cross six-cycle.

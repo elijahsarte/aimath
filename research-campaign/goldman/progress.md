@@ -340,3 +340,14 @@ integral and 567 radial cells. No Lean verification. Larger clusters
 and arbitrary residual logarithmic derivative remain open. A next
 step is to replace the worst radius by power sums of the roots.
 Publication pending central coordination.
+
+## Cancellation among arbitrary preimages
+
+balanced_roots.md replaces the small cluster by a finite weighted
+elementary-symmetric test. For a regular polygon of p≥110
+preimages it permits radius 1/4 and small perturbations, under
+the previous logarithmic derivative hypothesis. Exact
+balanced_roots.py checks passed the margins and uniform induction.
+The analytic argument is informal. Retaining power sum phases
+or choosing a different comparison circle may enlarge the test.
+Publication pending central coordination.

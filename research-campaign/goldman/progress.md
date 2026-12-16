@@ -601,3 +601,13 @@ These proofs concern polynomial lifts, with no new Lean certification.
 The previous fixed third-row work was confirmed at GitHub 8efe819.
 Publication of this extension is pending. Next use cut concentration
 to interpolate between the sparse and many-singleton regimes.
+
+## Square-root row coverage
+
+OpenAI Codex improves the growing-row threshold to p≥1536h² for
+n=p+1+h using eight cut blocks and density positivity for paths
+with few missing cuts. Informal proof in cut_interpolation.md,
+exact rational endpoint and infinite-tail constants checked by
+cut_interpolation.py. Sparse comparison penalty below 851/1000.
+No new Lean certification. Publication pending. Remaining limitation
+is the quadratic demand on p from the mixed-mark estimates.

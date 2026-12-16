@@ -290,3 +290,8 @@ size at least k−2. The clustered center requires size at least k
 on each side apart from the numerical exception (k,j,s)=(17,2,16).
 When one side has size k most heavy ports are concentrated there.
 Informal proof with 19,764 exact parameter checks.
+
+OpenAI Codex. Published center_shore.md and its exact replay at
+0a35252. CenterShore.lean verifies all three scalar implications
+in pinned Lean with warnings fatal and standard axioms. The
+graph-to-inequalities argument remains informal.

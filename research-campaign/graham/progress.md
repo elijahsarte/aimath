@@ -135,3 +135,11 @@ exact product pebbling numbers for the ten-nonend cyclic interfaces
 via antipodal concentration. Two occupied sites on a route may
 lower the corner requirement from 48 to 40. This offers a route
 to the nine-nonend regime and remains under investigation.
+
+OpenAI Codex. Confirmed research/graham-codex through 12ad439.
+The full base build passed 36 modules, 174 theorem checks and
+340 move plans. The separate Cross replay passed 67 modules
+and 128 theorem checks. f65b070 proves exact cyclic products at
+nine nonends. 0b3f503 gives informal adaptive core selection
+settling three scalar cases at eight nonends. Six scalar cases
+remain in this approach. The general conjecture remains open.

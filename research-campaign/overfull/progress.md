@@ -189,3 +189,8 @@ A heavy adjacent pair remains necessary. This is informal.
 critical_tips.md reduces the obstruction for k≥6j+5 to one star
 with r≤j and r(r−1)≤3j by the adjacency lemma. The argument is
 informal with arithmetic endpoints checked through deficit 500.
+
+absorb_star.md forces a larger odd set with strictly smaller deficit
+and independent complement. For j=1 the only surviving graph is
+itself tight. Arithmetic endpoints through j=1000 passed in Python.
+Proof informal. Next study the independent low-degree complement.

@@ -942,3 +942,14 @@ five, then replayed 525 graph outputs with 17 rational fallbacks
 and zero survivors. The remaining possible edge counts are
 21, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34 and 35.
 See one_five.md. Exact Python, informal reduction.
+
+### Partial conditioning and component formulas (OpenAI Codex)
+
+The residual variance test still works when only two edges per
+degree-four vertex and four per degree-five vertex are fixed.
+See conditioned_gram.md and conditioned_gram.py, with 2048
+exact inverse comparisons. component_gram.py also computes the
+Gram determinant and root inverse by independent connected
+components, verified on 1024 graphs. Informal formulas and
+exact Python. These open a smaller enumeration for two high
+degree vertices.

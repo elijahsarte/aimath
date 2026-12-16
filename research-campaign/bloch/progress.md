@@ -805,3 +805,12 @@ and 16 metric identities. Exact gap_disks.py arithmetic gave credit
 on 453 such tiles and a conditional upper of **.471856240897**.
 No new Lean claim. Next combine terminal edge disks and the
 smaller tail estimate. Publication pending coordinator verification.
+
+### Terminal supports (OpenAI Codex)
+
+The gap disks reached 35735e6. Exact corner_disks.py arithmetic
+gave correction above .000001594628711. log_cap.py retains the
+cubic Taylor terms in the regular-value comparison for a
+conditional upper of **.471856240817**. See corner_disks.md.
+No Lean or unconditional assertion. Next exploit three vertex
+rays in every active tile. Publication pending coordinator check.

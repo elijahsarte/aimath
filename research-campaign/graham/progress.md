@@ -52,3 +52,8 @@ on unequal crowns. TWO_CLIQUES.md derives an informal partner criterion
 for two cliques with a removable cross six-cycle. Exact Python finds
 6713 of 7343 witnesses at cross minimum degree two on four active
 vertices per side. The other 630 cases need another argument.
+
+Verified on GitHub through a8319db. TwoCliques.lean and CrossCore.lean
+passed targeted Lean 4.37.0-rc1 checks using cached dependencies and
+only standard axioms. The partner extension, two cross-neighbors and
+labelled crown identification are formal. The census remains Python.

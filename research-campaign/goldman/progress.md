@@ -275,3 +275,15 @@ with the first p coefficients. One route is to optimize over w
 or exploit cancellation between the zero terms and the energy.
 No Lean or computational verification. Publication pending central
 coordination.
+
+## Lower vanishing order with annular roots
+
+Using the shifted energy bound, annulus.md obtains eventual strict
+Goodman for order p−d with d further zeros of modulus .30 to .85
+and p≥floor(3d/2)+3. Only b_{p−d} is needed asymptotically.
+Exact annulus.py checks passed 98 finite comparisons and the
+uniform induction. Informal analysis only. The root test loses
+information for closely spaced or near-boundary roots and cannot
+handle missing roots. Keep the first logarithmic coefficient in
+the square completion to use b_{p−d+1}. Publication pending central
+coordination.

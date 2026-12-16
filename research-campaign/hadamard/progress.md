@@ -1012,3 +1012,15 @@ refinements, and 92,260 graph outputs, with zero Gram survivors
 and zero rational fallbacks. This excludes 23 edges in the
 two-degree-four case under the documented graph reduction. The
 unresolved binary counts are now 24, 25, 27–35.
+
+### Exact integer-cut helper regression
+
+Before applying integer_four.py to the remaining 29- and 33-edge
+profiles, integer_four_selfcheck.py compares its feasibility helper
+with exhaustive enumeration on 680 small exact systems. The 435
+single-family cases cover sizes 1–3, every nonempty subset of
+{0,1}², and all target vectors in {0,…,k}². The 245 two-family
+cases use all nonempty subsets of {0,1} and target sums 0–4. All
+yes/no decisions agree and no run reaches a limit status. This
+validates only the helper on small systems; it does not establish
+the remaining Hadamard exclusions.

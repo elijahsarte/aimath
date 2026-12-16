@@ -383,3 +383,32 @@ unique seven cover all large entries, leaving a binary principal
 submatrix of size 21. This is an informal argument with an exact
 Python check, pending publication. The next issue is whether a
 star can have two or more leaves.
+
+### Optimized shifts for stars
+
+Conditional on a seven and at least two −5 edges, all vertices
+of the −5 star have product −1 to BOTH seven endpoints. Moreover,
+no three leaves have all mutual products 3. Informal deductions
+with exact Python verification in wedge_dual.py, pending publication.
+
+For any two leaves, use the five-row shifted trace bound. The
+exterior attachments are binary except for possible −5 to the
+center. This exceptional case still obeys the previous four-row
+restriction. The exterior itself is binary. Both rules survive
+exterior cloning. To choose shifts for a block mass a/b, start
+with x=0 and at step t=1,…,100 take r=−ax, z=(b−a)t. Minimize
+z q(y) − 2 yᵀ adj(B) r over allowed attachments y, then add y to x.
+At step 100 retain the shift r/z computed before that addition.
+Expansion shows the minimizer also minimizes q(zy−r). There is no
+convergence assumption. Each resulting shift gives an independent
+valid bound for every partition via the same completed square.
+Sixteen of 18 wedge types are excluded. The two surviving bounds
+round up to 670507842 and 665834453. Both have uniform −1 cross
+products. Apply this to every pair of leaves.
+
+For three leaves this forces any additional −5 attachment to have
+first two coordinates −1. Use the six-row bound starting at 13
+exterior rows and descending from 17 via 15. Permuting three
+leaves leaves only their number of mutual 3s relevant. The case
+of three 3s has upper bound 659654949. The other three estimates
+exceed the threshold. Next refine the uniform wedge cases.

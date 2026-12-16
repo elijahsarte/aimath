@@ -251,3 +251,15 @@ Analytic argument informal. The loss is small near Koebe rotations,
 where it cannot yet rule out violations. Try retaining the angular
 dependence inside the coefficient integral. Publication pending
 central coordination.
+
+## Eventual strictness for every fixed saturated function
+
+The dyadic direction reduction and the source cut in eventual.md
+give an informal analytic proof that the normalized Goodman limsup
+is strictly below one for every fixed saturated function outside
+the Koebe rotation family. When the limsup is nonzero it is at
+most exp(−pE/2) with E the Dirichlet energy of the logarithmic
+deviation. No numerical or Lean verification of this new argument.
+The cutoff may depend on f. A uniform version needs control of
+concentration in the energy tails. Finite rows and smaller vanishing
+orders remain open. Publication pending central coordination.

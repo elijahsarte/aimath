@@ -180,3 +180,8 @@ port_exchange.md uses balanced two-color swaps to remove the port
 cap and reach t≤K−1 for K≥7. Python passed 40590 matching endpoints
 and the odd-set budgets. Initial assignment and final triangle
 restrictions remain. No new formal gluing assertion.
+
+simultaneous.md removes the initial crossing selection assumption
+for an edge-minimal obstruction with a nonempty tip edge set. The
+signed endpoint identity passed Python for paths through length 17.
+A heavy adjacent pair remains necessary. This is informal.

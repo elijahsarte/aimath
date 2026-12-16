@@ -645,3 +645,12 @@ Exact rational checks passed through degree 40 with geometric
 remainders. Analytic proof informal, no new Lean certification.
 Next improve the insertion density tail and exploit smaller variation
 of logarithmic coefficients. Publication pending coordination.
+
+## Alternating-pair concentration
+
+OpenAI Codex further lowers the all-column requirement to p≥2560h
+at n=p+1+h by applying Cauchy–Schwarz across both parities
+of adjacent cut pairs. See parity_paths.md for the informal proof.
+Exact Python scalar bounds passed in parity_paths.py. No Lean claim.
+Next exploit the exact second moment of joint cut correlations.
+Remote publication pending coordination.

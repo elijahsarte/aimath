@@ -49,3 +49,80 @@ and the final rotation budget. The cyclic labeling that realizes
 the capacity assumptions remains an informal argument. At the
 balanced order 18 the six remaining (k,e) pairs are (5,11), (5,12),
 (6,14), (7,14), (7,15), and (7,16).
+
+## Stock along a product of two paths
+
+OpenAI Codex. Take a simple three-edge path from the antipode to
+the root in each factor. Their product is a 4 by 4 grid with corner
+(0,0) and target (3,3). On any of its 20 shortest paths, retain just
+one pebble at each occupied intermediate site. Backward demand shows
+that the route solves the target if the corner pile plus the weighted
+sum of these retained pebbles is at least 64. The weights along the
+path are 2, 4, 8, 16, and 32.
+
+`corner_grid.py` checks the six scalar cases remaining after
+rotation and exhausts all smaller empty sets before recording the
+minimum number of holes that block every shortest path:
+
+| Corner pile | Minimum empty intermediate sites | Minimum sets |
+| ---: | ---: | ---: |
+| 29 or 33 | 2 | 1 |
+| 34 | 4 | 1 |
+| 37 | 5 | 2 |
+| 40 | 5 | 1 |
+
+At pile 37 both neighbors of the target must be empty since the
+corner can send a pebble to either at cost 32. Three more holes are
+necessary among layers two through four from the corner. Indeed,
+extend each of the following chains to a shortest path:
+
+* (0,2), (0,3), (1,3)
+* (1,1), (1,2), (2,2)
+* (2,0), (3,0), (3,1)
+
+Any one fully occupied chain supplies weight 4+8+16, giving a
+route with corner cost 36. The chains are disjoint, so each must
+contain a hole. At pile 29 or 33 the two holes next to the target
+already block all shortest paths for binary intermediate stocks.
+This bounds what this test alone can do for three of the six scalar
+cases.
+
+`CrossPathStock.lean` proves the backward stock step, two
+six-edge routing certificates and the empty-site consequence for
+distinct stock locations. The grid enumeration and disjoint-chain
+count are separate checks. The targeted Lean 4.37.0-rc1 invocation
+passed with warnings fatal and the standard axioms.
+
+## Charging the middle stock holes to matched fibers
+
+Suppose both interfaces have the eight by eight cyclic labeling,
+and consider the rooted product argument above. Fix one deleted
+right far vertex `b` and its matched deleted near vertex `a`.
+Write `u,w` for the left and right antipodes. For each edge `y~x`
+in the full cyclic left matching (far `y`, near `x`), use the route
+
+    (u,w), (u,b), (y,b), (y,a), (x,a), (r,a), (r,t).
+
+The three middle sites are disjoint from the corner and supply
+weights 4, 8 and 16. A corner pile of at least 36 therefore forces
+at least one of those three sites to be empty. Distinct left
+matching edges give disjoint triples. In particular there are at
+least eight zero entries across the two right fibers.
+
+When `k≥4`, the near fiber has mass at most `n−1` by the local
+credit contradiction used in `CrossFamily.pairCornerExact`. The
+far fiber has mass at most `n+3` by `corner_far_mass`. At each
+site with count `c`, the doubled ceiling contribution is at most
+`c+1`, with one unit saved at each zero. Thus across this pair
+
+    2(L_a + L_b) ≤ (n−1)+(n+3) + 2n − 8 = 4n−6.
+
+The six disjoint omitted pairs from `CycleMatch.matched` save
+at least 18 altogether. All other omitted near and far fibers have
+ceiling mass at most `n` since `k≥4`. This covers the three scalar
+cases with a guaranteed pile of 37, where `e≤16`. The remaining
+cases in this balanced cyclic analysis are `(k,e,Z)=(5,11,33),
+(7,14,29),(7,15,33)`. This deduction uses the previously stated
+rotation hypotheses, the formally checked route and an informal
+matching and counting argument. The finite arithmetic implication
+is replayed in `corner_grid.py`.

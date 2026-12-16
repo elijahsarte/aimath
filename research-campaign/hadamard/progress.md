@@ -763,3 +763,11 @@ dual degree squares or isolate images. Replayed residual_four.py and
 isolate_four.py, including the previously omitted equality e=8. No Lean
 claim. Next investigate the high-density dual profiles. GitHub last
 observed at 8efe819, new additions pending coordinator publication.
+
+### Joint dual cuts — OpenAI Codex
+
+The informal projection and dual moment proof in joint_four.md removes
+32,34,35 edges from the one-four list. Exact dual_four.py, moment_four.py
+and joint_four.py replays reduce 2911 combined cases to 426 and then 374,
+leaving only edge counts 25,27,28,29,33. Next impose the full Gram on
+the type sums. No Lean promotion. Publication pending coordinator.

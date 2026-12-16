@@ -115,3 +115,10 @@ CrossExact.lean combines the odd bound with OddPartner.exact, resolving
 p=m for every order-preserving odd partner, including all graphs with
 two common neighbors per nonadjacent pair. Standalone Lean passed.
 Two distance-three factors remain outside the codegree corollary.
+
+OpenAI Codex. Confirmed 8708d83 and 463f883 on research/graham-codex.
+The odd and exact product bounds now hold down to n=8. Supplemental
+Lean replay passed 36 Cross modules and 80 theorem checks. Subsequent
+3f9e1a7 adds CrossFamily.exact_cube, verified standalone, and 506
+Python instance checks for pairs of diameter-three graphs. Investigate
+the case of two cyclic interfaces without a six-cycle.

@@ -262,3 +262,10 @@ rules out that cut family in the actual critical-star regime. Relevant
 cuts have diameter two up to orientation and five or more admit a
 common one-toggle center. Informal proof plus exact endpoint checks.
 Next reduce simultaneous split constraints around that center.
+
+OpenAI Codex. Published the close-cut argument at 55afba3.
+CloseCuts.lean now formally checks the corner, three-cell, shore
+and symmetric difference arithmetic for all k≥6j+5, j≥2. Direct
+Lean 4.37.0-rc1 with warnings fatal passed with standard axioms.
+The graph-to-inequalities reduction and diameter-two family
+classification remain informal.

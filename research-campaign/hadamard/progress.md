@@ -484,3 +484,31 @@ changes since v is overwritten, so it can be computed in the parent
 G. Reject the whole choice when this would beat the required
 maximum V. The independent replay uses both refinements and still
 finds zero candidates prior to testing the maximum clone.
+
+### No terminal binary exterior for a seven and a −5
+
+For the remaining symmetric crosses, run python3 -B
+research-campaign/hadamard/disjoint_metric.py. The adaptive metric
+can be held fixed for the entire residual search. Use the matrix B
+returned by the empirical construction with trial mass 64/100 and
+100 steps. Its scale cancels in the AM-GM inequality. With d=det B,
+T=adj B and q(v)=vᵀTv, use integer shifts r/z. For den, vals and
+rest as in the earlier residual search, set
+
+    U = den · (z² tr(TA)+q(r)) − Σ valsᵢ q(zyᵢ−r)
+    L = rest · U − q(rest·r + z Σ valsᵢ yᵢ).
+
+For an exterior determinant h the upper bound is
+h max(0,L)⁴ / (d³ (4z² den rest)⁴). Give unassigned blocks their
+minimum price and omit the last quadratic term until the leaf.
+Sort equal-size blocks and canonicalize on the core automorphisms.
+
+The all −1 pattern reaches 735371 leaves and 3006 terminal
+representatives, none square. The other symmetric pattern reaches
+770983 leaves and 2097 representatives. Its two square determinants
+have roots 2789212160000000 and 2791833600000000, admitting 20
+and 0 collapsed column sums respectively. The modular moment test
+from lone.py excludes both. Together with the asymmetric case this
+forces a nontwin exterior 3 in any realization of this domain.
+A full inverse-cloning search remains necessary for nonterminal
+matrices. Informal argument and exact Python, pending publication.

@@ -197,3 +197,13 @@ neighbors per nonadjacent pair on the partner side. The existing
 two_ways_product and two_ways_odd give the required partner property.
 This supersedes the dense budget for that class. A genuine distance
 three pair on both sides need not meet this codegree hypothesis.
+
+## Supplemental replay
+
+OpenAI Codex ran python3 -B -X utf8 verify_cross.py in the project
+build directory. It recompiled 31 Cross modules in a temporary
+directory with warnings fatal, checked all 73 named theorem axiom
+reports against STANDARD_AXIOMS, and compared input hashes before
+and after. The replay needs previously built local prerequisites
+in .proof and the pinned shared package builds. It does not replace
+verify_build.py or verify_frontier.py.

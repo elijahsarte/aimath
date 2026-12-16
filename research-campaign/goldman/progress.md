@@ -327,3 +327,16 @@ radial cells. Informal analytic proof. The displacement forces
 a nearby fully ramified point. A next question is to replace it
 by a cluster of p distinct zeros without a critical point of
 multiplicity p−1. Publication pending central coordination.
+
+## All rows for arbitrary clustered roots
+
+The full ramification assumption is removed in cluster.md. It proves
+informally all rows when p preimages of any one value (multiplicities
+allowed) lie in |z|≤10⁻⁶/p² and the residual logarithmic derivative
+obeys the specified bound. The key is the additive error 14s in
+the half-energy estimate. Exact cluster.py passed the scalar error
+bounds, short rows, endpoint and tail comparisons, prior derivative,
+integral and 567 radial cells. No Lean verification. Larger clusters
+and arbitrary residual logarithmic derivative remain open. A next
+step is to replace the worst radius by power sums of the roots.
+Publication pending central coordination.

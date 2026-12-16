@@ -144,3 +144,30 @@ The exact product theorems accept either codegree two or the explicit
 cyclic matching criterion at each partner target. sharper_budget.py
 checked 3,569,536 scalar parameter cases. This finite replay is
 separate from the Lean proof.
+
+## Antipodal concentration and ten nonends
+
+OpenAI Codex. CrossLayers.centered strengthens the four-phase route.
+With M pebbles, a pile Z at the distinguished last vertex, and k
+deliveries, it retains the original bound and proves either
+
+    M ≤ n−1+4k   or   2M ≤ Z+7+8k.
+
+The first three phases give the first inequality. In the last phase
+each pebble outside the last vertex increases the final fuel savings
+by at least its own cost in the mass count. Extracting a cheap
+delivery preserves the second inequality because it costs at most
+four, and the coefficient of M there is two.
+
+CrossFamily.cornerExact proves rooted product sufficiency for
+layered targets in both factors under the interface conditions
+of CrossFamily.spaced, with n≥22, b≥10, and at least three vertices
+in the left near layer. It uses neither of the previous combined
+order thresholds. If k≥6 then every omitted far fiber has mass below
+n and every omitted near fiber touching it also has mass below n.
+When their one-unit savings do not suffice, the concentration bound
+forces at least 48 pebbles at the product antipode. A single pebble
+in the rectangle of the two near layers then closes a six-step route.
+The empty rectangle increases the savings in the omitted near fibers
+to at least two each. These results passed standalone Lean with
+warnings fatal and the three standard axioms.

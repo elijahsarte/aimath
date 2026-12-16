@@ -853,3 +853,12 @@ pair_masks27.py implements exact simple-graph existence for two
 marked isolate sets with specified neighbor types. Independent brute
 enumeration agrees on 3,876 small profiles. Informal proof in
 pair_masks27.md. The order-23 effect remains to be measured.
+
+### Excluding a second exceptional dual vertex — OpenAI Codex
+
+b8f0e72 records the paired-mask solver. Exact python3 -B join27.py
+now reduces 753 candidate refinements to 432 and excludes the
+dual profile with two degree-five vertices. In every remaining
+dual exactly one degree exceeds three, and it is four or five.
+See dual27.md. Informal proof and exact Python only. Next apply
+the two-mask existence test to each pair in a profile clique.

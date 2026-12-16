@@ -87,3 +87,22 @@ keys are 721, 312, 882, 109, 52, 511. The numbers of distinct first
 three entries drop only for the third profile, from 19 to 18. This
 constructs a necessary signature set and does not assert that any
 matching pair of graphs exists.
+
+## Excluding a second degree-five vertex
+
+Under the order-23 binary sign Gram and single degree-four row
+hypothesis, **the dual now has exactly one vertex of degree at
+least four**. Its degree is either four or five.
+
+For the exact intersection run python3 -B join27.py. Start from the
+27-edge refinements of joint_four.py and walk_four.py. For each
+graphic-screen survivor and each candidate dual, require membership
+of the row five-entry key in the table above indexed by that dual
+profile. Then perform the positive induced matching and isolate
+clique tests of isolate27.md. Only 10,316 row refinements pass
+the key test for some dual, 2,003 of those have a positive profile,
+and 432 also have the required clique for some such dual. Their
+combination counts in table order are 293, 139, 0, 91, 8, 0.
+This excludes both the dual with two vertices of degree five
+and the dual with one each of degrees four and five. The other
+four dual profiles have not been shown realizable.

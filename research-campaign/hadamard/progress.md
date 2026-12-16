@@ -215,3 +215,45 @@ For such a Gram matrix G a hypothetical sign factor M would have MᵀG⁻¹M=I. 
 If an endpoint of a seven meets a −5, designate the resulting triangle A with third product −1. **No −5 occurs wholly outside A.** Informal proof by the cover argument with exact numbers from `python3 -B research-campaign/hadamard/mixed.py`. No Lean claim, publication pending.
 
 Keep the same six attachments to the seven and allow all three values {−5,−1,3} to the remaining vertex. For this class, start with the coarse det A times M₁₆ bound at size 19. At each of sizes 21 and 23 either the determinant is at most 400 times the previous bound or a maximizing matrix has terminal exterior by cloning. Bound the latter using the shifted trace test with r=(719,719,507)/1000. Call the resulting bounds U₂₁,U₂₃. If an exterior −5 existed, apply the previous cover inequality to this edge with z=84/69 (the trace AM-GM test excludes largest eigenvalue 69). The deleted matrix is bounded by U₂₁, with 380U₂₁ below the record square. Cloning retains the triangle and the allowed attachments, hence its determinant is at most U₂₃. Combining the two bounds gives normalized cap 661607024. Next test reverse cloning within this binary exterior.
+
+## A seven adjacent to a negative five forces every other entry binary, 2026-12-16
+
+Scope is Hadamard/Core.lean, in particular Order23Target = MaximumValue 23
+2779447296000000. This is an informal deduction supported by exact Python
+checks. It uses the earlier near-record restrictions above. No new Lean
+verification. The prior informal n ≡ 2 mod 4 idea from the four-project
+checkout is retained at the head of this file. GitHub publication of the
+preceding campaign was confirmed at 52db0dd. This advance awaits publication.
+
+Suppose G has a 7 touching a −5 and determinant at least D, the square
+of the record. Fix the first three vertices with edge labels 7,−5,−1
+as in mixed.py. Our previous result gives −1 or 3 on every exterior pair.
+If there were another −5, it would occur in one of the ten allowed
+attachments x containing −5. Keep this fourth vertex as well and denote
+the resulting 4-by-4 block by A. All remaining attachments belong to
+the product of the previous 18 choices with {−1,3}. This larger
+relaxation is closed under exterior cloning.
+
+Run python3 -B research-campaign/hadamard/mixed_attachments.py for a
+preliminary shifted-trace bound. Three cases fail this first test.
+The refined test is python3 -B research-campaign/hadamard/mixed_residual.py.
+It excludes all ten cases. For exterior size 15 the unconstrained cap
+det(A) M₁₅ times 400² is already below D. At sizes 17 and 19 it therefore
+suffices to exclude terminal matrices at thresholds D/400 and D,
+respectively, by cloning. For each partition maximize the affine lower
+bound on the shifted Schur loss over the grid {0.4,0.5,…,1}⁴. In the
+notation of the earlier classification, multiply the loss by
+100·den·rest, where den is the common block denominator and rest =
+den(1−W). The partial search uses
+
+    rest (Σ valsᵢ q(10xᵢ−r) − den(q(r)+100q(1)))
+
+where r is the shift in tenths and valsᵢ = den·sᵢ/(20+4sᵢ).
+Use minimum price for unassigned columns. At the leaf add the
+nonnegative term q(rest·r+10Σ valsᵢ xᵢ). All comparisons are integer.
+No size-17 partition survives even the grid bound. The size-19 search
+reaches 46,971 residual leaves in total. None survives to the exact
+volume calculation. This leaves precisely the binary alphabet outside
+the two special edges. The mixed case still needs reverse cloning and
+a sign-factor obstruction. A lone seven with disjoint −5 edges remains
+a separate obstacle, as does the family with no sevens.

@@ -205,3 +205,7 @@ masses sum to at most 2n−4. The layer matching supplies at least
 b−2 disjoint pairs. The total four-unit savings settle the
 remaining case. The exact scalar script checked 82 exceptional
 cases over 34 finite parameter triples.
+
+OpenAI Codex completed the expanded verify_cross.py replay. It
+recompiled 67 Cross modules, verified the axiom reports for all
+128 named theorems, and passed the source integrity check.

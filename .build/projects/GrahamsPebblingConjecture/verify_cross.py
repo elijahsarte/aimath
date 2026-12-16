@@ -27,9 +27,10 @@ def verify():
             raise ValueError(key)
         names.extend(re.findall(r"^theorem\s+(\S+)", src, re.M))
         graph.add(key, *re.findall(r"^import (Cross\w+)", src, re.M))
-    if len(modules) < 49 or len(set(names)) < 100 or not {
+    if len(modules) < 67 or len(set(names)) < 128 or not {
         "CrossFamily.exact_codegree", "CrossFamily.odd_two", "CrossFamily.dense",
-        "CrossFamily.spaced", "CrossFamily.long", "CycleMatch.short",
+        "CrossFamily.exact_pair_corner_cycle", "CrossFamily.exact_corner_cycle",
+        "CrossLayers.centered", "CrossFamily.exact_sharper_cycle", "CrossFamily.spaced", "CrossFamily.long", "CycleMatch.short",
         "CrossFamily.exact_cube", "CrossFamily.oddEight", "CrossFamily.exact_codegree_eight",
         "CrossFamily.exact_partner_eight", "CrossFamily.exact_partner", "CrossFamily.unit"}.issubset(names):
         raise ValueError("Cross coverage")

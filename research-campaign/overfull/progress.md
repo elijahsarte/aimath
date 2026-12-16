@@ -200,3 +200,10 @@ with only propext, Classical.choice and Quot.sound. It proves the
 alternating signed endpoint identity for arbitrary lists, the
 three possible balances for unit signs, and the absorption deficit
 identity. The graph decomposition and its application remain informal.
+
+star_budget.md improves r(r−1)≤3j to r(r−1)+h+2s≤2j and t≤j+2,
+and proves two successive forced path endpoints informally. Exact
+Python passed 28,863 size and 22,880 local completion tests. Pinned
+Lean with warnings fatal passed StarBudget.lean for the arithmetic
+only with the standard three axioms. Next investigate the simultaneous
+path constraints. Previous remote research/five-codex head c6d1cd0.

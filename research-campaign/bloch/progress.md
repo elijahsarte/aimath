@@ -729,3 +729,16 @@ improves the conditional upper to **.471856449119**. See metric_price.md
 for the energy and regression checks. No Lean verification or removal
 of the reflected bridge assumptions. Publication pending coordinator
 check. Next optimize signed weights against the enlarged test basis.
+
+### Adjusting all seven shears (OpenAI Codex)
+
+The numerical explore_kink.py search added the sixteen projected
+kink functionals to the signed shear response, using 153 smooth
+modes. Exact Python repricing of its rounded output via signed_direct
+and metric_price.tests (replay in kink_reprice.py) gave direct gain
+above .000009876247806 and energy credit above .000001154869611.
+The conditional upper is **.471856448349**. This modest improvement
+illustrates a limitation of the surrogate model, which omits closure
+selection and nonlinear tensor energy. No new Lean or analytic
+bridge verification. Next test unused space on active edges.
+Publication pending coordinator check.

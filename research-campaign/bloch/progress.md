@@ -869,3 +869,14 @@ on those chords and a tree recurrence for nonlinear tile scores.
 The exact regression passed 128 fully enumerated small comparisons.
 See edge_table.md and forest_opt.md. Next compute all incident-mask
 prices for the active tiles. Publication pending coordinator check.
+
+### All incident masks (OpenAI Codex)
+
+The forest method reached 869c225. mask_table.py produced all
+1680 interior credits in mask_prices.txt. optimize_masks.py selected
+522 of the 528 edges and directly certified correction above
+.000001601083569 by exact integer addition. The superset relaxation
+in hull_opt.py did not improve this. The conditional upper is
+**.471856237664**. See mask_table.md for the six omitted indices
+and full replay. No Lean claim. Next transport the correction to
+new amplitudes. Publication pending coordinator check.

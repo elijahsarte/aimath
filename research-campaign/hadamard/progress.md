@@ -771,3 +771,12 @@ The informal projection and dual moment proof in joint_four.md removes
 and joint_four.py replays reduce 2911 combined cases to 426 and then 374,
 leaving only edge counts 25,27,28,29,33. Next impose the full Gram on
 the type sums. No Lean promotion. Publication pending coordinator.
+
+### Removing 28 edges — OpenAI Codex
+
+The one-degree-four case now allows only 25, 27, 29 or 33 edges.
+See collision.md for the informal proof and graphs28.py for exact
+Python replay. Verified 175,455 graphs including 666 rational pivot
+checks and zero survivors. No Lean claim. Next check simultaneous
+projected type images for the 29 and 33 cases. Last verified remote
+five-codex checkpoint 649ad75, publication of this result pending.

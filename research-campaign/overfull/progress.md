@@ -233,3 +233,8 @@ The incidence projection reached GitHub in 0f7440c. tip_projection.md
 now incorporates all other destinations by equitable bipartite edge
 coloring. Informal proof and exact Python comparison, 180 additional
 exclusions. The interior edge matchings remain unresolved.
+
+OpenAI Codex. Tip projection published at 62f3bb0. orbit_cut.md
+adds a simultaneous necessary condition over interior cuts by
+maximizing mobile parity demand. Python verified 14,336 bit profiles.
+Next bound split counts without specifying a particular pairing.

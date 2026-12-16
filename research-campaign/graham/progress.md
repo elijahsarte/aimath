@@ -109,3 +109,9 @@ OpenAI Codex. Confirmed research/graham-codex through a574899 after
 Lean for order at least twelve. Target slack now pays all but one
 unit per neighboring credit. The distant fee remains an obstacle
 at p=m. These files are outside the older aggregate verification.
+
+OpenAI Codex. Published 77a8f29 then f4239a0 on research/graham-codex.
+CrossExact.lean combines the odd bound with OddPartner.exact, resolving
+p=m for every order-preserving odd partner, including all graphs with
+two common neighbors per nonadjacent pair. Standalone Lean passed.
+Two distance-three factors remain outside the codegree corollary.

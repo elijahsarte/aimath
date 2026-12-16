@@ -1024,3 +1024,9 @@ cases use all nonempty subsets of {0,1} and target sums 0–4. All
 yes/no decisions agree and no run reaches a limit status. This
 validates only the helper on small systems; it does not establish
 the remaining Hadamard exclusions.
+
+The exact replay `python3 -X utf8 two_four_low.py 24` is currently
+running. It emits aggregate counters only after the full two-center
+enumeration completes, so there is no partial exclusion result to
+report yet. The process remains CPU-active with low memory use; its
+final counters and graph replay are pending.

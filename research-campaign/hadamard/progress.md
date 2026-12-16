@@ -524,3 +524,33 @@ candidates counting repetitions, with zero square determinants.
 The maximum-clone tie check is unnecessary for nonsquares. This
 shows at least two strict maximum clones would be required.
 Informal deduction with exact Python evidence, pending publication.
+
+### A seven with a negative five needs at least two strict clones
+
+The other symmetric pattern (−1,3,−1,3) has 11298 inverse
+candidates across 2097 terminal representatives, counting
+repetitions. Only one square occurs and it passes the maximum
+clone test. Its determinant root 2782081843200000 permits just
+two collapsed column sums. The mod-three moment obstruction
+eliminates it. Run python3 -B research-campaign/hadamard/symmetric_reverse.py
+for the exact enumeration. Together with the uniform case this
+forces at least two strict maximum-clone moves for any realization.
+Informal proof with exact Python evidence, pending publication.
+
+### Fast adjugates along inverse moves
+
+For a change of row and column v by δ with δᵥ=0, set A=adj G,
+V=det G, a=A[:,v], γ=Aᵥᵥ and K=(γA−aaᵀ)/V. By block inversion
+K is the adjugate of the principal deletion, padded by a zero
+row and column. The modified matrix H has the same deletion.
+Consequently b=adj(H)[:,v]=a−Kδ and, writing W=det H,
+
+    adj H = (W K + bbᵀ)/γ.
+
+Only diagonals and entries corresponding to exterior 3s are
+needed to discard a candidate beaten by a competing clone.
+Run python3 -B research-campaign/hadamard/clone_update.py.
+Using partial support and this update, the replay checks every
+rejection against fraction-free elimination and compares the
+whole adjugate on accepted moves. It recovers the same 904
+representatives for two sevens. Exact Python, pending publication.

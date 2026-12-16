@@ -807,6 +807,23 @@ For $f(z)=z^p-a z^N$, the exact upper polar bound in
 `sparse_shift.md` gives a sufficient $p$-valence condition
 $|a|\le p/N$ through the classical multivalent starlikeness
 criterion. It recovers the exact sparse threshold for $p=1$ and
-extends the criterion to shifted sparse powers. The bound is not
-claimed sharp and is not Lean-certified. `sparse_shift.py` checks
-13,370 rational disk points and exact threshold identities.
+extends the criterion to shifted sparse powers. It is not
+Lean-certified. `sparse_shift.py` checks 13,370 rational disk points
+and exact threshold identities; `sparse_critical.md` gives the
+informal sharpness argument for this sparse family.
+
+The sharpness argument is in `sparse_critical.md`. For the critical
+fiber $F=Nx^p-px^N-(N-p)$, Rouché below its critical value gives $p$
+roots in the unit disk; the double boundary root at $1$ accounts for
+one interior branch, leaving $p-1$ other strict interior roots when
+$\gcd(p,N)=1$. Reduction by $g=\gcd(p,N)$ gives $p-g$ such roots
+and $g$ double unit-circle roots. A small target perturbation splits
+those double roots and proves failure of $p$-valence for every
+$|a|>p/N$. The analytic proof is informal, using Rouché and root
+continuity; no Lean theorem is claimed. `sparse_critical_winding.py`
+checks the exact quotient identity for all 2,535 pairs with
+$1\le p\le30$ and $p<N\le100$. Its exact winding replay covers 38
+pairs with $1\le p\le4$ and $p<N\le12$ at three rational radii
+above one. Every count is at least $p+\gcd(p,N)$, with no radius
+boundary cases. This is finite exact evidence, separate from the
+informal all-parameter proof.

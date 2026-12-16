@@ -101,3 +101,24 @@ and a matching of those other vertices into the near layer avoiding
 a. The matching may use d once. Near layer size cannot exceed far
 layer size. For the cyclic example take b=B_0, a=A_0, d=A_1
 and match B_i to A_i. This specialization by indices is informal.
+
+## Spacing improves the range
+
+OpenAI Codex. CrossSpacing, CrossSpread, CrossSpaced and
+CrossShortCycle passed standalone Lean with warnings fatal and
+standard axioms. CycleMatch.short adds the assumption that every
+near vertex has at most two far neighbors in the interface.
+It needs only b≥11 and n+2b≥50 in addition to n≥8. In particular
+the balanced cyclic example now works from 12 nonends per side.
+
+If a heavy deleted B vertex shares an A neighbor with a distinct
+active deleted B vertex, spend two z credits activating the latter.
+Each now sends one to the common neighbor, which solves. Hence
+at a near vertex the number of incident active sites plus incident
+heavy sites is at most two. Each of these sites touches at least
+two near vertices. Counting incidences twice for heavy vertices gives
+active+heavy≤paid+2, where two is the number of retained A vertices.
+For k≥4 even a B vertex without credits can send one to A with
+help from z. Thus all deleted B neighbors in deleted A are paid,
+giving paid≥b−2 by expansion. These sharpened savings yield the
+new thresholds by cycle_paid. The generic implication is formal.

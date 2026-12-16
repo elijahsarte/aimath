@@ -52,7 +52,11 @@ OddMinimal DeepRoutes DeepDouble DeepStock DeepSize DeepEmpty ForkedOdd DeepTrip
 LongCap LongCount LongSlack LongSpread LongGraham LongProfile FivePairs
 WaveEdge WaveCut WaveLimit WaveSend WaveForce WaveProfile WaveOdd
 BalanceExact ResidualReach IntegralTransport RelayNetwork RelayTally RelayCut
-WaveBarrier BypassCut BypassPay TwoLongOne""".split()
+WaveBarrier BypassCut BypassPay TwoLongOne
+CliqueDefect CliqueSlack HeavyTriangle IndependentCenter ReachableDonor FinalCap
+TwoFinals FinalPacking StarReduction StarBound RootCut FullRelay RelayBoundary
+DeepBoundary FourGather FourConnected
+GatePrune ThreeGates OrderWave OrderBypass OrderPay OrderFork SharedEnds ThreeLong""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -180,7 +184,17 @@ wave_edge WaveCut.small WaveCut.edge WaveCut.limit wave_send wave_divide wave_fo
 wave_force LongFailure.shared LongFailure.three_zeros LongFailure.both LongFailure.no_split split_long_odd
 balance_realize Transport.delta Transport.extend Transport.augment Transport.integral
 Transport.positive Transport.node_sum Transport.tally Transport.thin wave_barrier
-Bypass.hold Bypass.paths Transport.Tally.route last_four Bypass.impossible long_plus_one long_slack""".split()
+Bypass.hold Bypass.paths Transport.Tally.route last_four Bypass.impossible long_plus_one long_slack
+clique_minimal clique_defect_one prism_budget long_clique long_chain
+pull_failure heavy_triangle independent_center long_center reachable_donor
+final_fork_payment final_gateway_zero final_triple_cap final_cap LongFailure.avoid
+donor_avoid edge_send final_packing star_reduction degree_center
+small_center root_cut full_relay root_flow relay_boundary
+deep_boundary five_connected_odd connected_chain LongFailure.common LongFailure.four_gather
+LongFailure.five_boundary four_connected_odd four_connected_chain
+Assembly.pair_inside Assembly.gate_prune spare_gate three_gates WaveCut.limit_order order_barrier
+OrderBypass.hold OrderBypass.paths order_four OrderBypass.impossible order_fork shared_ends
+ThreeLong.two ThreeLong.odd three_long_chain""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -196,6 +210,12 @@ def inputs():
         prefix = "Box." if path.stem in ("BoxCover", "BoxRoutes", "BoxProduct") else ""
         if path.stem in ("ResidualReach", "IntegralTransport", "RelayNetwork", "RelayTally", "RelayCut"):
             prefix = "Transport."
+        if path.stem == "OrderBypass":
+            prefix = "OrderBypass."
+        if path.stem == "OrderWave":
+            names.extend(("WaveCut." if name == "limit_order" else "") + name for name in
+                         re.findall(r"^theorem\s+(\S+)", source, re.MULTILINE))
+            continue
         if path.stem == "BypassCut":
             prefix = "Bypass."
         if path.stem in ("DeepSize", "DeepEmpty"):
@@ -263,7 +283,7 @@ def inputs():
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
                  "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
                  "bilateral_check.py", "price_check.py", "pentagon_rows.py", "four_support.py",
-                 "exterior_all.cpp", "exterior_census.py", "exterior_order.py", "five_pairs.py",
+                 "exterior_all.cpp", "exterior_census.py", "exterior_order.py", "five_pairs.py", "deep_cuts.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

@@ -780,3 +780,10 @@ Python replay. Verified 175,455 graphs including 666 rational pivot
 checks and zero survivors. No Lean claim. Next check simultaneous
 projected type images for the 29 and 33 cases. Last verified remote
 five-codex checkpoint 649ad75, publication of this result pending.
+
+### Projected column cone — OpenAI Codex
+
+cone_four.md and exact cut_four.py and cone_four.py replay exclude
+14 of 53 joint states with 29 or 33 edges via independently checked
+separating vectors. The 10 and 29 other inputs need integer tests.
+No Lean certification here.

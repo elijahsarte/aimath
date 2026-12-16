@@ -702,3 +702,10 @@ now holds at p≥144h, with d≤p/18 for p≥432. Exact chord.py checks
 passed. No new Lean certification. The shortest range costs .877
 of the leading deficit or less. Next exploit the exact ratios for
 small h. Publication pending coordination.
+
+OpenAI Codex. falling.md and falling.py improve the polynomial-lift
+row to p≥110h and high columns d≤p/18 to p≥330. The short ranges
+retain the falling numerator, and longer ranges use geometric tails.
+Exact scalar checks passed. Informal theorem only. The last range
+c=1 currently spends .995 or less. Next improve concentration by
+including exact missing-cut probabilities. Publication pending.

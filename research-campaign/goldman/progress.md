@@ -468,3 +468,14 @@ finite_descent.py passed the angular-derivative, first-coefficient
 and separated radial estimates. This is an informal obstruction
 to a proof method, not a failure of Goodman. Publication pending
 central coordination.
+
+## General analytic lifting
+
+GitHub 442260c includes the finite descent obstruction. The new
+reciprocal_budget.md gives a sufficient lifting criterion for any
+analytic factor φ=z h with |hⱼ|≤j+1 and Σ i|[zⁱ](1/h)|≤4.
+The proof uses a split convolution budget, with no rationality
+assumption. Exact python3 -B research-campaign/goldman/reciprocal_budget.py
+passed 145200 comparisons and 900 nonrational entries. Informal proof,
+no Lean assertion. Next remove tail restrictions for small p by
+using the area theorem instead of the absolute sum. Publication pending.

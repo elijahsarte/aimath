@@ -10,7 +10,7 @@ from verify_build import HERE, SOURCES, STANDARD_AXIOMS, run, snapshot
 from greedy_gap import detour_declarations
 
 BASE = """Pebbling Clique Reduction Lifting Support PacketRouting LinearDemands
-OriginalLemke MovePlans LemkeReplay Assembly Dense""".split()
+OriginalLemke MovePlans LemkeReplay Assembly Dense Potential IntegerFlowCuts""".split()
 STAGED = """ReservePrice GreedyGap ConnectedClique DenseFan CodegreeClique
 CheapClique CheapPartner DonorCompression FinalNeighbor DonorBonus QuadraticClique
 PrismSeed PrismMass PrismCenter BoxCover BoxRoutes BoxProduct
@@ -47,7 +47,12 @@ VirtualThird ThirdDegree ThirdGraham ThirdTower ThirdClosed ThirdProduct
 LocalFill LocalDegree LocalGraham SparseFill SparseDegree SparsePairs SparseCover SparseGraham
 ExteriorCost ExteriorTransfer ExteriorCore ForcedExterior ExteriorNecessary
 RadiusBudget RadiusSmall RadiusFour RadiusOdd ExteriorBase ExteriorExact ExteriorSeven ExteriorChain ChainExact
-ExteriorRank ExteriorHeight ExteriorEight LadderGraph LadderStep LadderExact""".split()
+ExteriorRank ExteriorHeight ExteriorEight LadderGraph LadderStep LadderExact
+OddMinimal DeepRoutes DeepDouble DeepStock DeepSize DeepEmpty ForkedOdd DeepTriple
+LongCap LongCount LongSlack LongSpread LongGraham LongProfile FivePairs
+WaveEdge WaveCut WaveLimit WaveSend WaveForce WaveProfile WaveOdd
+BalanceExact ResidualReach IntegralTransport RelayNetwork RelayTally RelayCut
+WaveBarrier BypassCut BypassPay TwoLongOne""".split()
 RESULTS = """reserve_price_lower solvable_iff_reserve_prices descending_obstruction
 dense_clique_bound graham_dense_clique DenseFan.double RootCodegree.fan
 RootCodegree.cheap RootCodegree.base codegree_clique_exact cheap_dense_double
@@ -164,7 +169,18 @@ radius_exterior exterior_base exterior_exact exterior_product_exact radius_exter
 seven_not_two seven_test seven_exact seven_square
 ExteriorChain.one ExteriorChain.product ExteriorChain.radius ExteriorChain.base chain_product_exact chain_graham
 ExitRank.chain ExteriorChain.rank chain_iff_rank eight_chain eight_not_one eight_root
-Ladder.ranks Ladder.force_step Ladder.depth_bound Ladder.exact_depth Ladder.sufficient""".split()
+Ladder.ranks Ladder.force_step Ladder.depth_bound Ladder.exact_depth Ladder.sufficient
+odd_minimal two_supplies relay fork_payment add_spare deep_double pair_units gateway_zero
+DeepFailure.order DeepFailure.zero DeepFailure.deep DeepFailure.size DeepFailure.empty
+DeepFailure.six DeepFailure.exclusive DeepFailure.impossible forked_odd triple_cap
+LongFailure.deep LongFailure.cap LongFailure.vacant LongFailure.short slack_budget
+LongFailure.root LongFailure.floor LongFailure.tight two_long_odd LongFailure.split_size
+spread_odd Routed.odd routed_chain_graham two_long_product long_profile five_pair_test
+wave_edge WaveCut.small WaveCut.edge WaveCut.limit wave_send wave_divide wave_four wave_finish
+wave_force LongFailure.shared LongFailure.three_zeros LongFailure.both LongFailure.no_split split_long_odd
+balance_realize Transport.delta Transport.extend Transport.augment Transport.integral
+Transport.positive Transport.node_sum Transport.tally Transport.thin wave_barrier
+Bypass.hold Bypass.paths Transport.Tally.route last_four Bypass.impossible long_plus_one long_slack""".split()
 GRAPHS = [f"Box.Graph{i}.{name}" for i in range(3) for name in
           ("all_universal_targets", "original_all_cliques")]
 
@@ -178,6 +194,16 @@ def inputs():
                      source, re.MULTILINE):
             raise ValueError(path)
         prefix = "Box." if path.stem in ("BoxCover", "BoxRoutes", "BoxProduct") else ""
+        if path.stem in ("ResidualReach", "IntegralTransport", "RelayNetwork", "RelayTally", "RelayCut"):
+            prefix = "Transport."
+        if path.stem == "BypassCut":
+            prefix = "Bypass."
+        if path.stem in ("DeepSize", "DeepEmpty"):
+            prefix = "DeepFailure."
+        if path.stem == "LongCap":
+            prefix = "LongFailure."
+        if path.stem in ("WaveCut", "WaveLimit"):
+            prefix = "WaveCut."
         if path.stem in ("LadderGraph", "LadderStep", "LadderExact"):
             prefix = "Ladder."
         if path.stem in ("TreeQuota", "TreeCombine"):
@@ -237,7 +263,7 @@ def inputs():
                  "reserve_price.cpp", "reserve_census.py", "greedy_gap.py", "prism_seed.py",
                  "box_generate.py", "mixed_reserve.py", "mixed_plans.json", "blocked_rows.py",
                  "bilateral_check.py", "price_check.py", "pentagon_rows.py", "four_support.py",
-                 "exterior_all.cpp", "exterior_census.py", "exterior_order.py",
+                 "exterior_all.cpp", "exterior_census.py", "exterior_order.py", "five_pairs.py",
                  "tree_check.py", "star_prism.py", "nine_star.py", "path_profiles.py",
                  "reserve_cover.py", "reserve9_prefix.json", "TREE_PRODUCT.md"))
     return snapshot(), {p: hashlib.sha256(p.read_bytes()).digest() for p in files}

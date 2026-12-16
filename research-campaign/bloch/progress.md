@@ -687,3 +687,12 @@ interactions, the exact Python replay of reverse_shear.py gives
 conditional upper **.471856579204**. See direct_price.md. The
 analytic assumptions remain outside Lean. Next optimize using
 the first-order projection of the correction energy.
+
+### Support-specific spectral prices (OpenAI Codex)
+
+local_spectrum.py recovers .00000081526400 of correction energy by
+dividing each test by an individual spectral bound. The resulting
+conditional upper is **.471856578090** under the same analytic
+hypotheses, with an exact Python comparison and informal proof in
+local_spectrum.md. No Lean claim. Previous remote 649ad75. Next
+use the projected correction to reselect the amplitudes.

@@ -93,3 +93,6 @@ if __name__=='__main__':
     if mode=='local':
         assert C==dict(start=23722,simple=14757,one=4012,multi=785)
         assert D=={(2,5):385,(3,4):249,(3,5):400,(4,4):35}
+    if mode=='match':
+        assert C==dict(start=23722,simple=14757,one=3009,multi=753)
+        assert D=={(2,5):380,(3,4):249,(3,5):373,(4,4):15}

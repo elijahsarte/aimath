@@ -120,3 +120,10 @@ does not claim exclusion of any order-23 profile.
 
 The command python3 -B isolate27.py match adds the symmetry screen
 after local capacities. It is an optional longer experiment.
+
+The full matching experiment completed. Exactly 3,009 refinements
+admit a single profile and 753 admit a clique for some dual. The
+(2,5), (3,5), (3,4), (4,4) combination counts are now 380, 373,
+249, 15. Thus among cases with a four-isolate degree-four dual the
+count dropped from 35 to 15. A symmetric type matrix alone does
+not identify the actual vertex pairs, so this test is necessary only.

@@ -788,3 +788,15 @@ certificate detects a rational double value for the bivalent
 cubic. Together the upper and lower valence searches bracket
 the maximum admissible dilation radius of a fixed polynomial.
 Informal proof. Publication pending coordination.
+
+OpenAI Codex. The winding replay reached GitHub in 0a7fa2a.
+sparse_valence.md now determines the exact $p$-valence threshold
+for $z-a z^N$ in every degree. The proof constrains the threshold
+fiber to have two boundary roots and counts interior residual
+roots between consecutive Chebyshev zeros. All such sparse
+polynomials with the required valence satisfy Goodman. Those of
+exact valence $p$ can have $2p-1$ interior critical points,
+excluding the degree-$p$ lift closure. Exact Python replay checked
+256 residual profiles, 49 peak enclosures, and 25 rational fibers
+just beyond the thresholds. Analytic proof informal. Publication
+pending coordination.

@@ -243,3 +243,10 @@ OpenAI Codex. Orbit cuts published at 3c6c9c6. split_cut.md gives
 the exact parity interval of split counts for fixed frozen choices
 and one cut. Explicit pair enumeration agrees, including parallel
 edges. Next investigate conflicting choices among several cuts.
+
+OpenAI Codex. Split spectrum published at cb7be21. joint_cut.md
+reduces simultaneous weighted cuts to signed perfect matchings.
+Exact Python matched 1,419 direct enumerations, 372 strict gains.
+The frozen assignments still require a common choice. Next test
+whether some cut families obstruct every pairing even when no
+weighted sum separates them.

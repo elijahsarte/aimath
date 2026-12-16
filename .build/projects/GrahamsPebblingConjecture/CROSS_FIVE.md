@@ -41,3 +41,9 @@ pair, then six per unmatched singleton, then eight per pure delivery.
 Apply exactly the capped-sum argument of CROSS_SAVINGS.md with
 saving min(n−8,3k) in each fiber. This proves the claimed range.
 The arithmetic checks are independent of the informal routing.
+
+CrossCredit.lean verifies the full conditional product transfer
+from the per-root credit hypothesis and displayed ratio, with no
+restriction on how the credit is obtained. The pinned standalone
+Lean check passed with warnings fatal and only propext,
+Classical.choice and Quot.sound. The routing proof remains informal.

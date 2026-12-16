@@ -779,3 +779,12 @@ lift closure. Exact Python completed 204,738 cubic prefix checks
 and 96 independent full-mesh comparisons. The analytic reduction
 is informal. No counterexample was found or claimed. Publication
 pending coordination.
+
+OpenAI Codex. Rational polynomial reduction reached GitHub in
+3455f2f. polynomial_winding.md gives exact disk root counts
+from signed boundary crossings. Python agreed on 209 root
+multisets and rejected all 252 with boundary roots. The new
+certificate detects a rational double value for the bivalent
+cubic. Together the upper and lower valence searches bracket
+the maximum admissible dilation radius of a fixed polynomial.
+Informal proof. Publication pending coordination.

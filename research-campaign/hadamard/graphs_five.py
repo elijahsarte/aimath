@@ -7,7 +7,7 @@ from shape_five import screen
 from walk_four import refine, graphic
 
 
-def run(m):
+def run(m,kernel=None):
     _, matched = screen({m})
     sums = Counter()
     for _, rows, types, incidence, profiles in matched:
@@ -16,7 +16,7 @@ def run(m):
             if not graphic(types, refinement):
                 continue
             sums["graphic"] += 1
-            count, checks, hits = replay(types, refinement)
+            count, checks, hits = replay(types, refinement, kernel)
             sums["graphs"] += count
             sums["checks"] += checks
             if hits:
@@ -33,7 +33,19 @@ def run(m):
 
 
 if __name__ == "__main__":
-    from sys import argv
+    import argparse
+    from tempfile import TemporaryDirectory
 
-    for m in map(int, argv[1:]):
-        run(m)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("edges", nargs="+", type=int)
+    parser.add_argument("--compiled", action="store_true")
+    args = parser.parse_args()
+    if args.compiled:
+        from gram_kernel import ModularKernel
+        with TemporaryDirectory(prefix="aimath-hadamard-kernel-") as folder:
+            kernel = ModularKernel(folder)
+            for m in args.edges:
+                run(m, kernel)
+    else:
+        for m in args.edges:
+            run(m)

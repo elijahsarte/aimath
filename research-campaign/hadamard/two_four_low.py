@@ -95,6 +95,9 @@ def run(m):
         assert results == dict(stars=9, shapes=116)
     if m == 18:
         assert results == dict(stars=7, shapes=87, duals=86, walks=18, graphic=11, graphs=11, checks=0)
+    if m == 19:
+        assert results == dict(stars=205, shapes=39016, duals=12655, walks=15659,
+                               graphic=5932, graphs=14657, checks=85)
     print(m, dict(results), flush=True)
     return results
 

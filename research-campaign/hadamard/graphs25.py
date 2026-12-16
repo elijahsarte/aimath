@@ -4,7 +4,7 @@ from graphs28 import reduce,graphs
 from shape_four import solve
 from math import isqrt
 
-def replay(K,g):
+def replay(K,g,kernel=None):
     order=sorted(range(len(K)),key=lambda i:K[i][0])
     vals=[(0,[r for k,r,_ in g if k==i], [0]*K[i][0]) for i in range(len(K))]
     # Relabel vertices by type size, keeping original type indices.
@@ -13,8 +13,11 @@ def replay(K,g):
     n=checks=hits=0
     for E in graphs(vals):
         n+=1
-        H=[[23*(24*(i==j)-1+4*(j in E[i]))-x*y for j,y in enumerate(r[:i+1])] for i,x in enumerate(r)]
-        if reduce(H,23,0):continue
+        if kernel is None:
+            H=[[23*(24*(i==j)-1+4*(j in E[i]))-x*y for j,y in enumerate(r[:i+1])] for i,x in enumerate(r)]
+            if reduce(H,23,0):continue
+        elif kernel.passes(E,r):
+            continue
         checks+=1
         R=[[24*(i==j)-1+4*(j in E[i])for j in range(23)]for i in range(23)]
         x,N=solve(R,r)

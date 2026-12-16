@@ -77,3 +77,15 @@ graph replay outputs eleven graphs, all rejected by modular
 elimination. Thus 18 edges are also impossible.
 Replay python3 -B two_four_low.py 17 18. Exact computation and
 informal graph reduction.
+
+## Eliminating 19 edges
+
+At 19 edges there are 205 conditioned full-star cases and 39,016
+type matrices surviving the residual check. Of these, 12,655 pass
+the dual screen. The walk inequalities leave 15,659 refinements
+and 5,932 pass the graphical test. The exact replay enumerates
+14,657 graph outputs with 85 rational fallbacks. None pass.
+Replay python3 -B two_four_low.py 19. Among the binary transpose
+cases in the partial reduction, the remaining edge counts are
+
+    21, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35.

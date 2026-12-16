@@ -986,3 +986,17 @@ two_four_low.py rules out 17 edges by the dual square sum
 between labels one. At 18 edges the eleven graph outputs
 are all rejected by the modular determinant. The two-center
 low-edge reduction is informal with exact Python replay.
+
+### Two degree-four vertices at 19 edges (OpenAI Codex)
+
+The 17- and 18-edge exclusions were published in 550cf32.
+The 19-edge replay had 12,655 type matrices after the dual
+screen and enumerated 14,657 graphs with 85 rational fallbacks.
+No graph passed. See two_four.md for the remaining counts.
+Exact Python with informal proof.
+
+The optional compiled modular pivot screen matches the default
+Python screen on all 33,866 labeled graphs of orders two through
+six. It reproduced all graph and fallback counts at 17 and 26
+edges in graphs_five.py. See gram_kernel.md. The exact fallback
+is shared with the Python replay.

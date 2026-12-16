@@ -637,3 +637,30 @@ This lower bound concerns the terminal descendant only, since
 the original normalized Gram need not be terminal. Larger roots
 remain to investigate. Informal argument with exact Python,
 pending publication.
+
+### Interval pruning raises the lone-seven threshold to 668000000
+
+Run python3 -B research-campaign/hadamard/lone_bands.py after the
+previous threshold certificate. The 834 terminal roots in the next
+million give a further 10543, 3772 and 62 inverse representatives
+at depths one through three after class swaps. The only squares
+are first-step representatives admitting 1 and 21 collapsed column
+sums. Both fail the mod-three test.
+
+The new filter in clone_interval.py uses the reverse.md notation.
+Put D equal to the record square and R=V(V−D). Every admissible
+inverse satisfies 4(V−20γ)f+80e² ≤ 5R, so |4e| < V. The loss
+identity therefore implies
+
+    V+4e ≥ sqrt(DV + 16γ f).
+
+In particular e is at least floor((floor(sqrt(DV))−V)/4).
+For positive e we have 10eV ≤ (40γ−V)f, with
+f ≤ floor(5R/(4(V−20γ))). Precompute upper and lower contributions
+to e from each unassigned suffix using the sign of each possible
+change. Reject a prefix if its interval misses these bounds. Also
+use f ≥ V k²/(wᵀG w) for a nonempty prefix w to strengthen the
+lower bound on V+4e. Equivalent equal-size twin classes admit
+swaps as in grouped.py, so the first such class can have maximum
+changed count. This exact Python check and informal argument
+are pending publication. Higher terminal roots remain open.

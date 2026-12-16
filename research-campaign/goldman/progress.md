@@ -184,3 +184,28 @@ bₚ₊₁=0. The integral upper bound 1.43 and final scalar comparisons were
 checked by exact arithmetic in tail.py. No Lean certification. The
 p=2 tail and removal of both initial hypotheses remain open. Publication
 pending on research/five-codex.
+
+## The saturated gap-two analytic result now includes p=2
+
+Optimizing the multiplier on the logarithmic energy slack yields the
+finite-radius estimates needed for valence two. The exact replay in
+double_tail.py passes 308 radial cells and both terminal comparisons.
+See double_tail.md. Together with cones.md and tail.md this is an
+informal proof for every analytic row for every p≥2 when ord₀ f=p
+and bₚ₊₁=0. The general case is still open. No new Lean claim.
+Publication pending.
+
+## Small nonzero first coefficient
+
+See near_gap.md. For every p≥2 with a saturated zero, the informal
+analytic argument now proves all rows strictly when |bₚ₊₁|≤p|bₚ|/100.
+This removes exact vanishing on an explicit neighborhood. The p=3
+tail comparison failed with the previous starting radius and rounded
+constant. Starting at 17/18 repaired it. Python exact checks passed
+for 30 endpoint comparisons, 308 radial intervals and all terminal
+constants (near_gap.py), plus a rerun of double_tail.py. No new
+Lean verification. The larger logarithmic coefficient regime and
+orders below p remain open. Next try tracking the first term's
+negative quadratic contribution and its phase in the energy slack.
+Remote research/five-codex was confirmed at 52db0dd before this
+checkpoint. The new work awaits coordinated publication.

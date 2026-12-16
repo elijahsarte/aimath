@@ -795,3 +795,13 @@ positive_residual.py verified a remaining bound less than .115
 times the previous one on all 119 active halves. Next test the
 remaining space near the corners. Publication pending coordinator
 verification.
+
+### Interior gaps after edge selection (OpenAI Codex)
+
+Prefix subtraction reached 53feac3. gap_disks.md describes how to
+put one additional interior disk on each active tile incident to
+a selected edge. gap_checks.py passed 714 directional comparisons
+and 16 metric identities. Exact gap_disks.py arithmetic gave credit
+on 453 such tiles and a conditional upper of **.471856240897**.
+No new Lean claim. Next combine terminal edge disks and the
+smaller tail estimate. Publication pending coordinator verification.

@@ -132,7 +132,7 @@ def edges():
         assert p[1:]==q[1:]
         yield p,q,w,w2,l
 
-def select(center,pairs):
+def select(center,pairs,*,chosen_out=None):
     # Maximum closure by residual reachability. A final direct sum certifies
     # the chosen subset without relying on any optimality claim.
     from collections import deque
@@ -168,6 +168,7 @@ def select(center,pairs):
             graph[b][a]+=u
             b=a
     chosen={p for p in pairs if p in prev}
+    if chosen_out is not None:chosen_out.update(chosen)
     remove={k for p in chosen for k in p}
     return sum(pairs[p] for p in chosen)+sum(v for k,v in center.items() if k not in remove)
 

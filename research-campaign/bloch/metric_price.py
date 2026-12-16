@@ -126,7 +126,7 @@ def pair_price(weights,p,q,w,u,l,*,rescale=False,midpoint=None):
     return original
 
 
-def tests(weights,*,rescale=False,translated=False,midpoint=None):
+def tests(weights,*,rescale=False,translated=False,midpoint=None,selector=select):
     weights = tuple(weights)
     records = {}
     lab = labels(records)
@@ -148,7 +148,7 @@ def tests(weights,*,rescale=False,translated=False,midpoint=None):
                     return key(tuple((j+sign*t)%3 for t in v))[0]
                 pair = tuple(sorted((image(w),image(u))))
                 pairs[pair] = max(pairs.get(pair,0),raw)
-    return select(center,pairs)
+    return selector(center,pairs)
 
 
 if __name__ == '__main__':

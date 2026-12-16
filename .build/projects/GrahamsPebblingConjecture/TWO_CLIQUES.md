@@ -34,3 +34,9 @@ On four nondistinguished vertices per side, two_cliques.py checks all
 two, 6713 have this witness, 252 have a six-cycle but no such witness,
 and 378 have no six-cycle. These failures concern only this criterion.
 Next test a core supporting a spanning eight-cycle of cross edges.
+
+TwoCliques.lean passed standalone Lean 4.37.0-rc1 with warnings
+fatal and only propext, Classical.choice and Quot.sound. It formally
+certifies the two cross-neighbor case and the residual extension
+given a partner core meeting both sides. The six-cycle identification
+of the core is still informal.

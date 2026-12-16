@@ -102,3 +102,14 @@ cubic.md improves the arbitrary-multiplicity range to k≤(q+1)(q²+2)
 for q≥2 under the same hypotheses. CubicBudget.lean passed standalone
 pinned Lean with warnings as errors and standard axioms. Only the
 arithmetic inequalities are formal. The balanced core proof is informal.
+
+## 2026-12-16 marked core
+
+The parity-sensitive extension in parity_range.md gives the two simultaneous
+caps for the same contracted exterior setting, using the exact minimum
+balanced color size. The Python endpoint test passed 3,996 integer cases
+through q=1000. Proof informal, targeted Lean arithmetic check in progress.
+The extremal arithmetic parameters obstruct this budget alone. Next seek
+to control the parity losses of stub loads, or show that the extremal
+marked cores violate graph constraints. GitHub restored at 631283b before
+this update. The exact overfull conjecture remains unresolved.

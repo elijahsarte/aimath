@@ -31,3 +31,30 @@ with warnings fatal and only the three standard axioms. cross_local.py
 checked 2112 sharp single-site sums by exhaustive credit enumeration
 and 17035 additional parameter triples for diameter at most three
 against the previous criterion.
+
+## Joint optimization of total and local caps
+
+OpenAI Codex. Let n≥8, P=p−1 and sort the local caps for each root
+in descending order. Let A_s sum the first s caps. Replace the sum
+of positive parts in the local criterion by
+
+    max over 0≤s≤m of [4 min(P,A_s) − (n−8)s].
+
+This is the exact maximum of the total excess when credits have
+the given pointwise caps and sum at most P. For a fixed vector, its
+excess is the maximum over subsets S of 4 times the credits in S
+minus (n−8)|S|. Interchange the two finite maxima. Each S can
+receive min(P,sum of its caps) credits by filling greedily. For
+fixed size take the largest caps. A maximizing assignment can be
+topped up without decreasing the excess when total capacity permits.
+This optimization discards additional graph constraints on failing
+credits, so it need not be sharp on actual graphs.
+
+For n=16,m=6,p=9 and caps (7,7,7,3,1,0), the allowable excess
+is 21, the new maximum is 20, the previous local charge is 64
+and the uniform capped charge is 24. This compares parameter tests
+only. Python cross_subset.py verifies 18,352 exact bounded sums.
+CrossSubset.lean proves the subset form of the sufficient criterion
+assuming routing, base sufficiency and the individual pile bounds.
+Standalone Lean 4.37.0-rc1 passed with warnings fatal and the three
+standard axioms. The sorting identity is informal.

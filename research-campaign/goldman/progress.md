@@ -263,3 +263,15 @@ deviation. No numerical or Lean verification of this new argument.
 The cutoff may depend on f. A uniform version needs control of
 concentration in the energy tails. Finite rows and smaller vanishing
 orders remain open. Publication pending central coordination.
+
+## Shifted logarithms for arbitrary vanishing order
+
+The informal proof in shifted.md gives an explicit normalized
+coefficient limsup bound by extracting the Blaschke product over
+a value of maximum multiplicity. This proves eventual strictness
+when actual valence is smaller than p. For exact valence p with
+lower vanishing order it remains to compare the shifted bound
+with the first p coefficients. One route is to optimize over w
+or exploit cancellation between the zero terms and the energy.
+No Lean or computational verification. Publication pending central
+coordination.

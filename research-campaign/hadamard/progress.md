@@ -412,3 +412,36 @@ exterior rows and descending from 17 via 15. Permuting three
 leaves leaves only their number of mutual 3s relevant. The case
 of three 3s has upper bound 659654949. The other three estimates
 exceed the threshold. Next refine the uniform wedge cases.
+
+### At most one −5 edge alongside a seven
+
+The final two wedge types also fail. Run python3 -B
+research-campaign/hadamard/wedge_metric.py. Exact arithmetic
+bounds the scaled square roots by 653227643 and 656661025.
+Hence a seven can only occur alone or with a single −5.
+This is an informal proof with Python certificates, pending
+publication. No Lean verification is claimed.
+
+The gain comes from varying the whole metric. Let A be either
+surviving five-row core. By the uniformity result, every exterior
+attachment is binary or (−1,−1,−5,u,v) with u,v binary. This
+constraint survives exterior cloning. Use the previous descent
+starting at exterior size 14 with terminal tests at 16 and 18.
+For block weights wᵢ=sᵢ/(20+4sᵢ), W=Σ wᵢ, m=Σ wᵢ yᵢ, the terminal
+Schur complement is S=A−Σ wᵢ yᵢyᵢᵀ−mmᵀ/(1−W).
+For ANY positive definite C put q(v)=vᵀC⁻¹v. Completing the
+square with shift e gives
+
+    tr(C⁻¹ S) = tr(C⁻¹ A) + q(e) − Σ wᵢ q(yᵢ−e)
+                 − q(m+(1−W)e)/(1−W)
+              ≤ tr(C⁻¹ A) + q(e) − W min_y q(y−e).
+
+AM-GM bounds det S by det C times the fifth power of this
+upper bound divided by five inside the power. The code takes
+C=B/f and e=r/z. Positive pivots give Sylvester's criterion
+and fraction-free elimination computes the adjugate with a
+checked multiplication identity. The heuristic constructing B
+subtracts the empirical second moment and outer product term
+from A for several trial masses. No approximation hypothesis
+enters the inequality. Next apply adaptive metrics to a single
+negative edge alongside a seven.

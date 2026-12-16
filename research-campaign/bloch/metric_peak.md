@@ -1,5 +1,12 @@
 # The hyperbolic derivative peaks at the central point
 
+**Correction.** The previous orientation of the second-face pole was
+incorrect. See face_loss.md and orbit.md. Treat estimates depending
+on that pole here as historical, including every translated packing
+and signed cubic gain. The independent metric argument and inradius
+iteration are unaffected. The corrected orbit bound supersedes all
+these numerical endpoints.
+
 Here is an informal consequence of the reflected developing-map
 hypotheses of mirror.md. Normalize F(0)=0 and F'(0)=1 in the
 central flat coordinates. Assume a central equilateral image with

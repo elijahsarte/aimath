@@ -499,3 +499,14 @@ conditional upper **.471861427375** under the reflected geometry
 and mirror assumptions. Informal proof and exact Python only.
 A next direction is to retain the restricted phase from metric_peak
 where the least singular direction would require a large phase.
+
+### Correction of the second-face pole
+
+The inversion formula in the original face_loss.md had −n² in
+the numerator instead of −1. Its corrected constant moment is larger
+by k+1, so the unsigned harmonic lower estimates survive. Disregard
+earlier signed cubic, translated packing and uncorrected orbit claims.
+The arithmetic Lean statements and metric peak proof are unaffected.
+The corrected orbit.py passed all 161331 cells, saving **>.05128970**
+for a conditional upper of **.471861426804**. This replaces all
+prior directional estimates, under the same analytic assumptions.

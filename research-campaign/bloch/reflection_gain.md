@@ -1,5 +1,12 @@
 # The first free derivative coefficient has favorable sign
 
+**Correction.** The previous orientation of the second-face pole was
+incorrect. See face_loss.md and orbit.md. Treat estimates depending
+on that pole here as historical, including every translated packing
+and signed cubic gain. The independent metric argument and inradius
+iteration are unaffected. The corrected orbit bound supersedes all
+these numerical endpoints.
+
 Retain the geometric assumptions of harmonic.md and normalize
 F(0)=0, F'(0)=1 with the first side normal on the positive real
 axis. Assume the central mirror acts by conjugation in both frames.

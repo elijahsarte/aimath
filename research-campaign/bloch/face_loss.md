@@ -15,16 +15,16 @@ side normals then agree up to sign in the two frames by mirror and
 rotation symmetry. For either other normal n with real part −1/2 put
 k=(5+3√3)/2 and C=√k. The geodesic reflections have formula
 
-    R_n(w) = (C n conjugate(w) − n²)/(conjugate(w) − C conjugate(n)).
+    R_n(w) = (C n conjugate(w) − 1)/(conjugate(w) − C conjugate(n)).
 
 Let g=R_1∘R_n. Its inverse carries zero to
 
-    ζ = C n(1−n)/(1−k conjugate(n)),    |ζ|² = 3k/(1+k+k²).
+    ζ = C (n−1)/(1−k conjugate(n)),    |ζ|² = 3k/(1+k+k²).
 
 Write A=g'/g. The disk automorphism formula gives
 A(w)=1/(w−ζ)+conjugate(ζ)/(1−conjugate(ζ)w). Thus
 
-    |Re(n A(0))| = (k−1)²/(2C(1+k+k²)),
+    |Re(n A(0))| = (k+1)(k−1)²/(2C(1+k+k²)),
     |[w^j]A| ≤ |ζ|^(−j−1).
 
 On this second face at most the shear across the last edge is active.
@@ -75,3 +75,17 @@ Run python3 -B research-campaign/bloch/face_loss.py after adaptive.py.
 The exact scalar calculation gives conditional upper .471861431994.
 The geometric and analytic assumptions are essential. Neither the
 analytic proof nor the final Bloch inequality is Lean certified here.
+
+### Reflection correction
+
+The geodesic inversion about C n has radius squared k−1. Hence it
+is C n + (k−1)/(conjugate(w)−C conjugate(n)). Its constant numerator
+term after combining fractions is −1. Earlier notes incorrectly
+used −n². In particular the corrected Re(n/ζ) is (k+1)/(2C), as
+seen directly from (n−k)/(C(n−1)). The corrected absolute constant
+moment is larger than the old lower estimate by the factor k+1.
+Thus the unsigned tests of face_loss.py and harmonic.py continue
+to give valid weaker estimates, since |ζ| is unchanged. The signed
+cubic and translated packing estimates that used the old pole no
+longer provide certificates. The new orbit.py uses the corrected
+pole coordinates and improves even on those historical endpoints.

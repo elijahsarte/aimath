@@ -12,7 +12,7 @@ Write n=exp(2πi/3), k=(5+3√3)/2, C=√k. Use the coordinate W=Cw
 on the central triangle. The two scaled poles Cζ and C/conjugate(ζ)
 from face_loss.md have coordinates in the basis (1,i√3)
 
-    P = (3k², k(2+k))/(2(1+k+k²)),    Q = (k/2,(k+2)/6).
+    P = (−3k², k(2+k))/(2(1+k+k²)),    Q = (−k/2,(k+2)/6).
 
 Write P₊=P, P₋=conjugate(P) and similarly for Q. For j=0,1,2
 and s=±1 form the six complex numbers
@@ -75,8 +75,8 @@ the floor. The lower singular value estimate is clipped at zero
 before squaring.
 
 With √3>1.73205 and π<3.14160, the 161331 retained cells certify
-a saving >.04567137. At unchanged t=.00046417 the resulting
-conditional upper is .471861427375. Run python3 -B
+a saving >.05128970. At unchanged t=.00046417 the resulting
+conditional upper is .471861426804. Run python3 -B
 research-campaign/bloch/orbit.py. Only the arithmetic certificate
 was checked in Python. The analytic inputs and this derivation
 are informal, with no new Lean claim.

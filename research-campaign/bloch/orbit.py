@@ -33,7 +33,7 @@ def lower(N):
                     u=v=0
                     e=8
                     for sign,(p,q) in zip((1,-1),poles):
-                        dx,dy=x-p,y-s*q
+                        dx,dy=x+p,y-s*q
                         r2=dx*dx+3*dy*dy
                         r=isqrt(r2)
                         delta=step+4
@@ -59,5 +59,6 @@ if __name__=='__main__':
     t=Q('.00046417')
     gain=Q('.002022')*t-(Q('1.05306196')-loss+Q(9,8))*t*t
     print(n,float(loss),float(AG/(1+gain)))
-    assert n==161331 and loss>Q('.04567137')
-    assert AG/(1+gain)<Q('.471861427375')
+    assert n==161331
+    assert loss>Q('.05128970')
+    assert AG/(1+gain)<Q('.471861426804')

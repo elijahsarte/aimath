@@ -664,3 +664,18 @@ lower bound on V+4e. Equivalent equal-size twin classes admit
 swaps as in grouped.py, so the first such class can have maximum
 changed count. This exact Python check and informal argument
 are pending publication. Higher terminal roots remain open.
+
+### Lone seven through 669 million
+
+Publication of the 668 million interval checkpoint was confirmed
+at 2c02ac4. A separate replay through 668 million without interval
+or class-swap filters accepted counts 5613,40401,12802,151 with nine
+square representatives including repetitions, all excluded.
+
+The next band (668,669] million contributes 775 terminals followed
+by 16930,10906,695,2 accepted inverse representatives. All seven
+square representatives fail the column moment test. These are
+exact Python counts from lone_bands.run, recorded in lone_next.py
+for reproducible replay. No new Lean statement. This proves the
+terminal threshold exceeds 669 million subject to the earlier
+informal reverse-coverage argument. Higher bands remain to check.

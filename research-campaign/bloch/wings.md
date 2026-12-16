@@ -1,5 +1,12 @@
 # Two further disks in each pulled-back second face
 
+**Correction.** The previous orientation of the second-face pole was
+incorrect. See face_loss.md and orbit.md. Treat estimates depending
+on that pole here as historical, including every translated packing
+and signed cubic gain. The independent metric argument and inradius
+iteration are unaffected. The corrected orbit bound supersedes all
+these numerical endpoints.
+
 Use reflection_gain.md and retain the central test. In the same
 w-plane add disks centered at v=−a p of radius b, where a=.32,
 b=.086, and p is n or n². They are disjoint from one another and

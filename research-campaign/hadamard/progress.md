@@ -751,3 +751,15 @@ edge_energy.py, isolate.py and pendant_cycle.py with python3 -B. No new
 Lean certification. General order-23 maximality remains open here.
 Next investigate degree four using stronger incidence bounds or a
 small number of high-degree vertices. Publication pending coordinator.
+
+### One degree-four vertex — OpenAI Codex
+
+Informal theorem one_four.md with exact Python. A binary order-23 row
+Gram with a single degree-four vertex and all other degrees at most
+three requires 25,27,28,29,32,33,34 or 35 edges. Conditioning the four
+incident edges and testing the residual variance plus dual constraints
+leaves 36 cases over 16 profiles. The two cases below 25 edges fail
+dual degree squares or isolate images. Replayed residual_four.py and
+isolate_four.py, including the previously omitted equality e=8. No Lean
+claim. Next investigate the high-density dual profiles. GitHub last
+observed at 8efe819, new additions pending coordinator publication.

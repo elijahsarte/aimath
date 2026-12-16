@@ -128,3 +128,19 @@ results required. All 49 modules and 100 theorem axiom checks passed.
 The standalone exact Python gate also exited successfully. The full
 build reached kernel verification of IntegerFlowCuts before the
 workspace interruption. That invocation has no completed audit record.
+
+## Eleven nonends per side
+
+OpenAI Codex. When the farthest fiber supplies at least four credits,
+two distinct active B sites cannot share a near neighbor. Spend two
+credits to support each, then move both arrivals from their common
+neighbor. Thus at most half the B sites are active in this regime.
+Using this bound in the middle budget case gives b≥9, n+2b≥36 and
+n+4b≥68. For n=2b+2 the smallest b covered is eleven.
+
+CrossSharperBudget, CrossSharper, CrossSharperCycle and CrossCyclicExact
+passed standalone Lean with warnings fatal and only standard axioms.
+The exact product theorems accept either codegree two or the explicit
+cyclic matching criterion at each partner target. sharper_budget.py
+checked 3,569,536 scalar parameter cases. This finite replay is
+separate from the Lean proof.

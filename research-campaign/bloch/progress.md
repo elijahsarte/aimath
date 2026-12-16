@@ -671,3 +671,10 @@ direct_correction.py passed the 106 trace checks and 70-mode edge
 tests. New conditional upper **.471856609051**, given the same
 informal assumptions. No new Lean assertion. The signed comparison
 alone was committed at 80b7d23. A simultaneous rescaling is underway.
+
+### Simultaneous scaling (OpenAI Codex)
+
+The scaled six-family deformation is priced by rescale_credit.py.
+The total gain exceeds .00001074223997 in exact arithmetic, giving
+conditional upper **.471856584657**, still outside Lean. Next
+try reversing the seventh variation to reduce interaction costs.

@@ -72,3 +72,14 @@ old error allowances. The correction energy exceeds .00000069913326.
 With the signed price this gives a conditional upper **.471856609051**.
 Run python3 -B research-campaign/bloch/direct_correction.py after
 direct_price.py.
+
+## Simultaneous scaling
+
+The correction has a large positive quadratic term. Rebalancing the
+first-order and quadratic contributions suggests increasing all six
+magnitudes by about 7.5 percent. Round in millionths to
+(5986,8612,6521,1304,3565,3150,0). The complete interaction formula
+and Poisson tests with trace cap 1.01134 give a total gain above
+.00001074223997. The resulting conditional upper is **.471856584657**.
+Run python3 -B research-campaign/bloch/rescale_credit.py after
+direct_price.py.

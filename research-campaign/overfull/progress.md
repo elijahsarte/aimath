@@ -153,3 +153,9 @@ GitHub be13e37 carries the unrestricted q≥2 exterior proof note.
 PrivateMarks.lean passed Lean 4.37.0-rc1 with warnings fatal and only
 standard axioms. This certifies the core budget, loop room and deficit
 update under the displayed premises. It does not formalize the flow.
+
+triple_glue.md derives the tight-set exclusion for t≤k−2 in a
+minimal counterexample and a conditional near-tight gluing test.
+Balance makes every exceptional class miss exactly three vertices.
+Local Hall checks passed under Python, no formal gluing claim.
+Next allow exceptional matchings to cover saturated exterior vertices.

@@ -113,3 +113,21 @@ These standalone Lean 4.37.0-rc1 checks passed with warnings fatal.
 The three final theorems depend only on propext, Classical.choice
 and Quot.sound. They are outside the earlier 177-module audit.
 The unrestricted product conjecture remains open.
+
+## Graph instances and uniform thresholds
+
+OpenAI Codex. CrossLayers.cliques proves CrossFamily when the two
+active layers are cliques and both cross degrees are at least two.
+The end vertices and their layers form the two cliques. Active
+targets have the required two common neighbors, and reversing the
+layers handles the opposite endpoint.
+
+For partner order m and sufficient threshold p>m,
+CrossFamily.uniform gives product threshold np for
+
+    n ≥ 8+ceil(7(m−1)/2).
+
+If eight pebbles at any one site suffice to reach any target on
+the partner, CrossFamily.short gives the alternative n≥max(36,3m+1).
+These are standalone strict Lean checks, including standard axiom
+reports. The eight-pebble hypothesis is explicit in the formalization.

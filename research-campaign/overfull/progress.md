@@ -164,3 +164,9 @@ parity_exchange.md extends the informal exterior theorem to gap one
 for k≥24 under degree and odd-set bounds. It uses a different core
 choice and parity optimization of tip stubs. Python passed 1351100
 endpoint budgets. Small orders and gap zero remain. No Lean claim.
+
+gap_one.md removes the size cutoff via the parity step of two.
+small_apex.py independently verified 3539 maximal labeled cases
+with sorted excess profiles through k=9. Thus the informal
+contracted exterior result now covers t≤k−1 with odd-set bounds.
+The unrestricted Overfull Conjecture remains open.

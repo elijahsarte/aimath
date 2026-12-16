@@ -69,3 +69,18 @@ the final max bound from the displayed counting hypotheses. Pinned
 Lean with warnings fatal reports only the three standard axioms.
 The structure of the groups and legality of their moves remain
 informal.
+
+## Legal moves and assembly
+
+CrossAllocation.lean proves that disjoint offers at a fixed fuel cost
+can be concatenated, and that three such stocks, a pure route and a
+reserved cheap delivery give the desired bound and legal delivery under
+the displayed counting hypotheses. CrossMoves.lean proves each local
+offer via actual pebbling moves. A triple, double or singleton at b
+uses fuel_direct with i=1,2,3 respectively. A double and singleton
+use fuel_mixed, two singletons use fuel_twins, an occupied neighbor
+uses fuel_near, and fuel_pure handles all remaining blocks of eight.
+Both files passed pinned Lean with warnings fatal and standard axioms.
+Extraction of the cheap reserve, matching and counts for a general
+configuration are still informal. These are standalone checks outside
+the base audit.

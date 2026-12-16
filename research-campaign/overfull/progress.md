@@ -228,3 +228,8 @@ incidence.py give an exact projected feasibility test by matching
 decomposition, strictly stronger on abstract profiles. Python agreed
 with 795 explicit checks. Informal graph argument only. Next incorporate
 the exterior leaf destinations of the paired mobile holes.
+
+The incidence projection reached GitHub in 0f7440c. tip_projection.md
+now incorporates all other destinations by equitable bipartite edge
+coloring. Informal proof and exact Python comparison, 180 additional
+exclusions. The interior edge matchings remain unresolved.

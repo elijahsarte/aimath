@@ -131,3 +131,8 @@ GitHub 6c7d21f contains the zero-neighbor step. The informal refinement
 single_miss.md now reaches (q+1)(q²+3q−1) by counting saturated
 neighbors at the fan center. Exact Python passed 9999 boundary checks.
 No Lean claim for this step. Next study unsaturated overloaded tips.
+
+GitHub d703185 has the single-miss argument. SingleMiss.lean now
+verifies the final balanced inequalities from R+b ≤ r at this improved
+threshold. Standalone pinned Lean passed with warnings fatal and
+only the standard three axioms. The fan deduction remains informal.

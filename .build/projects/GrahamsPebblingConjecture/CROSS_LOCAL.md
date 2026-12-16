@@ -58,3 +58,44 @@ CrossSubset.lean proves the subset form of the sufficient criterion
 assuming routing, base sufficiency and the individual pile bounds.
 Standalone Lean 4.37.0-rc1 passed with warnings fatal and the three
 standard axioms. The sorting identity is informal.
+
+## Shared-neighbor budget
+
+OpenAI Codex. Let n≥12. For each target t cover the partner by
+closed neighborhoods centered at W. Subsets of the open neighborhoods
+are sufficient, and overlapping covers are allowed. For each w in W
+let L(w)+1 pebbles there suffice for t. In the product test replace
+the local penalty by
+
+    Σ over w in W of max(0,8L(w)+12−n).
+
+For a failing credit vector c, direct simultaneous transfers give
+c(w)+Σ floor(c(i)/2)≤L(w) over the neighbors used at w. Restrict to
+the s vertices of the closed neighborhood with 4c(i)+8≥n. Their
+total credit is at most 2L(w)+s. Their aggregate excess is thus
+at most 8L(w)−(n−12)s. For s≥1 use n≥12, and for s=0 use zero.
+The cover can overcount only nonnegative quantities. One neighbor
+holding 2L+1 credits attains the local relaxation. The argument
+uses no odd hypothesis.
+
+For the balanced double star with three leaves per center, m=8
+and p=12. For example, for a leaf target the opposite four-vertex
+star sends at least floor((mass−3)/2) to its center, and then
+half that rounded down to the near center. Both near non-target
+leaves send their pairs. Failure with the target empty permits at
+most one pebble at the near center after these transfers. If the
+far contribution is zero its mass is at most five, and the remaining
+mass at most four. If one, its mass is at most nine by this crude
+bound (at most three tokens with
+three singleton residues). The near side then has at most two.
+Center targets are easier. Eight pebbles from a leaf suffice at
+any target, and the two centers have L at most 1 and 3 in suitable
+order. At n=16 the fee is at most 24 with room 27, versus 28 for
+the joint-cap relaxation using individual distance caps. This is
+a comparison of tests, not a novelty claim for tree products.
+
+CrossPool, CrossCoverFee and CrossDominate passed standalone pinned
+Lean checks with warnings fatal and standard axioms. The product
+theorem is CrossFamily.dominate. The example argument is informal.
+cross_pool.py checks 580 exact local optima and 51 strict double-star
+parameter comparisons.

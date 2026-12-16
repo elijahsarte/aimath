@@ -704,3 +704,11 @@ an exact repricing in projected_price.py and an informal argument in
 local_spectrum.md. The conditional endpoint is **.471856577237**.
 No new Lean certification. Next sharpen the half-disk expansion
 and include functions with an explicit derivative jump.
+
+### Matched-interface kink tests (OpenAI Codex)
+
+Two piecewise polynomial tests capture the diameter flux jump after
+projection off 153 smooth modes. spectral_modes.md gives the informal
+argument. spectral_modes.py verified the rational comparison, including
+adaptive chart-tail bounds. The conditional upper is **.471856469152**.
+No Lean claim. Next resolve the residual jump with a radial basis.

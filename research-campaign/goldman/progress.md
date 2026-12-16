@@ -423,3 +423,16 @@ row to the next. Construction of the generating functions, the
 initial range and the transfer to analytic coefficients remain
 informal. Euler kernel notes and Python work reached checkpoint
 fe70cfc. Lean publication pending central coordination.
+
+## Reciprocal rational family and equality classification
+
+The reflected kernel of reciprocal.md proves all rows without
+a derivative constraint for rational functions R(z/(1+τz²))
+of outer degree ≤p, |τ|≤1, analytic on the disk. A sharp row
+forces a common unit pole parameter and the prescribed phases
+for equality in every row. Koebe polynomial examples obstruct
+the small-derivative approach at every level with p preimages.
+Exact reciprocal.py checked 18,720 entries and 2,880 zero
+boundaries. Informal analytic and algebraic proof. Next try
+to replace exact reciprocity by a positive mixture preserving
+the lower coefficient phases. Publication pending coordination.

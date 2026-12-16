@@ -4,6 +4,10 @@ from joint_four import passed
 from math import lcm
 
 def refine(K,L):
+    # The centered inverse chord uses the spectral interval on the Schur complement.
+    maximum_degree=max(t[4] for t in K)
+    assert maximum_degree<=5
+    chord=24**2-(4*maximum_degree)**2
     sizes=tuple(t for t,*_ in K)
     G=[[4*L[i][j]-t*a+24*t*(i==j) for j,a in enumerate(sizes)] for i,t in enumerate(sizes)]
     rhs=[t*(4*u-1) for t,d,z,u,deg in K]
@@ -29,7 +33,7 @@ def refine(K,L):
             b=sorted(groups[k][2]for k in bins[j,i])
             env[1]+=sum(p*q for p,q in zip(a,b))
             env[0]+=sum(p*q for p,q in zip(a,b[::-1]))
-        if norm**2<=ds*(24*norm+4*env[1]) and 320*ds<=24*norm-4*env[0]:
+        if norm**2<=ds*(24*norm+4*env[1]) and chord*ds<=24*norm-4*env[0]:
             yield groups
 
 def refinements(orders=(25,27)):

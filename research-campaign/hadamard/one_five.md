@@ -63,3 +63,23 @@ This eliminates m=20. At m=17, the same program leaves 119
 projected dual profiles counting repetitions, after applying
 the established subcubic and single degree-four exclusions.
 The proof is informal and the computations are exact Python.
+
+## Removing 17 edges by exact graph replay
+
+Use the surviving 17-edge shapes in shape_five.py, retaining every
+neighbor-list refinement passing the projection. The proof for
+walk_four.py in collision.md applies with Schur spectrum bounded
+between 4 and 44 by the maximum degree five. The lower comparison
+uses the incidence lower Gram matrix. The upper comparison follows
+from the adjacency bound and subtracting the nonnegative pivot term.
+Since the residual f is orthogonal to 1 and R1, the inverse chord
+test now uses constant 4·44=176 in place of 320. The separate norm
+bounds 12δ≤‖f‖²≤36δ are unchanged because f vanishes at the unique
+degree-five vertex, and all others have degree at most three.
+
+Replay python3 -B graphs_five.py 17. There are 1111 neighbor-list
+refinements, of which 222 pass the graphical necessary test. The
+graph generator and determinant test from graphs25.py examine
+525 graph outputs. Seventeen require the exact determinant and
+inverse test after modular elimination. None pass. Thus 17 edges
+are also impossible in the degree-five case.

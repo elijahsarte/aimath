@@ -933,3 +933,12 @@ count forced by the squared norm of Zv. The remaining edge
 counts are 17, 21, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35.
 At 17 edges 119 projected pairings survive the previous dual
 obstructions. See one_five.md. Exact Python with informal proof.
+
+### Eliminating 17 edges from the degree-five case (OpenAI Codex)
+
+The initial degree-five screen was published in ce98af5.
+graphs_five.py 17 used the wider exact inverse chord at degree
+five, then replayed 525 graph outputs with 17 rational fallbacks
+and zero survivors. The remaining possible edge counts are
+21, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34 and 35.
+See one_five.md. Exact Python, informal reduction.

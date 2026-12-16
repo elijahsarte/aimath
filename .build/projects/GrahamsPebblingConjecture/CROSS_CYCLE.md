@@ -88,3 +88,16 @@ TwoWays inside each retained graph. The expansion hypothesis asks
 for |X|≤|Y|+1 whenever Y contains all deleted near neighbors of X.
 The proof allows any graph with these properties. The translation
 from a cyclic labeling to these hypotheses remains informal.
+
+## Matching criterion
+
+OpenAI Codex. CrossCycleCore, CrossCycleKeep and CrossCycleMatch
+passed strict standalone Lean. CycleMatch.solve now constructs
+both core witnesses and proves expansion from an injective assignment.
+The required data are the two layers, b adjacent to every other
+far-layer vertex, its two distinct neighbors a,d in the near layer,
+a near neighbor outside {a,d} for every other far-layer vertex,
+and a matching of those other vertices into the near layer avoiding
+a. The matching may use d once. Near layer size cannot exceed far
+layer size. For the cyclic example take b=B_0, a=A_0, d=A_1
+and match B_i to A_i. This specialization by indices is informal.

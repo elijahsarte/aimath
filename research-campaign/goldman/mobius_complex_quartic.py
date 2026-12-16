@@ -58,7 +58,13 @@ def check_coefficients():
     return cnt
 
 
-def check_two_rows_all_degrees():
+def check_three_rows_all_degrees():
+    w = Q(44, 7)
+    assert w*w/8 + w**3/24 < 16
+    assert w*w/4 + w**3/16 + w**4/120 < 39
+    assert 1 + 2*w + w*w + w**3/6 + w**4/120 < 110
+    for s in (Q(1), Q(15, 4)):
+        assert s**3 + s*s + s + 39 < 35 + 20*s
     count = 0
     for m in range(5, 46):
         x = Q(314159, 50000 * m)
@@ -71,7 +77,7 @@ def check_two_rows_all_degrees():
                 center_num = add((Q(1), Q(0)), mul(a, b))
                 if norm_square(a) > 1 or norm_square(c) > lower_sine**2 * norm_square(center_num):
                     continue
-                first, second, third, fourth = (coefficient(m, n, a, b) for n in (1, 2, 3, 4))
+                first, second, third, fourth, fifth = (coefficient(m, n, a, b) for n in (1, 2, 3, 4, 5))
                 correction = scale(mul(c, c), Q(m*m - 1, 12))
                 assert mul(first, third) == add(mul(second, second), scale(mul(mul(first, first), correction), -1))
                 assert norm_sum_bound(third, scale(first, 5), scale(second, 4))
@@ -83,6 +89,16 @@ def check_two_rows_all_degrees():
                                scale(mul(e2, e), Q((m - 2) * (m - 3), 24 * (m - 1)**2)))
                 assert mul(first, fourth) == add(leading, mul(mul(first, first), residual))
                 assert norm_sum_bound(fourth, scale(first, 16), scale(second, 10))
+                kappa = Q((m - 2) * (m - 3), 24 * (m - 1)**2)
+                nu = Q((m - 2) * (m - 3) * (m - 4), 120 * (m - 1)**3)
+                f2 = mul(first, first)
+                e3, e4 = mul(e2, e), mul(e2, e2)
+                inner = add(add(mul(second, second), mul(b, mul(first, second))), scale(mul(b2, f2), -1))
+                leading_fifth = mul(mul(second, b), inner)
+                residual_fifth = add(add(scale(mul(b2, e2), -Q(1, m - 1)),
+                                         scale(mul(b, e3), 4 * kappa - Q(1, 8))), scale(e4, nu))
+                assert mul(f2, fifth) == add(leading_fifth, mul(mul(first, f2), residual_fifth))
+                assert norm_sum_bound(fifth, scale(first, 35), scale(second, 20))
                 count += 1
     return count
 
@@ -119,4 +135,4 @@ def check_geometry():
 if __name__ == "__main__":
     print(f"Verified {check_coefficients()} exact complex coefficient inequalities")
     print(f"Verified {check_geometry()} rational disk-image identities and three fiber witnesses")
-    print(f"Verified cubic and quartic rows for {check_two_rows_all_degrees()} profiles beyond degree four")
+    print(f"Verified cubic through quintic rows for {check_three_rows_all_degrees()} profiles beyond degree four")

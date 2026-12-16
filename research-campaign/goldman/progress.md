@@ -966,9 +966,63 @@ so the first term alone fails in general. The opposite-phase
 examples already show failure of the second term alone.
 `python3 -X utf8 research-campaign/goldman/mobius_complex_quartic.py`
 passed 3,072 Gaussian-rational coefficient checks, 27 exact
-disk-image identities, three Sturm winding witnesses and 717 cubic
-rows beyond degree four. The cubic row holds in every degree under
-bivalence by the exact polygon criterion and the identity relating
-$C_3/C_1$ to $(C_2/C_1)^2$. Informal proof. No new Lean verification.
-The higher coefficient rows in degrees $m>4$ remain open here.
+disk-image identities, three Sturm winding witnesses and the cubic
+through quintic rows on 717 profiles beyond degree four. Those
+three rows hold in every degree under bivalence by the exact
+polygon criterion and factor extraction using $C_2/C_1$.
+Informal proof. No new Lean verification. Rows $n\ge6$ in
+degrees $m>4$ are covered in the subsequent proof.
 Publication pending coordination.
+
+## All bivalent complex Möbius powers
+
+OpenAI Codex. `mobius_complex_bivalent.md` proves every bivalent
+Goodman row for complex $A,B$ with $|A|,|B|\le1$ and every $m\ge2$.
+The positive coefficient majorant satisfies the second-term bound,
+even when its Möbius numerator parameter is negative. A signed
+recurrence induction uses a scalar sine inequality with exact
+rational endpoint bounds. The complex polygon valence constraint
+bounds the phase loss by $64/35$, which the first Goodman weight
+absorbs for $n\ge6$. Earlier work covered $3\le n\le5$.
+`python3 -X utf8 research-campaign/goldman/mobius_complex_bivalent.py`
+passed 838 exact Gaussian-rational profiles, including 595 signed
+majorants, plus the rational scalar checks. Std-only verification
+of `MobiusExactConstants.lean` passed with Lean 4.37.0-rc1 and
+`-DwarningAsError=true`. The two integer-cleared endpoint theorems
+have no axioms. The uniform proof remains informal. The unrestricted
+bivalent conjecture and the higher-valence complex Möbius family
+remain open.
+Publication pending coordination.
+
+## Complex positive majorants at higher valence
+
+OpenAI Codex. `mobius_higher_majorant.md` extends the positive
+coefficient majorant $Z_n\le D(p,p,n)Z_p$ to every $p\ge2$ for
+the complex Möbius-power family, including a signed numerator
+in the surrogate. The recurrence and scalar sine comparison are
+proved informally. The phase loss $Z_p-|C_p|$ remains an open
+obligation in general. An exactly trivalent rational example
+with $m=30$ fails the sufficient first-row phase-loss estimate
+by $252/625$, although it satisfies the actual Goodman row there
+and the majorant proves every later row. This distinguishes an
+obstruction to the proof strategy from a conjecture violation.
+`python3 -X utf8 research-campaign/goldman/mobius_higher_majorant.py`
+passed 1,364 exact profiles, including 606 signed majorants, and
+verified the obstruction. No new Lean verification. Next test
+order-dependent phase-loss bounds alongside direct early-row
+identities. Publication pending coordination.
+
+## Exact phase reduction
+
+OpenAI Codex. `mobius_phase_reduction.md` shows that at fixed
+$|B|$ and $|A+B|$, each norm $|C_n|$ is nondecreasing in the real
+part of $A+B$ after rotating $B\ge0$. The coefficient polynomials
+have only simple negative roots by the earlier Rodrigues proof.
+The sufficient phase-loss comparison is hardest at the minimum
+feasible real part, given explicitly by the parameter and valence
+constraints. This does not imply monotonicity of the Goodman
+deficit itself. `python3 -X utf8 research-campaign/goldman/mobius_phase_reduction.py`
+passed 462 exact negative-root counts and 4,032 Gaussian-rational
+phase comparisons. Informal proof with no new Lean verification.
+Next use the boundary formulas to optimize the trivalent phase
+loss for $n\ge5$. Publication pending coordination.

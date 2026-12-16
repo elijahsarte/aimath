@@ -84,7 +84,7 @@ $D(2,1,3)=5$. Together with the examples in
 `mobius_opposite_phase.md`, this gives bivalent examples where
 either single-column simplification fails.
 
-## The cubic and quartic Goodman rows for every degree
+## The cubic, quartic and quintic Goodman rows for every degree
 
 The cubic inequality $|C_3|\le5|C_1|+4|C_2|$ holds for every
 $m\ge5$ as well, provided the complex Möbius power has valence at
@@ -126,12 +126,33 @@ The last two terms sum to less than $16$: use $w\le2\pi$ and
 $\pi<22/7$. Also $s\le1+w/2\le1+\pi<9/2$.
 Therefore $s(2s+1)\le10s$, proving the quartic inequality.
 
+The same factor extraction proves $|C_5|\le35|C_1|+20|C_2|$.
+With $\kappa=(m-2)(m-3)/(24(m-1)^2)$ and
+$\nu=(m-2)(m-3)(m-4)/(120(m-1)^3)$, it gives
+
+$$\frac{C_5}{C_1}=U B(U^2+BU-B^2)-\frac{B^2e^2}{m-1}
+                   +(4\kappa-1/8)Be^3+\nu e^4.$$
+
+Here $1/64\le\kappa\le1/24$, hence $|4\kappa-1/8|\le1/16$.
+We obtain the upper bound
+$s^3+s^2+s+w^2/4+w^3/16+w^4/120$. The last three terms
+sum to less than $39$ at $w\le2\pi<44/7$. This bound is at
+most $35+20s$ for $1\le s\le15/4$, by convexity and the two
+endpoint checks on $s^3+s^2+s+39$. For $s\le1$, use
+$w\le2(1+s)\le4$ directly to get a bound less than $35$.
+For $s\ge15/4$, the direct coefficient expansion gives
+
+$$|C_5/C_1|\le 1+2w+w^2+w^3/6+w^4/120<110\le35+20s,$$
+
+using $w<44/7$. Together with the quartic-degree theorem,
+these proofs establish rows $n=3,4,5$ for every $m\ge2$.
+
 ## Verification scope
 
 `mobius_complex_quartic.py` checks the coefficient inequalities
 on Gaussian-rational parameter grids by comparing squared norms,
 checks the exact disk-image identity, and replays rational
-winding witnesses. It also checks the all-degree cubic and quartic rows on
+winding witnesses. It also checks the three all-degree rows on
 Gaussian-rational profiles selected by a certified lower sine
 bound. The proof is analytic and algebraic and has no new Lean
 certification.

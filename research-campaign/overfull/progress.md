@@ -238,3 +238,8 @@ OpenAI Codex. Tip projection published at 62f3bb0. orbit_cut.md
 adds a simultaneous necessary condition over interior cuts by
 maximizing mobile parity demand. Python verified 14,336 bit profiles.
 Next bound split counts without specifying a particular pairing.
+
+OpenAI Codex. Orbit cuts published at 3c6c9c6. split_cut.md gives
+the exact parity interval of split counts for fixed frozen choices
+and one cut. Explicit pair enumeration agrees, including parallel
+edges. Next investigate conflicting choices among several cuts.

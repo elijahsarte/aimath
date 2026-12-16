@@ -72,3 +72,17 @@ nonisolated vertices. On each cycle both neighbors must have
 complementary masks. Quotienting by permutations inside equal masks
 gives precisely the same 24 graph orbits over nine mask assignments,
 with 31,563 cycle partitions checked across those assignments.
+
+## Excluding the three-isolate degree-five profile
+
+The same reverse calculation excludes the degree-five transpose
+profile (3,1,6,12,0,1). The successive counts are 3142 norm
+refinements, 1994 graphical refinements, 1513 with one permissible
+isolate profile, and 838 with a compatible clique. No refinement
+admits a graph satisfying all the isolate masks simultaneously.
+The marked enumeration and determinant computation are unnecessary
+for this profile.
+
+The narrowed replay is python3 -B reverse27.py
+--degree-five-three-isolates. The only remaining column profile
+in this order-23 row case is (2,2,7,11,0,1).

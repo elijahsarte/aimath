@@ -50,12 +50,15 @@ def duals(D,C):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('--degree-four',action='store_true')
-    degree_four=parser.parse_args().degree_four
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--degree-four', action='store_true')
+    group.add_argument('--degree-five-three-isolates', action='store_true')
+    args = parser.parse_args()
     from marked_graphs27 import step
     keep=[]
     for D in reversed(profiles):
-        if D[4]+D[5]!=1 or (degree_four and not D[4]):continue
+        if D[4]+D[5]!=1 or (args.degree_four and not D[4]):continue
+        if args.degree_five_three_isolates and D != (3,1,6,12,0,1):continue
         C=Counter()
         surviving=list(duals(D,C))
         keep.append((D,surviving))
@@ -64,6 +67,9 @@ if __name__=='__main__':
         if D[4]:
             assert C==(dict(norm=89,simple=59,one=34,multi=24) if D[0]==4 else
                        dict(norm=334,simple=334,one=119,multi=47))
+
+        if D == (3,1,6,12,0,1):
+            assert C == dict(norm=3142, simple=1994, one=1513, multi=838)
 
     for D,surviving in keep:
         r=(20+sum(i*label(i)*n for i,n in enumerate(D)))//2

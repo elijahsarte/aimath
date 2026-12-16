@@ -886,3 +886,12 @@ isolate graphs. Both remaining dual profiles have a unique vertex
 of degree five. reverse27.md describes the proof, corrected scaling
 and independent norm replay. The marked enumeration passed the
 small independent cycle check (24 orbits). No Lean claim.
+
+### Degree-five transpose with three isolates (OpenAI Codex)
+
+The exact reverse27.py run excluded (3,1,6,12,0,1) on the column
+side. In 838 compatible refinements none had a common graph for the
+required isolate masks. The degree-four counts also reproduced.
+Consequently the only remaining transpose degree profile in the
+27-edge one-degree-four row case is (2,2,7,11,0,1). See reverse27.md.
+The argument combines an informal reduction and exact Python checks.

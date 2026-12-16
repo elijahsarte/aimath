@@ -447,3 +447,15 @@ varying-product basis entries. Informal proof. The principal
 new question is whether a pair always exists that reduces
 valence or at least yields the needed lower inequalities.
 Publication pending central coordination.
+
+## Universal coefficient descent ruled out
+
+descent_obstruction.md constructs, at every p≥2, a p-valent
+φᵖ for which no single pair in lifting.md gives a function
+satisfying all lower rows. A double pole forces the pair and
+a slit-map phase construction then violates the first lower
+row. This disproves a proof strategy, not Goodman. Exact
+descent_obstruction.py passed the bivalent identities and 52
+phase sum checks. The analytic proof is informal. Compactness also gives a
+finite obstructing truncation for each example. Investigate
+decompositions with separate pairs for different terms. Publication pending coordination.

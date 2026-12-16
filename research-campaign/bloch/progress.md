@@ -654,3 +654,13 @@ vertex removal proof in face_credit.md give conditional upper
 **.471857881289** under reflected_bridge.md. No Lean promotion.
 Next optimize shear amplitudes using the mixed moments as a quadratic
 correction and retain the exact final tensor tests.
+
+### Direct mixed tensor interaction (OpenAI Codex)
+
+The signed exact price, including 78 complete mixed faces and six
+rechecked strip families, improves the conditional upper to
+**.471856938938**. See direct_price.md. The search in explore_price.py
+is numerical, and the final integer amplitudes were checked by
+direct_price.py in exact arithmetic. No Lean promotion. The previous
+endpoint .471857881289 already used the full-face formula. Next apply
+the Poisson correction to this deformation.

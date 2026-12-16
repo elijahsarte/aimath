@@ -66,3 +66,22 @@ Each model has an automorphism interchanging the two sides (reflect
 each even cycle through opposite edge midpoints and exchange the
 distinguished points). Thus one distinguished target in each model
 suffices. Neither remaining partner assertion has been established.
+
+## Base bounds for all 7343 matrices
+
+cross_bounds.py checks both remaining models at the distinguished
+target. For each it tests 92378 weak compositions of 10 (one pebble
+required), and 167960 weak compositions of 11, replacing every
+positive entry x by 2x−1 (two required). Every configuration of
+ceiling mass ≥11 dominates one of these minimal configurations.
+The recursive search checks legal moves until enough pairs at root
+neighbors suffice, with strict descent in total mass. Moves out of
+the target are omitted since a successful restricted search suffices.
+
+All 520676 checks passed in Python. Thus both models satisfy the
+ordinary and odd bounds at order ten, using the covered-target
+criterion for other roots. All 7343 graphs inherit these base bounds.
+In particular any pair from the census with at least one of the 6713
+partner witnesses satisfies Graham by applying the partner to the
+other base. The unresolved partner status of the two models is
+stronger than the two base checks. No Lean claim for the searches.

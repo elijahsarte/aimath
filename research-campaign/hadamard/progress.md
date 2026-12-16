@@ -787,3 +787,11 @@ cone_four.md and exact cut_four.py and cone_four.py replay exclude
 14 of 53 joint states with 29 or 33 edges via independently checked
 separating vectors. The 10 and 29 other inputs need integer tests.
 No Lean certification here.
+
+### Singletons and neighbor tuples — OpenAI Codex
+
+The one-degree-four binary case now requires 25 or 27 edges.
+See star_four.md. Exact python3 -B star_four.py rejected all 11
+m=29 and all 42 m=33 cases, by conditional projection and cone
+certificates. Informal proof, no Lean claim. Next reduce the
+25/27-edge cases by using their isolated rows and columns.

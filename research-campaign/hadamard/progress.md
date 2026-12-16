@@ -817,3 +817,11 @@ isolates. This is an informal proof. The new symmetric matching
 screen in matching27.py passed all 1,582 five-vertex witnesses.
 The capacity and matching screens can be applied successively.
 No Lean claim or complete exclusion. Publication pending coordinator.
+
+### Local isolate capacities — OpenAI Codex
+
+The initial simultaneous screen was committed in d1cf767. Exact
+python3 -B isolate27.py local reduces 6,026 surviving refinements
+to 785, leaving dual types (2,5), (3,5), (3,4), (4,4). With isolates
+on both sides the reduced adjacency nullities have the same excess
+above s−1 and r−1. Informal proof in isolate27.md. No Lean claim.

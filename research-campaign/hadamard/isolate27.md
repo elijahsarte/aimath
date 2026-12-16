@@ -52,6 +52,12 @@ positive demand and its number of neighbors in J. Sum these bounds
 over the rows of type i. The empty and full sets give nothing extra.
 The keep function applies these inequalities before testing cliques.
 
+The exact replay python3 -B isolate27.py local leaves 4,012 walk
+refinements with any profile and 785 with a clique for some dual.
+The combination counts for (2,5), (3,4), (3,5), (4,4) become
+385, 400, 249, 35, respectively. This removes over 86 percent
+of the 6,026 refinements from the first simultaneous test.
+
 ## Further kernel obstruction
 
 If the dual has s isolates, deleting the isolated vertices of A must
@@ -73,6 +79,22 @@ the other sum to the distance within the second pair, contradicting
 8+8>12. Subtracting one restricted indicator from each of the others
 now gives s−1 independent kernel vectors. This additional condition
 is theoretical and is not used in the counts.
+
+There is a shared excess when both graphs have isolates. Write r
+for the number of row isolates, A′ and B′ for the reduced adjacency
+matrices and k for the multiplicity of 24 in either Gram matrix.
+Since A has an isolate, (4A−J)x=0 forces the coordinate sum to
+vanish, hence Ax=0. The sum functional is nonzero on the kernel of A
+since it contains a coordinate vector. The analogous argument for
+B gives
+
+    k = r−1 + nullity(A′) = s−1 + nullity(B′) ≥ r+s−2.
+
+If k>r+s, there is a nonzero vector y with By=0 and AZy=0,
+having both y and Zy of sum zero and vanishing on the column and
+row isolates respectively. Indeed impose these r+s vanishing
+conditions in the 24-eigenspace of C and use RZ=ZC. This stronger
+hypothesis is not needed for the shared excess formula.
 
 ## Symmetric positive incidence test
 

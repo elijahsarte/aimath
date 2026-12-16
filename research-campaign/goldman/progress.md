@@ -297,3 +297,11 @@ both convex endpoint comparisons. The argument includes the
 bivalent case and remains informal. Roots near zero or near the
 unit circle require a different estimate. Publication pending
 central coordination.
+
+## Short-offset correction
+
+Review identified an extra factor 2ʲ in the near_gap.md short-row
+calculation inherited in two_thirds.md, tenth.md and dyadic.md.
+Use short_fix.md in its place. Taking r=j/(2p) and treating j=2
+separately recovers all stated ranges, with δ up to .10. Exact
+short_fix.py passed all three scalar comparisons. Informal proof.

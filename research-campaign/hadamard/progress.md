@@ -962,3 +962,18 @@ at 26 edges. Neither case had any survivor. The remaining edge
 counts are 23, 25, 27, 29, 30, 31, 32, 33, 34 and 35. The cached
 dual profile generator keeps the historical dual_four.py counts.
 See one_five.md. Exact Python with informal reduction.
+
+### Two degree-four vertices (OpenAI Codex)
+
+two_four.py tests partial stars at two degree-four vertices.
+Exact counts are 414 row degree-label multisets, 2991 partial
+stars after the residual tests, and 2748 after the dual label
+test. The inverse update agreed with 128 direct rational
+checks. The dual must be binary except at (m,h)=(33,29)
+or (35,31). See two_four.md for the sixteen remaining binary
+edge counts. The reduction is informal with exact Python.
+
+The component calculation also gives a modular singularity
+screen for the root Gram modification. component_mod.py agreed
+with direct pivoted modular elimination on all decisive cases in
+4096 graph and prime comparisons. No singular case was rejected.

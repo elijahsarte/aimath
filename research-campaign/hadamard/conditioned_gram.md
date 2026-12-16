@@ -47,3 +47,17 @@ all 1024 labeled five-vertex simple graphs in its regression. It
 supplies an independent exact path for graph realizations. The
 formulas are informal mathematics with exact Python regression
 and do not by themselves exclude additional order-23 cases.
+
+For modular elimination on H=23R−rrᵀ the same component data
+give a cheaper necessary test. Over a prime field in which
+23 and D are invertible, the rank-two determinant lemma yields
+
+    det H = 23²² det D · ((1−α)(23−γ)−β²).
+
+component_mod.py computes the three inverse forms simultaneously
+by symmetric elimination inside each component. It never rejects
+when a component pivot vanishes. Its comparison with direct
+pivoted modular elimination covered 4096 graph and prime pairs,
+including 2050 cases in which the component method deliberately
+gave no conclusion. All other decisions agreed, and every singular
+case passed the modular screen.

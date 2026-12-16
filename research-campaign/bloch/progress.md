@@ -912,3 +912,14 @@ passed with conditional upper **.471856231711** at the first
 transported amplitudes. The angular block argument remains informal.
 A scale sweep also located a different candidate. Its combined
 replay is pending.
+
+### Refined transport and finite deformations (OpenAI Codex)
+
+The branch-load and divergence-free results reached eb40329.
+transport_search.py checked the new scaled candidate exactly and
+gives conditional upper **.471856231552**. shape_path.py checked
+three full deformation paths over all 106 incidence patterns by
+Bernstein coefficients. finite_deformation.md gives a compact
+truncation with radius overhead at most ε/2 and convergence of
+the direct and correction gains. This approximation is informal
+and establishes no practical finite patch size for the bound.

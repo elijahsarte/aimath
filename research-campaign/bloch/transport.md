@@ -102,3 +102,12 @@ certificate. Run python3 -B mixed_transport.py for the mixed-face
 comparison and tighter strip gain. The correction exceeds
 .000001722887335, the total gain exceeds .000011490168875, and the
 conditional upper is **.471856231714**.
+
+## Further scale refinement
+
+The optional numerical sweep in transport_search.py selected signed
+millionths (6336,9351,7224,1121,3409,3123,−1219) and multiplier 207/200.
+The default replay uses those fixed inputs and checks their shape,
+direct gain, mixed-face price and additional cancellation exactly.
+The result is a conditional upper below **.471856231552**. The
+sweep is a proposal mechanism for the exact check.

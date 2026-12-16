@@ -543,3 +543,25 @@ sextic_lift.py passed 768 Bernstein coefficients (maximum −4/21),
 area constants and 100 coupled rows. Informal proof. Next explore
 higher coupled powers and any structural recurrence in the degree.
 Publication pending.
+
+## Coupled norm via the exterior Grunsky operator
+
+coupled_norm.md gives a sharp squared-norm inequality for the entire
+coupled remainder, with no reality assumption. The proof compresses
+tensor powers of the Grunsky contraction. A finite inverse-vector
+norm test at parameter 2m suffices for the first column under
+the lower m-row bounds, needing only order 1/m² relative norm
+deficit. Exact coupled_norm.py passed 1500 charge and 960 formal
+transform comparisons. Informal only. The test still leaves a
+near-Koebe region. Publication pending coordination.
+
+## Quantitative inverse deficit
+
+inverse_deficit.md forces 2−|φ₂| of a failed even coupled split
+to be O(m^{−5/2}), with limsup constant (3/2)√(2π). This assumes
+the lower m-row inequalities and concerns the normalized first
+input column only. The method combines Loewner inverse bounds,
+Bonferroni and central Dyck heights. Exact inverse_deficit.py
+passed 185 height checks and 49 direct inverse tests. Informal
+proof. Near-Koebe behavior and lower input remain obstacles.
+Publication pending.

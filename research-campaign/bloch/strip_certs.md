@@ -170,7 +170,7 @@ strip misses the central triangle). This permits Fubini.
 
 The two chosen words are (1,2) and (2,0,2). Their flat centroid real
 coordinates in the W frame are −3/2 and 1 by the reflection update.
-The strips respectively have real intervals (−2,−1/2) and (1/2,2),
+The strips respectively have real intervals (−5/2,−1) and (1/2,2),
 so both miss the central triangle and are distinct. The script gives
 negative variations with magnitudes above .00031807 and .00013914.
 Their mirrors under X↦−X have the opposite variations and so are

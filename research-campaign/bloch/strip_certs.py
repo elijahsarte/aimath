@@ -79,6 +79,7 @@ def coeff():
     mid=C-box(sqrt(k.lo()-1).lo(),sqrt(k.hi()-1).hi())
     A=mid*vals[1]*vals[0].inv()
     assert alpha.lo()<A.lo()<=A.hi()<alpha.hi()
+    assert A.hi()<Q(".471861653452682")
     return [a*alpha for a in X],Y
 
 P,D=coeff()
@@ -86,7 +87,7 @@ def conv(x,y):
     return [sum(x[j]*y[i-j] for j in range(i+1)) for i in range(N)]
 
 PP,PD,DD=conv(P,P),conv(P,D),conv(D,D)
-def tile(z,i,j,odd):
+def raw_tile(z,i,j,odd):
     u=z*z.cc()
     assert u.lo()>Q('.65')**2 and u.hi()<1
     V=[(one+u)*b-z*c-z.cc()*a for a,b,c in zip(PP,PD,DD)]
@@ -100,7 +101,11 @@ def tile(z,i,j,odd):
         g.extend([sum(g[k]*high[j-k] for k in range(j+1)) for j in range(m-r)])
     a,b=n[i]/2,n[j]/2
     J=sum(t*(n[(l+1)*j%3]-n[(l+1)*i%3])/((l+1)*2**(l+1)) for l,t in enumerate(g))
-    return ((b-a)*J).imag()*alpha*alpha*(one-u)*(one-u)*((-1)**odd)
+    E=(b-a)*J
+    return (E.cc() if odd else E)*alpha*alpha*(one-u)*(one-u)
+
+def tile(z,i,j,odd):
+    return raw_tile(z,i,j,odd).imag()
 
 def step(T,i):
     z,s,o=T;m=n[i]

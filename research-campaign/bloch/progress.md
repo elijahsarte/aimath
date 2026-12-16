@@ -561,3 +561,23 @@ python3 -B research-campaign/bloch/strip_width.py, giving gain
 analytic deformation with exact arithmetic, no Lean promotion.
 Next integrate anisotropic tensor charges using the real parts of
 the same strip integrals.
+
+### Direct tensor integration
+
+tensor_price.md retains anisotropic diagonal and cubic off-diagonal
+components and measures them by the same strip integral. The exact
+strip_tensor.py and tensor_price.py checks passed, as did the earlier
+strip_width.py with the generalized routine. Gain >.0000055444004
+gives conditional upper **.471859037278**, now using the independently
+bounded midpoint scale α<.471861653452682. Informal geometry and
+comparison, exact Python arithmetic, no Lean upgrade.
+
+### Single-map bridge
+
+reflected_bridge.md assembles the Coxeter reflection chart, Schwarzian
+covariance, primitive gluing, homotopy, quasiregular factorization,
+Green identity and inverse disk obstruction for the same deformation.
+The new strip work does not need the compact cylinder integral.
+Treat the endpoint as conditional on this informal proof and the
+classical analytic inputs pending independent review. The full
+global argument is outside Lean.

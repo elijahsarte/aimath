@@ -691,3 +691,47 @@ column. This strict boundary uses the actual determinant comparison,
 including equality at the upper endpoint. The cumulative expected
 records are in lone_next.py. Exact Python with the previous informal
 coverage argument. No change to the Lean claims.
+
+### Strict terminal threshold above 671 million
+
+The previous threshold is published at a972d6b. Exact Python
+lone_bands.run from above 668 through 671 million completed
+2091+73201+84844+12950+255 representatives and excluded all
+39 square representatives by column moments, including repeats.
+The additional 19 cases appear in lone_next.py.
+
+The optional twin projection of twin_bound.md further prunes
+partial supports. The replay twin_bound.py on 100 distributed
+terminal roots yielded identical ordered lists of all 8591 raw
+predecessors before and after the filter. Among 155764 prefixes
+reaching it, 4401 and 12287 were rejected by the two new tests.
+The 671 million threshold replay itself used the original filters.
+The matrix inequalities are informal and no new Lean build was run.
+
+### Dual cuts and matching rigidity
+
+In dual_cut.md one Gram and a putative column recover a weighted
+dual degree, a neighborhood triangle range and an interval on
+the normalized row sums. A convex integer minimum-energy test
+rules out 917 of 3707 two-flip perturbations passing the degree
+test in each orientation of the known order-23 witness. Exact
+Python dual_cut.py and dual_energy.py check all actual columns.
+
+The informal matching_rigidity.md argument excludes every
+nonempty matching as the graph of 3s among binary products
+for sign matrices in orders n≡3 modulo four, n≥7, except the
+three-edge matching in order seven. The exact scalar script
+matching_rigidity.py gives the block inverse upper bound
+95435/96228 and verifies the sharp cyclic example. These are
+not Lean-certified results.
+
+### Maximum degree two excluded in the binary order-23 case
+
+New informal theorem degree_two.md. If every pair product is −1 or
+3 and each row has at most two neighbors with product 3, all products
+off the diagonal are −1. Exact degree_two.py rules out all 340
+sum states over 154 profiles with 1 through 22 edges. For the
+regular case, cycle23.py leaves two of 88 cycle partitions after
+Fourier energy tests, both excluded by cyclic sign autocorrelation.
+The argument applies equally to columns. No Lean claim. Next target
+degree three or small departures from the regular case.

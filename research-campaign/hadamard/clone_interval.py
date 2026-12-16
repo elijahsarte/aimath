@@ -2,7 +2,7 @@
 from math import isqrt
 from grouped import equivalent
 from reverse import LIMIT,N,groups
-def partial_predecessors(G,V,allowed,A,double_seven=False):
+def partial_predecessors(G,V,allowed,A,double_seven=False,*,twin_counts=None):
     n=len(allowed[0])
     exterior=groups(G,n)
     L = min(69,max(sum(abs(z+1) for z in row) for row in G))
@@ -48,11 +48,22 @@ def partial_predecessors(G,V,allowed,A,double_seven=False):
         min_e=(isqrt(LIMIT*V)-V)//4
         support=[4*(V-20*gamma)*V*k*k for k in range(max_changes+1)]
         delta=[0]*N
-        def visit(start,left,e,f,norm):
+        def visit(start,left,e,f,norm,projection):
             if support[max_changes-left]>5*room*norm: return
             if e+upper[start]<min_e or e+lower[start]>max_e: return
             if norm and (V+4*(e+upper[start]))**2*norm < LIMIT*V*norm+16*gamma*V*(max_changes-left)**2:
                 return
+            if twin_counts is not None and norm:
+                k=max_changes-left
+                q=13*norm-projection**2
+                assert k<=projection<=3*k and q>0
+                twin_counts[0]+=1
+                if 13*support[k]>5*room*q:
+                    twin_counts[1]+=1
+                    return
+                if (V+4*(e+upper[start]))**2*q < LIMIT*V*q+208*gamma*V*k*k:
+                    twin_counts[2]+=1
+                    return
             if 0<f and 4*(V-20*gamma)*f+80*e*e<=5*room:
                 loss=16*gamma*f-8*e*V-16*e*e
                 if loss<=room and (40*gamma-V)*f>=10*e*(V+4*e):
@@ -78,7 +89,8 @@ def partial_predecessors(G,V,allowed,A,double_seven=False):
                 for count in range(1,top+1):
                     delta[p[count-1]]=sign
                     yield from visit(j+1,left-count,e+count*sign*A[v][i],
-                                     f+count*(b+(count-1)*c+2*inc),norm+count*(20+3*count+2*g))
+                                     f+count*(b+(count-1)*c+2*inc),norm+count*(20+3*count+2*g),
+                                     projection+count*(2-sign))
                 for i in p[:top]:
                     delta[i]=0
         for x in allowed:
@@ -89,4 +101,5 @@ def partial_predecessors(G,V,allowed,A,double_seven=False):
             e=sum(a*z for a,z in zip(A[v],delta) if z)
             f=sum(delta[i]*delta[j]*A[i][j] for i in range(n) for j in range(n))
             norm=sum(delta[i]*delta[j]*G[i][j] for i in range(n) for j in range(n))
-            yield from visit(0,max_changes-changed,e,f,norm)
+            projection=-sum(G[v][i]*delta[i] for i in range(n))
+            yield from visit(0,max_changes-changed,e,f,norm,projection)

@@ -736,8 +736,8 @@ Lean certification. Publication pending coordination.
 ## Nonnegative Cayley numerators
 
 OpenAI Codex. cayley_positive.md gives every Goodman row from the
-(p)th coefficient alone for right-half-plane (p)-valent
-polynomials of degree (2p) with a nonnegative Cayley numerator.
+$p$th coefficient alone for right-half-plane $p$-valent
+polynomials of degree $2p$ with a nonnegative Cayley numerator.
 The trace constraint follows from the two large roots near the
 imaginary axis. The binomial comparison follows from covariance
 with a decreasing sequence of weights. Exact Python checked 1,930
@@ -746,3 +746,13 @@ is informal and still requires the pole and numerator hypotheses.
 Next identify actual valence from the entire boundary-angle curve
 and investigate whether the covariance argument tolerates signed
 numerators. Publication pending coordination.
+
+OpenAI Codex. Published the nonnegative Cayley numerator result
+in 0ffec51. cayley_valence.md now computes exact valence of
+polynomials with nonzero real roots on the half-plane by maximum
+boundary angle. The Sturm replay covered 580 rational root profiles.
+cayley_signed.md extends all Goodman rows to certain signed
+numerators. Exact checks passed 300,996 recurrence comparisons
+and 1,339 signed profiles of exact valence p. These are informal
+theorems with Python checks. Next construct explicit valence-p
+examples that cannot be approximated by polynomial lifts.

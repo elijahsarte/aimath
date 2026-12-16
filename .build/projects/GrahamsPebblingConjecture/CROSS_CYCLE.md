@@ -74,3 +74,17 @@ cross_cycle_budget.py checked 262,136 active subsets for b=4 through
 18 and 57,726 scalar triples in the stated regime. The smallest
 single-cycle products and arbitrary sparse interfaces remain open
 by this route.
+
+## Formal graph reduction
+
+OpenAI Codex. CrossOmit, CrossCycleFuel, CrossSavingsSum and CrossLong
+passed standalone Lean 4.37.0-rc1 with warnings fatal and standard
+axioms. CrossFamily.long proves the rooted result for LongInterface.
+This supersedes the earlier verification boundary for the graph
+argument. In the theorem A and B are the deleted portions of the
+two layers, W is the full near layer, and b is B.card+1. The two
+CrossCore fields require a retained neighbor per omitted vertex and
+TwoWays inside each retained graph. The expansion hypothesis asks
+for |X|≤|Y|+1 whenever Y contains all deleted near neighbors of X.
+The proof allows any graph with these properties. The translation
+from a cyclic labeling to these hypotheses remains informal.

@@ -62,3 +62,10 @@ CrossFour.lean passed standalone Lean 4.37.0-rc1 with warnings
 fatal and only standard axioms. Pebbling.cross_credit_four certifies
 the conditional product theorem from the new per-root credit and
 ratio. Its hypotheses keep the graph routing explicit.
+
+CrossPhases.lean now verifies the allocation of the z pile among
+the four phases, the exceptional second-phase room estimate and
+the final max bound from the displayed counting hypotheses. Pinned
+Lean with warnings fatal reports only the three standard axioms.
+The structure of the groups and legality of their moves remain
+informal.

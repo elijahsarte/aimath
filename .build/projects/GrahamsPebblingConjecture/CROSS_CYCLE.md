@@ -171,3 +171,10 @@ in the rectangle of the two near layers then closes a six-step route.
 The empty rectangle increases the savings in the omitted near fibers
 to at least two each. These results passed standalone Lean with
 warnings fatal and the three standard axioms.
+
+CrossCornerCycle.lean applies the rooted theorem at every target
+pair. It handles codegree-two roots by the existing TwoWays result,
+including the swapped product when the left root has codegree two.
+CrossFamily.exact_corner_cycle gives the exact pebbling number
+under the stated local partition and matching hypotheses. Standalone
+Lean passed with warnings fatal and standard axioms.

@@ -949,3 +949,17 @@ The exact scalar comparison in closer_cap.py gives conditional
 upper .471856231551021. It uses the previous directed cap to
 bound the common base gain and adds only the closer increment
 floor. The distant and closer deformations are kept separate.
+
+### Reflected sample interlacing (OpenAI Codex)
+
+`mirrored_shift.py` interlaces the 256 shifted samples with their
+reflections, producing 508 angular rows. Its rational center
+optimization passes every interval comparison at target
+28037633/62500000 (= 0.448602128528) with offset
+0.09764831735956282. This is an exact finite certificate for the
+sampled interpolation gate, not a new unconditional bound for
+Bloch's constant. The directional two-sided curvature experiment
+in `diagonal_bridge.py` returned the same pointwise value
+0.4485787153979507 as the input, so it yields no improvement at
+the tested point. Both analytic interpolation bridges remain
+informal.

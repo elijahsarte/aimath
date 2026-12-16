@@ -716,3 +716,11 @@ informal polynomial-lift theorem p≥100h. Exact scalar and cut
 distribution checks passed. The largest signed loss bound is below
 .9. Next sharpen direct ratios with h-dependent estimates. No new
 Lean theorem. Publication pending coordination.
+
+OpenAI Codex. average_euler.md, average_euler.py and average_rows.py
+give a rectangular high-column criterion max(p−j,h)≤p/16 at p≥238
+by averaging adjacent deficits and evaluating the Koebe denominator.
+The informal polynomial-lift row improves to p≥80h. Exact scalar,
+cut DP and 19,803 normalization checks passed. No new Lean theorem.
+The high-column gap is now controlled by the large kernel cap when
+the inverse order is large. Publication pending coordination.

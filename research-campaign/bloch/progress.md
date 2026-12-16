@@ -378,3 +378,10 @@ passed the exact angular minimum test at **.4486006**, threshold
 .44860164, center .0981335i. This is a shifted-only improvement under
 the same analytic assumptions. The complementary branch must also pass
 before claiming this combined threshold.
+
+The explicit exact **.4486** assertion in bridge_cover.py passed on
+all 1,512 angular cells with the 73-interval strip and one bridge
+sweep. Together with matched.py this reaches a combined conditional
+lower .4486. The minimum printed .448600100688 near (33/80,.99999).
+No analytic assumption has been discharged by this replay and no new
+Lean theorem is claimed. Publication pending after 97bbfbf.

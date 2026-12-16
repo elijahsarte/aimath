@@ -42,7 +42,7 @@ def replay(target):
     scores=sorted((score(c),c) for c in interior)
     print(sum(x<target for x,c in scores))
     print([(float(x),tuple(map(str,c))) for x,c in scores[:8]],flush=True)
-    assert scores[0][0]>=target
+    assert scores[0][0]>=max(target,Q('.4486'))
 
 
 if __name__=='__main__':

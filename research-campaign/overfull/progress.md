@@ -148,3 +148,8 @@ constraint removes the cubic restriction. Python passed 1400000
 minimal budget checks and the omission invariant through n=100.
 The fan proof and integral splitting need independent review. Next
 address interior coloring, gluing and the exceptional gap one.
+
+GitHub be13e37 carries the unrestricted q≥2 exterior proof note.
+PrivateMarks.lean passed Lean 4.37.0-rc1 with warnings fatal and only
+standard axioms. This certifies the core budget, loop room and deficit
+update under the displayed premises. It does not formalize the flow.

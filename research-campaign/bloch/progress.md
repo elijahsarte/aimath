@@ -472,3 +472,18 @@ comparisons passed with combined saving >.0106859 and conditional
 upper **.471861430932**. This uses disjointness to add the new
 contributions to reflection_gain.py. It remains an informal argument
 with the same analytic hypotheses. No new Lean assertion.
+
+### Peak of the hyperbolic derivative
+
+metric_peak.md gives a new informal geometric lemma under the stated
+reflection and branching assumptions. The two components of the flat
+metric gradient satisfy a coupled Neumann boundary cancellation on
+a 30-60-90 sector. Testing their negative parts puts the maximum of
+the normalized hyperbolic derivative at the center. The resulting
+global Parseval bound controls translated disks farther towards the
+vertices. python3 -B research-campaign/bloch/packing.py passed all
+exact comparisons after handling the denominator sign change in
+the outer disks. The 54-disk saving exceeds .028091, giving the
+conditional upper **.471861429162**. This uses the same deformation
+and variation assumptions plus the stated geometric lemma. No new
+Lean result.

@@ -880,3 +880,14 @@ in hull_opt.py did not improve this. The conditional upper is
 **.471856237664**. See mask_table.md for the six omitted indices
 and full replay. No Lean claim. Next transport the correction to
 new amplitudes. Publication pending coordinator check.
+
+### Exact transport to larger amplitudes (OpenAI Codex)
+
+The mask tables reached c6ebef7. At the larger signed amplitudes in
+transport.md, exact Python checked 106 metric comparisons and
+78 mixed-face contributions. The correction exceeds .000001722887335
+and the gain exceeds .000011490168875. The conditional upper is
+**.471856231714**. This uses a direct signed gain check at the new
+amplitudes and transports the previously computed correction. The
+analytic dependencies remain the reflected bridge and flux. Next
+optimize the scaled amplitudes and the reference norm multiplier.

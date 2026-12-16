@@ -10,7 +10,7 @@ mass=(1-a*a)*vertex/(a-vertex)
 tail_bound=mass**2*(N+2)**2/(4*2**N)
 assert tail_bound<Q(1,10**24) and (N+3)**2<2*(N+2)**2
 
-def precision(path,depth=14):
+def precise_intervals(path, depth=14):
     T=zero,0,0
     for i in path:T=step(T,int(i))
     total=raw_tile(T[0],*reversed(ctr(T)),T[2])
@@ -31,7 +31,13 @@ def precision(path,depth=14):
     im=total.imag()
     re=total*sqrt(Q(3))
     assert im.hi()<0 and re.hi()<0
-    return -im.hi()/(2*pi_hi)-error,re.lo()/(2*pi_lo)-error
+    return ((-im.hi()/(2*pi_hi)-error, -im.lo()/(2*pi_lo)+error),
+            (re.lo()/(2*pi_lo)-error, re.hi()/(2*pi_hi)+error))
+
+
+def precision(path, depth=14):
+    imaginary, real = precise_intervals(path, depth)
+    return imaginary[0], real[0]
 
 def improved():
     change=Q(0)

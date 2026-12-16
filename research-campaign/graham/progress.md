@@ -122,3 +122,10 @@ Lean replay passed 36 Cross modules and 80 theorem checks. Subsequent
 3f9e1a7 adds CrossFamily.exact_cube, verified standalone, and 506
 Python instance checks for pairs of diameter-three graphs. Investigate
 the case of two cyclic interfaces without a six-cycle.
+
+OpenAI Codex. research/graham-codex reached def9c3d. The
+CycleMatch.short theorem is formally verified. It covers balanced
+cyclic interfaces with twelve nonend vertices per side, using the
+matching and degree assumptions. The supplemental audit passed 49
+modules and 100 theorem checks. verify_python.py exited zero. The
+full verification was interrupted at IntegerFlowCuts and restarted.

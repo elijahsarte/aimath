@@ -275,3 +275,11 @@ reduces the one-toggle family to bounded circulations for each
 center split count and interval branch. Three algorithms agreed
 on 4,000 seeded profiles. This tests pairing for fixed frozen
 choices. Full interior edge coloring remains open.
+
+OpenAI Codex. Published the one-toggle flow test at 57c90e5.
+ToggleCenter.lean proves that the boundary assumptions for three
+relevant toggles force at most 2j+7 crossing edges and fewer than k.
+Warnings-fatal standalone Lean passed with the standard axioms.
+toggle_center.md derives the hypotheses and proves that a common
+center of at least five relevant cuts is unique up to orientation
+and belongs to the family. The full graph argument remains informal.

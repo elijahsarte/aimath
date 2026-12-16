@@ -378,3 +378,14 @@ logarithm L. Exact polynomial_flux.py passed small estimates,
 and 567 radial cells. Informal proof. Use the precise moment
 error instead of a maximal radius to treat less concentrated
 root sets. Publication pending central coordination.
+
+## Outliers and distributed roots
+
+The shifted starting circle and power sum conditions of
+root_spectrum.md prove all rows under |T'(0)|≤.10 and p≥100
+for several additional configurations. They include a simple
+zero with the other p−1 roots close to a regular polygon of
+radius .93. Exact root_spectrum.py passed the new endpoint and
+root tests plus the prior 1,000 kernel and 567 radial comparisons.
+Informal analytic proof. The method still needs p roots above
+the value f(0). Publication pending central coordination.

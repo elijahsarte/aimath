@@ -445,3 +445,22 @@ subtracts the empirical second moment and outer product term
 from A for several trial masses. No approximation hypothesis
 enters the inequality. Next apply adaptive metrics to a single
 negative edge alongside a seven.
+
+### Equal seven-endpoint products to each negative endpoint
+
+With a seven and one −5, the two seven endpoints have the same
+products to each −5 endpoint. Indeed the only asymmetric survivor
+in the four-row census is (−1,−1,−1,3). Now that all remaining
+attachments are binary, rerun the exact residual census and the
+reverse search in reverse.md for this fixed core. The order-21
+deletion bound comes from the level-one test in the census.
+The support estimate for two sevens also holds with one replaced
+by a −5, since its excess absolute product over 3 decreases.
+Use the absolute row sum bound on G+J, allowing negative entries.
+
+Run python3 -B research-campaign/hadamard/disjoint_reverse.py.
+All 69 terminal classes have nonsquare determinants and no
+qualifying predecessors. The two remaining cross patterns are
+(−1,−1,−1,−1) and (−1,3,−1,3), where terminal enumeration alone
+is insufficient. Informal proof with exact Python computation,
+pending publication.

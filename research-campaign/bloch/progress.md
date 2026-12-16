@@ -338,3 +338,12 @@ remained. The weakest cell was [1/80,1/40] × [0,1/10]. This run used
 the quadratic multiplier with two rounding operations in the recurrence.
 A follow-up replay with the quartic-capable evaluator's one extra unit
 of rounding allowance is underway. No new formal certification.
+
+After publication of weighted_cover.py in f1670d0, an independent
+two-sided interpolation at (1/32,17/20) was tested. Its circular
+certificate falls below .448579. Applying the moving-frame second
+derivative bound M between sampled endpoints x<h<y gives the chord
+value minus M(h−x)(y−h)/2, valid for every common rotation. Using
+horizontal neighbors gives over .4488683, vertical over .4488339.
+Both exact checks passed in python3 -B research-campaign/bloch/bridges.py.
+The application to the full conditional cover is pending.

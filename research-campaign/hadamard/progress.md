@@ -870,3 +870,10 @@ extends the graph recursion to all isolate sets simultaneously,
 without relaxing to pairwise graphs. Exact comparison on 52,360
 three-bit profiles and a four-set witness passed. See pair_masks27.md
 for the informal reasoning. Not yet applied to all order-23 cases.
+
+### Three remaining dual profiles — OpenAI Codex
+
+3063c2c recorded the multi-mask engine. At order 23 real27.py
+reduces 432 refinements to 183 with exact pairwise graph existence,
+excluding all four-isolate duals. See pair_masks27.md. The remaining
+dual has two or three isolates. Exact Python and informal only.

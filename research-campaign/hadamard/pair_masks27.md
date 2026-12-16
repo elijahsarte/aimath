@@ -68,3 +68,23 @@ profiles. The methods agree throughout, with 415 feasible. A further
 test finds a common graph for four repeated profiles on eight
 degree-two vertices plus two isolates, checking the four margins
 and all six intersections. These are implementation tests only.
+
+## Excluding the four-isolate dual at order 23
+
+Run python3 -B real27.py to apply the two-set graph test to the
+432 refinements of dual27.md. For each pair in the clique require
+some realization by a common graph for that pair, allowing different
+pairs to use different graphs. Feasibility is monotone in the
+required clique size, so the test may stop the first time it fails
+for a fixed refinement and increasing isolate count. This leaves
+183 row refinements. The only dual profile combinations left are
+
+| Counts for degrees zero to five | Combinations |
+| --- | ---: |
+| 3,1,6,12,0,1 | 96 |
+| 2,2,7,11,0,1 | 87 |
+| 3,1,5,13,1,0 | 36 |
+
+Thus a dual with four isolates is impossible. The profile with
+three isolates and maximum degree four requires the same row
+profile by dᵀu=bᵀv and r₀=(20+bᵀv)/2.

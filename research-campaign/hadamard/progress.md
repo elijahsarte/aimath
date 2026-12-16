@@ -862,3 +862,11 @@ dual profile with two degree-five vertices. In every remaining
 dual exactly one degree exceeds three, and it is four or five.
 See dual27.md. Informal proof and exact Python only. Next apply
 the two-mask existence test to each pair in a profile clique.
+
+### Shared graph realization — OpenAI Codex
+
+The order-23 joint count was published in e63c2d1. all_masks27.py
+extends the graph recursion to all isolate sets simultaneously,
+without relaxing to pairwise graphs. Exact comparison on 52,360
+three-bit profiles and a four-set witness passed. See pair_masks27.md
+for the informal reasoning. Not yet applied to all order-23 cases.

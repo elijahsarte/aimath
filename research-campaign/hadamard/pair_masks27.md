@@ -44,3 +44,27 @@ profiles with one type and prescribed degrees and membership masks,
 the recursion agrees with direct graph enumeration. Exactly 60
 profiles are feasible. This is a finite sanity check alongside an
 informal correctness argument.
+
+## Shared realization for every isolate set
+
+The recursion in all_masks27.py now covers s=2,3,4 sets in one
+graph. Start with the profile clique candidates allowing repetitions.
+At a group of size n the first k memberships partition the group
+into 2ᵏ cells. For the next membership enumerate every distribution
+of its prescribed number of positives among those cells, bounded by
+their sizes. Split each cell accordingly. This inductively generates
+every mask multiset with the required margins. Combine groups while
+tracking the outstanding pairwise intersection counts, all initially
+three, requiring them to finish at zero. All decrements are nonnegative.
+
+The vertex elimination proof works verbatim with the two demands
+replaced by an s-tuple. Thus this is exact for the prescribed
+neighbor types, intersection sizes and individual isolate equations
+on one graph. No condition on the other 23−s columns is inferred.
+
+python3 -B all_masks27.py compares the three-bit graph recursion
+with direct enumeration on all 52,360 unordered four-vertex
+profiles. The methods agree throughout, with 415 feasible. A further
+test finds a common graph for four repeated profiles on eight
+degree-two vertices plus two isolates, checking the four margins
+and all six intersections. These are implementation tests only.

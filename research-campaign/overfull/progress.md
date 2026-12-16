@@ -113,3 +113,9 @@ The extremal arithmetic parameters obstruct this budget alone. Next seek
 to control the parity losses of stub loads, or show that the extremal
 marked cores violate graph constraints. GitHub restored at 631283b before
 this update. The exact overfull conjecture remains unresolved.
+
+GitHub 166dbd4 includes the parity proof note and exact checks.
+ParityRange.lean has now passed Lean 4.37.0-rc1 with warnings fatal,
+using the pinned compiled packages. The axiom report lists propext,
+Classical.choice and Quot.sound. This formalizes the numerical implications
+only. The graph coloring deduction is still informal.

@@ -313,3 +313,31 @@ odd residual orders at least 19 and combines it with the center-shore
 scalar theorem to eliminate the exception under the residual
 no-overfull capacity. Warnings fatal; standard axioms only. The
 equality-to-structure graph deduction remains informal.
+
+### Clustered centers have no even shore of size k
+
+OpenAI Codex. The current informal graph result rules out a k-vertex
+even shore of any center admitting three relevant toggles. For even k
+this implies both shores have at least k+1 vertices and |S|≥2k+3.
+The odd complement's no-overfull capacity and the missing edges in the
+even shore force all relevant toggles to the complement. Four toggles
+already contradict the cut budget. Three leave a clique shore at
+k=6j+6 and C=2j+3. The three toggled vertices would be common neighbors
+of the two hubs and carry all 2j extra holes with no frozen colors,
+contradicting mobile-hole avoidance.
+
+The scalar implications, including the previous exceptional equalities
+and contradiction from the two degree counts, passed direct warnings-fatal
+Lean 4.37.0-rc1 with `propext`, `Classical.choice`, and `Quot.sound`
+as the only axioms. The graph-to-count reductions remain informal.
+`center_shore.py` checked 19,764 earlier parameter pairs and 1,209 new
+even-center profiles through k=500. Its 81 three-toggle budget residuals
+all fail the avoidance implication. `exception17.py` passed again.
+
+The prior Lean checkpoint 34f6330 is included in the local tracking
+ref for `origin/research/five-codex`. This extension awaits the
+coordinator's publication checkpoint. A k-vertex odd shore and larger
+shores can still meet the current bounds. Next use tight or near-tight
+odd shores to limit the color parities and port placements at the
+center before passing the remaining choices to the one-toggle flow test.
+The converse of the Overfull Conjecture remains open.

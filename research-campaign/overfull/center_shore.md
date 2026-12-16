@@ -63,4 +63,50 @@ CenterShore.lean now formally proves the residual odd-set inequality
 for odd r≥19 and combines it with the scalar center-shore bound to
 eliminate the exception under the residual no-overfull capacity,
 with warnings fatal and only the standard Lean axioms. The graph
-equality-to-structure deduction remains informal.
+inputs are the simplicity inequality and the two degree counts
+`2e(X)+D(X)+C=k|X|`. The newer `center_shore_from_counts` proves
+the exceptional equalities from those inputs and uses the residual
+degree count and odd-set capacity to contradict the exception
+directly. It does not need a separate order or parity assumption on R.
+
+### The even shore is strictly larger than k
+
+Under the same hypotheses, if a center has at least three relevant
+toggles, its even shore has size strictly above k. In particular,
+when k is even both shores have size at least k+1 and |S|≥2k+3.
+This uses the mobile-hole avoidance from hole_screen.md as well as
+the no-overfull condition. The graph argument is informal.
+
+Suppose the even shore W has size k, the only case left by the
+preceding bound. Its complement R in S is odd. From
+`2e(R)+D(R)+C=k|R|` and `2e(R)≤k(|R|−1)` we get
+`D(R)+C≥k`. If m counts the missing edges in the k-vertex clique
+on W, then
+
+    k+2m = D(W)+C ≤ 2j+2C.
+
+For a vertex v of W let q_v count incident edges between the shores.
+Its deficiency satisfies `D(v)+q_v≤1+m` since it misses at most m
+neighbors in W. A relevant toggle requires `D(v)+2q_v≥C+1` by
+toggle_center.md. Here `D(v)+2q_v≤2+2m≤2+2j+2C−k<C+1`, since
+`C≤2j+7` and `k≥6j+5` for `j≥2`. Thus every relevant toggle is in R.
+
+Choose three such vertices A. Their q-values sum to at most C, so
+`3(C+1)≤D(A)+2C≤6+2j+2C`. This gives `C≤2j+3` and hence
+`k≤6j+6`. Evenness and the lower bound force `k=6j+6`,
+`C=2j+3`, and m=0. The toggle inequality now gives
+`D(A)≥6+2j`. In fact equality is necessary. At most six of these
+deficiencies are crossings to u,v, and the extra interior holes
+across S number `2j−h`. Therefore h=0, every vertex of A is adjacent
+to both u,v, and A carries all 2j extra holes. When h=0 the
+mobile-hole rule in hole_screen.md says every neighbor of either
+hub has zero extra holes. Since j≥2 this is a contradiction.
+
+Independently, with four relevant toggles the same count over four
+vertices of R gives `4(C+1)≤8+2j+2C`. This forces `C≤j+2`
+and contradicts `k≤2j+2C` without using mobile-hole avoidance.
+
+CenterShore.lean checks the arithmetic from the degree identities,
+missing-edge and toggle budgets, and the stated avoidance implication.
+The Python replay enumerates the corresponding integer budgets through
+k=500. The Lean statements use scalar counts and hypotheses.

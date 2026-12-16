@@ -52,12 +52,55 @@ def matched_frontier():
             if z < 36 or e > 6*pair_saving]
 
 
+def replay_square():
+    stock = {(0, 0): 28, (1, 1): 1, (1, 2): 1, (2, 2): 1, (2, 1): 1}
+    moves = [
+        ((0, 0), (1, 0), 14),
+        ((1, 0), (1, 1), 1),
+        ((1, 1), (1, 2), 1),
+        ((1, 2), (2, 2), 1),
+        ((2, 2), (3, 2), 1),
+        ((1, 0), (2, 0), 6),
+        ((2, 0), (2, 1), 1),
+        ((2, 1), (3, 1), 1),
+        ((2, 0), (3, 0), 2),
+        ((3, 0), (3, 1), 1),
+        ((3, 1), (3, 2), 1),
+        ((3, 2), (3, 3), 1),
+    ]
+    for source, target, count in moves:
+        assert all(0 <= i < 4 for i in (*source, *target))
+        assert tuple(v-u for u, v in zip(source, target)) in {(1, 0), (0, 1)}
+        assert count > 0 and stock.get(source, 0) >= 2*count
+        stock[source] -= 2*count
+        stock[target] = stock.get(target, 0) + count
+    assert stock[(3, 3)] == 1 and sum(stock.values()) == 1
+
+
+def check_eighteen_budget():
+    checked = 0
+    for k in range(2, 8):
+        for excess in range(1, 23):
+            for mass in range(18 + 2*excess, max(17 + 4*k, 7 + 8*k) + 1):
+                fuel = max(0, 2*mass - 7 - 8*k) if mass > 17 + 4*k else 0
+                assert (k <= 4 or (k == 5 and excess <= 10)
+                        or (k >= 6 and excess <= 13)
+                        or (k >= 5 and excess <= 18 and fuel >= 28)
+                        or (k >= 6 and fuel >= 48))
+                checked += 1
+    assert checked > 1000
+    print(checked, "mass profiles")
+
+
 def check():
     assert rotated_frontier() == [
         (5, 11, 33), (5, 12, 37), (6, 14, 37),
         (7, 14, 29), (7, 15, 33), (7, 16, 37),
     ]
     assert matched_frontier() == [(5, 11, 33), (7, 14, 29), (7, 15, 33)]
+    replay_square()
+    assert all(z >= 28 and e <= 6*3 for _, e, z in matched_frontier())
+    check_eighteen_budget()
     near = {(2, 3), (3, 2)}
     second = {(0, 2), (1, 1), (2, 0)}
     fourth = {(1, 3), (2, 2), (3, 1)}

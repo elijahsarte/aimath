@@ -126,3 +126,44 @@ cases in this balanced cyclic analysis are `(k,e,Z)=(5,11,33),
 rotation hypotheses, the formally checked route and an informal
 matching and counting argument. The finite arithmetic implication
 is replayed in `corner_grid.py`.
+
+## Splitting the corner pile closes the remaining scalar cases
+
+The rotated-core step needs the chosen active far vertex to have an
+edge to each deleted far vertex. In particular the argument applies
+when the right far layer is a clique. The cyclic incidence and core
+hypotheses still apply at the chosen root.
+
+The four sites `(y,b),(y,a),(x,b),(x,a)` of a matching square
+can solve the product target with only 28 at `(u,w)`. Move
+14 pebbles to `(y,w)`. Spend two there to start the path
+`(y,b),(y,a),(x,a),(r,a)`. One donated pebble at each of the first
+three sites combines with its initial pebble to send one onward.
+Spend the other twelve at `(y,w)` to put six at `(x,w)`.
+Use two of those to start the path through the occupied `(x,b)`
+to `(r,b)`. Use the remaining four to deliver another pebble to
+`(r,b)` through `(r,w)`. Combine those two arrivals and send one
+to `(r,a)`. The two arrivals at `(r,a)` solve `(r,t)`.
+
+This replaces the triple in the preceding count by the full
+matching square, with the same eight disjoint stock sets per
+right pair. Since every remaining pile bound is at least 29,
+the same ceiling estimate and saving of 18 cover all six cases.
+One can also bypass the earlier case table. Outside the rotation
+budget, the centered mass bounds give either a pile of at least
+28 with excess at most 18, or a pile of at least 48 with excess
+at most 22 and at least six credits. In the latter case
+`corner_block` forces all eight left near sites to be empty in
+each of the six deleted right near fibers. Each of those fibers
+has mass at most 17 since it touches a deleted far vertex, so
+its ceiling mass is at most 13. This saves at least 30 from the
+near fibers alone. Thus the rooted product argument closes
+at order 18 in both factors with the cyclic matchings and
+rotatable retained core just specified. For a family where each
+root is either of this type or has codegree two, the established
+codegree-two partner theorem covers the other roots and the
+singleton lower bound gives equality.
+
+`corner_grid.py` exactly replays the 12 batches of moves and
+checks the scalar alternatives over 1,222 integer mass profiles.
+The full graph deduction remains informal.

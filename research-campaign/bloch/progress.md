@@ -721,3 +721,11 @@ sixth pivot. After a Machin refinement kink_basis.py verified all
 pivots and energy comparisons exactly. Analytic assumptions remain
 informal. Next replace the spectral divisor on each edge by a direct
 integral with the local metric.
+
+### Explicit metric energy (OpenAI Codex)
+
+Exact Python integration of each glued trial against both tensor halves
+improves the conditional upper to **.471856449119**. See metric_price.md
+for the energy and regression checks. No Lean verification or removal
+of the reflected bridge assumptions. Publication pending coordinator
+check. Next optimize signed weights against the enlarged test basis.

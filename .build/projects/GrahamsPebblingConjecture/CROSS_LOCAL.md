@@ -184,3 +184,16 @@ possible mass is n+11. A single heavy fiber thus identifies 8f
 neighbors saving one unit each against the pooled n-per-site budget.
 This pays all distant excess over n+3 without assuming disjoint
 common neighborhoods. The residual 3f still matters at p=m.
+
+## Exact product via odd two-pebbling
+
+OpenAI Codex. CrossExact passed standalone Lean 4.37.0-rc1 with
+warnings fatal and the three standard axioms. CrossFamily.oddBound
+packages the new odd two-pebbling theorem together with sufficiency
+at n≥12. Apply the existing OddPartner.exact to obtain exact order
+nm for every nonempty partner preserving odd bounds at its order.
+In particular CrossFamily.exact_codegree requires only two common
+neighbors per nonadjacent pair on the partner side. The existing
+two_ways_product and two_ways_odd give the required partner property.
+This supersedes the dense budget for that class. A genuine distance
+three pair on both sides need not meet this codegree hypothesis.

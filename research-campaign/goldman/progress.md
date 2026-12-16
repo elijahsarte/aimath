@@ -305,3 +305,14 @@ calculation inherited in two_thirds.md, tenth.md and dyadic.md.
 Use short_fix.md in its place. Taking r=j/(2p) and treating j=2
 separately recovers all stated ranges, with δ up to .10. Exact
 short_fix.py passed all three scalar comparisons. Informal proof.
+
+## Every bivalent row after moving the zero
+
+The Poisson comparison in displaced.md handles all Goodman rows
+for normalized F with |c₃|≤1/50 moved by a disk automorphism
+with |φ(0)|≤1/125 and recentered in the target. Nonzero displacement
+gives vanishing order one. Exact displaced.py checks passed the
+first two coefficients, offsets 1 through 30, two tails and 567
+radial cells. Informal analytic proof. Next try a p-dependent
+displacement for arbitrary p or remove the ramification hypothesis.
+Publication pending central coordination.

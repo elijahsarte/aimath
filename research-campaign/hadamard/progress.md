@@ -1011,7 +1011,7 @@ cases, 37 type matrices, 98 walk refinements, 92 graphical
 refinements, and 92,260 graph outputs, with zero Gram survivors
 and zero rational fallbacks. This excludes 23 edges in the
 two-degree-four case under the documented graph reduction. The
-unresolved binary counts are now 24, 25, 27–35.
+unresolved binary counts were 24, 25, 27–35.
 
 ### Exact integer-cut helper regression
 
@@ -1025,8 +1025,10 @@ yes/no decisions agree and no run reaches a limit status. This
 validates only the helper on small systems; it does not establish
 the remaining Hadamard exclusions.
 
-The exact replay `python3 -X utf8 two_four_low.py 24` is currently
-running. It emits aggregate counters only after the full two-center
-enumeration completes, so there is no partial exclusion result to
-report yet. The process remains CPU-active with low memory use; its
-final counters and graph replay are pending.
+At 24 edges, `two_four_low.py 24` enumerated 142 full-star cases,
+42,189 type matrices, 848,497 walk refinements, 471,966 graphical
+refinements, and 27,136,862 graph outputs. Its exact Gram replay
+performed 298,269 rational fallback checks and found no survivors.
+This excludes 24 edges under the documented informal graph
+reduction; the finite computation completed exactly. The remaining
+binary counts in the two-degree-four case are 25 and 27–35.

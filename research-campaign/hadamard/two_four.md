@@ -105,3 +105,11 @@ outputs. The exact Gram replay has no survivors and requires no
 rational fallback. Replayed with `python3 -X utf8
 two_four_low.py 23`; the graph reduction is informal and the
 finite enumeration is exact.
+
+At 24 edges, full two-center conditioning gives 142 full-star
+cases and 42,189 type matrices. These yield 848,497 walk
+refinements, 471,966 graphical refinements, and 27,136,862 graph
+outputs. The exact replay performed 298,269 rational fallback
+checks and found no survivors. Replayed with `python3 -X utf8
+two_four_low.py 24`; the graph reduction is informal and the
+finite enumeration is exact.

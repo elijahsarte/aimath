@@ -1,0 +1,76 @@
+# A four-vertex core for long cyclic interfaces
+
+OpenAI Codex. Informal rooted theorem. Let G be CrossFamily of order
+n≥8. In H of order m=2b+2 take the partition t,z,A,B, with A,B of
+size b. Assume every A touches t, every B touches z, and B_i touches
+A_i and A_(i+1) modulo b. Assume B_0 touches all other B vertices.
+Additional edges are harmless. Suppose
+
+    b≥14,  n+b≥34,  n+2b≥64.
+
+Then nm pebbles suffice at (r,t) for every r. In particular the
+examples of cross_cube_examples.py with single cycles of lengths
+2a and 2b, a,b≥16, have product pebbling number exactly nm.
+At either end of the right graph rotate labels to put a universal
+B vertex first and reverse cyclic direction when necessary. Other
+roots have codegree two, so use two_ways_product there. The
+all-but-target singleton configuration supplies the lower bound.
+
+## Proof
+
+Suppose the product fails. Give a fiber of mass M the cost
+L=sum ceil(D(x)/2). If deleting fibers leaves a rooted TwoWays
+subgraph and each deleted vertex has a neighbor retained, then
+
+    sum over deleted vertices of (L−n) > 0.
+
+Indeed moving every available pair into the retained subgraph
+loses exactly L per deleted fiber. CrossFamily.oddBoundEight and
+two_ways_product solve the remaining product if this inequality
+fails. This is the omitted-layer argument used in ExteriorTransfer.
+
+First delete only z. The remaining B vertices have two routes
+through A, so L_z=n+e for e>0. Its fiber delivers at least two
+credits at r by odd two-pebbling. Take k to be the larger of two
+and the credit count from CrossFamily.route. Then
+
+    n+2e ≤ M_z ≤ max(n−1+4k,7+8k),   2≤k≤7.
+
+The first bound counts at most n odd sites. The last follows
+from the three-edge route to t. Credits from different fibers
+can be used together by independent_fiber_delivery.
+
+Now keep only t,A_0,A_1,B_0. This is again TwoWays at t. Deleted
+A vertices can send to t, and every other deleted vertex to B_0.
+A deleted B vertex is active if L≥n, heavy if L>n and low if L<n.
+Every active fiber can supply a credit. Consequently each adjacent
+A fiber has L≤n−1. Otherwise send one credit from z to that B
+using two of k, combine with the B credit to send one to A and
+combine with the A credit to solve. All A fibers satisfy L≤n
+by odd two-pebbling alone.
+
+Let paid count deleted A vertices adjacent to active B vertices.
+Then paid≥active−1, since i maps to i except for i=1. Heavy
+B vertices have disjoint A neighborhoods, since each can send
+a credit to any incident A. Hence twice their number is at most b.
+Assign each heavy B a distinct paid A, using i for i≥2 and 2 for
+i=1. By gateway_charge the costs of each assigned pair sum to at
+most 2n. Thus total savings at deleted A and B vertices are at least
+
+    low + paid − heavy.
+
+If k≥4 there are no heavy B vertices, since two credits from z
+plus two local credits at B suffice. If k≥6 even one local credit
+suffices, so all deleted B vertices are low. For k≤3 the savings
+are at least b−2−floor(b/2), for k=4,5 at least b−2, and for
+k=6,7 at least b−1. In all three cases the displayed mass bounds
+give e at most the savings. This contradicts the deletion inequality.
+
+## Verification boundary
+
+CrossCycleBudget.lean verifies the final scalar implication with
+warnings fatal and standard axioms. The graph argument is informal.
+cross_cycle_budget.py checked 262,136 active subsets for b=4 through
+18 and 57,726 scalar triples in the stated regime. The smallest
+single-cycle products and arbitrary sparse interfaces remain open
+by this route.

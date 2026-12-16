@@ -86,3 +86,29 @@ for this profile.
 The narrowed replay is python3 -B reverse27.py
 --degree-five-three-isolates. The only remaining column profile
 in this order-23 row case is (2,2,7,11,0,1).
+
+## Excluding the last profile and the one-degree-four case
+
+The same complete replay excludes (2,2,7,11,0,1). Here are all four
+transpose profiles left by dual27.md, in the order of reverse27.py.
+
+| Degree profile | Norm | Graphical | One mask | Clique | Common graph |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4,0,4,14,1,0 | 89 | 59 | 34 | 24 | 0 |
+| 3,1,5,13,1,0 | 334 | 334 | 119 | 47 | 0 |
+| 3,1,6,12,0,1 | 3142 | 1994 | 1513 | 838 | 0 |
+| 2,2,7,11,0,1 | 6611 | 6611 | 3442 | 1651 | 0 |
+
+Thus **no order-23 sign matrix has binary row products −1 or 3
+with exactly one degree-four vertex in the graph of 3s and all
+other degrees at most three**. The row reductions through
+pair25.md leave only 27 edges. At 27 edges the transpose degree
+profiles reduce to the four shown here, each impossible.
+Transposing gives the same statement with column products.
+No assumption on the other axis is needed at the start.
+
+The complete exact Python replay ran to exit code zero before
+the final counts were recorded as assertions. The argument is an
+informal mathematical reduction with exact computation. This
+case exclusion leaves row graphs of maximum degree five or
+above and graphs with two or more degree-four vertices open.

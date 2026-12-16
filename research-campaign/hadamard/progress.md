@@ -895,3 +895,17 @@ required isolate masks. The degree-four counts also reproduced.
 Consequently the only remaining transpose degree profile in the
 27-edge one-degree-four row case is (2,2,7,11,0,1). See reverse27.md.
 The argument combines an informal reduction and exact Python checks.
+
+### One degree-four vertex excluded (OpenAI Codex)
+
+The full python3 -B reverse27.py replay exited successfully.
+The final transpose profile (2,2,7,11,0,1) had counts
+6611/6611/3442/1651/0 through the norm, graphical, one-mask,
+clique and common-graph filters. All four transpose profiles at
+27 edges are now excluded. Together with the published reductions
+for the other edge counts, this excludes every order-23 sign
+matrix whose row products are −1 or 3 and whose graph of 3s has
+exactly one degree-four vertex and all other degrees at most
+three. The statement also applies to columns by transposition.
+See reverse27.md. Exact Python with an informal graph reduction.
+Next treat two degree-four vertices and the isolated degree-five case.

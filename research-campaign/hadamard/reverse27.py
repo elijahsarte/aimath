@@ -70,6 +70,9 @@ if __name__=='__main__':
 
         if D == (3,1,6,12,0,1):
             assert C == dict(norm=3142, simple=1994, one=1513, multi=838)
+        if D == (2,2,7,11,0,1):
+            assert C == dict(norm=6611, simple=6611, one=3442, multi=1651)
+        assert not surviving
 
     for D,surviving in keep:
         r=(20+sum(i*label(i)*n for i,n in enumerate(D)))//2

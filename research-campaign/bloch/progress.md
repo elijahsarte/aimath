@@ -402,3 +402,16 @@ by 1, 1.500603218 and 3.000000728. The shape inequality holds with
 gain above .00000046928003 and conditional upper **.471861432017531**.
 The geometric and first-variation assumptions in mirror.md remain.
 No Lean certificate. Pending publication.
+
+### Strict normal-component saving
+
+A new independent geometric refinement of adaptive.py in face_loss.md
+pulls six second-layer faces back to central coordinates. Orthogonality
+of the threefold derivative series and a disk-area Cauchy argument
+give a positive normal-component loss even if every possible first
+shear is active. python3 -B research-campaign/bloch/face_loss.py
+passes the exact scalar tests, saving >.00024 from Green cost and
+giving conditional upper **.471861431994**. The informal proof requires
+the specified reflected development and mirror assumptions, including
+the first-variation estimate. No Lean proof. Next optimize the disk
+radius and use a sharper central image area bound.

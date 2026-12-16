@@ -52,3 +52,16 @@ expanding the real product in cosines. Subtraction of the
 enclosed coefficients gives a lower bound on residual forcing
 squared and an upper bound on each squared residual norm.
 Tangential parity gives orthogonality between the residuals.
+
+## Pricing with adaptive supports
+
+Run python3 -B adaptive_disks.py. For each representative edge take
+the largest projected credit separately for each sign among radii
+.080, .107, .124, .134 and .144 with certified contours. The two
+choices are compatible by the separation argument above. Sum them
+with the original rescaled midpoint credit, then select the edges
+as in metric_price.py. Reusing the direct floor of kink_reprice.py
+gives a correction above .000001308906178 and conditional upper
+**.471856375667**. This replay uses the integrated Cauchy bound.
+The stronger result of positive_chart.md permits all five radii
+even for the charts with the smallest pole modulus.

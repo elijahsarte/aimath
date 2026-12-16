@@ -90,9 +90,12 @@ def energy(weights,p,w,l,values):
     return ((x+y)*mass/2+(y-x)*real/2-b*imag*((-1)**o)).hi()
 
 
-def pair_price(weights,p,q,w,u,l,*,rescale=False):
+def pair_price(weights,p,q,w,u,l,*,rescale=False,midpoint=None):
     left,err1 = half(weights,p,w,l)
     right,err2 = half(weights,q,u,l)
+    if midpoint is not None:
+        err1 = midpoint(w)*(trace_cap(weights,p)-1) if any(p) else Q(0)
+        err2 = midpoint(u)*(trace_cap(weights,q)-1) if any(q) else Q(0)
     allowance = max(err1,err2)
     forcing,kink = {},{}
     for (m,e,j),b,c in zip(basis,left,right):
@@ -123,7 +126,7 @@ def pair_price(weights,p,q,w,u,l,*,rescale=False):
     return original
 
 
-def tests(weights,*,rescale=False,translated=False):
+def tests(weights,*,rescale=False,translated=False,midpoint=None):
     weights = tuple(weights)
     records = {}
     lab = labels(records)
@@ -133,8 +136,10 @@ def tests(weights,*,rescale=False,translated=False):
     center = {k:credit(weights,v,16)/caps[k] for k,v in records.items()}
     pairs = {}
     for p,q,w,u,l in edges():
-        raw = pair_price(weights,p,q,w,u,l,rescale=rescale)
-        if translated:
+        raw = pair_price(weights,p,q,w,u,l,rescale=rescale,midpoint=midpoint)
+        if callable(translated):
+            raw += translated(weights,p,q,w,u,l)
+        elif translated:
             from side_disks import side
             raw += side(weights,p,q,w,u,l)
         for j in range(3):

@@ -765,3 +765,13 @@ plus nine new cases. Exact Python checks in integrated_tail.py,
 side_kinks.py and positive_chart.py passed. These rely on informal
 analytic hypotheses. Next price the enlarged supports with this
 majorant. Publication pending coordinator verification.
+
+### Independent translated radii (OpenAI Codex)
+
+The positive chart estimate was committed in 1dfdf3f. Exact
+adaptive_disks.py arithmetic with the integrated Cauchy estimate
+gave correction above .000001308906178 and conditional upper
+**.471856375667**. See integrated_tail.md. Analytic assumptions
+unchanged, no Lean claim. Next test the exact metric energy for
+translated trials with the positive coefficient estimate.
+Publication pending coordinator check.

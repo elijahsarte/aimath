@@ -459,3 +459,12 @@ descent_obstruction.py passed the bivalent identities and 52
 phase sum checks. The analytic proof is informal. Compactness also gives a
 finite obstructing truncation for each example. Investigate
 decompositions with separate pairs for different terms. Publication pending coordination.
+
+## Quantitative finite descent obstruction
+
+finite_descent.md uses a different explicit bivalent example
+to exclude every common descending pair by row 160000. Exact
+finite_descent.py passed the angular-derivative, first-coefficient
+and separated radial estimates. This is an informal obstruction
+to a proof method, not a failure of Goodman. Publication pending
+central coordination.

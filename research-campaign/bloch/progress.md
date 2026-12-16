@@ -963,5 +963,34 @@ the sampled interpolation gate, not a new unconditional bound for
 Bloch's constant. The directional two-sided curvature experiment
 in `diagonal_bridge.py` returned the same pointwise value
 0.4485787153979507 as the input, so it yields no improvement at
-the tested point. Both analytic interpolation bridges remain
-informal.
+the tested point. Sweeping the directional neighborhood radius
+over 1/32, 1/16, 3/32, and 1/8 reproduced that zero gain exactly.
+Both analytic interpolation bridges remain informal.
+
+Refining the exact center search to a 10⁻¹² grid gives target
+44860212887/10¹¹; the next grid point 448602128871/10¹² is
+infeasible. The 508-row interpolation checks pass at the refined
+target with a feasible rational center offset. This improves the
+finite sampled threshold by 8.7×10⁻¹⁰ over the 10⁻⁹-grid result.
+
+An exact affine-center extension adds a horizontal shift `b·x` to
+the vertical center offset `a·y`. `affine_center.py` checks 77
+rational horizontal shifts in [−0.2,0.2], combining spacing
+0.01 across that interval with spacing 0.001 on [−0.02,0.02].
+For each feasible shift it binary-searches the vertical center on
+the 10⁻¹² target grid, and every returned candidate passes the
+full 508-row rational gate. None improves the best zero-horizontal
+target 44860212887/10¹¹. Thus this finite two-parameter search
+gives no further gain. It does not rule out other affine
+coefficients or imply an analytic bound.
+
+`affine_center_exact.py` replaces the horizontal grid by exact
+Fourier–Motzkin elimination and checks feasibility for every real
+horizontal and vertical affine center. Exact assertions verify the
+monotonicity premises: all sample slopes are nonnegative and every
+curvature width squared is at most 8. The feasible set is downward
+closed in the target. At the 10⁻¹² grid point
+44860212887/10¹¹, a rational center with zero horizontal coefficient
+passes the full 508-row nonlinear gate; the next grid point and the
+.449 ceiling have no feasible affine center. This certifies the
+sampled affine gate threshold, not a theorem about Bloch's constant.

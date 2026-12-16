@@ -185,3 +185,7 @@ simultaneous.md removes the initial crossing selection assumption
 for an edge-minimal obstruction with a nonempty tip edge set. The
 signed endpoint identity passed Python for paths through length 17.
 A heavy adjacent pair remains necessary. This is informal.
+
+critical_tips.md reduces the obstruction for k≥6j+5 to one star
+with r≤j and r(r−1)≤3j by the adjacency lemma. The argument is
+informal with arithmetic endpoints checked through deficit 500.

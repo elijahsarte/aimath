@@ -479,3 +479,14 @@ assumption. Exact python3 -B research-campaign/goldman/reciprocal_budget.py
 passed 145200 comparisons and 900 nonrational entries. Informal proof,
 no Lean assertion. Next remove tail restrictions for small p by
 using the area theorem instead of the absolute sum. Publication pending.
+
+## Sharpness of the analytic lifting budget
+
+lift_limits.md proves informally that the uniform constant four
+in the preceding sufficient condition is best possible, even for
+univalent factors near Koebe and even at the first row, for all
+p≥3. The lower polynomial satisfies all coefficient inequalities.
+This does not contradict Goodman because valence is not asserted.
+Exact lift_limits.py passed 894 obstructions. Next study p=2 or
+use additional lower information beyond row magnitudes.
+Publication pending coordination.

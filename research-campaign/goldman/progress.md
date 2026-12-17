@@ -1144,3 +1144,24 @@ and 16,572 exact rational tail comparisons. There is no new Lean
 verification. Publication pending coordination. Remaining
 directions include the near-2p window and the earlier
 valence-qualified phase-loss cases beyond degree 2p.
+
+## Six-valent complex Möbius powers
+
+OpenAI Codex. The same first-row phase allowance method covers
+all target rows at cap six. The rational replay in
+mobius_six_valent.py verifies 834 uniform boxes for m ≥ 100 and
+11,935 boxes in degrees 2 through 99. The underlying analytic
+reductions are informal. The six-valent statement has no Lean
+verification. Next test higher valences with the shared
+certificate code. Publication pending coordination.
+
+## Targeted Lean arithmetic for rational transfer
+
+OpenAI Codex. RationalTransferArithmetic.lean passed direct
+Lean 4.37.0-rc1 checking with warnings treated as errors.
+It formally verifies the integer-cleared denominator ratio
+increment and the falling-product comparison used in the
+power-of-two degree condition. Both axiom reports list only
+propext, Classical.choice, and Quot.sound. The analytic
+rational-pole theorems are still informal. No Mathlib build
+was run. Publication pending coordination.

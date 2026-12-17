@@ -98,7 +98,8 @@ This identifies a concrete way to repair one of the new local exceptions
 if a surrounding fiber can supply that pebble. The script replays the
 conditional three-fiber route: a third consecutive fiber with two pebbles
 at site 8 sends one to the far fiber's existing triple, which then sends
-two to the near fiber and solves it. This is a local route conditional on
-that third-fiber pair. The script does not prove that such additions are
-available in every product configuration or establish a pebbling bound.
-Exact Python evidence, no Lean certification.
+two to the near fiber. The resulting near stock solves by the explicit
+factor moves `8 -> 1 -> 0`. This is a local route conditional on that
+third-fiber pair. The script does not prove that such pairs are available
+in every product configuration or establish a pebbling bound. Exact Python
+evidence, no Lean certification.

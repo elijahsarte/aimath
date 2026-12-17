@@ -131,7 +131,38 @@ def check_third_fiber_route():
         remote[target] += 1
     assert middle[target] == 0 and remote[target] == near[target] + 2
     assert local.solves(tuple(remote))
-    print("Conditional three-fiber route: C[8]=2 repairs the missing-site-8 profile.")
+    route = exact_route(tuple(remote))
+    assert route == ((8, 1), (1, 0))
+    replay = list(remote)
+    for source, destination in route:
+        assert destination in local.ADJ[source] and replay[source] >= 2
+        replay[source] -= 2
+        replay[destination] += 1
+    assert replay[0] > 0
+    print("Conditional three-fiber route: C[8]=2, then", route,
+          "inside A, solves the missing-site-8 profile.")
+
+
+def exact_route(stock):
+    """Return a legal within-fiber path to the root, if one exists."""
+    @lru_cache(maxsize=None)
+    def search(state):
+        if state[local.ROOT]:
+            return ()
+        for u, amount in enumerate(state):
+            if amount < 2:
+                continue
+            for v in sorted(local.ADJ[u]):
+                moved = list(state)
+                moved[u] -= 2
+                moved[v] += 1
+                suffix = search(tuple(moved))
+                if suffix is not None:
+                    return ((u, v),) + suffix
+        return None
+    route = search(stock)
+    assert route is not None
+    return route
 
 
 if __name__ == "__main__":

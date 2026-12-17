@@ -770,3 +770,11 @@ audited results are reserve, allocate, duplicate, constant_rows and
 choose_source. This verifies the integer allocation including a
 source choice before the exit is known. The translation to graph
 paths and the full prism argument remain informal. No full build.
+
+## One-sided choices (OpenAI Codex)
+
+thin_rows.md removes width requirements for one hole and for two
+holes when the second vacancy is a gateway. For a vacant exit and
+at least two gateways per row only repeated doubletons can obstruct
+the method. Python checked all 2,051 choices up to five gateways.
+Informal flow argument. Next use two-layer routing on the doubleton.

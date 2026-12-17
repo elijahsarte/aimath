@@ -119,6 +119,30 @@ def check():
         boosted_checks += 1
     assert boosted_checks == 3240
     print(boosted_checks,"three-donation far relays")
+    two_checks = 0
+    three_exceptions = []
+    for (a,A,good,_),(b,B,_,_) in product(rows,repeat=2):
+        if a+b >= 14:
+            boosted_three = (*B[:-1],B[CORNER]+3)
+            if not any(nonroot_pair(boosted_three,x) for x in sorted(good)):
+                three_exceptions.append((A,B))
+        if a+b < 15:
+            continue
+        boosted = (*B[:-1],B[CORNER]+2)
+        assert any(nonroot_pair(boosted,x) for x in sorted(good)), (A,B)
+        two_checks += 1
+    assert two_checks == 1000
+    assert three_exceptions == [((0,0,0,0,0,1,1,1,1,1),(0,1,1,1,1,1,1,1,1,1))]
+    # Four at the left antipode of B can visit two adjacent
+    # cyclic far sites, combine there with their singletons,
+    # and send across to the matching singleton sites of A.
+    y,z,x = 5,6,2
+    assert {y,z} <= ADJ[CORNER]
+    assert x in ADJ[y]&ADJ[z] and ROOT in ADJ[x]
+    assert all(three_exceptions[0][0][v] == three_exceptions[0][1][v] == 1
+               for v in (y,z))
+    assert three_exceptions[0][1][CORNER]+3 == 4
+    print(two_checks,"two-donation far relays and one exceptional three-donation route")
     print(dict(exact), len(exceptions), "exceptional pairs", solves.cache_info())
 
 

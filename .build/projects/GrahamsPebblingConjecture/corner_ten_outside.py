@@ -1,8 +1,38 @@
 """OpenAI Codex. Check support for routes using stock outside the corner."""
-from itertools import combinations
+from functools import lru_cache
+from itertools import combinations, product
 
 from corner_ten_local import ADJ, CORNER, FAR, NEAR, ROOT
 from corner_frontier import path_need
+
+
+@lru_cache(maxsize=None)
+def max_mass_below(saving, odd):
+    """Largest outside mass if every shortest path saves at most saving."""
+    best = -1
+    for root in range(saving//8+1):
+        available = saving-8*root
+        for near in product(range(available//4+1),repeat=4):
+            caps = [(available-4*max(near[i],near[(i+1)%4]))//2
+                    for i in range(4)]
+            needed = odd-root%2-sum(x%2 for x in near)
+            if not 0 <= needed <= 4:
+                continue
+            for odd_sites in combinations(range(4),needed):
+                far = [cap-(cap-int(i in odd_sites))%2 for i,cap in enumerate(caps)]
+                if min(far) >= 0:
+                    best = max(best,root+sum(near)+sum(far))
+    return best
+
+
+def affordable_direct(mass, pile, odd, reserve):
+    """Whether the outside parity bound pays for a rooted five-edge arrival."""
+    needed = 32+reserve-pile
+    if needed <= 0:
+        return True
+    if pile < reserve or needed > 16:
+        return False
+    return mass-pile > max_mass_below(needed-1,odd-pile%2)
 
 
 def check():
@@ -28,6 +58,17 @@ def check():
             assert path_need([int(v==y),int(v==x),0,0]) <= 14
             checked += 1
     assert checked == 81
+    for saving in range(9):
+        brute = [-1]*10
+        for r in range(saving//8+1):
+            for a in product(range(saving//4+1),repeat=4):
+                for b in product(range(saving//2+1),repeat=4):
+                    if max(8*r+4*a[x-1]+2*b[y-5] for y,x,_ in paths) > saving:
+                        continue
+                    stock = (r,*a,*b)
+                    odd = sum(v%2 for v in stock)
+                    brute[odd] = max(brute[odd],sum(stock))
+        assert brute == [max_mass_below(saving,o) for o in range(10)]
     print(checked,"outside-stock path checks")
 
 

@@ -139,6 +139,46 @@ internal moves that stay away from the left root.
 
 The scalar frontier now has 134 profiles, 50 at three
 credits and 84 at five.
+
+## Five-credit cases with larger piles
+
+For four or five credits, choose both omitted matched far
+fibers to have zero credit as above. Each matched fiber has
+mass at most nine. When the ceiling sum is at least 15,
+the exact search shows that two extra pebbles at the far
+fiber's left antipode suffice to deliver an arrival to the
+near fiber's left root. The search checks 1,000 pairs.
+With three extra pebbles, the claim extends to ceiling sum
+14. The only exception to the single-transfer test is a near
+fiber with one on each remote site and a far fiber with one
+on each nonroot site. Send two from the augmented left
+antipode to consecutive far sites in the far fiber. Each
+can send one across to the adjacent near fiber at its own
+left coordinate. Both then feed the shared left near
+neighbor in that fiber and give one at its left root.
+
+These donations cost four or six at the corner. A separate
+five-edge route must pay for the second arrival. The direct
+route uses stock in the antipodal fiber at the left root,
+near site and far site, weighted eight, four and two. For
+a proposed upper bound on its saving, the replay enumerates
+the root count and four near counts. The constraints on
+each far count then follow from its two cyclic neighbors.
+Given the required number of odd sites, round each cap down
+to the required parity and maximize the total stock. The
+result is an upper bound on the outside mass if no direct
+route beats that saving. `corner_ten_outside.py` compares
+these maxima with independent enumeration through saving
+eight. The other option is to rerun the earlier pair and
+parity budget after setting aside two corner pairs. If four
+root credits remain, they pay for the second arrival.
+
+Two matched pairs now save at least twelve for the
+two-donation case, or fourteen for the three-donation case,
+whenever their respective second arrival is affordable.
+The exact replay leaves 75 profiles. Fifty have three
+credits. The 25 five-credit profiles all have at most three
+pebbles at the corner.
 The finite tests and graph deductions have different scopes.
 The checks certify the scalar profile enumeration and the
 bounded local configurations. The deduction for the whole

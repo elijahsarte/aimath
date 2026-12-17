@@ -3,8 +3,9 @@ from collections import Counter
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, product
 
-from corner_twelve_frontier import unresolved
+from corner_twelve_frontier import fiber_gain, unresolved
 from corner_ten_pair import fuel_table
+from corner_ten_outside import affordable_direct
 
 
 def check_far_costs():
@@ -58,6 +59,28 @@ def large_credit_saving(pile, costs, relay_floor=3, pair_fuel=(), outside=0,
     return minimum
 
 
+def credits_after_reserving(e, mass, pile, donations):
+    """Lower bound on reach after reserving pairs away from the left root."""
+    if pile < 2*donations:
+        return 0
+    even = mass-10-2*e
+    pairs = mass-10-e
+    corner = pile//2
+    best = mass
+    for er,ea in product(range(2),range(5)):
+        eb = even-er-ea-(1-pile%2)
+        if not 0 <= eb <= 4:
+            continue
+        for r in range(pairs-corner+1):
+            for a in range(pairs-corner-r+1):
+                far = pairs-corner-r-a
+                local = 1-er+2*r+a
+                if local+fiber_gain(ea,eb,far,corner,4) > 5:
+                    continue
+                best = min(best,local+fiber_gain(ea,eb,far,corner-donations,4))
+    return best
+
+
 def check():
     costs = check_far_costs()
     pair_fuel = fuel_table()
@@ -67,6 +90,7 @@ def check():
         11,14,15,17,19,20,27,35]
     remaining = Counter()
     high = []
+    middle = []
     classes = Counter()
     for k in range(2,8):
         upper = max(9+4*k,7+8*k)
@@ -82,6 +106,16 @@ def check():
                         # remaining active vertex can go unmatched.
                         if e <= 2*(20-pair_cap[pile]):
                             continue
+                        # Average the stock weights over all eight left
+                        # paths. Every noncorner site contributes at least
+                        # half its stock to the mean saving.
+                        saved = max(2 if mass > pile else 0,(mass-pile+1)//2)
+                        direct = max(0,32-saved)
+                        odd = 2*(10+e)-mass
+                        if ((e <= 12 and (4+direct <= pile or affordable_direct(mass,pile,odd,4)
+                                          or (k==5 and credits_after_reserving(e,mass,pile,2)>=4)))
+                            or (e <= 14 and (6+direct <= pile or affordable_direct(mass,pile,odd,6)))):
+                            continue
                     if k >= 6:
                         relay_floor = (7 if k == 7 and e >= 14 else
                                        6 if e >= 8 else 5)
@@ -95,10 +129,15 @@ def check():
                         classes[k,e] += 1
                         if k == 7:
                             high.append((e,mass,pile))
-    assert remaining == {3:50,5:84}
+                        if k == 5:
+                            middle.append((e,mass,pile))
+    assert remaining == {3:50,5:25}
+    assert classes == {(3,4):29,(3,5):16,(3,6):5,(5,5):18,(5,6):7}
     print(dict(remaining))
     print("Counts by credits and excess:", dict(classes))
     print("Seven credits:", high)
+    print("Five-credit pile ranges:", [(e, min(z for a,_,z in middle if a==e),
+           max(z for a,_,z in middle if a==e)) for e in sorted({a for a,_,_ in middle})])
 
 
 if __name__ == "__main__":

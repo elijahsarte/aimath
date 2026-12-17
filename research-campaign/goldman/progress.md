@@ -1073,3 +1073,44 @@ under a valence cap of four. Analytic reductions are informal.
 No new Lean verification. Next test the same phase strategy at
 valence five, where no early-row split may be needed.
 Publication pending coordination.
+
+## All five-valent complex Möbius powers
+
+OpenAI Codex. `mobius_five_valent.md` proves every Goodman row for
+this complex family under a valence cap of five. The first-row
+phase allowance alone suffices and handles all later rows by the
+monotone relative Goodman weights. Exact `mobius_five_valent.py`
+replay passed 1,321 uniform high-degree leaves and 86,528
+finite-degree leaves across degrees 2 through 249. The latter
+isolates general normalized coefficient factor slopes by Sturm
+counts. The certificate covers the entire parameter domain.
+Analytic reductions are informal and there is no new Lean
+verification. Next investigate the scalable phase certificate at
+valence six and above. Publication pending coordination.
+
+## Explicit phase transfer at every valence
+
+OpenAI Codex. The positive majorant of a complex Möbius power is an
+exact composition with a Möbius change of variable near zero.
+`mobius_phase_transfer.md` derives every row when the phase parameter
+is at most 1 + 1/(2p), and an explicit threshold for each remaining
+row. For every fixed parameter pair the phase parameter is strictly
+below two, so the proof covers every sufficiently high row. The exact
+replay passed 3,240 Gaussian-rational composition identities and 3,900
+weight comparisons. The analytic proof is informal. No new Lean
+verification. The remaining issue is the early rows outside this
+phase range. Publication pending coordination.
+
+## Rational transfer for general reciprocal poles
+
+OpenAI Codex. `rational_pole_transfer.md` proves all Goodman rows
+with half the usual weights for analytic rational functions whose
+numerator and denominator degrees are at most p. Their exact
+transfer coefficients have a hook Schur expansion in the reciprocal
+poles, with a product bound obtained by counting the monomials. The
+factor one half is sharp for this rational class. The exact replay
+passed 420 Gaussian-rational transfer entries and 7,320 weight
+comparisons. The proof is informal and has no new Lean verification.
+Next investigate higher denominator degrees through exact transfer
+weights and additional geometric constraints. Publication pending
+coordination.

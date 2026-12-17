@@ -75,7 +75,7 @@ $$x^3-\frac32 x^2+3\alpha x-\kappa.$$
 Forced zero slopes are included at small $m$. The existence of
 the remaining positive simple slopes follows from the
 negative-root factorization. The replay also verifies and
-isolates those roots by exact Sturm sequences on $[0,2]$, then
+isolates those roots by exact Sturm sequences on $[0,4]$, then
 encloses each factor using
 $|b+\lambda e|^2=b^2+\lambda^2w^2+2b\lambda\Re e$. All comparisons
 and downward square-root bounds are rational. The result is a

@@ -2193,3 +2193,15 @@ Goodman rows apply, including the first two for every p. Python
 passed 80,080 sheet counts and 272 ramification ledgers.
 Uniformization is informal. Next consider more than two extrema
 and possible topological obstructions. Publication pending.
+
+### Disjoint-arc polynomial-lift criterion (OpenAI Codex)
+
+branch_lift.md replaces the two-extrema assumption by a budget
+test on the full tree of boundary sublevel arcs. Each branch needs
+enough angular turns for positive width. The maximum cost over
+disjoint arc families is exactly the minimum total for this
+construction. The resulting strip gluings and power caps give a
+sphere, hence a polynomial model and the earlier partial Goodman
+rows. Python passed 287,013 small-tree allocations and 5,150
+topology counts. Informal argument, with no formal verification.
+Publication pending.

@@ -720,3 +720,13 @@ the common-gateway allocations and 18 mixed multisets. A restricted
 three-exit attempt fails on all 21 multisets. Next use target-layer
 hole information for h=4,b=3. Graph proofs informal. Remote remains
 85f5ecc.
+
+## Three-exit separators (OpenAI Codex)
+
+last_gateway.md reduces any remaining prism failure under two
+disjoint shortest paths and p=n to three empty exits separating
+all far pair sources. It suffices to impose the deletion condition
+only on width-(2,2) sites. The four-connected corollary is informal.
+Python checked the 62 possible last-gateway choices and seven
+two-gateway patterns. Next use the separator structure to handle
+degree-three roots. Remote remains 85f5ecc.

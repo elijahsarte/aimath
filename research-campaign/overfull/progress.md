@@ -927,3 +927,24 @@ not distinguish connectivity among the 490. Cumulative coverage is
 1,131,670,544 with 26/29 complete under the earlier premises. Exact
 Python checks with optional C++ proposals, no Lean claim. Next
 (3,3,3,4). Publication pending after 85f5ecc.
+
+## Profile (3,3,3,4) complete (OpenAI Codex)
+
+major_orbits.py 3334 passed 42+78 incidence representatives. It uses
+the stabilizer lifts from triple_three.py and partitions completions
+in C++ by keeping the least edge mask under all lifted permutations.
+The recursion fixes the neighbors of one vertex at a time, forcing
+every later vertex that needs all remaining neighbors. It checks
+properness and color range independently of matching_hint.cpp.
+Python verifies fallback results, equality of raw counts and orbit
+weights with degree_count, ordered incidence totals, and both
+independent cycle census fields. The C++ checks are essential here.
+The earlier 2344 run reproduced all three prior strata. The separate
+Python cut replay in triple_three.py passed the first 2,255,025
+orbits and is still running on the other 4,125,734.
+
+Both strata passed the C++ and Python verifier with 6,380,759
+colorings and 7,614,893,847,960 labeled cases. Adding 127,164,060
+gives 1,258,834,604 configurations with 27/29 complete under the
+same premises. No Lean certification. Next 3444 and 44444. Publication
+pending after 85f5ecc.

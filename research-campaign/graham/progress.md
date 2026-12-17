@@ -691,3 +691,13 @@ source and total width five on the second suffice for disjoint
 interiors. Targeted Lean 4.37.0-rc1 passed with warnings fatal and
 only standard axioms. The other hole counts in path_width.md are
 still informal. Remote remains 85f5ecc.
+
+## Total width five (OpenAI Codex)
+
+width_five.md lowers the total width in path_width.md to five via
+an arbitrary five-site bypass and two-layer routing. Keep at least
+two internal vertices per shore. The proof uses the Lean hole and
+matching lemmas, with the full implication informal. Exact Python
+passed 8,264 four-row systems and 3,864 five-row systems with 54
+rigid residuals. Next analyze width two on both sides simultaneously.
+GitHub remains at 85f5ecc.

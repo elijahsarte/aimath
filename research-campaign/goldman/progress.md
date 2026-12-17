@@ -1857,3 +1857,16 @@ multipliers, and a cubic example with nonreal zeros. Convexity of
 1/H(−v) gives a shorter scalar proof. Informal proof plus 5,040
 exact Python rows passed. No Lean claim. Arbitrary pole locations
 and unrestricted kernel signs remain open. Publication pending.
+
+### Exact criterion for the centroid relaxation (OpenAI Codex)
+
+See centroid_sharp.md. Fix a product Q of aligned nonnegative
+linear factors and reciprocal factors, α=Q′(1)/Q(1). All rows
+at all p under the centroid constraint alone hold iff
+Q(1)≤1+2α and Q(1)/Q(−1)≤2(1+2α). Sufficiency applies to
+actual p-valence, necessity only to the larger relaxation.
+The key comparison orders kernel tails by nonnegative Toeplitz
+minors and sums against decreasing Pascal differences. Informal
+proof with 3,024 exact rows and two centroid-only leading
+violations passed. No Lean claim. Next seek stronger constraints
+from true valence where these tests fail. Publication pending.

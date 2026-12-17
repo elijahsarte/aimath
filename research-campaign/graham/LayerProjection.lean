@@ -93,4 +93,42 @@ theorem singleLayer_distance_iff (hc : H.Connected) (i j : I)
   · rw [hp]
 
 #print axioms singleLayer_distance_iff
+
+/-- Joint demands on any number of layers have exactly the folded cost. -/
+theorem singleLayer_demands_iff [Fintype V] (hc : H.Connected) (i : I)
+    (C : Config V) (D : Config (V × I)) :
+    Produces (G □ H) (layer i C) D ↔
+    Produces G C (foldWeight (fun a => 2 ^ H.dist i a) D) := by
+  let w := fun a => 2 ^ H.dist i a
+  constructor
+  · intro h
+    have hw : ∀ ⦃a b⦄, H.Adj a b → w b ≤ 2 * w a := by
+      intro a b e
+      have hdist : H.dist i b ≤ H.dist i a + H.dist a b := hc.dist_triangle
+      rw [dist_eq_one_iff_adj.mpr e] at hdist
+      simpa only [w, pow_succ'] using Nat.pow_le_pow_right (by decide : 0 < 2) hdist
+    simpa [w, fold_layer] using h.foldWeight_bound w hw
+  · intro h
+    apply (h.layer H i).trans
+    let src := fun (r : V) (j : I) => pile (r,i) (w j * D (r,j))
+    let dst := fun (r : V) (j : I) => pile (r,j) (D (r,j))
+    have hs : (∑ r, ∑ j, src r j) = layer i (foldWeight w D) := by
+      funext z
+      obtain ⟨x,a⟩ := z
+      by_cases e : a = i <;> simp [src, pile, layer, foldWeight, e]
+    have hd : (∑ r, ∑ j, dst r j) = D := by
+      funext z
+      obtain ⟨x,a⟩ := z
+      simp [dst, pile, ite_and]
+    have joint : Produces (G □ H) (∑ r, ∑ j, src r j) (∑ r, ∑ j, dst r j) := by
+      apply Produces.sum
+      intro r _
+      apply Produces.sum
+      intro j _
+      obtain ⟨p,hp⟩ := hc.exists_walk_length_eq_dist i j
+      simpa [src,dst,w,hp] using transfer_path (G := G) p r (D (r,j))
+    rw [hs, hd] at joint
+    exact joint
+
+#print axioms singleLayer_demands_iff
 end Pebbling

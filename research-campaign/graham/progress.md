@@ -274,3 +274,12 @@ The theorem reports only propext, Classical.choice and Quot.sound.
 This targeted result is separate from the full project audit and the
 external counterexample. The interrupted sibling Python rerun has no
 recorded exit status. Publication is pending after remote 9db1031.
+
+OpenAI Codex. The stronger `singleLayer_demands_iff` permits an arbitrary
+simultaneous target D on a finite product. Starting with C on layer i,
+the exact base demand at x is Σ_j 2^dist(i,j) D(x,j). Necessity uses the
+same weighted projection. For sufficiency the base sequence is lifted,
+then its output split into one packet per target cell and the legal paths
+combined by Produces.sum. Overlap between paths is allowed. Lean 4.37.0-rc1
+rechecked both distance theorems with warnings fatal and only propext,
+Classical.choice, Quot.sound in both axiom reports.

@@ -64,6 +64,27 @@ def witness(alpha, beta, gamma, phases, kind):
     return scale(conjugate(phase_product), -radius)
 
 
+def joint_threshold(alpha, gamma):
+    if gamma <= 2*alpha:
+        return alpha + gamma**2/(4*alpha)
+    return gamma
+
+
+def joint_witness(alpha, beta, gamma, phases):
+    if beta < alpha:
+        return ZERO
+    assert beta < joint_threshold(alpha, gamma)
+    phase_a, phase_1, phase_tail = phases
+    phase_product = mul(phase_a, mul(conjugate(phase_1), conjugate(phase_tail)))
+    for k in range(1, 1000):
+        radius = alpha*Q(k, 1000)
+        det = (alpha**2-radius**2)**2 - (alpha*beta-gamma*radius)**2
+        if det > 0:
+            assert radius < alpha
+            return scale(conjugate(phase_product), -radius)
+    raise AssertionError((alpha, beta, gamma, "no rational witness found"))
+
+
 def check_violations():
     phase_triples = tuple(product(PHASES, repeat=3))
     middle_values = (ZERO, (Q(1000), Q(-1000, 3)))
@@ -123,6 +144,56 @@ def check_boundary():
     return checks
 
 
+def check_joint_region():
+    # Profiles just below each branch of the exact threshold. The search
+    # finds a rational target radius with a strictly negative 2x2 block.
+    violating = (
+        (Q(1), Q(6, 5), Q(1)),
+        (Q(1), Q(3, 2), Q(3, 2)),
+        (Q(1), Q(19, 10), Q(2)),
+        (Q(1), Q(29, 10), Q(3)),
+        (Q(1), Q(9, 10), Q(1, 2)),
+    )
+    cases = 0
+    for alpha, beta, gamma in violating:
+        assert beta < joint_threshold(alpha, gamma)
+        for phases in product(PHASES, repeat=3):
+            lam = joint_witness(alpha, beta, gamma, phases)
+            for n in (4, 7):
+                coefficients = polynomial(n, alpha, beta, gamma, phases, (Q(13), Q(-29)))
+                block = schur_block(coefficients, lam)
+                assert block == formula_block(alpha, beta, gamma, phases, lam)
+                assert block[0][0][0] < 0 and determinant2(block) > 0
+                assert negative_inertia(block) == 2
+                cases += 1
+    return cases
+
+
+def check_joint_boundary():
+    alpha = Q(1)
+    profiles = ((Q(1), Q(5, 4)), (Q(3, 2), Q(25, 16)),
+                (Q(2), Q(2)), (Q(3), Q(3)))
+    cases = 0
+    for gamma, beta in profiles:
+        assert beta == joint_threshold(alpha, gamma)
+        for phases in product(PHASES, repeat=3):
+            phase_a, phase_1, phase_tail = phases
+            phase_product = mul(phase_a, mul(conjugate(phase_1),
+                                              conjugate(phase_tail)))
+            for k in range(20):
+                radius = Q(k, 20)
+                lam = scale(conjugate(phase_product), -radius)
+                coefficients = polynomial(5, alpha, beta, gamma, phases, (Q(77), Q(3)))
+                block = schur_block(coefficients, lam)
+                assert block == formula_block(alpha, beta, gamma, phases, lam)
+                assert determinant2(block) <= 0
+                assert negative_inertia(block) <= 1
+                cases += 1
+    return cases
+
+
 if __name__ == "__main__":
     print("Strict quadratic-block obstructions:", check_violations())
     print("Equality boundary checks:", check_boundary())
+    print("Joint-region obstructions:", check_joint_region())
+    print("Joint-threshold boundary checks:", check_joint_boundary())

@@ -1322,7 +1322,22 @@ certification. Direct 2x2 obstruction does not extend to p>=2 because
 two negative eigenvalues are then permitted. The universal p+1 block
 is understood, but a useful general two-coefficient inequality remains
 open.
-The leading-coefficient consequence is weaker than the classical
-`|a_n|<=|a_1|/n` derivative-root bound for univalent polynomials, so it
-is not a new leading-coefficient theorem. Novelty and sharpness of the
-separate `a_{n-1}` bound are unassessed.
+
+Both separate coefficient bounds are implied by classical derivative-
+root coefficient estimates. Novelty of the joint region is unassessed.
+
+## Joint target-radius constraint from the valence-one block
+
+Optimizing the exact 2x2 determinant over target phase and then over
+radius gives the necessary region
+`beta>=alpha+gamma^2/(4alpha)` for gamma<=2alpha, and `beta>=gamma`
+for gamma>=2alpha, with alpha=|a_n|, beta=|a_1|, gamma=|a_(n-1)|.
+This exactly describes when the selected principal block cannot itself
+be negative definite for any target. The replay passed 640 rational
+strict-violation cases and 5,120 rational phase/radius checks at the
+boundary, in addition to the earlier 1,536 strict witnesses. The separate
+coefficient bounds are weaker than classical derivative-root
+restrictions; novelty of the joint region is unassessed. The key
+obstruction is scope:
+for p>=2 a two-negative-eigenvalue block is permitted, and no universal
+higher-dimensional two-coefficient reduction has been found.

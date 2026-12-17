@@ -208,9 +208,47 @@ remains `L_lambda L_lambda^* - S S^*`; extracting a similarly simple
 joint constraint on two specified coefficients for arbitrary `p` is
 still open in this lane.
 
-The leading estimate `|a_n|<=|a_1|` is weaker than the elementary
-classical derivative-root bound for a univalent polynomial,
-`|a_n|<=|a_1|/n`: the zeros of `F'` lie outside the open disk, and
-their product has modulus `|a_1/(n a_n)|`. The contribution here is
-the quadratic-matrix derivation and the separate bound on `a_{n-1}`;
-that latter bound's novelty and sharpness have not been checked.
+The separate estimates `|a_n|<=|a_1|` and `|a_{n-1}|<=|a_1|` are
+weaker than elementary classical derivative-root coefficient bounds.
+For the leading term, the zero product of `F'` gives
+`|a_n|<=|a_1|/n`; for the adjacent term, the coefficient of degree
+`n-2` in `F'/a_1`, factored over reciprocal derivative roots of modulus
+at most one, gives `|a_{n-1}|<=|a_1|`. The joint block threshold has not
+been compared with the full classical coefficient region.
+
+## Joint feasible region of the valence-one quadratic block
+
+Keeping all radii in the target parameter gives more than the two
+separate coefficient bounds. For `0 <= r < alpha`, the largest
+possible determinant over the phase of `lambda` is
+
+    D_max(r) = (alpha^2-r^2)^2 - (alpha*beta-gamma*r)^2.
+
+For this two-by-two block to avoid negative definiteness at every
+`lambda`, it is necessary and sufficient that `D_max(r)<=0` for every
+`0<=r<alpha`. Starting at `r=0`, where `alpha*beta` must be at least
+`alpha^2`, continuity forces the branch
+
+    alpha*beta - gamma*r >= alpha^2-r^2.
+
+Otherwise the determinant becomes positive while the top-left entry is
+negative. Maximizing `gamma*r-r^2` over `[0,alpha]` yields the exact
+block-feasibility threshold
+
+    beta >= alpha + gamma^2/(4*alpha),  if gamma <= 2*alpha,
+    beta >= gamma,                      if gamma >= 2*alpha.
+
+The formulas agree at `gamma=2*alpha`. This is an exact characterization
+of when this principal block alone fails to produce a contradiction;
+it is only a necessary condition for univalence, not a characterization
+of univalence. The replay found exact rational targets below each
+branch and checked 5,120 phase/radius cases on the threshold boundary.
+
+The separate consequences `alpha<=beta` and `gamma<=beta` are weaker
+than classical coefficient restrictions obtained from the roots of
+`F'`. We have not compared the joint threshold with the full classical
+coefficient region, and make no novelty claim for it. This quadratic-
+family calculation is a structural reduction, not a claimed new
+univalent-polynomial coefficient theorem.
+For `p>=2`, two negative directions in this block are allowed, so this
+specific obstruction does not transfer to the general Goodman cap.

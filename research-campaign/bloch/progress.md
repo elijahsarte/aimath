@@ -1974,3 +1974,13 @@ signs of endpoint tilt. Exact python3 -B inverse_tilt.py checked
 2,574 coefficient identities. The interpolation argument is informal.
 No new endpoint or Lean claim. Next test tilted reach and a stronger
 single band anchor. Publication pending.
+
+OpenAI Codex. inverse_anchor.py improves the reflected band t≤3/40
+for every v using a new single witness. The target cutoff on the
+trillionth grid is now .452546653705 by exact arithmetic for the
+fixed witness. The next trillionth fails the same sufficient test.
+This is a band-only estimate under the earlier analytic assumptions.
+See inverse_anchor.md. A separate trial via inverse_tilt_hint.py with
+13 old supports at γ=0, ±.01, ±.05 found no uniform tilted gain.
+No Lean result. Next continue shifted disk separation and reprice
+the complementary angular cells. Publication pending.

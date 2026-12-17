@@ -662,3 +662,11 @@ checks. This raises cumulative coverage to 18/29 profiles and 28,237,062
 configurations. The interrupted run emitted R78 PASS. Later stages require
 separate replay. Coverage is conditional on the Vizing premises and remains
 at the Python stage.
+
+OpenAI Codex. Direct replay of verify_quintic_r79() from verify_python.py
+exited zero. Six strata of (3,4,4,4,4,4) cover 2,744,570 of 13,867,046
+configurations. The checker verified 579,772 representative colorings and
+1,929 Burnside counts against the ledger. Order thirteen now has 30,981,632
+cumulative configurations and 18/29 completed profiles in this replay.
+This is conditional Python evidence under the existing Vizing premises.
+The cumulative verifier was interrupted after R78 and no Lean audit ran.

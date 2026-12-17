@@ -106,8 +106,10 @@ Consequently
 
 The second denominator is positive for r≥4. This retains the actual
 number of toggles on the odd shore instead of replacing a by a worst-case
-value. For r=4 it recovers the five profile-dependent caps above, including
-the sole scalar exception (j,a,C)=(2,2,4). For larger toggle sets it can
+value. For r=4 it recovers the four nontrivial profile-dependent caps above,
+with the additional `a=0` bound `C≤min(j+1,2j−4)`. This rules out
+`a=0` entirely at j=2,3 and improves it at j=4. The sole scalar
+exception is still `(j,a,C)=(2,2,4)`. For larger toggle sets it can
 be stronger or weaker depending on the shore distribution; for example,
 the relaxed profile (r,j,a,C)=(8,3,4,5) satisfies these inequalities, so
 the universal C≤j+1 statement does not extend to all r.

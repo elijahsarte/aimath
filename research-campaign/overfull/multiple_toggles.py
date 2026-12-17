@@ -32,7 +32,7 @@ def check_four_toggle_shores(limit=35):
     cases = 0
     exceptions = []
     for j in range(2, limit + 1):
-        caps = (j + 1, j + 1, (2*j + 8) // 3,
+        caps = (min(j + 1, 2*j - 4), j + 1, (2*j + 8) // 3,
                 (2*j + 11) // 4, (2*j + 12) // 5)
         for crossing in range(j + 6):
             for inside in range(5):

@@ -428,3 +428,13 @@ all `a`. This is an exact check of the integer rearrangement; the proof
 is the displayed algebra and the graph/coloring realizability question
 remains open. See `multiple_toggles.md` and `multiple_toggles.py`.
 Published in commit `a852878` on `research/five-codex`; remote publication was independently confirmed.
+
+Follow-up OpenAI Codex refinement. In the four-toggle odd-shore table,
+when none of the four toggles lies on W, the profile-dependent upper
+bound also gives `C≤2j−4`. Combining it with the general cap sharpens
+this case to `min(j+1,2j−4)`, ruling it out for j=2,3 and improving j=4.
+The exact shore-budget replay still passes all 166,141 profiles, including
+the unique scalar exception `(j,a,C)=(2,2,4)`. This is an informal
+inequality derivation with exact finite arithmetic checks, not a graph
+realizability or Lean result. The follow-up is included in the next
+coordinator checkpoint.

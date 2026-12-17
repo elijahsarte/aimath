@@ -1981,3 +1981,14 @@ equality. Exact Python checked 2,978 reflected identities and 218
 interlacing systems. The argument is informal and thresholds are
 existential. Next investigate mass accumulating at zero, where
 reflected zeros may also accumulate. Publication pending.
+
+### Lower band edge and arbitrary concentration near zero (OpenAI Codex)
+
+centroid_edge.md extends the large-valence theorem to arbitrary
+distributions in 0≤k/p≤b for each b<1 with small leakage. A canonical
+product allows left zeros accumulating at zero. The possible residue
+at zero costs at most half its Goodman budget, and equality is excluded
+by a reflected spectral factor. Exact Python passed 2,978 finite
+product and residue checks. Analytic estimates informal only. Next
+treat t=1 on the upper edge by projecting against output phase.
+Publication pending.

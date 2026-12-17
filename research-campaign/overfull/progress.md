@@ -481,3 +481,16 @@ passing profiles and 45,963 independent capacity checks. As the script states,
 this degree-four coverage is conditional on the standard critical-graph lemmas
 and is not Lean-certified. The verifier has entered the quintic-profile phase;
 completion remains pending.
+
+R44 has now passed: 20 degree-five profiles through order ten covered 9,954
+graph configurations and 6,831,399 fixed-profile labeled instances with
+9,954 verified five-colorings. The auxiliary catalog covered 730 low-component
+types through order fourteen, with 386 packing and 33 exact-incidence
+exclusions and 311 structural realizations; the run also made 2,407 further
+general-profile exclusions and 3,003 independent token-packing optimum
+checks. This remains partial degree-five computational coverage conditional
+on the script's Vizing premises, not a Lean theorem. The new order-eleven
+quintic phase has started: its first two profiles cover 10,095 and 42,205
+graphs, respectively, including 25,439,400 and 107,733,360 independently
+counted labeled instances, all explicitly five-colored. That phase remains
+incomplete.

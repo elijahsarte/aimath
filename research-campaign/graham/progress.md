@@ -424,3 +424,14 @@ through d=100. Lean 4.37.0-rc1 checked CyclePrices.lean with warnings
 fatal and only standard axioms. The outward transfer algebra is formal,
 the routing reduction is informal. Prior checkpoint published at
 a8dfd1e. Next combine the price bound across rooted components.
+
+### Formal prism implication (OpenAI Codex)
+
+Lean 4.37.0-rc1 verified prism_of_odd_price in FiberRemainders.lean
+with warnings fatal and standard axioms. Suppose p suffices on G and
+each configuration B of mass greater than p has a solvable packet A
+at r with |A| + odd(B) ≤ p+2. Every prism configuration of mass at
+least 2p solves at (r,false). The proof uses forward compression and
+the backward price obstruction. The cycle and tree packet hypotheses
+above are still informal. GitHub 4f9b85e includes the odd-cycle price
+argument and checks.

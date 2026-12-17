@@ -291,4 +291,50 @@ theorem prism_backward_price (hg : Sufficient G p)
   omega
 
 #print axioms prism_backward_price
+
+/-- A price bound for rich configurations suffices. Only the number
+of odd piles matters, so support bounds also apply. -/
+theorem prism_of_odd_price (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (cheap : ∀ B : Config V, p < ∑ x, B x →
+      ∃ A : Config V, A ≤ B ∧ Solvable G A r ∧
+        (∑ x, A x) + (∑ x, B x % 2) ≤ p+2) :
+    Solvable (withClique G Bool) C (r,false) := by
+  by_contra bad
+  let T : Config V := fun x => C (x,false)
+  let B : Config V := fun x => C (x,true)
+  have small : (∑ x, compressed C false x) < p := by
+    by_contra! enough
+    have h := (hg _ enough r).layer (⊤ : SimpleGraph Bool) false
+    rw [layer_pile] at h
+    exact bad ((compress_legal G C false).trans h)
+  have eq : 2*(∑ x, compressed C false x) + (∑ x, B x % 2) =
+      (∑ x, (C (x,false)+C (x,true))) + ∑ x, T x := by
+    rw [mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent,T,B]
+    omega
+  have tsmall : (∑ x, T x) < p := by
+    apply lt_of_le_of_lt _ small
+    apply sum_le_sum
+    intro x _
+    simp [compressed,sent,T]
+  have large : p < ∑ x, B x := by
+    rw [sum_add_distrib] at mass
+    change 2*p ≤ (∑ x, T x) + ∑ x, B x at mass
+    omega
+  obtain ⟨A,ha,sol,hc⟩ := cheap B large
+  have hfit : A ≤ compressed C true := by
+    intro x
+    apply le_trans (ha x)
+    simp [compressed,sent,B]
+  have low := prism_backward_price hg C r mass bad A hfit sol
+  have rnd : (∑ x, (C (x,false)+1)/2) ≤ ∑ x, T x := by
+    refine sum_le_sum fun x _ => ?_
+    dsimp [T]
+    omega
+  omega
+
+#print axioms prism_of_odd_price
 end Pebbling

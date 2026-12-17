@@ -954,3 +954,18 @@ pebbles at six holes. Python checked 11,117 stock patterns and 2,808
 prices. DetourCapacity.lean passed four scalar lemmas with fatal
 warnings and standard axioms. Informal graph proof. Next formalize
 the short-path step. Publication pending after 85f5ecc.
+
+## Formal short-path reserve (OpenAI Codex)
+
+ShortDetours.lean proves short_detour_reserve and five_paths_odd_test.
+These are graph-level results in the existing pebbling model. A
+packing of k simple paths excluding r until the final edge supplies
+a delivery with a full reserve when at most k sites including r
+are empty and each path fits the price. In particular the three-
+to five-hole step for a singleton gateway in detour_capacity.md
+is now formal given the five paths. Recompiled FiberRemainders.lean
+to a temporary olean with the existing pinned dependencies, then
+checked ShortDetours.lean. Lean 4.37.0-rc1 with warnings fatal and
+standard axioms only. Neither the complete prism argument nor
+the full project verification gate is certified by this check.
+Publication pending after 85f5ecc.

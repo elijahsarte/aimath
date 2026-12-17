@@ -113,6 +113,8 @@ def check_third_fiber_route():
     removed, target, near, far = CASES[1]
     assert target == 8 and far[target] == 3
     install(removed)
+    # The fiber indices 0--1--2 form a path in this factor variant.
+    assert 1 in local.ADJ[0] and 0 in local.ADJ[1] and 2 in local.ADJ[1]
     third = [0] * 10
     third[target] = 2
     middle = list(far)

@@ -68,3 +68,44 @@ The replay checks the two Vandermonde comparisons and
 the factorial weight inequality in exact arithmetic.
 The residual comparison and the analytic valence bridge
 have no new Lean verification.
+
+## All higher caps when d is at least two
+
+There is a stronger comparison for integer $d\ge2$:
+
+$$D(q,k,n)\le D(P,dk,dn)\qquad(dq\le P<dn).$$
+
+In particular, once $f$ satisfies the rows at a fixed cap $q$,
+its rotational lift satisfies the rows at every cap at least
+$dq$. This conclusion can use the original cap $q$ even when
+the lifted cap is larger.
+
+To prove the comparison, fix $N=dn$ and $K=dk$. In the
+range $K\le P\le N-2$ the exact successive ratio is
+
+$$\frac{D(P+1,K,N)}{D(P,K,N)}
+ =\frac{N^2-(P+1)^2}{(P+1)^2-K^2}.$$
+
+The numerator decreases and the positive denominator
+increases with $P$. Thus the positive sequence on
+$[dq,N-1]$ has a minimum at an endpoint. The first
+endpoint $P=dq$ is the known integer scaling result.
+
+For the last endpoint, cancel the same scalar factor
+$2k/(n+k)$ in both weights to obtain the desired comparison
+
+$$
+\binom{n+q}{n-k}\binom{n-k-1}{q-k}
+ \le \binom{2dn-1}{d(n-k)}.
+$$
+
+Use Vandermonde with three top indices $n+q$, $n-k-1$ and
+$2(d-1)n-q+k$. Choose lower indices $n-k$, $q-k$ and
+$(d-1)(n-k)-(q-k)$. The third lower index is nonnegative
+since $d\ge2$ and $n>q$. The third top index exceeds it by
+$(d-1)(n+k)$, so its binomial is at least one. This proves
+the last endpoint inequality.
+
+The replay also checks the endpoint formula, nonincreasing
+successive ratios and all intervening weights on exact
+finite ranges. There is no new Lean verification.

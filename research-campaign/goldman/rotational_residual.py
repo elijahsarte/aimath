@@ -34,5 +34,35 @@ def check_residual():
     return weight_checks
 
 
+def check_all_higher_caps():
+    checked = 0
+    for q in range(1, 11):
+        for k in range(1, q + 1):
+            for n in (q + 1, q + 2, 2*q + 1):
+                for d in range(2, 7):
+                    cap, index, order = d*q, d*k, d*n
+                    top, bottom = 2*(d - 1)*n - q + k, (d - 1)*(n - k) - (q - k)
+                    assert 0 <= bottom <= top
+                    original = goodman_weight(q, k, n)
+                    left_product = comb(n + q, n - k) * comb(n - k - 1, q - k)
+                    right_count = comb(2*order - 1, order - index)
+                    assert right_count >= left_product * comb(top, bottom) >= left_product
+                    assert original == Q(2*k, n + k) * left_product
+                    assert goodman_weight(order - 1, index, order) == Q(2*k, n + k) * right_count
+                    previous_ratio = None
+                    for p in range(cap, order):
+                        current = goodman_weight(p, index, order)
+                        assert current >= original
+                        if p + 1 < order:
+                            ratio = Q(order**2 - (p + 1)**2, (p + 1)**2 - index**2)
+                            assert goodman_weight(p + 1, index, order) / current == ratio
+                            if previous_ratio is not None:
+                                assert ratio <= previous_ratio
+                            previous_ratio = ratio
+                        checked += 1
+    return checked
+
+
 if __name__ == "__main__":
     print(f"Verified {check_residual()} exact residual-cap transfer comparisons")
+    print(f"Verified {check_all_higher_caps()} exact higher-cap transfer comparisons")

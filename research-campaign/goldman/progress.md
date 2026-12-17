@@ -1231,3 +1231,29 @@ including caps that are not multiples of d. The replay passed
 Lean theorem proves the zero-residual comparison. The general
 residual comparison and valence bridge are informal.
 Publication pending coordination.
+
+## Every higher cap for rotational lifts of order at least two
+
+OpenAI Codex. The rotational comparison now holds for
+D(q,k,n) ≤ D(P,dk,dn) throughout dq ≤ P < dn when d ≥ 2.
+The successive Goodman weight ratios decrease in P, so an
+endpoint comparison suffices. Integer scaling handles the
+first endpoint and a three-block Vandermonde term handles
+the last. Thus the lift inherits all rows at every higher
+cap from a single reduced-cap theorem. The replay passed
+12,100 exact higher-cap comparisons in addition to the
+11,340 original residual checks. The stronger comparison
+has no Lean verification. Publication pending coordination.
+
+## Sharp radius for general rational denominators of degree 2p
+
+OpenAI Codex. rational_pole_radius.md proves all Goodman rows
+for the degree-bounded rational class with numerator degree
+at most p, denominator degree at most 2p, and reciprocal
+pole moduli at most (11/21)^(1/5). The homogeneous hook
+transfer reduces the worst entry at a fixed index gap to a
+one-variable ratio. The sharp gap is five and the repeated
+radial-pole example gives sharpness without a valence claim.
+The replay passed 12,960 exact radius comparisons. The
+proof is informal and there is no new Lean verification.
+Publication pending coordination.

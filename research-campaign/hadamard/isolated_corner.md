@@ -72,3 +72,8 @@ Require both graphical tests as well.
 Run python3 -B isolated_leaves.py. The number of passing lists at
 profile 9 stays at 16,471, before requiring the separate centered
 Gram condition. The profile 14 count drops from 3,871 to 3,497.
+
+The profile 14 replay python3 -B isolated_removed.py reconstructs
+all 374 rejected lists. They represented 1,492 fixed assignments
+and 1,931,059,092 unpruned recursive outputs in the earlier cell
+count, without assuming disjointness from other price screens.

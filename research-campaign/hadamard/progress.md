@@ -1691,3 +1691,15 @@ including the earlier centered Gram exclusion. stub_audit.py
 passed 1,600 direct checks. Informal coverage, exact Python,
 no Lean. Next couple the totals across columns. Publication
 pending after 85f5ecc.
+
+### Attachment conservation across columns (OpenAI Codex)
+
+corner_total.py retained 16,453 lists at profile 9 and 3,447 at
+profile 14 before intersection with the prior leaf checks. See
+corner_total.md for conservation of the ordinary incidences and
+300 direct controls. Also isolated_removed.py verified that the
+374 profile 14 leaf rejections represent 1,492 assignments and
+1,931,059,092 unpruned graph outputs. Overlap with pricing remains
+possible. Exact Python, informal proof, no Lean. Next impose Gram
+positivity of the attachment counts and sign masks jointly.
+Publication pending after 85f5ecc.

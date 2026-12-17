@@ -1,0 +1,109 @@
+"""OpenAI Codex. External-stock threshold for four-hole fiber exceptions."""
+
+from functools import lru_cache
+
+import corner_ten_local as local
+from two_hole_ten_certificate import BASE_ADJ, FLIP
+
+
+# Each tuple is (deleted internal edges, uncovered target, near stock,
+# far stock). These are the four singleton-site exceptions from the exact
+# screen, together with the known singleton-{9} exception in each variant.
+CASES = (
+    (((2, 3), (2, 4)), 2,
+     (0, 1, 0, 1, 1, 1, 1, 1, 1, 1),
+     (0, 0, 1, 1, 1, 0, 0, 1, 1, 1)),
+    (((2, 3), (2, 4)), 8,
+     (0, 1, 1, 1, 1, 1, 1, 1, 0, 1),
+     (0, 0, 1, 1, 0, 0, 1, 1, 3, 0)),
+    (((2, 3), (3, 4)), 3,
+     (0, 1, 1, 0, 1, 1, 1, 1, 1, 1),
+     (0, 0, 1, 1, 1, 1, 0, 0, 1, 1)),
+    (((2, 3), (3, 4)), 7,
+     (0, 1, 1, 1, 1, 1, 1, 0, 1, 1),
+     (0, 1, 1, 1, 1, 0, 0, 0, 3, 1)),
+    (((2, 3), (2, 4)), 9,
+     (0, 1, 1, 1, 1, 1, 1, 1, 1, 0),
+     (0, 1, 1, 1, 1, 0, 0, 0, 0, 3)),
+    (((2, 3), (3, 4)), 9,
+     (0, 1, 1, 1, 1, 1, 1, 1, 1, 0),
+     (0, 1, 1, 1, 1, 0, 0, 0, 0, 3)),
+)
+
+EXPECTED = (
+    (3, (2, 2, 2)),
+    (1, (8,)),
+    (3, (3, 3, 3)),
+    (3, (1, 2, 7)),
+    (1, (9,)),
+    (1, (9,)),
+)
+
+
+def install(removed):
+    local.ADJ[:] = [set(row) for row in BASE_ADJ]
+    deleted = (*removed, *(tuple(sorted((FLIP[u], FLIP[v])))
+                            for u, v in removed))
+    for u, v in deleted:
+        local.ADJ[u].remove(v)
+        local.ADJ[v].remove(u)
+    local.solves.cache_clear()
+
+
+def run():
+    observed = []
+    for (removed, target, near, far), expected in zip(CASES, EXPECTED):
+        install(removed)
+        assert not local.solves(near)
+        assert not local.solves(tuple(near[i] + int(i == target)
+                                      for i in range(10)))
+        assert local.solves(tuple(near[i] + 2 * int(i == target)
+                                  for i in range(10)))
+
+        @lru_cache(maxsize=None)
+        def reaches_four(stock):
+            """Can fiber-local legal moves make four at `target`?"""
+            if stock[target] >= 4:
+                return True
+            for u, amount in enumerate(stock):
+                if amount < 2:
+                    continue
+                moved = list(stock)
+                moved[u] -= 2
+                for v in local.ADJ[u]:
+                    moved[v] += 1
+                    if reaches_four(tuple(moved)):
+                        return True
+                    moved[v] -= 1
+            return False
+
+        threshold_mass = None
+        support_choices = []
+        for extra_mass in range(4):
+            for extra in local.allocations(extra_mass, 10):
+                augmented = tuple(far[i] + extra[i] for i in range(10))
+                if reaches_four(augmented):
+                    support = tuple(i for i, count in enumerate(extra)
+                                    for _ in range(count))
+                    support_choices.append(support)
+            if support_choices:
+                threshold_mass = extra_mass
+                break
+        support_choices = tuple(sorted(set(support_choices)))
+        assert threshold_mass == expected[0] and expected[1] in support_choices, (
+            removed, target, threshold_mass, support_choices, expected)
+        observed.append((removed, target, threshold_mass, support_choices,
+                         reaches_four.cache_info()))
+
+    print("Exact single-site thresholds for two cross-fiber arrivals:")
+    for removed, target, mass, supports, cache in observed:
+        print(removed, "target", target, "external mass", mass,
+              "minimal source multisets", len(supports),
+              "lexicographically first", supports[0],
+              "searched states", cache.currsize)
+    print("Each near stock needs exactly two additions at its uncovered site;")
+    print("these thresholds concern only fiber-local buildup to four pebbles.")
+
+
+if __name__ == "__main__":
+    run()

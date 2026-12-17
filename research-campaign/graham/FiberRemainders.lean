@@ -337,4 +337,190 @@ theorem prism_of_odd_price (hg : Sufficient G p)
   omega
 
 #print axioms prism_of_odd_price
+
+/-- Only finitely many all-odd nonzero piles need inspection. -/
+theorem prism_minimal_test (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (test : ∀ a : Config V, (∑ x, a x) = p+1 →
+      ∃ A : Config V, (∀ x, A x ≤ 2*a x-1) ∧ Solvable G A r ∧
+        (∑ x, A x) + p ≤ ∑ x, (2*a x-1)) :
+    Solvable (withClique G Bool) C (r,false) := by
+  by_contra bad
+  let B : Config V := fun x => C (x,true)
+  let c := fun x => (B x + 1)/2
+  have small : (∑ x, compressed C false x) < p := by
+    by_contra! enough
+    have h := (hg _ enough r).layer (⊤ : SimpleGraph Bool) false
+    rw [layer_pile] at h
+    exact bad ((compress_legal G C false).trans h)
+  have eq : (∑ x, compressed C false x) + ∑ x, c x =
+      ∑ x, (C (x,false)+C (x,true)) := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent,c,B]
+    omega
+  obtain ⟨a,b,hab,ha⟩ := split_mass c (p+1) (by omega)
+  obtain ⟨A,fit,sol,hcost⟩ := test a ha
+  have le : ∀ x, 2*a x-1 ≤ B x := by
+    intro x
+    have h := congrFun hab x
+    simp only [Pi.add_apply,c] at h
+    omega
+  have hfit : A ≤ compressed C true := by
+    intro x
+    apply le_trans ((fit x).trans (le x))
+    simp [compressed,sent,B]
+  have bound := unsolved_compressed_cost hg C r false true bad A hfit sol
+  have bigger : (∑ x, (2*a x-1)) ≤ ∑ x, compressed C true x := by
+    apply sum_le_sum
+    intro x _
+    apply le_trans (le x)
+    simp [compressed,sent,B]
+  omega
+
+#print axioms prism_minimal_test
+
+/-- At eccentricity at most two, every minimal test has a packet
+of cost at most four, and an occupied gateway saves one. -/
+theorem radius_two_test (r : V) (hn : Fintype.card V ≤ p)
+    (near : ∀ x, x = r ∨ G.Adj x r ∨ ∃ y, G.Adj x y ∧ G.Adj y r)
+    (a : Config V) (ha : (∑ x, a x) = p+1) :
+    ∃ A : Config V, (∀ x, A x ≤ 2*a x-1) ∧ Solvable G A r ∧
+      (∑ x, A x) + p ≤ ∑ x, (2*a x-1) := by
+  classical
+  let s := univ.filter fun x => 0 < a x
+  let d := univ.filter fun x => 2 ≤ a x
+  have es : s.card = ∑ x, if 0 < a x then 1 else 0 := by simp [s]
+  have ed : d.card = ∑ x, if 2 ≤ a x then 1 else 0 := by simp [d]
+  have total : (∑ x, (2*a x-1)) + s.card = 2*(p+1) := by
+    rw [← ha, mul_sum]
+    rw [es]
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    split <;> omega
+  have order : s.card ≤ p := (card_le_univ _).trans hn
+  by_contra bad
+  have empty : a r = 0 := by
+    by_contra! h
+    apply bad
+    refine ⟨pile r 1, ?_, Produces.of_le le_rfl, ?_⟩
+    · intro x
+      by_cases hx : x = r <;> simp [pile,hx]; omega
+    · simp [pile]
+      omega
+  have hr : r ∉ s := by simp [s,empty]
+  have room : s.card+1 ≤ p := by
+    have := card_le_univ (insert r s)
+    rw [card_insert_of_notMem hr] at this
+    omega
+  have gate : ∀ x, ∃ y, x ∈ d → G.Adj x y ∧ G.Adj y r ∧ y ∉ s := by
+    intro x
+    by_cases hx : x ∈ d
+    · have h := (mem_filter.mp hx).2
+      rcases near x with e|e|⟨y,e,g⟩
+      · subst x
+        omega
+      · exfalso
+        apply bad
+        refine ⟨pile x 2, ?_, Produces.move e, ?_⟩
+        · intro v
+          by_cases hv : v = x <;> simp [pile,hv]; omega
+        · simp [pile]
+          omega
+      · refine ⟨y, fun _ => ⟨e,g,?_⟩⟩
+        intro hy
+        have h' := (mem_filter.mp hy).2
+        apply bad
+        refine ⟨pile x 2 + pile y 1, ?_, ?_, ?_⟩
+        · intro v
+          by_cases hv : v = x
+          · subst v
+            simp [pile,e.ne]
+            omega
+          by_cases hw : v = y
+          · subst v
+            simp [pile,hv]
+            omega
+          simp [pile,hv,hw]
+        · have he : pile y 1 + pile y 1 = pile y 2 := by
+            funext v
+            by_cases hv : v = y <;> simp [pile,hv]
+          apply ((Produces.move e).add (Produces.of_le (le_refl (pile y 1)))).trans
+          rw [he]
+          exact Produces.move g
+        · simp [pile,sum_add_distrib]
+          omega
+    exact ⟨r,fun h => (hx h).elim⟩
+  choose f hf using gate
+  have capacity (x : V) (hx : x ∈ d) : s.card + 2 ≤ p := by
+    obtain ⟨_,g,hm⟩ := hf x hx
+    have h := card_le_univ (insert (f x) (insert r s))
+    rw [card_insert_of_notMem (by simp [g.ne,hm]),card_insert_of_notMem hr] at h
+    omega
+  have limited (x : V) : a x ≤ 2 := by
+    by_contra! h
+    have hx : x ∈ d := by simp [d]; omega
+    obtain ⟨e,g,_⟩ := hf x hx
+    have hc := capacity x hx
+    apply bad
+    refine ⟨pile x 4, ?_, (Produces.pairs e 2).trans (Produces.move g), ?_⟩
+    · intro v
+      by_cases hv : v = x <;> simp [pile,hv]; omega
+    · simp [pile]
+      omega
+  have inj : Set.InjOn f ↑d := by
+    intro x hx y hy same
+    by_contra ne
+    have h := (mem_filter.mp hx).2
+    have h' := (mem_filter.mp hy).2
+    obtain ⟨e,g,_⟩ := hf x hx
+    have e' := (hf y hy).1
+    rw [← same] at e'
+    have hc := capacity x hx
+    apply bad
+    refine ⟨pile x 2 + pile y 2, ?_, ?_, ?_⟩
+    · intro v
+      by_cases hv : v = x
+      · subst v
+        simp [pile,ne]
+        omega
+      by_cases hw : v = y
+      · subst v
+        simp [pile,hv]
+        omega
+      simp [pile,hv,hw]
+    · apply ((Produces.move e).add (Produces.move e')).trans
+      have he : pile (f x) 1 + pile (f x) 1 = pile (f x) 2 := by
+        funext v
+        by_cases hv : v = f x <;> simp [pile,hv]
+      rw [he]
+      exact Produces.move g
+    · simp [pile,sum_add_distrib]
+      omega
+  have dis : Disjoint s (d.image f) := by
+    apply Finset.disjoint_left.mpr
+    intro y hy hi
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hi
+    exact (hf x hx).2.2 hy
+  have h := card_le_univ (s ∪ d.image f)
+  rw [card_union_of_disjoint dis,card_image_iff.mpr inj] at h
+  have count : s.card+d.card = ∑ x, a x := by
+    rw [es,ed]
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    have := limited x
+    split <;> split <;> omega
+  omega
+
+#print axioms radius_two_test
+
+theorem radius_two_prism (hg : Sufficient G p) (r : V)
+    (near : ∀ x, x = r ∨ G.Adj x r ∨ ∃ y, G.Adj x y ∧ G.Adj y r)
+    (C : Config (V × Bool)) (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true))) :
+    Solvable (withClique G Bool) C (r,false) := by
+  let : Nonempty V := ⟨r⟩
+  exact prism_minimal_test hg C r mass (radius_two_test r (order_le_sufficient hg) near)
+
+#print axioms radius_two_prism
 end Pebbling

@@ -74,11 +74,11 @@ def states(n,b,signs,t,x):
     for r in pools:
         y=[1+3*b+4*sum(s for j,s in enumerate(t)if m>>j&1)for m,a,z in r]
         walks=tuple(sum(v for v,(m,a,z) in zip(y,r)if m>>j&1)for j in range(5))
-        out.append((sum(z*z for z in y),tuple(a for m,a,z in r),tuple(z for m,a,z in r),walks))
+        out.append((sum(z*z for z in y),tuple(a for m,a,z in r),tuple(z for m,a,z in r),walks,tuple(y)))
     return tuple(out)
 
 @lru_cache(16384)
-def allows(cols,isolated,signs,t,x,target,req):
+def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
     keys=sorted(set(cols))
     choices=[]
     for m,row in zip(keys,zip(*x)):
@@ -88,6 +88,14 @@ def allows(cols,isolated,signs,t,x,target,req):
     for choice in product(*choices):
         if sum(z[0] for z in choice)!=target:continue
         if any(sum(z[3][j]for z in choice)not in allowed for j,allowed in enumerate(req)):continue
+        if edge_target is not None:
+            from slot_product import hit
+            total,y=edge_target
+            residual=total-sum(v*w for item in choice for v,w in zip(y,item[3]))
+            values=tuple((int(isolated is not None and (m>>isolated&1)),v,a,b)
+                         for m,r in zip(keys,choice)for v,a,b in zip(r[4],r[1],r[2]))
+            if hit(values,isolated is not None,residual):return True
+            continue
         if isolated is None:
             if internal((0,)*5+sum((z[1] for z in choice),())):return True
             continue
@@ -96,7 +104,7 @@ def allows(cols,isolated,signs,t,x,target,req):
         if internal(seq(0,0)) and internal(seq(1,1)) and across(seq(0,1),seq(1,0)):return True
     return False
 
-def walk(cols,isolated,X,c,choices,target,req):
+def walk(cols,isolated,X,c,choices,target,req,edge_target=None):
     signs=tuple(X[isolated]) if isolated is not None else (0,)*5
     t=tuple(s for s,d in c)
-    return any(allows(cols,isolated,signs,t,x,target,req)for x in product(*choices))
+    return any(allows(cols,isolated,signs,t,x,target,req,edge_target)for x in product(*choices))

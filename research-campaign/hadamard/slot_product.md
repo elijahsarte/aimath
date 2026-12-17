@@ -32,3 +32,15 @@ parts are independent so their possible totals add.
 Run python3 -B slot_product_audit.py for direct enumeration
 through order five with signed splits, checks outside the
 attainable set and verification of the target inputs.
+
+Run python3 -B stub_exact.py 14 --product to require this test on
+the same states that witness the energy and exceptional walk sums.
+For each ordinary mask class keep the list of individual y values
+aligned with the two residual degree lists. The contribution from
+exceptional-to-ordinary edges is precisely the dot product of the
+five exceptional weights and the five ordinary-neighbor sums in
+slot_walk.py. Deduct this once, alongside the induced exceptional
+product. Check the balance against the three residual graphs (or
+one if unsplit). Run python3 -B slot_coupled_audit.py to compare
+this coupling with direct labeled attachment and graph enumeration
+on 400 small instances including both modes and negative controls.

@@ -29,7 +29,7 @@ def fit(available,bins):
     return False
 
 @lru_cache(16384)
-def slots(exc,c,X,A,B,cols,D,graphical=False,energy_target=None,walk_target=None):
+def slots(exc,c,X,A,B,cols,D,graphical=False,energy_target=None,walk_target=None,edge_target=None):
     a=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
     S=shifts(exc,c,X,A,B)
     masks=tuple(sorted(set(cols)))
@@ -48,7 +48,7 @@ def slots(exc,c,X,A,B,cols,D,graphical=False,energy_target=None,walk_target=None
         bins.setdefault(X[isolated[0]][j] if isolated else 0,[]).append(opts)
     if walk_target is not None:
         from slot_walk import walk
-        return walk(cols,isolated[0] if isolated else None,X,c,choices,energy_target,walk_target)
+        return walk(cols,isolated[0] if isolated else None,X,c,choices,energy_target,walk_target,edge_target)
     if energy_target is not None:
         from slot_energy import energy
         return energy(cols,isolated[0] if isolated else None,X,c,choices,energy_target)

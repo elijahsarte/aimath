@@ -40,7 +40,7 @@ def run():
             if not good:continue
             sums=tuple(sum(vals[j][0]for j in subset)for subset in targets)
             want.add((sum(y*y for y,a,c in vals),tuple(sorted((a,c)for _,a,c in vals)),sums))
-        got={(total,tuple(sorted(zip(neg,pos))),walk)for total,neg,pos,walk in states(n,b,signs,t,x)}
+        got={(total,tuple(sorted(zip(neg,pos))),walk)for total,neg,pos,walk,y in states(n,b,signs,t,x)}
         assert want==got
         valid+=bool(got)
     cnt=0

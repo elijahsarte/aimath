@@ -74,3 +74,9 @@ def hit(values,split,target):
     P=bip(pick(0,1),pick(1,0))
     X,Y,Z=sorted((L,H,P),key=len)
     return any(target-x-y in Z for x in X for y in Y)
+
+@lru_cache(4096)
+def residual(extra,exc,n,c,B):
+    from paired_corner import signed,pairs
+    y=tuple(1+23*s+3*b+4*q for (s,b),q in zip(c,signed(c,B)))
+    return targets(extra,exc,n)-sum(y[i]*y[j] for (i,j),edge in zip(pairs,B)if edge),y

@@ -1774,3 +1774,15 @@ recurrence using 3,285 signed graphs, 3,061 positive tests and
 and exact Python only. No new list exclusion yet claimed. Next
 couple the product with the walk and energy tests. Publication
 pending after 85f5ecc.
+
+### Coupled edge demand (OpenAI Codex)
+
+The --product option in stub_exact.py now requires the energy,
+five walk sums, cross-edge contributions and residual edge product
+on the very same opposite graph state. slot_coupled_audit.py
+passed 43 positive and 843 negative exact checks by direct labeled
+enumeration. The revised slot_walk_audit.py again passed all 500
+subset, 400 incidence and 20,496 list tests. No Lean changes.
+The slower profile replays are incomplete. Next test central
+ordinary-column extension against the same masks. Publication
+pending.

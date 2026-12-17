@@ -85,9 +85,13 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None):
             if opposite>=3:
                 from slot_energy import norm
                 energy_target=norm(exc,len(lo),A,leaf,h,c,B)
+            edge_target=None
+            if opposite==5:
+                from slot_product import residual
+                edge_target=residual(extra,exc,len(lo),c,B)
             for W in solutions(v,lo,hi):
                 walk_target=None
-                if opposite==4:
+                if opposite>=4:
                     from slot_walk import required
                     walk_target=required(extra,T,c,B,W)
                     if not all(walk_target):continue
@@ -101,13 +105,13 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None):
                         context=(c,X,cols) if extend_rows else None
                         if any(realize(exc,base,leaf,lo,hi,rows,t,context)
                                for t in witnesses(exc,A,leaf,rows,C,S)
-                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target)):
+                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,edge_target)):
                             return True
     return False
 
 def run(profile,extend_rows=False,opposite=False):
     hist=Counter()
-    if opposite==4:
+    if opposite>=4:
         from slot_walk import extras
         data=zip(records(),extras(),strict=True)
     else:data=((r,None)for r in records())
@@ -123,4 +127,4 @@ def run(profile,extend_rows=False,opposite=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)

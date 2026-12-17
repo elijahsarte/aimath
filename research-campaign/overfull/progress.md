@@ -470,3 +470,14 @@ tests and 2,406 independent local optima; 13,387 lifts were verified,
 including 63 larger controls and three negative controls. The 2,247-case
 labeled oracle also completed. The following exact quartic-profile phase is
 still running, so the full Python verifier has not yet exited.
+
+The active verifier has now completed R43: all 15 quartic critical profiles
+passed, covering 248 incidence representatives and 138,114 graph
+configurations (295,501,380 fixed-profile labeled graphs, independently
+counted). It explicitly four-colored all 138,088 non-overfull connected
+configurations and completed 54,374 independent matching checks. The run also
+checked 21,601 additional general-profile exclusions among 66,726 previously
+passing profiles and 45,963 independent capacity checks. As the script states,
+this degree-four coverage is conditional on the standard critical-graph lemmas
+and is not Lean-certified. The verifier has entered the quintic-profile phase;
+completion remains pending.

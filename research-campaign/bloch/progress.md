@@ -1551,3 +1551,14 @@ greater than 5844503735191/10²⁰. The pair improves the donor by about
 1.2721·10⁻⁷. Every tested point stayed strictly below both the endpoint
 price and target. This is bounded exact Python evidence. The global
 optimum and the effect on refined donors remain open.
+
+### Formal residual certificate
+
+OpenAI Codex. Lean 4.37.0-rc1 checked ResidualGram.lean with warnings fatal
+and the pinned compiled Mathlib. For residuals R(w)=r+Fw over finite
+rational arrays, let g=FᵀR(w). If g≥0 and each w_j g_j vanishes, every
+v≥0 satisfies ‖R(w)‖²+‖R(v)−R(w)‖²≤‖R(v)‖². Thus a feasible w with this
+certificate minimizes the model and every minimizer has the same residual.
+The proof checked with propext, Classical.choice and Quot.sound. Concrete
+Gram systems and the separate hybrid score trials remain Python checks.
+GitHub publication is pending after 9db1031.

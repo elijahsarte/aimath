@@ -1517,3 +1517,14 @@ See split34.md. These are informal deductions with exact Python
 and C++ checks only. Publication pending. The open two-center edge
 counts are now 29 through 33. Next try the same projection on even
 edge counts 30 and 32.
+
+### Two-center 32-edge exclusion (OpenAI Codex)
+
+Exact Python regeneration via walk_even.py 32 passed the saved cache
+comparison, leaving eight lists. typed_cell.py matched all 373 earlier
+bipartite recurrences. exclude32.py verified every one of the 44,725
+graph outputs and found no possible singular Gram projection. This
+excludes 32 edges under the binary Gram assumptions without a record
+threshold. See even32.md for the informal coverage proof. Remaining
+two-center counts are 29, 30, 31 and 33. The 30-edge cache needs
+further reductions. No Lean verification. Publication pending.

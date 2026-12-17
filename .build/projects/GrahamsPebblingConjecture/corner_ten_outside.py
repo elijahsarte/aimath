@@ -25,9 +25,9 @@ def max_mass_below(saving, odd):
     return best
 
 
-def affordable_direct(mass, pile, odd, reserve):
-    """Whether the outside parity bound pays for a rooted five-edge arrival."""
-    needed = 32+reserve-pile
+def affordable_direct(mass, pile, odd, reserve, pure_cost=32):
+    """Whether the outside parity bound pays the unreserved path cost."""
+    needed = pure_cost+reserve-pile
     if needed <= 0:
         return True
     if pile < reserve or needed > 16:

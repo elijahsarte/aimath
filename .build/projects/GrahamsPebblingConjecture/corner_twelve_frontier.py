@@ -30,6 +30,50 @@ def pair_savings(k, holes, axis, width=5, optimize=False):
     return min(possible)
 
 
+@lru_cache(maxsize=None)
+def three_credit_saving(holes, axis, relay_cap=20, solo_cap=9, near_cap=9, pile=0):
+    """Optimize retained core using both adjacent far bounds at order ten."""
+    best_lower = 50
+    mass_caps = (9,15,23)
+    ceiling_caps = (9,10,16)
+    for credits in product(range(3),repeat=4):
+        if any(a*b and max(a,b)>=2 for a,b in zip(credits,credits[1:]+credits[:1])):
+            continue
+        for far in product(*(range(ceiling_caps[b]+1) for b in credits)):
+            # Two funded pairs arriving from adjacent far fibers suffice.
+            costs = [0 if c==2 else 64 if c==1 else
+                     6 if L>=9 else 8 if L>=7 else 10 if L>=6 else 64
+                     for c,L in zip(credits,far)]
+            if any(costs[i-1]+costs[i] <= pile for i in range(4)):
+                continue
+            near = []
+            for i in range(4):
+                previous = (i-1)%4
+                poor = axis > 0 or credits[previous] or credits[i]
+                mass = 9 if poor else 15
+                cap = 9 if poor else 10
+                if credits[previous] or credits[i]:
+                    cap = min(cap,near_cap)
+                for j in (previous,i):
+                    root_holes = int(bool(poor)) + int(axis == 2 or credits[j]==0)
+                    cap = min(cap,20-far[j],(mass+mass_caps[credits[j]]+
+                                           20-holes-root_holes)//2-far[j])
+                    other = i if j == previous else previous
+                    if credits[other] > 0:
+                        cap = min(cap,relay_cap-far[j])
+                    if far[j] > solo_cap:
+                        cap = min(cap,9)
+                if cap < 0:
+                    break
+                near.append(cap)
+            if len(near) != 4:
+                continue
+            dropped = sum(far)+sum(near)
+            cap = max(50-dropped+far[i]+near[i]+near[(i+1)%4] for i in range(4))
+            best_lower = min(best_lower,cap)
+    return best_lower
+
+
 def triplet_holes(pile, positive, heavy, width=5):
     if pile >= 28:
         return width
@@ -51,7 +95,8 @@ def fiber_gain(near_even, far_even, far_pairs, corner_pairs, width=5):
     return max(0,total-(near_even//2-1))//2
 
 
-def unresolved(k, excess, mass, pile, width=5, optimize=False):
+def unresolved(k, excess, mass, pile, width=5, optimize=False,
+               relay_cap=20, solo_cap=9, near_cap=9):
     order = 2*width+2
     even = mass-order-2*excess
     pairs = mass-order-excess
@@ -75,7 +120,11 @@ def unresolved(k, excess, mass, pile, width=5, optimize=False):
                     continue
                 holes = triplet_holes(pile,max(width-far_even,heavy),heavy,width)
                 axis = int(k >= 4 or pile >= 32) + int(k >= 6 or pile >= 48)
-                if excess > pair_savings(k,holes,axis,width,optimize):
+                saved = pair_savings(k,holes,axis,width,optimize)
+                if optimize and width == 4 and k == 3:
+                    saved = max(saved,three_credit_saving(
+                        holes,axis,relay_cap,solo_cap,near_cap,min(20,2*(pile//2))))
+                if excess > saved:
                     return True
     return False
 

@@ -58,6 +58,14 @@ def nonroot_pair(stock, target):
 
 
 def check():
+    for root in NEAR:
+        assert all(len(ADJ[root]&ADJ[x]) >= 2 for x in range(10)
+                   if x != root and x not in ADJ[root])
+    for root in FAR:
+        assert all(len(ADJ[root]&ADJ[x]) >= 2 for x in range(10)
+                   if x != root and x not in ADJ[root])
+    flip = (9,5,6,7,8,2,3,4,1,0)
+    assert all({flip[v] for v in ADJ[u]} == ADJ[flip[u]] for u in range(10))
     exact = Counter()
     rows = []
     vertices = set(range(1,10))

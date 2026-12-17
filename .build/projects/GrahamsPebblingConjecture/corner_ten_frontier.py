@@ -89,9 +89,8 @@ def check():
     assert [large_credit_saving(z,costs) for z in (25,38,40,44,48,54,56,60)] == [
         11,14,15,17,19,20,27,35]
     remaining = Counter()
-    high = []
-    middle = []
     classes = Counter()
+    profiles = []
     for k in range(2,8):
         upper = max(9+4*k,7+8*k)
         settled = 2 if k <= 3 else 4 if k <= 5 else 5
@@ -130,20 +129,19 @@ def check():
                                                     three_corner_pairs=(k==7 and pile>=6
                                                                         and relay_floor>=7)):
                             continue
-                    if unresolved(k,e,mass,pile,width=4,optimize=True):
+                    odd = 2*(10+e)-mass
+                    relay_cap = (15 if k==3 and affordable_direct(mass,pile,odd,4,16) else 20)
+                    solo_cap = min((bound for gift,bound in ((0,9),(1,8),(2,5),(3,4))
+                                    if gift==0 or affordable_direct(mass,pile,odd,2*gift,16)))
+                    near_cap = min((bound for gift,bound in ((0,9),(1,8),(2,5),(3,4))
+                                    if gift==0 or affordable_direct(mass,pile,odd,4*gift,16)))
+                    if unresolved(k,e,mass,pile,width=4,optimize=True,
+                                  relay_cap=relay_cap,solo_cap=solo_cap,near_cap=near_cap):
                         remaining[k] += 1
                         classes[k,e] += 1
-                        if k == 7:
-                            high.append((e,mass,pile))
-                        if k == 5:
-                            middle.append((e,mass,pile))
-    assert remaining == {3:50}
-    assert classes == {(3,4):29,(3,5):16,(3,6):5}
-    print(dict(remaining))
-    print("Counts by credits and excess:", dict(classes))
-    print("Seven credits:", high)
-    print("Five-credit pile ranges:", [(e, min(z for a,_,z in middle if a==e),
-           max(z for a,_,z in middle if a==e)) for e in sorted({a for a,_,_ in middle})])
+                        profiles.append((k,e,mass,pile))
+    assert not remaining, (dict(classes),profiles)
+    print("No remaining order-ten profiles")
 
 
 if __name__ == "__main__":

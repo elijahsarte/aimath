@@ -203,7 +203,81 @@ all 73 modules and 143 named theorem reports, with source and
 compiled prerequisite integrity checks. It used the existing
 pinned Lean dependencies. The order-ten local Python replays
 above are separate from that Lean audit.
+
+## Three-credit routes using neighboring far fibers
+
+At three credits the retained core can be chosen by comparing
+all four rotations. To compute its saving, enumerate the
+four far credit counts and ceiling masses. Bound each near
+ceiling mass using both adjacent far fibers, including the
+gateway charge and the stock holes on both edges.
+
+The corner and outside stock can fund two deliveries at the
+left root of the antipodal fiber for a base cost of 16 along
+a three-edge path. The outside-stock test applies to this
+path with the same weights eight, four and two. If one of
+the two far neighbors of a near fiber has a credit, send
+the two root deliveries there. Combining with its existing
+credit gives one arrival at the left root of the near fiber.
+This can combine with any of the following independent
+routes when their corner budgets fit.
+
+* Give two donations to the other far neighbor. Its stock
+  has mass at most 15 since two adjacent far fibers cannot
+  include both a two-credit fiber and a positive-credit fiber.
+  If its ceiling mass plus that of the near fiber is at
+  least 16, the exact check finds a nonroot site with a pair
+  that can be moved across to solve the near fiber.
+* Give one, two or three donations straight to the near
+  fiber. They cost four, eight or twelve at the corner.
+  The receiving fiber has no root credit. The exact replay
+  caps its ceiling mass at eight, five or four if the boosted
+  stock still cannot deliver.
+
+If the near fiber itself can deliver a credit, either far
+neighbor can supplement the two original root deliveries by
+receiving one, two or three donations. Apply the same boosted
+ceiling caps in the far fiber, now with donations costing
+two, four or six. Finally, any adjacent pair of far fibers
+that can both receive sufficient corner stock for two root
+deliveries would solve the product. This needs three, four
+or five donations for a zero-credit far fiber with ceiling
+mass nine, at least seven, or at least six, respectively.
+A far fiber with two credits needs no donation. The bounded
+stock checks for these rules are in `corner_ten_active.py`.
+
+The final replay has no remaining profiles. The active-fiber
+certificate checks masses 7 through 15 and ceiling masses 7
+through 10, with root stock below two. It finds 130 distinct
+lists of good sites and no unresolved relay cases. A companion
+replay checks 27,544 boosted two-credit routes. The small excess case e=3
+uses the equality relay from `CROSS_TWELVE.md`. At width four
+the best rotated saving is at least two. Equality forces all
+four far ceiling masses to be ten and all four near ceiling
+masses to be nine, by the same alternating-path incidence
+count. The singleton and reserved-pair arguments then apply.
+
+In particular, form the ten-vertex graph with two five-vertex
+cliques and a cyclic interface through four vertices of each
+clique, leaving one end vertex in each clique. The product of
+two copies has pebbling number 100. At two end targets apply
+the rooted argument above. At other targets apply the
+codegree-two route, swapping the factors if needed. The exact
+local replay checks the codegree at every nonend vertex and
+an automorphism exchanging the ends. The lower bound is the
+singleton configuration with the target empty. This is an
+informal graph proof with exact Python certificates for its
+finite reductions and with separately verified Lean routing
+lemmas.
 The finite tests and graph deductions have different scopes.
 The checks certify the scalar profile enumeration and the
 bounded local configurations. The deduction for the whole
 product is informal.
+
+The order-ten scripts were rerun after extending active-fiber coverage to
+mass 7 through 15 and ceiling mass 7 through 10. Both the active relay
+replay and complete scalar frontier passed. The full exact project gate
+`python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
+then exited zero with the existing Lean toolchain on `PATH`. The established
+ordinary Lean build log separately records 36 modules and 174 named results
+with source integrity; no Lean source changed in this local-graph advance.

@@ -1563,3 +1563,36 @@ The next isolated exact call `finite_degree(11,15)` exited 0 at `nice 19`:
 check only; it adds no coverage claim for intervening or later degrees and
 does not complete p=11. Reproduce from the Goldman directory with
 `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,15))'`.
+
+### Simultaneous integer-degree covers for p=11 and p=12
+
+OpenAI Codex. The new `mobius_simultaneous.py` shares a single dyadic cover
+across each range of integer m. For degree d the monic slope polynomial is
+P(x) = Σ (-1)^k binom(d,k) b_k x^(d-k), with b_k as in
+`mobius_five_valent.finite_degree`. The checker counts the trailing zero
+coefficients in descending order to extract the exact multiplicity at zero.
+For each remaining root it certifies a distinct positive interval with opposite
+endpoint signs or an exact positive rational zero. The total multiplicity
+equals d. The previous degree's root estimates only suggest separators.
+Every sign is checked afresh by integer Horner evaluation after positive
+rescaling by a common denominator and 2^(25d).
+
+On each common rectangle, use the minimum lower endpoint and maximum upper
+endpoint of each ordered slope across the whole degree range. Take the
+minimum real-part lower bound among all m that the existing geometric tests
+do not exclude. These intervals contain each admissible factor's inputs.
+The existing sign-sensitive norm bound thus applies simultaneously. The
+upper majorant uses coordinatewise maxima of nonnegative coefficients on
+the nonnegative box, and omitted allowance terms are nonnegative. Starting
+at the largest cap in the range includes every individual starting box.
+
+Run `nice -n 15 python3 -B -X utf8 mobius_simultaneous.py` here. It exited 0.
+For cuts 2, p, 16, 23, 30, 40, 60, split (upper endpoints excluded), leaf
+counts were 9,9,19,32,47,62,68 at p=11 and 10,7,17,23,43,58,68 at p=12.
+This gives 246 and 226 leaves respectively, each with maximum depth 9.
+Independent reruns of `mobius_five_valent.uniform_degree_tail(p, split)`
+returned (538,16) at (11,100) and (373,15) at (12,120). Thus every integer
+m≥2 is covered for both implemented phase checks. This supersedes the
+earlier finite-prefix limitation. The evidence is exact Python arithmetic.
+The analytic reduction to the Goldman problem requires separate justification,
+and these new covers have no Lean certification.

@@ -28,9 +28,9 @@ def kernels():
     return result
 
 
-def fourth(a,d):
+def fourth(a,d,provider=kernels):
     assert 0<a<=Q('.1') and 0<=d<=1
-    P2,P3,P4=kernels()
+    P2,P3,P4=provider()
     t,v=I(0,a),I(d)
     x=t*t
     scale=(1-v*v)/4
@@ -55,14 +55,14 @@ def fourth(a,d):
     return out+P0*third_weight.mag()
 
 
-def ceiling():
+def ceiling(provider=kernels):
     assert __debug__ and A==Q(3,40) and D==Q(1,2)
     assert bounds() and verify(THIRTEEN)<P1 and bound()<Q('1.769')
     rows=json.loads(Path(__file__).with_name('inverse_anchor.json').read_text())
     slope=1-sum(rows[0][3])/Q(10**14)
     assert slope==Q(31875060749671,10**14)
     C=2*P0/(1-A**2)**3+P1*A*(4/(1-A**4)+2)+2*Q('1.769')
-    K=fourth(A,D)
+    K=fourth(A,D,provider)
     def margin(t):
         return reprice(rows,t)[A,D]-A*A*(K*A*A/24+C/8)-t
     t=Q('.455')

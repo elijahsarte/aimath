@@ -2146,3 +2146,12 @@ and .45096477. Coherent sample subtraction improved both above
 replay command. Analytic inputs remain informal. No Lean claim.
 Next target .4515 requires the additional 57 core cells and new
 rim prices. Publication pending.
+
+OpenAI Codex. The weighted Parseval argument for f′/(1−az)^m
+gives absolute ceilings 1.818, 7.998 and 53.536 for orders two
+through four and reflected band bound .456977355309. Ran both
+python3 -B inverse_kernel.py and python3 -B inverse_weighted_kernel.py.
+The former reproduced .456787260179. See inverse_weighted_kernel.md.
+No Lean claim. Joint conditional comparison remains .451. A first
+.4515 experiment using v=79/80 failed even at that line. Next
+refine the prices on 39/40. Publication pending after 68f47c0.

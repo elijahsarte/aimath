@@ -27,7 +27,7 @@ def attain(lo,hi,a,b):
     return frozenset(x+y for x in sums(lo)[a]for y in sums(hi)[b])
 
 @lru_cache(1024)
-def patterns(exc,o,w,A):
+def patterns(exc,o,w,A,joint=False):
     c=w[0]
     groups=tuple(dict.fromkeys(exc))
     weights=tuple(s*9**groups.index((s,d))for s,d in exc)
@@ -50,7 +50,10 @@ def patterns(exc,o,w,A):
             b=(18-n+T[6][j]*t)//2
             off=start+sum(g*row[j]for g,row in zip(weights,S))
             choices.append((a,b,tuple(off+v for v in scalars(weights,C[j]))))
-        tables.setdefault(T,set()).add(tuple(sorted(choices,key=lambda item:len(item[2]))))
+        if joint:
+            tables.setdefault(T,set()).add((tuple(choices),B))
+        else:
+            tables.setdefault(T,set()).add(tuple(sorted(choices,key=lambda item:len(item[2]))))
     return tables
 
 def compatible(exc,o,w,A,leaf,h,lo,hi):

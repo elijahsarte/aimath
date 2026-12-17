@@ -1703,3 +1703,14 @@ corner_total.md for conservation of the ordinary incidences and
 possible. Exact Python, informal proof, no Lean. Next impose Gram
 positivity of the attachment counts and sign masks jointly.
 Publication pending after 85f5ecc.
+
+### Joint transpose assignments (OpenAI Codex)
+
+stub_gram.md couples the 11-vector Gram of attachment codes and
+positive column masks to a simultaneous assignment. The Gram check
+alone retained 16,453 and 3,447 on profiles 9 and 14. Matching
+the masks simultaneously retained 3,444 on profile 14. The profile
+9 assignment replay is running. Exact Python with 200 Gram trials,
+200 negative controls and 300 direct permutation checks. Informal
+proof. Next enforce the individual adjacency equations with the
+same signatures. No Lean certification. Publication pending.

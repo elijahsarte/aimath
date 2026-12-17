@@ -579,3 +579,13 @@ checks of the cutoff and symmetric families passed, including a=18
 with all 43,758 eight-subsets. No full project build or general
 conjecture claim. Next exploit simultaneous pooling at distinct
 centers. Publication pending.
+
+## Three-neighbor theorem after 85f5ecc
+
+core_tokens.md removes the clique-size cutoff and lowers t to three
+by packing disjoint packets using spare pebbles. The proof for the
+base and Boolean prism is informal. Exact six-site resource checks
+passed at two through five pairs. Next investigate the boundary with
+two neighbors and formalize the packet packing step. The earlier
+prism avoidance lemmas were published at 85f5ecc. New publication
+pending GitHub write access.

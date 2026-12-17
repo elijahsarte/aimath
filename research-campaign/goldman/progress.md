@@ -2348,3 +2348,13 @@ weight surplus and exact fourth and fifth cubic tail entries.
 A four-variable Hermitian form passes via all leading minors.
 Exact Python 114 rational coefficients. Informal proof. Remaining
 saturated fourth-row valences are 2 and 3. Publication pending.
+
+### Seventh coefficient at valence three (OpenAI Codex)
+
+saturated_seven.md proves informally the sharp 126 when x≤.85
+or 1−x≤1/3600. Frequency-dependent Young transfer at multiplier
+three and a matching of the cubic linear tails yield nine exact
+positive definite 10×10 matrix checks and 21 scalar coefficients.
+Python passed, no Lean. The intermediate band needs a better
+nonlinear bound. Constant Young transfer alone lost too much at
+small deficit. Next retain nonlinear mixed products. Publication pending.

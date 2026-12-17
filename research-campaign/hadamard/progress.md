@@ -1528,3 +1528,13 @@ excludes 32 edges under the binary Gram assumptions without a record
 threshold. See even32.md for the informal coverage proof. Remaining
 two-center counts are 29, 30, 31 and 33. The 30-edge cache needs
 further reductions. No Lean verification. Publication pending.
+
+### Cubic remainder at 30 edges (OpenAI Codex)
+
+The recovered 30-edge cache passed exact regeneration by
+walk_even.py 30. check_even.py passed the dual screen and fixed30.py
+counted 148,806 exceptional assignments, totaling 196,215,959,055
+unpruned graph outputs. The dual tests exclude profile 20 but
+retain 20,528 lists. See even30.md. This is exact Python counting,
+without a full modular search or Lean verification. Next seek a
+fast valid interval test for partial assignments. Publication pending.

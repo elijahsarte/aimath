@@ -2098,3 +2098,13 @@ level. Adding three initially weaker reflected samples instead
 failed even at .4509. The angular replay at .45025 is separate.
 No change to joint conditional .45. No Lean endpoint. Publication
 pending after 85f5ecc.
+
+OpenAI Codex. Both branches at .45025 passed in separate exact
+Python runs. The recentered moving angular interpolation reduced
+854 cells to 17 residuals, all covered using two additional rational
+prices and one additional rectangle. See inverse_slope_cover.md.
+Integrated python3 -B inverse_slope_finish.py replay underway.
+The reflected band alone now passes .453321044186 via
+inverse_anchor_cap.py. All analytic conclusions conditional, no Lean
+promotion. Next address v=.9 near .4 and improve the .95 rim prices.
+Publication pending after 85f5ecc.

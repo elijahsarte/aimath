@@ -1943,3 +1943,16 @@ Informal proof with 9,504 exact algebraic checks passed. No explicit
 δ or Lean claim. The full conjecture remains open. Next obtain
 effective constants or remove further multiplier restrictions.
 Publication pending.
+
+### Poisson control of single large-valence columns (OpenAI Codex)
+
+centroid_poisson.md proves informally that for any fixed zero-free
+analytic multiplier Q on a neighborhood of the closed disk with
+Re Q′(1)/Q(1)≥0, all sufficiently large p and single initial columns
+k≤(1−η)p have strict Goodman slack uniformly over n>p. No bound on
+the multiplier norm or product assumption. The slit-strip method
+extends down to every radius R>1/4 by a saddle contour with an
+exponentially small crossed residue. Boundary phase ordering from
+valence then gives monotonicity by the Poisson kernel. Exact Python
+passed 4,584 transfer controls. No Lean result. Next investigate
+mixtures concentrated in narrow bands. Publication pending.

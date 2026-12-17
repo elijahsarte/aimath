@@ -567,3 +567,10 @@ alternating-path checks, 543 explicit escape lifts, 526 critical deletions
 preserved, and 320 strengthened odd Hall cuts. This remains partial exact
 Python coverage under the established premises; the remaining profiles and
 later verifier phases are still pending, with no new Lean promotion.
+
+R59 passed: the next `(3,3,3)` profile is now covered on 2,588,976 of
+8,706,744 configurations, with 46,442 new representative colorings. The run
+reported 27 further graph-only exclusions, preserved 526 critical-deletion
+controls, constructed 1,403 minimum-mass trees, and independently counted
+18,248 Prüfer trees. Coverage remains partial and conditional on the established
+premises; no full Python gate or Lean promotion is claimed.

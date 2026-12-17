@@ -501,3 +501,13 @@ with 35,723 representative five-colorings. The phase also completed 324
 additional nested-budget exclusions and 434 independent demand tests. This
 remains partial order-eleven coverage and is not Lean-certified; two profiles
 and later verifier sections remain in progress.
+
+R46 completed the remaining two profiles: all 17 of 17 order-eleven quintic
+degree profiles (R45 plus R46) now pass. The final increment covers 394,283
+graph configurations and 488,256,690 fixed-component labeled instances with
+87,094 verified five-colorings; it adds 823 general Hall exclusions, 44,858
+independent demand vectors, 1,887,048 direct subset rows and 289 independent
+tight-factorization controls. This completes the script's degree-five
+computational coverage through order eleven, conditional on its Vizing
+premises and not Lean-certified. The exact verifier has advanced to order
+-twelve quintic profiles; that phase remains incomplete.

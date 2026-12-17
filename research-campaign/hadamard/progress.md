@@ -1648,3 +1648,14 @@ isolated_corner.py and isolated_filter.py passed. isolated_audit.py
 checked 52,625 small tuples directly. Exact Python, informal proof,
 no Lean. Next count opposite graphs via the three signed degree
 subproblems. Publication pending after 85f5ecc.
+
+### Opposite marked graphs counted (OpenAI Codex)
+
+isolated_count.md counts the graph completions from the profile
+14 isolated row. The 22,215 surviving paired fills project to 32
+marked types after exceptional symmetry. Exact Python enumeration
+of permutation cycle choices gives 44,432,755,231 marked graph
+classes, with identity counts checked separately and 52,625 small
+degree controls. This relaxation does not assert any sign matrix
+exists. Next impose the remaining four exceptional rows. Informal
+argument, no Lean. Publication pending after 85f5ecc.

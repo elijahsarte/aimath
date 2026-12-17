@@ -2278,3 +2278,15 @@ contraction controls the real second variation. Python passed
 10,000 charges and 12,600 column checks. The analytic theorem
 has not been checked in Lean. Next compare three weighted deficits
 for the third row. Publication pending.
+
+### Every saturated input through a linear window (OpenAI Codex)
+
+saturated_window.md proves informally the sharp saturated Goodman
+rows through 39(j−1)≤2p−1, n=p+j, for arbitrary analytic F with
+ord₀F=p≥2, no next-coefficient restriction. Compare every integer
+radial deficit to the first, invert the linearization by the
+substitution z=u/(1+u)², then control the phases in successive
+normalized coefficient ratios. Python passed 1,830 inverse and
+linearization tests, 11,852 coefficient ratios and the rational
+constant bounds. No Lean certification. Next try direct inversion
+of the radial kernel and improve the window. Publication pending.

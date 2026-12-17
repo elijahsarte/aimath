@@ -623,7 +623,7 @@ preserved 192 critical orientations. Later exact auxiliary phases R72 and
 R73 passed: 5,992 balanced finite sums, 3,616 partition-gain sums and 39,088
 deficit equivalences; the hypergraph/transversal audit reported 83,100
 abstract partition checks and retained 243 previously audited Lean
- declarations. These are Python checks; the runner explicitly says Lean
+declarations. These are Python checks; the runner explicitly says Lean
 elaboration still requires the full gate.
 
 R74 passed with 2,092,230 additional configurations and 15,868 verified
@@ -632,3 +632,12 @@ representative colorings in `(2,3,3,3)`. This brings that profile to
 10,327,528. Its independent Burnside count was 761,664/48=15,868. The checks
 remain conditional on the Vizing premises, with later profiles and the full
 gate pending.
+
+
+R75 completed the `(2,3,3,3)` order-thirteen profile: all 9,503,316
+configurations passed. This increment covered 4,773,600 configurations with
+103,770 representative colorings; independent Burnside totals were
+466,968/8=58,371 and 726,384/16=45,399. The cumulative order-thirteen
+quintic phase is 16/29 profiles and 15,101,128 configurations. The result is
+exact Python evidence conditional on the Vizing premises, with no Lean
+promotion.

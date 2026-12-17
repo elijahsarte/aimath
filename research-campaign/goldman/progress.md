@@ -1538,3 +1538,8 @@ and maximum subdivision depth 4 (1.88 seconds). This extends the verified
 finite prefix through m=11; it does not address any m≥12 and is not a complete
 p=11 phase-cover result. Reproduce from the Goldman directory with
 `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,11))'`.
+
+The next exact entry `finite_degree(11,12)` also exited 0 at `nice 19`, with
+7 rational leaves and depth 4. The checked p=11 finite prefix now extends
+through m=12 (m=2..10 counts above, m=11: 6 leaves/depth 4, m=12: 7/depth 4).
+This still makes no coverage claim for m≥13 or the full finite interval.

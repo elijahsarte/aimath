@@ -589,3 +589,15 @@ passed at two through five pairs. Next investigate the boundary with
 two neighbors and formalize the packet packing step. The earlier
 prism avoidance lemmas were published at 85f5ecc. New publication
 pending GitHub write access.
+
+## Split graph prisms (OpenAI Codex)
+
+split_prism.md gives an informal proof of the Boolean prism inequality
+for every connected split graph, including leaf cases. The crucial
+bound deg(x)+deg(r)+g≥6 for distance at least three is now formal in
+SplitPotential.lean. Targeted Lean 4.37.0-rc1 passed obstruction and
+degree_bound with warnings fatal and only standard axioms. The six
+finite packet tests in split_prism.py passed, with all 74 exceptional
+allocations routed twice. Next extend the degree argument to graphs
+with edges outside the clique. Published through 85f5ecc. Direct push
+still lacks an HTTPS password and the GitHub connector is unavailable.

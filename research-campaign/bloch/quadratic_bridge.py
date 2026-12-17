@@ -1,9 +1,9 @@
 """Bound the third angular derivative in a phase fixing the third ray."""
 from functools import lru_cache
 
-from angular_sections import SECTION_ZERO_FRONTIER
-from angular_threshold import STRIP_START, WITNESS
-from bridge_cover import Q, R, corners, point_lower52, records, reprice
+from angular_sections import SECTION_ZERO_FRONTIER, in_strip
+from angular_threshold import FRONTIER, STRIP_START, WITNESS
+from bridge_cover import Q, R, corners, point_lower52, records, reprice, tiles
 from moving import envelope, moving
 from radius_cover47 import I, P0, P1, P2, constants, interval_lower, upper_sqrt
 
@@ -76,8 +76,18 @@ def uniform_bridge(cell, target, plain):
         margin = anchor_floor - target - third_cap(a, bottom, top)*a**3/6
         print('Uniform bridge anchor and margin', a, float(margin), flush=True)
         if margin >= 0:
-            return True
-    return False
+            return a
+    return None
+
+
+def audit_band(anchor, bottom, top):
+    cells = sorted(c for c in tiles() if not in_strip(c))
+    covered = [(i, cell) for i, cell in enumerate(cells)
+               if cell[1] <= anchor and bottom <= cell[2] and cell[3] <= top]
+    extra = [i for i, (left, right, lo, hi) in covered
+             if i % 32 and not any(left <= t <= right and lo <= v <= hi for t, v in FRONTIER)]
+    assert len(covered) >= 7 and len(extra) >= 4
+    print('Cells in the uniform band and new indices', len(covered), extra, flush=True)
 
 
 def run():
@@ -108,7 +118,11 @@ def run():
         print('Cell', tuple(map(str, cell)), float(before), float(after),
               after >= target, flush=True)
         assert before < after
-        assert after >= target or (cell[0] == 0 and uniform_bridge(cell, target, plain))
+        if after < target:
+            assert cell[0] == 0
+            anchor = uniform_bridge(cell, target, plain)
+            assert anchor is not None
+            audit_band(anchor, cell[2], cell[3])
 
 
 if __name__ == '__main__':

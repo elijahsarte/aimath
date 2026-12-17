@@ -1081,3 +1081,36 @@ rectangles and are separate from the 73 strip intervals. The
 replays are conditional on the existing geometric and analytic
 inputs, and the quadratic interpolation proof is informal. The
 remaining 31 sections, Lean certification, and publication are pending.
+
+### Section 1 frontier replay and third-order refinement (OpenAI Codex)
+
+`python3 -X utf8 research-campaign/bloch/angular_sections.py 1 32`
+checks the next residue class of the same exact 1,162-cell partition.
+It certifies 33 of its 37 cells at the conditional threshold
+.448602291402. The four weak rectangles are listed and replayed by
+`section_quadratic_frontier.py`. The third-order fixed-v bridge closes
+the rectangle `[3/160,1/40] × [9/10,189999/200000]` with a floor above
+.44862194. A common anchor at `33/4000` closes the band
+`[0,1/4000] × [1/20,1/10]`, with margin above `4.2739e-5`.
+
+Two rectangles near `v=1` remain unresolved. Their best current floors
+are about .4486022913975 and .4486022909600, each below the target.
+The search tries all recorded same-v anchors up to `a=.1` and the exact
+third-derivative cap; expanding the anchor range did not close them.
+Reapplying the existing vertical bridge after the horizontal updates
+also gave no improvement. Transplanting any of the 174 conditional duals
+onto the two weak endpoint coordinates gave no stronger point bound.
+These are exact rational Python comparisons for the stored inputs, but
+the quadratic interpolation proof and inherited analytic hypotheses
+remain informal. This section is not complete, and no new global Bloch
+endpoint or Lean theorem is claimed. Next work should improve the local
+point dual near `v=1` or derive a sharper endpoint transfer there.
+An exploratory split into up to 8 by 16 subrectangles with exact
+weighted/analytic point bounds was weaker (minimum about .44860025),
+so it does not replace the frontier certificate.
+Searching 95 rational anchors on the fixed-v quadratic bridge also did
+not close the rightmost weak corner: the best estimate was
+.44860229094599774 at `a=3/500`, with a negative margin of about
+4.56e-10. The endpoint value was assembled from exact weighted,
+analytic, and tangent bounds and the exact interval third-derivative
+cap.

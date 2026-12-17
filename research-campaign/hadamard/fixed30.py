@@ -3,7 +3,6 @@ from collections import Counter
 from itertools import combinations
 from walk_even import inputs,contents
 from completion28 import size
-from shape_four import solve
 import json
 
 
@@ -58,6 +57,16 @@ def groups(fixed,d):
         if k:classes.setdefault((f,k),[]).append(i)
     cells=sorted((len(a),k,a) for (f,k),a in classes.items())
     return tuple((t,k)for t,k,_ in cells),[i for _,_,a in cells for i in a]
+
+
+def checkrow(kinds,row,fixed):
+    d=[len(a)-len(b) for a,b in zip(row,fixed)]
+    for i,adj in enumerate(fixed):
+        assert len(adj)==len(set(adj)) and i not in adj
+        assert all(i in fixed[j] for j in adj)
+        assert 0<=d[i]<=3 and (not d[i] or kinds[i]==max(kinds))
+        assert Counter(row[i])==Counter([kinds[j] for j in adj]+[max(kinds)]*d[i])
+    return d
 
 
 def count():

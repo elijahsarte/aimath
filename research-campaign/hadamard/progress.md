@@ -1538,3 +1538,15 @@ unpruned graph outputs. The dual tests exclude profile 20 but
 retain 20,528 lists. See even30.md. This is exact Python counting,
 without a full modular search or Lean verification. Next seek a
 fast valid interval test for partial assignments. Publication pending.
+
+### Certified rounding for partial assignments (OpenAI Codex)
+
+price30.py compiled its C++ integer screen and passed all 148,806
+fixed assignments at 30 edges, leaving 77,058 and 141,617,062,437
+recursive outputs. The solver proposes vectors numerically. All
+decisions use integer inequalities with explicitly bounded products,
+including simple-neighbor costs and two residual comparisons.
+See price30.md for proofs and scope. No Lean certification. A first
+modular attempt on profiles 15,19,20 stopped at a failed pivot.
+Next recover every unresolved branch with another prime. Publication
+pending.

@@ -197,3 +197,32 @@ exact checks verify CrossFamily alternatives, local fibers, adaptive
 outside routes, and an empty order-ten scalar frontier. The product
 pebbling-number conclusion remains an informal reduction with Python
 certificates and is not Lean-certified.
+
+### External formal counterexample audit (2026-12-17)
+
+An externally published result now supersedes the earlier open-problem framing:
+Qiyuan (Alex) Gu's 2026-12-15 preprint, *A counterexample to Graham's
+pebbling conjecture* ([Zenodo record 25225224](https://zenodo.org/records/25225224)),
+claims a connected finite graph `H` with `π(H)=2^D` and
+`π(K₂ □ H)>2^(D+1)`. The companion repository
+[`FireflySentinel/wp-open-math-problem-llm-experiment`](https://github.com/FireflySentinel/wp-open-math-problem-llm-experiment)
+at commit `f12e980c1fd85628549db6f8c2ff60e0f7a36424` contains the Lean
+development under `graham-pebbling/lean/GrahamPebbling/`; `Final.lean`
+assembles the result from `Peb3.Concrete.hS_P0` and
+`Pebbling.Sec56.Data.exists_good`. Its Actions job
+[153127868124](https://github.com/FireflySentinel/wp-open-math-problem-llm-experiment/actions/runs/49709978259/job/153127868124)
+reports all 9,084 build jobs completed, builds `Solution`, and checks the
+axioms of both public theorem statements. The log reports exactly
+`[propext, Classical.choice, Quot.sound]` for each theorem and rejects
+`sorryAx`. A source scan of the Lean tree finds `sorry` only in the separate
+`Challenge.lean` theorem stubs; those are not imported by `Solution`, whose
+theorems alias `PebblingLean.main_theorem`.
+
+Status distinction: this is an **externally Lean-certified disproof**, supported
+by the exact source commit and successful CI log; we have not independently
+rebuilt it locally. It supersedes the earlier Python-only local candidates,
+whose proofs, certificates, and historical work remain intact. The Graham
+lane now continues with independent proof review and reconciliation of the
+paper's graph construction and Sections 5–6 combinatorial lemma. No new local
+Lean theorem or local reproduction is claimed. The external repository pins
+Lean 4.35.0, so it was not transplanted into the pinned Lean 4.37 project.

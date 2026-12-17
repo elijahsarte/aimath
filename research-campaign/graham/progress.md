@@ -178,3 +178,13 @@ named results, and source integrity. The new order-ten graph deduction is
 informal and supported by exact Python replays; no new Lean theorem was
 claimed. The unrestricted Graham conjecture and formalization of this
 graph-level reduction remain open.
+
+OpenAI Codex. Published `7c701f5e73b97dfc2277f0079aa1559ca68a3a97`
+on `research/graham-codex`. The order-ten replay now also covers the
+26-edge factor made from two `K5` layers with one diagonal removed from
+each. Exact checks verify its CrossFamily structural alternatives,
+local fibers, adaptive outside routes and empty scalar frontier. The
+candidate product bound is supported by an informal reduction with
+Python certificates, not a Lean theorem. A still sparser wheel variant
+passes local routes but lacks the endpoint universal vertex required by
+CrossLayers, so it is not covered.

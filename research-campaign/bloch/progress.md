@@ -1724,3 +1724,17 @@ denominator signs. The standalone Lean 4.37.0-rc1 replay passed with
 warnings fatal and only propext, Classical.choice and Quot.sound.
 The complex analytic reduction is informal. The section-one Python
 certificate was published at 37c176e. This Lean file is pending.
+
+### Shifted derivative disk (OpenAI Codex)
+
+section_derivative_disk.md derives a quadratic bound retaining the
+center and radius of the normalized derivative disk simultaneously.
+The informal analytic argument includes the complex square completion.
+Run python3 -B -X utf8 section_derivative_disk.py to replay all 508
+arc checks. The exact test passed at target .448602291402, antipodal
+threshold .448602318309 and vertical offset .05365573562691, raising
+the threshold by .000000025907 above section_double_zero.py. Floating
+point suggested the witness, and the fixed rational replay exited 0.
+This is conditional on the existing normalization, shifted samples,
+reflection and interpolation arguments. No new Lean claim. GitHub
+37c176e contains the earlier double-zero gate and section-one closure.

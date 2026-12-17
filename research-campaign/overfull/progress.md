@@ -449,3 +449,15 @@ remains informal.
 The standalone Lean algebra result and its checkpoint are published in
 `5fe6ea9` on `research/five-codex`; the remote ref was independently
 confirmed.
+
+### Active full exact verifier checkpoint (2026-12-17)
+
+`python3 -X utf8 OverfullConjecture/verify_python.py` is still running; this
+is a partial replay, not a completed full gate. It has reached R41. The exact
+fixed-core extension check covered 2,217,349 labeled extensions; of the
+1,955,596 non-overfull extensions, all received explicit colorings. It also
+independently enumerated 96,177 degree-maximal roots and checked 563,040
+non-overfull maxima, with 47,168 positive orbit representatives and 107,957
+exact density-deletion branches. The script itself labels this restricted
+coverage, not Lean certification. Earlier completed Python phases include
+R39 and R40; the complete verifier and unrestricted conjecture remain open.

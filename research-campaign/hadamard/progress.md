@@ -1335,3 +1335,31 @@ The digest-checked [16,24) run with --group-bound passed with 3,136 walks,
 2,326 graphical, 86,611 graphs and 2,397 exact checks, no survivors.
 Combined [0,24) gives 948,871 graphs and 11,206 checks. Remaining
 [24,3403) unresolved. No Lean or publication claim.
+
+### Degree saturation and finer indicators (OpenAI Codex)
+
+The optional `--forced-rank` mode of star8_ranges.py strengthens the class
+indicator test. First subtract known edges from each vertex's prescribed
+counts into each class. Reject impossible counts. Zero or full residual
+counts force all corresponding undecided edges absent or present. Repeat
+until stable. Within a class, identify vertices that share any undecided
+neighbor and take the equivalence closure. For each resulting part P and
+row v, either all entries into P are known, or every undecided entry of v
+in that class lies in P by construction. Thus the number of neighbors in P
+is known in either case. Every completed vertex lies in a singleton part.
+The enlarged indicator span contains the previous span, so applying the
+alternating completion bound to these images can only increase the lower
+bound. Every feasible graph survives the forcing step and supplies those
+images. After forcing, the bound may still underestimate the minimum
+subject to the exact integer constraints.
+
+Exact Python `python3 -B forced_prefix.py` enumerated all graphs at orders
+2 through 6 with balanced two-class splits. Grouping by prefix and full
+class demands gave 218,818 distinct keys. The new bound was at least the
+class bound and at most the true minimum for every key, strictly improving
+42,383 keys and attaining the exact minimum on 217,290. The order-six
+counts alone were 212,480 / 41,709 / 210,978. `python3 -B isolate_nullity.py`
+passed 1,098 graph tests and 3,429 profile/rank comparisons, including the
+new mode against unfiltered enumeration. This Python result adds no star
+range coverage or Lean theorem. Recomputing saturation at each prefix may
+cost more than the branches saved, so the flag remains optional.

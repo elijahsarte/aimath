@@ -1,7 +1,7 @@
 """OpenAI Codex — enumerate residual one-center ordinary graphs."""
 from walk28 import sources,check,sharper,Counter,links,product
 
-def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False):
+def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False, forced_rank=False):
     groups,bins=links(vals)
     n=len(groups)
     deg=[Counter(r) for i,r,z in groups]
@@ -40,6 +40,12 @@ def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False)
                 for j in v:
                     deg[j][src]+=1;edges[j].pop();edges[i].pop()
     pivots = {}
+
+    if forced_rank and maximum_rank is not None:
+        from forced_prefix import forced_bound
+        group_bound = True
+        colors = sorted({g[0] for g in groups})
+        demands = tuple(tuple(d[c] for c in colors) for d in deg)
 
     if group_bound and maximum_rank is not None:
         symmetric_bound = True
@@ -84,6 +90,11 @@ def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False)
                         v ^= basis[k]
                 if len(pivots) + extra - len(basis) > maximum_rank:
                     return
+        if forced_rank and i < n:
+            prefix = tuple(sum(1 << j for j in row) for row in edges[:i])
+            lower = forced_bound(prefix, masks, demands)
+            if lower is None or lower > maximum_rank:
+                return
         yield from rec(i)
 
     def rank_step(i):
@@ -100,7 +111,10 @@ def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False)
         yield from allowed(i)
 
     advance = rec if maximum_rank is None else rank_step
-    yield from rec(0)
+    if forced_rank and maximum_rank is not None:
+        yield from allowed(0)
+    else:
+        yield from rec(0)
 
 def base(data):
     T,s,L=data

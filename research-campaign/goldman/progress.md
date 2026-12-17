@@ -1596,3 +1596,30 @@ m≥2 is covered for both implemented phase checks. This supersedes the
 earlier finite-prefix limitation. The evidence is exact Python arithmetic.
 The analytic reduction to the Goldman problem requires separate justification,
 and these new covers have no Lean certification.
+
+### Simultaneous first-row phase comparison beyond p=12
+
+OpenAI Codex. Run `nice -n 15 python3 -B -X utf8 mobius_simultaneous_range.py`
+here. Each split is 10p. The finite cover uses the sorted distinct cuts
+2, 8, 12, p, 16, 20, 24, 30, 40, 60, 10p with each upper endpoint excluded.
+An initial attempt at p=14 with m=2..13 grouped together hit the depth-30
+limit near b=1 and w=24. Subdividing the degree range allowed tighter
+enclosures while keeping all certificate requirements.
+
+For the normalized coefficients in `mobius_five_valent.md`, the computational
+target is N_p(w) ≤ Σ D(p,k,p+1)|N_k(e)| / D(p,p,p+1), summed over 1≤k≤p.
+It omits the 3/(p+1) gain on the left used for the sufficient comparison
+in `mobius_all_valences.md`. The new computations address this stronger
+phase estimate within the same restricted Möbius family. The analytic
+reductions still require separate justification. No new Lean certification
+or unrestricted Goodman result is claimed.
+
+| p | finite leaves | finite depth | tail leaves | tail depth |
+|---|---|---|---|---|
+| 13 | 217 | 9 | 367 | 14 |
+| 14 | 192 | 9 | 370 | 14 |
+| 15 | 183 | 9 | 373 | 14 |
+| 16 | 167 | 9 | 375 | 14 |
+
+The final exact Python sweep exited 0 and covered all integer m≥2 in
+the implemented checks at each of the four valences.

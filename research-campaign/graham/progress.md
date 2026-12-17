@@ -977,3 +977,11 @@ Python checked 15,200 prices and paired alternatives. DetourBudget.lean
 passed with warnings fatal and standard axioms only on the pinned
 cache. Graph routing remains informal. Next remove the restriction
 on landing at a marked emitter in the small H cases. Remote 85f5ecc.
+
+folded_detours.md resolves the short marked transfers for the
+five-short-path variant. One transfer suffices even at H=0.
+FoldedDetours.lean proves the packing step with an extra hole
+given a support implication. Checked with pinned Lean and temporary
+FiberRemainders, warnings fatal and standard axioms only. The new
+prism criterion remains informal. Next exploit simultaneous relays
+to branches outside the exceptional set. Publication pending.

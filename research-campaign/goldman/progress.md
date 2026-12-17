@@ -1363,3 +1363,21 @@ for all complex targets on the fixed slice. The Schur-Cohn criterion
 and algebraic argument remain informal; no Lean verification or general
 p=2 joint bound. Other endpoint profiles remain open. Individual
 coefficient estimates are weaker than classical derivative-root bounds.
+
+## General p=2 forbidden disks in a(n-2)
+
+For arbitrary endpoint coefficients, expansion of the 3x3 determinant
+as a quadratic in w=a(n-2) gives coefficient K=-|lambda|^2*A, with
+A=|lambda|^2-|a_n|^2. When A<0 and the first 2x2 minor Delta>0, p=2
+valence forces w outside an explicit disk whose center/radius use
+(a1,a2,a(n-1),an,lambda). Full formulas and the completed-square
+condition are in rational_fiber_inertia.md. The exact replay passed 600
+general Gaussian-rational determinant comparisons. A nonsymmetric
+witness at (a1,a2,a(n-1),an)=(-3,-2,-1,3), lambda=(-3-i)/4 excludes
+a(n-2) at the exact disk center; the full block has inertia 3, while
+at lambda=0 it has inertia 2. This validates target dependence beyond
+the prior equal-endpoint slice. The result is a conditional necessary-
+condition disk, with an informal Schur-Cohn criterion and no Lean claim.
+The disk can be empty, and reducing the continuum of target parameters
+for arbitrary endpoint data remains open. No unrestricted p=2
+coefficient theorem is claimed.

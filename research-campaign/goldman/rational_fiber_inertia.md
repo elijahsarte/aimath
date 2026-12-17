@@ -339,3 +339,71 @@ argument is informal and no Lean certification was run. Individual
 coefficient consequences remain weaker than classical derivative-root
 bounds. This result is only a conditional slice restriction, not a
 new full coefficient theorem.
+
+## General p=2 determinant disks for the last low-side coefficient
+
+The cubic block above gives an explicit conditional disk exclusion for
+`w=a_{n-2}` with all other endpoint coefficients fixed. Write
+`u=a_1`, `v=a_2`, `x=a_{n-1}`, `y=a_n`, and define
+
+    sigma = |lambda|^2
+    A = sigma-|y|^2
+    d = |u|^2+sigma-|x|^2-|y|^2
+    b = -lambda*conjugate(u)-conjugate(y)*x
+    c0 = -lambda*conjugate(v)
+    e0 = u*conjugate(v)-lambda*conjugate(u)-conjugate(y)*x
+    Delta = A*d-|b|^2
+    f0 = |u|^2+|v|^2+sigma-|x|^2-|y|^2.
+
+Then `B00=A`, `B01=b`, `B02=c0-conjugate(y)w`,
+`B11=d`, `B12=e0-conjugate(x)w`, and `B22=f0-|w|^2`.
+The Hermitian determinant formula gives
+
+    det(B) = Delta*B22 - A*|B12|^2 - d*|B02|^2
+             + 2*Re(B01*B12*conjugate(B02))
+           = K*|w|^2 + 2*Re(L*w) + C,
+
+where
+
+    K = -sigma*A,
+    L = A*conjugate(e0)*conjugate(x) + d*conjugate(c0)*conjugate(y)
+        - conjugate(b*e0*y) - b*conjugate(x)*conjugate(c0),
+    C = Delta*f0-A*|e0|^2-d*|c0|^2+2*Re(b*e0*conjugate(c0)).
+
+The quadratic coefficient simplifies to `K=-sigma*A`. If `A<0` and
+`Delta>0`, the leading two-by-two block is negative definite. For
+2-valence the full block cannot be negative definite, so its determinant
+must be nonnegative. Since then `K>0`, any positive value of
+
+    radius^2 = (|L|^2-K*C)/K^2
+
+excludes the open disk centered at `-conjugate(L)/K` with that radius.
+This is a necessary condition for every target `lambda` satisfying the
+pivot inequalities. Intersecting the resulting disk complements gives
+a two-real-parameter target-region reduction on `a_{n-2}` in terms of
+`a_1,a_2,a_{n-1},a_n`; it is not a full characterization.
+
+An exact nonsymmetric Gaussian-rational witness uses
+
+    (a_1,a_2,a_{n-1},a_n)=(-3,-2,-1,3),
+    lambda=(-3-i)/4.
+
+Here `A=-67/8`, `Delta=129/64`, `K=335/64`, the forbidden disk has
+center `-42/5-(618/335)i` and radius squared `16641/179560`. Choosing
+`a_{n-2}` at its center gives determinant `-16641/34304` and three
+negative eigenvalues in the full leading block. At `lambda=0` the same
+profile has exactly two negative directions, so the nonzero target is
+essential. These coefficient coordinates are all distinct from the
+previous equal-endpoint slice.
+
+The replay `rational_fiber_cubic_region.py` checked the disk quadratic
+against the determinant of the explicit block and the full coefficient
+kernel on 600 exact Gaussian-rational profiles. It checked five points
+inside/outside the balanced illustrative disk and a separate
+nonsymmetric disk center plus two interior/exterior points, all with
+full-kernel inertia checks. These are Python exact calculations. The
+coefficient criterion and symbolic reductions are informal; no Lean
+verification is claimed. The disk condition can be vacuous when its
+radius is nonpositive or the pivot conditions fail, and the continuum
+of targets still needs reduction before this becomes a finite global
+coefficient theorem.

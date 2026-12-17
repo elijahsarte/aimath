@@ -860,3 +860,26 @@ The totals match cycle_census.py at 5,199,947,600,400 labeled cases
 and degree_count at 134,114,216 configurations. Cumulative coverage
 263,888,652 and 22/29 profiles under prior hypotheses. No Lean claim.
 Next generalize the cut to (2,4,4). Publication pending after 85f5ecc.
+
+## Profile (2,4,4) complete (OpenAI Codex)
+
+two_fours.py passed all five intersection strata. The j=0 cut splits
+the two four-element blocks, so it only uses the subgroup fixing
+both. Its 63,503 representatives reduce to 32,253 under exchange.
+An exchanging permutation has doubled cycle lengths of its two-step
+product on one block, with 4! choices of the first bijection. This
+gives the independent Burnside correction in first(). The other cuts
+keep both singleton types on one side. The earlier (2,3,3) replay
+passed again after extracting the cut function. Its coloring requirement
+remains unconditional.
+
+The first (2,4,4) run exposed a genuinely uncolorable graph at j=4.
+The new complete replay verifies a strict overfull witness for any such
+exception and separately determines connectivity. Exactly one weighted
+configuration is exceptional. It is disconnected, with a seven-vertex
+component on mask 8065 spanning 16 edges, exceeding 15. All other
+representatives have verified five-colorings. Totals 1,003,624 graph
+orbits and 6,852,489,616,350 labeled cases agree with cycle_census.py.
+Adding 173,258,934 configurations gives 437,147,586 with 23/29 profiles
+complete, one disconnected and the rest colorable. Conditional on the
+same premises, Python only. Next (2,3,4,4). Pending GitHub access.

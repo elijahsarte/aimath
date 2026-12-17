@@ -49,10 +49,13 @@ def stratum(j,propose):
     singles=(2,)*(3-j)+(4,)*(3-j)
     left=singles+((1,1) if j else ())+((6,)*j if j>=2 else ())
     right=((1,1) if j==0 else ())+((6,) if j==1 else ())+ (0,)*(2+j)
+    assert set(singles)<=set(left)
+    return cut(j,propose,left,right,(2,3,3))
+
+def cut(j,propose,left,right,ds,exceptions=None):
     seed=left+right
     k=len(left)
     assert len(seed)==10 and not (set(left)&set(right))
-    assert set(singles)<=set(left)
     cross=[(i,3+v) for v,x in enumerate(seed) for i in range(3) if x>>i&1]
     rights=list(internal(right))
     reps=graphs=fallback=0
@@ -74,7 +77,7 @@ def stratum(j,propose):
                 todo-=orb
                 e=tuple(sorted(base+[(i+3,t+3+k) for i,m in enumerate(x) for t in range(len(cols)) if m>>t&1]))
                 d=core.degrees(13,e)
-                assert d==[2,3,3]+[5]*10 and core.val(13,e,d,5)
+                assert d==list(ds)+[5]*10 and core.val(13,e,d,5)
                 out=(ctypes.c_uint8*len(e))()
                 if propose(len(e),bytes(y for edge in e for y in edge),out):
                     col=tuple(out)
@@ -83,7 +86,11 @@ def stratum(j,propose):
                     col=core.matching_color(13,e,5)
                     if col is None:
                         col=core.checked_coloring(13,e,5)
-                assert col is not None and core.verify_coloring(13,e,5,col)
+                if col is None and exceptions is not None:
+                    assert ds==(2,4,4) and j==4
+                    exceptions(e,ma*mb*len(orb))
+                else:
+                    assert col is not None and core.verify_coloring(13,e,5,col)
                 graphs+=ma*mb*len(orb)
                 reps+=1
             assert not todo
@@ -92,7 +99,7 @@ def stratum(j,propose):
     print(j,seed,reps,graphs,graphs*mult,fallback,flush=True)
     return reps,graphs,graphs*mult
 
-def run():
+def dispatch(fn,n):
     assert __debug__
     with TemporaryDirectory() as tmp:
         lib=Path(tmp)/'hint.so'
@@ -101,7 +108,10 @@ def run():
         propose=ctypes.CDLL(str(lib)).propose
         propose.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.POINTER(ctypes.c_uint8)]
         propose.restype=ctypes.c_int
-        reps,graphs,labels=map(sum,zip(*(stratum(j,propose) for j in range(4))))
+        return [fn(j,propose) for j in range(n)]
+
+def run():
+    reps,graphs,labels=map(sum,zip(*dispatch(stratum,4)))
     assert (labels,reps)==census((2,3,3),()) and reps==764932
     print('PASS',reps,graphs,labels)
 

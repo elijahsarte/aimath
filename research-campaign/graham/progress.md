@@ -870,3 +870,14 @@ have h=4,5 and at most two empty exits. The original verify_python.py
 completed with status zero at dbd8c81 including 23,548 local potential
 checks and 7,722 cycle placements. No full formal rebuild. GitHub
 pending after 85f5ecc.
+
+## Bypass audit and limitation (OpenAI Codex)
+
+suffix_audit.md corrects an avoidance inference in twin_bypass.md.
+The five-hole use and all mixed four-hole uses are repaired,
+including a separate 18-multiset Python allocation check. The
+two_routes.md graph theorem is provisional for five AB tokens
+when the vacant nonexit is adjacent to none and only that vacancy
+is accessible on the marked bypass. Investigate the resulting
+single transit separator. No prior certificate or Lean proof is
+changed. GitHub pending after 85f5ecc.

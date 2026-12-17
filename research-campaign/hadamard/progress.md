@@ -1733,3 +1733,15 @@ row of q. Exact Python replay retained 3,441 of 3,871 at profile 14,
 down from 3,444. The explicit oracle checked 240 small cases. No Lean
 claim. Next require each ordinary sign row to extend the corner.
 Publication pending after 85f5ecc.
+
+### Central row candidate sets (OpenAI Codex)
+
+ordinary_row.md gives all sign choices on one row compatible with
+the five exceptional Gram constraints by subset lookup. Among
+26,525 sampled profile-14 mask and neighbor tests, 188 were impossible
+and four forced a unique row. Exact Python controls on 64 direct
+dot products. This sample does not remove any full list. The slower
+joint-profile-9 search was stopped before the first 500 lists, so
+only the preceding matching comparison is reported there. Next
+couple these row tests to the same exceptional assignment.
+Publication pending after 85f5ecc.

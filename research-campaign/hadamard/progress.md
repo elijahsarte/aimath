@@ -1560,3 +1560,14 @@ its size. support_mod.py passed exact checks for a profile-19
 three violates the new bound by eight. The determinant independently
 fails squareness. This is an informal general lemma with exact
 Python verification of one example only. Publication pending.
+
+### Nested pairs of cuts (OpenAI Codex)
+
+The interrupted sorted30 scripts passed exact replay. sorted_audit.py
+checked 51,620 scalar comparisons. sorted30.py checked 148,806
+assignments with 2,184 further upper exclusions and 146 lower
+exclusions, leaving 74,728 assignments and 139,527,887,717 graph
+outputs. See sorted30.md. The derivation is informal with exact
+integer inequalities after numerical trial selection. No Lean claim.
+Next seek stronger prices via dual weights on vertices and recover
+small-profile modular failures separately. Publication pending.

@@ -3,7 +3,7 @@ from slot_energy import combinations,product,lru_cache,internal,across,signed
 from corner_transfer import adjacent
 from corner_leaves import groups,inputs
 
-def extras():
+def extras(with_norm=False):
     data=list(inputs(30))
     for i,exc,o,dual,graphs,leaf,labels,row in groups():
         K=data[i][1]
@@ -16,8 +16,11 @@ def extras():
         n=o.count(1)
         ids=sorted(range(5),key=lambda j:(K[labels[j]][3],K[labels[j]][1]))
         assert tuple((K[labels[j]][3]-1,K[labels[j]][1])for j in ids)==exc
-        yield (tuple(totals[j] for j in ids),dot,
+        base=(tuple(totals[j] for j in ids),dot,
                tuple(sorted(values[:n])),tuple(sorted(values[n:])))
+        if with_norm:
+            yield base,(labels,tuple(tuple(r) for r in row),totals)
+        else:yield base
 
 @lru_cache(1024)
 def subsets(values):
@@ -100,7 +103,20 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
             labels=((m,q)for m,r in zip(keys,choice) for q in r[5])
             rows=tuple(item+(ordinary(*context[0],y,m,q,item[1]),)
                        for item,(m,q) in zip(values,labels,strict=True))
-            if local_hit(rows,residual):return True
+            if len(context)>1:
+                from slot_norm import offsets
+                c,B,targets=context[1]
+                qwalk=tuple(sum(z[3][j] for z in choice)for j in range(5))
+                fixed=offsets(context[0][0],c,B,y,qwalk)
+                paid=sum(z*z for z in fixed)
+                budget=tuple(z-paid for z in targets if z>=paid)
+                if not budget:continue
+                labels=(q for r in choice for q in r[5])
+                dot=context[0][0][1]
+                shifted=tuple(rec+(60-dot+sum(v for j,v in enumerate(y)if q>>j&1),)
+                              for rec,q in zip(rows,labels,strict=True))
+                if local_hit(shifted,residual,budget):return True
+            elif local_hit(rows,residual):return True
             continue
         if isolated is None:
             if internal((0,)*5+sum((z[1] for z in choice),())):return True

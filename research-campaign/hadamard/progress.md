@@ -1808,3 +1808,15 @@ The full python3 -B stub_exact.py 14 --energy run passed with
 exclude 17 additional lists relative to --slots. This is exact
 Python evidence. No Lean changes. The --walk replay continues.
 Publication pending.
+
+### Energy of the second walk (OpenAI Codex)
+
+slot_norm.md and stub_exact.py --norm compute attainable squared
+norms of Zᵀh on the A list by exact cell edge products and require
+one such value on the B graph used for the local equations.
+slot_norm_audit.py passed 10,322 labeled type-list checks.
+slot_local_audit.py passed the previous tests plus 1,000 residual
+norm and 16 synthetic coupling checks. The coupled and walk audits
+also passed again. No new global reduction yet, no Lean. Next
+couple h sums across exceptional columns on the A side. Publication
+pending.

@@ -1307,3 +1307,22 @@ middle coefficients. Informal matrix-norm proof, Python-stage checks,
 no Lean verification. The unrestricted analytic Goodman conjecture
 remains open.
 Published in commit `229e39b` on `research/five-codex`; remote publication was independently confirmed.
+
+## Quadratic two-coefficient obstruction at valence one
+
+Using the full parameter family H(lambda), its first two rows give an
+exact 2x2 Hermitian block depending only on a1, a(n-1), an, and lambda.
+A phase choice reduces its determinant to
+`(alpha^2-r^2)^2-(alpha*beta-gamma*r)^2`. This yields the necessary
+polynomial-univalent bounds `|an|<=|a1|` and `|a(n-1)|<=|a1|` for
+degree n>=3. The exact replay checked 1,536 strict inertia witnesses
+and four equality cases. This is an informal deduction from the
+informal rational-fiber criterion, with Python exact checks and no Lean
+certification. Direct 2x2 obstruction does not extend to p>=2 because
+two negative eigenvalues are then permitted. The universal p+1 block
+is understood, but a useful general two-coefficient inequality remains
+open.
+The leading-coefficient consequence is weaker than the classical
+`|a_n|<=|a_1|/n` derivative-root bound for univalent polynomials, so it
+is not a new leading-coefficient theorem. Novelty and sharpness of the
+separate `a_{n-1}` bound are unassessed.

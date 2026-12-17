@@ -165,3 +165,52 @@ coefficient ranges from zero to magnitude above 1000, confirming its
 irrelevance to this block obstruction. This is a Python check of the
 finite identities and examples. The matrix norm argument is informal;
 no new Lean verification was run.
+
+## A quadratic two-coefficient obstruction for valence one
+
+For `p=1`, the upper-left two-by-two block of `H(lambda)` depends only
+on `lambda`, `a_1`, `a_{n-1}`, and `a_n`. Put
+
+    alpha = |a_n|, beta = |a_1|, gamma = |a_{n-1}|, r = |lambda|.
+
+The block is
+
+    [ r^2-alpha^2,          -lambda*conjugate(a_1)-conjugate(a_n)*a_{n-1} ]
+    [ conjugate(offdiag),   beta^2+r^2-gamma^2-alpha^2                 ].
+
+Choose the phase of `lambda` to make
+`lambda*a_n*conjugate(a_1)*conjugate(a_{n-1})` negative real. Its
+determinant then simplifies to
+
+    (alpha^2-r^2)^2 - (alpha*beta-gamma*r)^2.
+
+A univalent polynomial's matrix has at most one negative eigenvalue,
+so this principal block cannot be negative definite. If `alpha > beta`,
+`lambda=0` makes its upper-left entry negative and determinant
+`alpha^2(alpha^2-beta^2)>0`, a contradiction. If `gamma > beta`, take
+`r=alpha*beta/gamma < alpha`; the determinant becomes
+`(alpha^2-r^2)^2>0` while the upper-left entry remains negative. Hence,
+for degree `n>=3`, univalence implies both
+
+    |a_n| <= |a_1|,   |a_{n-1}| <= |a_1|.
+
+This follows from the rational Schur-Cohn criterion stated above;
+that criterion and this deduction are informal, not Lean-certified.
+The finite replay `rational_fiber_quadratic.py` checked the block
+formula, 1,536 strict negative-inertia witnesses across all Gaussian
+unit phases and several rational magnitudes, and four equality-boundary
+cases. Its middle coefficient tests include zero and large Gaussian
+rational values, which do not enter the block.
+
+The same two-by-two negativity does not obstruct valence `p>=2`, where
+up to two negative directions are allowed. The general `(p+1)` block
+remains `L_lambda L_lambda^* - S S^*`; extracting a similarly simple
+joint constraint on two specified coefficients for arbitrary `p` is
+still open in this lane.
+
+The leading estimate `|a_n|<=|a_1|` is weaker than the elementary
+classical derivative-root bound for a univalent polynomial,
+`|a_n|<=|a_1|/n`: the zeros of `F'` lie outside the open disk, and
+their product has modulus `|a_1/(n a_n)|`. The contribution here is
+the quadratic-matrix derivation and the separate bound on `a_{n-1}`;
+that latter bound's novelty and sharpness have not been checked.

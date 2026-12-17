@@ -365,3 +365,21 @@ condition applies also to arbitrary cooperative solutions. Lean checked
 unsolved_compressed_residual, unsolved_compressed_cost and
 prism_backward_price in FiberRemainders.lean, warnings fatal with only
 standard axioms. No new full-project build. Publication pending.
+
+OpenAI Codex. Exact Python prism_prices.py applies the new test on
+cycles of orders 4,5,6,7 at p=4,5,8,11 respectively. It checks the
+one-root threshold by enumeration. Rotation covers every root. With
+empty target column and total 2p, write T,B for the layers and F for
+T+floor(B/2). A forward failure implies |F|<p, and the odd entries of
+B number 2(p−|F|)+|T|. Enumerating these F, the possible T≤F and the odd
+positions reconstructs every candidate once. The minimum price is one
+for an occupied root and otherwise one plus the minimum after one move.
+Indeed a cheapest solution uses every starting pebble, and tracing any
+solution backward across a first move needs at most one extra pebble.
+Unsolvable prices are capped above the total mass.
+
+The respective forward success counts were 1,277 / 19,329 / 2,042,826 /
+193,536,054. All remaining 10 / 119 / 149 / 666 cases passed backward
+price. Full direct enumeration matched through order six, with orders
+four and five retained as routine cross-checks. These are exact finite
+Python results. The method need not cover all bases. No new Lean check.

@@ -2089,3 +2089,12 @@ control without the six refinements. The same data failed to reach
 .4509 at offsets .015 through .025 in steps of .0001. Next refine
 arcs adjacent to index 54. Joint conditional bound still .45. No
 Lean claim. Publication pending after 85f5ecc.
+
+OpenAI Codex. Shifted branch .4513, same .020 offset and 24 arcs.
+inverse_repeated.py uses twelve exchange rounds on 45,54,246,128
+starting with the six inverse_forward replacements. Exact Python
+replayed the four new rows and rejected the earlier rows at this
+level. Adding three initially weaker reflected samples instead
+failed even at .4509. The angular replay at .45025 is separate.
+No change to joint conditional .45. No Lean endpoint. Publication
+pending after 85f5ecc.

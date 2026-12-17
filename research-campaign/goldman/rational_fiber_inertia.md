@@ -252,3 +252,71 @@ family calculation is a structural reduction, not a claimed new
 univalent-polynomial coefficient theorem.
 For `p>=2`, two negative directions in this block are allowed, so this
 specific obstruction does not transfer to the general Goodman cap.
+
+## The cubic block and a target-dependent joint exclusion for p=2
+
+For `p=2`, write `u=a_1`, `v=a_2`, `x=a_{n-1}`, `w=a_{n-2}`,
+`y=a_n`, and `r=|lambda|`. The leading three-by-three block is
+
+    B00 = r^2-|y|^2
+    B01 = -lambda*conjugate(u)-conjugate(y)*x
+    B02 = -lambda*conjugate(v)-conjugate(y)*w
+    B11 = |u|^2+r^2-|x|^2-|y|^2
+    B12 = u*conjugate(v)-lambda*conjugate(u)
+          -conjugate(x)*w-conjugate(y)*x
+    B22 = |u|^2+|v|^2+r^2-|w|^2-|x|^2-|y|^2,
+
+with the lower entries their conjugates. A 2-valent polynomial cannot
+have this block negative definite. Thus when `B00<0` and the leading
+2-by-2 principal minor is positive, its determinant must be nonnegative.
+
+At `lambda=0`, the Schur complement of `B00=-|y|^2` is
+
+    C = [[|u|^2-|y|^2, u*conjugate(v)-conjugate(y)*x],
+         [conjugate(offdiag), |u|^2+|v|^2-|x|^2-|y|^2]].
+
+The coefficient `w=a_{n-2}` cancels. If `|y|>|u|` and `det(C)>0`,
+then `B_0` has three negative eigenvalues, contradicting 2-valence.
+
+The full target family can detect exclusions invisible at `lambda=0`.
+Fix `c>0` and the real endpoint slice
+
+    a_1=a_2=a_{n-1}=a_n=-c,    a_{n-2}=c*t.
+
+Other middle coefficients are arbitrary. At `lambda=0`, the leading
+block is `-c^2 q q^T`, where `q=(1,1,-t)`, so it has only one negative
+eigenvalue for every real `t`. For `lambda=c*s`, `0<s<1`, the normalized
+block is
+
+    [[s^2-1, s-1, s+t],
+     [s-1, s^2-1, s+t],
+     [s+t, s+t, s^2-t^2]].
+
+The vector `(1,-1,0)` has eigenvalue `s(s-1)<0`. On its orthogonal
+complement, the first diagonal entry is `(s+2)(s-1)<0` and the
+2-by-2 determinant is
+
+    s*(s+t)*(s^2+s-4-(s+1)*t).
+
+For every `-4<t<0`, sufficiently small positive rational `s` makes
+`s+t<0` and `s^2+s-4-(s+1)t<0`. The 2-by-2 complement is then negative
+definite, so the entire block has three negative eigenvalues. Therefore
+no 2-valent polynomial can have this endpoint profile. Conversely, for
+`t>=0`, the first factor `s+t` is positive and the last factor is
+negative. For `t<=-4`, the first is negative and the last is positive.
+Thus on the real target segment `0<s<1`, this slice produces a negative
+definite block exactly for `-4<t<0`. This is a joint exclusion
+involving `a_n`, `a_{n-1}`, and `a_{n-2}` that genuinely uses nonzero
+target values. It does not characterize the allowed profiles outside
+this target segment; complex targets may impose more restrictions.
+
+`rational_fiber_cubic.py` checked the explicit entries against both
+`LL^*-SS^*` and the full coefficient kernel on 600 exact
+Gaussian-rational cases. The slice replay verified 30 negative-definite
+witnesses inside the forbidden interval and 456 exact real-target
+non-witnesses at sampled values outside it, allowing arbitrary middle
+coefficients. These are Python exact checks; the general algebraic
+argument is informal and no Lean certification was run. Individual
+coefficient consequences remain weaker than classical derivative-root
+bounds. This result is only a conditional slice restriction, not a
+new full coefficient theorem.

@@ -1345,3 +1345,20 @@ higher-dimensional two-coefficient reduction has been found.
 The joint target-radius replay and scope update are published in
 `e9ada0f` on `research/five-codex`; the remote ref was independently
 confirmed.
+
+## p=2 cubic block and a target-dependent endpoint slice
+
+The exact 3x3 leading block is recorded in rational_fiber_inertia.md.
+At lambda=0 its Schur complement removes a(n-2) entirely, so that minor
+alone cannot constrain that coefficient. The full lambda family gives
+a slice result: if a1=a2=a(n-1)=an=-c and a(n-2)=c*t for c>0 real,
+then -4<t<0 forces a negative-definite cubic block at some real target
+lambda=c*s, 0<s<1. At lambda=0 the same block has only one negative
+eigenvalue, showing a genuine parameter-dependent obstruction.
+`rational_fiber_cubic.py` passed 600 exact block/kernel comparisons, 30
+strict witnesses, and 456 sampled outside-interval non-witnesses with
+middle coefficients varied. This proves only a restricted necessary
+condition via the informal Schur-Cohn criterion; no Lean verification
+or unrestricted p=2 joint bound. Complex targets and other endpoint
+profiles remain open. Individual coefficient estimates are weaker than
+classical derivative-root bounds.

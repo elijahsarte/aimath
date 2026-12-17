@@ -103,6 +103,33 @@ def run():
               "searched states", cache.currsize)
     print("Each near stock needs exactly two additions at its uncovered site;")
     print("these thresholds concern only fiber-local buildup to four pebbles.")
+    check_third_fiber_route()
+
+
+def check_third_fiber_route():
+    # The new {8} exception has three pebbles at site 8 in the far fiber.
+    # A third consecutive fiber with a pair at the matching site can supply
+    # the one external pebble found by the threshold search.
+    removed, target, near, far = CASES[1]
+    assert target == 8 and far[target] == 3
+    install(removed)
+    third = [0] * 10
+    third[target] = 2
+    middle = list(far)
+    remote = list(near)
+
+    # One legal Cartesian-product move C_8 -> B_8, then two B_8 -> A_8.
+    assert third[target] >= 2
+    third[target] -= 2
+    middle[target] += 1
+    assert middle[target] == 4
+    for _ in range(2):
+        assert middle[target] >= 2
+        middle[target] -= 2
+        remote[target] += 1
+    assert middle[target] == 0 and remote[target] == near[target] + 2
+    assert local.solves(tuple(remote))
+    print("Conditional three-fiber route: C[8]=2 repairs the missing-site-8 profile.")
 
 
 if __name__ == "__main__":

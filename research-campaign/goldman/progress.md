@@ -1834,3 +1834,15 @@ proof plus 2,160 exact Gaussian rational transfers passed. No Lean
 claim. This still assumes one dominant pole with a restricted
 perturbation. Next optimize the scalar endpoints or address
 multiple boundary poles. Publication pending.
+
+### A second pole without small coefficient mass (OpenAI Codex)
+
+See centroid_second.md. A derivative with denominator
+(1−z)^(2p+1)(1−cz), 0≤c<1, numerator P H with deg P≤p and
+H=∏(1+b_i z), 0≤b_i<1, H(1)/H(−1)≤2, satisfies all Goodman
+rows under p-valence. The argument uses a convex mixture of
+truncated sums and sharper binomial ratios. Informal proof with
+8,640 exact Python transfers and kernel checks passed. No Lean
+claim. This treats aligned real poles and a second pole of order
+one. Next explore the threshold for two exterior poles or phases.
+Publication pending.

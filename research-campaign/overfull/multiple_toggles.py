@@ -54,6 +54,26 @@ def check_four_toggle_shores(limit=35):
     return cases
 
 
+
+def check_parametric_shore_caps(max_toggles=12, max_j=80):
+    """Replay the two simultaneous cut bounds for a k-vertex odd shore."""
+    cases = 0
+    for r in range(4, max_toggles + 1):
+        for j in range(2, max_j + 1):
+            for inside in range(r + 1):
+                lower_const = r - 2 * inside * (r - inside)
+                upper1 = 2 * r + 2 * j - 2
+                cases += 1
+                for crossing in range(0, 2 * j + 2 * r + 20):
+                    lower = (r - 2) * crossing + lower_const
+                    upper2 = 2 * j - (inside - 1) * crossing + inside**2
+                    if lower <= min(upper1, upper2):
+                        cap1 = (r + 2 * j - 2 + 2 * inside * (r - inside)) // (r - 2)
+                        cap2 = (2 * j - r + 2 * inside * r - inside**2) // (r + inside - 3)
+                        assert crossing <= min(cap1, cap2)
+    return cases
+
+
 def check_exception_colors():
     palette = range(6)
     cases = [0, 0]
@@ -83,4 +103,5 @@ def check_exception_colors():
 if __name__ == "__main__":
     print("Grouped deficiency budgets:", check_deficiency_budgets())
     print("Four-toggle odd shore budgets:", check_four_toggle_shores())
+    print("Parametric odd-shore cap profiles:", check_parametric_shore_caps())
     print("Exceptional proper center colorings:", check_exception_colors())

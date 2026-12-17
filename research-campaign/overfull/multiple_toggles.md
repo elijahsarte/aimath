@@ -88,3 +88,31 @@ r from three through six and j through 35, then checks the
 four-toggle shore inequalities and the exceptional color-set
 implications on exact finite profiles. These checks are finite
 and no Lean theorem is claimed.
+
+
+## Parametric bound from a k-vertex odd shore
+
+For any r≥4 toggles, let a of them lie in an odd shore W of size k.
+Combining the general deficiency bound with the shore-specific missing-edge
+bound gives the two simultaneous inequalities
+
+    (r−2)C + r − 2a(r−a) ≤ D(A)
+    D(A) ≤ min(2r+2j−2, 2j−(a−1)C+a²).
+
+Consequently
+
+    C ≤ min(floor((r+2j−2+2a(r−a))/(r−2)),
+            floor((2j−r+2ar−a²)/(r+a−3))).
+
+The second denominator is positive for r≥4. This retains the actual
+number of toggles on the odd shore instead of replacing a by a worst-case
+value. For r=4 it recovers the five profile-dependent caps above, including
+the sole scalar exception (j,a,C)=(2,2,4). For larger toggle sets it can
+be stronger or weaker depending on the shore distribution; for example,
+the relaxed profile (r,j,a,C)=(8,3,4,5) satisfies these inequalities, so
+the universal C≤j+1 statement does not extend to all r.
+
+`multiple_toggles.py` checks the integer rearrangement for every
+4≤r≤12, 2≤j≤80, and 0≤a≤r. This is an exact finite algebra check;
+the bound itself follows from the displayed inequalities. It does not
+settle whether any profile is realized by a graph or balanced coloring.

@@ -410,3 +410,20 @@ and 166,141 four-toggle shore budgets, plus 720 exceptional
 proper coloring profiles. These are exact finite
 checks of the arithmetic in the informal proof. Lean was not
 run for this step. Publication awaits the coordinator checkpoint.
+
+### Parametric odd-shore bound for larger toggle sets
+
+OpenAI Codex. For any `r≥4` toggles, if `a` lie on a `k`-vertex odd
+shore, combining the lower cut-deficiency estimate with both the general
+and shore-specific upper estimates gives
+
+`C≤min(⌊(r+2j−2+2a(r−a))/(r−2)⌋, ⌊(2j−r+2ar−a²)/(r+a−3)⌋)`.
+
+This keeps the actual shore distribution instead of replacing it by a
+worst-case value. It recovers the existing five four-toggle caps. The
+bound does not extend to `C≤j+1` for arbitrary larger `r`; the relaxed
+profile `(r,j,a,C)=(8,3,4,5)` satisfies both scalar inequalities. The
+replay checked 6,399 parameter profiles for `4≤r≤12`, `2≤j≤80`, and
+all `a`. This is an exact check of the integer rearrangement; the proof
+is the displayed algebra and the graph/coloring realizability question
+remains open. See `multiple_toggles.md` and `multiple_toggles.py`.

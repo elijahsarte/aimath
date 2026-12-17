@@ -601,3 +601,14 @@ finite packet tests in split_prism.py passed, with all 74 exceptional
 allocations routed twice. Next extend the degree argument to graphs
 with edges outside the clique. Published through 85f5ecc. Direct push
 still lacks an HTTPS password and the GitHub connector is unavailable.
+
+## Exit rows beyond split graphs (OpenAI Codex)
+
+exit_rows.md extends the prism proof to diameter at most three with
+completely joined neighborhoods at distance three, plus a local
+relaxation. Exact Python passed 1,130,354 scalar controls. ExitRows.lean
+passed targeted Lean 4.37.0-rc1 with warnings fatal and only standard
+axioms on pack and double_pack. The full graph application is informal.
+The original verify_python.py also passed with 23,548 local potential
+cases and 7,722 six-cycle placements. No full Lean build. Next replace
+complete joins by partially shared exits. Remote remains 85f5ecc.

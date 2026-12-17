@@ -1659,3 +1659,14 @@ classes, with identity counts checked separately and 52,625 small
 degree controls. This relaxation does not assert any sign matrix
 exists. Next impose the remaining four exceptional rows. Informal
 argument, no Lean. Publication pending after 85f5ecc.
+
+### Projected Gram with five fixed columns (OpenAI Codex)
+
+corner_gram.md shows that the two aggregated ordinary sums of
+each exceptional column are determined by its signed corner and
+the opposite exceptional graph. The resulting centered Gram
+inequality rejects a further profile 9 list outside the 69 leaf
+rejections. At most 16,470 lists remain there. corner_gram.py
+and gram_audit.py passed exact Python checks. No Lean claim.
+Next impose the full ordinary incidence signatures. Publication
+pending after 85f5ecc.

@@ -778,3 +778,12 @@ holes when the second vacancy is a gateway. For a vacant exit and
 at least two gateways per row only repeated doubletons can obstruct
 the method. Python checked all 2,051 choices up to five gateways.
 Informal flow argument. Next use two-layer routing on the doubleton.
+
+## Two gateways suffice at two holes (OpenAI Codex)
+
+doubleton.md resolves the repeated row by reverse compression
+and two-layer detours. This completes the two-hole test with
+at least two gateways at every far source. Exact Python checks
+of finite allocations and reassignment passed through five sites.
+Graph argument informal. Next address singleton rows with a common
+exit. Publication pending after 85f5ecc.

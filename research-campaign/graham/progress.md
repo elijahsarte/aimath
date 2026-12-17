@@ -642,3 +642,16 @@ prism criterion when n+1 suffices. The proof is informal, with
 exact checks of 33,280 local graphs including 400 obstructions to
 n+1 sufficiency. Next examine the zero-gap two-path case, where
 there is an additional possible vacancy. Publication pending.
+
+## Arbitrary hole weights (OpenAI Codex)
+
+HoleWeights.lean proves bound and hole_cut with warnings fatal and
+standard axioms on Lean 4.37.0-rc1. Use weight w counting pairs
+outside H and singles in H, requiring no increase across edges from
+outside H and at most doubling on exit from H. If x is outside H,
+the target lies in H and q w(x)<w(r), then n+2q<p+|H| for any
+sufficient p. This formalizes the potential step of two_path_cut.md
+at q=3. The construction from a minimum-hole walk remains informal.
+For p=n two successive cuts must contain at least six vertices in
+total, besides the root. Next use this to force occupied paths around
+sparse gateways. Remote remains 85f5ecc.

@@ -59,7 +59,34 @@ def check_three_toggle_budget(limit=35):
     return profiles, len(set(extrema))
 
 
+def check_k_vertex_shore(limit=35):
+    profiles = 0
+    boundary = 0
+    for j in range(2, limit + 1):
+        caps = (2*j + 1, 2*j + 2, j + 2, (2*j + 6) // 3)
+        for crossing in range(2*j + 6):
+            for inside in range(4):
+                upper = min(2*j + 4, 2*j - (inside - 1)*crossing + inside**2)
+                for double in range(min(crossing, inside*(3 - inside)) + 1):
+                    for uncovered in range(crossing - double + 1):
+                        # Summing the toggles counts each doubly incident edge
+                        # twice and omits the edges avoiding all three vertices.
+                        lower = crossing + 3 - 2*double + 2*uncovered
+                        profiles += 1
+                        if lower > upper:
+                            continue
+                        assert crossing <= caps[inside]
+                        if crossing == 2*j + 2:
+                            assert (inside, double, uncovered) == (1, 2, 0)
+                            assert lower == upper == 2*j + 1
+                            boundary += 1
+    assert boundary == limit - 1
+    return profiles, boundary
+
+
 if __name__ == "__main__":
     print("Odd-shore parity profiles:", check_odd_shore())
     print("Three-toggle profiles and extremal even deficits:",
           check_three_toggle_budget())
+    print("k-vertex odd-shore budgets and extremal intervals:",
+          check_k_vertex_shore())

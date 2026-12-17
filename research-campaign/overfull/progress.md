@@ -367,3 +367,24 @@ Next impose the split cap in the common-center circulation and
 use the confined extremal hole pattern to test the neighboring
 cuts. The existing pairing projections still leave interior
 matching realizability and the full Overfull converse open.
+
+### Odd centers with exactly k vertices on one shore
+
+OpenAI Codex. Counting missing clique edges incident to three
+toggle vertices gives a new informal bound `C≤2j+2` for any
+k-vertex odd center shore, including shores with nonzero deficit.
+If a of the three toggles lie in that shore, the respective caps
+for a=0,1,2,3 are `2j+1`, `2j+2`, `j+2`, and `⌊(2j+6)/3⌋`.
+At C=2j+2 exactly three toggles exist, one in the odd shore.
+All missing clique edges meet that vertex, and the opposite
+shore's entire deficiency lies on the other two. Thus a
+one-toggle family of at least five relevant cuts has `C≤2j+1`
+when its odd center shore has size k.
+
+`odd_shore.py` replayed 300,968 new integer profiles through
+j=35 along with the previous 29,420 parity profiles and 125,841
+toggle budgets. The graph argument is informal, and the finite
+checks do not assert graph realizability. No new Lean check.
+Next test how the two supported deficiency rows constrain
+the simultaneous pairing or the alternating paths in the
+boundary cases. Publication awaits the coordinator checkpoint.

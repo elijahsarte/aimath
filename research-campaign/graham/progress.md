@@ -1007,3 +1007,11 @@ each source. Exact Python checked 7,638 allocations and 3,584 prices.
 Informal theorem, using the earlier formal scalar bounds. Next
 replace the distinct intermediate condition by a capacity count
 on pairs moving together. Remote still 85f5ecc.
+
+pair_cover.md replaces surviving transfers by an oriented condition
+on each pair. Marking one donor per far vacancy makes shared empty
+intermediates usable. At h=6,7 a short suffix handles the surcharge.
+PairCover.lean passed pinned Lean with warnings fatal and standard
+axioms only. Python checked 86,367 local mask pairs. The prism
+criterion remains informal. Next allow some missing pairs by marking
+fewer donors or forcing more exceptional branches. GitHub 85f5ecc.

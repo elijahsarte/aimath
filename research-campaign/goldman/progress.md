@@ -2230,3 +2230,14 @@ follow under the curvature criterion, independently of the model.
 Python passed 2,320 Gaussian integer division checks and 40,260
 paired budgets. The proof is informal. Next bound the cost of
 additional boundary oscillations. Publication pending.
+
+### Uniform allowance for extra projection oscillations (OpenAI Codex)
+
+projection_error.md replaces the sign-change cap by an approximate
+sign test. A negative mass of up to δB/9 is admissible where δ
+is the node dispersion and B the first-p Fourier budget. The
+estimate combines a simplex expectation for complete homogeneous
+polynomials with a subset swap for elementary polynomials. Python
+passed 1,035 Gaussian node systems and 5,050 finite margins. This
+is informal and does not show that every p-valent function meets
+the test. Publication pending.

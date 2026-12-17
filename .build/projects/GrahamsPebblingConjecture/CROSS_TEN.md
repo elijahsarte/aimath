@@ -197,6 +197,12 @@ first arrival may use the other cyclic far neighbor.
 Thus the two zero-credit matched pairs each save at least
 three units, covering excess six. The only remaining order-ten
 profiles are the 50 with three credits.
+
+The supplemental `verify_cross.py` audit subsequently passed
+all 73 modules and 143 named theorem reports, with source and
+compiled prerequisite integrity checks. It used the existing
+pinned Lean dependencies. The order-ten local Python replays
+above are separate from that Lean audit.
 The finite tests and graph deductions have different scopes.
 The checks certify the scalar profile enumeration and the
 bounded local configurations. The deduction for the whole

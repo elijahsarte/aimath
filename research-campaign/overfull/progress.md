@@ -743,3 +743,17 @@ representative colorings. Current profile 20,930,794/36,583,088.
 Cumulative replay through R87 gives 63,034,902 configurations and
 19/29 complete profiles. Conditional on Vizing premises, Python only.
 R86 was published at e275917. Next isolate the remaining strata.
+
+### Beyond R87 (OpenAI Codex)
+
+remaining_blocks.py reuses the R87 block verifier with each remaining
+low graph selected from the R82 census. Exact Python invocation with
+arguments 1 0 80 passed on low edges (0,2),(1,3), in increasing order
+of orbit count then seed. The first 80 of 367 blocks add 974,869
+configurations and 74,820 verified representative colorings. The
+125 masks account for 860,160 ordered and 5,389,749,120 labeled cases.
+Current profile 21,905,663/36,583,088, cumulative 64,009,771, still
+19/29 complete profiles. Conditional Vizing hypotheses unchanged.
+The other outstanding low graph has edges (0,2),(3,4) and 410 blocks.
+The generator, Burnside, degree, orbit and coloring checks are unchanged.
+Local checkpoint after 37c176e, GitHub write unavailable.

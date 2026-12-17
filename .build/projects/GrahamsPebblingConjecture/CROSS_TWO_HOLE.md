@@ -101,8 +101,12 @@ pair enters the middle fiber at the matching site. The middle fiber builds
 four at the uncovered site, sends two pebbles to the near fiber, and the
 near fiber then reaches its root. For the new missing-site-8 case, the
 outer pair at 8 augments the middle triple to four, and the near fiber
-finishes by `8 -> 1 -> 0`. For the missing-site-7 case, the outer pairs at
-`{1,2,7}` yield the middle sequence
+finishes by `8 -> 1 -> 0`. An additional exhaustive check tests all 92,378
+stocks of mass 10 on each four-hole factor and verifies that each can reach
+site 8. By monotonicity, any outer fiber with at least 10 pebbles can
+supply the needed pebble to the middle fiber at site 8.
+
+For the missing-site-7 case, the outer pairs at `{1,2,7}` yield the middle sequence
 `1 -> 3, 2 -> 4, 3 -> 7, 4 -> 7, 8 -> 9, 9 -> 7`, followed by
 `7 -> 3 -> 0` in the near fiber. These are exact three-fiber routes under
 their displayed outer-stock hypotheses. The research does not yet prove

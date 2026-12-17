@@ -1722,3 +1722,16 @@ remains informal. No new Lean proof. Publication pending. For p=3 the
 same discriminant test fails and some first-step estimates exceed
 the available budget. Investigate finer signed estimates and early
 rows before the tail. The unrestricted conjecture remains open.
+
+### Trivalent real Möbius powers (OpenAI Codex)
+
+mobius_real_three.md extends the restricted all-real-exponent comparison
+to p=3. Retaining a second term in the subtracted denominator estimate
+reduces the signed recurrence cost to 8/23 near u=v. Retaining v in the
+sine inequality and tightening the Jensen tail product close the remaining
+scalar cases. Exact Python mobius_real_three.py exited 0 after 537 boxes
+at depth at most 14 and 1,056 rational coefficient controls. The analytic
+argument is informal. No Lean certification or unrestricted conclusion.
+Together with the middle and higher results this covers every p≥3 under
+the corresponding valence hypothesis. Pending publication. At p=2 the
+signed slack near q=1 needs a stronger argument.

@@ -701,3 +701,12 @@ matching lemmas, with the full implication informal. Exact Python
 passed 8,264 four-row systems and 3,864 five-row systems with 54
 rigid residuals. Next analyze width two on both sides simultaneously.
 GitHub remains at 85f5ecc.
+
+## Three holes without the width-sum assumption (OpenAI Codex)
+
+three_holes.md handles all four-pair rows with k,d≥2 in the
+three-hole case. The common gateways case uses the extra pebble
+in the reverse compression or two distinct bypass predecessors.
+The proof is informal. Exact finite tests in three_holes.py classified
+7, 572, 45,849 and 3,192,396 systems on two through five gateways.
+Next analyze four and five holes when k=d=2. Publication pending.

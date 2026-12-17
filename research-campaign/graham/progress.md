@@ -710,3 +710,13 @@ in the reverse compression or two distinct bypass predecessors.
 The proof is informal. Exact finite tests in three_holes.py classified
 7, 572, 45,849 and 3,192,396 systems on two through five gateways.
 Next analyze four and five holes when k=d=2. Publication pending.
+
+## All five-hole cases and two vacant exits (OpenAI Codex)
+
+twin_bypass.md resolves five holes and four holes with two empty
+exits under k,d≥2. The two-bypass construction uses an integral
+flow with one transit unit per occupied site. Exact Python passed
+the common-gateway allocations and 18 mixed multisets. A restricted
+three-exit attempt fails on all 21 multisets. Next use target-layer
+hole information for h=4,b=3. Graph proofs informal. Remote remains
+85f5ecc.

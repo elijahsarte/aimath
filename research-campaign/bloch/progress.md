@@ -1368,3 +1368,24 @@ conjectured-target deficits remain strictly positive. Raw output:
 `/tmp/bloch-dual-expansion.log`. This bounded row-selection search found no
 support addition closing either weak cell; it does not establish global
 optimality over all possible dual supports.
+
+### Pairwise row-support expansion
+
+`section_dual_pair_expand.py` tests whether two new support rows can interact
+to help even when no single row improves the 16x4 frontier. It ranks absent
+base rows by recurrence in the 24 nearest conditional records, takes the top
+four at each endpoint, and checks every unordered pair. Each of the two new
+multipliers is independently chosen from one half, one, or three halves of
+its exact neighbor-median weight. This is 6 pairs times 9 factor pairs, or 54
+exact candidate certificates per endpoint, evaluated sequentially.
+
+The command `python3 -X utf8
+research-campaign/bloch/section_dual_pair_expand.py` exited 0. At endpoint 1
+the row ranking was `(423,22),(397,15),(12,14),(332,13)`; at endpoint 2 it
+was `(396,21),(397,15),(12,14),(333,14)`, where the second coordinate is
+neighbor frequency. No pair strictly improved the starting scores .4486015171821631
+and .448601341251554, respectively; the exact maximum gain at each was zero.
+All resulting scores remain strictly below both endpoint price and target.
+Raw stdout: `/tmp/bloch-dual-pair-expand.log`. This bounded pairwise search
+also finds no closing support extension; it does not rule out larger or
+different supports.

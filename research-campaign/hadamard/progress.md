@@ -1612,3 +1612,15 @@ Exact Python and C++ with an informal coverage argument. No Lean
 certification. Profiles 9 and 14 remain. Next constrain their five
 exceptional rows and columns simultaneously. Publication pending
 after 85f5ecc.
+
+### Signed two-sided corner incidence (OpenAI Codex)
+
+corner_count.py and paired_corner.py passed. Under the earlier
+hypotheses, profiles 9 and 14 have just five exceptional coordinates
+on each side. paired_corner.md enumerates compatible sign patterns
+on their union by splitting ten multiplicities between pairs and
+complements. The two-sided moment test eliminates 29 of 145
+projected types. No further neighbor list has yet been eliminated.
+Informal derivation and exact Python checks. Next test simultaneous
+adjacency equations on this corner. Publication pending after
+85f5ecc.

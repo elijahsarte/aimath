@@ -2321,3 +2321,13 @@ saturated_cross.py passed 14 coefficients per small valence and
 84 uniform coefficients by exact Python. No formal verification.
 Next investigate higher rows using paired tail products.
 Publication pending after 85f5ecc.
+
+### Fourth saturated row down to valence six (OpenAI Codex)
+
+saturated_quartic.md proves informally the sharp n=p+4 row
+for p≥6, down from p≥59, with the same Koebe equality family.
+Transfer the fourth tail to the third derivative and optimize
+the resulting two-tail quadratic pointwise before integration.
+Exact Python passed 166 polynomial coefficients and 4,950 loss
+identities. No Lean verification. Next tighten the fourth tail
+transfer at small valence. Publication pending.

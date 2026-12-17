@@ -969,3 +969,11 @@ checked ShortDetours.lean. Lean 4.37.0-rc1 with warnings fatal and
 standard axioms only. Neither the complete prism argument nor
 the full project verification gate is certified by this check.
 Publication pending after 85f5ecc.
+
+detour_budget.md allows transfers between different exceptional
+branches and paths of up to 2H−1 horizontal edges when H far sites
+are vacant. The short packing can depend on the hole count. Exact
+Python checked 15,200 prices and paired alternatives. DetourBudget.lean
+passed with warnings fatal and standard axioms only on the pinned
+cache. Graph routing remains informal. Next remove the restriction
+on landing at a marked emitter in the small H cases. Remote 85f5ecc.

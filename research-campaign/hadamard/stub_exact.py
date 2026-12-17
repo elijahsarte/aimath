@@ -12,7 +12,8 @@ def allocate(exc,code):
     return tuple(tuple(sorted(sum(parts,()))) for parts in product(*choices))
 
 @lru_cache(8192)
-def realize(exc,base,leaf,lo,hi,masks,target):
+def realize(exc,base,leaf,lo,hi,masks,target,central=None):
+    from ordinary_row import extend
     rows=sorted([(len(allocate(exc,x)),-sum(digits(x)),d,x)
                  for d,values in enumerate((lo,hi)) for x in values if x])
     leaf=tuple(leaf)
@@ -20,7 +21,8 @@ def realize(exc,base,leaf,lo,hi,masks,target):
     @lru_cache(4096)
     def visit(i,free,budget,need,last):
         if i==len(rows):
-            return not any(any(z) for z in budget+need)
+            return (not any(any(z) for z in budget+need) and
+                    (central is None or all(extend(exc,*central,m,()) for m in free)))
         _,_,d,x=rows[i]
         for group in allocate(exc,x):
             if any(budget[d][h]<=0 for h in group):continue
@@ -31,6 +33,7 @@ def realize(exc,base,leaf,lo,hi,masks,target):
             for k,m in enumerate(free):
                 if m==prev or m.bit_count()!=d+2 or m<last:continue
                 prev=m
+                if central and not extend(exc,*central,m,group):continue
                 z=list(need)
                 for h in group:
                     q=tuple(u-(m>>j&1)for j,u in enumerate(need[h]))
@@ -68,7 +71,8 @@ def witnesses(exc,A,leaf,rows,C,S):
                          for i,(s,d)in enumerate(exc)))
     return tuple(out)
 
-def accept(exc,o,w,A,leaf,h,lo,hi):
+def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False):
+    from opposite_slots import slots
     c=w[0]
     for T,variants in patterns(exc,o,w,A,True).items():
         if not viable(*projected(exc,len(lo),A,leaf,h),T):continue
@@ -79,26 +83,29 @@ def accept(exc,o,w,A,leaf,h,lo,hi):
             S=shifts(exc,c,X,A,B)
             for W in solutions(v,lo,hi):
                 if not check(gram(lo,hi),W,intersections(T,c,B)):continue
-                for table in filters(exc,o,w,A)[X,B]:
+                for table,cols in filters(exc,o,w,A,True)[X,B]:
                     C=tuple(z.get(col[2:],0)for z,col in zip(table,W))
                     if not all(C):continue
                     for rows in banks(exc,o,c,T,B,A):
                         if not match(lo,hi,W,rows) or not compatible(exc,A,leaf,rows,C,S):continue
                         base=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
-                        if any(realize(exc,base,leaf,lo,hi,rows,t) for t in witnesses(exc,A,leaf,rows,C,S)):
+                        context=(c,X,cols) if extend_rows else None
+                        if any(realize(exc,base,leaf,lo,hi,rows,t,context)
+                               for t in witnesses(exc,A,leaf,rows,C,S)
+                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2)):
                             return True
     return False
 
-def run(profile):
+def run(profile,extend_rows=False,opposite=False):
     hist=Counter()
     for i,exc,o,dual,graphs,leaf,h,lo,hi in records():
         if i!=profile or not dual:continue
         hist['before']+=1
-        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi)for A in graphs for w in dual))
+        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi,extend_rows,opposite)for A in graphs for w in dual))
         if hist['before']%500==0:print(hist,realize.cache_info(),flush=True)
     print('PASS',profile,hist,realize.cache_info())
 
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]))
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,2 if '--complete' in sys.argv else '--slots' in sys.argv)

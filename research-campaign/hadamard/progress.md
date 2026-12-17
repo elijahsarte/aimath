@@ -1745,3 +1745,15 @@ joint-profile-9 search was stopped before the first 500 lists, so
 only the preceding matching comparison is reported there. Next
 couple these row tests to the same exceptional assignment.
 Publication pending after 85f5ecc.
+
+### Opposite attachment classes (OpenAI Codex)
+
+opposite_slots.md and balanced_slots.md give an exact completion
+test under homogeneous ordinary class capacities. A cyclic allocation
+constructs balanced residual degrees, and within-class edge switches
+prove the necessity of the balancing test. Exact Python controls
+cover 61,002 simple and 2,191,833 bipartite degree sum vectors
+and 800 signed capacity comparisons. The two separate --ordinary
+and --slots profile-14 replays each left 3,441 lists. The stronger
+--complete run is active. Informal argument, no Lean. Next constrain
+the cuts on ordinary graph completions. Publication pending.

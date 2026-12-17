@@ -17,11 +17,11 @@ def signed_groups(exc,base,d):
     return tuple(digits)
 
 @lru_cache(4096)
-def filters(exc,o,w,A):
+def filters(exc,o,w,A,with_masks=False):
     c=w[0]
     out={}
     base=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
-    for X,cols,B,_ in set((X,cols,B,())for X,cols,B,_ in both(exc,o,w,A)):
+    for X,cols,B in {(X,cols,B)for X,cols,B,_ in both(exc,o,w,A)}:
         from isolated_corner import test
         if not test(exc,c,B,X,cols):continue
         C=domain(exc,c,B,X,cols)
@@ -37,7 +37,7 @@ def filters(exc,o,w,A):
                 key=signed_groups(exc,base,p+shift)
                 lookup[key]=lookup.get(key,0)|(1<<p)
             tables.append(lookup)
-        out.setdefault((X,B),[]).append(tuple(tables))
+        out.setdefault((X,B),[]).append((tuple(tables),cols) if with_masks else tuple(tables))
     return out
 
 @lru_cache(32768)

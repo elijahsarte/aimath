@@ -37,3 +37,11 @@ fill and reconstructs all solutions, cross-checking existence with
 the first routine. Among 26,525 trials there are 188 empty sets,
 four singleton sets and 3,981,321 solutions counted across trials.
 No global profile count is reduced by these sample statistics.
+
+## Full assignment comparison
+
+Running python3 -B stub_exact.py 14 --ordinary additionally requires
+an ordinary row solution relative to the actual chosen exceptional
+neighbors, including unattached ordinary rows. This replay retained
+3,441 lists, unchanged from the previous assignment count. It tests
+each row independently inside one common forward and transpose fill.

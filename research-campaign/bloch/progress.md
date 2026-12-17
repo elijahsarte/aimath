@@ -1224,3 +1224,35 @@ finite support searches are completed, but the direct endpoint price
 obstacle and both near-v=1 cells remain open. All reported lower-bound
 values are Python-stage exact computations with decimal display; none is
 a Lean-certified theorem.
+
+### Exact local active-support reoptimization
+
+Starting from the strongest stored conditional supports in the active-row
+audit, `section_dual_rescale.py` searches a rational common scale for all
+active sample-row weights while preserving their indices and extra rows.
+It then searches the currently active nonnegative antipodal multipliers
+over a rational grid and repeats the row-scale search. The first support
+has 147 active and 114 extra rows; the second has 165 and 136. The search
+checks 1,023 exact candidate scores for the first support and 243 for the
+second. Positive rescaling and nonnegative lambdas preserve feasibility;
+`hybrid` replays every candidate from the unchanged support source.
+
+Run `python3 -X utf8 research-campaign/bloch/section_dual_rescale.py` for
+the full bounded search, then
+`python3 -X utf8 research-campaign/bloch/section_dual_rescale.py
+--verify-known` for a short integrity replay. Both commands exited 0.
+The integrity mode checks that source row indices and extra rows are
+unchanged, multipliers are nonnegative, the replayed score is identical,
+and the exact `Fraction` inequalities are strict. At
+`(81/16000,99999/100000)`, scaling the source `(33/4000,99999/100000)` by
+`193/200` raises its exact verifier score from the displayed
+.4486007096226343 to .4486012905114687, a strict gain displayed as
+5.8088883436×10⁻⁷. At `(1/1000,99999/100000)`, scale `99/100` raises the
+score from .4486009455183925 to .4486010049259372, a strict gain of about
+5.94075447×10⁻⁸. In both cases the selected lambda vector equals the
+source vector; the searched lambda changes were not better. Exact checks
+also give `old score < reoptimized score < existing endpoint bound` and
+`reoptimized score < .448602291402`. Thus support reweighting improves
+the certificates but does not close either cell. The printed decimal
+values are only displays; the replay uses fractions and asserts the exact
+inequalities. No external LP package was used and no Lean claim follows.

@@ -52,4 +52,20 @@ theorem joint_capacity (B1 B2 L g1 g2 h1 h2 t1 t2 n : Nat)
 #print axioms half_charge
 #print axioms branch_budget
 #print axioms joint_capacity
+
+/-- A saturated gateway needs at least two incoming tokens to have
+two units of surplus. A token with an alternative in the same branch
+then forces a compensating vacancy at the alternative. -/
+theorem redirect (b t other shared : Nat)
+    (full : b+t ≤ 3) (small : shared ≤ 1)
+    (reroute : shared < t → b+t = 3 → other+1 < 2) :
+    (b+1)/2 + t ≤ 2 ∨ (b+t = 3 ∧ other = 0) := by omega
+
+theorem adaptive_budget (B T g shared : Nat)
+    (full : B+T ≤ g+2)
+    (reroute : shared ≤ 1 → B+T ≤ g+1) :
+    2*B+2*T ≤ 2*(g+1)+shared := by omega
+
+#print axioms redirect
+#print axioms adaptive_budget
 end GatewayCapacity

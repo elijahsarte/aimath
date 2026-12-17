@@ -50,8 +50,8 @@ gateways into branches. Keep every edge between depth three and the
 gateways. Call a branch private if some depth-three vertex reaches only
 this branch. Let k be the number of private branches.
 
-**The exact failing capacity for inward moves is again n−1+k**, with
-this different k. For each first neighbor separately, direct all pairs
+**The failing capacity for inward moves is at most n−1+k**, with
+this different k. Equality holds for one gateway per branch. For each first neighbor separately, direct all pairs
 from every deepest vertex which can reach this branch into it. Choose
 one adjacent gateway there per vertex. We may do this in separate tests
 since failure means every such strategy fails.
@@ -79,3 +79,54 @@ site and each branch having its own gateway, the earlier transversal
 needs five choices, whereas this new k is zero. The sufficient prism
 gap drops from four to three. Both results are available for each
 graph and one can use the smaller k. Graph arguments remain informal.
+
+## Exact capacity with every shortest path available
+
+OpenAI Codex. Informal theorem. Let r have eccentricity three. Let K
+count the distinct first neighbors of r lying on a **unique shortest
+path** from some depth-three vertex to r, meaning uniqueness for that
+vertex. Then the maximum failing W for all distance-decreasing routes
+is exactly n−1+K. Pairs from one site may take different routes.
+
+For the lower bound start with one pebble per nonroot vertex. For each
+counted neighbor remove its pebble and raise one witnessing depth-three
+site to five. Its two outputs are forced along the unique path. They
+combine with one at the gateway, yielding just one at the empty neighbor.
+There are no other pairs that could help. Net gain is one per neighbor.
+
+For the upper bound first send all available pairs from deepest sites
+having a multi-neighbor gateway to one such gateway each. Freeze these
+choices. Each multi-neighbor gateway can emit at most one. If it can,
+it blocks all its first neighbors, which must be empty. Those sets are
+disjoint. Relative to one per gateway, their total surplus including
+incoming tokens is at most twice the number of emitters by local_budget.
+Charge this against the blocked first neighbors, at least two apiece.
+
+The remaining gateways each belong to just one branch. Every remaining
+deepest site either reaches multiple branches (shared), or reaches
+just one (local). For each branch separately test a routing sending all
+its available local and shared tokens there, choosing any eligible
+gateway per token. Let B be the sum of gateway ceiling weights and the
+first neighbor stock, g the number of these gateways, T the total tokens,
+and J the shared tokens among them. A blocked branch satisfies B+T≤g
+because no gateway can emit in addition to the fixed multi-neighbor
+output and the first neighbor is empty. Every other branch satisfies
+B+T≤g+2 as before. Allow that bound at the K counted branches.
+
+At an uncounted branch we claim B+T−J/2≤g+1. For J≥2 this follows
+immediately. Otherwise if B+T=g+2, the unique emitter has to contribute
+three, all other gateways one, and the first neighbor zero. The emitter
+therefore contains exactly three pebbles after receiving, at least two
+of them incoming. At most one is shared. A local token can be redirected
+to another gateway in this same branch by absence of a unique shortest
+path. That other gateway has one pebble already. After redirection both
+gateways emit, solving at r, a contradiction. This also explains the
+correction to the preceding fixed-branch equality claim. One deepest
+site with two choices in the same branch can split a pair of tokens.
+
+Sum the inequalities. Each shared token is charged at least twice at
+half weight, and each local token once in full. Blocked branches pay
+for the multi-neighbor surplus. Adding the singleton allowance per
+deepest vertex proves the bound. As a consequence the same prism
+criterion holds with gap max(3,K−1). This theorem concerns inward
+routes. A general graph might also admit useful outward moves.

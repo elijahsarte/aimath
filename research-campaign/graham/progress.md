@@ -485,7 +485,7 @@ of the deepest vertices during routing.
 ### Dual route choices (OpenAI Codex)
 
 Keeping every depth-three choice and fixing one first neighbor per
-gateway gives failure capacity n−1 plus the number of branches with a
+gateway bounds failure capacity above by n−1 plus the number of branches with a
 private depth-three site. See gateway_capacity.md. Branches without
 private sites need only half of the incoming charge. GatewayCapacity.lean
 now checks half_charge, branch_budget and joint_capacity with standard
@@ -493,3 +493,18 @@ axioms and warnings fatal. The combinatorial reduction is informal.
 branch_capacity.py verified all 956 one-gateway-per-branch profiles
 through four branches and three deepest sites. The bound improved on
 the best fixed tree in 608 cases. GitHub write access still unavailable.
+
+### Shortest-path uniqueness controls depth-three capacity (OpenAI Codex)
+
+Corrected the earlier equality claim for fixed branches with multiple
+gateways. Two tokens split between two singleton gateways at a common
+first neighbor defeat the proposed lower witness. The earlier upper
+bound survives. The unrestricted inward version has exact failing
+capacity n−1+K, counting first neighbors on a unique shortest path
+from some depth-three site. See gateway_capacity.md. The proof is
+informal, with redirect and adaptive_budget checked separately in
+Lean 4.37.0-rc1 under the same strict settings. Exact adaptive_capacity.py
+matched all 280 networks of two first neighbors, three gateways and
+two deepest sites, including 187 with a multi-branch site. The remaining
+question is whether this bound also yields cheaper successful packets
+at smaller p. Pending GitHub publication.

@@ -1171,3 +1171,56 @@ exact fractions. A fresh LP search could not run because this
 workspace lacks NumPy, SciPy, and standalone HiGHS/GLPK/CBC executables;
 no packages were installed and no environment was recreated. The stored
 dual-mixture replay is exact Python evidence, and both cells remain open.
+
+### Exact dual linearity and active-support audit
+
+For a fixed endpoint and fixed linear primal/dual system, the feasible
+dual set is convex. If `y_i` are feasible dual vectors and
+`α_i≥0`, `Σα_i=1`, then `y=Σα_i y_i` is feasible and its exact dual
+objective satisfies
+
+    c·y = Σ α_i(c·y_i) ≤ max_i(c·y_i).
+
+Thus mixtures cannot beat the optimum over the entire feasible set. This
+linearity statement does not apply to the numerical score returned by
+`hybrid`: that verifier first groups coincident sample normals, uses a
+nonlinear outward norm bound for each group, and adds a residual penalty.
+Those operations can make a mixture's *verified lower bound* stronger
+than each constituent's verifier bound. At the first weak endpoint the
+equal-pair certificate raises the best individual transplanted score
+.4486007096226343 to .44860152211969756, so claiming mixture monotonicity
+for verifier scores would be false. Neither exact linearity nor these
+stored finite searches prove the optimum over all feasible duals.
+
+Run `python3 -X utf8 research-campaign/bloch/section_plain_transplants.py`.
+It evaluates the 128 nearest of 1,916 stored unconditional point duals
+at each weak endpoint using exact `point_lower52` arithmetic. The code
+compares the resulting `Fraction` directly against the rational target;
+the reported `exact margin sign` is `False` at both endpoints, while
+decimals are display conversions. At `(81/16000,99999/100000)` the best is
+.44832802092303564, from donor `(81/16000,189999/200000)` with 171 active
+rows and 158 extra rows. At `(1/1000,99999/100000)` the best is
+.4481274456939704, from donor `(3/2000,99999/100000)` with 387 active
+rows and 387 extra rows. Both are far below their existing endpoint
+prices, so these unconditional supports are poorly conditioned under
+the transplant.
+
+Run `python3 -X utf8 research-campaign/bloch/section_support_audit.py`.
+This inspects all 174 conditional duals exactly at each endpoint.
+The top-ten active-row supports at the first endpoint have empty common
+intersection and union size 1,089; their mean active-row count is 154.
+At the second endpoint the common intersection is one row and the union
+has 889 rows; their mean active-row count is 157. The strongest source
+records are `(33/4000,99999/100000)` with 147 active and 114 extra rows,
+and `(1/1000,1/2)` with 165 active and 136 extra rows. Their transplanted
+scores remain below .448600946. This support variation is evidence
+against a single rigid active pattern, not a proof that no endpoint dual
+exists.
+
+No rational endpoint LP was run: this Python environment has no
+NumPy/SciPy and no standalone LP solver, and the existing exploratory
+LP scripts import NumPy. No dependencies were installed. The exact
+finite support searches are completed, but the direct endpoint price
+obstacle and both near-v=1 cells remain open. All reported lower-bound
+values are Python-stage exact computations with decimal display; none is
+a Lean-certified theorem.

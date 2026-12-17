@@ -2339,3 +2339,12 @@ frequency-dependent transfer of the fourth tail and joint low
 coefficients. Python passed 40 polynomial coefficients and every
 frequency comparison. Analytic proof informal. Next improve the
 low-frequency derivative coupling at p=4. Publication pending.
+
+### Valence four, row eight (OpenAI Codex)
+
+saturated_eight.md gives the sharp bound 330 and equality case
+for F=z⁴+O(z⁵) at most four-valent. Keep the degree-three upper
+weight surplus and exact fourth and fifth cubic tail entries.
+A four-variable Hermitian form passes via all leading minors.
+Exact Python 114 rational coefficients. Informal proof. Remaining
+saturated fourth-row valences are 2 and 3. Publication pending.

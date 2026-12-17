@@ -818,3 +818,11 @@ the two-gateway case two disjoint prefixes handle a shared vacancy.
 one_exit.py checked 24,788 multisets across ground sets of size
 two through five. Informal argument. Next allow a common vacant
 gateway in some rows. Publication pending after 85f5ecc.
+
+## Live matching with a vacant gateway (OpenAI Codex)
+
+live_matching.md relaxes the preceding step to two gateways, of
+which one can be empty. Only the common pair a,w remains for one
+empty exit. live_matching.py checked all 15 reduced systems and
+49 mixed assignments. No Lean claim. Next resolve this last case
+where the available single delivery costs seven. Publication pending.

@@ -1539,6 +1539,14 @@ finite prefix through m=11; it does not address any m≥12 and is not a complete
 p=11 phase-cover result. Reproduce from the Goldman directory with
 `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,11))'`.
 
+The next isolated entry `finite_degree(11,13)` also exited 0 at `nice 19`:
+7 exact rational cover leaves, maximum subdivision depth 4, in 4.04 seconds.
+This is an isolated m=13 certificate; m=12 and intervening higher degrees are
+not implied by this run (m=12 has its separate entry below), and no full p=11
+range is claimed. Reproduce with
+`python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,13))'`
+from the Goldman directory.
+
 The next exact entry `finite_degree(11,12)` also exited 0 at `nice 19`, with
 7 rational leaves and depth 4. The checked p=11 finite prefix now extends
 through m=12 (m=2..10 counts above, m=11: 6 leaves/depth 4, m=12: 7/depth 4).

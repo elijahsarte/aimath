@@ -43,6 +43,12 @@ def replay():
                 setups.append((i,r,order,[(a,b) for a,adj in enumerate(fixed)for b in adj if a<b]))
                 tasks.append([len(tasks),node(cells),count,*reduced(order,r,fixed)])
     assert number=={15:61545057,19:144377934,20:54161120}
+    replay_tasks(tasks,setups,number)
+
+
+def replay_tasks(tasks,setups,number):
+    assert __debug__ and len(tasks)==len(setups)
+    assert sum(t[2] for t in tasks)==sum(number.values())
     data=''.join(' '.join(map(str,row))+'\n' for row in [[len(dag)],*dag,*tasks])
     print(len(tasks),len(dag),number,flush=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -54,6 +60,7 @@ def replay():
         from shape_four import solve
         from math import isqrt
         singular=Counter()
+        square_cases=[]
         misses=0
         prefixes=set()
         for line in lines:
@@ -77,13 +84,17 @@ def replay():
                         R[a][b]=R[b][a]=3
                     x,D=solve(R,r)
                     if sum(a*b for a,b in zip(r,x))==23*D:
-                        singular[i,D]+=1
-                        if isqrt(D)**2==D: print('square',number,r,graph,flush=True)
+                        if i==18 and isqrt(D)**2==D:
+                            from mid_square import reject
+                            square_cases.append(reject(R,r))
+                        else:
+                            singular[i,D]+=1
             assert misses>before
-        print('independent fallback',misses,singular,flush=True)
+        print('independent fallback',misses,sum(singular.values()),square_cases,flush=True)
         assert all(isqrt(D)**2!=D for i,D in singular)
         assert [list(map(int,line.split())) for line in lines if not line.startswith('check ')]==[[i,t[2]]for i,t in enumerate(tasks)]
     print('PASS',len(tasks),len(dag),sum(t[2]for t in tasks))
+    return square_cases
 
 
 if __name__=='__main__':replay()

@@ -1599,3 +1599,16 @@ unpruned graph outputs to 85,153,928,671. See fixed_orbits.md.
 This is an informal argument with exact counts, independent of the
 pricing and dual filters. Next combine all three on profile 18.
 Publication pending.
+
+### Profile 18 excluded at 30 edges (OpenAI Codex)
+
+mid_replay.py 0 72 passed all 514,665,654 recursive outputs after
+dual tests, symmetry reduction and pricing. In 1,257 independently
+reconstructed cases, three projected singularities had square
+determinant. mid_square.py checked that each admits only 55 sign
+columns satisfying the norm and row-sum identities, with no 23
+mutually orthogonal in the inverse Gram form. See mid30.md.
+Exact Python and C++ with an informal coverage argument. No Lean
+certification. Profiles 9 and 14 remain. Next constrain their five
+exceptional rows and columns simultaneously. Publication pending
+after 85f5ecc.

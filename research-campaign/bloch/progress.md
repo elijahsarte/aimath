@@ -1931,3 +1931,14 @@ At this level the previous complementary strip comparison left two
 intervals at t≥31/80. The prior joint conditional .44864 is unchanged.
 No Lean claim. Next reprice the upper rim using new dual rows.
 Publication pending following local commit 2d36328.
+
+OpenAI Codex. The joint conditional endpoint is now .448705.
+The combined angular replay python3 -B inverse_rim.py exited 0.
+Both previous residual strip intervals are covered by one larger
+rectangle using two new angular prices at v=.95. This rectangle
+alone works through .44916. The remaining 904 interior cells outside
+the band passed with unresolved counts 29,28,10,5,0. The shifted
+branch uses inverse_extended.py at the same endpoint. Exact Python
+comparisons and informal analytic deduction only. Next seek new
+derivative disk constraints at the near-binding shifted samples.
+Publication pending.

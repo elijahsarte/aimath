@@ -26,3 +26,32 @@ branch alone permits .448705 with target center .115i.
 The complete joint endpoint also requires the complementary
 angular branch. This is an informal reduction with exact rational
 checks on the displayed witnesses. No Lean certification is claimed.
+
+## Closing the rim
+
+At the matched threshold .448705 the original interpolation test
+of inverse_stationary_cover.py leaves two adjacent strip intervals
+from 31/80 to 2/5. Their vertical parameter v lies between .974995
+and 1. Replace both intervals at once using a larger rectangle
+with v between .95 and 1. At v=.95 the two endpoint prices of the
+horizontal interval are recomputed by point_lower52, using the
+nonnegative dual coefficients of inverse_rim.json in units 10⁻¹⁴.
+Only the original sample directions and coefficient inequalities
+are needed here. The antipodal multipliers at the two corners are zero.
+To generate proposals from scratch use inverse_rim.generate in a
+copy without the JSON file. No optimizer is needed for verification.
+
+For a vertical threshold A≤.44916, the price is at least A on
+v=1. Let M be the vertical curvature cap from moving.envelope.
+The new horizontal lower bound at .95, including the horizontal
+curvature penalty, is at least .44916+M·.05²/2. Thus interpolation
+over the whole interval leaves at least A. The same method of
+rotating the configuration as in moving.py applies because a
+horizontal lower bound holds at every common orientation.
+
+The argument still uses inverse_band.band for the left edge
+and inverse_stationary_cover.strip on the remaining strips. The
+904 interior cells outside the band use the previous repricing
+and two-sided bridge checks with the new threshold. This gives
+a joint conditional bound .448705 under the hypotheses stated
+in inverse_stationary.md.

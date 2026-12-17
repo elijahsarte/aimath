@@ -544,3 +544,18 @@ with 200,020 representative five-colorings. It added 60 baseline and 145
 extended critical-deletion exclusions, preserved 526 critical deletions, and
 checked 220,008 independent cut rows. No Lean promotion occurred; four
 profiles and subsequent verifier phases are still pending.
+
+R55 and R56 then passed, advancing the order-twelve quintic coverage to 19/21
+profiles. R56 added 1,936,116 graph configurations and 1,199,711,960
+fixed-component labeled instances, with 325,979 representative five-colorings.
+Its star-recovery replay recorded 699 ordinary deletion recoveries and 526
+critical deletions preserved. These are exact partial Python checks under the
+script's stated premises; the full verifier remains active and later phases
+are not completed.
+
+R57 also passed, still at 19/21 quintic profiles. Its emitted counters report
+8,250,074 configurations, 943,375 representative five-colorings, 24,798
+component swaps, 102,404 star-injection comparisons, and 3,433 least Hall
+obstructions. This is another intermediate exact Python checkpoint, not full
+gate completion or Lean certification. The order-twelve profiles and all later
+verifier phases remain unfinished.

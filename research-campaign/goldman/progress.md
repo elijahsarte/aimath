@@ -2181,3 +2181,15 @@ arcs. Includes an explicit weighted Taylor criterion around
 Koebe powers. Python checked 8,125 phase systems and 1,390
 coefficient rows. Informal proof. No unrestricted conclusion
 or Lean verification. Publication pending.
+
+### Polynomial uniformization from two extrema (OpenAI Codex)
+
+strip_lift.md removes the order-p assumption for a partial
+conclusion. Two simple boundary modulus extrema on an exhaustion
+about possibly moving centers give a polynomial lift of degree at
+most p. Attach the missing angular intervals and power caps and
+uniformize the resulting sphere. Thus previous polynomial-lift
+Goodman rows apply, including the first two for every p. Python
+passed 80,080 sheet counts and 272 ramification ledgers.
+Uniformization is informal. Next consider more than two extrema
+and possible topological obstructions. Publication pending.

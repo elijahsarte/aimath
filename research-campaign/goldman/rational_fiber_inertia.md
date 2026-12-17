@@ -407,3 +407,37 @@ verification is claimed. The disk condition can be vacuous when its
 radius is nonpositive or the pivot conditions fail, and the continuum
 of targets still needs reduction before this becomes a finite global
 coefficient theorem.
+
+## Four-target exclusion for Gaussian-rational endpoints
+
+A small exact target grid already gives a nontrivial finite union of
+excluded disks for nonsymmetric complex endpoint data. Fix
+
+    (u,v,x,y) = (-1, -1/2+i, 1/2-i/2, 1+i/2)
+
+and test the four Gaussian-rational targets below. For each target the
+pivot conditions `A<0`, `Delta>0` hold, so 2-valence requires `w` to
+lie outside the indicated open disk.
+
+| `lambda` | center in the `w`-plane | radius squared |
+| --- | --- | --- |
+| `-1/4-i/2` | `8/3-i/3` | `5/144` |
+| `-1/4-i/4` | `77/18-37i/18` | `169/648` |
+| `1/4-3i/4` | `3/2+i/2` | `1/40` |
+| `1/4-i/2` | `164/75+97i/75` | `7921/18000` |
+
+The four disks are pairwise disjoint. Thus the finite-target necessary
+condition is the complement of their union in the complex `w` plane.
+Each disk center, used as `a_{n-2}`, makes the corresponding full
+three-by-three block have three negative eigenvalues. The value `w=0`
+lies outside all four disks, so this finite target grid does not rule it
+out; it also does not certify that the corresponding polynomial is
+2-valent.
+
+`rational_fiber_cubic_region.py` reproduces the disk centers and radii
+with exact fractions, checks pairwise disjointness by rational upper
+bounds for the radii, and compares each block to the full coefficient
+kernel. It passes four center witnesses and the outside point. This is
+a finite-target necessary condition for one Gaussian-rational endpoint
+tuple. A useful universal reduction of target space or a general closed
+form for the intersection remains open.

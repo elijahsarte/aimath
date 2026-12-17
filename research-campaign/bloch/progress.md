@@ -1389,3 +1389,46 @@ All resulting scores remain strictly below both endpoint price and target.
 Raw stdout: `/tmp/bloch-dual-pair-expand.log`. This bounded pairwise search
 also finds no closing support extension; it does not rule out larger or
 different supports.
+
+### Residual-directed exact support selection
+
+`section_dual_residual_guided.py` ranks new rows using the current fixed-point
+residual rather than only the frequency of rows in neighboring supports. It
+reconstructs the 16x4 candidate's integer residual exactly, computes rational
+inner products with each absent base-row feature, selects the eight strongest
+negative-correlation rows, and tests three rational weights around the
+least-squares cancellation center. For each center the script caps the weight
+at four times the exact neighbor median; tested factors are `1/2, 1, 3/2`.
+Every candidate score is then replayed by `hybrid` with exact arithmetic.
+
+`python3 -X utf8 research-campaign/bloch/section_dual_residual_guided.py`
+exited 0. At `(81/16000,99999/100000)`, adding row 342 at one half of center
+`3226147/625000000000000` (the neighbor median is
+`3226147/2500000000000000`) gives a strictly positive exact gain, displayed
+as 6.452331972745605×10⁻¹⁰. The resulting score is .4486015178273963. At
+`(1/1000,99999/100000)`, row 278 at three halves of center
+`6021689/625000000000000` gives a strictly positive exact gain, displayed as
+5.090142260333187×10⁻⁸; the result is .4486013921529766. Both exact replay
+assertions retain strict deficits to the existing endpoint price and target.
+The certificates improve at both endpoints but close neither weak cell.
+Raw stdout, including exact Fraction gains, is
+`/tmp/bloch-dual-residual-guided.log`. This remains a bounded Python search,
+not a proof of optimality or a Lean-certified result.
+
+### Moment-preserving dual-weight exchange
+
+`section_dual_moment_nullspace.py` forms exact rational feature vectors for
+the current dual support, including total mass and the real/imaginary moments
+through degree 12. Exact RREF gives a feasible exchange nullspace; each
+tested direction preserves every listed moment exactly and stays
+nonnegative up to its boundary step. At `(81/16000,99999/100000)`, the
+support has 147 rows and the 23 constraints have rank 23, leaving a
+124-dimensional nullspace. At `(1/1000,99999/100000)`, the support has 165
+rows, the rank remains 23, and the nullspace dimension is 142. The script
+tests up to four feasible cost-descent directions at each endpoint by
+replaying the exact hybrid verifier. The exact replay exits 0; none of the
+tested exchanges improves the verifier score, and both best scores remain
+strictly below endpoint price and target. This is a bounded search within
+the chosen moment-preserving directions, not a global optimality result.
+The output now reports concise decimal and bit-length diagnostics while
+retaining exact equality, positivity, and score assertions in the replay.

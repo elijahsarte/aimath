@@ -846,3 +846,14 @@ allows a transfer at the last predecessor even with three vacant
 far sources counted with repetition. Python checked 117 local
 hole/predecessor cases. Informal proof. Next handle four far
 tokens with some rows restricted to a single exit. GitHub pending.
+
+## Three holes with no exit multiplicity bound (OpenAI Codex)
+
+two_exit_width.md closes the h=3 test for eccentricity at most
+three with two gateways per far source. The Python classification
+of 1,139 ordered equality patterns checks 835 direct successes,
+98 vertical exclusions and a four-family reduction for 206 cases.
+The final routing argument is informal. With these assumptions
+h≤3 is settled in the prism test. The upper-hole bound still needs
+control of the single-exit term K. Next extend the h=4 cases and
+investigate adaptive assignment there. Publication pending.

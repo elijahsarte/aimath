@@ -2331,3 +2331,11 @@ the resulting two-tail quadratic pointwise before integration.
 Exact Python passed 166 polynomial coefficients and 4,950 loss
 identities. No Lean verification. Next tighten the fourth tail
 transfer at small valence. Publication pending.
+
+### Fourth saturated row at p=5 (OpenAI Codex)
+
+saturated_five.md gives the sharp bound 715 at valence five via
+frequency-dependent transfer of the fourth tail and joint low
+coefficients. Python passed 40 polynomial coefficients and every
+frequency comparison. Analytic proof informal. Next improve the
+low-frequency derivative coupling at p=4. Publication pending.

@@ -948,3 +948,40 @@ colorings and 7,614,893,847,960 labeled cases. Adding 127,164,060
 gives 1,258,834,604 configurations with 27/29 complete under the
 same premises. No Lean certification. Next 3444 and 44444. Publication
 pending after 85f5ecc.
+
+## All 29 quintic profiles at order 13 (OpenAI Codex)
+
+The separate triple_three.py cut replay finished both strata and
+matched all 6,380,759 representative colorings. major_orbits.py
+3444 finished six strata with 29,887,601 orbits, 25,959,346,158,060
+labeled cases and 419,253,821 configurations including 70 strict
+overfull. The 44444 run finished eleven strata with 32,459,050
+orbits, 6,956,816,112,540 labeled cases and 330,360,920 configurations
+including 97 strict overfull. These are exact Python and C++ checks.
+
+python3 -B final_ledger.py reconciled the R87 extension and all nine
+remaining profiles against fresh counts. It checks incidence and
+Burnside totals and classifies disconnected strict exceptions. The
+coloring and witness counts are inputs from the separate full replays.
+Every component contains a major vertex by the adjacency restrictions
+and therefore has at least six vertices. A disconnected graph splits
+6+7. Only the whole seven-side can itself be strict overfull in either
+component by simplicity and the degree bound. Any witness crossing
+both components requires this seven-side to be strict. For total
+missing degree D and missing degree d on the six-side this means
+D−d≤3 by handshake. Enumerate the low subset there. No fixed edge
+may cross. Assign zero-mask majors by a binomial choice and multiply
+the two independent labeled degree counts. Uniqueness of the six-side
+prevents double counting.
+
+Under the earlier reduction hypotheses all 29 profiles now account
+for 2,008,449,345 configurations. There are 2,008,448,687 covered
+by colorings and 658 by strict witnesses, of which 39 are disconnected
+and 619 connected. The latter split as 490,66,63 on 334,3444,44444.
+These are counts in the existing sorted-mask convention. This does
+not address larger orders or the general conjecture. QuinticShore.lean
+passed targeted Lean 4.37.0-rc1 with fatal warnings and only standard
+axioms on four arithmetic lemmas for the component and cut arguments.
+Neither the census nor the reduction is certified by those lemmas.
+Next study the connected cuts and the remaining order-14 requirements.
+GitHub pending after 85f5ecc.

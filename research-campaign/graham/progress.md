@@ -283,3 +283,27 @@ then its output split into one packet per target cell and the legal paths
 combined by Produces.sum. Overlap between paths is allowed. Lean 4.37.0-rc1
 rechecked both distance theorems with warnings fatal and only propext,
 Classical.choice, Quot.sound in both axiom reports.
+
+### Mixed-layer remainder obstruction
+
+OpenAI Codex. Suppose G and H have sufficient bounds p≥1 and q and a
+configuration of mass at least pq fails at (r,t). Write c_i=C(r,i),
+M_i for the mass in layer i, and A_i=M_i+(p−1)c_i. Then
+
+    Σ_i (A_i mod p) ≥ p + (p−1) Σ_i c_i.
+
+Indeed, split arbitrary supplies of size pd into d packets of size p,
+and solve them independently. Counting pebbles already at r at full credit
+gives floor(A_i/p) deliveries from layer i. The sum of these must be less
+than q, since otherwise H completes the delivery. Subtraction gives the
+bound. Each nonzero remainder contributes at most p−1. Consequently at
+least 2+Σ_i c_i layers must have a nonzero remainder. In particular a
+two-layer failure at this mass has no pebbles in the target column, and
+both layer masses are nonmultiples of p.
+
+Lean 4.37.0-rc1 checked FiberRemainders.lean with warnings fatal, importing
+the shared cached LinearDemands and its project prerequisites. Their source
+digests match the sibling Graham checkout. Both unsolved_remainder and
+unsolved_active_layers report only propext, Classical.choice, Quot.sound.
+This is a targeted proof of necessary conditions. The full project gate
+has not been rerun. Publication is pending.

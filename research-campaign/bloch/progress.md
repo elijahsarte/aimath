@@ -1114,3 +1114,54 @@ not close the rightmost weak corner: the best estimate was
 4.56e-10. The endpoint value was assembled from exact weighted,
 analytic, and tangent bounds and the exact interval third-derivative
 cap.
+
+### Fourth-order near-v=1 bridge and exact dual mixtures
+
+The fixed-rotation projection has the corrected cubic endpoint term
+`|h'''(0)| ≤ (4/3) v(1−v²) P3`; it is generally nonzero. If `|h''''|≤L`
+on `[0,a]`, Taylor's formula for `q(t)=(h(t)−h(0))/t²` gives
+`|q'(t)| ≤ |h'''(0)|/6 + Lt/12`. Thus, for `h(0)≥A` and `h(a)≥B`,
+
+    h(t) ≥ A + (B−A)t²/a²
+           − |h'''(0)| t²(a−t)/6 − L t²(a²−t²)/24.
+
+`section_fourth_frontier.py` implements exact rational interval Taylor
+jets for both weights through order four and interval formulas for the
+relative phase derivatives through order four. It computes `P4` from
+the Parseval coefficient sum
+`R² ((1−ρ²)⁻²−1) Σ k⁸(R/ρ)^(2k)/(k+1)²`, using `N=48` and the geometric
+tail ratio `(R/ρ)²(49/48)^6`; the minimum over the four rational radii
+`.78,.82,.86,.9` is used. The replay splits each of the two weak section-1
+rectangles into six `v` bands and two `t` intervals, for 24 exact local
+boxes. It tests 32 rational anchors per box on the first rectangle and
+30 per box on the second, 744 anchor checks total. It uses stored point prices and the exact vertical interval
+interpolation for `B`, plus the exact cubic endpoint bound and fourth
+derivative cap.
+
+The replay command is `python3 -X utf8
+research-campaign/bloch/section_fourth_frontier.py`. It exits 0 but does
+not close the cells. The most favorable last-band floors for the first
+rectangle are .4486022913532474 and .44860229131543733, respectively on
+`t∈[1/2000,3/4000]` and `[3/4000,1/1000]`; both remain below
+.448602291402. For the second rectangle the corresponding floors are
+.4486022896052893 and .4486022891675757, with deficits about
+1.80×10⁻⁹ and 2.23×10⁻⁹. On those narrow bands the fourth caps are
+about .46–.56 and the cubic-at-zero caps about .00246, so the remaining
+loss is dominated by the low anchor value `B`, especially for the second
+rectangle. Broader `v` bands are weaker. These are Python exact-rational
+interval checks, not Lean results; the underlying analytic bounds remain
+informal.
+
+`section_dual_mix.py` separately tests all 174 stored conditional duals
+transplanted to each weak near-v=1 endpoint, then exact convex mixtures
+of the strongest 12 pairs and a tenths grid on the strongest eight.
+For `(81/16000,99999/100000)`, the best individual, equal-pair and
+tenths-pair values are .4486007096226343, .44860152211969756 and
+.44860178165990916. For `(1/1000,99999/100000)` they are
+.4486009455183925, .4486009065858065 and .44860093774892584. Each value
+comes from exact `hybrid` replay after rationally merging duplicate row
+indices and averaging the nonnegative antipodal multipliers. None beats
+the existing point bounds. A fresh LP search could not run because this
+workspace lacks NumPy, SciPy, and standalone HiGHS/GLPK/CBC executables;
+no packages were installed and no environment was recreated. The stored
+dual-mixture replay is exact Python evidence, and both cells remain open.

@@ -251,3 +251,26 @@ installed elan directory added to `PATH`, the full
 `python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
 run reached its final potential-check report with no traceback. This verifies
 the local finite certificates and harness, not the external graph proof.
+
+### Exact cost of transporting a single layer
+
+OpenAI Codex. The standalone Lean theorem
+`Pebbling.singleLayer_distance_iff` in `LayerProjection.lean` proves that
+with all supply C on layer i of G □ H, producing k at (r,j) is equivalent
+to producing 2^dist(i,j) k at r in G. H is finite and connected. G need
+not be connected. For necessity, weight layer a by 2^dist(i,a). A move
+within a layer projects to that many parallel moves in G. A move between
+layers can only discard projected supply, by the distance triangle
+inequality. Sufficiency lifts the production sequence and then transports
+the packet along a shortest walk. Thus even a sequence using arbitrary
+detours through the second factor cannot improve this single-layer cost.
+The equivalence does not settle distributed supplies.
+
+Lean 4.37.0-rc1 checked this file with -DwarningAsError=true using the
+shared compiled packages and cached Pebbling.olean from graham-research.
+The two Pebbling.lean source files have identical SHA-256
+0451a28923264da1e1fef9f49fcf433d8dcba5848550ff18b45543184ff65ba9.
+The theorem reports only propext, Classical.choice and Quot.sound.
+This targeted result is separate from the full project audit and the
+external counterexample. The interrupted sibling Python rerun has no
+recorded exit status. Publication is pending after remote 9db1031.

@@ -329,3 +329,21 @@ PATH and ELAN_HOME=/workspaces/.lean-dashboard/elan. Existing certificates
 were reused. The final report verified 23,548 local potential cases and
 7,722 six-cycle placements. This covers the local Python gate. The new
 standalone Lean theorems were checked separately as described above.
+
+### Walk savings (OpenAI Codex)
+
+For mass at least pq, let k(i,x) disjoint packets of size c(x)=2^length
+follow a chosen G-walk from x to r inside layer i. The new Lean theorem
+unsolved_walk_savings shows that failure requires
+
+    p + p Σ k(i,x) ≤ Σ c(x) k(i,x) + |I|(p−1).
+
+The proof constructs the joint delivery, retaining every unused pebble,
+then applies the partial budget. If p>0 and each used packet costs at most
+p/2, unsolved_half_cost gives Σ k + 2 < 2|I|. In particular with two
+layers, two such packets suffice even in one layer, even from one stack.
+Choosing shortest paths and maximal counts tests all vertices within
+that cost cutoff. This does not bound the remaining expensive stacks.
+Lean 4.37.0-rc1 checked FiberRemainders.lean with warnings fatal, only
+propext, Classical.choice and Quot.sound. Standalone check only. GitHub
+write access remains unavailable after remote 9db1031.

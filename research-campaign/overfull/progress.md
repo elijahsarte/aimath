@@ -509,5 +509,5 @@ graph configurations and 488,256,690 fixed-component labeled instances with
 independent demand vectors, 1,887,048 direct subset rows and 289 independent
 tight-factorization controls. This completes the script's degree-five
 computational coverage through order eleven, conditional on its Vizing
-premises and not Lean-certified. The exact verifier has advanced to order
--twelve quintic profiles; that phase remains incomplete.
+premises and not Lean-certified. The exact verifier has advanced to the
+twelve-vertex quintic phase; that phase remains incomplete.

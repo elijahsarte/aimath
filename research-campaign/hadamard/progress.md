@@ -1420,3 +1420,26 @@ resolution, without choosing complete center neighborhoods. The full
 degree profiles and simultaneous sign margins, then walk constraints on
 these 306 matrices. This is an informal reduction with exact finite
 checks. No Lean certification or publication claim.
+
+### Edge projections at 28 edges (OpenAI Codex)
+
+The previous 306-matrix checkpoint reached GitHub in caaf203.
+Exact Python regeneration of label_pair28.json passed. Separate
+opposite sign-column budgets prune only 12 of 2,541 pairs. The walk
+chord test with graphical constraints eliminates three profiles and
+retains 4,320 neighbor lists over 179 matrices. A new two-sided Gram
+comparison by projecting unsigned and signed edge incidences onto
+type pairs leaves 234 lists over just 33 matrices. See label_pair28.md.
+Informal deductions with exact Python, no new Lean verification.
+GitHub publication pending. The 28-edge two-center case remains open.
+
+Quantitative slack from rearranging the endpoint values of both
+inverse solves further reduces the count to 173 lists on 30 matrices.
+The sign tests on individual rows then remove none. Next refine
+degree-one vertices by parent class and attack the remaining adjacency
+choices within the large class of degree-three vertices.
+
+Leaf and center refinements reproduced in Python. Of 173 neighbor
+lists, 160 survive the leaf test. After fixing both center neighborhoods
+136 choices remain from 130 lists. It now suffices to enumerate the
+internal graph on the 12 or 13 degree-three vertices of type 4.

@@ -494,3 +494,10 @@ quintic phase has started: its first two profiles cover 10,095 and 42,205
 graphs, respectively, including 25,439,400 and 107,733,360 independently
 counted labeled instances, all explicitly five-colored. That phase remains
 incomplete.
+
+R45 passed for 15 of 17 order-eleven quintic degree profiles: 374,786 graph
+configurations and 1,317,868,290 fixed-profile labeled instances were covered
+with 35,723 representative five-colorings. The phase also completed 324
+additional nested-budget exclusions and 434 independent demand tests. This
+remains partial order-eleven coverage and is not Lean-certified; two profiles
+and later verifier sections remain in progress.

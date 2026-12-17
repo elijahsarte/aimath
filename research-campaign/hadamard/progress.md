@@ -1636,3 +1636,15 @@ Python with 1,200 subset, 600 feasibility, 2,500 identity and
 720 leaf comparisons in transfer_audit.py and leaves_audit.py.
 Graph argument informal, no Lean. Next require shared ordinary
 neighbor assignments. Publication pending after 85f5ecc.
+
+### Isolated signs constrain the opposite graph (OpenAI Codex)
+
+isolated_corner.md proves the full signed degree split generated
+by an isolated row of label two. Graphical realizability of this
+split alone gave no further reduction after corner transfer.
+Enforcing its leaf restrictions inside the adjacency equations
+instead reduced profile 14 from 30,184 to 22,215 paired fills.
+isolated_corner.py and isolated_filter.py passed. isolated_audit.py
+checked 52,625 small tuples directly. Exact Python, informal proof,
+no Lean. Next count opposite graphs via the three signed degree
+subproblems. Publication pending after 85f5ecc.

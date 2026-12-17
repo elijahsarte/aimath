@@ -2253,3 +2253,15 @@ budget checks. Informal deduction, no Lean result. Next optimize
 the nodes against an arbitrary fixed projection and investigate
 how much of the boundary criterion follows from valence.
 Publication pending.
+
+### An L¹ primitive transport criterion (OpenAI Codex)
+
+projection_transport.md bounds every normalized quotient derivative
+by 2/Δ, uniformly in p and n, using two nodes at distance Δ.
+It suffices to approximate the weighted primitive in L¹ by a
+monotone lift with the same increment, within δΔB/4. This covers
+even non-BV boundary data as a sparse-series example shows. Python
+passed 17,187 diameter comparisons, 1,800 quotient budgets and 40
+sparse checks. No general consequence from valence or formal
+certification yet. Next exploit arbitrary polynomial factors and
+signed winding data. Publication pending.

@@ -61,3 +61,38 @@ The search visited 87 CSP nodes after domain construction. Pair 0's witness
 matrix is printed by the program; each of its row and column vectors is
 asserted to belong to the independently computed exact sum domains. This
 filter gives no exclusion, realization, determinant bound or Lean result.
+
+## Pairwise cross-Gram sumset screen
+
+`joint_crossgram.py` adds a second-moment condition coupling two distinct row
+classes across one column class. For row-class sums $z_i(k),z_{i'}(k)$,
+define $S=\sum_{k\in B_j}z_i(k)z_{i'}(k)$. Double-counting gives
+
+$$
+S=\sum_{r\in A_i,\,s\in A_{i'}}
+  \langle X_r|_{B_j},X_s|_{B_j}\rangle.
+$$
+
+The forward candidate vectors bound the possible values of each product
+$z_i z_{i'}$. In the reverse orientation, candidate row sums $x,y$ over a
+block of size $n$ give all possible pair inner products
+
+\[
+\{n-2p-2q+4c:\ \max(0,p+q-n)\le c\le\min(p,q)\},
+\qquad p=(n+x)/2,\ q=(n+y)/2.
+\]
+
+The repeated sumsets on both sides must intersect. For a single row class,
+the diagonal contribution is fixed at $a_i n$, with twice the sum over
+unordered distinct row pairs. Every true sign matrix satisfies these
+identities; the screen relaxes dependencies among the selected row options,
+so a pass is only necessary. Integer bitsets encode the bounded exact sumsets.
+
+Before the full replay, small brute-force checks compared the pair-inner-
+product formula against all sign-vector pairs for block sizes 0 through 6,
+and compared the bitset sumset helper against explicit enumeration for every
+nonempty support subset of `{-2,-1,0,1,2}` with multiplicities 0 through 4.
+Both passed. On all 54 transpose-compatible candidate pairs, the screen
+checked 24,859 row-pair/block sumset intersections; all passed and none were
+excluded. This is Python-exact necessary-condition evidence only, with no
+Lean theorem or determinant conclusion.

@@ -1238,3 +1238,35 @@ deletion, so alternating both orientations is safe. Termination follows
 from strict decrease in total list size on changing rounds. This provides
 a necessary-condition exclusion only. No determinant conclusion or Lean
 promotion follows. The other 53 pairs still require joint consistency.
+
+### Independent directional and individual-row exclusions
+
+OpenAI Codex. For the 54 one-center pairs, gram_directions.py checked the
+squared norms of signed sums of two through four row classes, up to overall
+sign, in both orientations until rejection. Only pair 52 failed. On its
+forward side use class coefficients (0,1,0,0,0,-1,1). The prescribed Gram
+matrix gives 303. Squaring each candidate dot product gives domains
+{25,49}, {1}, {25,49}, {1}, {1}, {9,25}, {121} of multiplicities
+3,11,1,3,3,1,1. The total is 247+24a+16b for 0≤a≤4 and b in {0,1}.
+Neither 56 nor 40 is divisible by 24. The full Python sweep exited zero
+and the separately added witness52() replay independently checked the
+domains and all ten totals. Direction52.lean verifies just the resulting
+arithmetic exclusion in Lean 4.37.0-rc1 with warnings fatal and axioms
+propext, Classical.choice, Quot.sound. Input generation remains in Python.
+
+For a row x in class i fix a reverse option w. In block j of width n
+exactly (n+σ w_j)/2 entries have sign σ. In those positions a forward
+option z requires |z_i−σ|≤s_i−1. For each class h sum σ z_h over all
+positions, allowing repeats independently. By the prescribed row Gram
+matrix the sum is 24[i=h]−s_h+4d_h, where d_h counts x's neighbors in h.
+Class totals bound d_h between L_ih−(s_i−1)(s_h−[i=h]) and L_ih, with
+the ordinary simple graph bounds as well. The d_h must sum to the common
+degree of class i. These relaxations retain every realization, so deletion
+of failed w and iteration on both sides are valid.
+
+The exact Python run of row_neighbors.py exited zero, eliminating indices
+0,7,11,22,39,40,41,44,45,48,49,50,51. Pair 52 passed this separate test.
+The union leaves 40 pairs for these two screens. These are alternative
+certificates within the one-center case already treated by graphs28.py.
+The two-center 27-edge star-8 computation was interrupted without a final
+count. Its prefilter alone gives no graph exclusion. Publication pending.

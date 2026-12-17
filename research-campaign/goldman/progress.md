@@ -2241,3 +2241,15 @@ polynomials with a subset swap for elementary polynomials. Python
 passed 1,035 Gaussian node systems and 5,050 finite margins. This
 is informal and does not show that every p-valent function meets
 the test. Publication pending.
+
+### Quarter-dispersion allowance (OpenAI Codex)
+
+projection_pairs.md improves the negative-mass budget from δB/9
+to δB/4 uniformly for every row. Sample a subset through two or
+four disjoint pairs and strengthen the simplex moment for the
+higher rows. The termwise first-row bound is tight for a four-node
+example. Python passed 1,035 Gaussian node systems and 5,050
+budget checks. Informal deduction, no Lean result. Next optimize
+the nodes against an arbitrary fixed projection and investigate
+how much of the boundary criterion follows from valence.
+Publication pending.

@@ -1292,3 +1292,17 @@ informal and has no Lean verification. Next use the quadratic
 matrix family to look for universally feasible small-block
 certificates beyond the leading coefficient.
 Publication pending coordination.
+
+## Frobenius refinement of the endpoint obstruction
+
+The exact Schur-Cohn block bound sharpens when endpoint coefficients
+are distributed across several diagonals. Orthogonality of the lower
+shift diagonals gives `||A||_F^2 = Σ(p+1-j)|a_j|^2`; combining this
+with the existing l1 operator bound yields a minimum of the two
+endpoint norms. The resulting leading-coefficient estimate is recorded
+in rational_fiber_inertia.md. The exact replay in
+rational_fiber_frobenius.py passed 12 block identities and strict
+inertia obstructions for p=2 through 5, including arbitrary large
+middle coefficients. Informal matrix-norm proof, Python-stage checks,
+no Lean verification. The unrestricted analytic Goodman conjecture
+remains open.

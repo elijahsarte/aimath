@@ -127,3 +127,41 @@ $|a_n|\le\|A\|_{\mathrm{op}}$ independently of the
 coefficients with $p<j<n-p$. The replay gives examples
 with arbitrarily chosen large middle coefficients where
 violation is witnessed by exact negative inertia.
+
+## Frobenius refinement
+
+The same block argument gives a sharper explicit bound for some
+endpoint profiles. Since the powers `J^j` occupy disjoint
+subdiagonals,
+
+    ||A||_F^2 = Σ_{j=1}^p (p+1-j)|a_j|^2,
+
+and analogously
+
+    ||N||_F^2 = Σ_{j=1}^p (p+1-j)|a_{n-j}|^2,
+    S = conjugate(a_n) I + N.
+
+Both operator norms are bounded by the Frobenius norms and by the
+sum of the absolute values of their coefficients, since
+`||J^j||_op = 1`. Define
+
+    E(x_1,...,x_p) = min(Σ|x_j|, sqrt(Σ(p+1-j)|x_j|^2)).
+
+Then
+
+    |a_n| <= E(a_1,...,a_p) + E(a_{n-1},...,a_{n-p}).
+
+Indeed, if `|a_n| > ||A||_op + ||N||_op`, the reverse triangle
+inequality makes `AA* - SS*` negative definite, contradicting the
+p-valence inertia bound. The earlier l1 endpoint estimate follows
+by using only the triangle norm bounds. No assumption is made on the
+middle coefficients.
+
+`rational_fiber_frobenius.py` exactly checked the block identity and
+negative inertia for 12 Gaussian-rational examples with p=2,3,4,5.
+Their endpoint entries are all 1/10 and the leading coefficient is
+strictly between the new bound and the old l1 bound. The middle
+coefficient ranges from zero to magnitude above 1000, confirming its
+irrelevance to this block obstruction. This is a Python check of the
+finite identities and examples. The matrix norm argument is informal;
+no new Lean verification was run.

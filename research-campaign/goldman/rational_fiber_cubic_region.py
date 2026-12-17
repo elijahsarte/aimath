@@ -2,6 +2,7 @@
 
 from fractions import Fraction as Q
 from itertools import product
+from math import isqrt
 
 from mobius_complex_quartic import scale
 from polynomial_grid import add, mul
@@ -196,8 +197,51 @@ def check_gaussian_target_grid():
     return len(disks)
 
 
+def rational_sqrt_lower(value, denominator=1000):
+    return Q(isqrt(value.numerator*denominator**2//value.denominator), denominator)
+
+
+def check_rational_ray_grid():
+    u, v, x, y = ((Q(-1), Q(0)), (Q(-1, 2), Q(1)),
+                  (Q(1, 2), Q(-1, 2)), (Q(1), Q(1, 2)))
+    parameters = (Q(1, 4), Q(9, 32), Q(5, 16), Q(11, 32), Q(3, 8))
+    expected = (
+        ((Q(164, 75), Q(97, 75)), Q(7921, 18000)),
+        ((Q(25408, 13125), Q(42152, 39375)), Q(78252789169, 317520000000)),
+        ((Q(1696, 975), Q(868, 975)), Q(5555449, 48672000)),
+        ((Q(58816, 37125), Q(2488, 3375)), Q(9353404369, 282268800000)),
+        ((Q(256, 175), Q(314, 525)), Q(1681, 3528000)),
+    )
+    disks = []
+    for t, (expected_center, expected_radius2) in zip(parameters, expected):
+        lam = (t, -2*t)
+        data = disk_data(u, v, x, y, lam)
+        assert data[0] < 0 and data[1] > 0
+        center, radius2 = forbidden_disk(data)
+        assert (center, radius2) == (expected_center, expected_radius2)
+        disks.append((center, radius2))
+
+        coeffs = polynomial(5, (u, v, x, center, y))
+        B = formula_block(coeffs, lam)
+        assert B == actual_block(coeffs, lam)
+        assert negative_definite(B) and negative_inertia(B) == 3
+
+        zero_coeffs = polynomial(5, (u, v, x, (Q(0), Q(0)), y))
+        zero_B = formula_block(zero_coeffs, lam)
+        assert zero_B == actual_block(zero_coeffs, lam)
+        assert norm2(center) > radius2 and not negative_definite(zero_B)
+
+    lower_radii = tuple(rational_sqrt_lower(r2) for _, r2 in disks)
+    for i in range(len(disks)-1):
+        c0, _ = disks[i]
+        c1, _ = disks[i+1]
+        assert norm2(sub(c0, c1)) < (lower_radii[i]+lower_radii[i+1])**2
+    return len(disks)
+
+
 if __name__ == "__main__":
     print("General quadratic determinant checks:", check_general_identity())
     print("Exact forbidden-disk checks:", check_exact_disk_example())
     print("Nonsymmetric disk witness checks:", check_nonsymmetric_witness())
     print("Gaussian target-grid disks:", check_gaussian_target_grid())
+    print("Rational-ray disk chain:", check_rational_ray_grid())

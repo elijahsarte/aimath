@@ -441,3 +441,37 @@ kernel. It passes four center witnesses and the outside point. This is
 a finite-target necessary condition for one Gaussian-rational endpoint
 tuple. A useful universal reduction of target space or a general closed
 form for the intersection remains open.
+
+## A five-point rational ray and a connected forbidden tube
+
+For the same complex endpoint tuple, take the ray
+
+    lambda(t)=t(1-2i),
+
+and sample five exact rational parameters between `1/4` and `3/8`.
+The resulting disk complements give a larger finite-target exclusion.
+
+| `t` | disk center | radius squared |
+| --- | --- | --- |
+| `1/4` | `164/75+97i/75` | `7921/18000` |
+| `9/32` | `25408/13125+42152i/39375` | `78252789169/317520000000` |
+| `5/16` | `1696/975+868i/975` | `5555449/48672000` |
+| `11/32` | `58816/37125+2488i/3375` | `9353404369/282268800000` |
+| `3/8` | `256/175+314i/525` | `1681/3528000` |
+
+Each target has `A<0`, `Delta>0`, and positive disk radius, and each
+center gives three negative eigenvalues in the full leading block. The
+five disks overlap successively. The exact checker uses lower rational
+radius bounds from integer square roots and compares their sums with
+the squared center distances. Thus their union is a connected open
+forbidden tube in the `w` plane; 2-valence requires `w` outside it.
+The point `w=0` remains outside this sampled union.
+
+Along this ray, the explicit formulas for `K,L,C` make the disk centers
+and squared radii rational functions of `t` on every interval where the
+pivots and `K` are nonzero. This replay samples five rational values
+only. It does not prove that the disks cover the intervening ray values,
+identify a continuum lower envelope, or cover targets outside this ray.
+The endpoint tuple and all five disks are reproduced by
+`rational_fiber_cubic_region.py` with exact arithmetic and full-kernel
+checks.

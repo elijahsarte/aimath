@@ -1397,3 +1397,17 @@ quadratic determinant checks plus the five-disk example, three
 nonsymmetric witness checks, and this four-target Gaussian grid. Exact
 finite-target Python evidence only; no Lean proof and no universal
 continuum reduction.
+
+## Broader rational-ray target sample
+
+On the fixed Gaussian-rational endpoint tuple, five exact targets
+lambda=t(1-2i), t=1/4,9/32,5/16,11/32,3/8, produce five forbidden
+disks that overlap successively. Their exact centers/radii are in
+rational_fiber_inertia.md. This yields a connected open forbidden tube
+for a(n-2) under these five target checks. The exact replay verifies
+full-kernel inertia at every disk center and uses rational square-root
+lower bounds to certify adjacency overlaps; w=0 remains outside. The
+disk center/radius formulas are rational in t, but no continuum
+coverage or lower-envelope theorem has been proved. Targets between
+samples and outside the ray remain uncovered. Python exact evidence
+only; no Lean certification or general p=2 theorem.

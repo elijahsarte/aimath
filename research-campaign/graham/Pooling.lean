@@ -81,25 +81,26 @@ theorem meeting_order (r m : V) (finish : G.Walk m r) (k : ℕ)
 #print axioms robust_pairs
 #print axioms meeting_order
 
+open scoped Classical in
 /-- Cover possible pair sites by the closed neighborhoods of finitely
 many meeting sites. A separate route length is allowed for each. -/
-theorem meeting_cover {I : Type*} [Fintype I] [DecidableEq I]
+theorem meeting_multicover {I : Type*} [Fintype I] [DecidableEq I]
     (r : V) (centers : I → V) (finish : ∀ i, G.Walk (centers i) r)
-    (k : ℕ) (size : 2*(∑ i, (2^(finish i).length-1)) < k+2)
+    (k d : ℕ) (size : 2*(∑ i, (2^(finish i).length-1)) < d*(k+2))
     (res : SurvivesAt G r k)
-    (cover : ∀ v, G.Adj v r ∨ v = r ∨ ∃ i, v = centers i ∨ G.Adj v (centers i))
+    (cover : ∀ v, G.Adj v r ∨ v = r ∨ d ≤ ∑ i, (if v = centers i ∨ G.Adj v (centers i) then 1 else 0 : ℕ))
     (C : Config V) (mass : Fintype.card V ≤ ∑ v, C v) : Solvable G C r := by
   classical
   by_contra bad
   have pair := robust_pairs C r k res mass bad
   let stock := fun (i : I) v => if v = centers i ∨ G.Adj v (centers i) then C v / 2 else 0
-  have all : (∑ v, C v / 2) ≤ ∑ i, ∑ v, stock i v := by
-    rw [sum_comm]
+  have all : d*(∑ v, C v / 2) ≤ ∑ i, ∑ v, stock i v := by
+    rw [sum_comm,mul_sum]
     apply sum_le_sum
     intro v _
-    rcases cover v with e|e|⟨i,e⟩
+    rcases cover v with e|e|e
     · by_cases small : C v < 2
-      · rw [Nat.div_eq_of_lt small]
+      · rw [Nat.div_eq_of_lt small,Nat.mul_zero]
         exact Nat.zero_le _
       exfalso
       apply bad
@@ -112,9 +113,12 @@ theorem meeting_cover {I : Type*} [Fintype I] [DecidableEq I]
         by_contra! h
         exact bad (root_present (Nat.pos_of_ne_zero h))
       simp [z]
-    · have h := single_le_sum (f := fun j => stock j v)
-        (fun j _ => Nat.zero_le _) (mem_univ i)
-      exact le_trans (by simp [stock,e]) h
+    · apply (Nat.mul_le_mul_right (C v / 2) e).trans
+      rw [sum_mul]
+      apply sum_le_sum
+      intro i _
+      unfold stock
+      split <;> simp
   have cap : (∑ i, ∑ v, stock i v) ≤ ∑ i, (2^(finish i).length-1) := by
     apply sum_le_sum
     intro i _
@@ -144,7 +148,28 @@ theorem meeting_cover {I : Type*} [Fintype I] [DecidableEq I]
     apply Produces.of_le
     intro x
     by_cases hx : x = centers i <;> simp [pile,hx]; omega
+  have h := Nat.mul_le_mul_left d pair
+  rw [← Nat.mul_assoc,Nat.mul_comm d 2,Nat.mul_assoc] at h
   omega
 
+theorem meeting_cover {I : Type*} [Fintype I] [DecidableEq I]
+    (r : V) (centers : I → V) (finish : ∀ i, G.Walk (centers i) r)
+    (k : ℕ) (size : 2*(∑ i, (2^(finish i).length-1)) < k+2)
+    (res : SurvivesAt G r k)
+    (cover : ∀ v, G.Adj v r ∨ v = r ∨ ∃ i, v = centers i ∨ G.Adj v (centers i))
+    (C : Config V) (mass : Fintype.card V ≤ ∑ v, C v) : Solvable G C r := by
+  classical
+  apply meeting_multicover r centers finish k 1 (by simpa) res _ C mass
+  intro v
+  rcases cover v with e|e|⟨i,e⟩
+  · exact Or.inl e
+  · exact Or.inr (Or.inl e)
+  right
+  right
+  have h := single_le_sum (f := fun j => if v = centers j ∨ G.Adj v (centers j) then 1 else (0:ℕ))
+    (fun j _ => Nat.zero_le _) (mem_univ i)
+  exact le_trans (by simp [e]) h
+
+#print axioms meeting_multicover
 #print axioms meeting_cover
 end Pebbling

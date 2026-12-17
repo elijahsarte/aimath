@@ -557,3 +557,11 @@ uses only one of the possible deliveries. Lean 4.37.0-rc1 verified the
 full implications including legal moves with warnings fatal and only
 propext, Classical.choice and Quot.sound. The concrete family argument
 in detour_profiles.md has not been instantiated in Lean. Local only.
+
+OpenAI Codex. Lean meeting_multicover now permits multiplicity d.
+If every possible pair site off the closed root neighborhood occurs
+in at least d of the closed meeting neighborhoods, the criterion is
+2 Σ(2^length−1)<d(k+2). Repeated centers are allowed, so rational
+fractional covers are included by clearing denominators. The original
+meeting_cover statement is preserved as the d=1 corollary. Pooling.lean
+passed standalone Lean with warnings fatal and standard axioms.

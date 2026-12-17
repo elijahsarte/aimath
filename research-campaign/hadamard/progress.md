@@ -1624,3 +1624,15 @@ projected types. No further neighbor list has yet been eliminated.
 Informal derivation and exact Python checks. Next test simultaneous
 adjacency equations on this corner. Publication pending after
 85f5ecc.
+
+### Corner adjacency with degree-one neighbors (OpenAI Codex)
+
+corner_transfer.md couples projected fills via AZ−ZB on the
+exceptional rectangle. corner_leaves.py eliminated 69 further
+neighbor lists at profile 9, representing 417 fixed assignments
+and 225,261,150 unpruned recursive outputs. Profile 14 retained
+3,871 lists. These reductions can overlap with pricing. Exact
+Python with 1,200 subset, 600 feasibility, 2,500 identity and
+720 leaf comparisons in transfer_audit.py and leaves_audit.py.
+Graph argument informal, no Lean. Next require shared ordinary
+neighbor assignments. Publication pending after 85f5ecc.

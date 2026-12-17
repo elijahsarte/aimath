@@ -1714,3 +1714,13 @@ the masks simultaneously retained 3,444 on profile 14. The profile
 200 negative controls and 300 direct permutation checks. Informal
 proof. Next enforce the individual adjacency equations with the
 same signatures. No Lean certification. Publication pending.
+
+### Common fill and signed adjacency checks (OpenAI Codex)
+
+The profile 9 matching replay completed with 16,442 lists surviving
+of 16,540. stub_joint.md restores the individual adjacency scopes,
+including leaf counts, at a common pair of fills with the matching
+condition. This retains 3,444 of 3,871 on profile 14, unchanged.
+Exact Python with 2,000 signed digit checks. Informal proof, no Lean.
+Next enforce that the very same assignment witnesses the individual
+adjacency equations. Publication pending after 85f5ecc.

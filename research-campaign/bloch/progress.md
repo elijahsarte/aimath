@@ -2010,3 +2010,13 @@ intervals lie in the verified rectangle [3/40,17/40] × [.95,1].
 See inverse_closure.md. Analytic reductions remain informal, no
 Lean endpoint claim. The .4497 and .45 angular trials are underway.
 Publication pending after 85f5ecc.
+
+OpenAI Codex. inverse_moment_cap.md develops an alternative angular
+curvature estimate by combining all three phases at each frequency
+before applying Parseval. Exact rational replay of inverse_moment_cap.py
+passed at .4497 and .45 on [7/20,17/40] × [.95,1], retaining the
+earlier four exchange prices. This resolves the final three intervals
+of the rim comparison at .45 with slack above .000005. The entire
+rim [3/40,17/40] × [.95,1] is now available at .45. Interior cells
+still under review. Informal argument, no Lean result. Publication
+pending after 85f5ecc.

@@ -844,3 +844,19 @@ matches the independent cycle census at 965,548,836,000 labeled cases.
 Cumulative coverage is 129,774,436 under the same hypotheses with
 21/29 profiles complete. Python only. Next (2,3,3) requires several
 incidence types. Publication pending after GitHub 85f5ecc.
+
+## Profile (2,3,3) complete (OpenAI Codex)
+
+two_threes.py passed 764,932 graph representatives and every coloring
+was checked in Python. Split by the number j of common major neighbors
+of the degree-three vertices. Capacity one at each neighbor of the
+degree-two vertex forces the remaining masks uniquely up to placement.
+The 3−j singletons of each degree-three type stay on the same side
+of the cut, so the low swap acts there alone. Every mask class stays
+intact. This permits the same independent internal reductions as for
+three_twos.py. For j=0,1,2,3 respectively the orbit counts were
+205945,406005,139697,13285 and the fallback counts 16,23,20,16.
+The totals match cycle_census.py at 5,199,947,600,400 labeled cases
+and degree_count at 134,114,216 configurations. Cumulative coverage
+263,888,652 and 22/29 profiles under prior hypotheses. No Lean claim.
+Next generalize the cut to (2,4,4). Publication pending after 85f5ecc.

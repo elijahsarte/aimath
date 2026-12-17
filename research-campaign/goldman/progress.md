@@ -2120,3 +2120,16 @@ boundary energy then gives the strict contradiction. Python checked
 Lean certification. Re-audit the analytic argument and earlier
 concentration dependencies. The unrestricted Goodman problem
 remains open in this research. Publication pending.
+
+### Quantitative gap and all extremizers (OpenAI Codex)
+
+centroid_stability.md gives an informal stability consequence for
+every fixed d at large p. The normalized deficit is at least c_d
+times the capped rotation-invariant perturbation scale divided by
+p. Equality at one Goodman row forces equality at every row. The
+normalized extremizers are aligned reciprocal mixtures supported
+on k≥p−d. Perturbing the pth power of a univalent function proves
+optimality of the factor 1/p for d≥2. Python passed 464 reciprocal
+columns and 398 sharpness computations. No formal verification or
+effective threshold. Next consider the order at d=1 and varying
+denominators. Publication pending.

@@ -1108,7 +1108,33 @@ refinements, and 8,732,721 generated graphs. The compiled modular
 screen followed by 104,428 exact rational checks found no survivor.
 Star 5 [5,6) also completed: 557 type matrices, 24,723 walk
 refinements, 4,022 graphical refinements, 142,466 generated graphs,
-and 1,412 exact rational checks, with no survivor. These are exact
+and 1,412 exact rational checks, with no survivor. Star 6 [6,7)
+completed 5,734 type matrices, 2,370,555 walks, 622,207 graphical
+refinements, 16,944,254 generated graphs, and 125,489 exact rational
+checks, with no survivor. Star 7 [7,8) completed 719 type matrices,
+17,154 walks, 5,115 graphical refinements, 143,960 generated graphs,
+and 5,167 exact rational checks, with no survivor. These are exact
 Python computations supporting the informal graph reduction, not
-Lean certification. Other 27-edge stars and 28–35 remain open.
-Publication pending.
+Lean certification. Star 8 prefilter [8,9) now processed 3,403 shapes; all survived
+the dual, two-label, aggregate-margin, and positive isolate-kernel
+screens. Its graph-level replay remains pending. Other 27-edge stars
+and 28–35 remain open. Publication pending.
+
+### Mutual signed-subset filter for 27 edges (OpenAI Codex)
+
+`mutual27.py` completed with exit code 0. It retained 105 paired
+refinements across degree profiles `(2,2,7,11,0,1)` and
+`(3,1,6,12,0,1)`. The exact per-profile weighted, moment-key,
+graphical, isolate-clique, forward/mutual subset, and paired counts
+are recorded in `mutual27.md`. These independent signed-subset tests
+do not enforce one shared global sign matrix, so all 105 are unresolved
+necessary-condition profiles rather than realizations. No Lean claim.
+
+### Per-column lift at 28 edges (OpenAI Codex)
+
+The bounded `lift28.py` replay exited 0. It checked 54 transpose-
+compatible pairs from 28 projected refinements; all 54 passed. Across
+the 504 columns, 36,962 individual sign-vector options remained (1 to
+156 per column). This does not impose joint compatibility among the
+columns, so it excludes no pair. See `lift28.md`. Exact Python only;
+no Lean certification.

@@ -100,6 +100,38 @@ and h(a)≥B, then for 0≤t≤a,
     h(t) ≥ A + (B−A)t²/a² − K t²(a−t)/6.
 
 In particular B−A≥Ka³/6 suffices to certify the entire slice at A.
-The endpoint bounds are uniform over the common rotation. An exact
-local K and suitable sample anchors are still needed to use this
-informal interpolation proof in the cover.
+The endpoint bounds are uniform over the common rotation.
+
+`quadratic_bridge.py` bounds K by exact rational interval arithmetic.
+With S=t², the derivatives with respect to S of the first two weights
+are (1−v²)/(4(1±vS)²). Differentiating in S and then applying the chain
+rule gives the first three t derivatives. The third weight is one
+minus the first two. The phase derivatives are obtained from
+2c/(1+c²t²) for c=1, −1 and v. Their interval bounds are applied to
+the third derivative of each weighted projection. In the terms
+multiplying the third weight derivatives one may subtract .55 from
+all projections because the weights sum to one.
+
+For the angular third derivative of the primitive projection, Cauchy–
+Schwarz bounds its square by R² times the Parseval cap at radius ρ
+times the series with summand k⁶(R/ρ)^(2k)/(k+1)². In the tail from
+k=48, replace k⁶/(k+1)² by k⁴ and use a geometric ratio no smaller
+than the successive ratios of these majorants. The first two angular
+derivatives use the existing absolute bounds. The resulting rectangle
+tests are exact Python evidence under the same analytic assumptions
+as the earlier bridge. The analytic argument remains informal.
+
+`python3 -B -X utf8 research-campaign/bloch/quadratic_bridge.py`
+passes both remaining rectangles. Repricing the horizontal corners
+raises the floor on [1/2000, 1/1000] × [.8, .9] above .448602313023.
+For [0, 1/4000] × [0, .05], use the common anchor a=33/4000. The
+vertical interpolation at that anchor supplies B on the whole
+v interval. An interval bound on K over [0,a] × [0,.05] makes
+B−A−Ka³/6 positive (approximately 4.2739690×10⁻⁵), so the direct
+quadratic bridge applies to the entire rectangle. The shorter
+anchor a=49/8000 leaves a negative margin.
+
+Together with `angular_sections.py 0 32 --audit-complement`, this
+checks all 37 rectangles in section 0 at .448602291402, separately
+from the eight earlier frontier rectangles. The other sections and
+Lean certification of the new bridges remain open.

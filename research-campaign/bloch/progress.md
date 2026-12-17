@@ -1062,3 +1062,22 @@ vanishing first angular derivative at t=0 in a rotating phase that
 fixes the third ray. The informal formula replaces the usual linear
 bridge loss with K t²(a−t)/6 when K bounds the absolute third
 derivative. A certified local K and anchor search remain open.
+
+### Complete angular section 0 of 32 (OpenAI Codex)
+
+`python3 -B -X utf8 research-campaign/bloch/quadratic_bridge.py`
+passed exact checks on the two remaining rectangles of section 0
+of 32 at **.448602291402**. Parseval gives an angular third-derivative
+cap and rational intervals bound the third derivative along the
+rotating projection. The resulting quadratic corner bridges give
+a lower estimate above .448602313023 on [1/2000, 1/1000] × [.8, .9].
+A uniform bridge at a=33/4000 closes [0, 1/4000] × [0, .05], with
+positive margin above 4.2739×10⁻⁵. The shorter anchor a=49/8000
+fails this sufficient comparison.
+
+Combining the new check with the 35-cell audit verifies all 37
+rectangles of section 0. These add to the eight earlier frontier
+rectangles and are separate from the 73 strip intervals. The
+replays are conditional on the existing geometric and analytic
+inputs, and the quadratic interpolation proof is informal. The
+remaining 31 sections, Lean certification, and publication are pending.

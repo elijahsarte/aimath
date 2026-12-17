@@ -1786,3 +1786,17 @@ subset, 400 incidence and 20,496 list tests. No Lean changes.
 The slower profile replays are incomplete. Next test central
 ordinary-column extension against the same masks. Publication
 pending.
+
+### Local walk requirements (OpenAI Codex)
+
+slot_local.md extends the five exceptional requirements to all
+23 coordinates of By using exact subset sums and a residual
+graph search with per-vertex demands. The --local option also
+retains the common product, energy and all previous --walk
+constraints. slot_local_audit.py passed 200 positive and 400
+negative graph comparisons, 100 column tests and eight integrated
+synthetic controls. The coupled and walk audits passed again.
+The --energy and --walk runs each retain 416 of the first 500
+profile-14 inputs. No global improvement claimed. No Lean.
+Next constrain the squared norm of Zᵀh with the same assignment.
+Publication pending.

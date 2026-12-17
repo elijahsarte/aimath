@@ -86,9 +86,10 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None):
                 from slot_energy import norm
                 energy_target=norm(exc,len(lo),A,leaf,h,c,B)
             edge_target=None
-            if opposite==5:
+            if opposite>=5:
                 from slot_product import residual
                 edge_target=residual(extra,exc,len(lo),c,B)
+                if opposite==6:edge_target+=((extra,exc),)
             for W in solutions(v,lo,hi):
                 walk_target=None
                 if opposite>=4:
@@ -127,4 +128,4 @@ def run(profile,extend_rows=False,opposite=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)

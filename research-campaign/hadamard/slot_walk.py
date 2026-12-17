@@ -74,7 +74,7 @@ def states(n,b,signs,t,x):
     for r in pools:
         y=[1+3*b+4*sum(s for j,s in enumerate(t)if m>>j&1)for m,a,z in r]
         walks=tuple(sum(v for v,(m,a,z) in zip(y,r)if m>>j&1)for j in range(5))
-        out.append((sum(z*z for z in y),tuple(a for m,a,z in r),tuple(z for m,a,z in r),walks,tuple(y)))
+        out.append((sum(z*z for z in y),tuple(a for m,a,z in r),tuple(z for m,a,z in r),walks,tuple(y),tuple(m for m,a,z in r)))
     return tuple(out)
 
 @lru_cache(16384)
@@ -90,11 +90,17 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
         if any(sum(z[3][j]for z in choice)not in allowed for j,allowed in enumerate(req)):continue
         if edge_target is not None:
             from slot_product import hit
-            total,y=edge_target
+            total,y,*context=edge_target
             residual=total-sum(v*w for item in choice for v,w in zip(y,item[3]))
             values=tuple((int(isolated is not None and (m>>isolated&1)),v,a,b)
                          for m,r in zip(keys,choice)for v,a,b in zip(r[4],r[1],r[2]))
-            if hit(values,isolated is not None,residual):return True
+            if not hit(values,isolated is not None,residual):continue
+            if not context:return True
+            from slot_local import ordinary,hit as local_hit
+            labels=((m,q)for m,r in zip(keys,choice) for q in r[5])
+            rows=tuple(item+(ordinary(*context[0],y,m,q,item[1]),)
+                       for item,(m,q) in zip(values,labels,strict=True))
+            if local_hit(rows,residual):return True
             continue
         if isolated is None:
             if internal((0,)*5+sum((z[1] for z in choice),())):return True

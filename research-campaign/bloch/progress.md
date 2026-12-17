@@ -1813,3 +1813,20 @@ bound .921 and 5,976 discriminant examples. The analytic proof is on
 paper only. The .448602291402 lower endpoint remains conditional on the
 angular, curvature and shifted estimates. Next audit their uniform
 error bounds and optimize the joint threshold. Pending publication.
+
+OpenAI Codex. python3 -B inverse_split.py passed an exact shifted
+target .448602335353 at the previous antipodal threshold .448602318309
+and offset .05365573562691. This raises the shifted target by
+.000000043951, enough to overtake that threshold. Arcs 112, 141,
+269 and 492 each have their imaginary-coordinate range split into
+16 closed pieces with common endpoints. The maximum of the 16
+section_derivative_disk.cap bounds controls the whole arc by union,
+so the existing unequal endpoint interpolation applies without new
+sample duals. The other 504 arcs are unchanged. The next grid value
+.448602335354 failed this fixed test. Thresholds .44860233 and
+.44860235 failed at the old target with the same offset. These are
+test failures only, not upper bounds on the function class. No new
+global endpoint follows. The complementary angular tests still need
+repricing throughout and cannot exceed the chosen threshold by the
+antipodal-edge estimate alone. The full conditional comparison remains
+.448602291402. No new Lean run. Pending publication after caaf203.

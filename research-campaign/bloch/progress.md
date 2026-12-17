@@ -2078,3 +2078,14 @@ checks of inverse_projection.py, inverse_second.py and both earlier
 slope certificates passed. See inverse_slope_disks.md. This permits
 recentring with uniform radius .12604 instead of .135. No Lean
 certification. Publication pending.
+
+OpenAI Codex. Shifted branch at .4508 and offset .020 with
+the same 24 arcs and eight curvature subdivisions per arc as
+inverse_bisect.md. Refine nominal indices 54,59,64,246,242,232 at
+.451 by ten rounds of exchange using inverse_forward.generate.
+python3 -B inverse_forward.py repriced the stored derivative witnesses
+in exact arithmetic and verified the shifted target and the negative
+control without the six refinements. The same data failed to reach
+.4509 at offsets .015 through .025 in steps of .0001. Next refine
+arcs adjacent to index 54. Joint conditional bound still .45. No
+Lean claim. Publication pending after 85f5ecc.

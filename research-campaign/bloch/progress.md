@@ -1984,3 +1984,10 @@ See inverse_anchor.md. A separate trial via inverse_tilt_hint.py with
 13 old supports at γ=0, ±.01, ±.05 found no uniform tilted gain.
 No Lean result. Next continue shifted disk separation and reprice
 the complementary angular cells. Publication pending.
+
+OpenAI Codex. inverse_reflow.py passed the shifted branch at .4495
+and offset .026 via 22 arcs and 12 refined derivative disk duals.
+Exact arithmetic only, conditional analytic deduction. The angular
+branch at this level is being checked. The complete conditional
+endpoint remains .4492. Next reprice any residual angular cells.
+No new Lean certification. Publication pending.

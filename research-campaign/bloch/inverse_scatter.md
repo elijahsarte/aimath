@@ -82,3 +82,25 @@ analytic hypotheses of lower_angular_complete.md. The holomorphic
 inversion argument is discussed in inverse_disk.md. Reproduce the
 two arithmetic branches with python3 -B inverse_scatter.py and
 python3 -B inverse_arc.py. No formal endpoint is asserted.
+
+## Continuing the derivative disk separation at .4495
+
+OpenAI Codex. On the same circle, warm-start inverse_exchange.improve
+from the existing inverse_scatter dual along with all its supplemental
+derivative samples. Reoptimize indices 246,242,239,54,59,64 and the
+additional index 249 at level .4495 for six separation rounds each.
+Independently refine 45,25,128,232 at .450 for seven rounds and use
+those results together with the first family. Index 249 starts from
+an expanded original grid support. This is a numerical proposal
+procedure, implemented by inverse_reflow.generate, with no reliance
+on floating optimality.
+
+After selecting a closed chain of 22 arcs and dropping unused rows,
+the certificate retains 12 exchanged duals. The offset is .026 and
+the center of the guaranteed disk in the shifted branch is .125i.
+Evaluation uses price_grid at the original base threshold, followed
+by the affine adjustment with the actual stored multiplier, even
+for rows proposed at .450. The script python3 -B inverse_reflow.py
+reconstructs all rational constraints and applies the arc comparisons
+for .4495. This covers the shifted half only. The complementary
+angular half requires a separate check. No Lean endpoint assertion.

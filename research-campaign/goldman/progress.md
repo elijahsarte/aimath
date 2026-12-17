@@ -1705,3 +1705,20 @@ descent checkers were also replayed successfully. The unrestricted
 Goodman conjecture and the smaller-valence real-exponent cases remain
 open here. No Lean check of this argument. The new extension is pending
 publication, following the verified five-project checkpoint a8dfd1e.
+
+### All real Möbius exponents at p=4 through 16 (OpenAI Codex)
+
+See mobius_real_middle.md. Subtracting the pure fractional denominator
+before the signed recurrence introduces a relative additive cost at
+most 1/j in the scaled coefficient ratio. Retaining a positive term
+from the preceding ratio absorbs this cost by an exact discriminant
+test. A separate Jensen comparison handles nonnegative numerators.
+Together with the published higher range at 42ff2d4 this gives the
+restricted Goodman conclusion for every p≥4 and every real exponent
+under the valence constraint. Exact Python mobius_real_middle.py
+exited 0 on 96 phase intervals, all finite scalar comparisons and
+15,600 Gaussian-rational coefficient controls. The analytic argument
+remains informal. No new Lean proof. Publication pending. For p=3 the
+same discriminant test fails and some first-step estimates exceed
+the available budget. Investigate finer signed estimates and early
+rows before the tail. The unrestricted conjecture remains open.

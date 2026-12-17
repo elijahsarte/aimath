@@ -1445,23 +1445,33 @@ claimed.
 
 The fixed endpoint tuple now has an exact bivariate extension to
 `lambda(t,u)=t(1-2i)+u`, with `t in [1/4,3/8]` and
-`u in [-1/1000,1/1000]`. A new replay script forms the rational
+`|u| <= 11556473/819200000` (about 0.014107). A new replay script forms the rational
 bivariate determinant data and certifies strict Bernstein signs for
 `A<0`, `Delta>0`, `K>0`, `C>0`, and `M=|L|^2-KC>0` over the full
-rectangle. It bounds all disk radii below by `1/60` and the two center
-derivatives by `1000`; hence parameter steps at most `1/100000` in
-each coordinate give strictly overlapping disks. Paths in the
+rectangle. It bounds all disk radii below by `1/10^11` and the two
+center derivatives by `1000`; hence parameter steps at most `1/10^14`
+in each coordinate give strictly overlapping disks. Paths in the
 parameter rectangle can be partitioned into these steps, so the
 continuum union is connected. `C>0` keeps `w=0` outside every disk.
 
 `rational_fiber_ray_rectangle.md` records the exact Bernstein ranges,
-strict inequalities, and scope. The replay verifies the bivariate
-formula against the scalar disk formula at five exact boundary and
-interior parameters and checks the full leading kernel has inertia
-three at each sampled disk center. The full interval sign and overlap
-argument uses exact rational Bernstein and derivative bounds. This is
-Python-supported and conditional on the Schur-Cohn criterion, with no
-Lean theorem. It remains limited to the same fixed endpoint tuple and
-the displayed target parallelogram, and only excludes the disk union
-for possible 2-valent coefficients; it does not establish valence for
-any remaining coefficient or provide a general p=2 result.
+strict inequalities, and scope. The exact width sweep `epsilon=1/n`
+for `n=(2000,1000,500,200,100,50,20,10)` passes through `n=100` and
+rejects `50,20,10` because full-rectangle Bernstein coefficients of
+`Delta` and `M` become negative (certificate failure, not proof the
+polynomials are negative somewhere). Rational bisection refines the direct Bernstein
+certificate to a positive lower width
+`11556473/819200000`; at the slightly larger test width
+`924517849/65536000000`, its `M` coefficient indexed `(9,10)` is
+strictly negative. This brackets the single-box certificate boundary
+locally; a negative Bernstein coefficient is failure of this proof
+certificate, not proof that `M` is negative somewhere.
+
+The full replay also verifies the bivariate formula against the scalar
+disk formula at five exact boundary/interior parameters and checks the
+full leading kernel has inertia three at each sampled disk center.
+This is Python-supported and conditional on the Schur-Cohn criterion,
+with no Lean theorem. It remains limited to the same fixed endpoint
+tuple and displayed target parallelogram, and only excludes the disk
+union for possible 2-valent coefficients; it does not establish
+valence for any remaining coefficient or provide a general p=2 result.

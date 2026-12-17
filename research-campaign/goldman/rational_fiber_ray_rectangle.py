@@ -163,7 +163,7 @@ def absolute_rect_bound(poly, t_max, u_max):
     return sum(abs(c)*t_max**i*u_max**j for (i, j), c in poly.items())
 
 
-def check_rectangle(epsilon=Q(1, 1000)):
+def check_rectangle(epsilon=Q(11556473, 819200000)):
     t_interval = (Q(1, 4), Q(3, 8))
     u_interval = (-epsilon, epsilon)
     (A, Delta, K, C, M), L = symbolic_rectangle()
@@ -177,9 +177,13 @@ def check_rectangle(epsilon=Q(1, 1000)):
     mins = {name: min(z for row in matrix for z in row)
             for name, matrix in bern.items()}
     max_k = max(z for row in bern['K'] for z in row)
+    assert mins['Delta'] > Q(1, 10**11)
     assert max_k < Q(41, 100)
     assert mins['K'] > Q(1, 4)
-    assert mins['M']/(max_k**2) > Q(1, 3600)
+    assert mins['C'] > Q(1, 2)
+    assert mins['M'] > Q(1, 10**22)
+    radius_lower = Q(1, 10**11)
+    assert mins['M']/(max_k**2) > radius_lower**2
 
     tmax = Q(3, 8)
     l_re = {ij: z[0] for ij, z in L.items() if z[0]}
@@ -193,13 +197,12 @@ def check_rectangle(epsilon=Q(1, 1000)):
     K_t = absolute_rect_bound(pderiv(K, 0), tmax, epsilon)
     K_u = absolute_rect_bound(pderiv(K, 1), tmax, epsilon)
     assert abs_L < 5 and L_t < 20 and L_u < 8
-    assert K_t < 10 and K_u < 2
+    assert K_t < 11 and K_u < 3
     center_t_bound = L_t*4 + abs_L*K_t*16
     center_u_bound = L_u*4 + abs_L*K_u*16
     assert center_t_bound < 1000 and center_u_bound < 1000
-    step = Q(1, 100000)
-    assert (center_t_bound+center_u_bound)*step < Q(1, 50)
-    assert Q(1, 50) < Q(1, 30)  # two radii are strictly larger than 1/30.
+    step = Q(1, 10**14)
+    assert (center_t_bound+center_u_bound)*step < 2*radius_lower
 
     # Independent exact checks against the scalar disk formula and full block.
     a1, a2, x, y = ((Q(-1), Q(0)), (Q(-1, 2), Q(1)),
@@ -227,11 +230,48 @@ def check_rectangle(epsilon=Q(1, 1000)):
                          center_t_bound, center_u_bound)
 
 
+def check_width_sweep():
+    passed, rejected = [], []
+    for n in (2000, 1000, 500, 200, 100, 50, 20, 10):
+        try:
+            check_rectangle(Q(1, n))
+            passed.append(n)
+        except AssertionError:
+            epsilon = Q(1, n)
+            (A, Delta, K, C, M), _ = symbolic_rectangle()
+            rectangle = ((Q(1, 4), Q(3, 8)), (-epsilon, epsilon))
+            certs = [bernstein2(poly, *rectangle)
+                     for poly in (A, Delta, K, C, M)]
+            assert all(z < 0 for row in certs[0] for z in row)
+            assert all(z > 0 for cert in (certs[2], certs[3])
+                       for row in cert for z in row)
+            assert min(z for row in certs[1] for z in row) < 0
+            assert min(z for row in certs[4] for z in row) < 0
+            rejected.append(n)
+    assert passed == [2000, 1000, 500, 200, 100]
+    assert rejected == [50, 20, 10]
+    return passed, rejected
+
+
+def check_bisected_upper_obstruction():
+    epsilon = Q(924517849, 65536000000)
+    M = symbolic_rectangle()[0][-1]
+    beta = bernstein2(M, (Q(1, 4), Q(3, 8)), (-epsilon, epsilon))[9][10]
+    assert beta == Q(
+        -4436663601218448546710504617344709985128371034569244586216356765937122786616983076141837107665999,
+        1461501637330902918203684832716283019655932542976000000000000000000000000000000000000000000000000000000000000)
+    assert beta < 0
+    return epsilon, beta
+
+
 if __name__ == '__main__':
-    cert, mins, bounds = check_rectangle()
-    print('Rectangle epsilon:', Q(1, 1000))
+    epsilon = Q(11556473, 819200000)
+    cert, mins, bounds = check_rectangle(epsilon)
+    print('Rectangle epsilon:', epsilon)
     for key, matrix in cert.items():
         vals = [z for row in matrix for z in row]
         print(key, 'degree', len(matrix)-1, len(matrix[0])-1,
               'Bernstein range', min(vals), max(vals))
     print('Exact overlap bounds:', mins['M'], bounds)
+    print('Width sweep (pass, reject):', check_width_sweep())
+    print('Adjacent wider-box obstruction:', check_bisected_upper_obstruction())

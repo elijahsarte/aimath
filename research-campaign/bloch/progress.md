@@ -1991,3 +1991,13 @@ Exact arithmetic only, conditional analytic deduction. The angular
 branch at this level is being checked. The complete conditional
 endpoint remains .4492. Next reprice any residual angular cells.
 No new Lean certification. Publication pending.
+
+OpenAI Codex. The shifted projection passes at 9/20 with offset
+.025 and target center .126i. See inverse_bisect.md. Added index
+35 and its reflection (.4497), used eight subintervals of each of
+24 arcs for the coupled derivative estimate (.4498), then refined
+one more dual at 246 (.450). Exact Python checks passed for all
+three shifted tests, including failure controls on the last two.
+These comparisons have informal analytic assumptions. No Lean
+certification. Joint angular replays at .4495 and .4497 are in
+progress. Publication pending after 85f5ecc.

@@ -57,3 +57,17 @@ nonend codegree condition remains true. The far four-cycle has no vertex
 universal in that layer, however, so the endpoint `CrossLayers` witness
 used in the rooted reduction fails. No product pebbling conclusion is
 claimed for that graph.
+
+## Screen for deleting two edges per layer
+
+`multi_hole_ten_screen.py` tests all 15 choices of two deleted edges from
+the internal K4 `{1,2,3,4}`, together with their images in the other layer.
+Four patterns fail the required nonend codegree-two condition. The other
+11 pass it, but only two also retain an endpoint `CrossLayers` witness:
+`{2,3},{2,4}` and `{2,3},{3,4}` (and their involutive images).
+Running the exact local-fiber enumeration on either survivor produces four
+exceptional fiber pairs, rather than the two exceptional pairs handled by
+the existing proof. Thus neither is covered by the current routing
+certificate. This is an exact finite structural screen; it does not rule
+out alternate local routing arguments or establish pebbling numbers for
+these four-hole factors.

@@ -997,3 +997,25 @@ warnings fatal and standard axioms only. The graph argument remains
 informal. Twenty profiles left before any further reductions. Next
 analyze the deficiency-eight cases where the whole merged graph
 already has strict excess. Publication pending after 85f5ecc.
+
+## Order-14 census and first direct profile (OpenAI Codex)
+
+fourteen_census.py extends the cycle index calculation using low
+automorphisms grouped by degree and neighbor signatures, checking
+all edges. It reproduced the prior 3444 and 44444 censuses stratum
+by stratum at order 13. At order 14 after even_merge.md, 95 of
+206 low strata are feasible across the 20 profiles. Totals are
+23,786,063,335,934,200 fixed-stratum labeled instances and
+1,583,214,998 graph orbits. The two profiles 3333344 and 33444444
+have none. These counts by themselves do not check colorability.
+
+first_fourteen.py verified 3334444. Only one low graph remains,
+a 3–4 edge and a triangle on fours. Eight incidence demands from
+threes require four columns of capacity two. The nine from fours
+require three more at capacity three. Every column omits exactly
+one row of its type, forcing the sorted incidence masks. The order
+24 lift group partitions 553 completions into 37 orbits, all with
+proper five-colorings verified in Python. The labeled count matches
+1,393,560 independently. This leaves 17 profiles under the existing
+premises. Exact Python, no Lean certification. Next 333344.
+Publication pending after 85f5ecc.

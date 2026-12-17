@@ -1680,3 +1680,14 @@ The independent basic transfer replay at profile 9 also completed,
 retaining 541,936 of 1,119,122 paired fills across 68 projected
 types. These are exact Python checks with informal coverage.
 Publication pending after 85f5ecc.
+
+### Ordinary attachment totals (OpenAI Codex)
+
+corner_stubs.md uses exact subset sums of ordinary attachment
+vectors against every exceptional column. corner_stubs.py
+--compare passed. Intersecting with the earlier leaf and isolated
+tests retains 16,452 profile 9 lists and 3,479 profile 14 lists,
+including the earlier centered Gram exclusion. stub_audit.py
+passed 1,600 direct checks. Informal coverage, exact Python,
+no Lean. Next couple the totals across columns. Publication
+pending after 85f5ecc.

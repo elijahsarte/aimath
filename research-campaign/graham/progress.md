@@ -412,3 +412,15 @@ six. Of 42,728 solvable placements, 5,508 attained equality. The
 construction check covered 40,425 parameter triples through order 50.
 The graph proof remains informal. The price estimate extends to inward
 solutions. General solutions may require moves not decreasing distance.
+
+### Sharp odd-cycle price (OpenAI Codex)
+
+The new odd_prices.md proves informally that m+s≤p+2 is sharp on every
+odd cycle of order at least five. The tree constant fails. A seven-cycle
+example forced inclusion of outward moves before the far crossing.
+Exact Python odd_prices.py checked 1,001 / 18,564 / 24,310 positions
+on orders 5 / 7 / 9 through masses 10 / 12 / 9 and sharpness witnesses
+through d=100. Lean 4.37.0-rc1 checked CyclePrices.lean with warnings
+fatal and only standard axioms. The outward transfer algebra is formal,
+the routing reduction is informal. Prior checkpoint published at
+a8dfd1e. Next combine the price bound across rooted components.

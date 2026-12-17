@@ -1724,3 +1724,12 @@ condition. This retains 3,444 of 3,871 on profile 14, unchanged.
 Exact Python with 2,000 signed digit checks. Informal proof, no Lean.
 Next enforce that the very same assignment witnesses the individual
 adjacency equations. Publication pending after 85f5ecc.
+
+### Individual row realization (OpenAI Codex)
+
+stub_exact.md distinguishes the exceptional vertices within repeated
+groups. A single assignment of masks and neighbors must support every
+row of q. Exact Python replay retained 3,441 of 3,871 at profile 14,
+down from 3,444. The explicit oracle checked 240 small cases. No Lean
+claim. Next require each ordinary sign row to extend the corner.
+Publication pending after 85f5ecc.

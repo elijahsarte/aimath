@@ -1407,3 +1407,16 @@ and 4–9, 11, 13–16 by the previous forcing argument. No new Lean claim.
 Open two-center counts 28–35 need separate analyses. Next apply the
 degree-label compression to 28. The earlier transpose exclusion was
 published at 42ff2d4. The new checkpoint is pending publication.
+
+### Direct degree-label compression at 28 edges (OpenAI Codex)
+
+With exactly two degree-four centers, degree_label28.py screened 16
+degree-label profiles. Exact Python replay exited 0. Of 1,808 type
+matrices in the energy window, 754 passed the projection bounds
+and 306 passed discrete interval testing. Only profiles 0, 11, 12,
+13 and 15 survive. These are necessary conditions at coarse degree-label
+resolution, without choosing complete center neighborhoods. The full
+28-edge case remains open. See degree_label28.md. Next impose opposite
+degree profiles and simultaneous sign margins, then walk constraints on
+these 306 matrices. This is an informal reduction with exact finite
+checks. No Lean certification or publication claim.

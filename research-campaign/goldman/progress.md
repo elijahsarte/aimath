@@ -1551,3 +1551,9 @@ The next exact entry `finite_degree(11,12)` also exited 0 at `nice 19`, with
 7 rational leaves and depth 4. The checked p=11 finite prefix now extends
 through m=12 (m=2..10 counts above, m=11: 6 leaves/depth 4, m=12: 7/depth 4).
 This still makes no coverage claim for m≥13 or the full finite interval.
+
+The isolated exact call `finite_degree(11,14)` exited 0 at `nice 19`, returning
+9 rational cover leaves and maximum depth 5 in 1.68 seconds. This records only
+the m=14 interval-cover check; no continuity or range claim is inferred across
+degrees, and no full p=11 finite range is certified. Reproduce from the Goldman
+directory with `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,14))'`.

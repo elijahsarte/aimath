@@ -2079,3 +2079,14 @@ passed 3,325 scalar cancellations and 2,080 tail checks. The analytic
 proof is informal and thresholds existential. Next treat spread
 outside the window by retaining nonlocal moment terms. Pending
 publication.
+
+### Signed obstruction at excess degree two (OpenAI Codex)
+
+centroid_sign.md treats arbitrary complex coefficients without the
+support restriction whenever h₁ h₂ ≥ −K h₁²/p for fixed K, with the
+imaginary parts measured relative to the input sum. The corrected
+mixed term in any hypothetical counterexample must instead approach
+−m₃−h₁²m₁/2 to leading order. Exact Python passed 1,650 completed
+sine squares and 2,475 tail coefficients. The analytic argument is
+informal, with no effective threshold. Publication pending. Next
+retain the fourth moment and the input-phase covariance.

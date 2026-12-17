@@ -763,3 +763,9 @@ blocks add 1,339,960 configurations, 184,503 verified colorings, 146
 masks, 1,948,800 ordered and 14,094,823,680 labeled cases. Profile
 23,245,623/36,583,088 and cumulative 65,349,731, conditional on the
 same premises. Next start 160. Publication pending after 37c176e.
+
+OpenAI Codex. remaining_blocks.py 1 160 240 exited 0. The next 80
+blocks add 1,824,880 configurations, 335,583 verified representative
+colorings, 150 masks, 2,399,040 ordered and 26,191,146,240 labeled
+cases. Profile 25,070,503/36,583,088, cumulative 67,174,611 under
+the same premises. Next start 240. Publication pending.

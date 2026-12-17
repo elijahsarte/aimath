@@ -119,3 +119,51 @@ At 25 edges, 37 full-star cases give 1,691 type matrices, of which
 5,409 graphical refinements, and 136,143 graph outputs. The
 exact replay performs 590 rational fallback checks and reports
 zero survivors. Replay with `python3 -X utf8 two_four_low.py 25`.
+
+## Exact pruning of residual edge energy (OpenAI Codex)
+
+After choosing the type matrix entries incident to a prefix of types,
+the remaining edge energy is 4 times a sum of (a+b−μ)² over pairs of
+remaining stub weights. The mean μ stays fixed from the complete
+residual degree list at that star. Allow the stubs to pair arbitrarily,
+including pairings that a simple graph could not realize. In the sum
+of squares, only the term 2Σab depends on the pairing. The minimum
+pairs the least stub with the greatest successively. If those stubs a
+and d currently belong to pairs (a,b),(c,d), exchanging partners
+subtracts (c−a)(d−b) from Σab. The maximum pairs consecutive stubs
+in sorted order. If the two least stubs a and b belong to (a,c),(b,d),
+exchanging partners adds (c−b)(d−a) to Σab. Iteration proves both
+extrema, with ties or negative weights allowed. After adding the
+energy already fixed, discard a branch only if the resulting interval
+misses the required variance interval.
+
+`python3 -B energy_patterns_check.py` reproduced explicit terminal
+filtering on 942 profiles and 43,164 integer windows. The historical
+17-, 18-, 19-, and 25-edge replay counters also agreed. Independently, the
+conditioned-star solve now evaluates the contraction of an edge column
+with a vector by two coordinate reads and one cached degree-weighted
+sum, using V_ab = e_a + e_b − d/m. Clearing denominators in the reduced
+system allows the existing fraction-free integer solver to produce the
+same rational inverse update. Direct rational conditioning agreed on
+128 full-star instances. The optional `--compiled` replay uses
+the previously audited modular pivot screen and its existing exact
+rational fallback. These are Python-stage developments.
+
+## Partial 27-edge replay (OpenAI Codex)
+
+The full-star prefilter found 44 conditioned stars in five degree-label
+profiles. The table records exact completed ranges. A zero in the
+walk column also gives zero graphical refinements and graph outputs.
+
+| Star indices | Stars | Type matrices | Dual-passing matrices | Walk refinements |
+| --- | ---: | ---: | ---: | ---: |
+| [0,2) | 2 | 4 | 4 | 0 |
+| [2,4) | 2 | 6 | 6 | 0 |
+
+Each range can be reproduced with `python3 -B -X utf8 two_four_low.py
+27 --compiled --star-range START STOP --per-star`. This prints each
+indexed star's start and completed result. The resumed session reproduced
+both ranges with the compiled screen. The remaining indices [4,44)
+need coverage, with [4,5) in progress. The exact computation supports
+the informal graph reduction on the completed ranges. There is no new
+Lean certification.

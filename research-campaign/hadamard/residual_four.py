@@ -1,10 +1,28 @@
 """Residual variance by vertex type after conditioning the four incident edges."""
 from one_four import survivors, star, refine, dual, picks, lcm, Counter
 
-def patterns(kinds):
+def patterns(kinds, *, energy_window=None):
     # Solve the half-edge equations with within-class edges counted twice.
     N=len(kinds)
-    def gen(i,d,edges):
+    if energy_window is not None:
+        mean, lower, upper = energy_window
+        weights = [kind[2] for kind in kinds]
+        by_weight = sorted(range(N), key=weights.__getitem__)
+        costs = [[4*(x+y-mean)**2 for y in weights] for x in weights]
+
+    def gen(i,d,edges,spent):
+        if energy_window is not None:
+            if spent > upper:
+                return
+            stubs = [weights[j] for j in by_weight for _ in range(d[j])]
+            # Opposite extremes minimize squared sums. Adjacent weights maximize them.
+            half = len(stubs)//2
+            minimum = 4*sum((a+b-mean)**2 for a,b in zip(stubs[:half], reversed(stubs)))
+            if spent + minimum > upper:
+                return
+            maximum = 4*sum((a+b-mean)**2 for a,b in zip(stubs[::2], stubs[1::2]))
+            if spent + maximum < lower:
+                return
         if i==N:
             yield edges
             return
@@ -13,8 +31,12 @@ def patterns(kinds):
             caps=[min(d[j],t*kinds[j][0]) for j in range(i+1,N)]
             for v in picks(caps,d[i]-2*e):
                 nxt=d[:i]+[0]+[x-y for x,y in zip(d[i+1:],v)]
-                yield from gen(i+1,nxt,edges+[(i,j,z) for j,z in enumerate([e]+v,i) if z])
-    yield from gen(0,[t*d for t,d,q,u in kinds],[])
+                adding=[(i,j,z) for j,z in enumerate([e]+v,i) if z]
+                new_spent = spent
+                if energy_window is not None:
+                    new_spent += sum(z*costs[i][j] for i,j,z in adding)
+                yield from gen(i+1,nxt,edges+adding,new_spent)
+    yield from gen(0,[t*d for t,d,q,u in kinds],[],0)
 
 def test(m,r,ix,dd,qq,s):
     w=lcm(*(v.denominator for v in qq))*(m-4)

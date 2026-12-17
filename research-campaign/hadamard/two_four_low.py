@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 from itertools import islice
-from math import lcm
+from math import ceil, floor, lcm
 
 from dual_four import dual_profiles
 from graphs25 import replay
@@ -12,11 +12,13 @@ from two_four import candidates, conditioned_low_rank, dual, loss, precondition,
 from walk_four import graphic, refine as walks
 
 
-def full_stars(m):
+def full_stars(m, *, dual_edge_sum=None):
     for profile in profiles(2):
         if sum(i*t for i,t in enumerate(profile)) != 2*m:
             continue
         for _,h,compressed in states(profile):
+            if dual_edge_sum is not None and h != dual_edge_sum:
+                continue
             for groups in product(*(vectors(t,c,s,(i+m)%2) for i,(t,(c,s)) in enumerate(zip(profile,compressed)))):
                 rows = [(i,u) for i, us in enumerate(groups) for u in us]
                 surplus, minimum, q, _ = loss(m,rows)
@@ -31,7 +33,7 @@ def full_stars(m):
                 for fixed in candidates(rows, fixed_per_center=4):
                     q2, residual, s = conditioned_low_rank(degree,fixed,m,q,surplus,inverse,cache)
                     if s >= 0 and refine(q2,residual,s):
-                        assert m == h
+                        assert h == (m if dual_edge_sum is None else dual_edge_sum)
                         yield rows, fixed, q2, residual, s, vs
 
 
@@ -52,10 +54,10 @@ def shapes(m, rows, known, q, residual, surplus):
         bases[i][j] += 1
         bases[j][i] += 1
     target = surplus*scale**2
-    for pattern in patterns([kind[:4] for kind in types]):
+    energy_window = mean, ceil(target), floor(3*target)
+    for pattern in patterns([kind[:4] for kind in types], energy_window=energy_window):
         variance = 4*sum(n*(types[i][2]+types[j][2]-mean)**2 for i,j,n in pattern)
-        if not target <= variance <= 3*target:
-            continue
+        assert target <= variance <= 3*target
         counts = [r[:] for r in bases]
         for i,j,n in pattern:
             counts[i][j] += n
@@ -64,15 +66,19 @@ def shapes(m, rows, known, q, residual, surplus):
         yield types, counts
 
 
-def run(m, *, star_range=None):
+def run(m, *, star_range=None, kernel=None, per_star=False):
     results = Counter()
-    stars = full_stars(m)
+    stars = full_stars(m, dual_edge_sum=m) if m in (33, 35) else full_stars(m)
+    start = 0
     if star_range is not None:
         start, stop = star_range
         if not 0 <= start < stop:
             raise ValueError("expected a nonempty range of zero-based star indices")
         stars = islice(stars, start, stop)
-    for rows,known,q,residual,s,vs in stars:
+    for index, (rows,known,q,residual,s,vs) in enumerate(stars, start):
+        if per_star:
+            previous = results.copy()
+            print(m, "starting star", index, flush=True)
         results["stars"] += 1
         if m == 17:
             assert Counter(rows) == {(0,1):11, (2,1):4, (3,0):6, (4,1):2}
@@ -92,12 +98,14 @@ def run(m, *, star_range=None):
                 if not graphic(types,g):
                     continue
                 results["graphic"] += 1
-                n, checks, hits = replay(types,g)
+                n, checks, hits = replay(types,g,kernel)
                 results["graphs"] += n
                 results["checks"] += checks
                 if hits:
                     results["hits"] += hits
                     print("unresolved", m, rows, types, g, compatible, flush=True)
+        if per_star:
+            print(m, "completed star", index, dict(results - previous), flush=True)
     if star_range is not None:
         assert results["stars"] == stop-start, (m, star_range, results)
         print(m, "stars", start, stop, dict(results), flush=True)
@@ -125,6 +133,19 @@ if __name__ == "__main__":
     cli.add_argument("edges", type=int, nargs="+")
     cli.add_argument("--star-range", type=int, nargs=2, metavar=("START", "STOP"),
                      help="replay the zero-based range [START, STOP) and check its coverage")
+    cli.add_argument("--compiled", action="store_true",
+                     help="use the existing exact integer C pivot screen")
+    cli.add_argument("--per-star", action="store_true",
+                     help="report the start and exact completed counts of each indexed star")
     args = cli.parse_args()
-    for m in args.edges:
-        run(m, star_range=args.star_range)
+    if args.compiled:
+        from tempfile import TemporaryDirectory
+        from gram_kernel import ModularKernel
+
+        with TemporaryDirectory(prefix="aimath-hadamard-two-center-") as folder:
+            kernel = ModularKernel(folder)
+            for m in args.edges:
+                run(m, star_range=args.star_range, kernel=kernel, per_star=args.per_star)
+    else:
+        for m in args.edges:
+            run(m, star_range=args.star_range, per_star=args.per_star)

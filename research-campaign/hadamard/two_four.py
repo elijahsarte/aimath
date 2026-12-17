@@ -2,11 +2,13 @@
 
 from collections import Counter, defaultdict
 from fractions import Fraction
+from math import lcm
 
 from conditioned_gram import conditioned
 from degree_four import profiles, states
 from edge_energy import loss, product, vectors
 from one_four import dual, picks, refine
+from shape_four import solve
 
 
 def candidates(rows, fixed_per_center=2):
@@ -48,30 +50,26 @@ def precondition(rows, m):
 
 
 def conditioned_low_rank(degrees, known, m, q, surplus, inverse, cache):
-    n = len(known)
+    degree_weights = [Fraction(d,m) for d in degrees]
+    mean = sum(v*w for v,w in zip(q,degree_weights))
+    rhs = [q[a]+q[b]-mean for a,b in known]
     images = []
-    vectors = []
+    means = []
     for edge in known:
         if edge not in cache:
-            vector = [int(i in edge)-Fraction(d,m) for i,d in enumerate(degrees)]
-            cache[edge] = (vector, inverse(vector))
-        vector, image = cache[edge]
-        vectors.append(vector)
+            vector = [int(i in edge)-w for i,w in enumerate(degree_weights)]
+            image = inverse(vector)
+            cache[edge] = image, sum(v*w for v,w in zip(image,degree_weights))
+        image, image_mean = cache[edge]
         images.append(image)
-    rhs = [sum(x*y for x,y in zip(vector,q)) for vector in vectors]
-    rows = [[sum(x*y for x,y in zip(vector,image)) + Fraction(m*(i == j)-1,4*m)
-             for j,image in enumerate(images)] + [rhs[i]]
-            for i,vector in enumerate(vectors)]
-    for i in range(n):
-        assert rows[i][i] > 0
-        for j in range(i+1,n):
-            scale = rows[j][i]/rows[i][i]
-            for k in range(i+1,n+1):
-                rows[j][k] -= scale*rows[i][k]
-    coefficients = [0]*n
-    for i in reversed(range(n)):
-        coefficients[i] = (rows[i][-1]-sum(rows[i][j]*coefficients[j]
-                                         for j in range(i+1,n)))/rows[i][i]
+        means.append(image_mean)
+    rows = [[image[a]+image[b]-means[j]+Fraction(m*(i == j)-1,4*m)
+             for j,image in enumerate(images)] for i,(a,b) in enumerate(known)]
+    scale = lcm(*(value.denominator for row in rows for value in row),
+                *(value.denominator for value in rhs))
+    numerators, determinant = solve([[int(value*scale) for value in row] for row in rows],
+                                    [int(value*scale) for value in rhs])
+    coefficients = [Fraction(value, determinant) for value in numerators]
     new_q = tuple(x-sum(v[j]*c for v,c in zip(images,coefficients)) for j,x in enumerate(q))
     counts = Counter(i for edge in known for i in edge)
     residual = [d-counts[i] for i,d in enumerate(degrees)]

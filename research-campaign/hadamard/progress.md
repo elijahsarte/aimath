@@ -1046,3 +1046,17 @@ Summing disjoint ranges reproduced the unpartitioned 17- and
 cases in five degree-label profiles. Range [0,2) passed four
 type matrices through the dual screen and produced no walk
 refinement. Full 27-edge coverage is still pending.
+
+### Exact residual-pairing bounds (OpenAI Codex)
+
+The two-center replay now uses exact remaining stub-energy bounds,
+and its optional compiled modular screen retains the rational fallback.
+The energy bounds passed 43,164 comparisons to filtering all type
+matrices on 942 small profiles. The checked 17-, 18-, 19-, and 25-edge
+counters agree with the published results. The streamlined exact
+Gram update passed 128 direct rational full-star comparisons.
+At 27 edges the first four of 44
+conditioned stars yielded ten type matrices passing the dual filter
+and no walk refinement. See the shard table in `two_four.md`. The
+unfinished binary case still needs [4,44) at 27 edges and the 28–35
+cases. This checkpoint adds no Lean certification. Publication pending.

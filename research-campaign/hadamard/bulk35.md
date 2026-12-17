@@ -55,3 +55,48 @@ vertices in place of type 4. The latter numbers sum to 873,402,219
 including repetitions. They are counts from the cell recurrence,
 not an exhaustive modular verification. The remaining adjacencies are
 all among the ordinary vertices.
+
+## Modular completion
+
+Use exactly the cell recursion justified in label_pair28.md, on
+ordinary vertices grouped by their sets of exceptional neighbors.
+Initially remove exhausted vertices. At every stage the first vertex
+of the first cell is the root. Split all cells by adjacency to the
+root, remove exhausted vertices and sort cells by size and remaining
+degree. Vertex order breaks ties. The branch list for a fixed tuple
+of cell sizes and degrees need only be computed once. The selected
+vertices, the new order and the reference to the next tuple suffice.
+Omit branches with zero completions by the original size recurrence.
+
+Before the recursion, canonicalize the exceptional assignments.
+Permute exceptional vertices within row-sum classes, write the fixed
+exceptional edges in that order and sort the list of the ordinary
+vertices' sets of exceptional neighbors. Use the lexicographically
+least code. Equality of these codes gives a permutation preserving
+the fixed edges, the row sums and all residual degrees. All ordinary
+vertices have row sum −1 and original degree three. It suffices to
+treat one assignment per code, leaving 37 assignments. The size
+recurrence now predicts 385,454,135 outputs with repetitions.
+
+Work modulo 2³¹−1 with the integral matrix H=(23R−rrᵀ)/4. Its
+entries are integral since each row sum is −1 modulo four. The Python
+driver first eliminates the exceptional and exhausted vertices using
+modular inverses. Unknown edges lie entirely in the surviving block.
+In bulk_mod.cpp the current array stores a unit multiple c of the
+Schur complement. Initially c=1. When choosing neighbors add 23c for
+each new adjacency. With current pivot x and off-diagonal column b,
+replace the remaining array Y by xY−bbᵀ. This is exactly xc times
+the next Schur complement. Advance the multiplier to xc, permute
+according to the chosen split, and eliminate any exhausted vertices
+at the end of the order by the same formula. The arithmetic is exact.
+Each difference uses xY+P²−bbᵀ for modulus P, with intermediate
+products and sums bounded by 2P², well within unsigned 64 bits.
+No zero pivot is tolerated. If every pivot is invertible then H is
+nonsingular over the rationals and that graph is excluded.
+
+The complete replay `python3 -B bulk_mod.py` passed. The driver built
+494 recursion states, and C++ checked every one of the 385,454,135
+outputs predicted by Python. No pivot vanished. This excludes the
+35-edge case under the stated hypotheses. The separate Python
+rank-one check in pivot35.md covers only the first 39 of the original
+86 assignments.

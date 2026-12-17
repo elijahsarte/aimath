@@ -1472,3 +1472,20 @@ profile. Instead seek a singularity test that prunes partial graphs
 before enumerating the 873,402,219 expected graph outputs. This is
 an informal argument with exact Python, without a Lean proof or
 publication claim. The 35-edge case is still open at this stage.
+
+### Completing the two-center 35-edge case (OpenAI Codex)
+
+The exceptional assignment reduction is in local 16c4dfc.
+The exact modular replay `python3 -B bulk_mod.py` passed. There
+are 37 canonical exceptional assignments after permutation, and
+494 recursion states. Python generated the cell transitions and
+initial Schur complements. C++ checked 385,454,135 graph outputs
+modulo 2³¹−1 without a single zero pivot. See bulk35.md. Separately,
+`python3 -B pivot35.py` verified all 86 first-edge rank-one updates
+and excluded indices 0 through 38 using just 65,634 recursive nodes.
+This second method stalled on 39, as documented in pivot35.md.
+Thus two-center 35 edges is excluded under the earlier hypotheses.
+The remaining two-center counts are 29 through 34. Next adapt the
+walk screening to the larger label supports for even edge counts.
+These are informal arguments with exact computation, without Lean
+verification. GitHub publication pending.

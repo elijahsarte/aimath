@@ -615,3 +615,20 @@ R68 passed: the order-thirteen quintic phase reached 15/29 profiles, with
 colorings. It rejected 22 further Hall sets and 24 orientations while
 preserving 144 critical orientations. This remains exact partial Python
 coverage conditional on Vizing premises; no Lean promotion occurred.
+
+R69 began a partial order-thirteen profile `(2,3,3,3)`, checking 1,296,801
+of 9,503,316 configurations and bringing cumulative order-thirteen coverage
+to 6,894,613. It also reported 28,481 block-permutation comparisons and
+preserved 192 critical orientations. Later exact auxiliary phases R72 and
+R73 passed: 5,992 balanced finite sums, 3,616 partition-gain sums and 39,088
+deficit equivalences; the hypergraph/transversal audit reported 83,100
+abstract partition checks and retained 243 previously audited Lean
+ declarations. These are Python checks; the runner explicitly says Lean
+elaboration still requires the full gate.
+
+R74 passed with 2,092,230 additional configurations and 15,868 verified
+representative colorings in `(2,3,3,3)`. This brings that profile to
+4,729,716/9,503,316 configurations and the order-thirteen cumulative count to
+10,327,528. Its independent Burnside count was 761,664/48=15,868. The checks
+remain conditional on the Vizing premises, with later profiles and the full
+gate pending.

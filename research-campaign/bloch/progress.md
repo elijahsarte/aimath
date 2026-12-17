@@ -1882,3 +1882,24 @@ lower endpoint to .448602319615. This is exact Python arithmetic
 under the informal hypotheses in inverse_hardy.md, without a Lean
 endpoint claim. Next use stationarity at the chosen antipodal
 minimum to improve the shifted sample prices. Publication pending.
+
+OpenAI Codex. The joint conditional lower endpoint has advanced
+from .448602319615 to .44862. The shifted branch now chooses a
+minimum of the antipodal projection and uses its derivative equality
+as a signed dual constraint. Optimizing the existing dual supports
+with that constraint gave two new witnesses, for samples 54 and 246.
+The exact replay python3 -B inverse_stationary_gate.py passed a chain
+of 30 arcs using 27 original sample positions, including the two
+repriced positions. It uses offset .045 and the original quadrant
+curvature and unequal-endpoint tests. Longer interpolation arcs skip
+weak samples. The prior point prices alone failed on 66 of the 508
+short arcs at offset .045 and target .44862. The new multipliers were
+suggested numerically and stored in inverse_stationary_gate.json.
+
+The complementary branch via python3 -B inverse_stationary_cover.py
+passed the single-anchor band, the strip via moving interpolation and
+the 904 other interior cells. Residual counts were 23, 21, 7, 5 and
+0. Both scripts exited 0. See inverse_stationary.md for the informal
+deduction and strict distinction from Lean certification. Next test
+the ceiling of the sparse chain and reoptimize the adjacent samples.
+Publication pending.

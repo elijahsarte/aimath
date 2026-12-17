@@ -1283,3 +1283,9 @@ and used the nullity screen. The exact Python run exited zero with 14,828
 walk refinements, 10,900 graphical, 579,709 graphs and 5,746 exact checks,
 with zero survivors. Only this range completed. A digest assertion was
 added after this run to prevent combining counts across changed catalogs.
+
+OpenAI Codex. The digest-checked replay [8,16) exited zero. All eight
+shapes used the nullity screen. Counts were 6,580 walk refinements,
+5,469 graphical, 282,551 generated graphs and 3,063 exact checks with
+zero survivors. Combined [0,16) covers 862,260 generated graphs and 8,809
+exact checks. Shapes [16,3403) remain pending on this two-center star.

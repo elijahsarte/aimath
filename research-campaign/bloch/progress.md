@@ -1352,3 +1352,19 @@ exact positive median weight among the 12 nearest conditional records. All
 endpoints, so no row or factor was selected. The exact assertions also
 confirmed the strict target and endpoint-price deficits for the starting
 candidate and the row-search maximum.
+
+### Greedy support expansion selected against the endpoint-price gap
+
+`section_dual_expansion_search.py` ranks absent base rows by recurrence in the
+24 nearest stored conditional duals, then tests the top 12 exact row indices
+at three weights: one half, one, and three halves of each row's exact
+neighbor-median multiplier. This directly searches new support rows for a
+higher endpoint verifier score; it does not reweight existing coordinates.
+Starting from the 16x4 candidates, it replayed 36 exact candidates per
+endpoint and exited 0. The displayed starting scores were .4486015171821631
+and .448601341251554. No tested row at either endpoint strictly improved its
+starting score (the exact maximum gain was zero). The endpoint-price and
+conjectured-target deficits remain strictly positive. Raw output:
+`/tmp/bloch-dual-expansion.log`. This bounded row-selection search found no
+support addition closing either weak cell; it does not establish global
+optimality over all possible dual supports.

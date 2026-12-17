@@ -1846,3 +1846,14 @@ truncated sums and sharper binomial ratios. Informal proof with
 claim. This treats aligned real poles and a second pole of order
 one. Next explore the threshold for two exterior poles or phases.
 Publication pending.
+
+### Nonnegative hook coefficients (OpenAI Codex)
+
+See centroid_hooks.md. In the previous derivative formula H need
+only have nonnegative hook kernel coefficients, H and its reciprocal
+analytic through the closed disk, H(0)=1 and H(1)/H(−1)≤2.
+This admits arbitrarily many additional aligned poles, exponential
+multipliers, and a cubic example with nonreal zeros. Convexity of
+1/H(−v) gives a shorter scalar proof. Informal proof plus 5,040
+exact Python rows passed. No Lean claim. Arbitrary pole locations
+and unrestricted kernel signs remain open. Publication pending.

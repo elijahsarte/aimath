@@ -421,7 +421,7 @@ and shore-specific upper estimates gives
 
 This keeps the actual shore distribution instead of replacing it by a
 worst-case value. It recovers the existing five four-toggle caps. The
-bound does not extend to `C≤j+1` for arbitrary larger `r`; the relaxed
+full-set calculation alone cannot prove `C≤j+1` for larger `r`. The relaxed
 profile `(r,j,a,C)=(8,3,4,5)` satisfies both scalar inequalities. The
 replay checked 6,399 parameter profiles for `4≤r≤12`, `2≤j≤80`, and
 all `a`. This is an exact check of the integer rearrangement; the proof
@@ -686,3 +686,17 @@ Lean 4.37.0-rc1 checked orbit_coverage with warnings fatal and only propext,
 Classical.choice, Quot.sound. Concrete actions, counts, distinctness and
 colorings from the Python run have not been instantiated in Lean.
 GitHub publication pending after remote 9db1031.
+
+### Corrected hereditary toggle bound (OpenAI Codex)
+
+For an odd shore of order k all four-toggle subsets obey the same
+table. Hence C≤j+1 for every family of at least five toggles. The
+earlier (8,3,4,5) example fails already on the four outside toggles,
+which force C≤2. The possible four-toggle exception remains open.
+See multiple_toggles.md. Lean 4.37.0-rc1 checked hereditary_cap and
+incidence_cap in ToggleSubsets.lean with warnings fatal and only the
+standard axioms. These are implications from scalar assumptions.
+The graph reductions remain informal. Exact Python toggle_subsets.py
+tested 43,529 profiles through r=32 and j=80. Subset closure improved
+34,175 raw bounds. Counting at most two incidences per cut edge then
+improved 12,616 closed bounds. Pending publication after 9db1031.

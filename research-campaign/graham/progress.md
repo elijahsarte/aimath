@@ -985,3 +985,12 @@ given a support implication. Checked with pinned Lean and temporary
 FiberRemainders, warnings fatal and standard axioms only. The new
 prism criterion remains informal. Next exploit simultaneous relays
 to branches outside the exceptional set. Publication pending.
+
+auxiliary_exits.md proves informally that two suitable auxiliary
+exits suffice without transfers between the selected branches.
+The argument reuses the global charge for a new destination and
+folds multiple vacancies. Python checked 6,496 branch cases.
+AuxiliaryExits.lean passed on pinned Lean with warnings fatal and
+standard axioms. Next reduce the number of required auxiliary
+gateways or weaken the distinct-neighbor condition. GitHub still
+at 85f5ecc.

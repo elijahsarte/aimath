@@ -228,6 +228,9 @@ deductions this closes all 140 scalar cases, and hence the
 balanced order-12 cyclic case with the stated clique
 hypotheses. The full graph argument is informal.
 `corner_twelve.py` separately replays the 40-pebble route.
+`FarFiberStock.lean` proves the four-pebble delivery and the
+composed 40-pebble route. The targeted Lean 4.37.0-rc1 check
+passed with warnings fatal and only the standard axioms.
 
 The standard `python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
 gate exited successfully using the existing toolchain on PATH.

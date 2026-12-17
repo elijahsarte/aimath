@@ -1581,3 +1581,12 @@ pair_price.py replay reduced 74,728 assignments to 74,502 and
 removed 372,551,006 further outputs. Trial generation is numerical,
 final comparisons are exact and the derivation informal.
 No Lean certification. Pending publication after the nested cuts.
+
+### Three small 30-edge profiles excluded (OpenAI Codex)
+
+rare30.py completed all 260,084,111 recursive outputs at profiles
+15, 19 and 20 on 117 assignments. Two modular misses were exact
+singular projected matrices, both excluded by nonsquare determinant.
+See rare30.md. This leaves profiles 9, 14 and 18, with 18 the next
+smallest. Informal coverage proof and exact Python/C++ verification.
+No Lean claim. Publication pending.

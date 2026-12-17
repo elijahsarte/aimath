@@ -2156,3 +2156,16 @@ checks. Complex pole locations remain outside this proof, since
 rational functions of constant modulus on the real diameter can
 have conjugate pole-zero pairs. No formal verification. Publication
 pending.
+
+### Arbitrary complex poles away from the negative ray (OpenAI Codex)
+
+centroid_phase.md extends the informal all-row fixed-excess
+argument to a fixed number of extra poles with reciprocals in
+a compact subset of the punctured disk excluding the negative
+real interval. Nonconstant rational limits of unit modulus on the
+real diameter are now ruled out by applying the boundary energy
+at finite phase before taking a small perturbation scale.
+Python passed 3,768 complex-phase and signed-tail systems.
+No formal verification or effective threshold. Negative real poles
+can meet the reciprocal columns directly, so the current
+concentration proof does not cover them. Publication pending.

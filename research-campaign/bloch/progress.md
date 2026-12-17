@@ -2163,3 +2163,11 @@ inverse_schur.py passed. The orthogonality proof is informal,
 see inverse_schur.md. Joint conditional endpoint .451 unchanged.
 Next combine recursive weights with derivative samples.
 Publication pending after f057bc0.
+
+OpenAI Codex. Combined derivative samples and recursive weights
+give −1.165 < p″ < 1.769, |p‴| < 7.549 and |p⁽⁴⁾| < 52.319.
+The reflected band reaches .457041076000 in the exact Python
+test inverse_schur_sample.py. See inverse_schur_sample.md.
+No Lean claim. Joint comparison remains .451. The .4515 test
+at 39/40 still needs smaller caps on the last two intervals.
+Publication pending after 1f06808.

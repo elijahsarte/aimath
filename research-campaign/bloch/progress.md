@@ -1942,3 +1942,14 @@ branch uses inverse_extended.py at the same endpoint. Exact Python
 comparisons and informal analytic deduction only. Next seek new
 derivative disk constraints at the near-binding shifted samples.
 Publication pending.
+
+OpenAI Codex. The shifted branch alone reaches .4492 using 22 arcs
+and 13 replacement prices at offset .018. Exact inverse_scatter.py
+verification passed. See inverse_scatter.md. Numerical proposals
+add new derivative disk constraints where the approximate primal
+optimizer violates the derivative envelope. A separate real-even
+direct projection search on the same lattice stalled at .44855659,
+short of even the prior joint result. The .4492 angular run leaves
+four strip intervals after inverse_stationary_cover.strip.
+The joint conditional endpoint remains .448705 pending additional
+comparisons. No Lean certification. Publication pending.

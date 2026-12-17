@@ -1526,3 +1526,28 @@ reason to try joint directions after a stalled single-row search. Both
 endpoint price and target deficits remain strict. The Python replay with
 regression assertions exited 0. No Lean certification or comparison with
 the previous refined scores follows from these unrefined trials.
+
+### Ray and face search for the second donor
+
+OpenAI Codex. Run `nice -n 15 python3 -B -X utf8 research-campaign/bloch/section_dual_joint_ray.py`.
+On the same unrefined second donor let w be the positive Gram solution on
+(419,161,0). All scale tuples below multiply the entries of w separately.
+The exact hybrid replay exited 0 with 85 distinct scale tuples, including
+the origin. For gain g over the unrefined donor write L = floor(10²⁰g).
+
+Of 16 equal scales i/16, 1 ≤ i ≤ 16, the winner was 3/16 with
+L = 12306310694992. Three successive grids independently changed each
+scale by −h, 0, or h, retaining nonnegative values. For h = 1/8, 1/16,
+1/32 the winners were (1/16,3/16,3/16), (0,3/16,3/16) and
+(0,5/32,3/16), giving L = 12321779308355, 12328394265777 and
+12721135425534 respectively. Thus the best local point drops row 419.
+This explains why the earlier half/full comparisons cannot establish a
+need for triples. The two surviving rows use weights from the triple solve.
+
+Keeping just row 161 at this weight gives L = 6645411221985, and keeping
+just row 0 gives L = 231220468356. Subtracting both singleton upper
+bounds from the pair lower bound gives a strictly positive interaction
+greater than 5844503735191/10²⁰. The pair improves the donor by about
+1.2721·10⁻⁷. Every tested point stayed strictly below both the endpoint
+price and target. This is bounded exact Python evidence. The global
+optimum and the effect on refined donors remain open.

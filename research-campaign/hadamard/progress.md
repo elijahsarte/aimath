@@ -1164,3 +1164,20 @@ script and checked for membership on both orientations. These are
 Python-exact aggregate certificates only, not realized sign matrices or Lean
 results. The star-8 [8,9) graph-level replay remains active and has not
 emitted a completion count. The order-23 determinant question remains open.
+
+### Pairwise cross-Gram compatibility filter
+
+`joint_crossgram.py` couples candidate sign sums in two row classes through
+their cross-Gram sum over one column class. The forward and transposed
+candidate lists induce exact finite sumsets which must intersect in any actual
+sign matrix. The self-class case includes the fixed diagonal contribution.
+The small formula/helper audits passed: all sign vectors for block sizes 0–6
+were checked against the pair-inner-product formula, and bitset sumsets were
+compared with explicit sums for every nonempty subset of `{-2,-1,0,1,2}` and
+multiplicities 0–4.
+
+The full replay checked 24,859 sumset intersections across all 54
+transpose-compatible pairs; every pair passed, so the filter gave no
+exclusions. This is a Python-exact necessary condition only, not a global
+sign-matrix construction or determinant proof. The star-8 graph-level exact
+replay remains active without a completion count.

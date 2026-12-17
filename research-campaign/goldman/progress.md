@@ -2169,3 +2169,15 @@ Python passed 3,768 complex-phase and signed-tail systems.
 No formal verification or effective threshold. Negative real poles
 can meet the reciprocal columns directly, so the current
 concentration proof does not cover them. Publication pending.
+
+### Finite-p boundary root criterion (OpenAI Codex)
+
+root_winding.md handles arbitrary analytic order-p inputs when
+modulus sublevels on an exhaustion are connected. The pth root
+is univalent by orbit counting, giving every Goodman row by
+Bieberbach convolution. A failure in this case needs an interval
+of radii with opposing phase increments on separate boundary
+arcs. Includes an explicit weighted Taylor criterion around
+Koebe powers. Python checked 8,125 phase systems and 1,390
+coefficient rows. Informal proof. No unrestricted conclusion
+or Lean verification. Publication pending.

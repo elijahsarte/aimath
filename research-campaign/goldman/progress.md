@@ -1510,6 +1510,13 @@ claimed without separately auditing the analytic reductions encoded by the
 existing routines. Reproduce with
 `python3 -X utf8 research-campaign/goldman/mobius_valence_range.py`.
 
+The next p=11 finite-degree stream is only partially complete. At `nice 19`,
+the exact calls for `m=2,...,10` all exited successfully, with leaf counts
+`1,1,1,1,1,3,3,2,4` and maximum subdivision depths `0,0,0,0,0,2,2,1,3`,
+respectively (19.69 seconds elapsed). This is a bounded prefix only; it does
+not cover `11≤m<100` and makes no full p=11 finite-degree claim. Continuation
+is deferred until current Overfull/Hadamard CPU-heavy runs release capacity.
+
 ### p=11 and p=12 tail-only extension
 
 The exact uniform-degree tail certificates passed at split `m=100` for p=11

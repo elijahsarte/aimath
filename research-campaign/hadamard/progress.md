@@ -1270,3 +1270,16 @@ The union leaves 40 pairs for these two screens. These are alternative
 certificates within the one-center case already treated by graphs28.py.
 The two-center 27-edge star-8 computation was interrupted without a final
 count. Its prefilter alone gives no graph exclusion. Publication pending.
+
+### Restartable two-center 27-edge replay
+
+OpenAI Codex. Run `python3 -B research-campaign/hadamard/star8_ranges.py 0 8`.
+The ordered catalog of 3,403 shapes has SHA-256
+8f6979d7c00b4daa1b8a96bf88548dc965962f54e36aa9005aca3c4f653287fd
+on its ASCII Python representation. The range wrapper selects a half-open
+slice of this catalog and calls the original run with isolate-kernel pruning
+and the compiled integer pivot screen. On [0,8) all eight shapes had duals
+and used the nullity screen. The exact Python run exited zero with 14,828
+walk refinements, 10,900 graphical, 579,709 graphs and 5,746 exact checks,
+with zero survivors. Only this range completed. A digest assertion was
+added after this run to prevent combining counts across changed catalogs.

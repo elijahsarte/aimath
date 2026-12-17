@@ -684,3 +684,10 @@ Exact path_width.py checks passed 70,225 pairs of three-by-three
 incidence graphs, 31 scalar cases and the two-star examples.
 Informal graph proof. Next investigate widths summing to five or
 less by exploiting longer paths. Publication pending after 85f5ecc.
+
+PathWidth.lean now proves matching and two_sources under weaker
+asymmetric assumptions. Two choices on each shore of the first
+source and total width five on the second suffice for disjoint
+interiors. Targeted Lean 4.37.0-rc1 passed with warnings fatal and
+only standard axioms. The other hole counts in path_width.md are
+still informal. Remote remains 85f5ecc.

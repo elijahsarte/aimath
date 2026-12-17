@@ -1406,8 +1406,8 @@ disks that overlap successively. Their exact centers/radii are in
 rational_fiber_inertia.md. This yields a connected open forbidden tube
 for a(n-2) under these five target checks. The exact replay verifies
 full-kernel inertia at every disk center and uses rational square-root
-lower bounds to certify adjacency overlaps; w=0 remains outside. The
-This was the finite-stage checkpoint; the interval continuum result for
+lower bounds to certify adjacency overlaps; w=0 remains outside. This
+was the finite-stage checkpoint; the interval continuum result for
 this same tuple and ray is established in the section below. Targets
 outside the specified ray interval and other endpoint tuples remain
 uncovered. Python exact evidence only; no Lean certification or general
@@ -1440,3 +1440,28 @@ applies only to this fixed Gaussian-rational endpoint tuple and one
 target ray; it does not establish 2-valence for any `w`, cover other
 targets, or give a general p=2 coefficient theorem. No Lean theorem is
 claimed.
+
+## Two-parameter target parallelogram around the ray
+
+The fixed endpoint tuple now has an exact bivariate extension to
+`lambda(t,u)=t(1-2i)+u`, with `t in [1/4,3/8]` and
+`u in [-1/1000,1/1000]`. A new replay script forms the rational
+bivariate determinant data and certifies strict Bernstein signs for
+`A<0`, `Delta>0`, `K>0`, `C>0`, and `M=|L|^2-KC>0` over the full
+rectangle. It bounds all disk radii below by `1/60` and the two center
+derivatives by `1000`; hence parameter steps at most `1/100000` in
+each coordinate give strictly overlapping disks. Paths in the
+parameter rectangle can be partitioned into these steps, so the
+continuum union is connected. `C>0` keeps `w=0` outside every disk.
+
+`rational_fiber_ray_rectangle.md` records the exact Bernstein ranges,
+strict inequalities, and scope. The replay verifies the bivariate
+formula against the scalar disk formula at five exact boundary and
+interior parameters and checks the full leading kernel has inertia
+three at each sampled disk center. The full interval sign and overlap
+argument uses exact rational Bernstein and derivative bounds. This is
+Python-supported and conditional on the Schur-Cohn criterion, with no
+Lean theorem. It remains limited to the same fixed endpoint tuple and
+the displayed target parallelogram, and only excludes the disk union
+for possible 2-valent coefficients; it does not establish valence for
+any remaining coefficient or provide a general p=2 result.

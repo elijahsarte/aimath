@@ -1494,3 +1494,35 @@ Overfull and Hadamard computations.
 ### Exact pair cache provenance hardening
 
 The optional pair cache in `section_dual_residual_third.py` now binds its metadata to SHA-256 fingerprints of the residual refinement, scoring and feature source modules, including the hybrid/augmented frontier/residual pair pipeline, bridge and angular modules, and their imported numerical support modules. It also fingerprints the two JSON data files used by the conditional and radial bounds. The small `--self-test-cache` verifies Fraction-safe deterministic round-tripping, rejects a changed dependency digest, and rejects a payload modified without updating its checksum. `py_compile` and the self-test pass. No real pair export or replay was run; the cache remains unpopulated, and the joint three-row Gram search remains deferred.
+
+### Joint Gram search on the two unrefined scaled donors
+
+OpenAI Codex. Reproduce with
+`nice -n 15 python3 -B -X utf8 research-campaign/bloch/section_dual_joint_three.py`.
+Both real scaled donor records (147 and 165 active rows) passed temporary
+JSON round trips, metadata checks with 24 dependency fingerprints and
+exact score replay. No refined pair cache was populated. The optional
+`--load-pair-cache` path for a future refined pair remains untested.
+
+For the four absent rows ranked by residual correlation, write F for the
+matrix of integer feature columns, r for the integer residual, G for FᵀF
+and b for −Fᵀr. For each of the 15 nonempty supports solve the restricted
+Gram equations over the rationals when nonsingular. For a positive solution
+w extended by zero, Gw ≥ b suffices for global minimality of ‖r+Fw‖² over
+nonnegative four-vectors. Indeed the increment at v ≥ 0 is
+‖F(v−w)‖² + 2(v−w)ᵀ(Gw−b) ≥ 0 by equality on the support.
+This argument concerns only the linear residual model. The actual hybrid
+score is replayed separately at every positive center and half-center.
+
+At (81/16000,99999/100000) the ranked rows were 419,423,160,22.
+The positive center counts by size were 4,5,2,0. The support 419,423,160
+satisfied the optimality test. Of 22 hybrid trials only the singleton
+size gave a positive best gain, 242786027026023/(5·10²³) on row 419 at
+half scale. At (1/1000,99999/100000) rows 419,161,23,0 gave counts
+4,5,3,0 and 24 trials. The minimizing triple 419,161,0 at half scale
+improved the hybrid score by g with floor(10²⁰g) = 365988767469, while
+no tested singleton or pair improved that baseline. This gives a concrete
+reason to try joint directions after a stalled single-row search. Both
+endpoint price and target deficits remain strict. The Python replay with
+regression assertions exited 0. No Lean certification or comparison with
+the previous refined scores follows from these unrefined trials.

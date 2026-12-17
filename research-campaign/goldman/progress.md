@@ -1914,3 +1914,19 @@ the centroid moment separate gives control of that shift. The
 exact rational Python interval replay passed. Analytic implication
 informal, no Lean claim. Next adapt the interior and boundary
 centers further or extend the method to other p. Publication pending.
+
+### Uniform all-valence gain on bounded product families (OpenAI Codex)
+
+See centroid_strip.md. For every finite A there is ε(A)>0
+such that all rows hold for genuine p-valence simultaneously at
+all p when Q is a finite product of aligned linear and reciprocal
+factors, α=Q′(1)/Q(1)≤A and Q(1)/Q(−1)≤2(1+2α)+ε(A).
+The number of factors is unrestricted. In particular the single
+numerator and repeated double denominator thresholds both increase
+strictly beyond (1+√8)/7 for genuine valence. A limiting centroid
+failure would concentrate its inputs at k/p→0. Its transformed
+derivative has positive cubic phase, forcing p+1 inverse points by
+a logarithmic strip argument. The earlier X test is redundant.
+Informal proof and 3,036 exact moment calculations passed. No
+explicit uniform gain or Lean claim. Next investigate unbounded
+α or effective phase estimates. Publication pending.

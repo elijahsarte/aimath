@@ -670,3 +670,19 @@ configurations. The checker verified 579,772 representative colorings and
 cumulative configurations and 18/29 completed profiles in this replay.
 This is conditional Python evidence under the existing Vizing premises.
 The cumulative verifier was interrupted after R78 and no Lean audit ran.
+
+OpenAI Codex. Direct verify_quintic_r80() exited zero with 3,899,976
+additional configurations, 659,863 representative colorings and 2,010
+independent Burnside counts. The current profile is at 6,644,546 of
+13,867,046 and the cumulative order-thirteen total is 34,881,608 across
+18 completed profiles and this partial profile. Python coverage continues
+to assume the Vizing premises.
+
+OrbitCoverage.lean proves that a list of verified representatives suffices
+for an action-invariant property if no two indices give equivalent objects
+and the fixed-point sum equals the group order times the list length.
+The proof uses Burnside's lemma and a bijection onto the orbit quotient.
+Lean 4.37.0-rc1 checked orbit_coverage with warnings fatal and only propext,
+Classical.choice, Quot.sound. Concrete actions, counts, distinctness and
+colorings from the Python run have not been instantiated in Lean.
+GitHub publication pending after remote 9db1031.

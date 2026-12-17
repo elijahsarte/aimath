@@ -2037,3 +2037,13 @@ with the coherent moment cap in the three final intervals. The
 older curvature comparison for those prices is still too weak.
 Exact Python, conditional on analytic inputs. No change to joint
 endpoint or Lean status. See inverse_next.md. Publication pending.
+
+OpenAI Codex. Joint conditional 9/20 comparison passed in parts.
+Exact angular replay after band and rim exclusions left 33 strip
+cells and 27 of 876 interior cells. The verified midline rectangle
+covers 56 of these 60. inverse_lowline.py covers the last four
+using exchanged prices at v=.9. The shifted 24-arc check was
+already successful at 9/20. See inverse_quarter.md and run
+python3 -B inverse_quarter_cover.py for the integrated replay,
+currently underway. Analytic assumptions remain, no Lean endpoint
+promotion. Next test the interior at .45025. Publication pending.

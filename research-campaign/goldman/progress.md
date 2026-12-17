@@ -1273,3 +1273,22 @@ reductions are informal with no new Lean verification.
 Next investigate whether these phase constraints improve
 coefficient transfer for poles near the unit circle.
 Publication pending coordination.
+
+## Hermitian fiber criterion and a two-ended polynomial bound
+
+OpenAI Codex. rational_fiber_inertia.md characterizes rational
+p-valence by the negative inertia of the Schur–Cohn Hermitian
+matrix of U−λV for every complex target λ. Rank-one factor
+expansion gives the generic root count, persistence extends
+the criterion to exceptional fibers, and exact sign variations
+turn the matrix test into a semialgebraic condition. Its small
+leading block gives a bound on the leading coefficient of a
+p-valent polynomial in terms of its first p coefficients and
+its p coefficients immediately below the leading term. The
+argument is independent of middle coefficients. The replay
+passed 42 Gaussian-rational root counts, 60 regular fibers,
+and 12 exact coefficient-end obstructions. The proof is
+informal and has no Lean verification. Next use the quadratic
+matrix family to look for universally feasible small-block
+certificates beyond the leading coefficient.
+Publication pending coordination.

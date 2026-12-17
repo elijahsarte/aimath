@@ -985,3 +985,15 @@ axioms on four arithmetic lemmas for the component and cut arguments.
 Neither the census nor the reduction is certified by those lemmas.
 Next study the connected cuts and the remaining order-14 requirements.
 GitHub pending after 85f5ecc.
+
+## Fourteen order-14 profiles excluded (OpenAI Codex)
+
+even_merge.md combines the earlier pair identification and two-cut
+lemmas with a new complementary side count. Under the smaller-order
+and Vizing premises this removes all 14 profiles with a two and
+total deficiency at least ten. even_merge.py passed the low catalog
+screen. EvenMerge.lean checked force, short and impossible with
+warnings fatal and standard axioms only. The graph argument remains
+informal. Twenty profiles left before any further reductions. Next
+analyze the deficiency-eight cases where the whole merged graph
+already has strict excess. Publication pending after 85f5ecc.

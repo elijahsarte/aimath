@@ -1278,3 +1278,77 @@ verify `initial < result < existing endpoint bound` and `result < target`
 at both endpoints. The output decimals are display only. The reweighted
 supports strengthen the endpoint prices but still do not close either
 weak cell; no global Bloch claim is promoted.
+
+The parameterized extension
+`python3 -X utf8 research-campaign/bloch/section_dual_coordinate.py
+--rows 16 --passes 4` was also replayed (exit 0). It searches more
+coordinates but is a mixed result relative to the 8x2 run: exact `Fraction`
+subtraction of the two replayed gains gives a negative change at endpoint 1
+(displayed as −1.3259214270692617×10⁻⁸) and a positive change at endpoint 2
+(displayed as +1.6397867169726742×10⁻⁷). Both candidates still satisfy the
+exact strict inequalities `score < endpoint bound` and `score < target`.
+Thus the larger coordinate pass is not a uniform improvement and does not
+close either endpoint. Raw output was retained at
+`/tmp/bloch-dual-coordinate-16x4.log`; the exact comparison was replayed by
+subtracting its rational gain fields from those in
+`/tmp/bloch-dual-coordinate-8x2-recheck.log`.
+
+### Joint two-row search after the coordinate frontier
+
+`section_dual_pair_search.py` starts from the exact 8x2 coordinate candidates
+and tests all 81 pairs of rational scale factors for their two largest active
+rows at each endpoint. It changes only nonnegative multipliers; row indices,
+extra rows, and lambda remain fixed. The exact replay exited 0. At the first
+endpoint one pair improves the 8x2 score by a positive exact Fraction (shown
+as 1.369399741048296×10⁻⁹), using factors `(1/2,1)`; this is a small local
+improvement, and the resulting score remains strictly below both the existing
+endpoint price and target. At the second endpoint none of the 81 pairs
+strictly improves the 8x2 score; the exact maximum is attained at the
+unchanged candidate. Its score also remains strictly below the endpoint
+price and target. The script asserts nonnegative weights, unchanged support
+and extras, and exact deficits. Replay command:
+`python3 -X utf8 research-campaign/bloch/section_dual_pair_search.py`
+(exit 0). The captured stdout is `/tmp/bloch-dual-pair.log`. These bounded
+coordinate and pair searches give feasible Python-replayed certificates;
+they do not establish endpoint optimality or close either weak cell.
+
+### Sparse support augmentation from neighboring certificates
+
+As a different route from reweighting rows already in the support,
+`section_dual_add_rows.py` takes four absent base-row indices that occur
+frequently among the 12 nearest stored conditional certificates. For each
+index it adds that row at five exact rational multiples of its median positive
+neighbor weight, replaying every resulting feasible certificate. The script
+checks the new indices are absent from the support, all weights are
+nonnegative, and the original extras are unchanged. Command
+`python3 -X utf8 research-campaign/bloch/section_dual_add_rows.py` exited 0.
+
+At endpoint `(81/16000,99999/100000)`, none of the 20 single-row candidates
+beats the scaled starting certificate. At `(1/1000,99999/100000)`, row 382
+at three quarters of its exact neighbor median
+`1455413421/10000000000000000` gives a positive exact verifier-score gain
+(displayed as 8.639997514005562×10⁻⁸). The resulting score remains strictly
+below both the stored endpoint price and the target. Hence row augmentation
+finds a small improvement at the second endpoint but closes neither weak
+cell. Raw stdout: `/tmp/bloch-dual-add-rows.log`. These are exact Python
+certificate replays, not a global optimality statement or Lean result.
+
+The neighboring-row augmentation was also replayed after the wider
+16x4 coordinate search using
+`python3 -X utf8 research-campaign/bloch/section_dual_augmented_frontier.py
+--rows 16 --passes 4` (exit 0). Across the same 20 exact added-row weights
+per endpoint, neither candidate strictly improved the 16x4 starting score.
+Both remain strictly below the existing endpoint bound and target. This
+confirms the row-382 gain observed after 8x2 is initialization-sensitive;
+it did not transfer to the 16x4 endpoint candidates. Raw output:
+`/tmp/bloch-dual-aug-16x4.log`.
+
+For this 16x4 augmentation replay the starting scores were displayed as
+.4486015171821631 at endpoint 1 and .448601341251554 at endpoint 2. The
+four tested absent indices at each endpoint were listed by the script; each
+was tested at exactly the five factors `1/2, 3/4, 1, 5/4, 3/2` times its
+exact positive median weight among the 12 nearest conditional records. All
+20 exact `Fraction` candidate scores were at most the starting score at both
+endpoints, so no row or factor was selected. The exact assertions also
+confirmed the strict target and endpoint-price deficits for the starting
+candidate and the row-search maximum.

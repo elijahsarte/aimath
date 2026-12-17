@@ -808,3 +808,13 @@ two_holes.py passed 55,296 move simulations. TwoHoles.lean passed
 targeted Lean 4.37.0-rc1 with warnings fatal and standard axioms only
 for extra, vacancies and reverse. No full rebuild. Next investigate
 three holes with one empty exit and thin rows. Publication pending.
+
+## Three holes and one vacant exit (OpenAI Codex)
+
+one_exit.md handles all rows having two occupied gateways even
+when a single exit suffices for every shortest path. Four tokens
+force at most three offered gateways via vertical transfers. In
+the two-gateway case two disjoint prefixes handle a shared vacancy.
+one_exit.py checked 24,788 multisets across ground sets of size
+two through five. Informal argument. Next allow a common vacant
+gateway in some rows. Publication pending after 85f5ecc.

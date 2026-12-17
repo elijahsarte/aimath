@@ -1956,3 +1956,15 @@ exponentially small crossed residue. Boundary phase ordering from
 valence then gives monotonicity by the Poisson kernel. Exact Python
 passed 4,584 transfer controls. No Lean result. Next investigate
 mixtures concentrated in narrow bands. Publication pending.
+
+### Arbitrary finite clusters and exterior zeros (OpenAI Codex)
+
+centroid_clusters.md proves strict Goodman rows for all sufficiently
+large p with inputs concentrated in any fixed finite number of
+sufficiently narrow bands below k/p=1. Arbitrary complex phases
+and vanishing leakage to other indices are allowed. Count exterior
+zeros in addition to the inverse points on the strip, remove
+right-half-plane zeros and apply Poisson to the normalized quotient.
+Partial fractions recover each input weight. Python passed 1,640
+exact factorization checks. Analytic proof informal. Next pass to
+arbitrary measures by matching reflected zeros. Publication pending.

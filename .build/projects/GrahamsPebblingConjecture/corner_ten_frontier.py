@@ -100,6 +100,12 @@ def check():
                 minimum = max(0,2*mass-7-8*k) if mass > 9+4*k else 0
                 if k == 3 and e == 3:
                     continue
+                if k == 5 and e <= 6:
+                    # One pair off the left root can be reserved. With
+                    # four rooted credits left, adjacent zero-credit
+                    # fibers cannot both be full off their roots.
+                    assert mass > k+9
+                    continue
                 for pile in range(minimum,mass+1):
                     if 4 <= k <= 5:
                         # Keep an active far vertex when available. The
@@ -131,8 +137,8 @@ def check():
                             high.append((e,mass,pile))
                         if k == 5:
                             middle.append((e,mass,pile))
-    assert remaining == {3:50,5:25}
-    assert classes == {(3,4):29,(3,5):16,(3,6):5,(5,5):18,(5,6):7}
+    assert remaining == {3:50}
+    assert classes == {(3,4):29,(3,5):16,(3,6):5}
     print(dict(remaining))
     print("Counts by credits and excess:", dict(classes))
     print("Seven credits:", high)

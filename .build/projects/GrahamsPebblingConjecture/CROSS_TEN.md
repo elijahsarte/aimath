@@ -179,6 +179,24 @@ whenever their respective second arrival is affordable.
 The exact replay leaves 75 profiles. Fifty have three
 credits. The 25 five-credit profiles all have at most three
 pebbles at the corner.
+
+## Closing the small-pile five-credit cases
+
+For either remaining excess, five or six, the antipodal
+fiber has at least 20 pebbles and its left root has at most
+five. There is a pair at a nonroot site. Reserving it leaves
+four rooted credits, enough for one arrival at the near
+fiber's left root. If a matched pair of zero-credit fibers
+both have ceiling mass nine, they are both singleton off
+their roots. Send the reserved pair into the far fiber at
+its own coordinate. The existing singleton sends the added
+pebble across into the near fiber, where it follows an
+occupied path to the left root as a second arrival. The
+first arrival may use the other cyclic far neighbor.
+
+Thus the two zero-credit matched pairs each save at least
+three units, covering excess six. The only remaining order-ten
+profiles are the 50 with three credits.
 The finite tests and graph deductions have different scopes.
 The checks certify the scalar profile enumeration and the
 bounded local configurations. The deduction for the whole

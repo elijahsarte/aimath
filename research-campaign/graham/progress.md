@@ -787,3 +787,12 @@ at least two gateways at every far source. Exact Python checks
 of finite allocations and reassignment passed through five sites.
 Graph argument informal. Next address singleton rows with a common
 exit. Publication pending after 85f5ecc.
+
+## Common gateway with no width requirement (OpenAI Codex)
+
+common_gateway.md handles the two-hole case if all three tokens
+can use a common gateway, even with just one route each. Use a
+detour to eliminate extras in reverse compression, then combine
+two-layer relays with the small-set bypass. Exact Python passed
+3,825 path checks. Graph proof informal. The remaining case has
+a singleton row and no common gateway. GitHub pending after 85f5ecc.

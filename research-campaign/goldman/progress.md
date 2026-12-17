@@ -1800,3 +1800,12 @@ and 330 rational rows. The argument depends on the single boundary
 pole. Next consider additional poles or increasing the numerator
 degree by using the next term of the inverse-root expansion.
 Publication pending.
+
+## Sharp column comparison after 85f5ecc
+
+GoldmanCentroid.lean certifies the exact gap and strict inequality
+for k<p using the pinned Lean toolchain with warnings as errors.
+The gap is (p−k)(n+p+k)/(p(n+k)). This isolates the last column as
+the only possible equality column. The analytic argument and the
+column transfer in centroid.md remain informal. Published through
+85f5ecc, new Lean source pending GitHub write access.

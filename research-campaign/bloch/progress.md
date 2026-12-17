@@ -2128,3 +2128,21 @@ kernel argument in inverse_kernel.md gives |p″|<2.381, |p‴|<10.697,
 python3 -B inverse_kernel.py passed, with the next trillionth-grid
 point rejected for the fixed witness. No formal verification.
 Publication pending after 85f5ecc.
+
+OpenAI Codex. Joint conditional bound .4505, verified with
+python3 -B inverse_core_finish.py. The 828 core cells left 399,
+157 and 87 residuals at .4515 and only two below .4505. Both
+passed with eight new corner prices. The same replay identified
+the exact 30 residuals for .451. See inverse_core_finish.md.
+Analytic steps informal, no Lean promotion. Publication pending.
+
+OpenAI Codex. Joint conditional comparison .451 passed exact
+Python in components. inverse_core_finish.py checked all 30
+residual identities. Ran inverse_core_boxes.groups(), shifted(HIGH)
+and inverse_strip_refine.check(HIGH) separately for HIGH=.451.
+The old final two vertical continuations failed at .45098256
+and .45096477. Coherent sample subtraction improved both above
+.451001. See inverse_coherent.md for the argument and combined
+replay command. Analytic inputs remain informal. No Lean claim.
+Next target .4515 requires the additional 57 core cells and new
+rim prices. Publication pending.

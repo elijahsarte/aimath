@@ -347,3 +347,21 @@ that cost cutoff. This does not bound the remaining expensive stacks.
 Lean 4.37.0-rc1 checked FiberRemainders.lean with warnings fatal, only
 propext, Classical.choice and Quot.sound. Standalone check only. GitHub
 write access remains unavailable after remote 9db1031.
+
+### Backward compression price (OpenAI Codex)
+
+Compress the clique product toward any layer i. In an unsolved position
+every plan delivering a root pebble there must leave fewer than p spare
+pebbles, since p suffice for another and the pair reaches the target.
+Thus any solvable subconfiguration A in the compression must have
+mass strictly above compressed mass minus p. For a prism with mass
+at least 2p, compress away from the target layer T. Then
+
+    |A| + Σ_x ceil(T(x)/2) > p.
+
+In particular a stack in that compression able to route to the root
+at cost at most p minus the ceiling sum suffices for success. The
+condition applies also to arbitrary cooperative solutions. Lean checked
+unsolved_compressed_residual, unsolved_compressed_cost and
+prism_backward_price in FiberRemainders.lean, warnings fatal with only
+standard axioms. No new full-project build. Publication pending.

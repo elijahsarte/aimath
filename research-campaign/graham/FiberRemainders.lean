@@ -227,4 +227,68 @@ theorem unsolved_half_cost (hg : Sufficient G p) (hh : Sufficient H q)
   omega
 
 #print axioms unsolved_half_cost
+
+/-- Compress toward any layer. Even a partial delivery retaining a sufficient
+residual supply there would solve the original clique product. -/
+theorem unsolved_compressed_residual (hg : Sufficient G p)
+    (C : Config (V × I)) (r : V) (t i : I)
+    (bad : ¬Solvable (withClique G I) C (r,t))
+    (R : Config V) (h : Produces G (compressed C i) (pile r 1 + R)) :
+    (∑ x, R x) < p := by
+  by_contra! enough
+  have two : Produces G (compressed C i) (pile r 2) := by
+    have eq : pile r 1 + pile r 1 = pile r 2 := by
+      funext x
+      by_cases hx : x = r <;> simp [pile,hx]
+    rw [← eq]
+    exact h.trans ((Produces.of_le le_rfl).add (hg R enough r))
+  apply bad
+  apply (compress_legal G C i).trans
+  have h2 := two.layer (⊤ : SimpleGraph I) i
+  rw [layer_pile] at h2
+  apply h2.trans
+  by_cases hi : i = t
+  · subst i
+    apply Produces.of_le
+    intro z
+    by_cases hz : z = (r,t) <;> simp [pile,hz]
+  exact Produces.move (boxProd_adj_right.mpr ((top_adj i t).mpr hi))
+
+theorem unsolved_compressed_cost (hg : Sufficient G p)
+    (C : Config (V × I)) (r : V) (t i : I)
+    (bad : ¬Solvable (withClique G I) C (r,t))
+    (A : Config V) (ha : A ≤ compressed C i) (sol : Solvable G A r) :
+    (∑ x, compressed C i x) < p + ∑ x, A x := by
+  let R := fun x => compressed C i x - A x
+  have eq : A + R = compressed C i := by
+    funext x
+    exact Nat.add_sub_of_le (ha x)
+  have h := unsolved_compressed_residual hg C r t i bad R (by
+    rw [← eq]
+    exact sol.add (Produces.of_le le_rfl))
+  rw [← eq]
+  simp only [Pi.add_apply,sum_add_distrib]
+  omega
+
+#print axioms unsolved_compressed_residual
+#print axioms unsolved_compressed_cost
+
+/-- The price of any successful subconfiguration after backward compression
+must exceed p minus the rounded-up half mass on the target side. -/
+theorem prism_backward_price (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (bad : ¬Solvable (withClique G Bool) C (r,false))
+    (A : Config V) (ha : A ≤ compressed C true) (sol : Solvable G A r) :
+    p < (∑ x, A x) + ∑ x, (C (x,false)+1)/2 := by
+  have h := unsolved_compressed_cost hg C r false true bad A ha sol
+  have eq : (∑ x, (C (x,false) + C (x,true))) =
+      (∑ x, compressed C true x) + ∑ x, (C (x,false)+1)/2 := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent]
+    omega
+  omega
+
+#print axioms prism_backward_price
 end Pebbling

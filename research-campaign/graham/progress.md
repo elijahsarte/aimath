@@ -881,3 +881,17 @@ when the vacant nonexit is adjacent to none and only that vacancy
 is accessible on the marked bypass. Investigate the resulting
 single transit separator. No prior certificate or Lean proof is
 changed. GitHub pending after 85f5ecc.
+
+## Repair at the transit cut (OpenAI Codex)
+
+transit_cut.md supplies the missing case in suffix_audit.md.
+A six-hole base configuration of mass n forces either a shortcut
+or a three-token relay with two continuations from the separator.
+If the remaining target vacancy separates Z from the root, meet
+there using one prefix per layer. This restores the informal
+two_routes.md conclusion subject to the full chain of arguments.
+transit_cut.py passed 408,969 finite simulations. TransitCut.lean
+passed targeted Lean 4.37.0-rc1 checking six accounting lemmas
+with warnings fatal and standard axioms only. The path extraction
+and full theorem remain informal. Next relax exit width for five
+holes. GitHub pending after 85f5ecc.

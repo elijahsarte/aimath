@@ -1114,3 +1114,33 @@ comparisons. The proof is informal and has no new Lean verification.
 Next investigate higher denominator degrees through exact transfer
 weights and additional geometric constraints. Publication pending
 coordination.
+
+## Sharp denominator-degree rule for rational transfer
+
+OpenAI Codex. `rational_denominator_range.md` treats numerator
+degree at most p and denominator degree d at least p. Uniform
+validity of each Goodman row on this rational class is equivalent
+to d at most 2p and the explicit first-row condition
+binom(d,p) at most D(p,1,p+1). The exact transfer comparison
+decreases to the first row and reduces there to its endpoint
+indices. Examples with a repeated boundary pole attain each
+transfer entry and prove degree-threshold sharpness without a
+valence claim. The replay passed 11,480 transfer comparisons and
+900 degree-threshold comparisons. There is no new Lean
+verification. Publication pending coordination. Next use
+p-valence to improve pole transfer beyond the sharp degree-only
+threshold.
+
+## Rational numerator tail for complex Möbius powers
+
+OpenAI Codex. `mobius_rational_transfer.md` controls coefficients
+of the numerator beyond order p in the exact pole transfer. It
+proves all rows for arbitrary complex phases when p ≤ m ≤ 2p−1
+and either the first-column Goodman weight covers the stated
+binomial tail or it is at least four times binom(m,p). The latter
+covers all degrees with 2^(2p−m) ≥ 2(p+1)(p+2)/(2p+1).
+The replay passed 864 Gaussian-rational numerator comparisons
+and 16,572 exact rational tail comparisons. There is no new Lean
+verification. Publication pending coordination. Remaining
+directions include the near-2p window and the earlier
+valence-qualified phase-loss cases beyond degree 2p.

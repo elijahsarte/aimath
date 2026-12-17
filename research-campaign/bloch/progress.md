@@ -1953,3 +1953,12 @@ short of even the prior joint result. The .4492 angular run leaves
 four strip intervals after inverse_stationary_cover.strip.
 The joint conditional endpoint remains .448705 pending additional
 comparisons. No Lean certification. Publication pending.
+
+OpenAI Codex. The joint conditional endpoint reaches .4492 by the
+exchange method. Exact interior and strip checks left 10 and 4
+residual cells respectively. Three balanced-triple prices at v=.95
+now cover [3/8,17/40] × [.95,1], containing all 14. The independent
+rim_test passed. See inverse_scatter.md for details. The complete
+standalone rerun in inverse_arc.py is in progress. No new Lean result.
+Next increase the shifted and band thresholds and shorten the angular
+verification. Publication pending.

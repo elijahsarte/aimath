@@ -47,3 +47,38 @@ test. It reconstructs 13 changed samples, prices all endpoints of
 a closed 22-arc chain, and runs the rational unequal-endpoint
 comparisons. The archive order fixes all indices. This is an
 informal analytic deduction with exact Python calculations.
+
+## Covering the complementary branch at .4492
+
+At threshold and target .4492 the single-anchor test of
+inverse_band.py still applies. Of 73 strip intervals the previous
+test leaves four from 3/8 to 2/5. Of the other 904 interior cells
+outside the band, the successive numbers left by the ordinary
+checks are 157,155,45,17,10. Those ten have t between 2/5 and
+17/40 and v at least .975.
+
+Extend the disk exchange procedure to the balanced triple
+objective. The additional constraints now available include three
+antipodal lower bounds, one per ray. The dual weights of these
+constraints must all be nonnegative. The old hybrid replay
+supports them directly. Call inverse_arc.generate on the three
+keys with t=3/8, 2/5 and 17/40 at v=.95. Hints use one Parseval
+radius .95 and three rounds of exchange. Only the rational witness
+matters. inverse_arc.json encodes the key, a list of positive
+index-weight pairs, the added disk rows and the three nonnegative
+antipodal weights, again in units of 10⁻¹⁴ for all multipliers.
+
+For each of the two consecutive intervals [a,b] at v=.95 compute
+the moving-rotation horizontal lower bound F and vertical curvature
+cap M over the rectangle up to v=1. The exact test gives
+
+    F ≥ .4492 + M·.05²/2.
+
+The antipodal hypothesis gives .4492 on the upper edge. Vertical
+interpolation therefore covers both full rectangles. Their union
+contains every residual cell, including the four strips. The
+result is a joint conditional bound of .4492, with the standing
+analytic hypotheses of lower_angular_complete.md. The holomorphic
+inversion argument is discussed in inverse_disk.md. Reproduce the
+two arithmetic branches with python3 -B inverse_scatter.py and
+python3 -B inverse_arc.py. No formal endpoint is asserted.

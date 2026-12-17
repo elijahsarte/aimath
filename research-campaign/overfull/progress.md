@@ -736,3 +736,10 @@ OpenAI Codex. Targeted R86 Python replay exited 0 and passed all
 639,477 representative colorings. The profile covers 13,296,176 of
 36,583,088. Cumulative total 55,400,284 under the Vizing assumptions.
 R87 replay started. R85 was published in 4f9b85e.
+
+OpenAI Codex. The recovered R87 verifier log ends in PASS for all
+197 two-edge-path blocks, 7,634,618 configurations and 868,843
+representative colorings. Current profile 20,930,794/36,583,088.
+Cumulative replay through R87 gives 63,034,902 configurations and
+19/29 complete profiles. Conditional on Vizing premises, Python only.
+R86 was published at e275917. Next isolate the remaining strata.

@@ -465,13 +465,64 @@ five disks overlap successively. The exact checker uses lower rational
 radius bounds from integer square roots and compares their sums with
 the squared center distances. Thus their union is a connected open
 forbidden tube in the `w` plane; 2-valence requires `w` outside it.
-The point `w=0` remains outside this sampled union.
 
-Along this ray, the explicit formulas for `K,L,C` make the disk centers
-and squared radii rational functions of `t` on every interval where the
-pivots and `K` are nonzero. This replay samples five rational values
-only. It does not prove that the disks cover the intervening ray values,
-identify a continuum lower envelope, or cover targets outside this ray.
-The endpoint tuple and all five disks are reproduced by
-`rational_fiber_cubic_region.py` with exact arithmetic and full-kernel
-checks.
+### Continuum certificate on this ray
+
+For the same fixed endpoint tuple, the sampled chain extends to every
+real target `lambda(t)=t(1-2i)` with `1/4 <= t <= 3/8`. This is a
+continuum statement for this one ray and this one endpoint tuple. It
+does not cover arbitrary targets or endpoint data.
+
+Write the determinant of the leading 3-by-3 Schur-Cohn block as
+`det B(w)=K|w|^2+2 Re(Lw)+C`, and let
+`M=|L|^2-KC`. Direct exact expansion gives
+
+```
+A       = -5/4 + 5t^2
+Delta   = 5/16 + 7t/2 - 15t^2 + 25t^4
+K       = 25t^2/4 - 25t^4
+L_re    = -15t/4 + 9t^2/4 + 10t^3
+L_im    = 55t/16 - 8t^2 + 5t^3/4
+C       = 65/16 - 53t/4 + 115t^2/8 + 35t^3
+          - 475t^4/4 + 125t^6
+M       = 125t^2/256 + 175t^3/16 + 115t^4/8 - 525t^5
+          + 9625t^6/8 + 875t^7 - 3750t^8 + 3125t^10.
+```
+
+For a polynomial on `[1/4,3/8]`, its exact Bernstein coefficients in
+the affine parameter `s=(t-1/4)/(1/8)` form a convex combination of its
+values in the Bernstein basis. The checker computes these coefficients
+using rational arithmetic. Every coefficient of `A` is strictly
+negative; every coefficient of `Delta`, `K`, `C`, and `M` is strictly
+positive. The smallest Bernstein coefficients are respectively
+`41/4096`, `75/256`, `251717/262144`, and `75645/1073741824` for
+`Delta`, `K`, `C`, and `M`. Thus throughout the closed interval
+`A<0`, `Delta>0`, `K>0`, `C>0`, and `M>0`. In particular all forbidden
+disks are nonempty and are valid strict negative-definiteness
+obstructions for the leading block.
+
+Completing the square gives center `c(t)=-conj(L)/K` and radius
+`r(t)=sqrt(M)/K`; the determinant is negative precisely in the open
+disk `|w-c(t)|<r(t)`. Since `K=25t^2(1/4-t^2) <= 25/64` and the
+Bernstein lower bound on `M` is `75645/1073741824`,
+`r(t)^2 > 75645/163840000 > 1/2500`, hence `r(t)>1/50`.
+Also `K>=175/1024>1/6`. Coefficientwise absolute-value bounds on the
+interval give `|L|<5`, `|L'|<20`, and `|K'|<10`; therefore
+`|c'| <= |L'|/K + |L||K'|/K^2 < 1920 < 2000`. Parameters separated by
+at most `1/100000` consequently have centers at distance at most
+`1/50`, strictly less than the sum of their radii, which is greater
+than `1/25`. Partitioning the interval into 12,500 equal steps proves
+successive disk overlap and connectedness of the full continuum union.
+
+The origin is outside every disk: `|c|^2-r^2=C/K>0`. This fact is
+proved on the whole interval by the strict Bernstein positivity of
+`C`, not inferred from the five samples. At the five displayed sample
+parameters, the checker additionally verifies the determinant formulas
+against `disk_data` and checks each center against the full coefficient
+kernel, with inertia three. For every other real `t` in the interval,
+the continuum conclusion follows from the exact polynomial identities,
+the Bernstein sign certificates, and the leading-principal-minor
+criterion. These are exact Python rational checks supporting an
+informal mathematical proof; there is no Lean certification. The
+underlying Schur-Cohn valence criterion is assumed, and no claim is made
+about targets outside this ray or other endpoint tuples.

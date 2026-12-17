@@ -2,7 +2,7 @@
 
 from fractions import Fraction as Q
 from itertools import product
-from math import isqrt
+from math import comb, isqrt
 
 from mobius_complex_quartic import scale
 from polynomial_grid import add, mul
@@ -239,9 +239,227 @@ def check_rational_ray_grid():
     return len(disks)
 
 
+def poly_trim(values):
+    values = list(values)
+    while len(values) > 1 and values[-1] == (Q(0), Q(0)):
+        values.pop()
+    return values
+
+
+def poly_add(left, right):
+    size = max(len(left), len(right))
+    values = []
+    for i in range(size):
+        a = left[i] if i < len(left) else (Q(0), Q(0))
+        b = right[i] if i < len(right) else (Q(0), Q(0))
+        values.append(add(a, b))
+    return poly_trim(values)
+
+
+def poly_scale(values, scalar):
+    return poly_trim([scale(value, scalar) for value in values])
+
+
+def poly_mul(left, right):
+    values = [(Q(0), Q(0)) for _ in range(len(left)+len(right)-1)]
+    for i, a in enumerate(left):
+        for j, b in enumerate(right):
+            values[i+j] = add(values[i+j], mul(a, b))
+    return poly_trim(values)
+
+
+def poly_conjugate(values):
+    return poly_trim([conjugate(value) for value in values])
+
+
+def poly_norm(values):
+    result = poly_mul(values, poly_conjugate(values))
+    assert all(value[1] == 0 for value in result)
+    return result
+
+
+def poly_real(values):
+    assert all(value[1] == 0 for value in values)
+    return [value[0] for value in values]
+
+
+def poly_sub(left, right):
+    return poly_add(left, poly_scale(right, -1))
+
+
+def poly_eval(values, point):
+    result = (Q(0), Q(0))
+    for value in reversed(values):
+        result = add(mul(result, (point, Q(0))), value)
+    return result
+
+
+def poly_derivative(values):
+    if len(values) == 1:
+        return [(Q(0), Q(0))]
+    return poly_trim([scale(values[i], i) for i in range(1, len(values))])
+
+
+def affine_power_coefficients(values, left, right):
+    result = [(Q(0), Q(0))]
+    power = [(Q(1), Q(0))]
+    affine = [(left, Q(0)), (right-left, Q(0))]
+    for coefficient in values:
+        result = poly_add(result, poly_mul(power, [coefficient]))
+        power = poly_mul(power, affine)
+    return poly_trim(result)
+
+
+def bernstein_coefficients(values, left, right):
+    power = poly_real(affine_power_coefficients(values, left, right))
+    degree = len(power)-1
+    return [sum(power[j]*Q(comb(k, j), comb(degree, j))
+                for j in range(k+1)) for k in range(degree+1)]
+
+
+def abs_polynomial_bound(values, endpoint):
+    return sum(abs(value[0])*endpoint**i for i, value in enumerate(values))
+
+
+def symbolic_fixed_ray():
+    zero = (Q(0), Q(0))
+    one = (Q(1), Q(0))
+    u, v, x, y = ((Q(-1), Q(0)), (Q(-1, 2), Q(1)),
+                  (Q(1, 2), Q(-1, 2)), (Q(1), Q(1, 2)))
+    lam = [zero, (Q(1), Q(-2))]
+    sigma = poly_norm(lam)
+    U, V, X, Y = (poly_norm([u]), poly_norm([v]),
+                  poly_norm([x]), poly_norm([y]))
+    A = poly_sub(sigma, Y)
+    d = poly_sub(poly_sub(poly_add(U, sigma), X), Y)
+    b = poly_sub(poly_scale(poly_mul(lam, poly_conjugate([u])), -1),
+                 poly_mul(poly_conjugate([y]), [x]))
+    c0 = poly_scale(poly_mul(lam, poly_conjugate([v])), -1)
+    e0 = poly_sub(poly_sub(poly_mul([u], poly_conjugate([v])),
+                           poly_mul(lam, poly_conjugate([u]))),
+                  poly_mul(poly_conjugate([y]), [x]))
+    Delta = poly_sub(poly_mul(A, d), poly_norm(b))
+    K = poly_scale(poly_mul(sigma, A), -1)
+    f0 = poly_sub(poly_sub(poly_add(poly_add(U, V), sigma),
+                           X), Y)
+    L = poly_add(
+        poly_add(poly_mul(A, poly_mul(poly_conjugate(e0), poly_conjugate([x]))),
+                 poly_mul(d, poly_mul(poly_conjugate(c0), poly_conjugate([y])))),
+        poly_add(poly_scale(poly_conjugate(poly_mul(poly_mul(b, e0), [y])), -1),
+                 poly_scale(poly_mul(poly_mul(b, poly_conjugate([x])),
+                                      poly_conjugate(c0)), -1)))
+    mixed = poly_mul(poly_mul(b, e0), poly_conjugate(c0))
+    C = poly_add(
+        poly_sub(poly_sub(poly_mul(Delta, f0), poly_mul(A, poly_norm(e0))),
+                 poly_mul(d, poly_norm(c0))),
+        poly_scale([(coefficient[0], Q(0)) for coefficient in mixed], 2))
+    C = [(coefficient[0], Q(0)) for coefficient in C]
+    M = poly_sub(poly_norm(L), poly_mul(K, C))
+    return A, Delta, K, L, C, M
+
+
+def check_continuum_ray_certificate():
+    left, right = Q(1, 4), Q(3, 8)
+    A, Delta, K, L, C, M = symbolic_fixed_ray()
+    assert poly_real(A) == [Q(-5, 4), Q(0), Q(5)]
+    assert poly_real(Delta) == [Q(5, 16), Q(7, 2), Q(-15), Q(0), Q(25)]
+    assert poly_real(K) == [Q(0), Q(0), Q(25, 4), Q(0), Q(-25)]
+    assert L == [
+        (Q(0), Q(0)), (Q(-15, 4), Q(55, 16)),
+        (Q(9, 4), Q(-8)), (Q(10), Q(5, 4))]
+    assert poly_real(C) == [Q(65, 16), Q(-53, 4), Q(115, 8),
+                            Q(35), Q(-475, 4), Q(0), Q(125)]
+    assert poly_real(M) == [Q(0), Q(0), Q(125, 256), Q(175, 16),
+                            Q(115, 8), Q(-525), Q(9625, 8), Q(875),
+                            Q(-3750), Q(0), Q(3125)]
+
+    a_bern = bernstein_coefficients(A, left, right)
+    delta_bern = bernstein_coefficients(Delta, left, right)
+    k_bern = bernstein_coefficients(K, left, right)
+    c_bern = bernstein_coefficients(C, left, right)
+    m_bern = bernstein_coefficients(M, left, right)
+    assert a_bern == [Q(-15, 16), Q(-25, 32), Q(-35, 64)]
+    assert delta_bern == [Q(89, 256), Q(139, 512), Q(185, 1024),
+                          Q(179, 2048), Q(41, 4096)]
+    assert k_bern == [Q(75, 256), Q(175, 512), Q(1175, 3072),
+                      Q(825, 2048), Q(1575, 4096)]
+    assert c_bern == [Q(7217, 4096), Q(40133, 24576),
+                      Q(24701, 16384), Q(45267, 32768),
+                      Q(245771, 196608), Q(436477, 393216),
+                      Q(251717, 262144)]
+    assert m_bern == [Q(39605, 1048576), Q(73247, 2097152),
+                      Q(1171813, 37748736), Q(661597, 25165824),
+                      Q(2461107, 117440512), Q(32630705, 2113929216),
+                      Q(14367329, 1409286144), Q(2299597, 402653184),
+                      Q(5787037, 2415919104), Q(269247, 536870912),
+                      Q(75645, 1073741824)]
+    assert all(value < 0 for value in a_bern)
+    assert all(value > 0 for value in delta_bern+k_bern+c_bern+m_bern)
+
+    # Endpoint values are included explicitly in the exact Bernstein proof.
+    assert poly_eval(A, left) == (Q(-15, 16), Q(0))
+    assert poly_eval(A, right) == (Q(-35, 64), Q(0))
+    assert poly_eval(Delta, left) == (Q(89, 256), Q(0))
+    assert poly_eval(Delta, right) == (Q(41, 4096), Q(0))
+    assert poly_eval(K, left) == (Q(75, 256), Q(0))
+    assert poly_eval(K, right) == (Q(1575, 4096), Q(0))
+    assert poly_eval(C, left) == (Q(7217, 4096), Q(0))
+    assert poly_eval(C, right) == (Q(251717, 262144), Q(0))
+    assert poly_eval(M, left) == (m_bern[0], Q(0))
+    assert poly_eval(M, right) == (m_bern[-1], Q(0))
+
+    min_M = min(m_bern)
+    assert min_M == Q(75645, 1073741824)
+    max_K = Q(25, 64)  # x(1/4-x) <= 1/64 for x=t^2.
+    assert min_M/(max_K**2) > Q(1, 2500)
+    # For w=0, |center|^2-radius^2=C/K, so C>0 excludes zero.
+    assert min(c_bern) == Q(251717, 262144) > 0
+
+    l_re = [(z[0], Q(0)) for z in L]
+    l_im = [(z[1], Q(0)) for z in L]
+    l_re_prime, l_im_prime = poly_derivative(l_re), poly_derivative(l_im)
+    assert abs_polynomial_bound(l_re, right) == Q(9, 4)
+    assert abs_polynomial_bound(l_im, right) == Q(5079, 2048) < Q(5, 2)
+    assert abs_polynomial_bound(l_re_prime, right) == Q(309, 32) < 10
+    assert abs_polynomial_bound(l_im_prime, right) == Q(2551, 256) < 10
+    k_prime = poly_derivative(K)
+    assert abs_polynomial_bound(k_prime, right) == Q(1275, 128) < 10
+    k_min = Q(175, 1024)
+    assert k_min > Q(1, 6)
+    # |L|<5, |L'|<20, 1/K<6, |K'|<10 give |center'|<1920<2000.
+    assert Q(9, 4)+Q(5, 2) < 5
+    center_lipschitz = 2000
+    parameter_step = Q(1, 100000)
+    assert center_lipschitz*parameter_step == Q(1, 50)
+    assert Q(1, 50) < Q(1, 25)  # displacement < sum of radii.
+
+    endpoints = ((Q(-1), Q(0)), (Q(-1, 2), Q(1)),
+                 (Q(1, 2), Q(-1, 2)), (Q(1), Q(1, 2)))
+    replay_parameters = (left, Q(9, 32), Q(5, 16), Q(11, 32), right)
+    for t in replay_parameters:
+        lam = (t, -2*t)
+        data = disk_data(*endpoints, lam)
+        scalar_values = tuple(poly_eval(p, t) for p in (A, Delta, K, C))
+        assert all(value[1] == 0 for value in scalar_values)
+        predicted = (scalar_values[0][0], scalar_values[1][0],
+                     scalar_values[2][0], poly_eval(L, t), scalar_values[3][0])
+        assert data == predicted
+        center, radius2 = forbidden_disk(data)
+        coeffs = polynomial(5, (*endpoints[:3], center, endpoints[3]))
+        block = formula_block(coeffs, lam)
+        assert block == actual_block(coeffs, lam)
+        assert negative_definite(block) and negative_inertia(block) == 3
+        assert norm2(center) > radius2  # equivalently C/K > 0 at w=0.
+
+    # A<0 and Delta,K,M>0 throughout. Every disk is valid,
+    # and disks with parameter gap <= 1/100000 overlap strictly.
+    return len(delta_bern), len(m_bern)
+
+
 if __name__ == "__main__":
     print("General quadratic determinant checks:", check_general_identity())
     print("Exact forbidden-disk checks:", check_exact_disk_example())
     print("Nonsymmetric disk witness checks:", check_nonsymmetric_witness())
     print("Gaussian target-grid disks:", check_gaussian_target_grid())
     print("Rational-ray disk chain:", check_rational_ray_grid())
+    print("Continuum ray Bernstein certificates:", check_continuum_ray_certificate())

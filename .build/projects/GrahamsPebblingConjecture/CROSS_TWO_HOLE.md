@@ -112,3 +112,16 @@ For the missing-site-7 case, the outer pairs at `{1,2,7}` yield the middle seque
 their displayed outer-stock hypotheses. The research does not yet prove
 that such stock is available in every product configuration or establish
 a pebbling bound. Exact Python evidence, no Lean certification.
+
+## Exact pebbling numbers of the two factor variants
+
+The same checker exhausts all `C(19,9)=92,378` ten-pebble stocks for each
+of the ten targets in each four-hole factor. Every stock reaches every
+target, so the exact finite computation verifies `Peb(H) <= 10` for both
+variants. For the reverse bound, placing one pebble on each of the other
+nine vertices leaves no legal move and misses the target, so
+`Peb(H) >= 10`. Thus both factors have pebbling number exactly 10 by the
+exhaustive Python replay. The corresponding 1,847,560 target-stock checks
+are recorded by `four_hole_threshold.py`. This factor result does not imply
+`Peb(H □ H)=100`; the product upper bound remains unproved and the factor
+enumeration is not Lean-certified.

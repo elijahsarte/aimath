@@ -105,7 +105,7 @@ def run():
     print("these thresholds concern only fiber-local buildup to four pebbles.")
     check_third_fiber_route()
     check_three_fiber_rescues(observed)
-    check_site_eight_mass_ten_bound()
+    check_factor_pebbling_number()
 
 
 def check_third_fiber_route():
@@ -229,35 +229,37 @@ def check_three_fiber_rescues(observed):
               "near finishing path", finishing)
 
 
-def check_site_eight_mass_ten_bound():
-    """Exhaustively verify the one-pebble bound Peb(H,8) <= 10."""
+def check_factor_pebbling_number():
+    """Exhaustively verify Peb(H)=10 for both four-hole factors."""
     for removed in (((2, 3), (2, 4)), ((2, 3), (3, 4))):
         install(removed)
-        target = 8
+        for target in range(10):
+            @lru_cache(maxsize=None)
+            def reaches_target(stock):
+                if stock[target] > 0:
+                    return True
+                for u, amount in enumerate(stock):
+                    if amount < 2:
+                        continue
+                    moved = list(stock)
+                    moved[u] -= 2
+                    for v in local.ADJ[u]:
+                        moved[v] += 1
+                        if reaches_target(tuple(moved)):
+                            return True
+                        moved[v] -= 1
+                return False
 
-        @lru_cache(maxsize=None)
-        def reaches_target(stock):
-            if stock[target] > 0:
-                return True
-            for u, amount in enumerate(stock):
-                if amount < 2:
-                    continue
-                moved = list(stock)
-                moved[u] -= 2
-                for v in local.ADJ[u]:
-                    moved[v] += 1
-                    if reaches_target(tuple(moved)):
-                        return True
-                    moved[v] -= 1
-            return False
-
-        checked = 0
-        for stock in local.allocations(10, 10):
-            checked += 1
-            assert reaches_target(stock), (removed, stock)
-        assert checked == 92378
-        print("Exact fiber bound Peb(H,8) <= 10:", removed,
-              "stocks", checked, "states", reaches_target.cache_info().currsize)
+            checked = 0
+            for stock in local.allocations(10, 10):
+                checked += 1
+                assert reaches_target(stock), (removed, target, stock)
+            assert checked == 92378
+            blocked = tuple(int(i != target) for i in range(10))
+            assert not reaches_target(blocked)
+            print("Exact factor pebbling number:", removed, "target", target,
+                  "mass-10 stocks", checked,
+                  "states", reaches_target.cache_info().currsize)
 
 
 if __name__ == "__main__":

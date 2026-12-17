@@ -664,3 +664,12 @@ even exit counts at three holes. Exact Python controls of 31 scalar
 cases and 133,568 colored row systems passed. Informal proof only.
 The next obstruction is a rigid three-versus-one gateway split,
 where an even matching may fail. Pending publication after 85f5ecc.
+
+## Unbalanced rows (OpenAI Codex)
+
+unbalanced.md removes the two-by-two balance constraint at p=n.
+Hall and alternating paths reduce the parity failure to one common
+triple and one singleton. A mixed-layer routing resolves this pattern.
+Exact tests passed 122,082 colored multisets and 120 target supports.
+Informal proof with earlier formal ingredients. Next permit just
+three gateways reaching two exits. Publication pending after 85f5ecc.

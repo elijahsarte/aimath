@@ -8,7 +8,7 @@ import two_four_low as low
 from gram_kernel import ModularKernel
 
 
-def replay(start, stop, symmetric_bound=False):
+def replay(start, stop, symmetric_bound=False, group_bound=False):
     assert 0 <= start < stop <= 3403
     star = next(islice(low.full_stars(27), 8, 9))
     rows, known, q, residual, s, _ = star
@@ -28,7 +28,7 @@ def replay(start, stop, symmetric_bound=False):
         low.shapes = selected
         with TemporaryDirectory() as folder:
             counts = low.run(27, star_range=(8,9), kernel=ModularKernel(folder),
-                             isolate_kernel=True, symmetric_bound=symmetric_bound)
+                             isolate_kernel=True, symmetric_bound=symmetric_bound, group_bound=group_bound)
     finally:
         low.shapes = original
     assert counts['shapes'] == stop-start
@@ -41,5 +41,6 @@ if __name__ == '__main__':
     parser.add_argument('start',type=int)
     parser.add_argument('stop',type=int)
     parser.add_argument('--symmetric-bound',action='store_true')
+    parser.add_argument('--group-bound',action='store_true')
     args = parser.parse_args()
-    replay(args.start,args.stop,args.symmetric_bound)
+    replay(args.start,args.stop,args.symmetric_bound,args.group_bound)

@@ -76,6 +76,9 @@ def check_prefix_pruning():
                 strengthened = [graph_key(graph) for graph in graphs(
                     vals, maximum_rank=bound, symmetric_bound=True)]
                 assert strengthened == expected
+                grouped = [graph_key(graph) for graph in graphs(
+                    vals, maximum_rank=bound, group_bound=True)]
+                assert grouped == expected
                 checked += 1
     return checked
 

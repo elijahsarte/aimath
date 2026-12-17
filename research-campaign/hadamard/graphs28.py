@@ -1,7 +1,7 @@
 """OpenAI Codex — enumerate residual one-center ordinary graphs."""
 from walk28 import sources,check,sharper,Counter,links,product
 
-def graphs(vals, *, maximum_rank=None, symmetric_bound=False):
+def graphs(vals, *, maximum_rank=None, symmetric_bound=False, group_bound=False):
     groups,bins=links(vals)
     n=len(groups)
     deg=[Counter(r) for i,r,z in groups]
@@ -41,13 +41,49 @@ def graphs(vals, *, maximum_rank=None, symmetric_bound=False):
                     deg[j][src]+=1;edges[j].pop();edges[i].pop()
     pivots = {}
 
+    if group_bound and maximum_rank is not None:
+        symmetric_bound = True
+        masks = []
+        for color in range(len(vals)):
+            mask = sum(1 << j for j,g in enumerate(groups) if g[0] == color)
+            if not mask:
+                continue
+            masks.append(mask)
+            # Image of this class indicator, known before any row is chosen.
+            row = sum(1 << j for j,d in enumerate(deg) if d[color] % 2)
+            while row:
+                pivot = (row & -row).bit_length() - 1
+                if pivot not in pivots:
+                    pivots[pivot] = row
+                    break
+                row ^= pivots[pivot]
+        if len(pivots) > maximum_rank:
+            return
+
     def allowed(i):
         # With lowest-bit pivots the rank after restricting to the first
         # i columns is exactly the number of pivot positions below i.
         if symmetric_bound and 2*len(pivots) > maximum_rank:
             extra = sum(p >= i for p in pivots)
             if len(pivots) + extra > maximum_rank:
-                return
+                if not group_bound:
+                    return
+                # Restrict tail rows to the class indicators as well.
+                basis = {}
+                for p,row in pivots.items():
+                    if p < i:
+                        continue
+                    v = 0
+                    for mask in masks:
+                        v = (v << 1) | ((row & mask).bit_count() & 1)
+                    while v:
+                        k = v.bit_length()
+                        if k not in basis:
+                            basis[k] = v
+                            break
+                        v ^= basis[k]
+                if len(pivots) + extra - len(basis) > maximum_rank:
+                    return
         yield from rec(i)
 
     def rank_step(i):

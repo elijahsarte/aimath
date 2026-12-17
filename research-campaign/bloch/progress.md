@@ -1432,3 +1432,26 @@ strictly below endpoint price and target. This is a bounded search within
 the chosen moment-preserving directions, not a global optimality result.
 The output now reports concise decimal and bit-length diagnostics while
 retaining exact equality, positivity, and score assertions in the replay.
+
+### Exact two-row residual-directed support exchange
+
+`section_dual_residual_pairs.py` ranks absent rows by exact rational
+residual-correlation score, forms exact positive two-variable least-squares
+centers for each of the six pairs among the four strongest rows, then checks
+at most 36 rational factor pairs per endpoint through `hybrid`. A first draft
+accidentally used Python integer `/` for the center; it was interrupted before
+its output was used. The final version constructs `Fraction` centers and
+exact rational ranking scores, asserts their types, and completed both
+endpoints without errors.
+
+At `(81/16000,99999/100000)`, five of six joint centers were positive and 30
+exact hybrid trials ran. The best was rows `(423,419)` at half of both centers,
+with exact gain `300275771101379/1000000000000000000000000`
+(about `3.00275771101379e-10`). At `(1/1000,99999/100000)`, five centers were
+positive and 30 trials ran; rows `(419,138)` at half centers gave an exact
+positive gain, displayed as `2.958934521088365e-8`. Both endpoints retained
+strict price and target deficits. This bounded pair search improves the
+starting duals but does not beat the earlier best single-row gain at endpoint
+1 or close either weak cell. It is exact Python evidence, not a proof of global
+optimality or a Lean theorem. Reproduce with
+`python3 -X utf8 research-campaign/bloch/section_dual_residual_pairs.py`.

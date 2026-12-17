@@ -730,3 +730,13 @@ only on width-(2,2) sites. The four-connected corollary is informal.
 Python checked the 62 possible last-gateway choices and seven
 two-gateway patterns. Next use the separator structure to handle
 degree-three roots. Remote remains 85f5ecc.
+
+## Two-token test at the separator (OpenAI Codex)
+
+two_token.md uses order sufficiency on an artificial five-pebble
+source to force two disjoint paths to the same exit. The argument
+rules out multiplicities 4,3,3 for three distinct selected gateways
+with no near pair. The informal reduction is supported by exact
+Python checks of 21 row multisets and 63 suffix choices. Corrected
+the exploratory 4,4,2 count to three removable rows. Next handle
+two dominant gateways and the claimed exit case. Pending GitHub.

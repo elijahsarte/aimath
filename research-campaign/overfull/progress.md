@@ -1019,3 +1019,19 @@ proper five-colorings verified in Python. The labeled count matches
 1,393,560 independently. This leaves 17 profiles under the existing
 premises. Exact Python, no Lean certification. Next 333344.
 Publication pending after 85f5ecc.
+
+## Two more order-14 profiles (OpenAI Codex)
+
+fourteen_orbits.py specializes the order and buffer sizes in the
+existing two C++ sources in a temporary directory. It retains the
+degree, orbit, coverage, coloring and overfull checks. Fixed the
+interrupted call to the new census by passing the order explicitly.
+The 3334444 regression matched the independent 37 colorings.
+For 333344 the only feasible stratum gave 740,785 orbits and
+6,812,960 configurations with 116,506,261,200 labeled cases.
+For 33333 the 20 incidence blocks gave 1,198,594 orbits,
+408,864,600 configurations and 50,032,589,166,000 labeled cases.
+Both passed all coloring checks, including two and seven Python
+fallbacks respectively. Exact Python and C++ under prior hypotheses.
+No Lean promotion. Fifteen profiles remain. GitHub pending after
+85f5ecc.

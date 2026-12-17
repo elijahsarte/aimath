@@ -90,3 +90,42 @@ inverse_angular.md and lower_angular_complete.md. No new Lean claim.
 
     python3 -B inverse_stationary_gate.py
     python3 -B inverse_stationary_cover.py
+
+## Tightness for the listed 30 arcs only
+
+The exact inverse_chain.py checks pass at .448620279150 with vertical
+offset .0454686015842. At the next grid value .448620279151, arcs
+8 and 15 (zero based) both fail at this offset. On arc 8 both endpoint
+imaginary parts are positive, so decreasing the offset cannot repair
+that failure. On arc 15 both are negative, which rules out any increase.
+The test accepts monotonically with the endpoint values. This excludes
+every vertical offset in this particular gate at the next grid value.
+
+The same exclusion holds up through .449. In fact all λ are nonnegative
+so a higher threshold can only reduce endpoint values. All caps C are
+above .449. For a fixed adjusted endpoint B<C and target L, the margin
+2(B−L)/(C−L) decreases with L. For B≥C the margin clipped to 2 remains
+2 at lower targets. Thus a higher feasible common level would imply
+feasibility at the excluded grid value. This is an obstruction to a
+particular finite comparison with the current witnesses. It does not
+rule out new sample weights, different arcs or better analytic bounds.
+
+## A second chain
+
+Use `search([50,59,251,242])` in inverse_stationary_gate.py to
+reconstruct four additional sample weight proposals, with the same
+procedure and storage scale. The exact verifier in inverse_bridge.py
+uses the replacement prices at samples 50,59,242,246,251. Sample 54,
+used by the previous chain, is now omitted. The four new samples
+and prior sample 246 are used among 21 source positions in a 30-arc
+chain. Reflection supplies the other positions. The common shifted
+threshold and target check passes at .44864 and offset .04. The
+target center is .111i. The same quadrant comparisons and
+unequal-endpoint proof apply to the new increasing sequence of
+angular breakpoints.
+
+Run python3 -B inverse_bridge.py for the two branches at .44864.
+The complementary angular replay uses the same strip proof and
+904-cell interior test described above, now evaluated at the new
+common level. Both pass. The result is conditional on the previously
+listed analytic hypotheses and does not promote any Lean endpoint.

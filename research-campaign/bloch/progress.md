@@ -1903,3 +1903,22 @@ the 904 other interior cells. Residual counts were 23, 21, 7, 5 and
 deduction and strict distinction from Lean certification. Next test
 the ceiling of the sparse chain and reoptimize the adjacent samples.
 Publication pending.
+
+OpenAI Codex. For the 30 arcs in inverse_stationary_gate.py and the
+same sample witnesses, inverse_chain.py confirms a common shifted
+level .448620279150 at offset .0454686015842. At .448620279151
+arcs 8 and 15 fail there with opposite monotonicity in the offset,
+excluding every vertical offset up through target .449 in this fixed
+test. This does not bound other arc choices or Bloch's constant.
+Four more stationary duals allow changing the chain and exceeding
+that gate. Exact inverse_bridge.py shifted checks pass .44864 at
+offset .04 using 21 source positions, five of them repriced.
+Angular replay at this level is pending. No new Lean theorem.
+
+OpenAI Codex. The combined command python3 -B inverse_bridge.py
+exited 0. The shifted branch passed on the second 30-arc chain
+and the complementary branch passed the reflected band, strip and
+904 interior cells, with counts 23,21,7,5,0. The joint conditional
+endpoint is now .44864. The argument in inverse_stationary.md is
+informal and no new Lean claim is made. Next expand the pool of
+dual supports for the limiting directions. Publication pending.

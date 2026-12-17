@@ -595,3 +595,10 @@ catalog witnesses, with 72 critical deletions preserved. The cumulative
 order-twelve quintic coverage is now 20/21 profiles. This is exact Python
 coverage under the script's premises, not Lean certification; one quintic
 profile and later full-verifier phases remain.
+
+R66 passed into the next order-thirteen quintic phase: 12/29 profiles are
+complete, with 592,121 cumulative configurations and 29,924 verified
+representative colorings. This pass reports 44 additional Hall-set and 34
+orientation exclusions, with 164 actual witnesses retained. The finite
+coverage is exact Python evidence conditional on the verifier's Vizing
+premises; later profiles and full certification remain pending.

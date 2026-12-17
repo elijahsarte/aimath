@@ -2090,3 +2090,17 @@ mixed term in any hypothetical counterexample must instead approach
 sine squares and 2,475 tail coefficients. The analytic argument is
 informal, with no effective threshold. Publication pending. Next
 retain the fourth moment and the input-phase covariance.
+
+### All fixed excess degrees on a single column (OpenAI Codex)
+
+centroid_energy.md proves informally that one arbitrary nonzero
+input among the first p coefficients suffices for every fixed
+excess d and all large p with arbitrary complex numerator. The
+geometric reciprocal column gives a bounded-degree rational modulus
+comparison. The exact boundary energy transported by a disk
+automorphism is a strict sum-of-squares improvement over the
+finite-p correction. Python passed 15,147 transfers and 5,049
+systems of energy, weight, and differential checks. No Lean proof
+or effective threshold. Next treat multiple columns by controlling
+the phase and variance errors relative to this energy. Publication
+pending.

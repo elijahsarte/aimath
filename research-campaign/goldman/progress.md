@@ -2133,3 +2133,14 @@ optimality of the factor 1/p for d≥2. Python passed 464 reciprocal
 columns and 398 sharpness computations. No formal verification or
 effective threshold. Next consider the order at d=1 and varying
 denominators. Publication pending.
+
+### Sharp order also at excess one (OpenAI Codex)
+
+centroid_winding.md gives perturbations at d=1 with the same
+1/p order relative to the capped tangent scale. A reciprocal
+lower-column term removes the excess quadratic coefficient.
+Strict convexity of the log radius and the order of the two
+equal-radius phases give p-valence by boundary winding. Exact
+Python passed 397 deficit calculations and 3,100 phase identities.
+Informal proof only. Next consider varying denominators and
+finite-p winding tests. Publication pending.

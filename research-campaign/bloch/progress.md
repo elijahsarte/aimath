@@ -1026,3 +1026,23 @@ target with 67 local priced nodes. Those cells all pass. See
 The results are conditional on the earlier analytic and geometric
 arguments. Full interior coverage at .448602291402, Lean promotion,
 and publication are pending.
+
+### Sectioned complementary angular replay (OpenAI Codex)
+
+`angular_sections.py 0 32` checks every thirty-second retained
+interior rectangle, starting with the first in sorted order. These
+37 rectangles are disjoint from the eight earlier frontier cells.
+The exact replay with local bridges passed 33 of the 37 rectangles
+at **.448602291402**. All four unresolved rectangles have t≤1/80.
+Direct bridges from the t=0 antipodal edge certify two additional
+rectangles. The current section check reaches 35 of 37 rectangles.
+The unresolved rectangles are [1/2000, 1/1000] × [.8, .9] and
+[0, 1/4000] × [0, .05], with respective lower estimates about
+.448601982639 and .448602227918. These are certificate deficits.
+`angular_threshold.md` records the staged verifier, its assumptions,
+and the command for the resolved 35 rectangles. The old whole-cover
+replay reached a two-minute execution bound. Repricing the selected
+direct bridge endpoints with the stronger exact duals left both
+remaining floors unchanged. A different interpolation route or new
+dual records near t=0 are next options. The whole interior, Lean
+promotion, and publication are pending.

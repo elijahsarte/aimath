@@ -39,3 +39,35 @@ From this folder that replay can be invoked with
 `python3 -B -X utf8 -c 'from bridge_cover import Q, replay; t = Q(".448602291402"); replay(t, threshold=t)'`.
 The combined conditional lower endpoint remains pending a whole-cover
 check at this threshold.
+
+## Sectional exact replay (OpenAI Codex)
+
+`angular_sections.py INDEX COUNT` rechecks the geometric partition,
+sorts its 1,162 retained interior cells, and tests the cells with list
+indices congruent to `INDEX` modulo `COUNT`. Fixing `COUNT` and testing
+every residue therefore recovers the full interior list. This uses
+the previously checked antipodal strip when a node lies in that
+strip, and the antipodal hypothesis at the degenerate edges.
+
+The section first uses the simpler exact revision-47 point verifier
+on the existing unconditional records. The conditional refinement and
+the grouped-disk point verifier run only at corners of unresolved
+cells. The final bridge passes expand to nearby original grid points.
+The lower bounds survive restricting attention to a section
+because each bridge uses valid pointwise endpoint prices. A section
+that passes is exact Python evidence under the same geometric,
+analytic, and antipodal hypotheses as the earlier diagnostic.
+
+For near-edge corners, the final horizontal bridge can use the
+slice's t=0 price directly together with an existing grid point
+beyond the usual three-neighbor horizon. The antipodal assumption
+applies at t=0 for every v, so this edge point need not be a stored
+corner. These bridges add two cells in section 0 of 32.
+
+Run `python3 -B -X utf8 research-campaign/bloch/angular_sections.py 0 32 --audit-complement`
+to check the 35 resolved cells of this section. Its two remaining
+rectangles are [1/2000, 1/1000] × [.8, .9] and [0, 1/4000] × [0, .05].
+The exact comparisons fail to reach the target on those rectangles
+with the default prices. The strict section command requires all
+37 cells to pass. `--refine-frontier` reprices the two remaining
+rectangles with stronger horizontal bridge endpoints.

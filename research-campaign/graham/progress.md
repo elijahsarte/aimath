@@ -913,3 +913,13 @@ empty gateway, two disjoint suffixes rule out a gateway detour.
 The two exit predecessors then force enough T vacancies for the
 last relay. Exact Python passed 147 local checks. Informal argument.
 Next settle five holes with one empty exit. Publication pending.
+
+## Five holes complete under the two-gateway condition (OpenAI Codex)
+
+one_five.md treats a single vacant exit via paired paths and
+a six-hole base test removing the first remaining vacancy on a
+detour. This completes h=5 under the two-gateway assumption in
+the informal argument. one_five.py checked 552 choices. FiveHoles.lean
+passed targeted Lean 4.37.0-rc1 on five arithmetic lemmas with
+fatal warnings and standard axioms only. No graph certification.
+Remaining h=4 cases have one or two empty exits. Publication pending.

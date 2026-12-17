@@ -1388,3 +1388,35 @@ pairing of the remaining stubs proves these 11 stars have no such edge.
 Compared with the direct replays through star 7, this closes seven new
 indices. After including prior results on 0–3 the pending 27-edge
 indices are 10,12,17–43. See reverse_star8.md for the exchange argument.
+
+### Closing the two-center 27-edge case (OpenAI Codex)
+
+The remaining 29 stars are excluded under the existing binary Gram
+and degree reductions. See center_edge27.md. Prescribing an extra
+even-even edge gives strictly negative conditioned surplus at each
+of stars 10, 12, 17–19. This puts 10 and 12 in the published transpose
+exclusion and fixes the sole even-even edge at 17–19. Grouping by
+degree alone retains two matrices there. At 20–43 a weighted residual
+test avoiding any assumption of identical center neighborhoods retains
+eight matrices. The two cases give 233 and 132 norm-admissible walks.
+After isolate masks there are 144 and 56 graph outputs, all rejected
+modulo 1009 and by independent exact integer determinant calculations.
+Both python3 -B center_edge27.py and python3 -B five_isolates27.py
+exited 0. This covers all 44 stars together with 0–3 by direct replay
+and 4–9, 11, 13–16 by the previous forcing argument. No new Lean claim.
+Open two-center counts 28–35 need separate analyses. Next apply the
+degree-label compression to 28. The earlier transpose exclusion was
+published at 42ff2d4. The new checkpoint is pending publication.
+
+### Direct degree-label compression at 28 edges (OpenAI Codex)
+
+With exactly two degree-four centers, degree_label28.py screened 16
+degree-label profiles. Exact Python replay exited 0. Of 1,808 type
+matrices in the energy window, 754 passed the projection bounds
+and 306 passed discrete interval testing. Only profiles 0, 11, 12,
+13 and 15 survive. These are necessary conditions at coarse degree-label
+resolution, without choosing complete center neighborhoods. The full
+28-edge case remains open. See degree_label28.md. Next impose opposite
+degree profiles and simultaneous sign margins, then walk constraints on
+these 306 matrices. This is an informal reduction with exact finite
+checks. No Lean certification or publication claim.

@@ -470,3 +470,98 @@ application in forest_capacity.md gives a spanning tree criterion for
 prisms, in particular p≥n+max(3,k−1) for depth three with k first
 neighbors used to reach depth three. Prior radius proof published at
 42ff2d4. Next minimize k and test below the price cutoff.
+
+### Multiple first neighbors (OpenAI Codex)
+
+The exact maximum failing ceiling mass for fixed depth-three assignments
+and every first-neighbor choice is n−1+k, where k counts distinct sole
+first neighbors of active gateways. See gateway_capacity.md. The proof
+is informal. Standalone GatewayCapacity.lean checked the arithmetic
+with Lean 4.37.0-rc1, warnings fatal and standard axioms. Exact Python
+gateway_capacity.py passed 6,226 patterns, improving on the best fixed
+tree in 3,566. Publication pending after 37c176e. Next allow reassignment
+of the deepest vertices during routing.
+
+### Dual route choices (OpenAI Codex)
+
+Keeping every depth-three choice and fixing one first neighbor per
+gateway bounds failure capacity above by n−1 plus the number of branches with a
+private depth-three site. See gateway_capacity.md. Branches without
+private sites need only half of the incoming charge. GatewayCapacity.lean
+now checks half_charge, branch_budget and joint_capacity with standard
+axioms and warnings fatal. The combinatorial reduction is informal.
+branch_capacity.py verified all 956 one-gateway-per-branch profiles
+through four branches and three deepest sites. The bound improved on
+the best fixed tree in 608 cases. GitHub write access still unavailable.
+
+### Shortest-path uniqueness controls depth-three capacity (OpenAI Codex)
+
+Corrected the earlier equality claim for fixed branches with multiple
+gateways. Two tokens split between two singleton gateways at a common
+first neighbor defeat the proposed lower witness. The earlier upper
+bound survives. The unrestricted inward version has exact failing
+capacity n−1+K, counting first neighbors on a unique shortest path
+from some depth-three site. See gateway_capacity.md. The proof is
+informal, with redirect and adaptive_budget checked separately in
+Lean 4.37.0-rc1 under the same strict settings. Exact adaptive_capacity.py
+matched all 280 networks of two first neighbors, three gateways and
+two deepest sites, including 187 with a multi-branch site. The remaining
+question is whether this bound also yields cheaper successful packets
+at smaller p. Pending GitHub publication.
+
+### Small-excess prism criterion (OpenAI Codex)
+
+For depth three, d internally disjoint shortest paths from every far
+site suffice for the prism argument when d≥2 and d+p−n≥4. At p=n the
+last exceptional packet uses two disjoint occupied paths. See
+disjoint_prices.md for the informal graph proof. Lean 4.37.0-rc1
+verified prism_two_test in FiberRemainders.lean and disjoint_price
+in GatewayCapacity.lean, warnings fatal and standard axioms. Exact
+Python disjoint_prices.py checked two through four parallel paths
+at each gap 0, 1 and 2. The four-path zero-gap case has exactly one
+price exception among 75,582 tests. This is an exception to the
+single-packet method only. Pending GitHub publication after 37c176e.
+
+### Deleting holes to expose a detour (OpenAI Codex)
+
+For g=p−n in {0,1,2} it suffices to have K≤g+1 and root distances at
+most k+2+g after any k nonroot deletions for 1≤k≤4−g. The proof and
+examples in detour_profiles.md are informal. Exact detour_profiles.py
+checked 1,471 and 232 deletion sets including the empty set. Lean
+verified occupied_detour (the full packet construction and cost) and
+detour_price (the numerical implication) with warnings fatal and only
+standard axioms. No full project build. Publication pending.
+
+### An exact infinite prism family (OpenAI Codex)
+
+The example graphs X_q in detour_profiles.md now have base and prism
+numbers 3q and 6q for all q≥4 by informal proof with exact Python
+checks. Connectivity and four pairs handle the base for q≥6. For
+q=4,5 detour_base.py verified all residual configurations on four
+root types each. detour_all.py checked deletion geometry and the
+1,853 exceptional tests at q=4. Lean independently checked four_pairs
+and tip_split in GatewayCapacity.lean with warnings fatal and standard
+axioms. No formalization of the full family or claim of literature
+priority. GitHub still at 37c176e.
+
+### Cover by meeting sites (OpenAI Codex)
+
+Pooling.lean proves robust_pairs, meeting_order and meeting_cover.
+If the root remains reachable after deletion of any k other vertices,
+failure at order mass requires at least ceil((k+2)/2) disjoint pairs.
+Cover vertices other than the root and its neighbors by closed
+neighborhoods of sites with walks of lengths d_i to the root. If
+2 Σ(2^d_i−1)<k+2 then order mass suffices. The proof pools pairs
+at one site exceeding its capacity. Sites can overlap since the proof
+uses only one of the possible deliveries. Lean 4.37.0-rc1 verified the
+full implications including legal moves with warnings fatal and only
+propext, Classical.choice and Quot.sound. The concrete family argument
+in detour_profiles.md has not been instantiated in Lean. Local only.
+
+OpenAI Codex. Lean meeting_multicover now permits multiplicity d.
+If every possible pair site off the closed root neighborhood occurs
+in at least d of the closed meeting neighborhoods, the criterion is
+2 Σ(2^length−1)<d(k+2). Repeated centers are allowed, so rational
+fractional covers are included by clearing denominators. The original
+meeting_cover statement is preserved as the d=1 corollary. Pooling.lean
+passed standalone Lean with warnings fatal and standard axioms.

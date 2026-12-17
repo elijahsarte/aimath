@@ -1717,3 +1717,88 @@ earlier moving-phase and zero-slope interpolation proofs. This exact
 conditional subset does not establish the remaining 30 sections or a
 new global Bloch endpoint. No new Lean verification. Next apply this
 threshold slack and the near-antipodal seed to the remaining sections.
+
+OpenAI Codex. DoubleZero.lean verifies the rational inequality in the
+double-zero argument over any linearly ordered field, including the
+denominator signs. The standalone Lean 4.37.0-rc1 replay passed with
+warnings fatal and only propext, Classical.choice and Quot.sound.
+The complex analytic reduction is informal. The section-one Python
+certificate was published at 37c176e. This Lean file is pending.
+
+### Shifted derivative disk (OpenAI Codex)
+
+section_derivative_disk.md derives a quadratic bound retaining the
+center and radius of the normalized derivative disk simultaneously.
+The informal analytic argument includes the complex square completion.
+Run python3 -B -X utf8 section_derivative_disk.py to replay all 508
+arc checks. The exact test passed at target .448602291402, antipodal
+threshold .448602318309 and vertical offset .05365573562691, raising
+the threshold by .000000025907 above section_double_zero.py. Floating
+point suggested the witness, and the fixed rational replay exited 0.
+This is conditional on the existing normalization, shifted samples,
+reflection and interpolation arguments. No new Lean claim. GitHub
+37c176e contains the earlier double-zero gate and section-one closure.
+
+### Angular sections 2 through 31 all pass (OpenAI Codex)
+
+Run python3 -B -X utf8 section_cover.py. The independent combined replay
+exited 0 at L=.448602291402. It verified all 508 shifted arcs at
+A=.448602318309 and covered all 1,088 remaining angular cells. At the
+weaker .448602292402 hypothesis the ordinary point tests, conditional
+repricing, grouped sample rows and two bridge rounds left successively
+175, 135, 132, 39 and 17 residual cells. The first exploratory run
+stopped at that last deficit. Rechecking those 17 with A and then
+minimizing the cubic lower estimate over each surviving slice closes
+all of them, including 14 by the cubic estimate. The old strip shortcut
+was disabled throughout this 1,088-cell verification. No Lean claim.
+The remaining checks in lower_angular_complete.py separately handle the
+strip and earlier sections. GitHub status pending after 43faf9e.
+
+### Direct cubic coefficient bound (OpenAI Codex)
+
+The exact rational supports in coefficient_three.json show that the
+coefficient of z³ in a normalized Bloch derivative has modulus at most
+3.288068115464. This independently suffices for the earlier 3.2888
+input. Rotate to make the coefficient real and nonnegative, average
+over cube roots and conjugate reflection, then apply the derivative
+envelope at 32 points with nonnegative weights. See coefficient_three.md
+for Cauchy's majorant and the tail calculation. Floating support exchange
+via coefficient_three_hint.cpp first found 44 rows giving 3.288320643232.
+Continuing to convergence of the numerical proposal gave the smaller
+32-row certificate. python3 -B -X utf8 coefficient_three.py exited 0
+on its independent exact replay. The analytic symmetrization and Cauchy
+bound are informal. No new Lean theorem is claimed.
+
+### Complete conditional angular and shifted comparison (OpenAI Codex)
+
+The two branches now both reach target **.448602291402** under the
+analytic reductions itemized in lower_angular_complete.md. For the same
+normalized map, either some antipodal projection is ≤.448602318309
+and all 508 shifted arcs pass, or all antipodal projections exceed
+that threshold and the balanced-triple computation covers every cell.
+
+The 1,512 retained cells split into 350 in the antipodal strip and
+1,162 interior cells. The 73 strip intervals were independently
+rechecked even at .448602292402 to support section 1. Sections 0 and
+1 passed with 37 cells each. Sections 2 through 31 passed all 1,088
+others. The old frontier-only checks are superseded by this coverage.
+
+Use python3 -B -X utf8 lower_angular_complete.py to replay the complete
+comparison. During this investigation the equivalent pieces ran
+separately. section_cover.py exited 0, lower_angular_complete.py
+--part earlier exited 0, lower_angular_complete.py --part strip
+exited 0, and the added independent coefficient_three.py test exited 0.
+The fixed rational replays alone do not certify the complex analysis,
+the normalization and geometric arguments, or a Lean Guaranteed theorem.
+The original strict gates and historical source files remain intact.
+Next bound the common attainable increase of the target in both branches,
+and promote the interpolation and analytic reductions separately.
+
+OpenAI Codex. Standalone DerivativeDisk.lean now verifies quadratic_cap
+and derivative_disk_cap. After clearing denominators and multiplying
+by the positive leading coefficient, the gap is the determinant times
+one square plus a second square. The specialized conclusion is the
+two-variable maximum used in section_derivative_disk.md. The analytic
+derivation and the interval hypotheses remain separate. Lean 4.37.0-rc1
+passed with warnings fatal, only propext, Classical.choice and Quot.sound.
+Pending publication after remote 37c176e.

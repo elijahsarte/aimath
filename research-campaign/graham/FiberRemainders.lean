@@ -523,4 +523,89 @@ theorem radius_two_prism (hg : Sufficient G p) (r : V)
   exact prism_minimal_test hg C r mass (radius_two_test r (order_le_sufficient hg) near)
 
 #print axioms radius_two_prism
+
+theorem prism_two_test (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (test : ∀ a : Config V, (∑ x, a x) = p+1 →
+      Produces G (fun x => 2*a x-1) (pile r 2)) :
+    Solvable (withClique G Bool) C (r,false) := by
+  by_contra bad
+  let B : Config V := fun x => C (x,true)
+  let c := fun x => (B x + 1)/2
+  have small : (∑ x, compressed C false x) < p := by
+    by_contra! enough
+    have h := (hg _ enough r).layer (⊤ : SimpleGraph Bool) false
+    rw [layer_pile] at h
+    exact bad ((compress_legal G C false).trans h)
+  have eq : (∑ x, compressed C false x) + ∑ x, c x =
+      ∑ x, (C (x,false)+C (x,true)) := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent,c,B]
+    omega
+  obtain ⟨a,b,hab,ha⟩ := split_mass c (p+1) (by omega)
+  have le : ∀ x, 2*a x-1 ≤ B x := by
+    intro x
+    have h := congrFun hab x
+    simp only [Pi.add_apply,c] at h
+    omega
+  have fit : (fun x => 2*a x-1) ≤ compressed C true := by
+    intro x
+    apply le_trans (le x)
+    simp [compressed,sent,B]
+  have h := ((Produces.of_le fit).trans (test a ha)).layer (⊤ : SimpleGraph Bool) true
+  rw [layer_pile] at h
+  exact bad ((compress_legal G C true).trans (h.trans
+    (Produces.move (boxProd_adj_right.mpr ((top_adj true false).mpr (by decide))))))
+
+#print axioms prism_two_test
+
+omit [Fintype V] in
+private theorem detour_aux {x r : V} (w : G.Walk x r) :
+    Produces G ((fun v => w.support.count v) + pile x 1) (pile r 2) := by
+  induction w with
+  | @nil y =>
+    apply Produces.of_le
+    intro v
+    by_cases h : v = y <;> simp [pile,h,Ne.symm]
+  | @cons a b c edge w ih =>
+    have supply : (fun v => (Walk.cons edge w).support.count v) =
+        (fun v => w.support.count v) + pile a 1 := by
+      funext v
+      by_cases h : a = v <;> simp [Walk.support_cons,pile,h,Ne.symm]
+    have two : pile a 1 + pile a 1 = pile a 2 := by
+      funext v
+      by_cases h : v = a <;> simp [pile,h]
+    rw [supply,add_assoc,two]
+    exact ((Produces.of_le (le_refl (fun v => w.support.count v))).add
+      (Produces.move edge)).trans ih
+
+theorem occupied_detour {x y r : V} (w : G.Walk x y) (path : w.IsPath)
+    (last : G.Adj y r) (D : Config V) (pair : 2 ≤ D x)
+    (occ : ∀ v ∈ w.support, 1 ≤ D v) :
+    ∃ A : Config V, A ≤ D ∧ Solvable G A r ∧ (∑ v, A v) = w.length+2 := by
+  refine ⟨(fun v => w.support.count v) + pile x 1,?_,
+    (detour_aux w).trans (Produces.move last),?_⟩
+  · intro v
+    have hv := List.nodup_iff_count_le_one.mp path.support_nodup v
+    simp only [Pi.add_apply,pile]
+    by_cases h : v = x
+    · subst v
+      simp
+      omega
+    rw [ite_eq_right h]
+    by_cases hm : v ∈ w.support
+    · have := occ v hm
+      omega
+    simp [List.count_eq_zero_of_not_mem hm]
+  have h : ∀ l : List V, (∑ v, l.count v) = l.length := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      simp [List.count_cons,sum_add_distrib,ih]
+  simp [sum_add_distrib,pile,h]
+
+#print axioms occupied_detour
 end Pebbling

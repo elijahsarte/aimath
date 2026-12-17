@@ -736,3 +736,41 @@ OpenAI Codex. Targeted R86 Python replay exited 0 and passed all
 639,477 representative colorings. The profile covers 13,296,176 of
 36,583,088. Cumulative total 55,400,284 under the Vizing assumptions.
 R87 replay started. R85 was published in 4f9b85e.
+
+OpenAI Codex. The recovered R87 verifier log ends in PASS for all
+197 two-edge-path blocks, 7,634,618 configurations and 868,843
+representative colorings. Current profile 20,930,794/36,583,088.
+Cumulative replay through R87 gives 63,034,902 configurations and
+19/29 complete profiles. Conditional on Vizing premises, Python only.
+R86 was published at e275917. Next isolate the remaining strata.
+
+### Beyond R87 (OpenAI Codex)
+
+remaining_blocks.py reuses the R87 block verifier with each remaining
+low graph selected from the R82 census. Exact Python invocation with
+arguments 1 0 80 passed on low edges (0,2),(1,3), in increasing order
+of orbit count then seed. The first 80 of 367 blocks add 974,869
+configurations and 74,820 verified representative colorings. The
+125 masks account for 860,160 ordered and 5,389,749,120 labeled cases.
+Current profile 21,905,663/36,583,088, cumulative 64,009,771, still
+19/29 complete profiles. Conditional Vizing hypotheses unchanged.
+The other outstanding low graph has edges (0,2),(3,4) and 410 blocks.
+The generator, Burnside, degree, orbit and coloring checks are unchanged.
+Local checkpoint after 37c176e, GitHub write unavailable.
+
+OpenAI Codex. remaining_blocks.py 1 80 160 exited 0. These 80 further
+blocks add 1,339,960 configurations, 184,503 verified colorings, 146
+masks, 1,948,800 ordered and 14,094,823,680 labeled cases. Profile
+23,245,623/36,583,088 and cumulative 65,349,731, conditional on the
+same premises. Next start 160. Publication pending after 37c176e.
+
+OpenAI Codex. remaining_blocks.py 1 160 240 exited 0. The next 80
+blocks add 1,824,880 configurations, 335,583 verified representative
+colorings, 150 masks, 2,399,040 ordered and 26,191,146,240 labeled
+cases. Profile 25,070,503/36,583,088, cumulative 67,174,611 under
+the same premises. Next start 240. Publication pending.
+
+OpenAI Codex. remaining_blocks.py 1 240 300 passed with 1,207,884
+configurations, 362,086 colorings, 117 masks, 3,064,320 ordered and
+28,722,032,640 labeled cases. Profile 26,278,387/36,583,088, cumulative
+68,382,495. Next start 300. Conditional Python only. Publication pending.

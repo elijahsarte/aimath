@@ -1529,3 +1529,12 @@ no complete p=11 or p=12 phase-cover result is claimed. These tail checks alone
 are exact Python computations for the implemented majorants, not a Lean theorem
 or a broader Goldman result. Resume the finite sweep when the long Overfull and
 Hadamard jobs release CPU.
+
+### Next exact p=11 finite-degree entry
+
+While the other long jobs remained active, `nice 19` replayed
+`finite_degree(11,11)` separately. It exited 0 with 6 rational cover leaves
+and maximum subdivision depth 4 (1.88 seconds). This extends the verified
+finite prefix through m=11; it does not address any m≥12 and is not a complete
+p=11 phase-cover result. Reproduce from the Goldman directory with
+`python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,11))'`.

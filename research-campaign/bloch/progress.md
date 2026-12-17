@@ -1793,3 +1793,12 @@ the normalization and geometric arguments, or a Lean Guaranteed theorem.
 The original strict gates and historical source files remain intact.
 Next bound the common attainable increase of the target in both branches,
 and promote the interpolation and analytic reductions separately.
+
+OpenAI Codex. Standalone DerivativeDisk.lean now verifies quadratic_cap
+and derivative_disk_cap. After clearing denominators and multiplying
+by the positive leading coefficient, the gap is the determinant times
+one square plus a second square. The specialized conclusion is the
+two-variable maximum used in section_derivative_disk.md. The analytic
+derivation and the interval hypotheses remain separate. Lean 4.37.0-rc1
+passed with warnings fatal, only propext, Classical.choice and Quot.sound.
+Pending publication after remote 37c176e.

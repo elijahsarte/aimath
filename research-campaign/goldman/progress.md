@@ -1930,3 +1930,16 @@ a logarithmic strip argument. The earlier X test is redundant.
 Informal proof and 3,036 exact moment calculations passed. No
 explicit uniform gain or Lean claim. Next investigate unbounded
 α or effective phase estimates. Publication pending.
+
+### Uniform multiplicative gain with unrestricted α (OpenAI Codex)
+
+See centroid_escape.md. There exists a universal δ>0 such that
+the genuine p-valent product class satisfies every Goodman row
+whenever Z≤(2+δ)(1+2α). This holds across all valences and factor
+counts, including α→∞. In that regime a single denominator pole
+approaches the disk. A midpoint cancellation bound lets the strip
+count use a first-order phase after changing normalization.
+Informal proof with 9,504 exact algebraic checks passed. No explicit
+δ or Lean claim. The full conjecture remains open. Next obtain
+effective constants or remove further multiplier restrictions.
+Publication pending.

@@ -77,6 +77,8 @@ comparison and completes all rows at every $p\ge6$.
 The replay checks the small-valence comparisons, the
 integer polynomial identity and rational instances of
 the first-step gain. These are exact computations alongside
-an informal proof. The complete Möbius-family statement has
-no Lean verification. The unrestricted Goodman conjecture
+an informal proof. The standalone Lean file MobiusPhaseGainArithmetic.lean
+verifies the 45 integer-cleared comparisons and the large-cap
+quadratic inequality. The complete analytic Möbius-family
+statement has no Lean verification. The unrestricted Goodman conjecture
 remains open.

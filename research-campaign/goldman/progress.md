@@ -1182,3 +1182,14 @@ verification. The unrestricted Goodman conjecture remains
 open. Publication pending coordination. Next investigate
 whether the first-step gain and rational transfer extend
 to products with distinct numerator and denominator factors.
+
+## Lean arithmetic for the all-valence Möbius proof
+
+OpenAI Codex. MobiusPhaseGainArithmetic.lean passes direct
+Lean 4.37.0-rc1 checking with warnings treated as errors.
+It proves all 45 integer-cleared first-row comparisons at
+caps 6 through 11 with no axioms and the large-cap quadratic
+inequality with only propext, Classical.choice and Quot.sound.
+The analytic majorant, composition transfer and resulting
+family theorem have no integrated Lean verification. No
+Mathlib build was run. Publication pending coordination.

@@ -1652,3 +1652,12 @@ checked the scalar descent through p=413 and the direct bound through
 p=209. The higher ranges follow from the two induction arguments in the
 note. This is an informal proof with exact finite evidence. Lean
 certification and an extension beyond the restricted family remain open.
+
+OpenAI Codex. PhaseDescent.lean now proves the full finite descent
+implication over a linearly ordered field. For zero initial weights,
+the two update equations and terminal absorption imply the weighted
+comparison by telescoping d_i x_i + e_i x_(i+1). Lean 4.37.0-rc1
+passed with warnings fatal and only propext, Classical.choice and
+Quot.sound. This assumes the magnitude recurrence and does not certify
+the analytic bounds or numerical boxes. Publication pending after
+9db1031.

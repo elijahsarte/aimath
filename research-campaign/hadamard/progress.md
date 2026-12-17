@@ -1212,3 +1212,29 @@ removed 2,850 values across 576 block domains. The cubic and quadratic
 screens were evaluated separately. Neither excludes any of the 54 pairs.
 Simultaneous realization by shared column choices remains open. These
 checks establish necessary conditions only and have no Lean promotion.
+
+### Fixed-point Gram elimination at 28 edges
+
+OpenAI Codex. Run `python3 -B -X utf8 research-campaign/hadamard/joint_gram_prune.py`.
+This exact Python screen rules out pair 52 (zero-based in `collision.cross()`)
+conditional on the existing class Gram and `lift28.check` premises. That pair
+had previously passed the aggregate-total relaxation. Of the 53 surviving
+pairs, 46 lost options and seven stayed unchanged. Counting each vector once
+per class and orientation in these survivors, 73,786 options fell to 65,734.
+Pair 7 needed two rounds of deletion. Pair 52 fell from 69 options per side
+to 55 per side, then failed the reverse equation for classes 0 and 5.
+The forward product sums alone without reverse block restrictions left pair
+52 unchanged in a separate exploratory check.
+
+For each Gram equation, intersect forward product sums in each block with
+the reverse pair-inner-product relaxation. Use prefix and suffix sums to find
+all block contributions compatible with the target. Fix one vector in a
+block of width n. Its product must extend to such a contribution using n−1
+independently repeated choices, including possible repetitions of the fixed
+vector. The helper was checked against explicit ordered tuples on four small
+supports through multiplicity four. Delete the entire vector on failure.
+By induction every true realization retains all its vectors after every
+deletion, so alternating both orientations is safe. Termination follows
+from strict decrease in total list size on changing rounds. This provides
+a necessary-condition exclusion only. No determinant conclusion or Lean
+promotion follows. The other 53 pairs still require joint consistency.

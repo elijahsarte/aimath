@@ -1181,3 +1181,34 @@ transpose-compatible pairs; every pair passed, so the filter gave no
 exclusions. This is a Python-exact necessary condition only, not a global
 sign-matrix construction or determinant proof. The star-8 graph-level exact
 replay remains active without a completion count.
+
+### Third moments and global Gram equations at 28 edges
+
+OpenAI Codex. Run `python3 -B -X utf8 research-campaign/hadamard/joint_cubic.py`.
+The exact Python replay exited 0 on all 54 pairs in both orientations.
+The counts include both orientations even when transposition repeats a case.
+The interrupted star-8 search has no recovered completion count.
+
+In a column class of width n, let z_i(k) be the sign sum down row class i
+in column k. For three distinct classes i,h,l, summing z_i(k)z_h(k)z_l(k)
+over k also sums the entrywise triple products of the restricted rows over
+all row triples with one row from each class. Given three row sums x,y,z,
+the possible sums of their entrywise product are the union of I_n(d,z)
+over d in I_n(x,y), with I the pair inner-product support in
+`joint_crossgram.py`. Indeed, all intermediate product vectors of sum d
+are equivalent by permuting columns, and the third vector can be chosen
+after that permutation. Exhaustive checks over every sign triple of lengths
+0 through 5 confirmed the formula. Relaxing dependence between row triples,
+each triple contributes independently to a repeated sumset. Intersecting
+this with the forward column products narrowed 2,170 of 101,894 cubic
+domains. Every intersection was nonempty.
+
+For each row-class pair i,h (allowing equality), sum the earlier cross-Gram
+block supports over all column classes. The result must contain
+4L_ih - s_i s_h + 24 s_i [i=h] by the prescribed class Gram matrix.
+Each candidate block contribution v must also allow the other blocks to
+sum to that target minus v. All 5,264 equations passed, but this restriction
+removed 2,850 values across 576 block domains. The cubic and quadratic
+screens were evaluated separately. Neither excludes any of the 54 pairs.
+Simultaneous realization by shared column choices remains open. These
+checks establish necessary conditions only and have no Lean promotion.

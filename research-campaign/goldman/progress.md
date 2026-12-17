@@ -1623,3 +1623,14 @@ or unrestricted Goodman result is claimed.
 
 The final exact Python sweep exited 0 and covered all integer m≥2 in
 the implemented checks at each of the four valences.
+
+OpenAI Codex. PhaseRectangle.lean verifies rectangle_valid over any
+linearly ordered field. If c lies in [l,u], slope t in [a,b] with l,a
+nonnegative, x≥floor and x²+y²≥low², the squared norm of c+t(x+iy)
+is at least the maximum of zero and
+l²+a²low²+2 floor times (ub if floor is negative, la otherwise), where
+the multiplier applies only to the last term. This justifies using the
+shared slope enclosures in the exact Python search. Lean 4.37.0-rc1
+checked the file with warnings fatal and only propext, Classical.choice,
+Quot.sound. The cover generation, slope isolation and analytic reduction
+remain separate. Publication pending after remote 9db1031.

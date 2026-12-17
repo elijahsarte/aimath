@@ -1893,3 +1893,14 @@ inverse roots by Rouché. Compactness gives an existential ε_p>0
 with validity through c_p+ε_p. Informal proof plus 649 exact
 expansions checked. No explicit ε_p or Lean proof. Next quantify
 the obstruction or extend it to general products. Publication pending.
+
+### Explicit five-disk certificate (OpenAI Codex)
+
+See centroid_disks.md. For p=4 and Q=(1−cz)^(−2), true valence
+gives every Goodman row through c=0.6000001. The centroid cutoff
+is exactly 0.6. A failing row forces the derivative into an explicit
+coefficient neighborhood of the saturated column. Five rational
+Rouché disks then contradict four-valence. Exact Python interval,
+polynomial division and disk controls passed. Analytic proof informal,
+no Lean claim. Next exploit output phase normalization or optimize
+inverse targets to enlarge the certified interval. Publication pending.

@@ -2001,3 +2001,12 @@ three shifted tests, including failure controls on the last two.
 These comparisons have informal analytic assumptions. No Lean
 certification. Joint angular replays at .4495 and .4497 are in
 progress. Publication pending after 85f5ecc.
+
+OpenAI Codex. Joint conditional bound .4495. Exact Python replays
+of inverse_reflow.py and inverse_closure.py passed. The 904 angular
+cells outside the reflected band and strip yielded 302,301,133,34,31
+residuals in successive passes. All 31 and the 13 outstanding strip
+intervals lie in the verified rectangle [3/40,17/40] × [.95,1].
+See inverse_closure.md. Analytic reductions remain informal, no
+Lean endpoint claim. The .4497 and .45 angular trials are underway.
+Publication pending after 85f5ecc.

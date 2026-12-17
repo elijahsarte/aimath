@@ -1474,3 +1474,23 @@ half-centers, score `0.44860151748243887`; residual-ranked third rows are
 replays. Exact deficits remain strict at both endpoints. This is a bounded
 negative exact search, not global optimality or a Lean theorem. Reproduce with
 `nice -n 10 python3 -X utf8 research-campaign/bloch/section_dual_residual_third.py`.
+
+### Reusable exact best-pair record cache
+
+`section_dual_residual_third.py` now has optional `--export-pair-cache DIR` and
+`--load-pair-cache DIR` modes; the no-argument search path is unchanged. Cache
+records use canonical sorted JSON, encode `Fraction` values and tuples with
+explicit tags, reject floats, and carry a SHA-256 integrity checksum. Metadata
+binds the record to its endpoint, donor/scale, baseline-source digest, exact
+refinement/search settings, and source-script digest. Loading checks those
+fields, support/weight/lambda/extra invariants, and replays the cached pair's
+exact `hybrid` score before skipping refinement and pair enumeration. The
+low-cost `--self-test-cache` round trip passed, including checksum stability
+and the support invariant check. No expensive search was run to populate a
+pair cache. The independent joint three-row Gram search remains deferred until
+a reusable pair record can be exported without competing with current long
+Overfull and Hadamard computations.
+
+### Exact pair cache provenance hardening
+
+The optional pair cache in `section_dual_residual_third.py` now binds its metadata to SHA-256 fingerprints of the residual refinement, scoring and feature source modules, including the hybrid/augmented frontier/residual pair pipeline, bridge and angular modules, and their imported numerical support modules. It also fingerprints the two JSON data files used by the conditional and radial bounds. The small `--self-test-cache` verifies Fraction-safe deterministic round-tripping, rejects a changed dependency digest, and rejects a payload modified without updating its checksum. `py_compile` and the self-test pass. No real pair export or replay was run; the cache remains unpopulated, and the joint three-row Gram search remains deferred.

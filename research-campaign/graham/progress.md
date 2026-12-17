@@ -457,3 +457,16 @@ since Σa=p+1 exceeds the order. The theorem proves solvability at
 (r,false) for mass ≥2p in the Boolean prism, including the routing
 argument. Lean 4.37.0-rc1 passed with warnings fatal and only propext,
 Classical.choice and Quot.sound. Standalone check, no full project gate.
+
+### Exact forest capacity (OpenAI Codex)
+
+ForestCapacity.lean proves upper and attainable at all outputs in a
+recursive model of inward pairing. The maximum sum of rounded-up half
+stocks is affine in output, with the intercept computed by subtree
+heights. Lean 4.37.0-rc1 checked with warnings fatal and standard axioms.
+forest_capacity.py verified all 1,944 direct optimization cases on 486
+rooted trees through order nine at outputs 0 to 3. The informal graph
+application in forest_capacity.md gives a spanning tree criterion for
+prisms, in particular p≥n+max(3,k−1) for depth three with k first
+neighbors used to reach depth three. Prior radius proof published at
+42ff2d4. Next minimize k and test below the price cutoff.

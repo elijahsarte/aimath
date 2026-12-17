@@ -2299,3 +2299,14 @@ and exact polynomial positivity now cover p≥5, improving the
 window's p≥40 for this row. Python passed 15 shifted coefficients
 and 8,379 loss identities. Informal analytic theorem. The smaller
 p require a stronger joint area estimate. Publication pending.
+
+### Valence-four third row (OpenAI Codex)
+
+saturated_four.md improves the sharp saturated third row to p=4,
+using a coupled second and third radial deficit and a common
+weighted Bergman estimate on the two remainder tails. Python
+confirmed all 60 rational intervals including polynomial checks
+for the infinitely many higher coefficients. Informal proof.
+Remaining third-row valences are 2 and 3. Next combine the
+lower-order tail terms before applying separate square bounds.
+Publication pending.

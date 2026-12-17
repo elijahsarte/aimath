@@ -1662,3 +1662,27 @@ replay both exited 0. The conditional angular branch, grouped sample
 support, tail and error assumptions are unchanged. These price gains do
 not certify the full angular cells or a new global Bloch endpoint. No Lean
 change. Next test joint curvature-aware descent near this seed.
+
+### Curvature-aware sample replay (OpenAI Codex)
+
+The new search starts from the mass-seeded records. It forms the
+piecewise Hessian of the ellipsoid majorant at a numerical multiplier,
+including the rank-one correction for eliminating that multiplier.
+A regularized nonnegative quadratic subproblem uses projected coordinate
+steps followed by Cholesky solves on its free variables and backtracking.
+This is only a floating-point proposal heuristic. The residual starts
+with exact mass cancellation and is rescaled by 10⁹ for the search.
+The certificate stores sample weights and multiplier changes from the
+exact balanced masses in units of 10⁻²¹.
+
+Run python3 -B -X utf8 section_dual_curved.py for the exact checks of
+the two stored witnesses. Optional --generate PATH regenerates proposals
+at an unused location with section_dual_curved_hint.cpp. Both generation
+and separate replay passed. The first endpoint (t=81/16000) retains 132
+rows, with score floor 44860229140067781590 in units of 10⁻²⁰. The
+second (t=1/1000) retains 126 rows, with floor 44860229140190094792.
+At the unchanged angular assumption the remaining gaps are below
+1.323·10⁻¹² and 9.91·10⁻¹⁴. Both are smaller than one hundred fiftieth
+of the original analytic price gaps. These are exact conditional Python
+results with the same assumptions as the mass-seeded certificates.
+Neither price by itself closes its rectangle.

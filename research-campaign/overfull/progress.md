@@ -730,3 +730,9 @@ Burnside blocks, completing all 96 degree-four-edge blocks. Current
 profile 9,962,191/36,583,088, cumulative 52,066,299. These are Python
 checks under the Vizing premises. The earlier R84 checkpoint is
 published at a8dfd1e. R86 replay is in progress.
+
+OpenAI Codex. Targeted R86 Python replay exited 0 and passed all
+168 mixed-degree-edge blocks. It added 3,333,985 configurations and
+639,477 representative colorings. The profile covers 13,296,176 of
+36,583,088. Cumulative total 55,400,284 under the Vizing assumptions.
+R87 replay started. R85 was published in 4f9b85e.

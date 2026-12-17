@@ -633,3 +633,12 @@ with warnings fatal and standard axioms. Three finite controls passed
 in three_paths.py. The graph argument remains informal. Next isolate
 the two-path positive-gap exception where only five helpers are
 guaranteed. New results await GitHub write access after 85f5ecc.
+
+## Two paths at gap one (OpenAI Codex)
+
+two_path_cut.md resolves the five-helper exception using a cut
+potential and an opposite-layer bypass. This gives the two-path
+prism criterion when n+1 suffices. The proof is informal, with
+exact checks of 33,280 local graphs including 400 obstructions to
+n+1 sufficiency. Next examine the zero-gap two-path case, where
+there is an additional possible vacancy. Publication pending.

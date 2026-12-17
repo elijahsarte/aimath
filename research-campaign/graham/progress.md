@@ -857,3 +857,16 @@ The final routing argument is informal. With these assumptions
 h≤3 is settled in the prism test. The upper-hole bound still needs
 control of the single-exit term K. Next extend the h=4 cases and
 investigate adaptive assignment there. Publication pending.
+
+## Large exit sets (OpenAI Codex)
+
+Correction to the preceding outlook. Two gateways imply K=0
+in gateway_capacity.md because no far shortest path is unique.
+Thus h≥6 is covered. many_exits.md handles h=4,5 with at least
+three vacant exits under this same width condition. ManyExits.lean
+checked four counting lemmas with warnings fatal and only standard
+axioms. The graph proof is informal. Remaining tests at this width
+have h=4,5 and at most two empty exits. The original verify_python.py
+completed with status zero at dbd8c81 including 23,548 local potential
+checks and 7,722 cycle placements. No full formal rebuild. GitHub
+pending after 85f5ecc.

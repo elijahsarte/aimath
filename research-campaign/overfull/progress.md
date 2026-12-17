@@ -1035,3 +1035,11 @@ Both passed all coloring checks, including two and seven Python
 fallbacks respectively. Exact Python and C++ under prior hypotheses.
 No Lean promotion. Fifteen profiles remain. GitHub pending after
 85f5ecc.
+
+Order 14 continued with fourteen_orbits.py. Profile 2244 passed
+27,647,231,075,100 labeled cases, 2,053,660 orbits and 242,210,861
+configurations, including 31 weighted strict overfull outcomes.
+Profile 244444 passed 618,187,469,760 labeled cases, 3,845,637
+orbits and 40,312,964 configurations, all colorable. Exact Python
+and C++ under the same premises, thirteen profiles left. GitHub
+still at 85f5ecc.

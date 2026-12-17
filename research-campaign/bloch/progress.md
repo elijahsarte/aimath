@@ -1830,3 +1830,15 @@ global endpoint follows. The complementary angular tests still need
 repricing throughout and cannot exceed the chosen threshold by the
 antipodal-edge estimate alone. The full conditional comparison remains
 .448602291402. No new Lean run. Pending publication after caaf203.
+
+OpenAI Codex. Following publication of inverse_split.py at GitHub
+85f5ecc, inverse_hermite.md gives the reflected cubic interpolant
+with a double node at zero and derives a fourth derivative bound.
+Exact python3 -B inverse_hermite.py passed all 20 comparisons at
+a=33/4000 against the older cubic loss. The direction reversal
+requires uniformity in rotation and reflection of the normalized
+class. The pointwise fourth derivative argument is informal.
+A further two-edge bound in that note factors t² out of the vertical
+curvature for interpolation to v=1. The joint cover at .448602318309
+is under test. The previous conditional .448602291402 remains in
+force pending that check. No new Lean result. Publication pending.

@@ -655,3 +655,12 @@ at q=3. The construction from a minimum-hole walk remains informal.
 For p=n two successive cuts must contain at least six vertices in
 total, besides the root. Next use this to force occupied paths around
 sparse gateways. Remote remains 85f5ecc.
+
+## Mixed shortest paths (OpenAI Codex)
+
+mixed_paths.md allows the three-path and two-by-two gateway patterns
+to coexist at p=n. Alternating matching components give the required
+even exit counts at three holes. Exact Python controls of 31 scalar
+cases and 133,568 colored row systems passed. Informal proof only.
+The next obstruction is a rigid three-versus-one gateway split,
+where an even matching may fail. Pending publication after 85f5ecc.

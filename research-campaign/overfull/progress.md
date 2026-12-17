@@ -641,3 +641,10 @@ configurations passed. This increment covered 4,773,600 configurations with
 quintic phase is 16/29 profiles and 15,101,128 configurations. The result is
 exact Python evidence conditional on the Vizing premises, with no Lean
 promotion.
+
+R76 passed in the next order-thirteen profile `(2,4,4,4,4)`: 1,417,541 new
+configurations and 175,671 verified representative colorings, checked by 125
+independent Burnside counts. This is 1,417,541/5,738,214 configurations in
+that partial profile and 16,518,669 cumulative order-thirteen configurations.
+The result is conditional exact Python evidence; the profile and subsequent
+verification phases remain incomplete, with no Lean promotion.

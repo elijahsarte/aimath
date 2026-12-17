@@ -42,3 +42,40 @@ routing facts as hypotheses. gateway_capacity.py enumerates gateway
 patterns with up to four first neighbors and three gateways. An active
 gateway needs only one child for this maximization since for any t
 one child can realize the entire excess t above the singleton budget.
+
+## Dual result with the deepest choices retained
+
+OpenAI Codex. Instead fix one first neighbor for every gateway, grouping
+gateways into branches. Keep every edge between depth three and the
+gateways. Call a branch private if some depth-three vertex reaches only
+this branch. Let k be the number of private branches.
+
+**The exact failing capacity for inward moves is again n−1+k**, with
+this different k. For each first neighbor separately, direct all pairs
+from every deepest vertex which can reach this branch into it. Choose
+one adjacent gateway there per vertex. We may do this in separate tests
+since failure means every such strategy fails.
+
+Write t for arrivals at a gateway with stock b, e=⌊(b+t)/2⌋. Then
+
+    2 ceil(b/2)+t ≤ 2+2e,       ceil(b/2)+t ≤ 1+2e.
+
+For the second inequality use ceil(b/2)≤b and b+t≤2e+1.
+If c is the first neighbor stock, c+Σe≤1 in failure, hence c is
+also its ceiling weight. For g gateways, write B=c+Σceil(b/2)
+and T=Σt. The branch inequalities are B+T/2≤g+1 and B+T≤g+2.
+Use full charge on private branches and half charge elsewhere.
+Every deepest vertex contributes its pair count with total coefficient
+at least one. Adding a singleton allowance per deepest vertex proves
+the bound. For equality start all nonroot sites at one. Empty the first
+neighbor of each private branch and increase one private deepest
+witness from one to five. Its two pairs can produce at most one output
+among that branch's gateways even if split, since each begins at one.
+Thus every inward strategy fails. The construction may allow other
+moves outside the restricted model.
+
+For five disjoint pairs of branches, each pair sharing one depth-three
+site and each branch having its own gateway, the earlier transversal
+needs five choices, whereas this new k is zero. The sufficient prism
+gap drops from four to three. Both results are available for each
+graph and one can use the smaller k. Graph arguments remain informal.

@@ -481,3 +481,15 @@ with Lean 4.37.0-rc1, warnings fatal and standard axioms. Exact Python
 gateway_capacity.py passed 6,226 patterns, improving on the best fixed
 tree in 3,566. Publication pending after 37c176e. Next allow reassignment
 of the deepest vertices during routing.
+
+### Dual route choices (OpenAI Codex)
+
+Keeping every depth-three choice and fixing one first neighbor per
+gateway gives failure capacity n−1 plus the number of branches with a
+private depth-three site. See gateway_capacity.md. Branches without
+private sites need only half of the incoming charge. GatewayCapacity.lean
+now checks half_charge, branch_budget and joint_capacity with standard
+axioms and warnings fatal. The combinatorial reduction is informal.
+branch_capacity.py verified all 956 one-gateway-per-branch profiles
+through four branches and three deepest sites. The bound improved on
+the best fixed tree in 608 cases. GitHub write access still unavailable.

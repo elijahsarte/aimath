@@ -30,4 +30,26 @@ theorem depth_three_price (p n s h m : Nat) (holes : h+s = n)
 #print axioms local_budget
 #print axioms failure_ceiling
 #print axioms depth_three_price
+
+/-- Charge a whole bundle of alternative paths to one first neighbor. -/
+theorem half_charge (b t : Nat) :
+    2*((b+1)/2) + t ≤ 2+2*((b+t)/2) := by omega
+
+/-- A branch with private leaves needs at most one additional unit,
+regardless of how many private leaves it has. -/
+theorem branch_budget (g B T E c : Nat) (small : c+E ≤ 1)
+    (half : 2*B+T ≤ 2*g+2*E)
+    (full : B+T ≤ g+2*E) :
+    2*(B+c)+T ≤ 2*(g+1) ∧ B+c+T ≤ g+2 := by omega
+
+theorem joint_capacity (B1 B2 L g1 g2 h1 h2 t1 t2 n : Nat)
+    (first : B1+t1 ≤ g1+2*h1)
+    (second : 2*B2+t2 ≤ 2*(g2+h2))
+    (count : 2*L ≤ 2*t1+t2)
+    (order : 1+g1+g2+h1+h2 ≤ n) :
+    B1+B2+L+1 ≤ n+h1 := by omega
+
+#print axioms half_charge
+#print axioms branch_budget
+#print axioms joint_capacity
 end GatewayCapacity

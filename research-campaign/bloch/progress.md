@@ -1608,3 +1608,29 @@ The endpoint and target deficits remained strict. These bounded Python
 checks exited 0. The concrete systems and score computations have no
 additional Lean certification. A next direction is to reweight active rows
 jointly with the new directions instead of fixing all existing coefficients.
+
+### Joint active sample and multiplier certificates (OpenAI Codex)
+
+On the complementary angular branch assume every even antipodal projection
+is at least .448602291402, the current shifted target. The grouped second
+coefficient rows can be dropped from the ideal continuous minimization.
+Their aggregate normal a costs |a| and only changes the second residual
+by a. The support penalty changes by at most |a| because the corresponding
+coefficient lies in the unit disk. The rounded implementation still needs
+a separate check. Exact deletion improved the refined pair scores by
+more than 1800679643 and 269117588704 units of 10⁻²⁰, respectively.
+
+The file section_dual_joint_hint.cpp supplies numerical coordinate proposals
+for all distinct sample tags plus the three antipodal multipliers.
+section_dual_joint_active.json stores the selected fixed-point weights.
+Run python3 -B -X utf8 section_dual_joint_active.py for an independent
+exact replay from the pair recipes. The script verifies admissible indices,
+positive sample weights, nonnegative multipliers and exact grouped hybrid
+scores. Only proposal generation needs g++. The supplied replay exited 0.
+For v=.99999 and t=81/16000,1/1000 respectively, the trials used 194 and
+190 positive sample rows. The score floors scaled by 10²⁰ are
+44860219318873360761 and 44860220213091090053. They exceed the refined
+pair scores by more than 6.75·10⁻⁷ and 8.31·10⁻⁷. Both target gaps are
+below 10⁻⁷, but the existing analytic endpoint prices still exceed both
+new scores. These are conditional exact Python certificates, with no
+new Lean verification or global coverage claim.

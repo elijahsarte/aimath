@@ -1661,3 +1661,24 @@ passed with warnings fatal and only propext, Classical.choice and
 Quot.sound. This assumes the magnitude recurrence and does not certify
 the analytic bounds or numerical boxes. Publication pending after
 9db1031.
+
+### Real powers of Möbius maps for p≥17 and 0<m≤2p
+
+OpenAI Codex. [The real-power extension](mobius_real_exponents.md) proves
+all Goodman rows in this range for complex Möbius powers with both
+parameters of modulus at most one. The analytic branch takes value one
+before constant subtraction at zero. The exponent may be nonintegral.
+The proof enlarges the comparison pole to max(b,u/2), making the logarithm
+coefficientwise nonnegative. This extends the strong first-row estimate
+to real exponents. Removing a fractional power of exponent in (0,1]
+saves one unit of denominator order in the integer coefficient majorant.
+Its partial sums then fit inside the Goodman weight by the hockey-stick
+identity. The final multiplicative bound is 11/(2p)+10/(2p−1) relative
+to the first-row normalized allowance times the target diagonal weight.
+
+The argument is informal and uses the preceding exact phase certificates.
+`nice -n 15 python3 -B -X utf8 mobius_real_exponents.py` exited 0 on
+3,300 Gaussian-rational coefficient controls and 4,830 weight comparisons.
+There is no Lean certification of this extension. Real exponents above
+2p subject to a valence constraint and the unrestricted Goodman conjecture
+remain separate questions.

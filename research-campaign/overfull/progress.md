@@ -723,3 +723,10 @@ OpenAI Codex. R84 targeted Python verification exited 0. It completed
 representative colorings and 4,743,612 configurations. The profile now
 covers 6,596,727 of 36,583,088 with cumulative 48,700,835. The same
 Vizing premises apply. No new Lean check or GitHub publication.
+
+OpenAI Codex. R85 log ends in PASS. It adds 3,365,464 configurations
+and 331,090 verified representative colorings across 96 independent
+Burnside blocks, completing all 96 degree-four-edge blocks. Current
+profile 9,962,191/36,583,088, cumulative 52,066,299. These are Python
+checks under the Vizing premises. The earlier R84 checkpoint is
+published at a8dfd1e. R86 replay is in progress.

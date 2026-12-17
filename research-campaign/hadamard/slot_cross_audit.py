@@ -45,6 +45,11 @@ def run():
             ok=allows((3,)*18,isolated,signs,(1,)*5,((0,),)*5,288,(frozenset([0]),)*5,
                       (144,(0,)*5,(extra,exc),(c,(0,)*10,(18288,)),context))
             assert ok==(b==0)
-    print('PASS',yes,no,200,4)
+            for dx in (0,1):
+                individual=((0,)*5,(0,)*5,((dx,)*5,)*5,None)
+                ok=allows((3,)*18,isolated,signs,(1,)*5,((0,),)*5,288,(frozenset([0]),)*5,
+                          (144,(0,)*5,(extra,exc),(c,(0,)*10,(18288,)),context,individual))
+                assert ok==(b==dx==0)
+    print('PASS',yes,no,200,4,8)
 
 if __name__=='__main__':run()

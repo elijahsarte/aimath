@@ -114,6 +114,10 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
                     extra,exc=context[0]
                     demand=demands(extra,X,exc,c,W,fixed)
                     if not assign(*extra[-2:],masks,demand):continue
+                    if len(context)>3:
+                        from slot_joint import joint
+                        base,leaf,D,central=context[3]
+                        if not joint(exc,base,leaf,extra,masks,D,demand,central):continue
                 paid=sum(z*z for z in fixed)
                 budget=tuple(z-paid for z in targets if z>=paid)
                 if not budget:continue

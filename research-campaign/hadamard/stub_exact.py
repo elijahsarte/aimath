@@ -105,10 +105,11 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                         if not match(lo,hi,W,rows) or not compatible(exc,A,leaf,rows,C,S):continue
                         base=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
                         context=(c,X,cols) if extend_rows else None
-                        demand=edge_target+((X,rows,W),) if opposite==8 else edge_target
+                        demand=edge_target+((X,rows,W),) if opposite>=8 else edge_target
                         if any(realize(exc,base,leaf,lo,hi,rows,t,context)
                                for t in witnesses(exc,A,leaf,rows,C,S)
-                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,demand)):
+                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,
+                                                        demand+((base,leaf,t,context),) if opposite==9 else demand)):
                             return True
     return False
 
@@ -135,4 +136,4 @@ def run(profile,extend_rows=False,opposite=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)

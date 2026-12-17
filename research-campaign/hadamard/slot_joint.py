@@ -1,0 +1,41 @@
+"""OpenAI Codex. Single assignment for walks and exact exceptional incidences."""
+from functools import lru_cache
+from stub_exact import allocate,digits
+
+@lru_cache(4096)
+def joint(exc,base,leaf,extra,masks,D,demand,central=None):
+    from ordinary_row import extend
+    if demand is None:return False
+    lo,hi=extra[-2:]
+    records=tuple(sorted(((d,a,h) for d,rows in enumerate((lo,hi)) for a,h in rows),
+                         key=lambda r:(-sum(digits(r[1])),r[0],r[1],-r[2])))
+    budget=(tuple(leaf),tuple(a-b for a,b in zip(base,leaf)))
+    @lru_cache(4096)
+    def visit(k,free,budget,need,walk,last):
+        if k==len(records):
+            return not free and not any(any(row)for row in budget+need+walk)
+        d,a,h=records[k]
+        for group in allocate(exc,a):
+            r=list(budget[d])
+            for i in group:r[i]-=1
+            if min(r)<0:continue
+            cap=budget[:d]+(tuple(r),)+budget[d+1:]
+            previous=-1
+            for pos,m in enumerate(free):
+                if m<last or m==previous or m.bit_count()!=2+d:continue
+                previous=m
+                left=tuple((x-a,y-h) if m>>j&1 else (x,y)for j,(x,y)in enumerate(walk))
+                if any(min(pair)<0 for pair in left):continue
+                if central is not None and not extend(exc,*central,m,group):continue
+                nxt=list(need)
+                for i in group:
+                    z=tuple(x-(m>>j&1)for j,x in enumerate(need[i]))
+                    if min(z)<0 or max(z)>cap[0][i]+cap[1][i]:break
+                    nxt[i]=z
+                else:
+                    lower=m if k+1<len(records) and records[k+1]==records[k] else 0
+                    if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower):return True
+        return False
+    ok=visit(0,tuple(sorted(masks)),budget,D,demand,0)
+    visit.cache_clear()
+    return ok

@@ -1830,3 +1830,15 @@ codes to A masks. slot_cross_audit.py passed 400 labeled cases,
 coupled audits still pass. No Lean or additional global exclusion
 claimed. Next couple this assignment with exact individual
 exceptional adjacencies. Publication pending.
+
+### Simultaneous A incidence and walk witness (OpenAI Codex)
+
+slot_joint.md and stub_exact.py --joint require the very same
+ordinary A assignment to satisfy individual exceptional adjacency
+counts and walk demands. The --ordinary option can also enforce
+central row feasibility. slot_joint_audit.py passed 172 positive
+and 828 negative comparisons plus 100 guaranteed feasible cases.
+slot_cross_audit.py passed again with eight new coupled controls.
+Exact Python and informal only. The larger --walk replay remains
+active. Next improve the speed of the initial walk tests.
+Publication pending.

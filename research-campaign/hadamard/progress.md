@@ -1820,3 +1820,13 @@ norm and 16 synthetic coupling checks. The coupled and walk audits
 also passed again. No new global reduction yet, no Lean. Next
 couple h sums across exceptional columns on the A side. Publication
 pending.
+
+### Joint ordinary mask assignments (OpenAI Codex)
+
+slot_cross.md and stub_exact.py --cross enforce all exceptional
+second walk totals on a common assignment of h and attachment
+codes to A masks. slot_cross_audit.py passed 400 labeled cases,
+200 signed checks and four synthetic graph cases. The local and
+coupled audits still pass. No Lean or additional global exclusion
+claimed. Next couple this assignment with exact individual
+exceptional adjacencies. Publication pending.

@@ -90,7 +90,7 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                 from slot_product import residual
                 edge_target=residual(extra,exc,len(lo),c,B)
                 if opposite>=6:edge_target+=((extra,exc),)
-                if opposite==7:edge_target+=((c,B,norms),)
+                if opposite>=7:edge_target+=((c,B,norms),)
             for W in solutions(v,lo,hi):
                 walk_target=None
                 if opposite>=4:
@@ -105,9 +105,10 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                         if not match(lo,hi,W,rows) or not compatible(exc,A,leaf,rows,C,S):continue
                         base=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
                         context=(c,X,cols) if extend_rows else None
+                        demand=edge_target+((X,rows,W),) if opposite==8 else edge_target
                         if any(realize(exc,base,leaf,lo,hi,rows,t,context)
                                for t in witnesses(exc,A,leaf,rows,C,S)
-                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,edge_target)):
+                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,demand)):
                             return True
     return False
 
@@ -115,15 +116,15 @@ def run(profile,extend_rows=False,opposite=False):
     hist=Counter()
     if opposite>=4:
         from slot_walk import extras
-        data=zip(records(),extras(opposite==7),strict=True)
+        data=zip(records(),extras(opposite>=7),strict=True)
     else:data=((r,None)for r in records())
     for (i,exc,o,dual,graphs,leaf,h,lo,hi),extra in data:
-        if opposite==7:extra,args=extra
+        if opposite>=7:extra,args=extra
         if extra is not None:
             assert (lo,hi)==tuple(tuple(x for x,y in vals)for vals in extra[-2:])
         if i!=profile or not dual:continue
         targets=None
-        if opposite==7:
+        if opposite>=7:
             from slot_norm import norms
             targets=norms(*args)
         hist['before']+=1
@@ -134,4 +135,4 @@ def run(profile,extend_rows=False,opposite=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)

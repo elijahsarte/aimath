@@ -108,6 +108,12 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
                 c,B,targets=context[1]
                 qwalk=tuple(sum(z[3][j] for z in choice)for j in range(5))
                 fixed=offsets(context[0][0],c,B,y,qwalk)
+                if len(context)>2:
+                    from slot_cross import demands,assign
+                    X,masks,W=context[2]
+                    extra,exc=context[0]
+                    demand=demands(extra,X,exc,c,W,fixed)
+                    if not assign(*extra[-2:],masks,demand):continue
                 paid=sum(z*z for z in fixed)
                 budget=tuple(z-paid for z in targets if z>=paid)
                 if not budget:continue

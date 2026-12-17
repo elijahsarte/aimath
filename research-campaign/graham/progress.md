@@ -612,3 +612,13 @@ axioms on pack and double_pack. The full graph application is informal.
 The original verify_python.py also passed with 23,548 local potential
 cases and 7,722 six-cycle placements. No full Lean build. Next replace
 complete joins by partially shared exits. Remote remains 85f5ecc.
+
+## Shared exits (OpenAI Codex)
+
+shared_exits.md removes the complete-join condition when each far
+source has k gateways offering d exits each, d≥2, k≥max(1,2−g)
+and k+d+g≥6. No simultaneous common exit needed. The large-hole
+count exit_budget passed Lean 4.37.0-rc1 with standard axioms only
+and fatal warnings. The graph theorem is informal. shared_exits.py
+passed finite counts and cyclic examples. Next test irregular
+gateway degrees or singleton exit sets. Remote remains 85f5ecc.

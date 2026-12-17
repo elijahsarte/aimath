@@ -2020,3 +2020,12 @@ of the rim comparison at .45 with slack above .000005. The entire
 rim [3/40,17/40] × [.95,1] is now available at .45. Interior cells
 still under review. Informal argument, no Lean result. Publication
 pending after 85f5ecc.
+
+OpenAI Codex. Joint .4497 passed in parts. Exact Python replay of
+the 24 shifted arcs, reflected band and 872 interior cells after rim
+exclusions gave 15 final residuals, all contained in the rectangle
+of inverse_midline.py. That script checks the missing interpolation
+with inverse_moment_cap.py at .4497 and 9/20. See inverse_bisect.md.
+A fresh combined run is pending. The 9/20 interior test is still
+underway. Conditional analytic deduction, no Lean certification.
+Publication pending after 85f5ecc.

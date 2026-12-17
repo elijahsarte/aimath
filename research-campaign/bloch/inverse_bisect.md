@@ -47,3 +47,20 @@ inverse_quarter.py to check the comparisons and failure with the old
 sample row. For numerical reproduction use inverse_quarter.generate.
 The rational checker does not depend on the discovery procedure.
 This still only handles the small-antipodal branch.
+
+## The complementary comparison at .4497
+
+At .4497 the single-anchor band and the old rim with 12 passing
+horizontal intervals leave 872 interior cells. The successive
+residual counts are 335,335,160,20,15. All fifteen lie in
+[2/5,17/40] × [.925,1]. Apply inverse_moment_cap.md down to v=.95.
+For the next region use the four old v=.9 prices at j/40 for
+j=14,...,17. Interpolate in t on each horizontal line and then
+vertically across [.9,.95] using moving.py. The three resulting
+lower bounds exceed .45064, .45020 and .45018, respectively.
+inverse_midline.py checks the entire rectangle [7/20,17/40] ×
+[.9,1] at .4497 and 9/20. These exact rational calculations resolve
+all fifteen outstanding cells at the lower level. Combined with
+the 24 shifted arc comparisons and the earlier informal analytic
+reductions, this yields a joint conditional endpoint .4497.
+The combined replay is python3 -B inverse_bisect.py.

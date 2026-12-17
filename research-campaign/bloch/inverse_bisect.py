@@ -54,5 +54,9 @@ def angular(target=LEVEL):
 
 if __name__=='__main__':
     shifted()
-    assert not angular()
+    from inverse_midline import check
+    residual=angular()
+    assert len(residual)==15
+    extra=check(LEVEL)
+    assert all(included(c,[extra]) for c in residual)
     print('angular',LEVEL,flush=True)

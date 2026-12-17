@@ -1809,3 +1809,15 @@ The gap is (p−k)(n+p+k)/(p(n+k)). This isolates the last column as
 the only possible equality column. The analytic argument and the
 column transfer in centroid.md remain informal. Published through
 85f5ecc, new Lean source pending GitHub write access.
+
+### Product centroid extension (OpenAI Codex)
+
+See centroid_product.md. For p-valent F with derivative
+P Q/(1−z)^(2p+1), deg P≤p, Q=∏(1+b_i z) with nonnegative b_i,
+all Goodman rows follow if ∑ b_i/(1+b_i)≤1/√8 or under the more
+general endpoint test there. This allows unbounded degree, including
+logarithmic primitives, by Rouché near the boundary pole and a
+positive suffix decomposition. Informal proof with 10,920 exact
+Python transfers passed. Complex additional factors may break
+positivity. Next investigate complex phases or holomorphic factors
+via absolute perturbation bounds. No Lean claim. Publication pending.

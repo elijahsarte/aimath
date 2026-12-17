@@ -6,7 +6,7 @@ $$
 \pi(G\square H)\leq \pi(G)\pi(H).
 $$
 
-A move takes two pebbles from one vertex and places one at a neighbor. A configuration must reach each prescribed target separately. The results below concern ordinary integer pebbling. The unrestricted conjecture remains open.
+A move takes two pebbles from one vertex and places one at a neighbor. A configuration must reach each prescribed target separately. The results below concern ordinary integer pebbling. **Update (2026-12-17):** a December 15, 2026 preprint by Qiyuan (Alex) Gu claims a formal counterexample with one factor (K_2), and its companion Lean development has a successful GitHub Actions build and standard-axiom audit. See the [campaign checkpoint](../../../research-campaign/graham/progress.md) for the audited source commit, CI job and precise verification scope. The results below preserve this project's prior work and describe established results as of their development; they should not be read as proving the unrestricted conjecture now holds.
 
 ## A bound for every clique factor
 

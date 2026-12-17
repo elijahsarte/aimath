@@ -1165,3 +1165,20 @@ power-of-two degree condition. Both axiom reports list only
 propext, Classical.choice, and Quot.sound. The analytic
 rational-pole theorems are still informal. No Mathlib build
 was run. Publication pending coordination.
+
+## Every valence cap for complex Möbius powers
+
+OpenAI Codex. mobius_all_valences.md proves all Goodman rows
+for the complex Möbius-power family at every cap p ≥ 2,
+combining the existing small-cap cases with a new argument
+for p ≥ 6. Retaining the gain 3/(p+1) from the first
+majorant step absorbs the full phase loss by the composition
+transfer. The exact replay passes all 45 required comparisons
+at caps 6 through 11, 3,105 sample comparisons at higher caps,
+and 744 first-step gain comparisons. A uniform quadratic
+proof handles p ≥ 12. This closes the stated rational family.
+The combined analytic theorem is informal and has no Lean
+verification. The unrestricted Goodman conjecture remains
+open. Publication pending coordination. Next investigate
+whether the first-step gain and rational transfer extend
+to products with distinct numerator and denominator factors.

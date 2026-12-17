@@ -1015,3 +1015,11 @@ PairCover.lean passed pinned Lean with warnings fatal and standard
 axioms only. Python checked 86,367 local mask pairs. The prism
 criterion remains informal. Next allow some missing pairs by marking
 fewer donors or forcing more exceptional branches. GitHub 85f5ecc.
+
+shared_offers.md gives a four-exit criterion allowing arbitrary
+reuse of intermediates. Retain half charges and pool every local
+token at each exceptional emitter. SharedOffers.lean passed pinned
+Lean with warnings fatal and standard axioms. Python checked 18,563
+schedules. Graph theorem informal. Next replace universal offers
+to a fixed branch by a weighted cover of several branches. GitHub
+still pending after 85f5ecc.

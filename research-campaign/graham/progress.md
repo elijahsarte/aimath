@@ -748,3 +748,16 @@ relaying along one bypass in both layers. near_exit.py passed all
 40 support restrictions with two final patterns. Informal graph
 proof. The remaining rows are all far. Next use the final predecessor
 of a bypass to constrain the T holes for unbalanced rows.
+
+## Two shortest paths suffice at order mass (OpenAI Codex)
+
+two_routes.md combines the previous reductions to give an informal
+prism theorem at every root of eccentricity at most three with two
+internally disjoint shortest paths per far vertex, assuming n suffices.
+This removes the connectivity and width-sum restrictions. The last
+step uses three arrivals and a gateway spare to make a four-stack
+and repeats a suffix in the target layer. suffix_layers.py passed
+32 reserve checks and 60 remaining vacancy assignments including
+the common-gateway case. The theorem is not fully Lean certified.
+Next formalize the allocation and examine sources with matching
+number one. Publication pending after 85f5ecc.

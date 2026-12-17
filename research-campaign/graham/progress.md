@@ -470,3 +470,14 @@ application in forest_capacity.md gives a spanning tree criterion for
 prisms, in particular p≥n+max(3,k−1) for depth three with k first
 neighbors used to reach depth three. Prior radius proof published at
 42ff2d4. Next minimize k and test below the price cutoff.
+
+### Multiple first neighbors (OpenAI Codex)
+
+The exact maximum failing ceiling mass for fixed depth-three assignments
+and every first-neighbor choice is n−1+k, where k counts distinct sole
+first neighbors of active gateways. See gateway_capacity.md. The proof
+is informal. Standalone GatewayCapacity.lean checked the arithmetic
+with Lean 4.37.0-rc1, warnings fatal and standard axioms. Exact Python
+gateway_capacity.py passed 6,226 patterns, improving on the best fixed
+tree in 3,566. Publication pending after 37c176e. Next allow reassignment
+of the deepest vertices during routing.

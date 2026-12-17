@@ -307,3 +307,17 @@ digests match the sibling Graham checkout. Both unsolved_remainder and
 unsolved_active_layers report only propext, Classical.choice, Quot.sound.
 This is a targeted proof of necessary conditions. The full project gate
 has not been rerun. Publication is pending.
+
+OpenAI Codex. The new Lean theorem unsolved_partial_budget applies after
+any legal product plan, including moves between layers. Reserve k_i
+pebbles at (r,i) and leave residual masses m_i. Failure implies
+
+    p + p Σ k_i + Σ m_i ≤ pq + Σ (m_i mod p).
+
+Indeed k_i + floor(m_i/p) packets can be collected independently at
+(r,i). Their sum must be below q. This inequality therefore holds for
+every reachable partial plan even if it discards unused pebbles. With
+initial mass pq and total mass spent S = pq − Σ m_i, any plan saving
+p Σ k_i − S more than (p−1)|I|−p over the standard packet cost guarantees
+success. The exact remainder test can be stronger. The same targeted
+Lean invocation passed for all three theorems with standard axioms only.

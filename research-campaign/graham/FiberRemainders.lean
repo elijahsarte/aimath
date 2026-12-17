@@ -104,4 +104,36 @@ theorem unsolved_active_layers (hg : Sufficient G p) (hh : Sufficient H q)
   omega
 
 #print axioms unsolved_active_layers
+
+/-- Any legal partial deliveries to the target column must leave enough
+waste in the remaining layers to offset the packets already delivered. -/
+theorem unsolved_partial_budget (hg : Sufficient G p) (hh : Sufficient H q)
+    (C : Config (V × I)) (r : V) (t : I) (B : I → Config V) (k : Config I)
+    (plan : Produces (G □ H) C (fun z => B z.2 z.1 + pile r (k z.2) z.1))
+    (bad : ¬Solvable (G □ H) C (r,t)) :
+    p + p * (∑ i, k i) + (∑ i, ∑ x, B i x) ≤
+      p*q + ∑ i, (∑ x, B i x) % p := by
+  let m := fun i => ∑ x, B i x
+  let stock : Config I := fun i => m i / p + k i
+  have small : (∑ i, stock i) < q := by
+    by_contra! enough
+    apply bad
+    apply plan.trans
+    apply independent_fiber_delivery _ stock _ (hh stock enough t)
+    intro i
+    have hb := hg.packets r (m i / p) (B i) (Nat.mul_div_le _ _)
+    have eq : pile r (stock i) = pile r (m i / p) + pile r (k i) := by
+      funext x
+      by_cases hx : x = r <;> simp [pile,stock,hx]
+    rw [eq]
+    exact hb.add (Produces.of_le le_rfl)
+  have bound := Nat.mul_le_mul_left p (Nat.succ_le_of_lt small)
+  simp only [stock, sum_add_distrib, Nat.mul_succ, Nat.mul_add] at bound
+  have eq : (∑ i, m i % p) + p * (∑ i, m i / p) = ∑ i, m i := by
+    rw [Finset.mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => Nat.mod_add_div _ _
+  change p + p * (∑ i, k i) + (∑ i, m i) ≤ p*q + ∑ i, m i % p
+  omega
+
+#print axioms unsolved_partial_budget
 end Pebbling

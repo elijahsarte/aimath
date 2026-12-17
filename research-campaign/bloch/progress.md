@@ -1562,3 +1562,49 @@ certificate minimizes the model and every minimizer has the same residual.
 The proof checked with propext, Classical.choice and Quot.sound. Concrete
 Gram systems and the separate hybrid score trials remain Python checks.
 GitHub publication is pending after 9db1031.
+
+### Refined pair certificates and duplicate sample rows
+
+OpenAI Codex. The real export and reload of `section_dual_residual_third.py`
+passed on both endpoints. The pairs (423,419) and (419,138) each came from
+30 pair trials and retained the earlier negative 12-trial sequential result.
+Their exact score floors after multiplication by 10²⁰ are 44860151748243887164
+and 44860137084089921740. The two cache files together occupied 52 KiB or less.
+The small recipes in `section_dual_pair_recipe.json` store 8 and 13 donor
+weight ratios, pair identifiers, factors and a digest of each full payload.
+Reconstruction verifies allowed changes on the largest 16 donor weights,
+solves the pair Gram systems, recomputes exact scores and checks payload
+digests. Both reconstructed payloads equalled the fresh exports in full.
+This certifies reproducible candidates without claiming search optimality.
+
+Run `python3 -B -X utf8 section_dual_pair_recipe.py --joint` here to reconstruct
+the witnesses in a temporary directory and repeat the joint search. To
+compare with a full search, use `section_dual_residual_third.py --export-pair-cache DIR`,
+then `section_dual_pair_recipe.py --compare-export DIR --joint`.
+In each endpoint's top four absent rows, two pairs are exact duplicates.
+The first endpoint has (276,277) and (138,139), the second (276,277) and
+(0,1). The two different features have strictly positive Gram determinant.
+Thus the four-column model has rank two. Exactly four singletons and four
+independent pairs have positive centers per endpoint. All four pairs satisfy
+the model optimality conditions. Half and full centers yield no hybrid gain.
+
+For duplicate sample rows the full tag, including sample point and direction,
+is identical. In the grouped score, two weights on such a row contribute
+their sum times that direction at the same point. Replacing two positive
+weights with their sum preserves the grouped dictionary, row count and
+all subsequent score computations. This argument concerns the grouped
+hybrid score. Rounding individual terms before summation can differ in
+the separate residual ranking.
+
+`python3 -B -X utf8 section_dual_distinct.py` verified the tags and a rational
+split/merge at each duplicate pair. It then ranked distinct new tags among
+indices 0 through 425 after removing all active tags. The negative-correlation
+pools had 271 and 275 entries. The top four were (276,138,0,298) and
+(276,0,161,208). Positive nonsingular center counts by size were (4,6,4,1)
+and (4,6,3,0). The former full support and the latter triple (276,0,161)
+satisfied the respective model optimality tests. At scales 1/16, 3/16, 1/2
+and 1, none of 112 exact hybrid trials improved either refined baseline.
+The endpoint and target deficits remained strict. These bounded Python
+checks exited 0. The concrete systems and score computations have no
+additional Lean certification. A next direction is to reweight active rows
+jointly with the new directions instead of fixing all existing coefficients.

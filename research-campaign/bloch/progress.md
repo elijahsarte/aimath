@@ -1455,3 +1455,22 @@ starting duals but does not beat the earlier best single-row gain at endpoint
 1 or close either weak cell. It is exact Python evidence, not a proof of global
 optimality or a Lean theorem. Reproduce with
 `python3 -X utf8 research-campaign/bloch/section_dual_residual_pairs.py`.
+
+### Sequential exact third-row test
+
+`section_dual_residual_third.py` reproduces the exact best two-row trial at
+both weak endpoints, retains that full record, recomputes its integer residual,
+and reranks absent rows by exact Fraction correlation. It tries the top four
+rows at the exact one-row least-squares center and factors `1/2, 1, 3/2`, for
+at most 12 exact `hybrid` replays per endpoint. Assertions preserve the pair
+rows, unique support, nonnegative exact weights, lambda multipliers, extras,
+the exact dual-mass increment, and strict endpoint-price/target deficits.
+
+At `(81/16000,99999/100000)` the reproduced best pair is `(423,419)` at
+half-centers, score `0.44860151748243887`; residual-ranked third rows are
+`276,277,138,139`. None of the 12 trials improves the pair score. At
+`(1/1000,99999/100000)` the pair `(419,138)` at half-centers scores
+`0.44860137084089924`; third rows `276,277,0,1` give no improvement in 12
+replays. Exact deficits remain strict at both endpoints. This is a bounded
+negative exact search, not global optimality or a Lean theorem. Reproduce with
+`nice -n 10 python3 -X utf8 research-campaign/bloch/section_dual_residual_third.py`.

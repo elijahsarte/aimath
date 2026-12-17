@@ -1800,3 +1800,11 @@ The --energy and --walk runs each retain 416 of the first 500
 profile-14 inputs. No global improvement claimed. No Lean.
 Next constrain the squared norm of Zᵀh with the same assignment.
 Publication pending.
+
+### Profile 14 energy replay (OpenAI Codex)
+
+The full python3 -B stub_exact.py 14 --energy run passed with
+3,424 of 3,871 lists retained. The stronger joint criteria thus
+exclude 17 additional lists relative to --slots. This is exact
+Python evidence. No Lean changes. The --walk replay continues.
+Publication pending.

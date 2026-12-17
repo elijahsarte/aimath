@@ -37,3 +37,10 @@ enumerates all choices of labeled attachment targets and all simple
 graphs on four ordinary vertices in 200 random small instances
 with a fixed seed. It reports 23 positive and 382 negative energy
 comparisons. Run python3 -B stub_exact.py 14 --energy on profile 14.
+
+The full profile 14 --energy replay retained 3,424 of 3,871
+lists, versus 3,441 in the earlier --slots replay. This is a
+nested comparison, since the explicit assignment produces every
+capacity bound checked by --slots. Thus 17 further lists are
+excluded by the combined energy and graphical requirements.
+This comparison does not ascribe all 17 to energy alone.

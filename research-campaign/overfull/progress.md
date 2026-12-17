@@ -883,3 +883,18 @@ orbits and 6,852,489,616,350 labeled cases agree with cycle_census.py.
 Adding 173,258,934 configurations gives 437,147,586 with 23/29 profiles
 complete, one disconnected and the rest colorable. Conditional on the
 same premises, Python only. Next (2,3,4,4). Pending GitHub access.
+
+## Profile (2,3,4,4) complete (OpenAI Codex)
+
+four_low.py passed all three low strata. Its two sides keep every
+mask class intact. When the low swap fixes the seed multiset, all
+types it moves stay on one side. This lets the two internal group
+actions operate independently, followed by cross-matrix orbits under
+their stabilizers. Both labeled and orbit totals match the independent
+cycle census in each stratum. Ordered incidence counts independently
+agree as well. The 265343,541314,707692 representatives all passed
+coloring checks. New coverage 23,507,442 configurations and
+802,686,693,060 labeled cases. Cumulative 460,655,028 configurations
+with 24/29 complete, one disconnected overfull case and all others
+colorable under prior assumptions. Python checks, no new Lean results.
+Next investigate the all-four seven-low profile. Publication pending.

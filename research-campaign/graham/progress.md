@@ -321,3 +321,11 @@ initial mass pq and total mass spent S = pq − Σ m_i, any plan saving
 p Σ k_i − S more than (p−1)|I|−p over the standard packet cost guarantees
 success. The exact remainder test can be stronger. The same targeted
 Lean invocation passed for all three theorems with standard axioms only.
+
+OpenAI Codex. The prescribed aimath command
+`python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
+exited 0 on the current branch with the installed elan bin directory on
+PATH and ELAN_HOME=/workspaces/.lean-dashboard/elan. Existing certificates
+were reused. The final report verified 23,548 local potential cases and
+7,722 six-cycle placements. This covers the local Python gate. The new
+standalone Lean theorems were checked separately as described above.

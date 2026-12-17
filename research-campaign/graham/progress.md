@@ -397,3 +397,18 @@ standard axioms. These cover the numerical deductions, including the
 boundary case in which all nonroot sites are odd. The path routing and
 cycle decomposition are informal. Next seek a weighted branching analog.
 Local commit pending publication.
+
+### Sharp support price on trees (OpenAI Codex)
+
+For an empty root, height d, H holes and k=max(0,d−H), any solvable
+tree configuration has a packet costing at most 2^d−2^(k+1)+k+2.
+The bound is attained at every feasible order, height and positive
+support. See tree_prices.md for the dependency path argument and the
+resulting two-delivery criterion. TreePrices.lean checked the arithmetic
+envelope and linear saving consequence with warnings fatal and the
+standard axioms. Exact Python tree_prices.py checked 47,475 placements
+of mass through nine on all 36 rooted tree shapes of orders two through
+six. Of 42,728 solvable placements, 5,508 attained equality. The
+construction check covered 40,425 parameter triples through order 50.
+The graph proof remains informal. The price estimate extends to inward
+solutions. General solutions may require moves not decreasing distance.

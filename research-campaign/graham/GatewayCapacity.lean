@@ -68,4 +68,16 @@ theorem adaptive_budget (B T g shared : Nat)
 
 #print axioms redirect
 #print axioms adaptive_budget
+
+/-- Every inward packet of cost above four requires a hole on each
+of the disjoint shortest paths from a deep source. At cost eight
+the particular path of dependence needs a second hole. -/
+theorem disjoint_price (m h d gap : Nat)
+    (positive : 1 ≤ h) (bound : m ≤ 8)
+    (cover : 4 < m → d+1 ≤ h) (extra : 8 = m → d+2 ≤ h)
+    (route : d+gap ≥ 4) :
+    m ≤ h+gap+2 ∨ (h = 1 ∧ gap = 0 ∧ m = 4) := by
+  omega
+
+#print axioms disjoint_price
 end GatewayCapacity

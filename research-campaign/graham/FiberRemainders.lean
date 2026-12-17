@@ -523,4 +523,41 @@ theorem radius_two_prism (hg : Sufficient G p) (r : V)
   exact prism_minimal_test hg C r mass (radius_two_test r (order_le_sufficient hg) near)
 
 #print axioms radius_two_prism
+
+theorem prism_two_test (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (test : ∀ a : Config V, (∑ x, a x) = p+1 →
+      Produces G (fun x => 2*a x-1) (pile r 2)) :
+    Solvable (withClique G Bool) C (r,false) := by
+  by_contra bad
+  let B : Config V := fun x => C (x,true)
+  let c := fun x => (B x + 1)/2
+  have small : (∑ x, compressed C false x) < p := by
+    by_contra! enough
+    have h := (hg _ enough r).layer (⊤ : SimpleGraph Bool) false
+    rw [layer_pile] at h
+    exact bad ((compress_legal G C false).trans h)
+  have eq : (∑ x, compressed C false x) + ∑ x, c x =
+      ∑ x, (C (x,false)+C (x,true)) := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent,c,B]
+    omega
+  obtain ⟨a,b,hab,ha⟩ := split_mass c (p+1) (by omega)
+  have le : ∀ x, 2*a x-1 ≤ B x := by
+    intro x
+    have h := congrFun hab x
+    simp only [Pi.add_apply,c] at h
+    omega
+  have fit : (fun x => 2*a x-1) ≤ compressed C true := by
+    intro x
+    apply le_trans (le x)
+    simp [compressed,sent,B]
+  have h := ((Produces.of_le fit).trans (test a ha)).layer (⊤ : SimpleGraph Bool) true
+  rw [layer_pile] at h
+  exact bad ((compress_legal G C true).trans (h.trans
+    (Produces.move (boxProd_adj_right.mpr ((top_adj true false).mpr (by decide))))))
+
+#print axioms prism_two_test
 end Pebbling

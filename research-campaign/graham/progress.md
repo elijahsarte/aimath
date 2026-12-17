@@ -508,3 +508,16 @@ matched all 280 networks of two first neighbors, three gateways and
 two deepest sites, including 187 with a multi-branch site. The remaining
 question is whether this bound also yields cheaper successful packets
 at smaller p. Pending GitHub publication.
+
+### Small-excess prism criterion (OpenAI Codex)
+
+For depth three, d internally disjoint shortest paths from every far
+site suffice for the prism argument when d≥2 and d+p−n≥4. At p=n the
+last exceptional packet uses two disjoint occupied paths. See
+disjoint_prices.md for the informal graph proof. Lean 4.37.0-rc1
+verified prism_two_test in FiberRemainders.lean and disjoint_price
+in GatewayCapacity.lean, warnings fatal and standard axioms. Exact
+Python disjoint_prices.py checked two through four parallel paths
+at each gap 0, 1 and 2. The four-path zero-gap case has exactly one
+price exception among 75,582 tests. This is an exception to the
+single-packet method only. Pending GitHub publication after 37c176e.

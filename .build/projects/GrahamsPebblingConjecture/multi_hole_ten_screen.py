@@ -1,6 +1,7 @@
 """OpenAI Codex. Screen a four-hole order-ten factor extension."""
 
 from itertools import combinations
+from itertools import product
 
 from two_hole_ten_certificate import BASE_ADJ, FLIP
 import corner_ten_local as local
@@ -15,6 +16,7 @@ def run():
     failures = []
     crosslayer_survivors = []
     local_fiber_failures = []
+    local_exception_profiles = []
     for removed in combinations(layer_edges, 2):
         deleted = tuple(removed) + tuple(
             tuple(sorted((FLIP[u], FLIP[v]))) for u, v in removed
@@ -61,6 +63,36 @@ def run():
                 # certificate's final exceptional-pair pattern changed.
                 assert error.args and error.args[0][0] == 4
                 local_fiber_failures.append((removed, error.args[0][0]))
+                rows = []
+                for mass in range(5, 10):
+                    for row in local.allocations(mass, 9):
+                        stock = (0, *row)
+                        ceiling = sum((x + 1) // 2 for x in row)
+                        if ceiling < 5 or local.solves(stock):
+                            continue
+                        good = set()
+                        for x in range(1, 10):
+                            added = list(stock)
+                            added[x] += 1
+                            if local.solves(tuple(added)):
+                                good.add(x)
+                        rows.append((ceiling, stock, good,
+                                     {x for x in range(1, 10) if stock[x]}))
+                vertices = set(range(1, 10))
+                exceptions = []
+                for (a, A, good, _), (b, B, _, support) in product(rows, repeat=2):
+                    if a + b < 14 or any(B[x] >= 2 for x in good):
+                        continue
+                    reach = good & support
+                    while reach and ((new := set.union(*(local.ADJ[x] for x in reach))
+                                      & support) - reach):
+                        reach |= new
+                    can = good | reach | (set.union(*(local.ADJ[x] for x in reach))
+                                          if reach else set())
+                    if not vertices <= can:
+                        exceptions.append((A, B, vertices - can))
+                assert len(exceptions) == 4
+                local_exception_profiles.append((removed, exceptions))
             else:
                 raise AssertionError("unexpectedly matched the old fiber certificate")
 
@@ -74,6 +106,7 @@ def run():
           len(crosslayer_survivors), crosslayer_survivors)
     print("Survivors with changed exact local exceptional-pair count:",
           local_fiber_failures)
+    print("Exact local exceptional profiles:", local_exception_profiles)
     return cases, minimum_codegrees, failures, crosslayer_survivors, local_fiber_failures
 
 

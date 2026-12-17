@@ -71,3 +71,9 @@ the existing proof. Thus neither is covered by the current routing
 certificate. This is an exact finite structural screen; it does not rule
 out alternate local routing arguments or establish pebbling numbers for
 these four-hole factors.
+
+The two additional missing-site profiles are `{2}` and `{8}` for the
+`{2,3},{2,4}` deletion pattern, and `{3}` and `{7}` for
+`{2,3},{3,4}`. In each case the other two exceptional profiles are the
+already known full-support and `{9}` cases. The script prints all four
+exact stock pairs for both variants.

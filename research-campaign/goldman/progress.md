@@ -2265,3 +2265,16 @@ passed 17,187 diameter comparisons, 1,800 quotient budgets and 40
 sparse checks. No general consequence from valence or formal
 certification yet. Next exploit arbitrary polynomial factors and
 signed winding data. Publication pending.
+
+### Second row for every analytic saturated zero (OpenAI Codex)
+
+saturated_second.md proves informally that ord₀F=p≥2 and at most
+p-valence imply |C_{p+2}|≤p(2p+1)|C_p|, with equality precisely
+for Koebe powers up to rotations and scaling. No restriction on
+the first logarithmic coefficient or the Taylor tail. Rouché on
+radius 16/25 gives |H|²≤9/2 for the normalized inverse root,
+and comparison of two radial deficits plus weighted Bergman
+contraction controls the real second variation. Python passed
+10,000 charges and 12,600 column checks. The analytic theorem
+has not been checked in Lean. Next compare three weighted deficits
+for the third row. Publication pending.

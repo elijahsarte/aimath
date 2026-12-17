@@ -1842,3 +1842,14 @@ slot_cross_audit.py passed again with eight new coupled controls.
 Exact Python and informal only. The larger --walk replay remains
 active. Next improve the speed of the initial walk tests.
 Publication pending.
+
+### Factored ordinary energy (OpenAI Codex)
+
+slot_balance.md derives the ordinary baseline sums from grouped
+incidence counts and prunes all five walk targets simultaneously
+before individual assignment. The --balance option preserves the
+original --walk path as a separate comparison. The new audit
+passed 1,000 direct mass checks and 2,000 balance comparisons.
+No Lean or new list reduction claimed. The early-pruning replay
+of the first 500 profile 14 lists is underway. Next impose a
+common pair overlap matrix. Publication pending.

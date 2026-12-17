@@ -71,7 +71,7 @@ def witnesses(exc,A,leaf,rows,C,S):
                          for i,(s,d)in enumerate(exc)))
     return tuple(out)
 
-def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,norms=None):
+def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,norms=None,early=False):
     from opposite_slots import slots
     c=w[0]
     for T,variants in patterns(exc,o,w,A,True).items():
@@ -97,6 +97,9 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                     from slot_walk import required
                     walk_target=required(extra,T,c,B,W)
                     if not all(walk_target):continue
+                    if early:
+                        from slot_balance import balance
+                        if not balance(exc,c,w[1],X,A,B,W,walk_target,energy_target):continue
                 if not check(gram(lo,hi),W,intersections(T,c,B)):continue
                 for table,cols in filters(exc,o,w,A,True)[X,B]:
                     C=tuple(z.get(col[2:],0)for z,col in zip(table,W))
@@ -113,7 +116,7 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                             return True
     return False
 
-def run(profile,extend_rows=False,opposite=False):
+def run(profile,extend_rows=False,opposite=False,early=False):
     hist=Counter()
     if opposite>=4:
         from slot_walk import extras
@@ -129,11 +132,11 @@ def run(profile,extend_rows=False,opposite=False):
             from slot_norm import norms
             targets=norms(*args)
         hist['before']+=1
-        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi,extend_rows,opposite,extra,targets)for A in graphs for w in dual))
+        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi,extend_rows,opposite,extra,targets,early)for A in graphs for w in dual))
         if hist['before']%500==0:print(hist,realize.cache_info(),flush=True)
     print('PASS',profile,hist,realize.cache_info())
 
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv or '--balance' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv,'--balance' in sys.argv)

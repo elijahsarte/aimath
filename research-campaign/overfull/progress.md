@@ -829,3 +829,18 @@ The nine exact orbit counts in lexicographic profile order are 48,442,
 32,459,050 and 1,204,415. No coloring coverage added by the census.
 Start with (2,2,2), separating the six incident major vertices from
 the other four. Python only. Remote remains 85f5ecc.
+
+## Profile (2,2,2) complete (OpenAI Codex)
+
+three_twos.py passed all 48,442 representatives. Six major vertices
+meet the three low pairs and four meet none, forced by low capacity.
+The internal graphs on these sets are reduced separately by the order
+48 matching stabilizer and S₄. The cross matrix is partitioned by
+the remaining stabilizers. Each full orbit has size the product of the
+two internal orbit sizes and cross orbit size by orbit-stabilizer.
+Every representative passed degree, adjacency and explicit coloring
+verification. The total 51,087,240 major graphs times 18,900 placements
+matches the independent cycle census at 965,548,836,000 labeled cases.
+Cumulative coverage is 129,774,436 under the same hypotheses with
+21/29 profiles complete. Python only. Next (2,3,3) requires several
+incidence types. Publication pending after GitHub 85f5ecc.

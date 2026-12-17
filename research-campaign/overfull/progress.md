@@ -793,3 +793,18 @@ orbit, Burnside and degree checks. On 1 0 80 the first 74,815 successful
 proposals and five fallback calls reproduced the unaccelerated totals
 exactly. No Lean verification of the concrete witnesses. Earlier
 checkpoint through 299 published on research/five-codex at caaf203.
+
+## Profile (3,3,4,4,4) complete after 85f5ecc
+
+Both full fast_remaining.py replays ended in PASS. Arguments 0 0 410
+gave 8,529,229 graphs and 2,021,815 colorings including nine fallback
+calls. Arguments 1 0 367 independently reproduced the previously
+counted 7,123,065 graphs and 1,621,787 colorings with 68 fallback calls.
+Only the first row adds coverage since the last checkpoint.
+profile_closure.py passed its separate census check against R82/R87.
+Use --replay to repeat both complete witness runs. Total profile
+coverage is 36,583,088 of 36,583,088 and cumulative coverage now
+78,687,196 configurations with 20/29 profiles complete under existing
+Vizing hypotheses. Exact Python, no new Lean verification.
+Next rank the nine remaining profiles by residual orbit count.
+GitHub publication of this addition awaits write access.

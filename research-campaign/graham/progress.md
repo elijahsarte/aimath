@@ -673,3 +673,14 @@ triple and one singleton. A mixed-layer routing resolves this pattern.
 Exact tests passed 122,082 colored multisets and 120 target supports.
 Informal proof with earlier formal ingredients. Next permit just
 three gateways reaching two exits. Publication pending after 85f5ecc.
+
+## Width criterion (OpenAI Codex)
+
+path_width.md now gives a symmetric local sufficient condition for
+the prism at p=n. At every distance-three pair count distinct internal
+vertices of shortest paths on each side. At least two per side and
+at least six in total suffice, without requiring three disjoint paths.
+Exact path_width.py checks passed 70,225 pairs of three-by-three
+incidence graphs, 31 scalar cases and the two-star examples.
+Informal graph proof. Next investigate widths summing to five or
+less by exploiting longer paths. Publication pending after 85f5ecc.

@@ -543,3 +543,17 @@ root types each. detour_all.py checked deletion geometry and the
 and tip_split in GatewayCapacity.lean with warnings fatal and standard
 axioms. No formalization of the full family or claim of literature
 priority. GitHub still at 37c176e.
+
+### Cover by meeting sites (OpenAI Codex)
+
+Pooling.lean proves robust_pairs, meeting_order and meeting_cover.
+If the root remains reachable after deletion of any k other vertices,
+failure at order mass requires at least ceil((k+2)/2) disjoint pairs.
+Cover vertices other than the root and its neighbors by closed
+neighborhoods of sites with walks of lengths d_i to the root. If
+2 Σ(2^d_i−1)<k+2 then order mass suffices. The proof pools pairs
+at one site exceeding its capacity. Sites can overlap since the proof
+uses only one of the possible deliveries. Lean 4.37.0-rc1 verified the
+full implications including legal moves with warnings fatal and only
+propext, Classical.choice and Quot.sound. The concrete family argument
+in detour_profiles.md has not been instantiated in Lean. Local only.

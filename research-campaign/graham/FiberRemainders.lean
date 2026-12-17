@@ -608,4 +608,152 @@ theorem occupied_detour {x y r : V} (w : G.Walk x y) (path : w.IsPath)
   simp [sum_add_distrib,pile,h]
 
 #print axioms occupied_detour
+
+/-- Two paths avoiding deleted vertices. An equal source is allowed
+to send both pairs along one edge when adjacent to the root. -/
+def PairAvoidance (G : SimpleGraph V) (r : V) (k : ℕ) : Prop :=
+  ∀ (S : Finset V), r ∉ S → S.card ≤ k → ∀ x ∉ S, ∀ y ∉ S,
+    x ≠ r → y ≠ r →
+    ∃ (u : G.Walk x r) (v : G.Walk y r), u.IsPath ∧ v.IsPath ∧
+      (∀ z ∈ u.support.dropLast, z ∈ v.support.dropLast → z = x ∧ x = y) ∧
+      ∀ z, z ∈ u.support.dropLast ∨ z ∈ v.support.dropLast → z ∉ S ∧ z ≠ r
+
+theorem packet_and_reserve (hg : Sufficient G p) (r : V) (D A : Config V)
+    (fit : A ≤ D) (sol : Solvable G A r) (room : (∑ x, A x)+p ≤ ∑ x, D x) :
+    Produces G D (pile r 2) := by
+  let B := fun x => D x-A x
+  have eq : A+B = D := funext fun x => Nat.add_sub_of_le (fit x)
+  have big : p ≤ ∑ x, B x := by
+    rw [← eq] at room
+    simp only [Pi.add_apply,sum_add_distrib] at room
+    omega
+  have join : pile r 1 + pile r 1 = pile r 2 := by
+    funext x
+    by_cases hx : x = r <;> simp [pile,hx]
+  rw [← eq,← join]
+  exact sol.add (hg B big r)
+
+/-- Small hole sets permit two occupied paths. A single packet of
+bounded price suffices in the complementary range. -/
+theorem prism_avoidance (hg : Sufficient G p) (r : V) (k d : ℕ)
+    (avoid : PairAvoidance G r k) (budget : d+Fintype.card V ≤ p+k+4)
+    (cheap : ∀ a : Config V, (∑ x, a x) = p+1 → a r = 0 →
+      k+2 ≤ (univ.filter (fun x => a x = 0)).card →
+      ∃ A : Config V, (∀ x, A x ≤ 2*a x-1) ∧ Solvable G A r ∧ (∑ x, A x) ≤ d)
+    (C : Config (V × Bool)) (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true))) :
+    Solvable (withClique G Bool) C (r,false) := by
+  apply prism_two_test hg C r mass
+  intro a ha
+  let D := fun x => 2*a x-1
+  let H := univ.filter fun x => a x = 0
+  have count : (∑ x, D x) + Fintype.card V = 2*(p+1)+H.card := by
+    have eq : H.card = ∑ x, if a x = 0 then 1 else 0 := by simp [H]
+    have en : Fintype.card V = ∑ _x : V, (1:ℕ) := by simp
+    rw [eq,en,← ha,mul_sum,← sum_add_distrib,← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    dsimp [D]
+    split <;> omega
+  let _ : Nonempty V := ⟨r⟩
+  have hn := order_le_sufficient hg
+  change Produces G D (pile r 2)
+  by_cases hr : a r = 0
+  · by_cases many : k+2 ≤ H.card
+    · obtain ⟨A,hA,sol,price⟩ := cheap a ha hr many
+      exact packet_and_reserve hg r D A hA sol (by omega)
+    have rh : r ∈ H := by simp [H,hr]
+    have pos := card_pos.mpr ⟨r,rh⟩
+    have enough : 3 ≤ ∑ x, (D x-1) := by
+      have h : (∑ x, D x) ≤ (∑ x, (D x-1)) + Fintype.card V := by
+        have en : Fintype.card V = ∑ _x : V, (1:ℕ) := by simp
+        rw [en,← sum_add_distrib]
+        exact sum_le_sum fun x _ => by omega
+      omega
+    obtain ⟨x,_,y,_,hx,hy,same⟩ := excess_supplies_pairs univ D enough
+    have outside (z : V) (hz : 2 ≤ D z) : z ∉ H.erase r ∧ z ≠ r := by
+      have ne : a z ≠ 0 := by dsimp [D] at hz; omega
+      exact ⟨by simp [H,ne],fun h => ne (h ▸ hr)⟩
+    obtain ⟨u,v,hu,hv,share,occ⟩ := avoid (H.erase r) (notMem_erase _ _)
+      (by rw [card_erase_of_mem rh]; omega) x (outside x hx).1 y (outside y hy).1
+        (outside x hx).2 (outside y hy).2
+    apply two_paths_produce_pair u v hu hv share _ hx hy same
+    intro z hz
+    obtain ⟨out,ne⟩ := occ z hz
+    have nz : a z ≠ 0 := fun e => out (mem_erase.mpr ⟨ne,mem_filter.mpr ⟨mem_univ _,e⟩⟩)
+    dsimp [D]
+    omega
+  · apply packet_and_reserve hg r D (pile r 1) _ (Produces.of_le le_rfl)
+    · simp [pile]
+      omega
+    intro x
+    by_cases h : x = r <;> simp [pile,h,D]; omega
+
+#print axioms prism_avoidance
+
+/-- If every possible pair source outside the root neighborhood is
+within one step of a center, pooling 2^length pairs caps the price. -/
+theorem pooled_price (r m : V) (finish : G.Walk m r)
+    (cover : ∀ v, v = m ∨ G.Adj v m ∨ G.Adj v r ∨ v = r)
+    (D : Config V) (pairs : 2^finish.length ≤ ∑ v, D v/2) :
+    ∃ A : Config V, A ≤ D ∧ Solvable G A r ∧ (∑ x, A x) ≤ 2*2^finish.length := by
+  obtain ⟨a,b,eq,count⟩ := split_mass (fun v => D v/2) (2^finish.length) pairs
+  let A : Config V := fun v => 2*a v
+  have fit : A ≤ D := by
+    intro v
+    have h := congrFun eq v
+    simp only [Pi.add_apply] at h
+    dsimp [A]
+    omega
+  refine ⟨A,fit,?_,by simp [A,← mul_sum,count]⟩
+  by_contra bad
+  have send (v : V) : Produces G (pile v (A v)) (pile m (a v)) := by
+    by_cases hv : a v = 0
+    · apply Produces.of_le
+      intro x
+      simp [pile,hv]
+    rcases cover v with e|e|e|e
+    · subst v
+      apply Produces.of_le
+      intro x
+      by_cases hx : x = m <;> simp [pile,hx,A]; omega
+    · exact Produces.pairs e _
+    · exfalso
+      apply bad
+      apply Produces.trans _ (Produces.move e)
+      apply Produces.of_le
+      intro x
+      by_cases hx : x = v <;> simp [pile,hx,A]; omega
+    · subst v
+      exact (bad (root_present (by dsimp [A]; omega))).elim
+  have joint := Produces.sum univ (fun v => pile v (A v))
+    (fun v => pile m (a v)) (fun v _ => send v)
+  have src : (∑ v, pile v (A v)) = A := by funext x; simp [pile]
+  rw [src] at joint
+  apply bad
+  apply joint.trans
+  apply Produces.trans _ (packets_along_walk finish 1)
+  apply Produces.of_le
+  intro x
+  by_cases hx : x = m <;> simp [pile,hx,count]
+
+theorem prism_meeting (hg : Sufficient G p) (r m : V) (finish : G.Walk m r)
+    (cover : ∀ v, v = m ∨ G.Adj v m ∨ G.Adj v r ∨ v = r)
+    (k : ℕ) (avoid : PairAvoidance G r k)
+    (budget : 2*2^finish.length + Fintype.card V ≤ p+k+4)
+    (C : Config (V × Bool)) (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true))) :
+    Solvable (withClique G Bool) C (r,false) := by
+  apply prism_avoidance hg r k (2*2^finish.length) avoid budget _ C mass
+  intro a ha _ holes
+  apply pooled_price r m finish cover (fun x => 2*a x-1)
+  have eq : (∑ x, (2*a x-1)/2) + Fintype.card V =
+      (∑ x, a x) + (univ.filter (fun x => a x = 0)).card := by
+    have en : Fintype.card V = ∑ _x : V, (1:ℕ) := by simp
+    have eh : (univ.filter (fun x => a x = 0)).card =
+        ∑ x, if a x = 0 then 1 else 0 := by simp
+    rw [en,eh,← sum_add_distrib,← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    split <;> omega
+  omega
+
+#print axioms pooled_price
+#print axioms prism_meeting
 end Pebbling

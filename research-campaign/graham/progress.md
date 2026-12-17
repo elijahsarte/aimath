@@ -565,3 +565,17 @@ in at least d of the closed meeting neighborhoods, the criterion is
 fractional covers are included by clearing denominators. The original
 meeting_cover statement is preserved as the d=1 corollary. Pooling.lean
 passed standalone Lean with warnings fatal and standard axioms.
+
+## Pair avoidance and clique centers after 48c3264
+
+FiberRemainders.lean passed targeted Lean 4.37.0-rc1 with warnings
+as errors and standard axioms only for prism_avoidance, pooled_price
+and prism_meeting. Small hole sets use path avoidance and large sets
+use a bounded delivery with sufficient reserve. The single-center
+lemma formalizes the latter for a covering closed neighborhood.
+core_prices.md applies the method informally to an entire clique of
+centers, sufficient when t≥6 and 3a−2t<t(floor(t/2)+1). Exact Python
+checks of the cutoff and symmetric families passed, including a=18
+with all 43,758 eight-subsets. No full project build or general
+conjecture claim. Next exploit simultaneous pooling at distinct
+centers. Publication pending.

@@ -717,3 +717,9 @@ R83 added 1,427,433 by 28,572 colorings in 40 blocks. Combined profile
 coverage is 1,853,115 of 36,583,088 and cumulative coverage 43,957,223,
 still 19/29 profiles. Conditional on the same premises. Census counts
 do not establish colorability. No Lean change. GitHub still at 9db1031.
+
+OpenAI Codex. R84 targeted Python verification exited 0. It completed
+92/92 triangle blocks with 52 new Burnside blocks, 212,582 verified
+representative colorings and 4,743,612 configurations. The profile now
+covers 6,596,727 of 36,583,088 with cumulative 48,700,835. The same
+Vizing premises apply. No new Lean check or GitHub publication.

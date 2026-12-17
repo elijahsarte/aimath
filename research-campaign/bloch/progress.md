@@ -2171,3 +2171,13 @@ test inverse_schur_sample.py. See inverse_schur_sample.md.
 No Lean claim. Joint comparison remains .451. The .4515 test
 at 39/40 still needs smaller caps on the last two intervals.
 Publication pending after 1f06808.
+
+OpenAI Codex. All upper strips pass .4515 by a new Hermite
+comparison using endpoint slope duals. Direct continuation had
+failed twice. The weighted tangent stays above .000026 across
+both remaining t intervals. See inverse_edge_slope.md. Ran
+python3 -B inverse_edge_strip.py and python3 -B inverse_edge_slope.py.
+The shifted branch already passed .4515. Pending coverage of the
+87 core residuals, joint conditional endpoint remains .451.
+Analytic argument informal. No Lean promotion. Publication pending
+after 266211d.

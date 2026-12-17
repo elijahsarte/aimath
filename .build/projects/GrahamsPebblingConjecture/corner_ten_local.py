@@ -4,6 +4,7 @@ from functools import lru_cache
 from itertools import combinations, product
 
 ROOT, CORNER = 0, 9
+FLIP = (9,5,6,7,8,2,3,4,1,0)
 NEAR, FAR = range(1,5), range(5,9)
 ADJ = [set() for _ in range(10)]
 for x,y in ([(ROOT,x) for x in NEAR] + [(CORNER,y) for y in FAR]
@@ -57,14 +58,13 @@ def nonroot_pair(stock, target):
     return False
 
 
-def check():
+def check(flip=FLIP):
     for root in NEAR:
         assert all(len(ADJ[root]&ADJ[x]) >= 2 for x in range(10)
                    if x != root and x not in ADJ[root])
     for root in FAR:
         assert all(len(ADJ[root]&ADJ[x]) >= 2 for x in range(10)
                    if x != root and x not in ADJ[root])
-    flip = (9,5,6,7,8,2,3,4,1,0)
     assert all({flip[v] for v in ADJ[u]} == ADJ[flip[u]] for u in range(10))
     exact = Counter()
     rows = []

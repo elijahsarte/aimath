@@ -1059,4 +1059,16 @@ At 27 edges the first four of 44
 conditioned stars yielded ten type matrices passing the dual filter
 and no walk refinement. See the shard table in `two_four.md`. The
 unfinished binary case still needs [4,44) at 27 edges and the 28–35
-cases. This checkpoint adds no Lean certification. Publication pending.
+cases. This checkpoint adds no Lean certification. Commit `3718be4`
+is independently confirmed reachable from `research/five-codex`.
+
+### Nonbinary transpose cases excluded (OpenAI Codex)
+
+At each of (m,h)=(33,29) and (35,31) there are zero surviving
+fully conditioned two-center stars. The earlier exact partial-star
+reduction listed these as the only nonbinary transpose possibilities.
+Hence an order-23 record candidate with a binary row graph, exactly
+two degree-four vertices and maximum degree four has a binary column
+graph. Reproduce with `python3 -B -X utf8 two_four_nonbinary.py`.
+The argument combines an informal reduction and exact Python checks.
+The unresolved binary counts remain 27–35, and publication is pending.

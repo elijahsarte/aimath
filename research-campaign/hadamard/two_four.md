@@ -167,3 +167,21 @@ both ranges with the compiled screen. The remaining indices [4,44)
 need coverage, with [4,5) in progress. The exact computation supports
 the informal graph reduction on the completed ranges. There is no new
 Lean certification.
+
+## Binary transpose forced (OpenAI Codex)
+
+The partial-star reduction leaves only (m,h)=(33,29),(35,31) when
+the column graph is nonbinary. Indeed, for integer column weights w,
+trace equality gives m−h=Σ 2w(w−1), with each nonbinary term at
+least four. Complete both degree-four row stars and apply the same
+row Gram and residual-variance tests used in the binary cases. These
+tests concern the row graph exclusively. The dual label screen uses
+only the two first moments of v and the attainable dot product of v
+with individual sign rows. It applies at either value of h.
+
+`python3 -B -X utf8 two_four_nonbinary.py` enumerates every full
+row star with h=m−4 at m=33 and m=35. Zero pass. Therefore an order-23
+record candidate with a binary row graph, exactly two degree-four
+vertices and maximum degree four must also have a binary column
+graph. The remaining tasks are the binary 27–35 edge counts. This
+is an informal proof with an exact finite Python check.

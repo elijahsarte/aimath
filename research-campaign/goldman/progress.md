@@ -1992,3 +1992,17 @@ by a reflected spectral factor. Exact Python passed 2,978 finite
 product and residue checks. Analytic estimates informal only. Next
 treat t=1 on the upper edge by projecting against output phase.
 Publication pending.
+
+### All rows for a fixed analytic multiplier at large valence (OpenAI Codex)
+
+centroid_diagonal.md removes the upper cutoff using a projection on
+the output phase and a strict first-order loss at the endpoint. For
+any fixed Q zero-free and analytic on a neighborhood of the closed
+disk with Re Q′(1)/Q(1)>0, every genuinely at most p-valent primitive
+of P Q/(1−z)^(2p+1), deg P≤p, satisfies all Goodman rows at every
+sufficiently large p. No initial coefficient or size restrictions.
+The same holds for real part zero unless |Q| is constant on the
+real diameter. Exact Python passed 5,240 finite checks, while the
+full analytic proof and all compactness steps are informal. No Lean
+claim or effective threshold. Next review edge estimates and seek
+extensions beyond the restricted derivative class. Publication pending.

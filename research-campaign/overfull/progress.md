@@ -700,3 +700,11 @@ The graph reductions remain informal. Exact Python toggle_subsets.py
 tested 43,529 profiles through r=32 and j=80. Subset closure improved
 34,175 raw bounds. Counting at most two incidences per cut edge then
 improved 12,616 closed bounds. Pending publication after 9db1031.
+
+OpenAI Codex. Targeted verify_quintic_r81() finished with exit 0 and
+R81 PASS. All four strata matched the expected ledger, adding 7,222,500
+configurations, 1,400,075 representative colorings and 4,660 independent
+Burnside counts. The profile (3,4,4,4,4,4) now covers 13,867,046 of
+13,867,046. Cumulative replay through R81 gives 42,104,108 configurations
+and 19/29 complete profiles. Conditional on the Vizing premises, Python
+only. The historical 243 Lean targets are unchanged. Next replay R82.

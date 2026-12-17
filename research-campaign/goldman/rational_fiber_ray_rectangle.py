@@ -255,13 +255,84 @@ def check_width_sweep():
 
 def check_bisected_upper_obstruction():
     epsilon = Q(924517849, 65536000000)
-    M = symbolic_rectangle()[0][-1]
+    (A, Delta, K, C, M), _ = symbolic_rectangle()
     beta = bernstein2(M, (Q(1, 4), Q(3, 8)), (-epsilon, epsilon))[9][10]
     assert beta == Q(
         -4436663601218448546710504617344709985128371034569244586216356765937122786616983076141837107665999,
         1461501637330902918203684832716283019655932542976000000000000000000000000000000000000000000000000000000000000)
     assert beta < 0
-    return epsilon, beta
+    delta_corner = evaluate(Delta, Q(3, 8), epsilon)
+    assert delta_corner == Q(
+        -1285859758742594087342330130586399,
+        18446744073709551616000000000000000000000000)
+    assert delta_corner < 0
+    return epsilon, beta, delta_corner
+
+
+def check_subdivided_width_50():
+    epsilon = Q(1, 50)
+    t_lo, t_hi = Q(1, 4), Q(3, 8)
+    (A, Delta, K, C, M), L = symbolic_rectangle()
+    names, polys = ('A', 'Delta', 'K', 'C', 'M'), (A, Delta, K, C, M)
+    records = []
+    for t_slabs in (1, 2):
+        t_edges = [t_lo+(t_hi-t_lo)*Q(i, t_slabs)
+                   for i in range(t_slabs+1)]
+        for u_slabs in (2, 4, 8):
+            u_edges = [-epsilon+2*epsilon*Q(j, u_slabs)
+                       for j in range(u_slabs+1)]
+            minima = {name: None for name in names}
+            maxima = {name: None for name in names}
+            for i in range(t_slabs):
+                for j in range(u_slabs):
+                    rect = ((t_edges[i], t_edges[i+1]),
+                            (u_edges[j], u_edges[j+1]))
+                    for name, poly in zip(names, polys):
+                        beta = bernstein2(poly, *rect)
+                        values = [z for row in beta for z in row]
+                        lo, hi = min(values), max(values)
+                        minima[name] = lo if minima[name] is None else min(minima[name], lo)
+                        maxima[name] = hi if maxima[name] is None else max(maxima[name], hi)
+            assert all(z < 0 for z in (minima['A'], maxima['A']))
+            assert minima['K'] > 0 and minima['C'] > 0
+            assert minima['Delta'] == Q(-6874919, 1600000000)
+            if t_slabs == 1:
+                assert minima['M'] == Q(-8943173105670947887,
+                                        51200000000000000000000)
+            else:
+                assert minima['M'] == Q(-16527916893317076073,
+                                        204800000000000000000000)
+            records.append((t_slabs, u_slabs, minima, maxima))
+
+    # This is an actual bad pivot at a target in the rectangle, not just
+    # a negative Bernstein control coefficient: the corner value is exact.
+    delta_corner = evaluate(Delta, t_hi, epsilon)
+    assert delta_corner == Q(-6874919, 1600000000)
+
+    # The algebraic disk center remains well-defined because K>0. Its
+    # derivative bounds are recorded, although Delta<0 invalidates this
+    # leading-principal-minor disk as a valence obstruction at this target.
+    k_min = Q(28687659, 100000000)
+    assert k_min == min(r[2]['K'] for r in records)
+    tmax = t_hi
+    l_re = {ij: z[0] for ij, z in L.items() if z[0]}
+    l_im = {ij: z[1] for ij, z in L.items() if z[1]}
+    abs_L = (absolute_rect_bound(l_re, tmax, epsilon)
+             + absolute_rect_bound(l_im, tmax, epsilon))
+    L_t = (absolute_rect_bound(pderiv(l_re, 0), tmax, epsilon)
+           + absolute_rect_bound(pderiv(l_im, 0), tmax, epsilon))
+    L_u = (absolute_rect_bound(pderiv(l_re, 1), tmax, epsilon)
+           + absolute_rect_bound(pderiv(l_im, 1), tmax, epsilon))
+    K_t = absolute_rect_bound(pderiv(K, 0), tmax, epsilon)
+    K_u = absolute_rect_bound(pderiv(K, 1), tmax, epsilon)
+    center_t = L_t/k_min + abs_L*K_t/k_min**2
+    center_u = L_u/k_min + abs_L*K_u/k_min**2
+    assert abs_L < 5 and L_t < 20 and L_u < 8
+    assert K_t < 11 and K_u < 3
+    assert center_t < 673 and center_u < 151
+    # No uniform positive radius is certified: M's subbox Bernstein minima
+    # are negative, and the Delta pivot already fails at the corner.
+    return records, delta_corner, (k_min, center_t, center_u)
 
 
 if __name__ == '__main__':
@@ -275,3 +346,10 @@ if __name__ == '__main__':
     print('Exact overlap bounds:', mins['M'], bounds)
     print('Width sweep (pass, reject):', check_width_sweep())
     print('Adjacent wider-box obstruction:', check_bisected_upper_obstruction())
+    records, corner, center_bounds = check_subdivided_width_50()
+    print('Subdivided epsilon=1/50 corner Delta:', corner)
+    for t_slabs, u_slabs, mins, _ in records:
+        print('Subboxes', t_slabs, 'x', u_slabs,
+              'min Delta/K/C/M:',
+              mins['Delta'], mins['K'], mins['C'], mins['M'])
+    print('Epsilon=1/50 center bounds:', center_bounds)

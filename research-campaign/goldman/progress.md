@@ -1463,9 +1463,11 @@ polynomials are negative somewhere). Rational bisection refines the direct Berns
 certificate to a positive lower width
 `11556473/819200000`; at the slightly larger test width
 `924517849/65536000000`, its `M` coefficient indexed `(9,10)` is
-strictly negative. This brackets the single-box certificate boundary
-locally; a negative Bernstein coefficient is failure of this proof
-certificate, not proof that `M` is negative somewhere.
+strictly negative and the actual corner pivot `Delta(3/8,epsilon)` is
+negative. Any symmetric rectangle at least this wide therefore has a
+target where the required positive pivot fails; the selected width is
+within `9/65536000000` of this explicit upper obstruction. No exact
+supremal width inside that gap is claimed.
 
 The full replay also verifies the bivariate formula against the scalar
 disk formula at five exact boundary/interior parameters and checks the
@@ -1475,3 +1477,35 @@ with no Lean theorem. It remains limited to the same fixed endpoint
 tuple and displayed target parallelogram, and only excludes the disk
 union for possible 2-valent coefficients; it does not establish
 valence for any remaining coefficient or provide a general p=2 result.
+
+### Subdivision attempt at epsilon=1/50
+
+Exact tensor-Bernstein replay on every box from `u` subdivisions into
+2, 4, and 8 slabs, with 1 or 2 `t` slabs, does not extend the
+certificate to `epsilon=1/50`. The actual endpoint pivot is
+`Delta(3/8,1/50)=-6874919/1600000000`; this target lies in every such
+subdivision, so the required `Delta>0` condition genuinely fails and
+no valid forbidden disk from this leading block is available there.
+Although `K` remains positive and the algebraic center derivatives stay
+bounded by 673 and 151, respectively, the subdivided Bernstein lower
+bounds for `M` are negative, so there is no certified positive radius
+bound either. This is distinct from a negative Bernstein control value
+alone: the exact negative corner pivot is the decisive obstruction.
+Details and all six exact subdivision minima are reproducible in
+`rational_fiber_ray_rectangle.py`.
+
+### Higher-valence phase-cover extension, p=6 through p=10
+
+`mobius_valence_range.py` runs the existing exact phase-cover machinery at
+`p=6,7,8,9,10`, using finite degree cutoffs 100 for p=6 and 80 for p=7..10,
+plus the corresponding uniform-degree tails. The complete run exited 0.
+The reported exact rational-cover sizes (finite leaves; tail leaves; maximum
+subdivision depths) are: p=6, (11935, 834; 13, 19); p=7, (6211, 1093;
+11, 20); p=8, (4496, 756; 10, 17); p=9, (3703, 1015; 10, 20); and p=10,
+(3300, 2192; 10, 21). This extends the computational range of the existing
+phase certificate implementation. It is exact Python evidence for the
+finite rational interval-cover checks and the implemented tail majorants;
+there is no Lean certification here, and no broader Goldman theorem is
+claimed without separately auditing the analytic reductions encoded by the
+existing routines. Reproduce with
+`python3 -X utf8 research-campaign/goldman/mobius_valence_range.py`.

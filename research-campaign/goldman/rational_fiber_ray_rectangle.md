@@ -71,14 +71,31 @@ using the present looser derivative and smaller radius bounds. At
 `n=50,20,10`, the full-rectangle Bernstein test found negative
 coefficients for `Delta` and `M`; this is a failure of this certificate,
 not proof that either polynomial is negative somewhere. Rational
-bisection then bracketed a
-near-boundary interval for the one-box Bernstein certificate:
-`epsilon=11556473/819200000` has all required strict signs, while at
-`epsilon=924517849/65536000000` the `(9,10)` Bernstein coefficient of
-`M` is negative. The selected width is the lower endpoint and is about
-14.1 times the original `1/1000` width. This brackets the certificate's
-threshold locally; it does not assert a globally maximal geometric
-neighborhood.
+bisection selected the near-boundary successful width
+`epsilon=11556473/819200000`. At the upper test
+`epsilon=924517849/65536000000`, the `(9,10)` Bernstein coefficient of
+`M` is negative and, more decisively, the actual corner pivot is
+`Delta(3/8,epsilon) = -1285859758742594087342330130586399/18446744073709551616000000000000000000000000`.
+Thus any symmetric target rectangle at least this wide contains a
+target where the required `Delta>0` pivot fails. The selected successful
+width is about 14.1 times the original `1/1000` width and is within
+`9/65536000000` of this explicit upper obstruction. No claim is made
+about the exact supremal width inside this narrow gap.
+
+The requested subdivision check at `epsilon=1/50` split `u` into 2, 4,
+and 8 slabs, with both one and two `t` slabs. All six layouts retain
+the exact negative corner value
+`Delta(3/8,1/50)=-6874919/1600000000`; subdivision cannot restore the
+strict positive pivot on the full rectangle. In each layout `K` and
+`C` Bernstein coefficients remain positive, while the `M` coefficient
+minimum remains negative (its exact value depends on whether `t` was
+split). The center remains defined since `K>=28687659/100000000`; exact
+absolute-value estimates still give `|dc/dt|<673` and `|dc/du|<151`.
+However, no global valid forbidden-disk radius/overlap bound follows:
+the `Delta` pivot fails at the corner, and the subdivided `M`
+Bernstein lower bounds are negative. These coefficient failures alone
+would only be certificate failures; the exact negative `Delta` corner
+is the genuine obstruction for this selected leading-block argument.
 
 `python3 -X utf8 rational_fiber_ray_rectangle.py` recomputes the
 bivariate formulas, all Bernstein coefficients, bounds, and exact

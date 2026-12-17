@@ -218,6 +218,12 @@ axioms of both public theorem statements. The log reports exactly
 `Challenge.lean` theorem stubs; those are not imported by `Solution`, whose
 theorems alias `PebblingLean.main_theorem`.
 
+An independent read-only source review found no statement mismatch or formal
+trust issue: the FC conjecture binders and product inequality match the
+public statement, and the parameters instantiate `D=10^32` (with
+`y=10^20`, `n=10^29`, `L=10^31`). This was static source review, not an
+independent proof reconstruction or local Lean build.
+
 Status distinction: this is an **externally Lean-certified disproof**, supported
 by the exact source commit and successful CI log; we have not independently
 rebuilt it locally. It supersedes the earlier Python-only local candidates,

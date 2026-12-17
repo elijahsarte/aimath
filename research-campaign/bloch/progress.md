@@ -1962,3 +1962,15 @@ rim_test passed. See inverse_scatter.md for details. The complete
 standalone rerun in inverse_arc.py is in progress. No new Lean result.
 Next increase the shifted and band thresholds and shorten the angular
 verification. Publication pending.
+
+OpenAI Codex. Recovered checkpoint 44f92ea and reran both complete
+arithmetic branches via python3 -B inverse_scatter.py and
+python3 -B inverse_arc.py. Both exited zero at .4492. The 904
+non-band interior cells left 157,155,45,17,10 on successive passes,
+with all final cells and the four strip residuals covered by the
+exchange rectangle. The recovered inverse_tilt.md now derives both
+signs of endpoint tilt. Exact python3 -B inverse_tilt.py checked
+13 zero-tilt prices against the earlier independent evaluation and
+2,574 coefficient identities. The interpolation argument is informal.
+No new endpoint or Lean claim. Next test tilted reach and a stronger
+single band anchor. Publication pending.

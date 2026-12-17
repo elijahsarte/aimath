@@ -943,3 +943,14 @@ of two internally disjoint shortest paths is thus relaxed in this
 argument. No Lean promotion of the graph theorem. Independent
 audit and further work on single-gateway rows remain necessary.
 Publication pending after 85f5ecc.
+
+## Extending to one-step detours (OpenAI Codex)
+
+detour_capacity.md permits single-gateway sources with five short
+internally disjoint paths and a same-exit rerouting hypothesis for
+unique shortest paths. A missing helper is charged to a vacant far
+site. Two surviving exceptional branches cannot both require nine
+pebbles at six holes. Python checked 11,117 stock patterns and 2,808
+prices. DetourCapacity.lean passed four scalar lemmas with fatal
+warnings and standard axioms. Informal graph proof. Next formalize
+the short-path step. Publication pending after 85f5ecc.

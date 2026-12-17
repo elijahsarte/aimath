@@ -188,3 +188,12 @@ candidate product bound is supported by an informal reduction with
 Python certificates, not a Lean theorem. A still sparser wheel variant
 passes local routes but lacks the endpoint universal vertex required by
 CrossLayers, so it is not covered.
+
+OpenAI Codex. Confirmed `research/graham-codex` through
+`bc76a51f969ec91da6c98ab4c956b48cc01b3b0a`. The 26-edge factor replay
+now covers both end-symmetric single-edge deletions from the two K5
+layers: adjacent deleted edges and opposite deleted edges. For each,
+exact checks verify CrossFamily alternatives, local fibers, adaptive
+outside routes, and an empty order-ten scalar frontier. The product
+pebbling-number conclusion remains an informal reduction with Python
+certificates and is not Lean-certified.

@@ -1670,3 +1670,13 @@ rejections. At most 16,470 lists remain there. corner_gram.py
 and gram_audit.py passed exact Python checks. No Lean claim.
 Next impose the full ordinary incidence signatures. Publication
 pending after 85f5ecc.
+
+### Simultaneous isolated signs and leaf counts (OpenAI Codex)
+
+isolated_leaves.py passed, reducing profile 14 to 3,497 lists
+from 3,871. At profile 9 the combined test gives no additional
+rejection beyond the 69 leaf exclusions. See isolated_corner.md.
+The independent basic transfer replay at profile 9 also completed,
+retaining 541,936 of 1,119,122 paired fills across 68 projected
+types. These are exact Python checks with informal coverage.
+Publication pending after 85f5ecc.

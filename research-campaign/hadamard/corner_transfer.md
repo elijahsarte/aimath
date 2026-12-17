@@ -69,3 +69,8 @@ This is a reduction from the prior dual screen. No disjointness
 from separate pricing reductions is asserted. At profile 14 the
 coarser adjacency test alone reduces 80,922 paired fills across
 30 types to 30,184 across 23 types.
+
+The separate profile 9 run completed all 1,119,122 paired fills.
+The basic adjacency test retained 541,936 across 68 of the 86
+previously nonempty types. This count omits the extra constraints
+from the specified leaf counts.

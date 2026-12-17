@@ -58,3 +58,17 @@ exceptional vertex with negative sign in any isolated row. Remove
 all such forbidden choices before building each digit domain.
 Run python3 -B isolated_filter.py. This intersection leaves 22,215
 paired fills across 23 types, removing 7,969 further fills.
+
+## Combining with prescribed leaf counts
+
+At every exceptional vertex the number of adjacent ordinary leaves
+is specified by the saved row list. Use the restricted row domains
+of corner_leaves.py. If an isolated exceptional column gives that
+vertex a negative sign then any positive leaf requirement there
+is impossible. On the opposite graph retain the analogous mask
+deletion in every column domain before testing compatibility.
+Require both graphical tests as well.
+
+Run python3 -B isolated_leaves.py. The number of passing lists at
+profile 9 stays at 16,471, before requiring the separate centered
+Gram condition. The profile 14 count drops from 3,871 to 3,497.

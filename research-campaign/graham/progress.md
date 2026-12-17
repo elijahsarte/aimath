@@ -796,3 +796,15 @@ detour to eliminate extras in reverse compression, then combine
 two-layer relays with the small-set bypass. Exact Python passed
 3,825 path checks. Graph proof informal. The remaining case has
 a singleton row and no common gateway. GitHub pending after 85f5ecc.
+
+## Two holes settled without shortest-path width (OpenAI Codex)
+
+two_holes.md resolves the final mixed assignment a,a,b by proving
+that deleting both gateways separates the two repeated sources from
+the root and empty exit. The resulting relay works in both directions.
+This completes h≤2 for eccentricity at most three and n sufficient
+without a multiplicity hypothesis. The graph proof remains informal.
+two_holes.py passed 55,296 move simulations. TwoHoles.lean passed
+targeted Lean 4.37.0-rc1 with warnings fatal and standard axioms only
+for extra, vacancies and reverse. No full rebuild. Next investigate
+three holes with one empty exit and thin rows. Publication pending.

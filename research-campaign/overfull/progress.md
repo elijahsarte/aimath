@@ -511,3 +511,18 @@ tight-factorization controls. This completes the script's degree-five
 computational coverage through order eleven, conditional on its Vizing
 premises and not Lean-certified. The exact verifier has advanced to the
 twelve-vertex quintic phase; that phase remains incomplete.
+
+The order-twelve quintic replay has reached R51 but remains partial. R47
+covered 13/21 profiles: 210,833 configurations, 538,067,580 labeled
+instances and 39,046 verified five-colorings, with 180 full-incidence
+exclusions, 1,098,530 histograms and 85,105 independent demand tests. R48
+also passed its auxiliary exact obstruction screen: 1,099 graphs, 8,153
+matrix instances, 62,520 Hall rows on both bounds, 16,290 deletion budgets,
+30 cubic witnesses and 939 explicit lifts among the reported counters; its
+own output says Lean certification still requires the full gate. R51 raised
+the cumulative quintic count to 14/21 with 253,298 new configurations,
+1,584,935,520 fixed-component labeled instances, 37,445 verified
+representative five-colorings and 133 additional joint-realization
+exclusions; it checked 33,251 independent low-degree sequences across 121
+profiles. These remain partial exact computations, not Lean-certified, and
+seven profiles plus later verifier phases remain.

@@ -80,7 +80,7 @@ def stratum(ds,idx,fn):
     print('PASS',ds,idx,blocks,labels,reps,graphs,over,misses,flush=True)
     return labels,reps,graphs,over
 
-def run(ds,indices):
+def run(ds,indices,specialize=None):
     assert __debug__ and ds in remaining() and 6<=14-len(ds)<=11
     with TemporaryDirectory() as tmp:
         lib=Path(tmp)/'major.so'
@@ -94,6 +94,8 @@ def run(ds,indices):
         source=wide(source).replace('edges[64]','edges[70]').replace('[10]','[11]')
         source=source.replace('array<U,45>','array<U,55>').replace('n<=9','n<=11')
         assert 'n<=11' in source and 'edges[70]' in source and 'adj[14]' in hint
+        if specialize is not None:
+            source=specialize(source)
         cpp=Path(tmp)/'fourteen.cpp'
         cpp.write_text(source.replace('#include "matching_hint.cpp"',hint))
         subprocess.run(['g++','-O3','-std=c++17','-Wall','-Wextra','-Werror','-fPIC','-shared',

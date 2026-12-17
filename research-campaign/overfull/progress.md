@@ -1043,3 +1043,11 @@ Profile 244444 passed 618,187,469,760 labeled cases, 3,845,637
 orbits and 40,312,964 configurations, all colorable. Exact Python
 and C++ under the same premises, thirteen profiles left. GitHub
 still at 85f5ecc.
+
+## Profile 3333 at order fourteen
+
+prefix.md records the early canonical comparison and independent
+count of pruned labeled subtrees. Exact Python and C++ reproduced
+3334444 and passed 3333 with 16,348,892 orbits, including 48 weighted
+strict overfull configurations. Twelve profiles left. No Lean change.
+Next 223 and 2334. Last GitHub read 85f5ecc.

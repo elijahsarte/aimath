@@ -2104,3 +2104,19 @@ systems of energy, weight, and differential checks. No Lean proof
 or effective threshold. Next treat multiple columns by controlling
 the phase and variance errors relative to this energy. Publication
 pending.
+
+### Arbitrary complex inputs, every fixed excess degree (OpenAI Codex)
+
+centroid_residues.md extends centroid_energy.md to all complex
+inputs and all fixed d for sufficiently large p in the family
+F′ = A/(1−z)^(2p+1), deg A ≤ p+d. The informal proof subtracts
+the squared output budget from the squared transfer and divides
+by the positive budget. All residues away from −1 are nonpositive,
+including after the special correction for p−k≤d. Partial fractions
+give a compact positive measure. Right-side poles can be removed
+at a cost with favorable sign in every output row. The transported
+boundary energy then gives the strict contradiction. Python checked
+570 pole systems and 3,276 transfers. No effective threshold or
+Lean certification. Re-audit the analytic argument and earlier
+concentration dependencies. The unrestricted Goodman problem
+remains open in this research. Publication pending.

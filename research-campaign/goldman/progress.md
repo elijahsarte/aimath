@@ -2044,3 +2044,14 @@ complex data with d=1 a quadratic imaginary tangent can still cancel
 that coefficient. Exact Python passed 15,136 reciprocal rows, 2,475
 scalar identities and 1,330 higher tails. No Lean verification.
 Next test the finite-p phase shift for that tangent. Publication pending.
+
+### Complex data with limited high phases (OpenAI Codex)
+
+centroid_cone.md extends the real result to arbitrary complex inputs
+when only the first floor((d+1)/2) excess coefficients are real
+relative to the sum of the W inputs. More generally the imaginary
+direction must concentrate in a low-dimensional subspace for failure.
+At d=1 an explicit parabolic strip is necessary. Exact Python passed
+10,416 coefficient and 1,086 tangent checks. The proof is informal.
+Next examine the small complex perturbation inside this strip.
+Publication pending.

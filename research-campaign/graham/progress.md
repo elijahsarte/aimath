@@ -521,3 +521,13 @@ Python disjoint_prices.py checked two through four parallel paths
 at each gap 0, 1 and 2. The four-path zero-gap case has exactly one
 price exception among 75,582 tests. This is an exception to the
 single-packet method only. Pending GitHub publication after 37c176e.
+
+### Deleting holes to expose a detour (OpenAI Codex)
+
+For g=p−n in {0,1,2} it suffices to have K≤g+1 and root distances at
+most k+2+g after any k nonroot deletions for 1≤k≤4−g. The proof and
+examples in detour_profiles.md are informal. Exact detour_profiles.py
+checked 1,471 and 232 deletion sets including the empty set. Lean
+verified occupied_detour (the full packet construction and cost) and
+detour_price (the numerical implication) with warnings fatal and only
+standard axioms. No full project build. Publication pending.

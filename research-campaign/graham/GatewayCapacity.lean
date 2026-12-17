@@ -81,3 +81,14 @@ theorem disjoint_price (m h d gap : Nat)
 
 #print axioms disjoint_price
 end GatewayCapacity
+
+namespace GatewayCapacity
+
+/-- For h holes (including the root), detour length at most h+gap+1
+pays for a pair and all the intermediate occupied sites. -/
+theorem detour_price (m h gap : Nat) (bound : m ≤ 8)
+    (positive : 1 ≤ h) (detour : 2 ≤ h+gap → h+gap ≤ 5 → m ≤ h+gap+2) :
+    m ≤ h+gap+2 ∨ (h = 1 ∧ gap = 0) := by omega
+
+#print axioms detour_price
+end GatewayCapacity

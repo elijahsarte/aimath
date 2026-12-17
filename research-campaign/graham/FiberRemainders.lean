@@ -560,4 +560,52 @@ theorem prism_two_test (hg : Sufficient G p)
     (Produces.move (boxProd_adj_right.mpr ((top_adj true false).mpr (by decide))))))
 
 #print axioms prism_two_test
+
+omit [Fintype V] in
+private theorem detour_aux {x r : V} (w : G.Walk x r) :
+    Produces G ((fun v => w.support.count v) + pile x 1) (pile r 2) := by
+  induction w with
+  | @nil y =>
+    apply Produces.of_le
+    intro v
+    by_cases h : v = y <;> simp [pile,h,Ne.symm]
+  | @cons a b c edge w ih =>
+    have supply : (fun v => (Walk.cons edge w).support.count v) =
+        (fun v => w.support.count v) + pile a 1 := by
+      funext v
+      by_cases h : a = v <;> simp [Walk.support_cons,pile,h,Ne.symm]
+    have two : pile a 1 + pile a 1 = pile a 2 := by
+      funext v
+      by_cases h : v = a <;> simp [pile,h]
+    rw [supply,add_assoc,two]
+    exact ((Produces.of_le (le_refl (fun v => w.support.count v))).add
+      (Produces.move edge)).trans ih
+
+theorem occupied_detour {x y r : V} (w : G.Walk x y) (path : w.IsPath)
+    (last : G.Adj y r) (D : Config V) (pair : 2 ≤ D x)
+    (occ : ∀ v ∈ w.support, 1 ≤ D v) :
+    ∃ A : Config V, A ≤ D ∧ Solvable G A r ∧ (∑ v, A v) = w.length+2 := by
+  refine ⟨(fun v => w.support.count v) + pile x 1,?_,
+    (detour_aux w).trans (Produces.move last),?_⟩
+  · intro v
+    have hv := List.nodup_iff_count_le_one.mp path.support_nodup v
+    simp only [Pi.add_apply,pile]
+    by_cases h : v = x
+    · subst v
+      simp
+      omega
+    rw [ite_eq_right h]
+    by_cases hm : v ∈ w.support
+    · have := occ v hm
+      omega
+    simp [List.count_eq_zero_of_not_mem hm]
+  have h : ∀ l : List V, (∑ v, l.count v) = l.length := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      simp [List.count_cons,sum_add_distrib,ih]
+  simp [sum_add_distrib,pile,h]
+
+#print axioms occupied_detour
 end Pebbling

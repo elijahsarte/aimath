@@ -526,3 +526,14 @@ representative five-colorings and 133 additional joint-realization
 exclusions; it checked 33,251 independent low-degree sequences across 121
 profiles. These remain partial exact computations, not Lean-certified, and
 seven profiles plus later verifier phases remain.
+
+The active order-twelve quintic replay has advanced to 16/21 profiles. R52
+added 697,410 graph configurations and 5,272,419,600 fixed-profile labeled
+instances with 15,868 verified five-colorings; it also checked 2,193 exact
+balanced-factorization controls, 447 critical-deletion controls and 2,673
+independent pair-clone controls. R53 added 1,529,808 configurations,
+17,769,790,080 labeled instances and 56,225 representative five-colorings,
+with 2,052 further critical-deletion relaxation exclusions, 447 critical
+deletions, 585 verified actual Kempe paths and 71,579 pair rows. The exact
+Python verifier remains active; five profiles and later phases are pending.
+No Lean promotion is claimed.

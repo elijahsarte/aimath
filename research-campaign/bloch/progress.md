@@ -2155,3 +2155,11 @@ The former reproduced .456787260179. See inverse_weighted_kernel.md.
 No Lean claim. Joint conditional comparison remains .451. A first
 .4515 experiment using v=79/80 failed even at that line. Next
 refine the prices on 39/40. Publication pending after 68f47c0.
+
+OpenAI Codex. Recursive polynomial denominators improve the
+absolute angular derivative bounds to 1.812, 7.973, 53.505.
+The reflected band alone reaches .456979468291. Exact Python
+inverse_schur.py passed. The orthogonality proof is informal,
+see inverse_schur.md. Joint conditional endpoint .451 unchanged.
+Next combine recursive weights with derivative samples.
+Publication pending after f057bc0.

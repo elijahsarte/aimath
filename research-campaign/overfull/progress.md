@@ -587,3 +587,11 @@ witnesses. The new profile has 1,600,128/8,706,744 configurations and 12,166
 representative colorings checked, plus 164 actual tree witnesses among its
 partial Hall run. These are exact partial Python checks under the existing
 premises, not full-profile coverage or Lean certification.
+
+R63 completed the `(3,3,3)` profile: all 8,706,744 configurations are now
+covered. Across the R62–R63 continuation, 29,366 additional representative
+colorings were reported; the final actual-free-palette stage verified 164
+catalog witnesses, with 72 critical deletions preserved. The cumulative
+order-twelve quintic coverage is now 20/21 profiles. This is exact Python
+coverage under the script's premises, not Lean certification; one quintic
+profile and later full-verifier phases remain.

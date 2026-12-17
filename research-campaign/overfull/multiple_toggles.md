@@ -118,3 +118,10 @@ the universal C≤j+1 statement does not extend to all r.
 4≤r≤12, 2≤j≤80, and 0≤a≤r. This is an exact finite algebra check;
 the bound itself follows from the displayed inequalities. It does not
 settle whether any profile is realized by a graph or balanced coloring.
+
+The algebraic combination is also checked in
+`OverfullConjecture/OverfullConjecture/OddShoreParametric.lean`. The
+standalone Lean 4.37.0-rc1 compilation proves both multiplied inequalities
+from the two deficiency bounds, using only Std and the standard axioms
+reported by `#print axioms`. It does not certify the graph-theoretic
+bounds that supply those hypotheses.

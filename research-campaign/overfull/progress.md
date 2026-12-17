@@ -438,3 +438,10 @@ the unique scalar exception `(j,a,C)=(2,2,4)`. This is an informal
 inequality derivation with exact finite arithmetic checks, not a graph
 realizability or Lean result. The follow-up is included in the next
 coordinator checkpoint.
+
+The multiplied parametric cap inequalities now also have a standalone
+Lean proof in `OverfullConjecture/OverfullConjecture/OddShoreParametric.lean`.
+It compiled with Lean 4.37.0-rc1, warnings fatal, and only the standard
+axioms. This certifies the algebraic combination of the deficiency
+hypotheses, while the graph-theoretic derivation of those hypotheses
+remains informal.

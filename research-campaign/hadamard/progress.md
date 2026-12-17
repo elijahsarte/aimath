@@ -1138,3 +1138,29 @@ the 504 columns, 36,962 individual sign-vector options remained (1 to
 156 per column). This does not impose joint compatibility among the
 columns, so it excludes no pair. See `lift28.md`. Exact Python only;
 no Lean certification.
+
+### Exact joint block-total consistency search
+
+`joint_column_blocks.py` adds a safe local screen to the 28-edge lift. Each
+row-class/column-class rectangle is treated as a bipartite incidence matrix;
+the projected sign sums give its row and column degrees, which are checked by
+exact Gale–Ryser inequalities. The replay passed all 4,736 rectangles across
+all 54 transpose-compatible pairs; therefore this local condition excludes
+none of the pairs. It is only a coordinatewise relaxation.
+
+`joint_column_totals.py` then sums the full per-class candidate vectors over
+their multiplicities on both sides and searches for one common block-total
+matrix. A true sign matrix must yield such a matrix by double-counting each
+block, so exhaustive infeasibility would be a valid necessary-condition
+exclusion. Domain construction is bounded at 50,000 states and 2,000,000
+transitions per Minkowski step; a budget skip is recorded as unknown, never as
+infeasible. The capped all-pairs replay completed all 54 pairs. It found
+aggregate-total witnesses for 10 pairs
+(indices 0, 7, 41, 44, 45, 48, 49, 50, 51, 52); the other 44 exceeded the
+explicit state or transition budget and remain unknown. The search visited
+87 CSP nodes in total, with largest completed sum-domain size 46,706. No pair
+was proved infeasible or excluded. The pair-0 exact witness is printed by the
+script and checked for membership on both orientations. These are
+Python-exact aggregate certificates only, not realized sign matrices or Lean
+results. The star-8 [8,9) graph-level replay remains active and has not
+emitted a completion count. The order-23 determinant question remains open.

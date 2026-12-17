@@ -23,3 +23,41 @@ row constraints simultaneously. Consequently the 54 survivors are
 only necessary-condition candidates. The run excludes none of the
 28-edge pairs and yields no Hadamard construction or nonexistence
 proof. This is exact Python-stage evidence, with no Lean certification.
+
+## Exact blockwise Gale–Ryser screen
+
+`joint_column_blocks.py` strengthens the per-coordinate list by checking each
+row-class/column-class rectangle as a bipartite (0/1) incidence matrix.
+A sign-sum coordinate (z) on a class of size (s) corresponds to degree
+((z+s)/2); therefore the candidate column and row margins in each block
+must have equal sums and satisfy all exact Gale–Ryser inequalities. The
+implementation enumerates every nondecreasing multiset of permitted degrees
+for each side and checks all margin pairs of equal total.
+
+The exact replay exited 0 on all 54 transpose-compatible pairs, checking
+4,736 rectangles. Every block has at least one graphical pair of projected
+margins; the largest margin-multiset domain was 364. Thus this safe
+coordinatewise relaxation excludes no projected pair. It forgets which
+coordinate choices came from the same candidate vector and does not assemble
+one global sign matrix. Python exact only; no Lean theorem or existence claim.
+
+## Two-sided aggregate block-total CSP
+
+`joint_column_totals.py` combines the complete candidate vectors from both
+orientations. For a column class of multiplicity `s`, it computes the exact
+Minkowski sum of `s` independently admissible per-column vectors. The reverse
+orientation gives the analogous possible row totals. A genuine sign matrix
+must produce the same row-class/column-class block-total matrix when each
+block is summed by columns or by rows. A depth-first CSP enforces this equality
+and checks each completed row vector against the reverse sum domain. This is
+a necessary condition; the independently chosen per-column vectors can still
+fail to assemble into a sign matrix.
+
+The replay covered all 54 pairs with explicit caps of 50,000 states and
+2,000,000 transitions per sum-domain step. It found exact block-total
+witnesses for pairs 0, 7, 41, 44, 45, 48, 49, 50, 51 and 52. The other 44
+pairs hit a domain cap and remain unknown. No pair was exhaustively infeasible.
+The search visited 87 CSP nodes after domain construction. Pair 0's witness
+matrix is printed by the program; each of its row and column vectors is
+asserted to belong to the independently computed exact sum domains. This
+filter gives no exclusion, realization, determinant bound or Lean result.

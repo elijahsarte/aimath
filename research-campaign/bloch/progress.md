@@ -1256,3 +1256,25 @@ also give `old score < reoptimized score < existing endpoint bound` and
 the certificates but does not close either cell. The printed decimal
 values are only displays; the replay uses fractions and asserts the exact
 inequalities. No external LP package was used and no Lean claim follows.
+
+### Coordinate reoptimization of active rows
+
+`python3 -X utf8 research-campaign/bloch/section_dual_coordinate.py`
+starts from those rationally rescaled duals and reweights the eight
+largest active rows of each support, in two coordinate passes. For each
+row it tests the exact positive rational factors
+`1/2,3/4,9/10,19/20,1,21/20,11/10,5/4,3/2`; row identifiers, extra-row
+data, and antipodal multipliers stay fixed. The first endpoint accepts
+six updates on pass one and four on pass two. Its verifier score rises
+from .4486012905114687 to .44860153044137735, an exact positive gain
+displayed as 2.39929909×10⁻⁷, with a target deficit about
+7.60960623×10⁻⁷. The second accepts five and four updates; its score rises
+from .4486010049259372 to .4486011772728823, a gain about
+1.72346945×10⁻⁷ and a target deficit about 1.11412912×10⁻⁶.
+
+This exact replay exits 0. Source row indices and extra rows are checked
+unchanged, all multipliers remain nonnegative, and Fraction assertions
+verify `initial < result < existing endpoint bound` and `result < target`
+at both endpoints. The output decimals are display only. The reweighted
+supports strengthen the endpoint prices but still do not close either
+weak cell; no global Bloch claim is promoted.

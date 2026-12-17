@@ -1341,3 +1341,7 @@ restrictions; novelty of the joint region is unassessed. The key
 obstruction is scope:
 for p>=2 a two-negative-eigenvalue block is permitted, and no universal
 higher-dimensional two-coefficient reduction has been found.
+
+The joint target-radius replay and scope update are published in
+`e9ada0f` on `research/five-codex`; the remote ref was independently
+confirmed.

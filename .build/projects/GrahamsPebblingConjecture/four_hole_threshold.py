@@ -92,11 +92,11 @@ def run():
         support_choices = tuple(sorted(set(support_choices)))
         assert threshold_mass == expected[0] and expected[1] in support_choices, (
             removed, target, threshold_mass, support_choices, expected)
-        observed.append((removed, target, threshold_mass, support_choices,
-                         reaches_four.cache_info()))
+        observed.append((removed, target, near, far, threshold_mass,
+                         support_choices, reaches_four.cache_info()))
 
     print("Exact single-site thresholds for two cross-fiber arrivals:")
-    for removed, target, mass, supports, cache in observed:
+    for removed, target, _near, _far, mass, supports, cache in observed:
         print(removed, "target", target, "external mass", mass,
               "minimal source multisets", len(supports),
               "lexicographically first", supports[0],
@@ -104,6 +104,7 @@ def run():
     print("Each near stock needs exactly two additions at its uncovered site;")
     print("these thresholds concern only fiber-local buildup to four pebbles.")
     check_third_fiber_route()
+    check_three_fiber_rescues(observed)
 
 
 def check_third_fiber_route():
@@ -163,6 +164,68 @@ def exact_route(stock):
     route = search(stock)
     assert route is not None
     return route
+
+
+def route_to_four(stock, target):
+    """Return a legal within-fiber path that builds four at target."""
+    @lru_cache(maxsize=None)
+    def search(state):
+        if state[target] >= 4:
+            return ()
+        for u, amount in enumerate(state):
+            if amount < 2:
+                continue
+            for v in sorted(local.ADJ[u]):
+                moved = list(state)
+                moved[u] -= 2
+                moved[v] += 1
+                suffix = search(tuple(moved))
+                if suffix is not None:
+                    return ((u, v),) + suffix
+        return None
+    return search(stock)
+
+
+def apply_moves(stock, moves):
+    state = list(stock)
+    for source, destination in moves:
+        assert destination in local.ADJ[source] and state[source] >= 2
+        state[source] -= 2
+        state[destination] += 1
+    return state
+
+
+def check_three_fiber_rescues(observed):
+    # A triple of consecutive fibers exists along coordinate path 0-1-2.
+    for removed, target, near, far, external_mass, supports, _cache in observed:
+        install(removed)
+        assert 1 in local.ADJ[0] and 0 in local.ADJ[1] and 2 in local.ADJ[1]
+        sources = supports[0]
+        remote = [0] * 10
+        middle = list(far)
+        for site in sources:
+            remote[site] += 2
+            # One pebble moves from outer fiber C to middle fiber B.
+            assert remote[site] >= 2
+            remote[site] -= 2
+            middle[site] += 1
+        assert sum(remote) == 0 and sum(middle) == sum(far) + external_mass
+
+        buildup = route_to_four(tuple(middle), target)
+        assert buildup is not None, (removed, target, sources)
+        middle = apply_moves(middle, buildup)
+        assert middle[target] >= 4
+
+        near_state = list(near)
+        for _ in range(2):
+            assert middle[target] >= 2
+            middle[target] -= 2
+            near_state[target] += 1
+        finishing = exact_route(tuple(near_state))
+        assert apply_moves(near_state, finishing)[local.ROOT] > 0
+        print("Three-fiber conditional rescue", removed, "site", target,
+              "outer pairs", sources, "middle buildup", buildup,
+              "near finishing path", finishing)
 
 
 if __name__ == "__main__":

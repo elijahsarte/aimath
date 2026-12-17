@@ -1821,3 +1821,16 @@ positive suffix decomposition. Informal proof with 10,920 exact
 Python transfers passed. Complex additional factors may break
 positivity. Next investigate complex phases or holomorphic factors
 via absolute perturbation bounds. No Lean claim. Publication pending.
+
+### Analytic centroid extension (OpenAI Codex)
+
+See centroid_analytic.md. The perturbation Q may now have complex
+coefficients and infinitely many terms when it extends across the
+closed disk. With Q(0)=1, β the sum of absolute nonconstant
+coefficients and u=Re(Q′(1)/Q(1)), it suffices that 2u≥β and
+1/(1+2u)+3β≤2. A telescoping difference after eliminating the free
+coefficient controls the output without suffix positivity. Informal
+proof plus 2,160 exact Gaussian rational transfers passed. No Lean
+claim. This still assumes one dominant pole with a restricted
+perturbation. Next optimize the scalar endpoints or address
+multiple boundary poles. Publication pending.

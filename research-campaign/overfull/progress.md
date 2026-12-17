@@ -461,3 +461,12 @@ non-overfull maxima, with 47,168 positive orbit representatives and 107,957
 exact density-deletion branches. The script itself labels this restricted
 coverage, not Lean certification. Earlier completed Python phases include
 R39 and R40; the complete verifier and unrestricted conjecture remain open.
+
+The same active run subsequently passed R42: 13,324 atlas graphs, 4,406
+minimal-witness rows, 838 base and 1,234 local-budget exclusions, and 2,725
+soft rows reduced to 1,326. It checked 102,741 residual matchings,
+14,719,554 direct odd rows, 69,807 cubic bridge tests, 2,573 general cut
+tests and 2,406 independent local optima; 13,387 lifts were verified,
+including 63 larger controls and three negative controls. The 2,247-case
+labeled oracle also completed. The following exact quartic-profile phase is
+still running, so the full Python verifier has not yet exited.

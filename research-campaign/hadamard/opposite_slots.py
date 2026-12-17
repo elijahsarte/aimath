@@ -29,13 +29,14 @@ def fit(available,bins):
     return False
 
 @lru_cache(16384)
-def slots(exc,c,X,A,B,cols,D,graphical=False):
+def slots(exc,c,X,A,B,cols,D,graphical=False,energy_target=None,walk_target=None):
     a=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
     S=shifts(exc,c,X,A,B)
     masks=tuple(sorted(set(cols)))
     isolated=[i for i,(s,d) in enumerate(exc) if d==0]
     assert len(isolated)<=1 and all(exc[i][0]==1 for i in isolated)
     bins={}
+    choices=[]
     for j,((t,d),k) in enumerate(zip(c,stubs(B))):
         need=d-k
         p=tuple((D[i][j] if s>0 else a[i]-D[i][j])-S[i][j]
@@ -43,7 +44,14 @@ def slots(exc,c,X,A,B,cols,D,graphical=False):
         positive=tuple(y if t>0 else need-y for y in p)
         opts=selections(cols,need,positive)
         if not opts:return False
+        choices.append(opts)
         bins.setdefault(X[isolated[0]][j] if isolated else 0,[]).append(opts)
+    if walk_target is not None:
+        from slot_walk import walk
+        return walk(cols,isolated[0] if isolated else None,X,c,choices,energy_target,walk_target)
+    if energy_target is not None:
+        from slot_energy import energy
+        return energy(cols,isolated[0] if isolated else None,X,c,choices,energy_target)
     if graphical:
         from balanced_slots import complete
         i=isolated[0] if isolated else None

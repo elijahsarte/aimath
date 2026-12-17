@@ -1757,3 +1757,20 @@ and 800 signed capacity comparisons. The two separate --ordinary
 and --slots profile-14 replays each left 3,441 lists. The stronger
 --complete run is active. Informal argument, no Lean. Next constrain
 the cuts on ordinary graph completions. Publication pending.
+
+### Residual graph energy and second walks (OpenAI Codex)
+
+slot_energy.md and slot_walk.md retain all ordinary opposite
+attachments by mask class. The exact energy and five exceptional
+neighbor sums use the same copies as the residual graphical test.
+slot_energy_audit.py passed 23 positive and 382 negative energy
+tests. slot_walk_audit.py passed 500 labeled subset systems with
+negative controls, 400 incidence tests and all 20,496 list indices.
+Full --energy and --walk profile 14 replays are underway. Separate
+slot_product.md derives the required edge product from the known
+neighbor moments. slot_product_audit.py checked the residual graph
+recurrence using 3,285 signed graphs, 3,061 positive tests and
+2,460 negative controls, plus 20,496 input lists. Informal proofs
+and exact Python only. No new list exclusion yet claimed. Next
+couple the product with the walk and energy tests. Publication
+pending after 85f5ecc.

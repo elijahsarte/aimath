@@ -71,7 +71,7 @@ def witnesses(exc,A,leaf,rows,C,S):
                          for i,(s,d)in enumerate(exc)))
     return tuple(out)
 
-def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False):
+def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None):
     from opposite_slots import slots
     c=w[0]
     for T,variants in patterns(exc,o,w,A,True).items():
@@ -81,7 +81,16 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False):
         if any(t and Y[j][i]<0 for i,t in enumerate(leaf)for j,(_,d)in enumerate(c)if not d):continue
         for v,B in variants:
             S=shifts(exc,c,X,A,B)
+            energy_target=None
+            if opposite>=3:
+                from slot_energy import norm
+                energy_target=norm(exc,len(lo),A,leaf,h,c,B)
             for W in solutions(v,lo,hi):
+                walk_target=None
+                if opposite==4:
+                    from slot_walk import required
+                    walk_target=required(extra,T,c,B,W)
+                    if not all(walk_target):continue
                 if not check(gram(lo,hi),W,intersections(T,c,B)):continue
                 for table,cols in filters(exc,o,w,A,True)[X,B]:
                     C=tuple(z.get(col[2:],0)for z,col in zip(table,W))
@@ -92,20 +101,26 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False):
                         context=(c,X,cols) if extend_rows else None
                         if any(realize(exc,base,leaf,lo,hi,rows,t,context)
                                for t in witnesses(exc,A,leaf,rows,C,S)
-                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2)):
+                               if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target)):
                             return True
     return False
 
 def run(profile,extend_rows=False,opposite=False):
     hist=Counter()
-    for i,exc,o,dual,graphs,leaf,h,lo,hi in records():
+    if opposite==4:
+        from slot_walk import extras
+        data=zip(records(),extras(),strict=True)
+    else:data=((r,None)for r in records())
+    for (i,exc,o,dual,graphs,leaf,h,lo,hi),extra in data:
+        if extra is not None:
+            assert (lo,hi)==tuple(tuple(x for x,y in vals)for vals in extra[-2:])
         if i!=profile or not dual:continue
         hist['before']+=1
-        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi,extend_rows,opposite)for A in graphs for w in dual))
+        hist['after']+=int(any(accept(exc,o,w,A,leaf,h,lo,hi,extend_rows,opposite,extra)for A in graphs for w in dual))
         if hist['before']%500==0:print(hist,realize.cache_info(),flush=True)
     print('PASS',profile,hist,realize.cache_info())
 
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,2 if '--complete' in sys.argv else '--slots' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,4 if '--walk' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv)

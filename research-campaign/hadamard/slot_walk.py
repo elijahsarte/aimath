@@ -1,0 +1,102 @@
+"""OpenAI Codex. Joint dual energy and second-walk checks on exceptional columns."""
+from slot_energy import combinations,product,lru_cache,internal,across,signed
+from corner_transfer import adjacent
+from corner_leaves import groups,inputs
+
+def extras():
+    data=list(inputs(30))
+    for i,exc,o,dual,graphs,leaf,labels,row in groups():
+        K=data[i][1]
+        letters=tuple(sorted(set(labels[:5]),key=lambda j:(K[j][3],K[j][1])))
+        assert tuple((K[j][3]-1,K[j][1])for j in letters)==tuple(dict.fromkeys(exc))
+        totals=tuple(sum(K[k][1]for k in r)for r in row)
+        dot=sum(K[j][1]*K[j][3] for j in labels)
+        values=[(sum(9**letters.index(k)for k in r if k in letters),d)
+                for r,d in zip(row[5:],totals[5:])]
+        n=o.count(1)
+        ids=sorted(range(5),key=lambda j:(K[labels[j]][3],K[labels[j]][1]))
+        assert tuple((K[labels[j]][3]-1,K[labels[j]][1])for j in ids)==exc
+        yield (tuple(totals[j] for j in ids),dot,
+               tuple(sorted(values[:n])),tuple(sorted(values[n:])))
+
+@lru_cache(1024)
+def subsets(values):
+    bins=[{(0,0)}]+[set()for x in values]
+    for i,(x,y) in enumerate(values):
+        for k in range(i,-1,-1):
+            bins[k+1].update((a+x,b+y)for a,b in bins[k])
+    out=[]
+    for bucket in bins:
+        d={}
+        for x,y in bucket:d.setdefault(x,set()).add(y)
+        out.append(d)
+    return out
+
+@lru_cache(8192)
+def select(lo,hi,col):
+    a,b,*digits=col
+    x=sum(v*9**k for k,v in enumerate(digits))
+    L=subsets(lo)[a]
+    H=subsets(hi)[b]
+    return frozenset(y+z for k,r in L.items()for y in r for z in H.get(x-k,()))
+
+@lru_cache(16384)
+def required(extra,T,c,B,W):
+    head,dot,lo,hi=extra
+    total=sum(y for x,y in lo+hi)
+    y=tuple(1+23*s+3*b+4*q for (s,b),q in zip(c,signed(c,B)))
+    out=[]
+    for j,((s,b),adj) in enumerate(zip(c,adjacent(B))):
+        z=sum(r[j]*value for r,value in zip(T,head))
+        z+=dot-60*(1+s)-sum(y[k]for k in adj)
+        out.append(frozenset(z+s*(2*t-total)for t in select(lo,hi,W[j])))
+    return tuple(out)
+
+@lru_cache(8192)
+def states(n,b,signs,t,x):
+    initial=(b,0) if not any(signs)else ((b-1)//2,(b+1)//2)
+    pools={((0,*initial),)*n}
+    for j,(s,k) in enumerate(zip(signs,x)):
+        if not k:continue
+        new=set()
+        for rows in pools:
+            for pick in combinations(range(n),k):
+                r=list(rows)
+                for i in pick:
+                    u,a,z=r[i]
+                    a-=int(s<=0)
+                    z-=int(s>0)
+                    if min(a,z)<0:break
+                    r[i]=(u|(1<<j),a,z)
+                else:new.add(tuple(sorted(r)))
+        pools=new
+    out=[]
+    for r in pools:
+        y=[1+3*b+4*sum(s for j,s in enumerate(t)if m>>j&1)for m,a,z in r]
+        walks=tuple(sum(v for v,(m,a,z) in zip(y,r)if m>>j&1)for j in range(5))
+        out.append((sum(z*z for z in y),tuple(a for m,a,z in r),tuple(z for m,a,z in r),walks))
+    return tuple(out)
+
+@lru_cache(16384)
+def allows(cols,isolated,signs,t,x,target,req):
+    keys=sorted(set(cols))
+    choices=[]
+    for m,row in zip(keys,zip(*x)):
+        opts=states(cols.count(m),2*m.bit_count()-3,signs,t,row)
+        if not opts:return False
+        choices.append(opts)
+    for choice in product(*choices):
+        if sum(z[0] for z in choice)!=target:continue
+        if any(sum(z[3][j]for z in choice)not in allowed for j,allowed in enumerate(req)):continue
+        if isolated is None:
+            if internal((0,)*5+sum((z[1] for z in choice),())):return True
+            continue
+        def seq(left,right):
+            return (0,)*5+sum((z[1+right]for m,z in zip(keys,choice)if (m>>isolated&1)==left),())
+        if internal(seq(0,0)) and internal(seq(1,1)) and across(seq(0,1),seq(1,0)):return True
+    return False
+
+def walk(cols,isolated,X,c,choices,target,req):
+    signs=tuple(X[isolated]) if isolated is not None else (0,)*5
+    t=tuple(s for s,d in c)
+    return any(allows(cols,isolated,signs,t,x,target,req)for x in product(*choices))

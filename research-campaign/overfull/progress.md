@@ -708,3 +708,12 @@ Burnside counts. The profile (3,4,4,4,4,4) now covers 13,867,046 of
 13,867,046. Cumulative replay through R81 gives 42,104,108 configurations
 and 19/29 complete profiles. Conditional on the Vizing premises, Python
 only. The historical 243 Lean targets are unchanged. Next replay R82.
+
+OpenAI Codex. Targeted R82 and R83 Python verifiers both exited 0.
+R82 counted 36,583,088 configurations in seven strata and 5,733,682
+representatives with 1,343 Burnside counts. Of these it verified
+425,682 configurations by 9,516 representative colorings in 13 blocks.
+R83 added 1,427,433 by 28,572 colorings in 40 blocks. Combined profile
+coverage is 1,853,115 of 36,583,088 and cumulative coverage 43,957,223,
+still 19/29 profiles. Conditional on the same premises. Census counts
+do not establish colorability. No Lean change. GitHub still at 9db1031.

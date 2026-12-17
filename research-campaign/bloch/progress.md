@@ -1922,3 +1922,12 @@ and the complementary branch passed the reflected band, strip and
 endpoint is now .44864. The argument in inverse_stationary.md is
 informal and no new Lean claim is made. Next expand the pool of
 dual supports for the limiting directions. Publication pending.
+
+OpenAI Codex. Recovered and verified inverse_extended.py at .448705
+for the shifted branch alone. The 26-arc comparison uses a larger
+support pool and the signed angular multiplier. Exact reconstruction
+from inverse_support.json passed at offset .036. See inverse_extended.md.
+At this level the previous complementary strip comparison left two
+intervals at t≥31/80. The prior joint conditional .44864 is unchanged.
+No Lean claim. Next reprice the upper rim using new dual rows.
+Publication pending following local commit 2d36328.

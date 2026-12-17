@@ -51,7 +51,7 @@ def lower(i,dual,lam,beta,extra,threshold):
     return const-Q(cost,D)-err-s.primitive_tail(s.Q0)
 
 
-def hint(i,dual,lam,beta,extra,exe,rho,rounds):
+def hint(i,dual,lam,beta,extra,exe,rho,rounds,*,target=TARGET):
     atoms,_=s.j.triple(Q(0),Q(0))
     res,_=objective(i)
     keys=list(dict(dual))
@@ -65,7 +65,7 @@ def hint(i,dual,lam,beta,extra,exe,rho,rounds):
         data.append(f'0 {float(active[idx]*scale)} {float(rhs)}')
         data.extend(f'{x/s.D} {y/s.D}' for x,y in feature)
     R=s.R
-    for signed,value,cost in ((False,lam,TARGET-R+s.primitive_tail(R)),(True,beta,Q(0))):
+    for signed,value,cost in ((False,lam,target-R+s.primitive_tail(R)),(True,beta,Q(0))):
         data.append(f'{1000 if signed else 0} {float(value*scale)} {float(cost)}')
         for k in range(2,s.j.N+1):
             h=float(R**(k+1)/(k+1)) if k%2==0 else 0

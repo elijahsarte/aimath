@@ -1968,3 +1968,16 @@ right-half-plane zeros and apply Poisson to the normalized quotient.
 Partial fractions recover each input weight. Python passed 1,640
 exact factorization checks. Analytic proof informal. Next pass to
 arbitrary measures by matching reflected zeros. Publication pending.
+
+### Full interior bands (OpenAI Codex)
+
+centroid_band.md removes the finite cluster count entirely. For
+any fixed interior band a≤k/p≤b with 0<a<b<1 and a fixed multiplier
+Q as above, arbitrary complex inputs in the band with sufficiently
+small leakage satisfy every Goodman row for all sufficiently large
+p. A reflected formula permits atomic approximation with all
+left-half-plane zeros fixed. Positive spectral factorization excludes
+equality. Exact Python checked 2,978 reflected identities and 218
+interlacing systems. The argument is informal and thresholds are
+existential. Next investigate mass accumulating at zero, where
+reflected zeros may also accumulate. Publication pending.

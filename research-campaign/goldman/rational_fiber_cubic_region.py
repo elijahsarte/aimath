@@ -154,7 +154,50 @@ def check_nonsymmetric_witness():
     return 3
 
 
+def check_gaussian_target_grid():
+    u, v, x, y = ((Q(-1), Q(0)), (Q(-1, 2), Q(1)),
+                  (Q(1, 2), Q(-1, 2)), (Q(1), Q(1, 2)))
+    targets = ((Q(-1, 4), Q(-1, 2)), (Q(-1, 4), Q(-1, 4)),
+               (Q(1, 4), Q(-3, 4)), (Q(1, 4), Q(-1, 2)))
+    expected = (
+        ((Q(8, 3), Q(-1, 3)), Q(5, 144)),
+        ((Q(77, 18), Q(-37, 18)), Q(169, 648)),
+        ((Q(3, 2), Q(1, 2)), Q(1, 40)),
+        ((Q(164, 75), Q(97, 75)), Q(7921, 18000)),
+    )
+    radius_upper = (Q(1, 5), Q(13, 25), Q(1, 6), Q(2, 3))
+    disks = []
+    for lam, (expected_center, expected_radius2) in zip(targets, expected):
+        data = disk_data(u, v, x, y, lam)
+        assert data[0] < 0 and data[1] > 0
+        center, radius2 = forbidden_disk(data)
+        assert (center, radius2) == (expected_center, expected_radius2)
+        assert radius2 < radius_upper[len(disks)]**2
+        disks.append((center, radius2))
+
+        center_poly = polynomial(5, (u, v, x, center, y))
+        center_block = formula_block(center_poly, lam)
+        assert center_block == actual_block(center_poly, lam)
+        assert negative_definite(center_block)
+        assert negative_inertia(center_block) == 3
+
+        zero_poly = polynomial(5, (u, v, x, (Q(0), Q(0)), y))
+        zero_block = formula_block(zero_poly, lam)
+        assert zero_block == actual_block(zero_poly, lam)
+        assert norm2(center) > radius2
+        assert not negative_definite(zero_block)
+
+    for i in range(4):
+        for j in range(i+1, 4):
+            ci, _ = disks[i]
+            cj, _ = disks[j]
+            distance2 = norm2(sub(ci, cj))
+            assert distance2 > (radius_upper[i]+radius_upper[j])**2
+    return len(disks)
+
+
 if __name__ == "__main__":
     print("General quadratic determinant checks:", check_general_identity())
     print("Exact forbidden-disk checks:", check_exact_disk_example())
     print("Nonsymmetric disk witness checks:", check_nonsymmetric_witness())
+    print("Gaussian target-grid disks:", check_gaussian_target_grid())

@@ -1381,3 +1381,19 @@ condition disk, with an informal Schur-Cohn criterion and no Lean claim.
 The disk can be empty, and reducing the continuum of target parameters
 for arbitrary endpoint data remains open. No unrestricted p=2
 coefficient theorem is claimed.
+
+## Exact finite-target disk intersection for complex endpoints
+
+For Gaussian-rational endpoint data
+`(a1,a2,a(n-1),an)=(-1,-1/2+i,1/2-i/2,1+i/2)`, four rational-complex
+targets produce four pairwise disjoint forbidden disks for w=a(n-2).
+Their exact centers and radii squared are recorded in
+rational_fiber_inertia.md. Thus the necessary feasible set for this
+endpoint tuple is the complement of an explicit four-disk union. The
+replay checked all four disk centers against the full kernel and checked
+w=0 outside the finite union. It does not establish valence two for any
+remaining w. `rational_fiber_cubic_region.py` passes the 600 general
+quadratic determinant checks plus the five-disk example, three
+nonsymmetric witness checks, and this four-target Gaussian grid. Exact
+finite-target Python evidence only; no Lean proof and no universal
+continuum reduction.

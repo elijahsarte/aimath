@@ -1557,3 +1557,9 @@ The isolated exact call `finite_degree(11,14)` exited 0 at `nice 19`, returning
 the m=14 interval-cover check; no continuity or range claim is inferred across
 degrees, and no full p=11 finite range is certified. Reproduce from the Goldman
 directory with `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,14))'`.
+
+The next isolated exact call `finite_degree(11,15)` exited 0 at `nice 19`:
+9 rational cover leaves, maximum depth 5, in 4.30 seconds. This is an m=15
+check only; it adds no coverage claim for intervening or later degrees and
+does not complete p=11. Reproduce from the Goldman directory with
+`python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,15))'`.

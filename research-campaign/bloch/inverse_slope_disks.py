@@ -22,7 +22,7 @@ def mul(z,w):
 
 
 def verify(data,degree=1):
-    assert degree in (1,2)
+    assert degree in (0,1,2)
     assert __debug__ and all(type(x) is int for x in data) and len(data)%4==1
     rho=Q(data[0],D)
     rows=list(zip(data[1::4],data[2::4],data[3::4],data[4::4],strict=True))
@@ -46,12 +46,14 @@ def verify(data,degree=1):
             xsum+=X
             ysum+=Y
         den=D**(k+1)
-        if degree==1:
+        if degree==0:
+            residuals.append((-R**k/(k+1)-Q(xsum,den))**2+Q(ysum,den)**2)
+        elif degree==1:
             residuals.append(Q(xsum,den)**2+(Q(k,k+1)*R**k-Q(ysum,den))**2)
         else:
             residuals.append((-Q(k*k,k+1)*R**k-Q(xsum,den))**2+Q(ysum,den)**2)
     x=radius2/rho**2
-    if degree==1:
+    if degree<=1:
         tail=total**2*x**N/(1-x)
     else:
         tail=(1+(total-1)/N)**2*x**N*(N*N/(1-x)+2*N*x/(1-x)**2+x*(1+x)/(1-x)**3)

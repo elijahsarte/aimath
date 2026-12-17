@@ -74,3 +74,18 @@ This improves the one-sided curvature cap from 1.838257 used by
 moving.py. It is an upper bound only. It suffices for moving
 interpolation since the second derivatives of p are multiplied
 by nonnegative weights times squared angular velocities.
+
+## Recentring the projection range
+
+For a lower bound on p use hₖ=−Rᵏ/(k+1)−Σⱼ wⱼ zⱼᵏ and the same
+tail rule as for the slope. The functional being bounded from above
+is R−p. The 15-sample witness in inverse_projection.py gives
+p>.425607184406. For the upper bound, integrate the derivative
+envelope along a radius to get p≤atanh R. Summing the first thirty
+terms and bounding the remaining series by a geometric series yields
+p<.677666067758. Consequently |p−.55164|<.12604, improving the
+previous .135 cap around .55. In the curvature formula for a weighted
+sum this change of center has no effect on the derivatives since the
+weights sum to one. Run python3 -B inverse_projection.py to verify
+the rational calculations, and inverse_projection_hint.py for the
+numerical search.

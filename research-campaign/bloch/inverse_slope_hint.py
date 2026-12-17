@@ -13,8 +13,8 @@ def score(p,degree=1):
     if any(abs(z)>=rho for z,w in rows):
         return 2.
     base=sum(abs(w)/(1-abs(z)**2)-w.real for z,w in rows)
-    assert degree in (1,2)
-    second=abs((2j)**degree*R**2/3-sum(w*z*z for z,w in rows))
+    assert degree in (0,1,2)
+    second=abs(((2j)**degree if degree else -1)*R**2/3-sum(w*z*z for z,w in rows))
     cap=1/(1-rho**2)**2-1
     x=R**2/rho**2
     ss=sum((k**degree/(k+1))**2*x**k for k in range(3,65))
@@ -24,6 +24,8 @@ def score(p,degree=1):
             return 2.
         H=y**3/(1-y)+log(1-y)/y+1+y/2+y*y/3
         coeff=1j*H if degree==1 else H-y**3*(3-2*y)/(1-y)**2
+        if degree==0:
+            coeff=H-y**3/(1-y)
         ss-=2*(w.conjugate()*coeff).real
         for t,b in rows:
             y=z*t.conjugate()/rho**2
@@ -70,7 +72,7 @@ def separate(p,degree=1):
     rho=p[0]
     rows=[(complex(x,y),complex(m,l)) for x,y,m,l in zip(p[1::4],p[2::4],p[3::4],p[4::4])]
     def gap(k):
-        return (1j*k)**degree/(k+1)*(R/rho)**k-sum(w*(z/rho)**k for z,w in rows)
+        return ((1j*k)**degree if degree else -1)/(k+1)*(R/rho)**k-sum(w*(z/rho)**k for z,w in rows)
     ss=sum(abs(gap(k))**2 for k in range(3,100))
     cap=1/(1-rho**2)**2-1
     a=min(1,abs(gap(2))*sqrt(cap/(ss+abs(gap(2))**2))/rho**2)

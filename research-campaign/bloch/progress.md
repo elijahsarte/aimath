@@ -2068,3 +2068,13 @@ a one-sided improvement on 1.838257. Exact Python replay passed
 in inverse_second.py and both prior first-derivative checks passed
 unchanged with the common verifier. The discovery hints are numerical
 only. See inverse_slope_disks.md. No Lean result. Publication pending.
+
+OpenAI Codex. Integrated python3 -B inverse_quarter_cover.py passed
+all shifted, interior, strip and final inclusion tests in one run.
+Joint 9/20 is conditional on the earlier informal analytic arguments.
+New projection interval .425607184406 < p < .677666067758 follows
+from 15 derivative samples and the radial upper bound. Exact Python
+checks of inverse_projection.py, inverse_second.py and both earlier
+slope certificates passed. See inverse_slope_disks.md. This permits
+recentring with uniform radius .12604 instead of .135. No Lean
+certification. Publication pending.

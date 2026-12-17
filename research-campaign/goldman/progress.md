@@ -2358,3 +2358,16 @@ positive definite 10×10 matrix checks and 21 scalar coefficients.
 Python passed, no Lean. The intermediate band needs a better
 nonlinear bound. Constant Young transfer alone lost too much at
 small deficit. Next retain nonlinear mixed products. Publication pending.
+
+### Sharp seventh coefficient for valence three (OpenAI Codex)
+
+saturated_lift.md closes the entire intermediate band in the
+preceding partial result. For at most three-valent F=z³+O(z⁴),
+the sharp bound is 126 with equality just for Koebe cubes.
+Keep pair products in the transfer, add two nonpositive area
+terms, then allow the symmetric pairs to vary independently.
+Exact Python passed 33 rational 80×80 positive definite matrices,
+63 scalar coefficients and tail constants. Analysis informal,
+no Lean. Together this yields the saturated fourth row at p≥3.
+Remaining p=2 has a smaller multiplier margin. Next study that
+obstruction or higher saturated rows. Publication pending.

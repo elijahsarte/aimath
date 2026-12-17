@@ -427,3 +427,4 @@ replay checked 6,399 parameter profiles for `4≤r≤12`, `2≤j≤80`, and
 all `a`. This is an exact check of the integer rearrangement; the proof
 is the displayed algebra and the graph/coloring realizability question
 remains open. See `multiple_toggles.md` and `multiple_toggles.py`.
+Published in commit `a852878` on `research/five-codex`; remote publication was independently confirmed.

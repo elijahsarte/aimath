@@ -1306,3 +1306,4 @@ inertia obstructions for p=2 through 5, including arbitrary large
 middle coefficients. Informal matrix-norm proof, Python-stage checks,
 no Lean verification. The unrestricted analytic Goodman conjecture
 remains open.
+Published in commit `229e39b` on `research/five-codex`; remote publication was independently confirmed.

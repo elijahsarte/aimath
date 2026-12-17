@@ -1501,3 +1501,19 @@ The previous two-center elimination at 35 edges has no determinant
 threshold. The new triangle argument is informal with exact scalar
 checks only. Next bound triangles above from allowed neighbor lists.
 Publication pending.
+
+### Completing the two-center 34-edge case (OpenAI Codex)
+
+All 18 profiles replayed in `python3 -B split34.py` with exact cache
+comparison. The 187 remaining lists allow at most four triangles by
+the new type wedge count. This contradicts the logarithmic trace
+threshold in local 0f511fb at record determinant. Independently,
+`python3 -B color_mod.py` fixes all edges off one bipartite pair,
+generates 2,091 recursion states and excludes all 20,437,876 graph
+outputs over 373 assignments by exact C++ modular elimination. Thus
+34 edges is excluded even without a determinant threshold. The
+--lists, wedge34.py and optional color34.py checks also passed.
+See split34.md. These are informal deductions with exact Python
+and C++ checks only. Publication pending. The open two-center edge
+counts are now 29 through 33. Next try the same projection on even
+edge counts 30 and 32.

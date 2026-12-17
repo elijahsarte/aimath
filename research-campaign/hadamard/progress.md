@@ -1071,4 +1071,18 @@ Hence an order-23 record candidate with a binary row graph, exactly
 two degree-four vertices and maximum degree four has a binary column
 graph. Reproduce with `python3 -B -X utf8 two_four_nonbinary.py`.
 The argument combines an informal reduction and exact Python checks.
-The unresolved binary counts remain 27–35, and publication is pending.
+The unresolved binary counts remain 27–35. Commit `f56b3f5` is
+independently confirmed reachable from `research/five-codex`.
+
+### Trace and compression determinant checks (OpenAI Codex)
+
+The third and fourth Gram traces couple the triangle and four-cycle
+counts to degree statistics fixed at the type-matrix stage. Exact
+checks also validate upper determinant bounds via Fischer and the
+Schur trace fixed by type neighbor lists. `two_four_spectral.py`
+passed all 1,098 small graphs and three partitions per graph.
+The coarse checks retained all 4,107 compatible dual profiles at
+25 edges, and the refined bound retained all 5,409 graphical
+refinements. These remain exploratory constraints. Next test
+whether transposed full-star degree-label profiles can exclude
+additional duals at 27 edges. Publication pending.

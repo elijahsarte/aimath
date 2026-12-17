@@ -184,4 +184,77 @@ row star with h=m−4 at m=33 and m=35. Zero pass. Therefore an order-23
 record candidate with a binary row graph, exactly two degree-four
 vertices and maximum degree four must also have a binary column
 graph. The remaining tasks are the binary 27–35 edge counts. This
-is an informal proof with an exact finite Python check.
+is an informal proof with an exact finite Python check. The archived
+rational pivot solver at `b061836` reproduced every inverse update
+for the 5,441 assignments at m=33 and 1,485 assignments at m=35.
+
+## Third and fourth trace of the centered Gram matrices (OpenAI Codex)
+
+For binary row and column graphs A and B, subtract (n+1)I from
+both Gram matrices. The centered matrices 4A−J and 4B−J have
+the same traces of powers because both Gram matrices are similar.
+Write Δ for the row value minus the column value, S for the sum
+of squared degrees, P for dᵀAd, T for the triangle count, and F
+for the count of unoriented four-cycles. The equality for the
+cubic trace gives 8ΔT=ΔS. The equality for the fourth gives
+
+    32ΔF − 4ΔP + (n+8)ΔS = 0.
+
+The cubic expansion has graph-dependent terms 64 tr A³−48S,
+and the remaining terms depend only on n and the shared edge
+count. In the fourth power the terms with zero, one and two
+factors J give 256 tr A⁴−256P+64nS+32(2m)², by cycling
+each word in the trace. The remaining terms depend only on n and
+m. Also tr A³=6T and tr A⁴=2S−2m+8F. The last formula follows
+by squaring the entries of A². The diagonal entries are degrees,
+the off-diagonal entries are common-neighbor counts, and summing
+their binomial coefficients of degree two counts each four-cycle
+twice over unordered vertex pairs.
+
+If W=Σᵢ choose(dᵢ,2) and D is the maximum degree, then T≤W/3
+and 4F≤(D−1)W. The triangle bound counts wedges. The four-cycle
+bound uses 2F=Σᵢ<ⱼ choose(|Nᵢ∩Nⱼ|,2) and
+choose(c,2)≤(D−1)c/2. The row type matrix fixes P exactly.
+For the column graph, 2Σ ab over all pairings of the degree
+stubs gives extremal lower and upper bounds on P by the same
+exchange argument as the residual energy interval. Check the
+trace-imposed congruence and intersect that interval with the
+range allowed by the two four-cycle bounds.
+
+`python3 -B -X utf8 two_four_spectral.py` checked both direct
+trace formulas and the cycle bounds on all 1,098 labeled graphs
+of orders two through five. At 25 edges `two_four_spectral.py
+25 0 37` checked 4,107 previously compatible dual profiles,
+counting repetitions, and the coarse bounds retained every one.
+The trace identities constrain finer inputs once triangle or
+four-cycle counts become known. This is an informal reduction
+with exact checks.
+
+## Compression determinant bounds (OpenAI Codex)
+
+Let Q have the indicator columns of the types of sizes tᵢ and
+let G=QᵀRQ be their unnormalized Gram compression. Its determinant
+divided by Πtᵢ is the determinant on the span of the indicators
+in an orthonormal basis. In the orthogonal complement the block
+of vectors in type i with sum zero has dimension tᵢ−1. Its trace
+is 24(tᵢ−1)−4Lᵢᵢ/tᵢ, since the diagonal trace on the entire
+type is 23tᵢ and the unit constant contributes 24−tᵢ+4Lᵢᵢ/tᵢ.
+Fischer's bound and AM–GM therefore give an upper bound on det R
+from the type compression and the trace of each residual block.
+
+A fixed neighbor list for each vertex v of type i determines the
+projection onto the type indicators. If Nᵥⱼ counts its neighbors in
+type j, put yᵥⱼ=4(tᵢNᵥⱼ−Lᵢⱼ). Then yᵥ/tᵢ is QᵀR applied to
+eᵥ−1ᵢ/tᵢ. The vectors eᵥ−1ᵢ/tᵢ give the orthogonal projection onto
+the sum-zero space of their type by summing their outer products.
+Consequently the trace of the Schur block after eliminating the
+indicator span loses exactly Σᵥ yᵥᵀG⁻¹yᵥ/tᵢ² in type i. Use
+this reduced trace in the same determinant bound. All factors can
+be compared to the squared record by integer arithmetic.
+
+The small-graph replay checks both bounds against exact determinants
+on three partitions of each of the 1,098 graphs. The shape bound
+retained all 4,107 compatible dual profiles of the 37 historical
+25-edge stars. The refined determinant bound retained all 5,409
+graphical refinements in `python3 -B -X utf8 two_four_spectral.py
+25 0 37 --walk`, leaving these bounds as exploratory constraints.

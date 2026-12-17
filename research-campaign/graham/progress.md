@@ -994,3 +994,9 @@ AuxiliaryExits.lean passed on pinned Lean with warnings fatal and
 standard axioms. Next reduce the number of required auxiliary
 gateways or weaken the distinct-neighbor condition. GitHub still
 at 85f5ecc.
+
+four_auxiliary.md uses one designated gateway per auxiliary exit
+at four exits. Short paths follow automatically for the unique
+sources. FourAuxiliary.lean passed with warnings fatal on pinned
+dependencies, standard axioms only. Informal graph theorem. Next
+address shared far intermediates or three exits. Publication pending.

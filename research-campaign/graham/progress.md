@@ -740,3 +740,11 @@ with no near pair. The informal reduction is supported by exact
 Python checks of 21 row multisets and 63 suffix choices. Corrected
 the exploratory 4,4,2 count to three removable rows. Next handle
 two dominant gateways and the claimed exit case. Pending GitHub.
+
+## Claimed exit eliminated (OpenAI Codex)
+
+near_exit.md excludes one near pair in the last four-hole case by
+relaying along one bypass in both layers. near_exit.py passed all
+40 support restrictions with two final patterns. Informal graph
+proof. The remaining rows are all far. Next use the final predecessor
+of a bypass to constrain the T holes for unbalanced rows.

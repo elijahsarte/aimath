@@ -756,4 +756,53 @@ theorem prism_meeting (hg : Sufficient G p) (r m : V) (finish : G.Walk m r)
 
 #print axioms pooled_price
 #print axioms prism_meeting
+
+/-- If the opposite layer misses the single-packet budget by only one,
+any sufficiently large set of target-layer helpers has an occupied site. -/
+theorem prism_helpers (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (bad : ¬Solvable (withClique G Bool) C (r,false))
+    (A : Config V) (fit : A ≤ fun v => C (v,true)) (sol : Solvable G A r)
+    (short : p + (∑ v, A v) ≤ (∑ v, C (v,true)) + 1)
+    (Q : Finset V) (big : Fintype.card V + (∑ v, A v) ≤ p + Q.card) :
+    ∃ v ∈ Q, 0 < C (v,false) := by
+  by_contra! empty
+  have le : A ≤ compressed C true := by
+    intro x
+    have h : A x ≤ C (x,true) := fit x
+    simp [compressed,sent]
+    omega
+  have low := prism_backward_price hg C r mass bad A le sol
+  have ct : (∑ v, (C (v,false)+1)/2) + (∑ v, C (v,false)/2) =
+      ∑ v, C (v,false) := by
+    rw [← sum_add_distrib]
+    exact sum_congr rfl fun v _ => by omega
+  have cover : (∑ v, C (v,false)) + Q.card ≤
+      Fintype.card V + 2*(∑ v, C (v,false)/2) := by
+    have q : Q.card = ∑ v, if v ∈ Q then 1 else 0 := by simp
+    have n : Fintype.card V = ∑ _v : V, (1:ℕ) := by simp
+    rw [q,n,mul_sum,← sum_add_distrib,← sum_add_distrib]
+    apply sum_le_sum
+    intro v _
+    split
+    · have := empty v (by assumption)
+      omega
+    · omega
+  have hi : (∑ v, compressed C true v) < p + ∑ v, A v := by
+    by_contra! enough
+    have combine := packet_and_reserve hg r (compressed C true) A le sol (by omega)
+    have h := combine.layer (⊤ : SimpleGraph Bool) true
+    rw [layer_pile] at h
+    exact bad ((compress_legal G C true).trans (h.trans
+      (Produces.move (boxProd_adj_right.mpr ((top_adj true false).mpr (by decide))))))
+  have eq : (∑ v, compressed C true v) =
+      (∑ v, C (v,true)) + ∑ v, C (v,false)/2 := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro v _
+    simp [compressed,sent,add_comm]
+  omega
+
+#print axioms prism_helpers
 end Pebbling

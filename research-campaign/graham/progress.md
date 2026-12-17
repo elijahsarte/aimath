@@ -622,3 +622,14 @@ count exit_budget passed Lean 4.37.0-rc1 with standard axioms only
 and fatal warnings. The graph theorem is informal. shared_exits.py
 passed finite counts and cyclic examples. Next test irregular
 gateway degrees or singleton exit sets. Remote remains 85f5ecc.
+
+## Three internally disjoint paths at zero gap (OpenAI Codex)
+
+three_paths.md removes the fourth path requirement by exploiting the
+target layer in the unique four-hole pattern. The price-seven packet
+leaves a one-pebble deficit, but the target must then meet the seven
+helper sites. Lean 4.37.0-rc1 verified prism_helpers in FiberRemainders
+with warnings fatal and standard axioms. Three finite controls passed
+in three_paths.py. The graph argument remains informal. Next isolate
+the two-path positive-gap exception where only five helpers are
+guaranteed. New results await GitHub write access after 85f5ecc.

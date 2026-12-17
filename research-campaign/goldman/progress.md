@@ -2205,3 +2205,15 @@ sphere, hence a polynomial model and the earlier partial Goodman
 rows. Python passed 287,013 small-tree allocations and 5,150
 topology counts. Informal argument, with no formal verification.
 Publication pending.
+
+### Sharp curvature threshold (OpenAI Codex)
+
+curvature_lift.md gives a finite-p model criterion with no prior
+valence assumption. Total absolute boundary curvature below
+2π(p+1) on an exhaustion gives a projection with at most p maxima,
+then a lift of degree at most p and the known polynomial-lift
+Goodman rows. The strict threshold is sharp for the model even
+under p-valence by z+a z^(p+1) and a Newton-sum obstruction.
+Python passed 2,940 crossing systems and 1,791 obstruction checks.
+Informal proof. Equality of curvature alone does not imply a
+Goodman violation. Publication pending.

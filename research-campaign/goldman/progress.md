@@ -1772,3 +1772,31 @@ Exact Python derivative_prefix.py exited 0 on 32,800 scalar profiles,
 Lean theorem. The prefix restriction excludes general critical behavior.
 Next investigate controlling derivative zeros via a numerator term in
 the recurrence. Pending publication.
+
+### Critical points and a sharp derivative threshold (OpenAI Codex)
+
+See derivative_hook.md. The Goodman rows for all primitives with
+F′=(1+bz)P/V, deg P≤p−1, deg V≤2p+1, V zero-free in the open
+disk and |b|≤r have a necessary and sufficient scalar test. The
+optimal uniform r is 1/3. Arbitrary critical points via P are allowed.
+The extremal test is a limiting row. A bivalent-parameter example
+at r=3/4 passes the first row but fails at n=12 without a valence
+assumption. No disproof of Goodman is implied. Exact Python passed
+4,500 scalar checks and 5,400 direct transfers, proof informal only.
+Next test which repeated-pole columns are actually p-valent, or
+exploit numerator constraints from valence. Publication pending.
+
+### Valence at a single boundary pole (OpenAI Codex)
+
+See centroid.md. For genuine p-valent primitives with derivative
+A(z)/(1−z)^(2p+1), deg A≤p, all Goodman rows follow with arbitrary
+complex numerator. Equivalently this handles rational functions
+R(z)/(1−z)^(2p) plus a constant with deg R≤p, after rotation.
+Large target values force the centroid of the inverse polynomial
+roots into Re w≤1/2, giving an exact sufficient coefficient budget.
+The previous n=12 violation is excluded by this geometric test.
+Informal proof, exact Python centroid.py passed 6,300 column checks
+and 330 rational rows. The argument depends on the single boundary
+pole. Next consider additional poles or increasing the numerator
+degree by using the next term of the inverse-root expansion.
+Publication pending.

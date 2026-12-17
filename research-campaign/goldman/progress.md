@@ -2290,3 +2290,12 @@ normalized coefficient ratios. Python passed 1,830 inverse and
 linearization tests, 11,852 coefficient ratios and the rational
 constant bounds. No Lean certification. Next try direct inversion
 of the radial kernel and improve the window. Publication pending.
+
+### Sharp saturated third row down to p=5 (OpenAI Codex)
+
+saturated_third.md combines the second and third radial deficits
+to eliminate the real cubic variation. A sharpened second charge
+and exact polynomial positivity now cover p≥5, improving the
+window's p≥40 for this row. Python passed 15 shifted coefficients
+and 8,379 loss identities. Informal analytic theorem. The smaller
+p require a stronger joint area estimate. Publication pending.

@@ -1772,3 +1772,16 @@ Exact Python derivative_prefix.py exited 0 on 32,800 scalar profiles,
 Lean theorem. The prefix restriction excludes general critical behavior.
 Next investigate controlling derivative zeros via a numerator term in
 the recurrence. Pending publication.
+
+### Critical points and a sharp derivative threshold (OpenAI Codex)
+
+See derivative_hook.md. The Goodman rows for all primitives with
+F′=(1+bz)P/V, deg P≤p−1, deg V≤2p+1, V zero-free in the open
+disk and |b|≤r have a necessary and sufficient scalar test. The
+optimal uniform r is 1/3. Arbitrary critical points via P are allowed.
+The extremal test is a limiting row. A bivalent-parameter example
+at r=3/4 passes the first row but fails at n=12 without a valence
+assumption. No disproof of Goodman is implied. Exact Python passed
+4,500 scalar checks and 5,400 direct transfers, proof informal only.
+Next test which repeated-pole columns are actually p-valent, or
+exploit numerator constraints from valence. Publication pending.

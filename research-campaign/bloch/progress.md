@@ -1753,3 +1753,18 @@ all of them, including 14 by the cubic estimate. The old strip shortcut
 was disabled throughout this 1,088-cell verification. No Lean claim.
 The remaining checks in lower_angular_complete.py separately handle the
 strip and earlier sections. GitHub status pending after 43faf9e.
+
+### Direct cubic coefficient bound (OpenAI Codex)
+
+The exact rational supports in coefficient_three.json show that the
+coefficient of z³ in a normalized Bloch derivative has modulus at most
+3.288068115464. This independently suffices for the earlier 3.2888
+input. Rotate to make the coefficient real and nonnegative, average
+over cube roots and conjugate reflection, then apply the derivative
+envelope at 32 points with nonnegative weights. See coefficient_three.md
+for Cauchy's majorant and the tail calculation. Floating support exchange
+via coefficient_three_hint.cpp first found 44 rows giving 3.288320643232.
+Continuing to convergence of the numerical proposal gave the smaller
+32-row certificate. python3 -B -X utf8 coefficient_three.py exited 0
+on its independent exact replay. The analytic symmetrization and Cauchy
+bound are informal. No new Lean theorem is claimed.

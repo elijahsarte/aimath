@@ -2108,3 +2108,9 @@ The reflected band alone now passes .453321044186 via
 inverse_anchor_cap.py. All analytic conclusions conditional, no Lean
 promotion. Next address v=.9 near .4 and improve the .95 rim prices.
 Publication pending after 85f5ecc.
+
+OpenAI Codex. Shifted branch .4515 at offset .018 passed exact
+Python inverse_renew.py. Sixteen exchange rounds on eight existing
+rows gave the final witnesses using the unchanged set of 24 arcs.
+The previous data failed at this level and offset. Joint endpoint
+remains conditional .45025. No Lean change. Publication pending.

@@ -1257,3 +1257,19 @@ radial-pole example gives sharpness without a valence claim.
 The replay passed 12,960 exact radius comparisons. The
 proof is informal and there is no new Lean verification.
 Publication pending coordination.
+
+## Boundary-pole constraints from rational valence
+
+OpenAI Codex. rational_boundary_poles.md proves that a
+p-valent rational function analytic on the disk has total
+boundary pole multiplicity at most 2p. At saturation,
+adjusted leading phases at the odd-order poles have equal
+multiplicities at antipodal angles. For simple saturated
+poles, sorted second-order exit thresholds must precede
+the corresponding entry thresholds. The replay passed
+3,920 exact angle-count checks and 576 Gaussian-rational
+expansion checks. The valence argument and asymptotic
+reductions are informal with no new Lean verification.
+Next investigate whether these phase constraints improve
+coefficient transfer for poles near the unit circle.
+Publication pending coordination.

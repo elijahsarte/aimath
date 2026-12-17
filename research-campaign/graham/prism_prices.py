@@ -73,6 +73,7 @@ def audit(adj, p, fast=False):
             key = 'forward'
         else:
             back = add(b,halves(t))
+            assert price(b) <= p-sum(t)
             if price(back) <= sum(back)-p:
                 key = 'price'
             elif double(back):

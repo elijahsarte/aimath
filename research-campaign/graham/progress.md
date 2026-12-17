@@ -383,3 +383,17 @@ The respective forward success counts were 1,277 / 19,329 / 2,042,826 /
 price. Full direct enumeration matched through order six, with orders
 four and five retained as routine cross-checks. These are exact finite
 Python results. The method need not cover all bases. No new Lean check.
+
+### Two strategies for every cycle prism (OpenAI Codex)
+
+The small cases suggested a stronger dichotomy. At mass 2p and empty
+target column, either forward compression solves or the untouched
+opposite layer has a successful packet of cost at most p minus the
+target-layer mass. See cycle_prices.md for an informal proof for all
+cycle orders at least four. The strengthened Python assertion passed on
+orders four through seven. CyclePrices.lean checked growth, odd_base,
+even_packet and odd_packet in Lean 4.37.0-rc1 with warnings fatal and
+standard axioms. These cover the numerical deductions, including the
+boundary case in which all nonroot sites are odd. The path routing and
+cycle decomposition are informal. Next seek a weighted branching analog.
+Local commit pending publication.

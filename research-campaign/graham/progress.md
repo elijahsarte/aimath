@@ -837,3 +837,12 @@ and ten source multiplicity cases passed exact Python, with one
 negative control. Informal graph argument. Next address h=3 with
 two empty exits but only one exit offered by some rows. GitHub
 pending after 85f5ecc.
+
+## A claimed exit at three holes (OpenAI Codex)
+
+claimed_double.md resolves one near token and two vacant exits
+under the two-gateway condition. Reserving the two other gateways
+allows a transfer at the last predecessor even with three vacant
+far sources counted with repetition. Python checked 117 local
+hole/predecessor cases. Informal proof. Next handle four far
+tokens with some rows restricted to a single exit. GitHub pending.

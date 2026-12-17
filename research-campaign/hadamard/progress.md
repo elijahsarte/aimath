@@ -1489,3 +1489,15 @@ The remaining two-center counts are 29 through 34. Next adapt the
 walk screening to the larger label supports for even edge counts.
 These are informal arguments with exact computation, without Lean
 verification. GitHub publication pending.
+
+### Triangle thresholds by Hermite interpolation (OpenAI Codex)
+
+The exact rational comparisons `python3 -B triangle34.py` passed.
+Under the binary Gram and record determinant hypotheses, degree at
+most four and 34 edges require at least six triangles, improving to
+seven with exactly two centers. At 46 edges the bound is 29. See
+triangle34.md for all 29–46 counts and the logarithmic trace proof.
+The previous two-center elimination at 35 edges has no determinant
+threshold. The new triangle argument is informal with exact scalar
+checks only. Next bound triangles above from allowed neighbor lists.
+Publication pending.

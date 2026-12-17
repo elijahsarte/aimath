@@ -1,7 +1,7 @@
 """OpenAI Codex — enumerate residual one-center ordinary graphs."""
 from walk28 import sources,check,sharper,Counter,links,product
 
-def graphs(vals, *, maximum_rank=None):
+def graphs(vals, *, maximum_rank=None, symmetric_bound=False):
     groups,bins=links(vals)
     n=len(groups)
     deg=[Counter(r) for i,r,z in groups]
@@ -41,18 +41,27 @@ def graphs(vals, *, maximum_rank=None):
                     deg[j][src]+=1;edges[j].pop();edges[i].pop()
     pivots = {}
 
+    def allowed(i):
+        # With lowest-bit pivots the rank after restricting to the first
+        # i columns is exactly the number of pivot positions below i.
+        if symmetric_bound and 2*len(pivots) > maximum_rank:
+            extra = sum(p >= i for p in pivots)
+            if len(pivots) + extra > maximum_rank:
+                return
+        yield from rec(i)
+
     def rank_step(i):
         row = sum(1 << j for j in edges[i - 1])
         while row:
-            pivot = row.bit_length() - 1
+            pivot = ((row & -row) if symmetric_bound else row).bit_length() - 1
             if pivot not in pivots:
                 if len(pivots) < maximum_rank:
                     pivots[pivot] = row
-                    yield from rec(i)
+                    yield from allowed(i)
                     del pivots[pivot]
                 return
             row ^= pivots[pivot]
-        yield from rec(i)
+        yield from allowed(i)
 
     advance = rec if maximum_rank is None else rank_step
     yield from rec(0)

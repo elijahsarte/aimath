@@ -1289,3 +1289,24 @@ shapes used the nullity screen. Counts were 6,580 walk refinements,
 5,469 graphical, 282,551 generated graphs and 3,063 exact checks with
 zero survivors. Combined [0,16) covers 862,260 generated graphs and 8,809
 exact checks. Shapes [16,3403) remain pending on this two-center star.
+
+### Sharp alternating completion bound (OpenAI Codex)
+
+Over F₂ let P=[A B] be the first i completed rows, with A square.
+Write r=rank P and s=rank A. The first i columns span an r-dimensional
+space whose projection onto the first i coordinates has rank s. Hence
+the full image has at least r−s dimensions in the kernel of projection
+and projects onto r dimensions. Its rank is at least 2r−s.
+This is sharp absent further constraints. Split A into a nonsingular
+s-block and its radical, then eliminate couplings of the nonsingular
+block by simultaneous row and column operations. The remaining cross
+block has rank r−s. The free alternating bottom block can be chosen to
+be zero after elimination, giving exactly 2(r−s) remaining rank.
+
+With lowest-bit elimination, s counts pivots below i. The optional
+--symmetric-bound test uses this fact. Exact Python symmetric_prefix.py
+checked all 89,463 distinct prefixes through order six against exhaustive
+completion minima, improving the even-rounded r bound 4,332 times.
+isolate_nullity.py passed 1,098 graph tests and 3,429 profile/bound tests.
+The [8,16) replay with this flag reproduced every count above. No new
+shape coverage or Lean claim. Local checkpoint pending GitHub write access.

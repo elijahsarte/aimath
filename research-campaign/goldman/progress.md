@@ -2055,3 +2055,16 @@ At d=1 an explicit parabolic strip is necessary. Exact Python passed
 10,416 coefficient and 1,086 tangent checks. The proof is informal.
 Next examine the small complex perturbation inside this strip.
 Publication pending.
+
+### All complex data at one excess degree (OpenAI Codex)
+
+centroid_shift.md now resolves the surviving imaginary tangent at
+d=1. For all sufficiently large p the denominator (1−z)^(2p+1)
+and arbitrary numerator degree at most p+1 in the derivative give
+all Goodman rows under p-valence. The finite-p radial displacement
+of the two boundary inverses leaves an explicit positive margin.
+A remaining cubic coefficient then has fixed sign. Exact Python
+passed 500 phase and margin systems and 19,434 row checks. Informal
+proof only, with no effective threshold. Next test d=2, where the
+next free coefficient may cancel a second-order term. Publication
+pending.

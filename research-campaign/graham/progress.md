@@ -761,3 +761,12 @@ and repeats a suffix in the target layer. suffix_layers.py passed
 the common-gateway case. The theorem is not fully Lean certified.
 Next formalize the allocation and examine sources with matching
 number one. Publication pending after 85f5ecc.
+
+## Suffix allocation formally checked (OpenAI Codex)
+
+SuffixAllocation.lean passed targeted Lean 4.37.0-rc1 with warnings
+fatal and only propext, Classical.choice and Quot.sound. The five
+audited results are reserve, allocate, duplicate, constant_rows and
+choose_source. This verifies the integer allocation including a
+source choice before the exit is known. The translation to graph
+paths and the full prism argument remain informal. No full build.

@@ -537,3 +537,10 @@ with 2,052 further critical-deletion relaxation exclusions, 447 critical
 deletions, 585 verified actual Kempe paths and 71,579 pair rows. The exact
 Python verifier remains active; five profiles and later phases are pending.
 No Lean promotion is claimed.
+
+R54 advanced the order-twelve quintic phase to 17/21 profiles, adding
+1,083,281 configurations and 2,975,969,150 fixed-component labeled instances
+with 200,020 representative five-colorings. It added 60 baseline and 145
+extended critical-deletion exclusions, preserved 526 critical deletions, and
+checked 220,008 independent cut rows. No Lean promotion occurred; four
+profiles and subsequent verifier phases are still pending.

@@ -39,6 +39,24 @@ def solves(stock):
     return False
 
 
+@lru_cache(maxsize=None)
+def nonroot_pair(stock, target):
+    """Reach a pair at target using only nonroot vertices."""
+    if stock[target] >= 2:
+        return True
+    for u,amount in enumerate(stock):
+        if u == ROOT or amount < 2:
+            continue
+        moved = list(stock)
+        moved[u] -= 2
+        for v in ADJ[u]-{ROOT}:
+            moved[v] += 1
+            if nonroot_pair(tuple(moved),target):
+                return True
+            moved[v] -= 1
+    return False
+
+
 def check():
     exact = Counter()
     rows = []
@@ -92,6 +110,15 @@ def check():
                    for y,z,x in product(FAR,FAR,NEAR)
                    if y != v and z != u and (y == u or y in ADJ[u])
                    and (z == v or z in ADJ[v]))
+    boosted_checks = 0
+    for (_,A,good,_),(_,B,_,_) in product(
+            (row for row in rows if row[0]==6),
+            (row for row in rows if row[0]==7)):
+        boosted = (*B[:-1],B[CORNER]+3)
+        assert any(nonroot_pair(boosted,x) for x in sorted(good)), (A,B)
+        boosted_checks += 1
+    assert boosted_checks == 3240
+    print(boosted_checks,"three-donation far relays")
     print(dict(exact), len(exceptions), "exceptional pairs", solves.cache_info())
 
 

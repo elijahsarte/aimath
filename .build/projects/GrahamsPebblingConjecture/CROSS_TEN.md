@@ -105,6 +105,40 @@ the earlier triplet budget. Maximizing over the choice of the
 unmatched fiber and including the two-path table reduces the
 frontier to 139 scalar profiles. There are 50 at three credits,
 84 at five, and five at seven.
+
+## Closing the seven-credit cases
+
+The five cases all have excess 18, mass 47 through 51, and
+39 pebbles at the product corner. A single pebble elsewhere
+in the antipodal fiber reduces the direct five-edge cost
+from 32 to at most 30. With eight pebbles outside the corner,
+the four-edge cost to any left near vertex in a right near
+fiber falls from 16 to at most 14. If the outside stock
+contains a pair, it can supply a pebble on the required
+left path using the clique edges. Otherwise eight of the
+nine noncorner sites are occupied and every such path
+destination has an occupied predecessor or is occupied
+itself in the antipodal fiber. The 81 path checks in
+`corner_ten_outside.py` cover these alternatives.
+
+With these savings the only way the four rotations can all
+fall short is for each original far fiber to have ceiling
+mass seven and each near fiber to have ceiling mass six.
+Reserve three pairs from the corner. The certified pair
+deletion lemma leaves four of the original seven credits,
+which suffice for one arrival at a near fiber's left root.
+Move the three reserved pairs into a chosen adjacent far
+fiber, adding three pebbles at its left antipode. For each
+of the 3,240 possible pairs of near and far local stocks,
+the exact replay finds a route to two pebbles at a nonroot
+site of the augmented far fiber. Moving one across at that
+site solves the near fiber at its left root without spending
+any of the four credits. Combining the two arrivals finishes
+the product route. The paired replay explores all legal
+internal moves that stay away from the left root.
+
+The scalar frontier now has 134 profiles, 50 at three
+credits and 84 at five.
 The finite tests and graph deductions have different scopes.
 The checks certify the scalar profile enumeration and the
 bounded local configurations. The deduction for the whole

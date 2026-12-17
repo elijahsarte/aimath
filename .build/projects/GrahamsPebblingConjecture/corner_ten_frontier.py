@@ -24,7 +24,8 @@ def check_far_costs():
 
 
 @lru_cache(maxsize=None)
-def large_credit_saving(pile, costs, relay_floor=3, pair_fuel=()):
+def large_credit_saving(pile, costs, relay_floor=3, pair_fuel=(), outside=0,
+                        three_corner_pairs=False):
     minimum = 99
     allowed_by_far = [9]*10
     if pair_fuel:
@@ -33,7 +34,8 @@ def large_credit_saving(pile, costs, relay_floor=3, pair_fuel=()):
             for b in range(10)
         ]
     for L in product(range(10),repeat=4):
-        if any(32+costs[b] <= pile for b in L):
+        direct_cost = 30 if outside else 32
+        if any(direct_cost+costs[b] <= pile for b in L):
             continue
         if any(costs[L[i-1]]+costs[L[i]] <= pile for i in range(4)):
             continue
@@ -44,9 +46,11 @@ def large_credit_saving(pile, costs, relay_floor=3, pair_fuel=()):
             delivery = min(costs[L[i-1]],costs[L[i]])
             pair_floor = max(relay_floor, 4 if pile >= 28 else 3)
             allowed = min(allowed_by_far[L[i-1]],allowed_by_far[L[i]])
+            stocked_near_cost = 14 if outside >= 8 else 16
             near.append(max(1, pair_floor-adjacent,
+                            5 if three_corner_pairs and 7 in (L[i-1],L[i]) else 1,
                             10-allowed,
-                            3 if pile >= 48 or delivery+16 <= pile else 1,
+                            3 if pile >= 48 or delivery+stocked_near_cost <= pile else 1,
                             6 if pile >= 56 else 1, 10 if pile >= 60 else 1))
         total = sum(far)+sum(near)
         best_rotation = max(total-far[i]-near[i]-near[(i+1)%4] for i in range(4))
@@ -62,6 +66,8 @@ def check():
     assert [large_credit_saving(z,costs) for z in (25,38,40,44,48,54,56,60)] == [
         11,14,15,17,19,20,27,35]
     remaining = Counter()
+    high = []
+    classes = Counter()
     for k in range(2,8):
         upper = max(9+4*k,7+8*k)
         settled = 2 if k <= 3 else 4 if k <= 5 else 5
@@ -79,12 +85,20 @@ def check():
                     if k >= 6:
                         relay_floor = (7 if k == 7 and e >= 14 else
                                        6 if e >= 8 else 5)
-                        if e <= large_credit_saving(pile,costs,relay_floor,pair_fuel):
+                        if e <= large_credit_saving(pile,costs,relay_floor,pair_fuel,
+                                                    outside=(8 if mass-pile >= 8 else int(mass>pile)),
+                                                    three_corner_pairs=(k==7 and pile>=6
+                                                                        and relay_floor>=7)):
                             continue
                     if unresolved(k,e,mass,pile,width=4,optimize=True):
                         remaining[k] += 1
-    assert remaining == {3: 50, 5: 84, 7: 5}
+                        classes[k,e] += 1
+                        if k == 7:
+                            high.append((e,mass,pile))
+    assert remaining == {3:50,5:84}
     print(dict(remaining))
+    print("Counts by credits and excess:", dict(classes))
+    print("Seven credits:", high)
 
 
 if __name__ == "__main__":

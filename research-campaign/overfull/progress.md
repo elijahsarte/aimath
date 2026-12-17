@@ -602,3 +602,10 @@ representative colorings. This pass reports 44 additional Hall-set and 34
 orientation exclusions, with 164 actual witnesses retained. The finite
 coverage is exact Python evidence conditional on the verifier's Vizing
 premises; later profiles and full certification remain pending.
+
+R67 advanced the order-thirteen quintic phase to 14/29 profiles, with
+2,345,647 cumulative configurations and 119,450 representative colorings
+verified. Its closure checks rejected 14 additional Hall sets and 16
+orientations while preserving 144 critical orientations. This remains exact
+partial Python coverage conditional on the Vizing premises; no Lean promotion
+or full-gate completion is claimed.

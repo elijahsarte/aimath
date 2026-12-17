@@ -32,8 +32,13 @@ def feasible(t,r,base,mass,req,energy):
     return target in total
 
 @lru_cache(16384)
-def balance(exc,c,o,X,A,B,W,req,energy):
+def balance(exc,c,o,X,A,B,W,req,energy,pairs=False):
     r=tuple(d-k for (_,d),k in zip(c,stubs(B)))
     base=tuple(d-k for (_,d),k in zip(exc,stubs(A)))
     mass=masses(exc,base,shifts(exc,c,X,A,B),c,r,W)
-    return feasible(tuple(s for s,d in c),r,sum((1+3*d)**2 for d in o),mass,req,energy)
+    args=tuple(s for s,d in c),r,sum((1+3*d)**2 for d in o),mass,req,energy
+    if not feasible(*args):return False
+    if pairs:
+        from slot_overlap import overlap
+        return overlap(*args)
+    return True

@@ -1853,3 +1853,14 @@ passed 1,000 direct mass checks and 2,000 balance comparisons.
 No Lean or new list reduction claimed. The early-pruning replay
 of the first 500 profile 14 lists is underway. Next impose a
 common pair overlap matrix. Publication pending.
+
+### Exceptional overlap table (OpenAI Codex)
+
+slot_overlap.md adds --overlap, an exact five-site common-neighbor
+table test with a three-by-two interval reduction. A small abstract
+counterexample passes the earlier balance and fails this refinement.
+The audit passed 114 positive and 786 negative matrix comparisons,
+100 graph tests and the strictness example. The balance audit
+passed again. No Lean or new list exclusion claimed. Next impose
+residual graphical or higher-intersection requirements on the
+table. Publication pending.

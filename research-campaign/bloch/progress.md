@@ -1634,3 +1634,31 @@ pair scores by more than 6.75·10⁻⁷ and 8.31·10⁻⁷. Both target gaps are
 below 10⁻⁷, but the existing analytic endpoint prices still exceed both
 new scores. These are conditional exact Python certificates, with no
 new Lean verification or global coverage claim.
+
+### Near-antipodal seed and two endpoint price improvements (OpenAI Codex)
+
+Write p for the balanced masses of the three boundary rays. Set all sample
+weights to zero and λ=p. The even residual then vanishes coefficient by
+coefficient since its multipliers are p_i−λ_i. The remaining odd moments
+also vanish on the antipodal edge. As Σλ_i=1, before tails and rounding
+the constant term equals the target. This puts the numerical search near
+the scale of the small odd-moment defect.
+
+The bare seed is weaker than both previous endpoint prices. Starting there,
+perform 250 coordinate sweeps successively at each of the proposal radii
+.82, .86, .90, .92 and .95, keeping the best exact replay. The C++ solver
+supplies hints only. Run python3 -B -X utf8 section_dual_mass_seed.py to
+check the selected records in section_dual_mass_seed.json. To regenerate
+numerical proposals append --generate and an unused file path.
+
+At v=.99999 and t=81/16000 the .92 proposal has 201 sample rows and exact
+score floor 44860229139703650916 in units of 10⁻²⁰. It improves the old
+endpoint price by more than 43703728710 such units. At t=1/1000 the .90
+proposal has 221 rows, score floor 44860229140175928100 and improvement
+greater than 1776005895 such units. The remaining gaps to .448602291402
+are below 4.964·10⁻¹² and 2.408·10⁻¹³ respectively. Each is less than
+one seventieth of its earlier analytic gap. Generation and separate exact
+replay both exited 0. The conditional angular branch, grouped sample
+support, tail and error assumptions are unchanged. These price gains do
+not certify the full angular cells or a new global Bloch endpoint. No Lean
+change. Next test joint curvature-aware descent near this seed.

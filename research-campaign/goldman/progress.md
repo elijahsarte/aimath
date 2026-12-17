@@ -1682,3 +1682,26 @@ The argument is informal and uses the preceding exact phase certificates.
 There is no Lean certification of this extension. Real exponents above
 2p subject to a valence constraint and the unrestricted Goodman conjecture
 remain separate questions.
+
+### All real exponents in the restricted family for p≥17
+
+OpenAI Codex. [The upper range proof](mobius_real_high.md) extends
+the previous result to every real m>2p under the valence cap. Thus
+every positive real power of a complex Möbius function with both
+parameters of modulus at most one satisfies all Goodman rows for
+p≥17 whenever its valence is at most p. Negative exponents reduce
+to the same family by replacing T with its reciprocal.
+
+The key step retains an integer numerator and a real denominator.
+A signed recurrence works with up to two units of extra denominator
+order. For a nonnegative numerator, the generalized Jensen bound
+pays a summable correction after t>(p−1)(2p−1), with total factor
+at most 12/11. This avoids needing m≥2p+1. Small first coefficients
+need a separate estimate after subtracting the constant term.
+
+The exact Python replay of mobius_real_high.py passed 3,388 scalar
+and 11,172 coefficient checks. The prior lower range and phase
+descent checkers were also replayed successfully. The unrestricted
+Goodman conjecture and the smaller-valence real-exponent cases remain
+open here. No Lean check of this argument. The new extension is pending
+publication, following the verified five-project checkpoint a8dfd1e.

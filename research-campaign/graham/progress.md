@@ -424,3 +424,36 @@ through d=100. Lean 4.37.0-rc1 checked CyclePrices.lean with warnings
 fatal and only standard axioms. The outward transfer algebra is formal,
 the routing reduction is informal. Prior checkpoint published at
 a8dfd1e. Next combine the price bound across rooted components.
+
+### Formal prism implication (OpenAI Codex)
+
+Lean 4.37.0-rc1 verified prism_of_odd_price in FiberRemainders.lean
+with warnings fatal and standard axioms. Suppose p suffices on G and
+each configuration B of mass greater than p has a solvable packet A
+at r with |A| + odd(B) ≤ p+2. Every prism configuration of mass at
+least 2p solves at (r,false). The proof uses forward compression and
+the backward price obstruction. The cycle and tree packet hypotheses
+above are still informal. GitHub 4f9b85e includes the odd-cycle price
+argument and checks.
+
+### Finite odd-pile test and roots of eccentricity two
+
+OpenAI Codex. Lean verified prism_minimal_test, radius_two_test and
+radius_two_prism in FiberRemainders.lean. Fix a root r. If p suffices
+on G, it is enough to inspect the configurations D(x)=max(0,2a(x)−1)
+for Σa=p+1. Each needs a solvable packet A≤D of mass ≤|D|−p.
+Indeed failure after forward compression gives Σceil(B(x)/2)≥p+1
+in the opposite layer B. Split off a subconfiguration a of these
+ceiling counts. Then D≤B and A leaves at least p for a second delivery.
+
+Whenever every vertex is the root, adjacent to it or has a common
+neighbor with it, this test holds. Write s for the support size.
+Packets of size at most p+2−s suffice. If the root is empty, each
+site with a≥2 can send a pair. A direct edge or an occupied gateway
+costs at most three. Otherwise a missing gateway and the root give
+two holes, allowing a cost of four. Thus failure would force every
+a≤2 and all doubled sites to use distinct empty gateways, impossible
+since Σa=p+1 exceeds the order. The theorem proves solvability at
+(r,false) for mass ≥2p in the Boolean prism, including the routing
+argument. Lean 4.37.0-rc1 passed with warnings fatal and only propext,
+Classical.choice and Quot.sound. Standalone check, no full project gate.

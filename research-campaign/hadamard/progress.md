@@ -1363,3 +1363,28 @@ passed 1,098 graph tests and 3,429 profile/rank comparisons, including the
 new mode against unfiltered enumeration. This Python result adds no star
 range coverage or Lean theorem. Recomputing saturation at each prefix may
 cost more than the branches saved, so the flag remains optional.
+
+### Four-isolate reverse elimination (OpenAI Codex)
+
+The exact combined replay `python3 -B reverse_star8.py 0 36` passed.
+At 27 edges with row degrees counted by (4,1,3,13,2), standard labels
+and no even-even edge, the only remaining transpose after prior degree
+exclusions has counts (2,2,7,11,0,1). The opposite squared norm is 162.
+See reverse_star8.md. The 36 compressed matrices led to 9,816 walks,
+6,295 graphic, 4,630 one-mask and 1,679 clique survivors. Only four
+walks admitted simultaneous isolate masks on a common graph. The 20
+markings gave 44 graph completions, all excluded both modulo 1009 and
+by exact integer Bareiss calculations. The direct catalog scan of
+star 8 returned zero weighted edge sum for all 3,403 shapes. Thus this
+independent route closes the entire star including the previously
+unreplayed shapes. This is an informal reduction with exact Python
+certificates. No Lean or unrestricted determinant claim. Publication
+pending after a8dfd1e.
+
+The same reverse elimination now closes stars 4–9, 11 and 13–16.
+Exact Python star27_forcing.py checked all 44 stars. Prescribing an
+even-even edge then minimizing residual variance by opposite sorted
+pairing of the remaining stubs proves these 11 stars have no such edge.
+Compared with the direct replays through star 7, this closes seven new
+indices. After including prior results on 0–3 the pending 27-edge
+indices are 10,12,17–43. See reverse_star8.md for the exchange argument.

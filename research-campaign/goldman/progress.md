@@ -1509,3 +1509,16 @@ there is no Lean certification here, and no broader Goldman theorem is
 claimed without separately auditing the analytic reductions encoded by the
 existing routines. Reproduce with
 `python3 -X utf8 research-campaign/goldman/mobius_valence_range.py`.
+
+### p=11 and p=12 tail-only extension
+
+The exact uniform-degree tail certificates passed at split `m=100` for p=11
+(538 leaves, depth 16) and `m=120` for p=12 (373 leaves, depth 15), reproduced
+with `uniform_degree_tail`. Lower splits 64 and 72 hit the configured depth-30
+cap; this is a certificate failure, not evidence against the tail inequalities.
+The complementary finite-degree sweeps over `2≤m<100` and `2≤m<120` did not
+finish under the current CPU load and were stopped after negligible progress;
+no complete p=11 or p=12 phase-cover result is claimed. These tail checks alone
+are exact Python computations for the implemented majorants, not a Lean theorem
+or a broader Goldman result. Resume the finite sweep when the long Overfull and
+Hadamard jobs release CPU.

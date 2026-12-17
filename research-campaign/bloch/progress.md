@@ -1857,3 +1857,18 @@ The exact pieces ran separately and a single combined replay via
 python3 -B inverse_angular.py is underway. No new Lean theorem.
 Next sharpen the shifted curvature bounds on the four tight arcs.
 Publication pending.
+
+OpenAI Codex. The single combined command python3 -B inverse_angular.py
+at 786cdfd has now exited 0, confirming the conditional .448602318309
+comparison. An independent weighted Hardy curvature method chooses
+all higher multiplier coefficients by two complex moments and uses
+the |a₂| bound at degree two. Exact Python tests of inverse_hardy.py
+give uniform caps 4.3734 on arcs 112 and 141 and 2.2024 on arcs 269
+and 492, each with 64 rational subdivisions. The analytic argument
+in inverse_hardy.md is informal. No new Lean statement.
+
+OpenAI Codex. Exact inverse_center.py search with these 64-piece
+caps passed all 508 arcs at common target and antipodal threshold
+.448602319615 with offset .0536560154153. The replay now pins this
+output pair. The complementary angular check remains pending at
+this higher value. Publication pending.

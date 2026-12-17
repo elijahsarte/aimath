@@ -826,3 +826,14 @@ which one can be empty. Only the common pair a,w remains for one
 empty exit. live_matching.py checked all 15 reduced systems and
 49 mixed assignments. No Lean claim. Next resolve this last case
 where the available single delivery costs seven. Publication pending.
+
+## Common vacant gateway resolved (OpenAI Codex)
+
+vacant_pair.md closes the last case of live_matching.md. Thus
+at h=3 with one vacant exit it suffices that each far token
+has two gateways. The key last bypass trades a transfer at a
+gateway for a prefix at the doubled source. Six reverse allocations
+and ten source multiplicity cases passed exact Python, with one
+negative control. Informal graph argument. Next address h=3 with
+two empty exits but only one exit offered by some rows. GitHub
+pending after 85f5ecc.

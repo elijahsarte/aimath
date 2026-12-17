@@ -1134,7 +1134,8 @@ tail ratio `(R/ρ)²(49/48)^6`; the minimum over the four rational radii
 `.78,.82,.86,.9` is used. The replay splits each of the two weak section-1
 rectangles into six `v` bands and two `t` intervals, for 24 exact local
 boxes. It tests 32 rational anchors per box on the first rectangle and
-30 per box on the second, 744 anchor checks total. It uses stored point prices and the exact vertical interval
+30 per box on the second, 744 anchor checks total. It uses stored point
+prices and the exact vertical interval
 interpolation for `B`, plus the exact cubic endpoint bound and fourth
 derivative cap.
 
@@ -1154,14 +1155,19 @@ informal.
 
 `section_dual_mix.py` separately tests all 174 stored conditional duals
 transplanted to each weak near-v=1 endpoint, then exact convex mixtures
-of the strongest 12 pairs and a tenths grid on the strongest eight.
+of the strongest 12 pairs, all 220 equal triples among those 12, and a
+tenths grid on the strongest eight.
 For `(81/16000,99999/100000)`, the best individual, equal-pair and
 tenths-pair values are .4486007096226343, .44860152211969756 and
 .44860178165990916. For `(1/1000,99999/100000)` they are
 .4486009455183925, .4486009065858065 and .44860093774892584. Each value
 comes from exact `hybrid` replay after rationally merging duplicate row
 indices and averaging the nonnegative antipodal multipliers. None beats
-the existing point bounds. A fresh LP search could not run because this
+the existing point bounds. The best equal triples among the top 12 were
+.4486016757267877 at the first endpoint and .44860109081380495 at the
+second, also strictly below the existing exact bounds. The printed
+decimals are display conversions; each optimization and comparison uses
+exact fractions. A fresh LP search could not run because this
 workspace lacks NumPy, SciPy, and standalone HiGHS/GLPK/CBC executables;
 no packages were installed and no environment was recreated. The stored
 dual-mixture replay is exact Python evidence, and both cells remain open.

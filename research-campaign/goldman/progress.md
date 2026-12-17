@@ -2018,3 +2018,16 @@ meeting these zero restrictions therefore satisfies the asymptotic
 theorem. Exact Python passed 840 pole, 490 correction and 385
 pushforward checks. Analytic proof informal. Next allow varying
 polynomials and circle zeros. Publication pending.
+
+### Fixed excess degree and arbitrary roots (OpenAI Codex)
+
+centroid_excess.md treats every numerator of degree at most p+d for
+fixed d, with denominator (1−z)^(2p+1) in the derivative. As p grows,
+the normalized additive Goodman deficit has nonnegative liminf for
+any sequence of rows. Near-failure forces aligned input concentrated
+at k/p→1 and every positive excess coefficient tending to zero.
+No root restrictions. This leaves small possible violations near
+the last column. The argument is informal. Exact Python replay of
+centroid_excess.py passed 2,175 meromorphic reflection systems and
+1,700 free-coefficient transfers. No Lean certification. Next study
+vanishing perturbations at the endpoint. Publication pending.

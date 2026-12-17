@@ -1904,3 +1904,13 @@ Rouché disks then contradict four-valence. Exact Python interval,
 polynomial division and disk controls passed. Analytic proof informal,
 no Lean claim. Next exploit output phase normalization or optimize
 inverse targets to enlarge the certified interval. Publication pending.
+
+### Adaptive five-disk certificate (OpenAI Codex)
+
+See centroid_midpoint.md. The p=4 double-pole bound now reaches
+c=0.601. The target is the even part of the scaled polynomial at i,
+with the odd part determining a common shift of two disks. Keeping
+the centroid moment separate gives control of that shift. The
+exact rational Python interval replay passed. Analytic implication
+informal, no Lean claim. Next adapt the interior and boundary
+centers further or extend the method to other p. Publication pending.

@@ -1634,3 +1634,21 @@ shared slope enclosures in the exact Python search. Lean 4.37.0-rc1
 checked the file with warnings fatal and only propext, Classical.choice,
 Quot.sound. The cover generation, slope isolation and analytic reduction
 remain separate. Publication pending after remote 9db1031.
+
+### Uniform strong phase bound from coefficient descent
+
+OpenAI Codex. [The descent proof](mobius_phase_descent.md) obtains the
+first-row comparison without the first-step gain at every p≥17 for complex
+Möbius powers under the established polygon and magnitude bounds. It moves
+excess phase weights to the two preceding coefficients via the differentiated
+Möbius recurrence. A separate first-coefficient estimate covers large
+phase displacement. The prior simultaneous covers at p=11 through 16
+therefore join a uniform range. This strengthens the phase comparison
+within a family already handled by the earlier all-valence argument.
+
+The exact Python replay `nice -n 15 python3 -B -X utf8 mobius_phase_descent.py`
+exited 0. It covered p=17..77 by 553 rational boxes at depth at most 11,
+checked the scalar descent through p=413 and the direct bound through
+p=209. The higher ranges follow from the two induction arguments in the
+note. This is an informal proof with exact finite evidence. Lean
+certification and an extension beyond the restricted family remain open.

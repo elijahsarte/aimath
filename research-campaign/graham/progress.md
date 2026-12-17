@@ -895,3 +895,12 @@ passed targeted Lean 4.37.0-rc1 checking six accounting lemmas
 with warnings fatal and standard axioms only. The path extraction
 and full theorem remain informal. Next relax exit width for five
 holes. GitHub pending after 85f5ecc.
+
+## Six tokens sharing one terminal (OpenAI Codex)
+
+single_terminal.md handles the common two vacant gateways case
+even when both lead only to e. A unit cut after reserving two
+tokens allows a six-hole base test forcing two arrivals at f.
+The last two target vacancies then support a two-layer repair.
+Python checked 192 local choices. Graph proof informal. Next
+allow one or two exceptional tokens targeting f. GitHub pending.

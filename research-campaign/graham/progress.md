@@ -1000,3 +1000,10 @@ at four exits. Short paths follow automatically for the unique
 sources. FourAuxiliary.lean passed with warnings fatal on pinned
 dependencies, standard axioms only. Informal graph theorem. Next
 address shared far intermediates or three exits. Publication pending.
+
+flexible_exits.md permits exits depending on the exceptional
+witness set, inside or outside K, and different gateway lists for
+each source. Exact Python checked 7,638 allocations and 3,584 prices.
+Informal theorem, using the earlier formal scalar bounds. Next
+replace the distinct intermediate condition by a capacity count
+on pairs moving together. Remote still 85f5ecc.

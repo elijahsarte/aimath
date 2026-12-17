@@ -931,3 +931,15 @@ and a spare at the live gateway for the common mixed case.
 four_one.py checked 18 mixed multisets including four rare-site
 cases. Graph proof informal. At two gateways only h=4 with two
 vacant exits remains. Publication pending after 85f5ecc.
+
+## Two-gateway prism theorem (OpenAI Codex)
+
+last_four.md closes the h=4 case with two vacant exits. Exact
+Python last_four.py checked 18 mixed assignments. The graph-level
+synthesis in two_gateway_prism.md is informal. At n sufficient and
+root eccentricity at most three it requires just two distance-two
+neighbors of every distance-three vertex. The earlier assumption
+of two internally disjoint shortest paths is thus relaxed in this
+argument. No Lean promotion of the graph theorem. Independent
+audit and further work on single-gateway rows remain necessary.
+Publication pending after 85f5ecc.

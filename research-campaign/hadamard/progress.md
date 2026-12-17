@@ -1550,3 +1550,13 @@ See price30.md for proofs and scope. No Lean certification. A first
 modular attempt on profiles 15,19,20 stopped at a failed pivot.
 Next recover every unresolved branch with another prime. Publication
 pending.
+
+### Modular inverse-label support (OpenAI Codex)
+
+support_mod.md proves a necessary inequality when an odd divisor
+of the inverse-label denominator gives a signed support of twice
+its size. support_mod.py passed exact checks for a profile-19
+30-edge candidate with singular 23R−rrᵀ. Its inverse label modulo
+three violates the new bound by eight. The determinant independently
+fails squareness. This is an informal general lemma with exact
+Python verification of one example only. Publication pending.

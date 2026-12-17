@@ -1717,3 +1717,10 @@ earlier moving-phase and zero-slope interpolation proofs. This exact
 conditional subset does not establish the remaining 30 sections or a
 new global Bloch endpoint. No new Lean verification. Next apply this
 threshold slack and the near-antipodal seed to the remaining sections.
+
+OpenAI Codex. DoubleZero.lean verifies the rational inequality in the
+double-zero argument over any linearly ordered field, including the
+denominator signs. The standalone Lean 4.37.0-rc1 replay passed with
+warnings fatal and only propext, Classical.choice and Quot.sound.
+The complex analytic reduction is informal. The section-one Python
+certificate was published at 37c176e. This Lean file is pending.

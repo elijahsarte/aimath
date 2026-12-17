@@ -77,3 +77,25 @@ The two additional missing-site profiles are `{2}` and `{8}` for the
 `{2,3},{3,4}`. In each case the other two exceptional profiles are the
 already known full-support and `{9}` cases. The script prints all four
 exact stock pairs for both variants.
+
+## Exact external-stock thresholds at the missing sites
+
+`four_hole_threshold.py` studies a narrowly specified rescue route for
+the six singleton-site exceptions (the four new profiles and the existing
+`{9}` profile in each variant). Exact local pebbling shows that the near
+fiber stock at the uncovered site is unsolvable with zero or one extra
+pebble there, and solvable with two. Thus two cross-fiber arrivals at that
+site suffice. The script then exhausts all legal moves inside the far
+fiber and finds the least arbitrary external stock that lets it build four
+pebbles at the matching site, enough to make those two arrivals.
+
+The exact thresholds are 3 external pebbles for missing site 2, 1 for site
+8, 3 for site 3, 3 for site 7, and 1 for each old site-9 exception. For
+site 7 there are 22 distinct minimal source multisets; the lexicographically
+first is `(1,2,7)`. In particular, the site-8 exception is one extra pebble
+away from a two-arrival repair: its far stock already has three at site 8.
+This identifies a concrete way to repair one of the new local exceptions
+if a surrounding fiber can supply that pebble. The script verifies only
+fiber-local buildup after arbitrary external additions; it does not prove
+that such additions are available in the product or establish a pebbling
+bound. Exact Python evidence, no Lean certification.

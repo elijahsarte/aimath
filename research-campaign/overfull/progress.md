@@ -648,3 +648,10 @@ independent Burnside counts. This is 1,417,541/5,738,214 configurations in
 that partial profile and 16,518,669 cumulative order-thirteen configurations.
 The result is conditional exact Python evidence; the profile and subsequent
 verification phases remain incomplete, with no Lean promotion.
+
+R77 completed the `(2,4,4,4,4)` order-thirteen profile: all 5,738,214
+configurations passed, with 4,320,673 new configurations, 336,786 verified
+representative colorings and 204 independent Burnside counts. Cumulative
+coverage is now 17/29 quintic profiles and 20,839,342 configurations. This is
+conditional exact Python coverage; no Lean promotion occurred, and the next
+profile is in progress.

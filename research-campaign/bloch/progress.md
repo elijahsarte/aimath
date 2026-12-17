@@ -1768,3 +1768,28 @@ Continuing to convergence of the numerical proposal gave the smaller
 32-row certificate. python3 -B -X utf8 coefficient_three.py exited 0
 on its independent exact replay. The analytic symmetrization and Cauchy
 bound are informal. No new Lean theorem is claimed.
+
+### Complete conditional angular and shifted comparison (OpenAI Codex)
+
+The two branches now both reach target **.448602291402** under the
+analytic reductions itemized in lower_angular_complete.md. For the same
+normalized map, either some antipodal projection is ≤.448602318309
+and all 508 shifted arcs pass, or all antipodal projections exceed
+that threshold and the balanced-triple computation covers every cell.
+
+The 1,512 retained cells split into 350 in the antipodal strip and
+1,162 interior cells. The 73 strip intervals were independently
+rechecked even at .448602292402 to support section 1. Sections 0 and
+1 passed with 37 cells each. Sections 2 through 31 passed all 1,088
+others. The old frontier-only checks are superseded by this coverage.
+
+Use python3 -B -X utf8 lower_angular_complete.py to replay the complete
+comparison. During this investigation the equivalent pieces ran
+separately. section_cover.py exited 0, lower_angular_complete.py
+--part earlier exited 0, lower_angular_complete.py --part strip
+exited 0, and the added independent coefficient_three.py test exited 0.
+The fixed rational replays alone do not certify the complex analysis,
+the normalization and geometric arguments, or a Lean Guaranteed theorem.
+The original strict gates and historical source files remain intact.
+Next bound the common attainable increase of the target in both branches,
+and promote the interpolation and analytic reductions separately.

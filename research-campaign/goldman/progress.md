@@ -1356,9 +1356,10 @@ then -4<t<0 forces a negative-definite cubic block at some real target
 lambda=c*s, 0<s<1. At lambda=0 the same block has only one negative
 eigenvalue, showing a genuine parameter-dependent obstruction.
 `rational_fiber_cubic.py` passed 600 exact block/kernel comparisons, 30
-strict witnesses, and 456 sampled outside-interval non-witnesses with
-middle coefficients varied. This proves only a restricted necessary
-condition via the informal Schur-Cohn criterion; no Lean verification
-or unrestricted p=2 joint bound. Complex targets and other endpoint
-profiles remain open. Individual coefficient estimates are weaker than
-classical derivative-root bounds.
+strict witnesses, 456 real-target outside-interval checks, and 504
+Gaussian-rational complex-target checks with middle coefficients varied.
+The determinant argument classifies negative definiteness of this block
+for all complex targets on the fixed slice. The Schur-Cohn criterion
+and algebraic argument remain informal; no Lean verification or general
+p=2 joint bound. Other endpoint profiles remain open. Individual
+coefficient estimates are weaker than classical derivative-root bounds.

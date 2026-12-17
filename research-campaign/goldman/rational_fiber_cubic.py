@@ -84,6 +84,12 @@ def det3(H):
             - d[0]*norm2(c) + 2*(mul(mul(b, e), conjugate(c))[0]))
 
 
+def equal_slice_determinant(t, lam):
+    rho = norm2(lam)
+    A = lam[0]-rho
+    return 4*A*(rho+t*lam[0]) + rho*(1-rho)*(t*t-rho)
+
+
 def negative_definite(H):
     a, b = H[0][0][0], H[0][1]
     d = H[1][1][0]
@@ -117,7 +123,7 @@ def check_equal_endpoint_slice():
     interior_t = (Q(-15, 4), Q(-7, 2), Q(-2), Q(-1, 2), Q(-1, 100))
     outside_t = (Q(-5), Q(-4), Q(0), Q(1))
     scales = (Q(1, 3), Q(1), Q(5, 2))
-    strict = boundary = 0
+    strict = boundary = complex_cases = 0
     for n, c in product((5, 7), scales):
         for t in interior_t:
             # The determinant factorization gives a small rational s>0
@@ -164,7 +170,16 @@ def check_equal_endpoint_slice():
                 assert factor <= 0
                 assert not negative_definite(B)
                 boundary += 1
-    return strict, boundary
+            for re, im in product((Q(-4, 5), Q(-2, 5), Q(0), Q(2, 5), Q(4, 5)), repeat=2):
+                lam = (c*re, c*im)
+                if norm2(lam) >= c*c:
+                    continue
+                B = formula_block(coeffs, lam)
+                assert B == actual_block(coeffs, lam)
+                assert det3(B) == c**6*equal_slice_determinant(t, (re, im))
+                assert not negative_definite(B)
+                complex_cases += 1
+    return strict, boundary, complex_cases
 
 
 if __name__ == "__main__":

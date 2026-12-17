@@ -301,14 +301,33 @@ complement, the first diagonal entry is `(s+2)(s-1)<0` and the
 For every `-4<t<0`, sufficiently small positive rational `s` makes
 `s+t<0` and `s^2+s-4-(s+1)t<0`. The 2-by-2 complement is then negative
 definite, so the entire block has three negative eigenvalues. Therefore
-no 2-valent polynomial can have this endpoint profile. Conversely, for
-`t>=0`, the first factor `s+t` is positive and the last factor is
-negative. For `t<=-4`, the first is negative and the last is positive.
-Thus on the real target segment `0<s<1`, this slice produces a negative
-definite block exactly for `-4<t<0`. This is a joint exclusion
-involving `a_n`, `a_{n-1}`, and `a_{n-2}` that genuinely uses nonzero
-target values. It does not characterize the allowed profiles outside
-this target segment; complex targets may impose more restrictions.
+no 2-valent polynomial can have this endpoint profile.
+
+In fact the same interval is exact for all complex targets on this
+slice. Put `lambda=p+iq`, `rho=|lambda|^2`, and `A=p-rho`. If `B_lambda`
+is negative definite, its leading 2-by-2 block is negative definite,
+which forces `rho<1` and
+
+    D = 2*A-rho*(1-rho) > 0.
+
+The full determinant simplifies to
+
+    det(B_lambda)/c^6 = 4*A*(rho+t*p) + rho*(1-rho)*(t^2-rho).
+
+For `t>=0`, this is positive: if `t^2>=rho`, both terms are
+nonnegative; otherwise `4*A>2*rho*(1-rho)` and
+`2*(rho+t*p)>=rho-t^2`. For `t<=-4`, put `q=-t`. The determinant is
+`rho*(1-rho)*(q^2-rho)-4*A*(q*p-rho)`. Here `p>rho`,
+`A<=sqrt(rho)-rho`, and `p<=sqrt(rho)`. The positive term exceeds the
+largest possible subtracted term by the ratio
+`(1+sqrt(rho))*(q+sqrt(rho))/4 > 1`. Thus no complex target outside
+`-4<t<0` makes this block negative definite. The exact slice condition
+for a negative-definite target block is therefore `-4<t<0`.
+
+This is a joint exclusion involving `a_n`, `a_{n-1}`, and `a_{n-2}`
+that genuinely uses nonzero target values. It characterizes the chosen
+block along this coefficient slice, not p=2 valence or the general
+endpoint region.
 
 `rational_fiber_cubic.py` checked the explicit entries against both
 `LL^*-SS^*` and the full coefficient kernel on 600 exact

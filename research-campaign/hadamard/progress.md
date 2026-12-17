@@ -1443,3 +1443,18 @@ Leaf and center refinements reproduced in Python. Of 173 neighbor
 lists, 160 survive the leaf test. After fixing both center neighborhoods
 136 choices remain from 130 lists. It now suffices to enumerate the
 internal graph on the 12 or 13 degree-three vertices of type 4.
+
+### Completing the two-center 28-edge case (OpenAI Codex)
+
+The exact Python replay `python3 -B completion28.py` exited 0.
+All 375,809 graph outputs from 136 center choices have nonsingular
+23R−rrᵀ modulo 1,000,000,007. For a sign realization this matrix
+would annihilate a nonzero vector over the rationals. See
+label_pair28.md for the coverage proof via splitting cells and
+permuting attached leaves. This excludes 28 edges under the existing
+binary Gram and degree reductions. The remaining two-center edge
+counts are 29 through 35. Next use coarse degree-label projection and
+the dual sign equations at 35 edges, where all but three degrees are
+three. Informal proof with exact Python only. The earlier compression
+is in local e6842f5 following GitHub checkpoint 85f5ecc. Publication
+of this result is pending.

@@ -135,3 +135,54 @@ Apply the free leaf refinement after this split. The exact replay
 pass the uncorrected sandwich and 136 pass with slack bounds, from
 130 original lists. Only the edges within type 4 (degree three)
 remain unspecified up to permutations of interchangeable leaves.
+
+## Completing the degree-three class
+
+The remaining large type has index 4, as distinct from the degree-four
+centers. Use the 136 cases from center_projection28.py. Outside the
+internal edges of type 4 every nonempty pair either has a single
+endpoint on one side or consists on one side entirely of leaves.
+The code asserts this for every pair of distinct types. Fix a matching
+of the corresponding stubs arbitrarily. This costs no generality since
+the leaf types are interchangeable within each group. For internal
+edges of types other than 4 the only possibility is a matching on
+leaves of type 3.
+
+Initially put the type-4 vertices into cells according to their full
+neighbor lists of types, ignoring vertices with no remaining edges.
+Within each cell permutations are free if we permute attached leaves
+along with their parents. In the recursion, cells never merge. They
+split according to adjacency to each processed vertex. Thus free
+permutation is preserved, and every cell has constant residual degree.
+Take a root in a smallest cell, breaking ties by smaller degree and
+then in vertex order. Remove it and distribute its degree among all
+remaining cells (including the rest of its own) respecting cell sizes.
+For each destination cell it suffices to choose its initial segment
+of the required size. Split it into that segment with degree one less
+and the remainder of unchanged degree. Omit empty cells and exhausted
+vertices. This lists at least one representative of every possible
+completion. It need not be free of duplicates. An additional recurrence
+on sorted (size, degree) lists counts the expected outputs and the
+generator checks its count separately for each input.
+
+The integer matrix
+
+    H = 23R − rrᵀ = Z(23I−J)Zᵀ
+
+must be singular. Permute type 4 first and do symmetric elimination
+from the last index down modulo 1,000,000,007. Before choosing the
+remaining edges, eliminate all vertices outside type 4 once. The only
+missing entries are additions of 92 in the type-4 principal block.
+They commute with this initial Schur subtraction. For each completion
+add the missing terms, then continue elimination down to index zero.
+Only the lower triangle is stored after the initial elimination.
+A complete run with invertible pivots proves nonsingularity over the
+rationals, since the determinant is then a unit modulo the modulus.
+Any failed pivot stops the replay without making an exclusion.
+
+The replay `python3 -B completion28.py` checked 375,809 completions over
+all 136 cases. The largest case contained 31,949 outputs. Every pivot
+was invertible. Thus the two-center 28-edge case is excluded under the
+earlier binary Gram and degree reductions. This finite computation uses
+Python integers, with an informal coverage argument. It does not settle
+the full maximum determinant problem or supply a Lean proof.

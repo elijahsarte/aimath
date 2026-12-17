@@ -232,3 +232,13 @@ lane now continues with independent proof review and reconciliation of the
 paper's graph construction and Sections 5–6 combinatorial lemma. No new local
 Lean theorem or local reproduction is claimed. The external repository pins
 Lean 4.35.0, so it was not transplanted into the pinned Lean 4.37 project.
+
+The required local exact Python gate also completed after exposing an existing
+C ABI issue in the cached midpoint enumerator: Lean's `leanc` hides symbols by
+default, so the two entry points were not visible to `ctypes`. The POSIX
+`EXPORT` macro in `midpoint_search.c` now explicitly applies default symbol
+visibility; Windows continues to use `__declspec(dllexport)`. With the
+installed elan directory added to `PATH`, the full
+`python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
+run reached its final potential-check report with no traceback. This verifies
+the local finite certificates and harness, not the external graph proof.

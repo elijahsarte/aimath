@@ -898,3 +898,19 @@ coloring checks. New coverage 23,507,442 configurations and
 with 24/29 complete, one disconnected overfull case and all others
 colorable under prior assumptions. Python checks, no new Lean results.
 Next investigate the all-four seven-low profile. Publication pending.
+
+## Profile (4,4,4,4,4,4,4) complete (OpenAI Codex)
+
+The interrupted seven_low.py run ended in PASS. All 29 low strata
+were checked against independent Burnside totals. Fourteen cannot
+fit the demand into six columns of capacity three. For the other
+15, assign incidence rows in descending bit order. Among identical
+columns choose a suffix to avoid permuting equivalent choices.
+Take low automorphism orbits, lift each stabilizing permutation by
+all equal-mask bijections, then partition major graph completions
+under that group. All 1,204,415 representatives passed five-coloring
+checks and the total labeled count is 6,971,470,200. Adding 10,438,090
+configurations gives 471,093,118 with 25/29 profiles complete, one
+disconnected overfull and all others colorable under prior hypotheses.
+Exact Python, no new Lean claim. Next (3,3,4). GitHub pending after
+85f5ecc.

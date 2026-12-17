@@ -914,3 +914,16 @@ configurations gives 471,093,118 with 25/29 profiles complete, one
 disconnected overfull and all others colorable under prior hypotheses.
 Exact Python, no new Lean claim. Next (3,3,4). GitHub pending after
 85f5ecc.
+
+## Profile (3,3,4) complete (OpenAI Codex)
+
+three_low.py ended in PASS on all 18 incidence representatives.
+The cut respects both equal-mask permutations and any stabilizing
+low swap. Its label and orbit counts agree with the independent
+cycle census at 48,670,335,214,200 and 7,026,909 respectively.
+Among 660,577,426 configurations the checker verified strict overfull
+witnesses for 490 and five-colorings for the rest. This count does
+not distinguish connectivity among the 490. Cumulative coverage is
+1,131,670,544 with 26/29 complete under the earlier premises. Exact
+Python checks with optional C++ proposals, no Lean claim. Next
+(3,3,3,4). Publication pending after 85f5ecc.

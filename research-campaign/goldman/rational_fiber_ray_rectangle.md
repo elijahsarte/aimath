@@ -6,7 +6,7 @@ to a small target rectangle. Fix
 ```
 (a1,a2,a[n-1],a[n]) = (-1, -1/2+i, 1/2-i/2, 1+i/2)
 lambda(t,u) = t(1-2i)+u
-1/4 <= t <= 3/8,       -1/1000 <= u <= 1/1000,
+1/4 <= t <= 3/8,       |u| <= 11556473/819200000,
 ```
 
 where `t,u` are real. The image is a parallelogram with nonempty
@@ -20,20 +20,23 @@ be its first and second leading principal minors. The script
 rational bivariate polynomials in `(t,u)` and computes tensor-product
 Bernstein coefficients on the stated rectangle. Every coefficient of
 `A` is strictly negative; every coefficient of `Delta`, `K`, `C`, and
-`M` is strictly positive. The minimum and maximum coefficients in each
-family are:
+`M` is strictly positive. The exact replay checks these coefficient
+margin inequalities:
 
-| Polynomial | Minimum Bernstein coefficient | Maximum Bernstein coefficient |
-| --- | ---: | ---: |
-| `A` | `-937999/1000000` | `-136531/250000` |
-| `Delta` | `582088961/62500000000` | `348341624001/1000000000000` |
-| `K` | `292656625999/1000000000000` | `12590624957/31250000000` |
-| `C` | `15002413160690709/15625000000000000` | `1762251493403189001/1000000000000000000` |
-| `M` | `59623146644864415850849/976562500000000000000000000` | `37858790089523078139435560001/1000000000000000000000000000000` |
+```
+max Bernstein(A) < 0
+min Bernstein(Delta) > 1/10^11
+1/4 < min Bernstein(K) <= max Bernstein(K) < 41/100
+min Bernstein(C) > 1/2
+min Bernstein(M) > 1/10^22
+min Bernstein(M)/(max Bernstein(K))^2 > 1/10^22.
+```
 
+For example, the smallest `M` Bernstein coefficient is exactly
+`85432722018850373326767901658753950002793532466106663638194296689649/136112946768375385385349842972707284582400000000000000000000000000000000000000000000000000`.
 Since tensor Bernstein basis functions are nonnegative and sum to one,
-these are strict sign certificates throughout the closed rectangle.
-Thus `A<0`, `Delta>0`, `K>0`, `C>0`, and `M>0` everywhere. Completing
+these strict inequalities hold throughout the closed rectangle. Thus
+`A<0`, `Delta>0`, `K>0`, `C>0`, and `M>0` everywhere. Completing
 the square gives forbidden-disk center `c=-conj(L)/K` and radius
 `r=sqrt(M)/K`; the determinant is strictly negative in its open disk.
 Together with `A<0` and `Delta>0`, this means the leading block is
@@ -41,27 +44,41 @@ strictly negative definite throughout each disk, so under the assumed
 Schur-Cohn valence criterion any 2-valent polynomial must have its
 `w=a[n-2]` outside the union of these disks.
 
-The certificate also gives uniform overlap estimates. The largest
-Bernstein coefficient of `K` is less than `41/100`, and the smallest
-coefficient of `M` divided by that upper bound squared is greater than
-`1/3600`; hence every disk has `r>1/60`. Exact coefficientwise
-absolute-value bounds on the rectangle give
+The certificate also gives uniform overlap estimates. From
+`min(M)/(max(K))^2 > 1/10^22`, every disk has `r>1/10^11`. Exact
+coefficientwise absolute-value bounds on the rectangle give
 
 ```
 |L| < 5,  |dL/dt| < 20, |dL/du| < 8,
-|dK/dt| < 10, |dK/du| < 2, K > 1/4.
+|dK/dt| < 11, |dK/du| < 3, K > 1/4.
 ```
 
 Differentiating `c=-conj(L)/K` yields `|dc/dt|<1000` and
 `|dc/du|<1000` (the exact computed upper bounds are printed by the
-replay). If two parameter pairs differ by at most `1/100000` in each
-coordinate, their centers differ by less than `1/50`, while their
-radii sum to more than `1/30`. Their disks therefore overlap strictly.
+replay). If two parameter pairs differ by at most `1/10^14` in each
+coordinate, their centers differ by less than `2/10^11`, while their
+radii sum to more than `2/10^11`. Their disks therefore overlap
+strictly.
 Any two parameter pairs in the rectangle can be joined by an
 axis-parallel path and partitioned into such short steps. The union of
 all disks over this two-dimensional parameter set is consequently
 connected. In addition, `C>0` implies `|c|^2-r^2=C/K>0`, so `w=0`
 stays outside every disk throughout the rectangle.
+
+The original width sweep `epsilon=1/n` for
+`n=(2000,1000,500,200,100,50,20,10)` passed through `n=100` after
+using the present looser derivative and smaller radius bounds. At
+`n=50,20,10`, the full-rectangle Bernstein test found negative
+coefficients for `Delta` and `M`; this is a failure of this certificate,
+not proof that either polynomial is negative somewhere. Rational
+bisection then bracketed a
+near-boundary interval for the one-box Bernstein certificate:
+`epsilon=11556473/819200000` has all required strict signs, while at
+`epsilon=924517849/65536000000` the `(9,10)` Bernstein coefficient of
+`M` is negative. The selected width is the lower endpoint and is about
+14.1 times the original `1/1000` width. This brackets the certificate's
+threshold locally; it does not assert a globally maximal geometric
+neighborhood.
 
 `python3 -X utf8 rational_fiber_ray_rectangle.py` recomputes the
 bivariate formulas, all Bernstein coefficients, bounds, and exact

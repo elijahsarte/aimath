@@ -421,7 +421,7 @@ and shore-specific upper estimates gives
 
 This keeps the actual shore distribution instead of replacing it by a
 worst-case value. It recovers the existing five four-toggle caps. The
-bound does not extend to `C≤j+1` for arbitrary larger `r`; the relaxed
+full-set calculation alone cannot prove `C≤j+1` for larger `r`. The relaxed
 profile `(r,j,a,C)=(8,3,4,5)` satisfies both scalar inequalities. The
 replay checked 6,399 parameter profiles for `4≤r≤12`, `2≤j≤80`, and
 all `a`. This is an exact check of the integer rearrangement; the proof
@@ -580,21 +580,20 @@ with 19,016 additional representative colorings. It reported 4,392 graph-only
 Hall trees, 253,612 cut-count comparisons, 1,403 actual tree witnesses and
 526 critical deletions preserved. No Lean promotion occurred.
 
-R61 passed and started a second partial profile. The first profile now covers
-5,456,304/8,706,744 configurations, with 12,166 further representative
-colorings; it checked 386 exact partition queries and 164 actual tree
-witnesses. The new profile has 1,600,128/8,706,744 configurations and 12,166
-representative colorings checked, plus 164 actual tree witnesses among its
-partial Hall run. These are exact partial Python checks under the existing
-premises, not full-profile coverage or Lean certification.
+R61 added 1,600,128 configurations to the same `(3,3,3)` profile,
+bringing coverage to 5,456,304 of 8,706,744. It checked 12,166 additional
+representative colorings, 386 partition queries and 164 actual tree witnesses.
 
-R63 completed the `(3,3,3)` profile: all 8,706,744 configurations are now
-covered. Across the R62–R63 continuation, 29,366 additional representative
-colorings were reported; the final actual-free-palette stage verified 164
-catalog witnesses, with 72 critical deletions preserved. The cumulative
-order-twelve quintic coverage is now 20/21 profiles. This is exact Python
-coverage under the script's premises, not Lean certification; one quintic
-profile and later full-verifier phases remain.
+R62 and R63 added 55,218 and 29,366 representative colorings respectively.
+R63 completed all 8,706,744 configurations of `(3,3,3)`, reaching 20/21
+profiles. The final free-palette stage retained 164 witnesses and 72
+critical deletions.
+
+R64 completed the remaining order-twelve profile `(4,4,4,4)`. The ledger
+checked by verify_hall_joint_packing before R66 records 21/21 profiles,
+21,870,767 configurations, 279,761,455,120 labeled instances and 1,195,835
+representative colorings. This exact Python coverage assumes the stated
+Vizing premises.
 
 R66 passed into the next order-thirteen quintic phase: 12/29 profiles are
 complete, with 592,121 cumulative configurations and 29,924 verified
@@ -655,3 +654,72 @@ representative colorings and 204 independent Burnside counts. Cumulative
 coverage is now 17/29 quintic profiles and 20,839,342 configurations. This is
 conditional exact Python coverage; no Lean promotion occurred, and the next
 profile is in progress.
+
+OpenAI Codex. R78 completed the order-thirteen profile `(3,3,3,3,4)`.
+Its 7,397,720 configurations split as 1,393,560 + 6,004,160, with
+16,042 + 436,118 representative colorings and 89 independent Burnside
+checks. This raises cumulative coverage to 18/29 profiles and 28,237,062
+configurations. The interrupted run emitted R78 PASS. Later stages require
+separate replay. Coverage is conditional on the Vizing premises and remains
+at the Python stage.
+
+OpenAI Codex. Direct replay of verify_quintic_r79() from verify_python.py
+exited zero. Six strata of (3,4,4,4,4,4) cover 2,744,570 of 13,867,046
+configurations. The checker verified 579,772 representative colorings and
+1,929 Burnside counts against the ledger. Order thirteen now has 30,981,632
+cumulative configurations and 18/29 completed profiles in this replay.
+This is conditional Python evidence under the existing Vizing premises.
+The cumulative verifier was interrupted after R78 and no Lean audit ran.
+
+OpenAI Codex. Direct verify_quintic_r80() exited zero with 3,899,976
+additional configurations, 659,863 representative colorings and 2,010
+independent Burnside counts. The current profile is at 6,644,546 of
+13,867,046 and the cumulative order-thirteen total is 34,881,608 across
+18 completed profiles and this partial profile. Python coverage continues
+to assume the Vizing premises.
+
+OrbitCoverage.lean proves that a list of verified representatives suffices
+for an action-invariant property if no two indices give equivalent objects
+and the fixed-point sum equals the group order times the list length.
+The proof uses Burnside's lemma and a bijection onto the orbit quotient.
+Lean 4.37.0-rc1 checked orbit_coverage with warnings fatal and only propext,
+Classical.choice, Quot.sound. Concrete actions, counts, distinctness and
+colorings from the Python run have not been instantiated in Lean.
+GitHub publication pending after remote 9db1031.
+
+### Corrected hereditary toggle bound (OpenAI Codex)
+
+For an odd shore of order k all four-toggle subsets obey the same
+table. Hence C≤j+1 for every family of at least five toggles. The
+earlier (8,3,4,5) example fails already on the four outside toggles,
+which force C≤2. The possible four-toggle exception remains open.
+See multiple_toggles.md. Lean 4.37.0-rc1 checked hereditary_cap and
+incidence_cap in ToggleSubsets.lean with warnings fatal and only the
+standard axioms. These are implications from scalar assumptions.
+The graph reductions remain informal. Exact Python toggle_subsets.py
+tested 43,529 profiles through r=32 and j=80. Subset closure improved
+34,175 raw bounds. Counting at most two incidences per cut edge then
+improved 12,616 closed bounds. Pending publication after 9db1031.
+
+OpenAI Codex. Targeted verify_quintic_r81() finished with exit 0 and
+R81 PASS. All four strata matched the expected ledger, adding 7,222,500
+configurations, 1,400,075 representative colorings and 4,660 independent
+Burnside counts. The profile (3,4,4,4,4,4) now covers 13,867,046 of
+13,867,046. Cumulative replay through R81 gives 42,104,108 configurations
+and 19/29 complete profiles. Conditional on the Vizing premises, Python
+only. The historical 243 Lean targets are unchanged. Next replay R82.
+
+OpenAI Codex. Targeted R82 and R83 Python verifiers both exited 0.
+R82 counted 36,583,088 configurations in seven strata and 5,733,682
+representatives with 1,343 Burnside counts. Of these it verified
+425,682 configurations by 9,516 representative colorings in 13 blocks.
+R83 added 1,427,433 by 28,572 colorings in 40 blocks. Combined profile
+coverage is 1,853,115 of 36,583,088 and cumulative coverage 43,957,223,
+still 19/29 profiles. Conditional on the same premises. Census counts
+do not establish colorability. No Lean change. GitHub still at 9db1031.
+
+OpenAI Codex. R84 targeted Python verification exited 0. It completed
+92/92 triangle blocks with 52 new Burnside blocks, 212,582 verified
+representative colorings and 4,743,612 configurations. The profile now
+covers 6,596,727 of 36,583,088 with cumulative 48,700,835. The same
+Vizing premises apply. No new Lean check or GitHub publication.

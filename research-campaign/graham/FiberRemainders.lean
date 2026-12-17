@@ -1,0 +1,294 @@
+import LinearDemands
+
+/- OpenAI Codex. Remainder obstructions for mixed-layer supplies. -/
+namespace Pebbling
+open SimpleGraph Finset
+variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
+  {G : SimpleGraph V} {H : SimpleGraph I} {p q : ℕ}
+
+omit [DecidableEq V] in
+private theorem split_mass (C : Config V) (a : ℕ) (h : a ≤ ∑ v, C v) :
+    ∃ A B : Config V, A + B = C ∧ ∑ v, A v = a := by
+  classical
+  induction a with
+  | zero => exact ⟨0,C,by simp⟩
+  | succ a ih =>
+    obtain ⟨A,B,e,ha⟩ := ih (by omega)
+    obtain ⟨x,hx⟩ : ∃ x, 0 < B x := by
+      by_contra! hn
+      have bz : B = 0 := funext fun x => Nat.eq_zero_of_le_zero (hn x)
+      rw [bz,add_zero] at e
+      subst C
+      omega
+    refine ⟨A + pile x 1, Function.update B x (B x - 1), ?_, ?_⟩
+    · rw [← e]
+      funext y
+      by_cases hy : y = x
+      · subst y
+        simp [pile]
+        omega
+      · simp [pile,hy]
+    · simp [sum_add_distrib, pile,ha]
+
+theorem Sufficient.packets (hg : Sufficient G p) (r : V)
+    (d : ℕ) (C : Config V) (h : p*d ≤ ∑ v, C v) : Produces G C (pile r d) := by
+  induction d generalizing C with
+  | zero => exact Produces.of_le (fun x => by simp [pile])
+  | succ d ih =>
+    rw [Nat.mul_succ] at h
+    obtain ⟨A,B,e,ha⟩ := split_mass C p (by omega)
+    subst C
+    have hb : p*d ≤ ∑ v, B v := by
+      simp only [Pi.add_apply, sum_add_distrib, ha] at h
+      omega
+    have eq : pile r 1 + pile r d = pile r (d+1) := by
+      funext x
+      by_cases hx : x = r <;> simp [pile,hx,Nat.add_comm]
+    rw [← eq]
+    exact (hg A ha.ge r).add (ih B hb)
+
+def adjustedMass (C : Config (V × I)) (r : V) (p : ℕ) (i : I) :=
+  (∑ x, C (x,i)) + (p-1)*C (r,i)
+
+theorem unsolved_remainder (hg : Sufficient G p) (hh : Sufficient H q)
+    (hp : 1 ≤ p) (C : Config (V × I)) (r : V) (t : I)
+    (mass : p*q ≤ ∑ i, ∑ x, C (x,i)) (bad : ¬Solvable (G □ H) C (r,t)) :
+    p + (p-1)*(∑ i, C (r,i)) ≤ ∑ i, adjustedMass C r p i % p := by
+  let stock : Config I := fun i => adjustedMass C r p i / p
+  have small : (∑ i, stock i) < q := by
+    by_contra! enough
+    apply bad
+    apply independent_fiber_delivery C stock _ (hh stock enough t)
+    intro i
+    apply linear_root_credit (cost := p) (offset := 0) _ hp
+    · intro d D hd
+      exact hg.packets r d D (by simpa using hd)
+    · rw [Nat.add_zero]
+      exact Nat.mul_div_le _ _
+  have bound := Nat.mul_le_mul_left p (Nat.succ_le_of_lt small)
+  rw [Nat.mul_succ] at bound
+  have eq : (∑ i, adjustedMass C r p i % p) + p*(∑ i, stock i) =
+      (∑ i, ∑ x, C (x,i)) + (p-1)*(∑ i, C (r,i)) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => Nat.mod_add_div _ _
+  omega
+
+#print axioms unsolved_remainder
+
+/-- Even the layers that leave a nonzero remainder must outnumber the
+pebbles in the target column by at least two. -/
+theorem unsolved_active_layers (hg : Sufficient G p) (hh : Sufficient H q)
+    (hp : 1 ≤ p) (C : Config (V × I)) (r : V) (t : I)
+    (mass : p*q ≤ ∑ i, ∑ x, C (x,i)) (bad : ¬Solvable (G □ H) C (r,t)) :
+    (∑ i, C (r,i)) + 2 ≤ (univ.filter (fun i => adjustedMass C r p i % p ≠ 0)).card := by
+  let s := univ.filter (fun i => adjustedMass C r p i % p ≠ 0)
+  have h := unsolved_remainder hg hh hp C r t mass bad
+  have hu : (∑ i, adjustedMass C r p i % p) ≤ (p-1)*s.card := by
+    calc
+      _ = ∑ i ∈ s, adjustedMass C r p i % p := by
+        symm
+        apply sum_subset (filter_subset _ _)
+        intro i hi hn
+        simpa [s,hi] using hn
+      _ ≤ ∑ _i ∈ s, (p-1) := by
+        apply sum_le_sum
+        intro i _
+        have := Nat.mod_lt (adjustedMass C r p i) hp
+        omega
+      _ = _ := by simp [Nat.mul_comm]
+  change (∑ i, C (r,i)) + 2 ≤ s.card
+  by_contra! hn
+  have hb := Nat.mul_le_mul_left (p-1)
+    (show s.card ≤ (∑ i, C (r,i)) + 1 by omega)
+  rw [Nat.mul_succ] at hb
+  omega
+
+#print axioms unsolved_active_layers
+
+/-- Any legal partial deliveries to the target column must leave enough
+waste in the remaining layers to offset the packets already delivered. -/
+theorem unsolved_partial_budget (hg : Sufficient G p) (hh : Sufficient H q)
+    (C : Config (V × I)) (r : V) (t : I) (B : I → Config V) (k : Config I)
+    (plan : Produces (G □ H) C (fun z => B z.2 z.1 + pile r (k z.2) z.1))
+    (bad : ¬Solvable (G □ H) C (r,t)) :
+    p + p * (∑ i, k i) + (∑ i, ∑ x, B i x) ≤
+      p*q + ∑ i, (∑ x, B i x) % p := by
+  let m := fun i => ∑ x, B i x
+  let stock : Config I := fun i => m i / p + k i
+  have small : (∑ i, stock i) < q := by
+    by_contra! enough
+    apply bad
+    apply plan.trans
+    apply independent_fiber_delivery _ stock _ (hh stock enough t)
+    intro i
+    have hb := hg.packets r (m i / p) (B i) (Nat.mul_div_le _ _)
+    have eq : pile r (stock i) = pile r (m i / p) + pile r (k i) := by
+      funext x
+      by_cases hx : x = r <;> simp [pile,stock,hx]
+    rw [eq]
+    exact hb.add (Produces.of_le le_rfl)
+  have bound := Nat.mul_le_mul_left p (Nat.succ_le_of_lt small)
+  simp only [stock, sum_add_distrib, Nat.mul_succ, Nat.mul_add] at bound
+  have eq : (∑ i, m i % p) + p * (∑ i, m i / p) = ∑ i, m i := by
+    rw [Finset.mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => Nat.mod_add_div _ _
+  change p + p * (∑ i, k i) + (∑ i, m i) ≤ p*q + ∑ i, m i % p
+  omega
+
+#print axioms unsolved_partial_budget
+
+omit [Fintype V] in
+private theorem walk_batch {x r : V} (w : G.Walk x r) (n : ℕ) :
+    Produces G (pile x (2^w.length*n)) (pile r n) := by
+  induction w with
+  | @nil u => simpa using (Produces.of_le (G := G) (le_refl (pile u n)))
+  | cons e w ih =>
+    rw [Walk.length_cons, pow_succ', Nat.mul_assoc]
+    exact (Produces.pairs e _).trans ih
+
+/-- Reserve disjoint stacks along arbitrary walks. The savings on all these
+packets must fit in the total layer remainder allowance. -/
+theorem unsolved_walk_savings (hg : Sufficient G p) (hh : Sufficient H q)
+    (C : Config (V × I)) (r : V) (t : I) (w : ∀ x, G.Walk x r)
+    (k : I → V → ℕ) (fit : ∀ i x, 2^(w x).length * k i x ≤ C (x,i))
+    (mass : p*q ≤ ∑ i, ∑ x, C (x,i)) (bad : ¬Solvable (G □ H) C (r,t)) :
+    p + p * (∑ i, ∑ x, k i x) ≤
+      (∑ i, ∑ x, 2^(w x).length * k i x) + Fintype.card I * (p-1) := by
+  let a := fun i x => 2^(w x).length * k i x
+  let B := fun i x => C (x,i) - a i x
+  let K := fun i => ∑ x, k i x
+  have plan : Produces (G □ H) C (fun z => B z.2 z.1 + pile r (K z.2) z.1) := by
+    have h := Produces.sum univ
+      (fun i => layer i (fun x => C (x,i)))
+      (fun i => layer i (B i + pile r (K i))) (G := G □ H) (by
+        intro i _
+        apply Produces.layer
+        have h1 := Produces.sum univ (fun x => pile x (a i x))
+          (fun x => pile r (k i x)) (fun x _ => walk_batch (w x) (k i x))
+        have he : B i + (∑ x, pile x (a i x)) = fun x => C (x,i) := by
+          funext x
+          simp [pile,B,a,Nat.sub_add_cancel (fit i x)]
+        have hd : (∑ x, pile r (k i x)) = pile r (K i) := by
+          funext x
+          by_cases hx : x = r <;> simp [pile,K,hx]
+        rw [hd] at h1
+        rw [← he]
+        exact (Produces.of_le le_rfl).add h1)
+    have src : (∑ i, layer i (fun x => C (x,i))) = C := by
+      funext z
+      simp [layer]
+    have dst : (∑ i, layer i (B i + pile r (K i))) =
+        fun z : V × I => B z.2 z.1 + pile r (K z.2) z.1 := by
+      funext z
+      simp [layer]
+    rwa [src,dst] at h
+  have h := unsolved_partial_budget hg hh C r t B K plan bad
+  have total : (∑ i, ∑ x, B i x) + (∑ i, ∑ x, a i x) = ∑ i, ∑ x, C (x,i) := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    rw [← sum_add_distrib]
+    exact sum_congr rfl fun x _ => Nat.sub_add_cancel (fit i x)
+  have waste : (∑ i, (∑ x, B i x) % p) ≤ Fintype.card I * (p-1) := by
+    have hp : 0 < p := by
+      by_contra! hn
+      apply bad
+      apply independent_fiber_delivery C (fun _ => q) _ (hh _ _ t)
+      · intro i
+        exact hg.packets r q _ (by simp [Nat.eq_zero_of_le_zero hn])
+      · exact single_le_sum (f := fun _ => q) (fun _ _ => Nat.zero_le _) (mem_univ t)
+    simpa using (sum_le_sum (s := univ) (f := fun i => (∑ x, B i x) % p)
+      (g := fun _ => p-1) (fun i _ => Nat.le_sub_one_of_lt (Nat.mod_lt _ hp)))
+  change p + p * (∑ i, K i) ≤ (∑ i, ∑ x, a i x) + Fintype.card I * (p-1)
+  omega
+
+#print axioms unsolved_walk_savings
+
+theorem unsolved_half_cost (hg : Sufficient G p) (hh : Sufficient H q)
+    (hp : 0 < p) (C : Config (V × I)) (r : V) (t : I) (w : ∀ x, G.Walk x r)
+    (k : I → V → ℕ) (fit : ∀ i x, 2^(w x).length * k i x ≤ C (x,i))
+    (cheap : ∀ i x, 0 < k i x → 2 * 2^(w x).length ≤ p)
+    (mass : p*q ≤ ∑ i, ∑ x, C (x,i)) (bad : ¬Solvable (G □ H) C (r,t)) :
+    (∑ i, ∑ x, k i x) + 2 < 2 * Fintype.card I := by
+  have h := unsolved_walk_savings hg hh C r t w k fit mass bad
+  have hcost : 2 * (∑ i, ∑ x, 2^(w x).length * k i x) ≤
+      p * (∑ i, ∑ x, k i x) := by
+    simp only [mul_sum]
+    refine sum_le_sum fun i _ => sum_le_sum fun x _ => ?_
+    by_cases hx : k i x = 0
+    · simp [hx]
+    rw [← Nat.mul_assoc]
+    exact Nat.mul_le_mul_right _ (cheap i x (Nat.pos_of_ne_zero hx))
+  have hc : 0 < Fintype.card I := Fintype.card_pos_iff.mpr ⟨t⟩
+  have hs := Nat.mul_lt_mul_of_pos_left (show p-1 < p by omega) hc
+  rw [Nat.mul_comm (Fintype.card I) p] at hs
+  by_contra! hn
+  have hb := Nat.mul_le_mul_left p hn
+  rw [Nat.mul_add, ← Nat.mul_assoc p 2, Nat.mul_comm p 2, Nat.mul_assoc] at hb
+  omega
+
+#print axioms unsolved_half_cost
+
+/-- Compress toward any layer. Even a partial delivery retaining a sufficient
+residual supply there would solve the original clique product. -/
+theorem unsolved_compressed_residual (hg : Sufficient G p)
+    (C : Config (V × I)) (r : V) (t i : I)
+    (bad : ¬Solvable (withClique G I) C (r,t))
+    (R : Config V) (h : Produces G (compressed C i) (pile r 1 + R)) :
+    (∑ x, R x) < p := by
+  by_contra! enough
+  have two : Produces G (compressed C i) (pile r 2) := by
+    have eq : pile r 1 + pile r 1 = pile r 2 := by
+      funext x
+      by_cases hx : x = r <;> simp [pile,hx]
+    rw [← eq]
+    exact h.trans ((Produces.of_le le_rfl).add (hg R enough r))
+  apply bad
+  apply (compress_legal G C i).trans
+  have h2 := two.layer (⊤ : SimpleGraph I) i
+  rw [layer_pile] at h2
+  apply h2.trans
+  by_cases hi : i = t
+  · subst i
+    apply Produces.of_le
+    intro z
+    by_cases hz : z = (r,t) <;> simp [pile,hz]
+  exact Produces.move (boxProd_adj_right.mpr ((top_adj i t).mpr hi))
+
+theorem unsolved_compressed_cost (hg : Sufficient G p)
+    (C : Config (V × I)) (r : V) (t i : I)
+    (bad : ¬Solvable (withClique G I) C (r,t))
+    (A : Config V) (ha : A ≤ compressed C i) (sol : Solvable G A r) :
+    (∑ x, compressed C i x) < p + ∑ x, A x := by
+  let R := fun x => compressed C i x - A x
+  have eq : A + R = compressed C i := by
+    funext x
+    exact Nat.add_sub_of_le (ha x)
+  have h := unsolved_compressed_residual hg C r t i bad R (by
+    rw [← eq]
+    exact sol.add (Produces.of_le le_rfl))
+  rw [← eq]
+  simp only [Pi.add_apply,sum_add_distrib]
+  omega
+
+#print axioms unsolved_compressed_residual
+#print axioms unsolved_compressed_cost
+
+/-- The price of any successful subconfiguration after backward compression
+must exceed p minus the rounded-up half mass on the target side. -/
+theorem prism_backward_price (hg : Sufficient G p)
+    (C : Config (V × Bool)) (r : V)
+    (mass : 2*p ≤ ∑ x, (C (x,false) + C (x,true)))
+    (bad : ¬Solvable (withClique G Bool) C (r,false))
+    (A : Config V) (ha : A ≤ compressed C true) (sol : Solvable G A r) :
+    p < (∑ x, A x) + ∑ x, (C (x,false)+1)/2 := by
+  have h := unsolved_compressed_cost hg C r false true bad A ha sol
+  have eq : (∑ x, (C (x,false) + C (x,true))) =
+      (∑ x, compressed C true x) + ∑ x, (C (x,false)+1)/2 := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun x _ => ?_
+    simp [compressed,sent]
+    omega
+  omega
+
+#print axioms prism_backward_price
+end Pebbling

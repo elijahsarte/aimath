@@ -1181,3 +1181,185 @@ transpose-compatible pairs; every pair passed, so the filter gave no
 exclusions. This is a Python-exact necessary condition only, not a global
 sign-matrix construction or determinant proof. The star-8 graph-level exact
 replay remains active without a completion count.
+
+### Third moments and global Gram equations at 28 edges
+
+OpenAI Codex. Run `python3 -B -X utf8 research-campaign/hadamard/joint_cubic.py`.
+The exact Python replay exited 0 on all 54 pairs in both orientations.
+The counts include both orientations even when transposition repeats a case.
+The interrupted star-8 search has no recovered completion count.
+
+In a column class of width n, let z_i(k) be the sign sum down row class i
+in column k. For three distinct classes i,h,l, summing z_i(k)z_h(k)z_l(k)
+over k also sums the entrywise triple products of the restricted rows over
+all row triples with one row from each class. Given three row sums x,y,z,
+the possible sums of their entrywise product are the union of I_n(d,z)
+over d in I_n(x,y), with I the pair inner-product support in
+`joint_crossgram.py`. Indeed, all intermediate product vectors of sum d
+are equivalent by permuting columns, and the third vector can be chosen
+after that permutation. Exhaustive checks over every sign triple of lengths
+0 through 5 confirmed the formula. Relaxing dependence between row triples,
+each triple contributes independently to a repeated sumset. Intersecting
+this with the forward column products narrowed 2,170 of 101,894 cubic
+domains. Every intersection was nonempty.
+
+For each row-class pair i,h (allowing equality), sum the earlier cross-Gram
+block supports over all column classes. The result must contain
+4L_ih - s_i s_h + 24 s_i [i=h] by the prescribed class Gram matrix.
+Each candidate block contribution v must also allow the other blocks to
+sum to that target minus v. All 5,264 equations passed, but this restriction
+removed 2,850 values across 576 block domains. The cubic and quadratic
+screens were evaluated separately. Neither excludes any of the 54 pairs.
+Simultaneous realization by shared column choices remains open. These
+checks establish necessary conditions only and have no Lean promotion.
+
+### Fixed-point Gram elimination at 28 edges
+
+OpenAI Codex. Run `python3 -B -X utf8 research-campaign/hadamard/joint_gram_prune.py`.
+This exact Python screen rules out pair 52 (zero-based in `collision.cross()`)
+conditional on the existing class Gram and `lift28.check` premises. That pair
+had previously passed the aggregate-total relaxation. Of the 53 surviving
+pairs, 46 lost options and seven stayed unchanged. Counting each vector once
+per class and orientation in these survivors, 73,786 options fell to 65,734.
+Pair 7 needed two rounds of deletion. Pair 52 fell from 69 options per side
+to 55 per side, then failed the reverse equation for classes 0 and 5.
+The forward product sums alone without reverse block restrictions left pair
+52 unchanged in a separate exploratory check.
+
+For each Gram equation, intersect forward product sums in each block with
+the reverse pair-inner-product relaxation. Use prefix and suffix sums to find
+all block contributions compatible with the target. Fix one vector in a
+block of width n. Its product must extend to such a contribution using n−1
+independently repeated choices, including possible repetitions of the fixed
+vector. The helper was checked against explicit ordered tuples on four small
+supports through multiplicity four. Delete the entire vector on failure.
+By induction every true realization retains all its vectors after every
+deletion, so alternating both orientations is safe. Termination follows
+from strict decrease in total list size on changing rounds. This provides
+a necessary-condition exclusion only. No determinant conclusion or Lean
+promotion follows. The other 53 pairs still require joint consistency.
+
+### Independent directional and individual-row exclusions
+
+OpenAI Codex. For the 54 one-center pairs, gram_directions.py checked the
+squared norms of signed sums of two through four row classes, up to overall
+sign, in both orientations until rejection. Only pair 52 failed. On its
+forward side use class coefficients (0,1,0,0,0,-1,1). The prescribed Gram
+matrix gives 303. Squaring each candidate dot product gives domains
+{25,49}, {1}, {25,49}, {1}, {1}, {9,25}, {121} of multiplicities
+3,11,1,3,3,1,1. The total is 247+24a+16b for 0≤a≤4 and b in {0,1}.
+Neither 56 nor 40 is divisible by 24. The full Python sweep exited zero
+and the separately added witness52() replay independently checked the
+domains and all ten totals. Direction52.lean verifies just the resulting
+arithmetic exclusion in Lean 4.37.0-rc1 with warnings fatal and axioms
+propext, Classical.choice, Quot.sound. Input generation remains in Python.
+
+For a row x in class i fix a reverse option w. In block j of width n
+exactly (n+σ w_j)/2 entries have sign σ. In those positions a forward
+option z requires |z_i−σ|≤s_i−1. For each class h sum σ z_h over all
+positions, allowing repeats independently. By the prescribed row Gram
+matrix the sum is 24[i=h]−s_h+4d_h, where d_h counts x's neighbors in h.
+Class totals bound d_h between L_ih−(s_i−1)(s_h−[i=h]) and L_ih, with
+the ordinary simple graph bounds as well. The d_h must sum to the common
+degree of class i. These relaxations retain every realization, so deletion
+of failed w and iteration on both sides are valid.
+
+The exact Python run of row_neighbors.py exited zero, eliminating indices
+0,7,11,22,39,40,41,44,45,48,49,50,51. Pair 52 passed this separate test.
+The union leaves 40 pairs for these two screens. These are alternative
+certificates within the one-center case already treated by graphs28.py.
+The two-center 27-edge star-8 computation was interrupted without a final
+count. Its prefilter alone gives no graph exclusion. Publication pending.
+
+### Restartable two-center 27-edge replay
+
+OpenAI Codex. Run `python3 -B research-campaign/hadamard/star8_ranges.py 0 8`.
+The ordered catalog of 3,403 shapes has SHA-256
+8f6979d7c00b4daa1b8a96bf88548dc965962f54e36aa9005aca3c4f653287fd
+on its ASCII Python representation. The range wrapper selects a half-open
+slice of this catalog and calls the original run with isolate-kernel pruning
+and the compiled integer pivot screen. On [0,8) all eight shapes had duals
+and used the nullity screen. The exact Python run exited zero with 14,828
+walk refinements, 10,900 graphical, 579,709 graphs and 5,746 exact checks,
+with zero survivors. Only this range completed. A digest assertion was
+added after this run to prevent combining counts across changed catalogs.
+
+OpenAI Codex. The digest-checked replay [8,16) exited zero. All eight
+shapes used the nullity screen. Counts were 6,580 walk refinements,
+5,469 graphical, 282,551 generated graphs and 3,063 exact checks with
+zero survivors. Combined [0,16) covers 862,260 generated graphs and 8,809
+exact checks. Shapes [16,3403) remain pending on this two-center star.
+
+### Sharp alternating completion bound (OpenAI Codex)
+
+Over F₂ let P=[A B] be the first i completed rows, with A square.
+Write r=rank P and s=rank A. The first i columns span an r-dimensional
+space whose projection onto the first i coordinates has rank s. Hence
+the full image has at least r−s dimensions in the kernel of projection
+and projects onto r dimensions. Its rank is at least 2r−s.
+This is sharp absent further constraints. Split A into a nonsingular
+s-block and its radical, then eliminate couplings of the nonsingular
+block by simultaneous row and column operations. The remaining cross
+block has rank r−s. The free alternating bottom block can be chosen to
+be zero after elimination, giving exactly 2(r−s) remaining rank.
+
+With lowest-bit elimination, s counts pivots below i. The optional
+--symmetric-bound test uses this fact. Exact Python symmetric_prefix.py
+checked all 89,463 distinct prefixes through order six against exhaustive
+completion minima, improving the even-rounded r bound 4,332 times.
+isolate_nullity.py passed 1,098 graph tests and 3,429 profile/bound tests.
+The [8,16) replay with this flag reproduced every count above. No new
+shape coverage or Lean claim. Local checkpoint pending GitHub write access.
+
+### Class indicator refinement (OpenAI Codex)
+
+Let U be generated by the completed coordinate vectors and the indicators
+of all vertex classes. The adjacency images of the indicators are known
+from prescribed neighbor counts modulo two. Choose a basis starting
+with a basis of U and use congruence. The same proof gives sharp rank
+2r−s among alternating completions with these images, where r is the
+dimension of the image of U and s is the restricted form rank. Dependent
+generators do not affect these ranks. Exact degree constraints may
+increase the minimum. With low pivots, restriction to the completed
+coordinates accounts for every pivot below i. The kernel of this
+projection has the tail pivots as basis. Its restriction to the remaining
+generators has rank equal to the rank of the class parity vectors of
+those tail pivots. This yields s in graphs28.py with --group-bound.
+
+Exact Python group_prefix.py tested balanced two-class splits for orders
+2 through 6. Of 140,230 distinct prefix/image keys, 27,855 gave stronger
+bounds than the bare symmetric test and 6,684 beat the all-ones degree
+parity test. Every bound equaled the exhaustive constrained minimum.
+isolate_nullity.py again passed all 3,429 comparisons with the new mode.
+The digest-checked [16,24) run with --group-bound passed with 3,136 walks,
+2,326 graphical, 86,611 graphs and 2,397 exact checks, no survivors.
+Combined [0,24) gives 948,871 graphs and 11,206 checks. Remaining
+[24,3403) unresolved. No Lean or publication claim.
+
+### Degree saturation and finer indicators (OpenAI Codex)
+
+The optional `--forced-rank` mode of star8_ranges.py strengthens the class
+indicator test. First subtract known edges from each vertex's prescribed
+counts into each class. Reject impossible counts. Zero or full residual
+counts force all corresponding undecided edges absent or present. Repeat
+until stable. Within a class, identify vertices that share any undecided
+neighbor and take the equivalence closure. For each resulting part P and
+row v, either all entries into P are known, or every undecided entry of v
+in that class lies in P by construction. Thus the number of neighbors in P
+is known in either case. Every completed vertex lies in a singleton part.
+The enlarged indicator span contains the previous span, so applying the
+alternating completion bound to these images can only increase the lower
+bound. Every feasible graph survives the forcing step and supplies those
+images. After forcing, the bound may still underestimate the minimum
+subject to the exact integer constraints.
+
+Exact Python `python3 -B forced_prefix.py` enumerated all graphs at orders
+2 through 6 with balanced two-class splits. Grouping by prefix and full
+class demands gave 218,818 distinct keys. The new bound was at least the
+class bound and at most the true minimum for every key, strictly improving
+42,383 keys and attaining the exact minimum on 217,290. The order-six
+counts alone were 212,480 / 41,709 / 210,978. `python3 -B isolate_nullity.py`
+passed 1,098 graph tests and 3,429 profile/rank comparisons, including the
+new mode against unfiltered enumeration. This Python result adds no star
+range coverage or Lean theorem. Recomputing saturation at each prefix may
+cost more than the branches saved, so the flag remains optional.

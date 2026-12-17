@@ -1563,3 +1563,101 @@ The next isolated exact call `finite_degree(11,15)` exited 0 at `nice 19`:
 check only; it adds no coverage claim for intervening or later degrees and
 does not complete p=11. Reproduce from the Goldman directory with
 `python3 -X utf8 -c 'from mobius_five_valent import finite_degree; print(finite_degree(11,15))'`.
+
+### Simultaneous integer-degree covers for p=11 and p=12
+
+OpenAI Codex. The new `mobius_simultaneous.py` shares a single dyadic cover
+across each range of integer m. For degree d the monic slope polynomial is
+P(x) = Σ (-1)^k binom(d,k) b_k x^(d-k), with b_k as in
+`mobius_five_valent.finite_degree`. The checker counts the trailing zero
+coefficients in descending order to extract the exact multiplicity at zero.
+For each remaining root it certifies a distinct positive interval with opposite
+endpoint signs or an exact positive rational zero. The total multiplicity
+equals d. The previous degree's root estimates only suggest separators.
+Every sign is checked afresh by integer Horner evaluation after positive
+rescaling by a common denominator and 2^(25d).
+
+On each common rectangle, use the minimum lower endpoint and maximum upper
+endpoint of each ordered slope across the whole degree range. Take the
+minimum real-part lower bound among all m that the existing geometric tests
+do not exclude. These intervals contain each admissible factor's inputs.
+The existing sign-sensitive norm bound thus applies simultaneously. The
+upper majorant uses coordinatewise maxima of nonnegative coefficients on
+the nonnegative box, and omitted allowance terms are nonnegative. Starting
+at the largest cap in the range includes every individual starting box.
+
+Run `nice -n 15 python3 -B -X utf8 mobius_simultaneous.py` here. It exited 0.
+For cuts 2, p, 16, 23, 30, 40, 60, split (upper endpoints excluded), leaf
+counts were 9,9,19,32,47,62,68 at p=11 and 10,7,17,23,43,58,68 at p=12.
+This gives 246 and 226 leaves respectively, each with maximum depth 9.
+Independent reruns of `mobius_five_valent.uniform_degree_tail(p, split)`
+returned (538,16) at (11,100) and (373,15) at (12,120). Thus every integer
+m≥2 is covered for both implemented phase checks. This supersedes the
+earlier finite-prefix limitation. The evidence is exact Python arithmetic.
+The analytic reduction to the Goldman problem requires separate justification,
+and these new covers have no Lean certification.
+
+### Simultaneous first-row phase comparison beyond p=12
+
+OpenAI Codex. Run `nice -n 15 python3 -B -X utf8 mobius_simultaneous_range.py`
+here. Each split is 10p. The finite cover uses the sorted distinct cuts
+2, 8, 12, p, 16, 20, 24, 30, 40, 60, 10p with each upper endpoint excluded.
+An initial attempt at p=14 with m=2..13 grouped together hit the depth-30
+limit near b=1 and w=24. Subdividing the degree range allowed tighter
+enclosures while keeping all certificate requirements.
+
+For the normalized coefficients in `mobius_five_valent.md`, the computational
+target is N_p(w) ≤ Σ D(p,k,p+1)|N_k(e)| / D(p,p,p+1), summed over 1≤k≤p.
+It omits the 3/(p+1) gain on the left used for the sufficient comparison
+in `mobius_all_valences.md`. The new computations address this stronger
+phase estimate within the same restricted Möbius family. The analytic
+reductions still require separate justification. No new Lean certification
+or unrestricted Goodman result is claimed.
+
+| p | finite leaves | finite depth | tail leaves | tail depth |
+|---|---|---|---|---|
+| 13 | 217 | 9 | 367 | 14 |
+| 14 | 192 | 9 | 370 | 14 |
+| 15 | 183 | 9 | 373 | 14 |
+| 16 | 167 | 9 | 375 | 14 |
+
+The final exact Python sweep exited 0 and covered all integer m≥2 in
+the implemented checks at each of the four valences.
+
+OpenAI Codex. PhaseRectangle.lean verifies rectangle_valid over any
+linearly ordered field. If c lies in [l,u], slope t in [a,b] with l,a
+nonnegative, x≥floor and x²+y²≥low², the squared norm of c+t(x+iy)
+is at least the maximum of zero and
+l²+a²low²+2 floor times (ub if floor is negative, la otherwise), where
+the multiplier applies only to the last term. This justifies using the
+shared slope enclosures in the exact Python search. Lean 4.37.0-rc1
+checked the file with warnings fatal and only propext, Classical.choice,
+Quot.sound. The cover generation, slope isolation and analytic reduction
+remain separate. Publication pending after remote 9db1031.
+
+### Uniform strong phase bound from coefficient descent
+
+OpenAI Codex. [The descent proof](mobius_phase_descent.md) obtains the
+first-row comparison without the first-step gain at every p≥17 for complex
+Möbius powers under the established polygon and magnitude bounds. It moves
+excess phase weights to the two preceding coefficients via the differentiated
+Möbius recurrence. A separate first-coefficient estimate covers large
+phase displacement. The prior simultaneous covers at p=11 through 16
+therefore join a uniform range. This strengthens the phase comparison
+within a family already handled by the earlier all-valence argument.
+
+The exact Python replay `nice -n 15 python3 -B -X utf8 mobius_phase_descent.py`
+exited 0. It covered p=17..77 by 553 rational boxes at depth at most 11,
+checked the scalar descent through p=413 and the direct bound through
+p=209. The higher ranges follow from the two induction arguments in the
+note. This is an informal proof with exact finite evidence. Lean
+certification and an extension beyond the restricted family remain open.
+
+OpenAI Codex. PhaseDescent.lean now proves the full finite descent
+implication over a linearly ordered field. For zero initial weights,
+the two update equations and terminal absorption imply the weighted
+comparison by telescoping d_i x_i + e_i x_(i+1). Lean 4.37.0-rc1
+passed with warnings fatal and only propext, Classical.choice and
+Quot.sound. This assumes the magnitude recurrence and does not certify
+the analytic bounds or numerical boxes. Publication pending after
+9db1031.

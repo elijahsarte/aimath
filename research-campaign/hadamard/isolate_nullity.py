@@ -73,6 +73,15 @@ def check_prefix_pruning():
                 expected = [graph for graph, rank in zip(all_graphs, ranks) if rank <= bound]
                 observed = [graph_key(graph) for graph in graphs(vals, maximum_rank=bound)]
                 assert observed == expected
+                strengthened = [graph_key(graph) for graph in graphs(
+                    vals, maximum_rank=bound, symmetric_bound=True)]
+                assert strengthened == expected
+                grouped = [graph_key(graph) for graph in graphs(
+                    vals, maximum_rank=bound, group_bound=True)]
+                assert grouped == expected
+                forced = [graph_key(graph) for graph in graphs(
+                    vals, maximum_rank=bound, forced_rank=True)]
+                assert forced == expected
                 checked += 1
     return checked
 

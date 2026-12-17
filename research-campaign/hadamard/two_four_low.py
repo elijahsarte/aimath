@@ -67,7 +67,7 @@ def shapes(m, rows, known, q, residual, surplus):
         yield types, counts
 
 
-def run(m, *, star_range=None, kernel=None, per_star=False, isolate_kernel=False):
+def run(m, *, star_range=None, kernel=None, per_star=False, isolate_kernel=False, symmetric_bound=False, group_bound=False, forced_rank=False):
     if isolate_kernel and m != 27:
         raise ValueError("the isolate kernel reduction is enabled only for the 27-edge replay")
     results = Counter()
@@ -108,7 +108,8 @@ def run(m, *, star_range=None, kernel=None, per_star=False, isolate_kernel=False
                 if not graphic(types,g):
                     continue
                 results["graphic"] += 1
-                n, checks, hits = replay(types,g,kernel,minimum_nullity=minimum_nullity)
+                n, checks, hits = replay(types,g,kernel,minimum_nullity=minimum_nullity,
+                                         symmetric_bound=symmetric_bound, group_bound=group_bound, forced_rank=forced_rank)
                 results["graphs"] += n
                 results["checks"] += checks
                 if hits:

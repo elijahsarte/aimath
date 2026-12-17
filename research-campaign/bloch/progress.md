@@ -1494,3 +1494,117 @@ Overfull and Hadamard computations.
 ### Exact pair cache provenance hardening
 
 The optional pair cache in `section_dual_residual_third.py` now binds its metadata to SHA-256 fingerprints of the residual refinement, scoring and feature source modules, including the hybrid/augmented frontier/residual pair pipeline, bridge and angular modules, and their imported numerical support modules. It also fingerprints the two JSON data files used by the conditional and radial bounds. The small `--self-test-cache` verifies Fraction-safe deterministic round-tripping, rejects a changed dependency digest, and rejects a payload modified without updating its checksum. `py_compile` and the self-test pass. No real pair export or replay was run; the cache remains unpopulated, and the joint three-row Gram search remains deferred.
+
+### Joint Gram search on the two unrefined scaled donors
+
+OpenAI Codex. Reproduce with
+`nice -n 15 python3 -B -X utf8 research-campaign/bloch/section_dual_joint_three.py`.
+Both real scaled donor records (147 and 165 active rows) passed temporary
+JSON round trips, metadata checks with 24 dependency fingerprints and
+exact score replay. No refined pair cache was populated. The optional
+`--load-pair-cache` path for a future refined pair remains untested.
+
+For the four absent rows ranked by residual correlation, write F for the
+matrix of integer feature columns, r for the integer residual, G for FᵀF
+and b for −Fᵀr. For each of the 15 nonempty supports solve the restricted
+Gram equations over the rationals when nonsingular. For a positive solution
+w extended by zero, Gw ≥ b suffices for global minimality of ‖r+Fw‖² over
+nonnegative four-vectors. Indeed the increment at v ≥ 0 is
+‖F(v−w)‖² + 2(v−w)ᵀ(Gw−b) ≥ 0 by equality on the support.
+This argument concerns only the linear residual model. The actual hybrid
+score is replayed separately at every positive center and half-center.
+
+At (81/16000,99999/100000) the ranked rows were 419,423,160,22.
+The positive center counts by size were 4,5,2,0. The support 419,423,160
+satisfied the optimality test. Of 22 hybrid trials only the singleton
+size gave a positive best gain, 242786027026023/(5·10²³) on row 419 at
+half scale. At (1/1000,99999/100000) rows 419,161,23,0 gave counts
+4,5,3,0 and 24 trials. The minimizing triple 419,161,0 at half scale
+improved the hybrid score by g with floor(10²⁰g) = 365988767469, while
+no tested singleton or pair improved that baseline. This gives a concrete
+reason to try joint directions after a stalled single-row search. Both
+endpoint price and target deficits remain strict. The Python replay with
+regression assertions exited 0. No Lean certification or comparison with
+the previous refined scores follows from these unrefined trials.
+
+### Ray and face search for the second donor
+
+OpenAI Codex. Run `nice -n 15 python3 -B -X utf8 research-campaign/bloch/section_dual_joint_ray.py`.
+On the same unrefined second donor let w be the positive Gram solution on
+(419,161,0). All scale tuples below multiply the entries of w separately.
+The exact hybrid replay exited 0 with 85 distinct scale tuples, including
+the origin. For gain g over the unrefined donor write L = floor(10²⁰g).
+
+Of 16 equal scales i/16, 1 ≤ i ≤ 16, the winner was 3/16 with
+L = 12306310694992. Three successive grids independently changed each
+scale by −h, 0, or h, retaining nonnegative values. For h = 1/8, 1/16,
+1/32 the winners were (1/16,3/16,3/16), (0,3/16,3/16) and
+(0,5/32,3/16), giving L = 12321779308355, 12328394265777 and
+12721135425534 respectively. Thus the best local point drops row 419.
+This explains why the earlier half/full comparisons cannot establish a
+need for triples. The two surviving rows use weights from the triple solve.
+
+Keeping just row 161 at this weight gives L = 6645411221985, and keeping
+just row 0 gives L = 231220468356. Subtracting both singleton upper
+bounds from the pair lower bound gives a strictly positive interaction
+greater than 5844503735191/10²⁰. The pair improves the donor by about
+1.2721·10⁻⁷. Every tested point stayed strictly below both the endpoint
+price and target. This is bounded exact Python evidence. The global
+optimum and the effect on refined donors remain open.
+
+### Formal residual certificate
+
+OpenAI Codex. Lean 4.37.0-rc1 checked ResidualGram.lean with warnings fatal
+and the pinned compiled Mathlib. For residuals R(w)=r+Fw over finite
+rational arrays, let g=FᵀR(w). If g≥0 and each w_j g_j vanishes, every
+v≥0 satisfies ‖R(w)‖²+‖R(v)−R(w)‖²≤‖R(v)‖². Thus a feasible w with this
+certificate minimizes the model and every minimizer has the same residual.
+The proof checked with propext, Classical.choice and Quot.sound. Concrete
+Gram systems and the separate hybrid score trials remain Python checks.
+GitHub publication is pending after 9db1031.
+
+### Refined pair certificates and duplicate sample rows
+
+OpenAI Codex. The real export and reload of `section_dual_residual_third.py`
+passed on both endpoints. The pairs (423,419) and (419,138) each came from
+30 pair trials and retained the earlier negative 12-trial sequential result.
+Their exact score floors after multiplication by 10²⁰ are 44860151748243887164
+and 44860137084089921740. The two cache files together occupied 52 KiB or less.
+The small recipes in `section_dual_pair_recipe.json` store 8 and 13 donor
+weight ratios, pair identifiers, factors and a digest of each full payload.
+Reconstruction verifies allowed changes on the largest 16 donor weights,
+solves the pair Gram systems, recomputes exact scores and checks payload
+digests. Both reconstructed payloads equalled the fresh exports in full.
+This certifies reproducible candidates without claiming search optimality.
+
+Run `python3 -B -X utf8 section_dual_pair_recipe.py --joint` here to reconstruct
+the witnesses in a temporary directory and repeat the joint search. To
+compare with a full search, use `section_dual_residual_third.py --export-pair-cache DIR`,
+then `section_dual_pair_recipe.py --compare-export DIR --joint`.
+In each endpoint's top four absent rows, two pairs are exact duplicates.
+The first endpoint has (276,277) and (138,139), the second (276,277) and
+(0,1). The two different features have strictly positive Gram determinant.
+Thus the four-column model has rank two. Exactly four singletons and four
+independent pairs have positive centers per endpoint. All four pairs satisfy
+the model optimality conditions. Half and full centers yield no hybrid gain.
+
+For duplicate sample rows the full tag, including sample point and direction,
+is identical. In the grouped score, two weights on such a row contribute
+their sum times that direction at the same point. Replacing two positive
+weights with their sum preserves the grouped dictionary, row count and
+all subsequent score computations. This argument concerns the grouped
+hybrid score. Rounding individual terms before summation can differ in
+the separate residual ranking.
+
+`python3 -B -X utf8 section_dual_distinct.py` verified the tags and a rational
+split/merge at each duplicate pair. It then ranked distinct new tags among
+indices 0 through 425 after removing all active tags. The negative-correlation
+pools had 271 and 275 entries. The top four were (276,138,0,298) and
+(276,0,161,208). Positive nonsingular center counts by size were (4,6,4,1)
+and (4,6,3,0). The former full support and the latter triple (276,0,161)
+satisfied the respective model optimality tests. At scales 1/16, 3/16, 1/2
+and 1, none of 112 exact hybrid trials improved either refined baseline.
+The endpoint and target deficits remained strict. These bounded Python
+checks exited 0. The concrete systems and score computations have no
+additional Lean certification. A next direction is to reweight active rows
+jointly with the new directions instead of fixing all existing coefficients.

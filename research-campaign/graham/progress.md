@@ -251,3 +251,164 @@ installed elan directory added to `PATH`, the full
 `python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
 run reached its final potential-check report with no traceback. This verifies
 the local finite certificates and harness, not the external graph proof.
+
+### Exact cost of transporting a single layer
+
+OpenAI Codex. The standalone Lean theorem
+`Pebbling.singleLayer_distance_iff` in `LayerProjection.lean` proves that
+with all supply C on layer i of G □ H, producing k at (r,j) is equivalent
+to producing 2^dist(i,j) k at r in G. H is finite and connected. G need
+not be connected. For necessity, weight layer a by 2^dist(i,a). A move
+within a layer projects to that many parallel moves in G. A move between
+layers can only discard projected supply, by the distance triangle
+inequality. Sufficiency lifts the production sequence and then transports
+the packet along a shortest walk. Thus even a sequence using arbitrary
+detours through the second factor cannot improve this single-layer cost.
+The equivalence does not settle distributed supplies.
+
+Lean 4.37.0-rc1 checked this file with -DwarningAsError=true using the
+shared compiled packages and cached Pebbling.olean from graham-research.
+The two Pebbling.lean source files have identical SHA-256
+0451a28923264da1e1fef9f49fcf433d8dcba5848550ff18b45543184ff65ba9.
+The theorem reports only propext, Classical.choice and Quot.sound.
+This targeted result is separate from the full project audit and the
+external counterexample. The interrupted sibling Python rerun has no
+recorded exit status. Publication is pending after remote 9db1031.
+
+OpenAI Codex. The stronger `singleLayer_demands_iff` permits an arbitrary
+simultaneous target D on a finite product. Starting with C on layer i,
+the exact base demand at x is Σ_j 2^dist(i,j) D(x,j). Necessity uses the
+same weighted projection. For sufficiency the base sequence is lifted,
+then its output split into one packet per target cell and the legal paths
+combined by Produces.sum. Overlap between paths is allowed. Lean 4.37.0-rc1
+rechecked both distance theorems with warnings fatal and only propext,
+Classical.choice, Quot.sound in both axiom reports.
+
+### Mixed-layer remainder obstruction
+
+OpenAI Codex. Suppose G and H have sufficient bounds p≥1 and q and a
+configuration of mass at least pq fails at (r,t). Write c_i=C(r,i),
+M_i for the mass in layer i, and A_i=M_i+(p−1)c_i. Then
+
+    Σ_i (A_i mod p) ≥ p + (p−1) Σ_i c_i.
+
+Indeed, split arbitrary supplies of size pd into d packets of size p,
+and solve them independently. Counting pebbles already at r at full credit
+gives floor(A_i/p) deliveries from layer i. The sum of these must be less
+than q, since otherwise H completes the delivery. Subtraction gives the
+bound. Each nonzero remainder contributes at most p−1. Consequently at
+least 2+Σ_i c_i layers must have a nonzero remainder. In particular a
+two-layer failure at this mass has no pebbles in the target column, and
+both layer masses are nonmultiples of p.
+
+Lean 4.37.0-rc1 checked FiberRemainders.lean with warnings fatal, importing
+the shared cached LinearDemands and its project prerequisites. Their source
+digests match the sibling Graham checkout. Both unsolved_remainder and
+unsolved_active_layers report only propext, Classical.choice, Quot.sound.
+This is a targeted proof of necessary conditions. The full project gate
+has not been rerun. Publication is pending.
+
+OpenAI Codex. The new Lean theorem unsolved_partial_budget applies after
+any legal product plan, including moves between layers. Reserve k_i
+pebbles at (r,i) and leave residual masses m_i. Failure implies
+
+    p + p Σ k_i + Σ m_i ≤ pq + Σ (m_i mod p).
+
+Indeed k_i + floor(m_i/p) packets can be collected independently at
+(r,i). Their sum must be below q. This inequality therefore holds for
+every reachable partial plan even if it discards unused pebbles. With
+initial mass pq and total mass spent S = pq − Σ m_i, any plan saving
+p Σ k_i − S more than (p−1)|I|−p over the standard packet cost guarantees
+success. The exact remainder test can be stronger. The same targeted
+Lean invocation passed for all three theorems with standard axioms only.
+
+OpenAI Codex. The prescribed aimath command
+`python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
+exited 0 on the current branch with the installed elan bin directory on
+PATH and ELAN_HOME=/workspaces/.lean-dashboard/elan. Existing certificates
+were reused. The final report verified 23,548 local potential cases and
+7,722 six-cycle placements. This covers the local Python gate. The new
+standalone Lean theorems were checked separately as described above.
+
+### Walk savings (OpenAI Codex)
+
+For mass at least pq, let k(i,x) disjoint packets of size c(x)=2^length
+follow a chosen G-walk from x to r inside layer i. The new Lean theorem
+unsolved_walk_savings shows that failure requires
+
+    p + p Σ k(i,x) ≤ Σ c(x) k(i,x) + |I|(p−1).
+
+The proof constructs the joint delivery, retaining every unused pebble,
+then applies the partial budget. If p>0 and each used packet costs at most
+p/2, unsolved_half_cost gives Σ k + 2 < 2|I|. In particular with two
+layers, two such packets suffice even in one layer, even from one stack.
+Choosing shortest paths and maximal counts tests all vertices within
+that cost cutoff. This does not bound the remaining expensive stacks.
+Lean 4.37.0-rc1 checked FiberRemainders.lean with warnings fatal, only
+propext, Classical.choice and Quot.sound. Standalone check only. GitHub
+write access remains unavailable after remote 9db1031.
+
+### Backward compression price (OpenAI Codex)
+
+Compress the clique product toward any layer i. In an unsolved position
+every plan delivering a root pebble there must leave fewer than p spare
+pebbles, since p suffice for another and the pair reaches the target.
+Thus any solvable subconfiguration A in the compression must have
+mass strictly above compressed mass minus p. For a prism with mass
+at least 2p, compress away from the target layer T. Then
+
+    |A| + Σ_x ceil(T(x)/2) > p.
+
+In particular a stack in that compression able to route to the root
+at cost at most p minus the ceiling sum suffices for success. The
+condition applies also to arbitrary cooperative solutions. Lean checked
+unsolved_compressed_residual, unsolved_compressed_cost and
+prism_backward_price in FiberRemainders.lean, warnings fatal with only
+standard axioms. No new full-project build. Publication pending.
+
+OpenAI Codex. Exact Python prism_prices.py applies the new test on
+cycles of orders 4,5,6,7 at p=4,5,8,11 respectively. It checks the
+one-root threshold by enumeration. Rotation covers every root. With
+empty target column and total 2p, write T,B for the layers and F for
+T+floor(B/2). A forward failure implies |F|<p, and the odd entries of
+B number 2(p−|F|)+|T|. Enumerating these F, the possible T≤F and the odd
+positions reconstructs every candidate once. The minimum price is one
+for an occupied root and otherwise one plus the minimum after one move.
+Indeed a cheapest solution uses every starting pebble, and tracing any
+solution backward across a first move needs at most one extra pebble.
+Unsolvable prices are capped above the total mass.
+
+The respective forward success counts were 1,277 / 19,329 / 2,042,826 /
+193,536,054. All remaining 10 / 119 / 149 / 666 cases passed backward
+price. Full direct enumeration matched through order six, with orders
+four and five retained as routine cross-checks. These are exact finite
+Python results. The method need not cover all bases. No new Lean check.
+
+### Two strategies for every cycle prism (OpenAI Codex)
+
+The small cases suggested a stronger dichotomy. At mass 2p and empty
+target column, either forward compression solves or the untouched
+opposite layer has a successful packet of cost at most p minus the
+target-layer mass. See cycle_prices.md for an informal proof for all
+cycle orders at least four. The strengthened Python assertion passed on
+orders four through seven. CyclePrices.lean checked growth, odd_base,
+even_packet and odd_packet in Lean 4.37.0-rc1 with warnings fatal and
+standard axioms. These cover the numerical deductions, including the
+boundary case in which all nonroot sites are odd. The path routing and
+cycle decomposition are informal. Next seek a weighted branching analog.
+Local commit pending publication.
+
+### Sharp support price on trees (OpenAI Codex)
+
+For an empty root, height d, H holes and k=max(0,d−H), any solvable
+tree configuration has a packet costing at most 2^d−2^(k+1)+k+2.
+The bound is attained at every feasible order, height and positive
+support. See tree_prices.md for the dependency path argument and the
+resulting two-delivery criterion. TreePrices.lean checked the arithmetic
+envelope and linear saving consequence with warnings fatal and the
+standard axioms. Exact Python tree_prices.py checked 47,475 placements
+of mass through nine on all 36 rooted tree shapes of orders two through
+six. Of 42,728 solvable placements, 5,508 attained equality. The
+construction check covered 40,425 parameter triples through order 50.
+The graph proof remains informal. The price estimate extends to inward
+solutions. General solutions may require moves not decreasing distance.

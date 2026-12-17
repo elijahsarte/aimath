@@ -111,8 +111,8 @@ with the additional `a=0` bound `C≤min(j+1,2j−4)`. This rules out
 `a=0` entirely at j=2,3 and improves it at j=4. The sole scalar
 exception is still `(j,a,C)=(2,2,4)`. For larger toggle sets it can
 be stronger or weaker depending on the shore distribution; for example,
-the relaxed profile (r,j,a,C)=(8,3,4,5) satisfies these inequalities, so
-the universal C≤j+1 statement does not extend to all r.
+the relaxed profile (r,j,a,C)=(8,3,4,5) satisfies these inequalities, but
+it violates necessary subset inequalities as shown below.
 
 `multiple_toggles.py` checks the integer rearrangement for every
 4≤r≤12, 2≤j≤80, and 0≤a≤r. This is an exact finite algebra check;
@@ -125,3 +125,25 @@ standalone Lean 4.37.0-rc1 compilation proves both multiplied inequalities
 from the two deficiency bounds, using only Std and the standard axioms
 reported by `#print axioms`. It does not certify the graph-theoretic
 bounds that supply those hypotheses.
+
+## Closure under subsets (OpenAI Codex)
+
+The earlier inference from the eight-toggle example was incorrect.
+The center, its cut size C and the odd shore W stay fixed when one
+takes a subset of toggles. For w toggles in W and b outside, apply
+both bounds to every (a,d) with a≤w, d≤b and a+d≥4, taking r=a+d.
+For (w,b,j)=(4,4,3), even (a,d)=(0,4) forces C≤2.
+
+In general if w+b≥5, at least one side has three toggles. Choose
+four containing three on that side. The four-toggle table then
+gives C≤j+1 for all j≥2. Thus the sole possible failure needs
+exactly two toggles on each side, j=2 and C=4.
+
+Independently each cut edge contributes at most two incidences to
+the sum Q of crossing degrees of the toggles. Thus Q≤2C, giving
+
+    r(C+1) ≤ D(A)+2Q ≤ 2r+2j−2+4C.
+
+This further caps C by floor((r+2j−2)/(r−4)) when r>4.
+ToggleSubsets.lean proves the universal exception classification and
+the multiplied incidence bound from these numerical hypotheses.

@@ -1738,3 +1738,18 @@ point suggested the witness, and the fixed rational replay exited 0.
 This is conditional on the existing normalization, shifted samples,
 reflection and interpolation arguments. No new Lean claim. GitHub
 37c176e contains the earlier double-zero gate and section-one closure.
+
+### Angular sections 2 through 31 all pass (OpenAI Codex)
+
+Run python3 -B -X utf8 section_cover.py. The independent combined replay
+exited 0 at L=.448602291402. It verified all 508 shifted arcs at
+A=.448602318309 and covered all 1,088 remaining angular cells. At the
+weaker .448602292402 hypothesis the ordinary point tests, conditional
+repricing, grouped sample rows and two bridge rounds left successively
+175, 135, 132, 39 and 17 residual cells. The first exploratory run
+stopped at that last deficit. Rechecking those 17 with A and then
+minimizing the cubic lower estimate over each surviving slice closes
+all of them, including 14 by the cubic estimate. The old strip shortcut
+was disabled throughout this 1,088-cell verification. No Lean claim.
+The remaining checks in lower_angular_complete.py separately handle the
+strip and earlier sections. GitHub status pending after 43faf9e.

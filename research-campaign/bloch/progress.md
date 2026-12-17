@@ -2062,3 +2062,9 @@ checks. inverse_slope_hint.py is a numerical proposal only. See
 inverse_slope_disks.md for the informal argument. The integrated
 inverse_bisect.py replay at .4497 passed all 15 residual inclusions.
 Integrated .45 replay continues. No Lean changes. Publication pending.
+
+OpenAI Codex. An eleven-disk support gives p″(θ)<1.769 uniformly,
+a one-sided improvement on 1.838257. Exact Python replay passed
+in inverse_second.py and both prior first-derivative checks passed
+unchanged with the common verifier. The discovery hints are numerical
+only. See inverse_slope_disks.md. No Lean result. Publication pending.

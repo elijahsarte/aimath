@@ -56,3 +56,21 @@ inverse_slope_hint.expand give the thirteen-sample witness. The
 exact bound is now below .408187002012, again uniformly without
 any antipodal assumption. Run python3 -B inverse_slope_disks.py
 to replay both rational calculations.
+
+## A one-sided second derivative estimate
+
+Use hₖ=−k² Rᵏ/(k+1)−Σⱼ wⱼ zⱼᵏ for the second derivative of p,
+without a sign reversal. The same cost and square-completion tests
+apply. Change the tail majorant to
+
+    (1+Σⱼ |wⱼ|/N)² Σ_{k≥N} k² xᵏ
+
+since k²/(k+1)≤k. Take a real sample with a real multiplier and
+five complex samples together with their conjugates. This avoids
+spurious imaginary residuals in the real target functional.
+inverse_second_hint.py proposes samples numerically. The exact
+check in python3 -B inverse_second.py gives p″(θ)<1.768475458794.
+This improves the one-sided curvature cap from 1.838257 used by
+moving.py. It is an upper bound only. It suffices for moving
+interpolation since the second derivatives of p are multiplied
+by nonnegative weights times squared angular velocities.

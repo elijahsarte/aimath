@@ -21,7 +21,8 @@ def mul(z,w):
     return a*c-b*d,a*d+b*c
 
 
-def verify(data):
+def verify(data,degree=1):
+    assert degree in (1,2)
     assert __debug__ and all(type(x) is int for x in data) and len(data)%4==1
     rho=Q(data[0],D)
     rows=list(zip(data[1::4],data[2::4],data[3::4],data[4::4],strict=True))
@@ -45,9 +46,16 @@ def verify(data):
             xsum+=X
             ysum+=Y
         den=D**(k+1)
-        residuals.append(Q(xsum,den)**2+(Q(k,k+1)*R**k-Q(ysum,den))**2)
+        if degree==1:
+            residuals.append(Q(xsum,den)**2+(Q(k,k+1)*R**k-Q(ysum,den))**2)
+        else:
+            residuals.append((-Q(k*k,k+1)*R**k-Q(xsum,den))**2+Q(ysum,den)**2)
     x=radius2/rho**2
-    ss=sum(g/rho**(2*k) for k,g in enumerate(residuals[1:],3))+total**2*x**N/(1-x)
+    if degree==1:
+        tail=total**2*x**N/(1-x)
+    else:
+        tail=(1+(total-1)/N)**2*x**N*(N*N/(1-x)+2*N*x/(1-x)**2+x*(1+x)/(1-x)**3)
+    ss=sum(g/rho**(2*k) for k,g in enumerate(residuals[1:],3))+tail
     C=(1-rho**2)**-2-1
     assert C>rho**4
     q2=residuals[0]
@@ -56,7 +64,7 @@ def verify(data):
     else:
         err=upper(C*(ss+q2/rho**4))
     bound=R*(cost+err)
-    print(len(rows),'disks, slope cap in trillionths',bound*10**12//1+1,flush=True)
+    print(len(rows),'disks, derivative',degree,'cap in trillionths',bound*10**12//1+1,flush=True)
     return bound
 
 

@@ -167,3 +167,14 @@ still running and its completion is unconfirmed. The next
 mathematical obstacle is order ten and the next verification
 obstacle is formalizing the graph deductions. The unrestricted
 conjecture remains open.
+
+OpenAI Codex. Confirmed `research/graham-codex` through
+`dcfff56c934b5d4a4c8e86fef8a5d1f21d26d617`. The order-ten
+local cyclic double-clique product now has a corrected active-fiber
+coverage replay through mass 15 and ceiling 7, and the scalar frontier
+has no remaining profiles. The full exact `verify_python.py` gate exited
+zero. The previously established Lean build log confirms 36 modules, 174
+named results, and source integrity. The new order-ten graph deduction is
+informal and supported by exact Python replays; no new Lean theorem was
+claimed. The unrestricted Graham conjecture and formalization of this
+graph-level reduction remain open.

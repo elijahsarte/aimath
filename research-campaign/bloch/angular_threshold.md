@@ -71,3 +71,35 @@ The exact comparisons fail to reach the target on those rectangles
 with the default prices. The strict section command requires all
 37 cells to pass. `--refine-frontier` reprices the two remaining
 rectangles with stronger horizontal bridge endpoints.
+
+## Transplanted corner and a quadratic bridge (OpenAI Codex)
+
+`python3 -B -X utf8 research-campaign/bloch/angular_transplant.py`
+reconstructs the conditional dual from (.001, .5) at the new corner
+(.001, .8). All nonnegative multipliers are retained, and the support
+points and objective coefficients depending on the corner are rebuilt
+by the exact verifier. This raises the floor on
+[1/2000, 1/1000] × [.8, .9] by more than .00000014067, to above
+.448602123314 in exact arithmetic. The interpolation and analytic
+assumptions of the angular replay still apply.
+
+At fixed v, write the original angles as 2 atan(t), −2 atan(t), and
+π + 2 atan(tv). Subtract the common phase 2 atan(tv) and let h(t)
+be the resulting weighted projection, with an arbitrary fixed rotation.
+The three weights are even in t. At t=0 the first two rays coincide
+and their relative phase velocities are 2(1−v) and −2(1+v).
+Their weights (1+v)/4 and (1−v)/4 give a weighted velocity of zero.
+The third ray is fixed, so h′(0)=0.
+
+Assume |h‴| ≤ K on [0,a]. For t>0 the quotient
+(h(t)−h(0))/t² equals the integral of (1−s)h″(st) for s from 0 to 1.
+This integral defines its continuous value at t=0 and has Lipschitz
+constant K/6, since the integral of s(1−s) equals 1/6. If h(0)≥A
+and h(a)≥B, then for 0≤t≤a,
+
+    h(t) ≥ A + (B−A)t²/a² − K t²(a−t)/6.
+
+In particular B−A≥Ka³/6 suffices to certify the entire slice at A.
+The endpoint bounds are uniform over the common rotation. An exact
+local K and suitable sample anchors are still needed to use this
+informal interpolation proof in the cover.

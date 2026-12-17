@@ -1046,3 +1046,19 @@ direct bridge endpoints with the stronger exact duals left both
 remaining floors unchanged. A different interpolation route or new
 dual records near t=0 are next options. The whole interior, Lean
 promotion, and publication are pending.
+
+### Transplanted dual at a near-antipodal corner (OpenAI Codex)
+
+`angular_transplant.py` reconstructs the existing (.001, .5)
+conditional dual at (.001, .8). The exact cell bound on
+[1/2000, 1/1000] × [.8, .9] rises by more than .00000014067 to
+above .448602123314. The threshold remains .448602291402 and the
+section count remains 35. Nearest-record transplants left the other
+frontier rectangle unchanged. This is conditional exact Python
+evidence. Lean and publication are pending.
+
+The same notes derive a quadratic interpolation formula from the
+vanishing first angular derivative at t=0 in a rotating phase that
+fixes the third ray. The informal formula replaces the usual linear
+bridge loss with K t²(a−t)/6 when K bounds the absolute third
+derivative. A certified local K and anchor search remain open.

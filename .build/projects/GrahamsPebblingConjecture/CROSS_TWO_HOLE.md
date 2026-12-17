@@ -94,12 +94,17 @@ The exact thresholds are 3 external pebbles for missing site 2, 1 for site
 site 7 there are 22 distinct minimal source multisets; the lexicographically
 first is `(1,2,7)`. In particular, the site-8 exception is one extra pebble
 away from a two-arrival repair: its far stock already has three at site 8.
-This identifies a concrete way to repair one of the new local exceptions
-if a surrounding fiber can supply that pebble. The script replays the
-conditional three-fiber route: a third consecutive fiber with two pebbles
-at site 8 sends one to the far fiber's existing triple, which then sends
-two to the near fiber. The resulting near stock solves by the explicit
-factor moves `8 -> 1 -> 0`. This is a local route conditional on that
-third-fiber pair. The script does not prove that such pairs are available
-in every product configuration or establish a pebbling bound. Exact Python
-evidence, no Lean certification.
+Using the lexicographically first minimum source multiset, the script also
+replays a full conditional route for all six singleton-site exceptions.
+The outer fiber has a pair at each listed source site; one pebble from each
+pair enters the middle fiber at the matching site. The middle fiber builds
+four at the uncovered site, sends two pebbles to the near fiber, and the
+near fiber then reaches its root. For the new missing-site-8 case, the
+outer pair at 8 augments the middle triple to four, and the near fiber
+finishes by `8 -> 1 -> 0`. For the missing-site-7 case, the outer pairs at
+`{1,2,7}` yield the middle sequence
+`1 -> 3, 2 -> 4, 3 -> 7, 4 -> 7, 8 -> 9, 9 -> 7`, followed by
+`7 -> 3 -> 0` in the near fiber. These are exact three-fiber routes under
+their displayed outer-stock hypotheses. The research does not yet prove
+that such stock is available in every product configuration or establish
+a pebbling bound. Exact Python evidence, no Lean certification.

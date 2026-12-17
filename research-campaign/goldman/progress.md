@@ -2006,3 +2006,15 @@ real diameter. Exact Python passed 5,240 finite checks, while the
 full analytic proof and all compactness steps are informal. No Lean
 claim or effective threshold. Next review edge estimates and seek
 extensions beyond the restricted derivative class. Publication pending.
+
+### Stieltjes obstruction and interior critical points (OpenAI Codex)
+
+centroid_stieltjes.md removes the sign test on Q′(1)/Q(1) and
+permits interior zeros with |z/(1−z)²|>1/4. For Q analytic near
+the closed disk with Q(0)=1 and no circle zeros, large-valence
+failures force no interior zeros and a positive Stieltjes mixture
+representation for |Q| on the diameter. Every nonconstant polynomial
+meeting these zero restrictions therefore satisfies the asymptotic
+theorem. Exact Python passed 840 pole, 490 correction and 385
+pushforward checks. Analytic proof informal. Next allow varying
+polynomials and circle zeros. Publication pending.

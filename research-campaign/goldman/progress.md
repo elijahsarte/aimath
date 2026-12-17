@@ -2068,3 +2068,14 @@ passed 500 phase and margin systems and 19,434 row checks. Informal
 proof only, with no effective threshold. Next test d=2, where the
 next free coefficient may cancel a second-order term. Publication
 pending.
+
+### Two excess degrees with a final window (OpenAI Codex)
+
+centroid_window.md handles d=2 with arbitrary complex coefficients
+when the first p inputs are supported in k≥p−c√p for some c>0
+and p sufficiently large. The quartic term in the phase equation
+has fixed sign after the cosine cost is retained. Exact Python
+passed 3,325 scalar cancellations and 2,080 tail checks. The analytic
+proof is informal and thresholds existential. Next treat spread
+outside the window by retaining nonlocal moment terms. Pending
+publication.

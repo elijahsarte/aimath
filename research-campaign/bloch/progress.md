@@ -1686,3 +1686,34 @@ At the unchanged angular assumption the remaining gaps are below
 of the original analytic price gaps. These are exact conditional Python
 results with the same assumptions as the mass-seeded certificates.
 Neither price by itself closes its rectangle.
+
+### Double-zero shifted cap (OpenAI Codex)
+
+A normalized second-order Schwarz–Pick bound reduces the derivative
+factor on a shifted arc by 2r/(1+r²), where r=q/b<1. See
+section_double_zero.md for the informal proof and assumptions.
+The exact Python function section_double_zero.verify() passed all 508
+reflected arcs at target .448602291402 and threshold .448602292402,
+with vertical offset 13406419303/250000000000. This is an increase
+of 10⁻⁹ in the complementary angular threshold. The earlier upper
+exclusion for the old curvature gate does not apply. Conditional on
+the inherited shifted sampling and analytic reductions. No Lean change.
+
+### Complete angular section 1 of 32 (OpenAI Codex)
+
+Run python3 -B -X utf8 section_one_close.py. The combined exact Python
+replay exited 0. It first rechecked all 508 shifted arcs using the
+double-zero bound. The conditional angular section 1 then passed all
+37 of its 37 cells at target .448602291402. The former 33 passes persist
+by monotonicity. For the four residual cells, the uniform t=33/4000
+anchor gives a margin above 4.2739·10⁻⁵ on the first anchor inequality.
+On the next two near-antipodal rectangles, the recovered curvature-aware
+certificates, repricing and third-order bridges give cell margins above
+9.926·10⁻¹⁰ and 7.239·10⁻¹⁰. The final rectangle has margin above
+1.964·10⁻⁵. At the two special endpoints, the dual margins over target
+are greater than 9.986·10⁻¹⁰ and 9.999·10⁻¹⁰ respectively after the
+threshold change. Assumptions include the shifted dichotomy and the
+earlier moving-phase and zero-slope interpolation proofs. This exact
+conditional subset does not establish the remaining 30 sections or a
+new global Bloch endpoint. No new Lean verification. Next apply this
+threshold slack and the near-antipodal seed to the remaining sections.

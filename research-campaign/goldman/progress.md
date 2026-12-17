@@ -2217,3 +2217,16 @@ under p-valence by z+a z^(p+1) and a Newton-sum obstruction.
 Python passed 2,940 crossing systems and 1,791 obstruction checks.
 Informal proof. Equality of curvature alone does not imply a
 Goodman violation. Publication pending.
+
+### Projection hook bound for every row (OpenAI Codex)
+
+projection_hook.md now gives all Goodman rows when some projection
+has at most 2p angular derivative sign changes on each of an
+exhausting sequence of circles. Multiply the projected derivative
+by the sign-change polynomial to form a positive measure. Division
+without the constant quotient term yields hook coefficients and
+exactly the required paired budgets. In particular all rows now
+follow under the curvature criterion, independently of the model.
+Python passed 2,320 Gaussian integer division checks and 40,260
+paired budgets. The proof is informal. Next bound the cost of
+additional boundary oscillations. Publication pending.

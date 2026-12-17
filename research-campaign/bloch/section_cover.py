@@ -18,9 +18,9 @@ def cubic_floor(left,right,a,anchor,k,threshold):
     return min(threshold+t*t*(b+k*t/6) for t in tests)
 
 
-def replay(start,stop,threshold,focus=None):
+def replay(start,stop,threshold,focus=None,*,target=WITNESS[0],reflected=False):
     assert __debug__ and 0 <= start < stop <= 32
-    target = WITNESS[0]
+    assert WITNESS[0] <= target <= threshold
     interior = sorted(c for c in tiles() if not in_strip(c))
     assert len(interior)==len(set(interior))==1162
     cells = {c:i%32 for i,c in enumerate(interior) if start<=i%32<stop}
@@ -83,7 +83,12 @@ def replay(start,stop,threshold,focus=None):
             # Interpolate in v before using the horizontal zero-slope bridge.
             floor=interval_lower(price((a,bottom)),price((a,top)),
                                  envelope((a,a,bottom,top),1),top-bottom)
-            if cubic_floor(left,right,a,floor,third_cap(a,bottom,top),threshold)>=target:
+            if reflected:
+                from inverse_hermite import hermite_floor, fourth_cap
+                lower=hermite_floor(left,right,a,floor,fourth_cap(a,bottom,top),threshold)
+            else:
+                lower=cubic_floor(left,right,a,floor,third_cap(a,bottom,top),threshold)
+            if lower>=target:
                 extra.add(c)
                 break
     todo[:]=[c for c in todo if c not in extra]

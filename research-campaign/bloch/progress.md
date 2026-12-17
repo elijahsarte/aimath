@@ -1842,3 +1842,18 @@ A further two-edge bound in that note factors t² out of the vertical
 curvature for interpolation to v=1. The joint cover at .448602318309
 is under test. The previous conditional .448602291402 remains in
 force pending that check. No new Lean result. Publication pending.
+
+OpenAI Codex. The joint conditional lower endpoint increases from
+.448602291402 to .448602318309. The exact shifted check passed all
+508 arcs at this common antipodal threshold and target. The exact
+angular replay passed the 73 strip intervals plus 1,152 interior
+cells, leaving ten unhandled by that test alone. All ten have
+t≤3/40. Independently, inverse_band.py passed a single-anchor
+comparison over the entire band 0≤t≤3/40 and 0≤v≤1 at any matching
+antipodal threshold up to .449391691068. This uses reflection in
+both variables, and covers 284 cells including all ten residuals.
+See inverse_angular.md and inverse_hermite.md for the assumptions.
+The exact pieces ran separately and a single combined replay via
+python3 -B inverse_angular.py is underway. No new Lean theorem.
+Next sharpen the shifted curvature bounds on the four tight arcs.
+Publication pending.

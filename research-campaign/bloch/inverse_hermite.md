@@ -94,3 +94,28 @@ For s=(v−d)/(1−d), interpolation to the antipodal edge at v=1 gives
 In particular nonnegativity of the bracket at s=1 proves the bound A
 over the entire rectangle including its axes, using only the single
 nondegenerate anchor. The implementation is in inverse_wedge.py.
+
+## A single anchor for the full width in v
+
+There is a stronger consequence of the vertical estimate. Allow v to
+run from −1 to 1. Switching v to −v conjugates the directions and
+interchanges the first two weights, so the normalized class gives
+the same lower bound at both signs. The vertical derivative bounds
+above hold on this larger interval because all denominators use
+|v|≤1. There is no shortest-gap restriction needed for the projection
+or the derivative bounds on this strip.
+
+Fix d=1/2 and a=3/40. At both v=±d the horizontal Hermite estimate
+gives h(t,±d)≥A+t²g for g=(B−A)/a²−K a²/24 using the same B,K.
+On [−d,d], the vertical interpolation loss is at most Ct²/8.
+On [d,1], the preceding wedge condition also reduces to g≥C/8.
+Thus one point bound B at (a,d) suffices on [0,a] × [0,1], whenever
+
+    A ≤ B − a² (K a²/24 + C/8).
+
+The computation inverse_band.py gives a right side between .449391691068
+and .449391691069 and hence supports all antipodal hypotheses A up
+through .449391691068 on this band. It also checks the two interpolation
+comparisons directly. This covers 284 complete cells of the subdivision,
+258 outside the previously paid strip. This higher threshold applies to
+the band only and assumes the stipulated lower bound at antipodal pairs.

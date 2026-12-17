@@ -1872,3 +1872,13 @@ caps passed all 508 arcs at common target and antipodal threshold
 .448602319615 with offset .0536560154153. The replay now pins this
 output pair. The complementary angular check remains pending at
 this higher value. Publication pending.
+
+OpenAI Codex. The matching angular replay via python3 -B
+inverse_hardy_cover.py passed at .448602319615. It checks the band,
+the 73 strip intervals, and the other 904 interior cells. Of these
+904, successive unresolved counts are 13, 11, 7, 5 and 0. Together
+with the 508 shifted arc checks, this raises the joint conditional
+lower endpoint to .448602319615. This is exact Python arithmetic
+under the informal hypotheses in inverse_hardy.md, without a Lean
+endpoint claim. Next use stationarity at the chosen antipodal
+minimum to improve the shifted sample prices. Publication pending.

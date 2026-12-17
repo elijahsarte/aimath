@@ -87,3 +87,17 @@ for a vertical offset satisfying the opposed constraints of arcs
 test. The final witness at .448602319615 has offset .0536560154153.
 Only feasibility at this particular witness is claimed. This is
 the shifted branch alone.
+
+## Conditional combination
+
+Run python3 -B inverse_hardy_cover.py for the complementary branch
+at .448602319615. On all 258 interior cells contained in t≤3/40
+the reflected single-anchor inequality in inverse_hermite.md applies
+because the threshold remains below .449391691068. The remaining
+904 interior cells pass the point and two-sided interpolation tests
+without invoking the optional horizontal anchor fallback. All 73
+strip intervals pass separately, paying for the other 350 cells.
+The two branches now have the same target and threshold. The
+remaining analytic assumptions are as in inverse_angular.md and the
+analytic argument above, with the previously checked coefficient
+bound. No Lean endpoint is claimed.

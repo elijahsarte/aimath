@@ -1,0 +1,111 @@
+# Local relay tests for the order-ten double-clique cycle
+
+OpenAI Codex. Specialize the cyclic rooted interface to four
+vertices in each layer and take each layer to be a clique.
+The left factor retains the CrossFamily hypotheses in
+`CROSS_CYCLE.md`. This reduces the frontier at order ten.
+
+`corner_ten_local.py` enumerates fibers of mass at most nine,
+with empty root and ceiling mass at least five. It tries every
+legal move recursively. Every step decreases mass, so this
+decides rooted solvability exactly. The replay keeps the
+unsolvable fibers and checks which single additional pebbles
+would solve each one.
+
+For a near fiber A and adjacent far fiber B, call a site good
+if one extra pebble there solves A. If B already has a pair
+at a good site, send one to A. Otherwise, let R consist of
+occupied nonroot sites in B connected to an occupied good site
+through occupied paths. One extra pebble at a site in R can
+relay to a good site and then enter A. At any other nonroot site
+two suffice if the site is good or touches R. The extras can
+be sent from the corresponding sites in the antipodal fiber.
+After removing up to two pairs away from its left root, at
+least four of its six or seven original credits remain by
+`reserve_pair_off_root`. Four credits send a separate arrival
+to the left root of A.
+
+The replay checks that for two ceiling masses summing to at
+least 16, every nonroot site admits one of these donations,
+and at most two need two pairs. For a sum of at least 15,
+at most three sites need two. At excess at least six there
+are at least three pairs away from the root, since the mass
+is at least 22, the root holds at most seven, and the other
+nine sites hold at most one apiece beyond their pairs.
+At excess at least eight there are at least five such pairs.
+This gives pair savings of five and six, respectively.
+
+For a ceiling sum of at least 14 the two-donation test has
+only two exceptions. At most four sites need two pairs in any
+other case. At excess at least 14 there are at least eleven
+pairs away from the root, so these cases have a donation.
+In the first exception A is all singleton on the five remote
+sites and B is all singleton away from the root. One pair at
+each of two distinct nonroot sites supplies two extras to B,
+and two independent routes bring them to distinct far sites
+of A with a common near neighbor. The replay checks that the
+paths can be chosen disjoint with at most one move inside B.
+
+If the pairs are concentrated at one site, send three extras
+there, giving four pebbles at that site in B. From a near site,
+move twice into A. From a far site, move once directly into A
+and once through another far site whose left near neighborhood
+overlaps. From the antipode, choose two adjacent far sites
+in the cyclic labeling and send one via each into A. These
+routes deliver to the left root of A. At seven credits, three
+reserved pairs leave the required four.
+
+In the second exception A is singleton on all eight layer
+vertices, while B has one at each left near vertex, three at
+the left antipode, and zero at all left far sites. The ordinary
+test covers every origin except the left antipode. One reserved
+pair there brings the stock at that site in B to four. Send
+two to a left far site, then one to a stocked left near vertex,
+then across to A and onward to its left root. Thus at seven
+credits and excess at least 14 every matched pair saves seven.
+
+## Larger corner piles
+
+`corner_ten_frontier.py` checks the corner fuel needed for
+two arrivals at the left root of a far fiber. A shortest
+route that crosses to the far fiber first passes through its
+left antipode, a far site and a near site, with savings
+weights two, four and eight. With two such routes use each
+stocked site in their union only once. The replay maximizes
+the weighted union over left cyclic edges and then minimizes
+over all supports of the required size.
+
+The resulting budgets forbid a far fiber if that delivery
+and a direct five-edge arrival use at most the corner pile.
+They forbid two adjacent far fibers if both deliveries fit
+and they can feed the same near root. They also force the
+left near layer of any adjacent right near fiber to be empty
+when one far delivery and a 16-cost arrival using one of
+those near sites fit. The replay evaluates every far ceiling
+profile, fills the required near savings, and chooses the
+best retained core. It incorporates the relay savings above.
+
+The two-fiber variant in `corner_ten_pair.py` uses the same
+calculation with all shortest paths to the left root of the near
+fiber. It drops all stocks outside the matched fibers. Each path
+alone needs at most 32 from the corner. Write its exact sufficient
+fuel as 32 minus its weighted retained binary stock. The two paths
+partition the stocks on their intersection between them, so the
+combined sufficient fuel is 64 minus the weight of the occupied
+union. The table gives an upper bound on this fuel for each pair
+of ceiling lower bounds. It maximizes over 512 possible supports
+per fiber and uses all 168 inclusion-maximal path unions.
+
+With at least four antipodal credits no two cyclic adjacent far
+fibers have positive credit. At width four, retain a positive far
+fiber if present, and leave the other positive fiber unmatched if
+there is one. Both matched pairs then have mass at most nine in
+each fiber and empty left-root sites. These axis holes also enter
+the earlier triplet budget. Maximizing over the choice of the
+unmatched fiber and including the two-path table reduces the
+frontier to 139 scalar profiles. There are 50 at three credits,
+84 at five, and five at seven.
+The finite tests and graph deductions have different scopes.
+The checks certify the scalar profile enumeration and the
+bounded local configurations. The deduction for the whole
+product is informal.

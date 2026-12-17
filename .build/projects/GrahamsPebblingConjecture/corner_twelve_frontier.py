@@ -5,70 +5,77 @@ from itertools import product
 
 
 @lru_cache(maxsize=None)
-def pair_savings(k, holes, axis):
+def pair_savings(k, holes, axis, width=5, optimize=False):
     possible = []
-    for credits in product(range(4-k//2), repeat=5):
+    order = 2*width+2
+    for credits in product(range(4-k//2), repeat=width):
         if any(a*b and (k >= 4 or max(a,b) >= 2)
                for a,b in zip(credits,credits[1:]+credits[:1])):
             continue
-        kept = max(range(5),key=credits.__getitem__)
-        deleted = [credits[(kept+i)%5] for i in range(1,5)]
-        unmatched = deleted.index(0) if 0 in deleted else 0
-        saved = int(deleted[unmatched] == 0)
-        for i,b in enumerate(deleted):
-            if i != unmatched:
-                near = 11 if k >= 4 or b else 15
-                far = (11,15,23)[b]
-                saved += max(0,24-(near+far+24-holes-axis)//2)
-        possible.append(saved)
+        kept = max(range(width),key=credits.__getitem__)
+        deleted = [credits[(kept+i)%width] for i in range(1,width)]
+        standard = deleted.index(0) if 0 in deleted else 0
+        choices = range(width-1) if optimize and k >= 4 else (standard,)
+        best = 0
+        for unmatched in choices:
+            saved = int(deleted[unmatched] == 0)
+            for i,b in enumerate(deleted):
+                if i != unmatched:
+                    near = order-1 if k >= 4 or b else max(order+3,15)
+                    far = (order-1,max(order+3,15),max(order+7,23))[b]
+                    root_holes = max(axis,2) if optimize and k >= 4 and b == 0 else axis
+                    saved += max(0,2*order-(near+far+2*order-holes-root_holes)//2)
+            best = max(best,saved)
+        possible.append(best)
     return min(possible)
 
 
-def triplet_holes(pile, positive, heavy):
+def triplet_holes(pile, positive, heavy, width=5):
     if pile >= 28:
-        return 5
-    costs = [0]*heavy + [2]*(positive-heavy) + [4]*(5-positive)
+        return width
+    costs = [0]*heavy + [2]*(positive-heavy) + [4]*(width-positive)
     # The most expensive remaining triplets maximize the size of an
     # occupied set whose two cheapest members cannot be funded together.
-    return next(i for i in range(5)
-                if i == 4 or costs[i]+costs[i+1] > pile)
+    return next(i for i in range(width)
+                if i == width-1 or costs[i]+costs[i+1] > pile)
 
 
-def fiber_gain(near_even, far_even, far_pairs, corner_pairs):
-    odd = 5-far_even
+def fiber_gain(near_even, far_even, far_pairs, corner_pairs, width=5):
+    odd = width-far_even
     extra = max(0,corner_pairs-odd)//2
     total = far_pairs + min(corner_pairs,odd) + extra
-    if total >= 5:
-        return (total+5-near_even-max(1,far_even-extra)+1)//2
+    if total >= width:
+        return (total+width-near_even-max(1,far_even-extra)+1)//2
     if near_even <= 1:
         return (total+1)//2
     return max(0,total-(near_even//2-1))//2
 
 
-def unresolved(k, excess, mass, pile):
-    even = mass-12-2*excess
-    pairs = mass-12-excess
+def unresolved(k, excess, mass, pile, width=5, optimize=False):
+    order = 2*width+2
+    even = mass-order-2*excess
+    pairs = mass-order-excess
     corner = pile//2
     corner_even = 1-pile%2
-    for root_even,near_even in product(range(2),range(6)):
+    for root_even,near_even in product(range(2),range(width+1)):
         far_even = even-root_even-near_even-corner_even
-        if not 0 <= far_even <= 5:
+        if not 0 <= far_even <= width:
             continue
         for root in range(pairs-corner+1):
             for near in range(pairs-corner-root+1):
                 far = pairs-corner-root-near
                 local = 1-root_even+2*root+near
-                if local+fiber_gain(near_even,far_even,far,corner) > k:
+                if local+fiber_gain(near_even,far_even,far,corner,width) > k:
                     continue
                 # A concentrated far pile can send one arrival per four
                 # pebbles, after taking the direct root and near credits.
                 per_site = 2*(k-local)+1
                 heavy = (far+per_site-1)//per_site
-                if heavy > 5:
+                if heavy > width:
                     continue
-                holes = triplet_holes(pile,max(5-far_even,heavy),heavy)
+                holes = triplet_holes(pile,max(width-far_even,heavy),heavy,width)
                 axis = int(k >= 4 or pile >= 32) + int(k >= 6 or pile >= 48)
-                if excess > pair_savings(k,holes,axis):
+                if excess > pair_savings(k,holes,axis,width,optimize):
                     return True
     return False
 

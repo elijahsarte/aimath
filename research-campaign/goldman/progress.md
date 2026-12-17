@@ -2310,3 +2310,14 @@ for the infinitely many higher coefficients. Informal proof.
 Remaining third-row valences are 2 and 3. Next combine the
 lower-order tail terms before applying separate square bounds.
 Publication pending.
+
+### Uniform sharp third saturated coefficient (OpenAI Codex)
+
+saturated_cross.md completes the cases p=2 and p=3 and gives an
+informal proof for all p≥2. Pair the exact derivative tails before
+bounding them. Their mixed product has a uniform pointwise square
+completion and the remaining convolution costs at most δ²/30.
+saturated_cross.py passed 14 coefficients per small valence and
+84 uniform coefficients by exact Python. No formal verification.
+Next investigate higher rows using paired tail products.
+Publication pending after 85f5ecc.

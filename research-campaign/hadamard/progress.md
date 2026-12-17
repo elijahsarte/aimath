@@ -1458,3 +1458,17 @@ the dual sign equations at 35 edges, where all but three degrees are
 three. Informal proof with exact Python only. The earlier compression
 is in local e6842f5 following GitHub checkpoint 85f5ecc. Publication
 of this result is pending.
+
+### Nearly cubic two-center graphs at 35 edges (OpenAI Codex)
+
+The 28-edge elimination is committed locally. See bulk35.md for the
+new exact Python reduction. At 35 edges, 14 profiles give 1,730
+energy-compatible matrices and just 55 neighbor lists after the
+previous graph and projection tests. Splitting all vertices except
+degree-three vertices with zero label yields 86 exceptional assignments.
+The cache export passed including checks on fixed incidences.
+A direct opposite-profile census became expensive even on the first
+profile. Instead seek a singularity test that prunes partial graphs
+before enumerating the 873,402,219 expected graph outputs. This is
+an informal argument with exact Python, without a Lean proof or
+publication claim. The 35-edge case is still open at this stage.

@@ -574,3 +574,16 @@ reported 27 further graph-only exclusions, preserved 526 critical-deletion
 controls, constructed 1,403 minimum-mass trees, and independently counted
 18,248 Prüfer trees. Coverage remains partial and conditional on the established
 premises; no full Python gate or Lean promotion is claimed.
+
+R60 passed: `(3,3,3)` coverage reached 3,856,176/8,706,744 configurations
+with 19,016 additional representative colorings. It reported 4,392 graph-only
+Hall trees, 253,612 cut-count comparisons, 1,403 actual tree witnesses and
+526 critical deletions preserved. No Lean promotion occurred.
+
+R61 passed and started a second partial profile. The first profile now covers
+5,456,304/8,706,744 configurations, with 12,166 further representative
+colorings; it checked 386 exact partition queries and 164 actual tree
+witnesses. The new profile has 1,600,128/8,706,744 configurations and 12,166
+representative colorings checked, plus 164 actual tree witnesses among its
+partial Hall run. These are exact partial Python checks under the existing
+premises, not full-profile coverage or Lean certification.

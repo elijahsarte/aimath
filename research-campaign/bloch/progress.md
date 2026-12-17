@@ -2054,3 +2054,11 @@ at .66 and a residual Parseval bound at .84. The exact rational
 calculation of inverse_slope.py is below .599199329338. Informal
 analytic proof. Next apply this in the moving-rotation estimates.
 No Lean result. Publication pending.
+
+OpenAI Codex. New complex derivative supports improve the uniform
+angular slope estimate from .5992 to .41681 with eight samples and
+.40819 with thirteen. inverse_slope_disks.py passed both rational
+checks. inverse_slope_hint.py is a numerical proposal only. See
+inverse_slope_disks.md for the informal argument. The integrated
+inverse_bisect.py replay at .4497 passed all 15 residual inclusions.
+Integrated .45 replay continues. No Lean changes. Publication pending.

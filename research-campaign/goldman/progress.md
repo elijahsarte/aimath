@@ -2031,3 +2031,16 @@ the last column. The argument is informal. Exact Python replay of
 centroid_excess.py passed 2,175 meromorphic reflection systems and
 1,700 free-coefficient transfers. No Lean certification. Next study
 vanishing perturbations at the endpoint. Publication pending.
+
+### Arbitrary fixed excess for real coefficients (OpenAI Codex)
+
+centroid_one.md proves informally, assuming centroid_excess.md, that
+for each fixed excess d all rows hold at all sufficiently large p
+with real Taylor coefficients and no numerator root conditions.
+The derivative denominator is (1−z)^(2p+1). An exact even comparison
+saturates every column. A strip argument on the vanishing perturbation
+scale leaves a signed coefficient beyond the allowed degree. Under
+complex data with d=1 a quadratic imaginary tangent can still cancel
+that coefficient. Exact Python passed 15,136 reciprocal rows, 2,475
+scalar identities and 1,330 higher tails. No Lean verification.
+Next test the finite-p phase shift for that tangent. Publication pending.

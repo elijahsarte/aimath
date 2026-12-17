@@ -2120,3 +2120,11 @@ upper strips and one lower rectangle using two repriced witnesses.
 See inverse_angular_run.md. The remaining 828 cells are being
 tested independently of this comparison. Exact Python, analytic
 steps informal. Publication pending after 85f5ecc.
+
+OpenAI Codex. The integrated .45025 replay in inverse_slope_finish.py
+passed including exact equality of the 17 residual cells. A new
+kernel argument in inverse_kernel.md gives |p″|<2.381, |p‴|<10.697,
+|p⁽⁴⁾|<56.002 and extends the reflected band alone to .456787260179.
+python3 -B inverse_kernel.py passed, with the next trillionth-grid
+point rejected for the fixed witness. No formal verification.
+Publication pending after 85f5ecc.

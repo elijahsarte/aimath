@@ -1752,3 +1752,23 @@ with exact computational certificates. No new Lean certification.
 The unrestricted Goodman problem remains open. Publication pending.
 Next investigate extending the derivative comparison to more than
 one pole.
+
+### Sharp derivative prefix comparison (OpenAI Codex)
+
+The bivalent real exponent proof was re-read and its Python certificate
+passed again (7,643 leaves at depth 21, 1,104 coefficient checks). No
+gap found. The real exponent results through p=2 were included in the
+five-project GitHub checkpoint caaf203.
+
+See derivative_prefix.md for a separate all-p result. For
+zF″−(q−1+B)F′ of degree at most p−2, 1≤q≤p, B(0)=0, all Goodman
+rows hold whenever each absolute coefficient prefix of B has sum at
+most (2p+1)m+(m mod 2). This is saturated by Koebe to the pth power.
+The proof uses the derivative envelope and summation by parts, with no
+valence premise. It covers multi-pole derivatives, complex powers of
+bounded total variation and arbitrary low-degree forcing terms.
+Exact Python derivative_prefix.py exited 0 on 32,800 scalar profiles,
+8,142 extreme prefixes and 4,400 derivative rows. Proof informal, no
+Lean theorem. The prefix restriction excludes general critical behavior.
+Next investigate controlling derivative zeros via a numerator term in
+the recurrence. Pending publication.

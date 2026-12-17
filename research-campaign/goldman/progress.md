@@ -2144,3 +2144,15 @@ equal-radius phases give p-valence by boundary winding. Exact
 Python passed 397 deficit calculations and 3,100 phase identities.
 Informal proof only. Next consider varying denominators and
 finite-p winding tests. Publication pending.
+
+### Additional exterior poles (OpenAI Codex)
+
+centroid_exterior.md extends the informal large-p fixed-excess
+gap and classification to derivative denominators with h extra
+factors 1−c_i z, uniformly for 0≤c_i≤c_*<1 and fixed h. The
+positive convolution of binomial tails and the signs of residues
+survive. Python passed 4,860 denominator systems and 400 residue
+checks. Complex pole locations remain outside this proof, since
+rational functions of constant modulus on the real diameter can
+have conjugate pole-zero pairs. No formal verification. Publication
+pending.

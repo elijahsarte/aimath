@@ -774,3 +774,22 @@ OpenAI Codex. remaining_blocks.py 1 240 300 passed with 1,207,884
 configurations, 362,086 colorings, 117 masks, 3,064,320 ordered and
 28,722,032,640 labeled cases. Profile 26,278,387/36,583,088, cumulative
 68,382,495. Next start 300. Conditional Python only. Publication pending.
+
+### Disjoint edge completion (OpenAI Codex)
+
+The recovered log for remaining_blocks.py 1 300 367 ends in PASS with
+1,775,472 configurations, 664,795 verified colorings, 132 masks,
+4,152,960 ordered and 53,182,563,840 labeled cases. The five ranges
+sum to the R82 census for low edges (0,2),(1,3) in all five fields,
+including 7,123,065 configurations and 1,621,787 colorings. The profile
+(3,3,4,4,4) reaches 28,053,859/36,583,088 and cumulative coverage is
+70,157,967 under the same Vizing hypotheses. The last 410 blocks for
+low edges (0,2),(3,4) remain to be checked.
+
+fast_remaining.py adds a temporary compiled proposal generator to the
+existing block verifier. Failed proposals use the original matching
+solver. Python verifies every returned coloring and retains the full
+orbit, Burnside and degree checks. On 1 0 80 the first 74,815 successful
+proposals and five fallback calls reproduced the unaccelerated totals
+exactly. No Lean verification of the concrete witnesses. Earlier
+checkpoint through 299 published on research/five-codex at caaf203.

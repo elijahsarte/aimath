@@ -1802,3 +1802,14 @@ two-variable maximum used in section_derivative_disk.md. The analytic
 derivation and the interval hypotheses remain separate. Lean 4.37.0-rc1
 passed with warnings fatal, only propext, Classical.choice and Quot.sound.
 Pending publication after remote 37c176e.
+
+OpenAI Codex. Following caaf203, inverse_disk.md supplies a direct
+holomorphic right inverse, quantitative iteration and derivative bound
+from either radial inequality, and a compactness proof reducing center
+selection to the tested triples. A fixed quadratic radical on the
+principal branch avoids any need for local inverse gluing. Exact
+python3 -B inverse_disk.py passed, including the uniform denominator
+bound .921 and 5,976 discriminant examples. The analytic proof is on
+paper only. The .448602291402 lower endpoint remains conditional on the
+angular, curvature and shifted estimates. Next audit their uniform
+error bounds and optimize the joint threshold. Pending publication.

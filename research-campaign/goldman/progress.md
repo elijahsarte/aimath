@@ -1882,3 +1882,14 @@ This cutoff applies to the relaxation and implies sufficiency for
 true valence where it passes. Informal proof and 12,240 exact Python
 transfers checked. No Lean claim. Next isolate additional valence
 constraints beyond the centroid. Publication pending.
+
+### True-valence gain from the inverse cubic (OpenAI Codex)
+
+See centroid_cubic.md. For p≥2 and Q=(1−cz)^(−2), all Goodman
+rows for genuine p-valence extend strictly beyond the exact centroid
+cutoff c_p, including c_4=3/5. The saturated first column has a
+positive cubic derivative term after centering, giving two additional
+inverse roots by Rouché. Compactness gives an existential ε_p>0
+with validity through c_p+ε_p. Informal proof plus 649 exact
+expansions checked. No explicit ε_p or Lean proof. Next quantify
+the obstruction or extend it to general products. Publication pending.

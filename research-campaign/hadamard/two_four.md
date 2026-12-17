@@ -312,9 +312,15 @@ all 3,626 shapes: 1,647,933 walk refinements, 307,931 graphical
 refinements, 8,732,721 generated graphs, and 104,428 exact rational
 checks. The next star `[5,6)` likewise completed all 557 shapes, with
 24,723 walk refinements, 4,022 graphical refinements, 142,466 generated
-graphs, and 1,412 exact rational checks. Neither replay found a survivor.
-These entire conditioned stars are excluded by the informal two-center
-reduction and exact Python replays. They are not Lean-certified.
+graphs, and 1,412 exact rational checks. Star `[6,7)` completed all
+5,734 shapes, with 2,370,555 walk refinements, 622,207 graphical
+refinements, 16,944,254 generated graphs, and 125,489 exact rational
+checks. Star `[7,8)` completed 719 shapes, with 17,154 walk
+refinements, 5,115 graphical refinements, 143,960 generated graphs,
+and 5,167 exact rational checks. None of these replays found a
+survivor. These entire conditioned stars are excluded by the informal
+two-center reduction and exact Python replays. They are not
+Lean-certified.
 
 ## Residual isolate nullity from the two-axis sign block (OpenAI Codex)
 

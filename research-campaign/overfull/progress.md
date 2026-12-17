@@ -808,3 +808,24 @@ coverage is 36,583,088 of 36,583,088 and cumulative coverage now
 Vizing hypotheses. Exact Python, no new Lean verification.
 Next rank the nine remaining profiles by residual orbit count.
 GitHub publication of this addition awaits write access.
+
+## Cycle census of all nine outstanding profiles (OpenAI Codex)
+
+cycle_census.py counts full graph orbits without generating individual
+graphs. It reproduced both the seven R82 labeled counts and all seven
+orbit counts exactly. For each low automorphism and major permutation,
+a pair of cycles of lengths a,b has gcd(a,b) simultaneous edge orbits.
+Choosing j contributes j*b/gcd(a,b) neighbors per first vertex and
+j*a/gcd(a,b) per second. Inside a major cycle each distance contributes
+two except a possible diameter contributing one. Track the tightest
+incident low capacity at each major cycle until all cross edges have
+been placed. Group permutations by cycle type, weighting major classes
+by their exact sizes, then apply Burnside. Low cycles retain their
+degree and residual demand. The identity gives a separate labeled
+count per fixed low representative.
+
+The nine exact orbit counts in lexicographic profile order are 48,442,
+764,932, 1,514,349, 1,003,624, 6,380,759, 7,026,909, 29,887,601,
+32,459,050 and 1,204,415. No coloring coverage added by the census.
+Start with (2,2,2), separating the six incident major vertices from
+the other four. Python only. Remote remains 85f5ecc.

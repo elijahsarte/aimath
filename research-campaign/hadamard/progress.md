@@ -1085,4 +1085,30 @@ The coarse checks retained all 4,107 compatible dual profiles at
 25 edges, and the refined bound retained all 5,409 graphical
 refinements. These remain exploratory constraints. Next test
 whether transposed full-star degree-label profiles can exclude
-additional duals at 27 edges. Publication pending.
+additional duals at 27 edges. Commit `eb36b49` is published on
+`research/five-codex`.
+
+### Coupled sign margins and isolate rank (OpenAI Codex)
+
+The exact 27-edge prefilter reproduced 44 stars in five profiles.
+The first five stars give 3,636 type matrices and 3,766 compatible
+dual profiles before the new checks. Reverse full-star membership
+rejects 25 of 35 two-center duals and matching block totals rejects
+five profiles. The two-label case solves four independent binary
+margin problems for the row and column sign equations. See
+`two_four_reverse_filter.py` and `two_four.md` for exact tests.
+
+The new Frobenius bound constrains the nullity of the adjacency
+matrix after deleting isolates. At order 23 no dimension is lost
+when both axes have five isolates. `--isolate-kernel` applies this
+necessary condition during the graph generator through mod-two
+prefix rank. The exact star-4 replay [4,5) completed all 3,626
+type matrices, 1,647,933 walk refinements, 307,931 graphical
+refinements, and 8,732,721 generated graphs. The compiled modular
+screen followed by 104,428 exact rational checks found no survivor.
+Star 5 [5,6) also completed: 557 type matrices, 24,723 walk
+refinements, 4,022 graphical refinements, 142,466 generated graphs,
+and 1,412 exact rational checks, with no survivor. These are exact
+Python computations supporting the informal graph reduction, not
+Lean certification. Other 27-edge stars and 28–35 remain open.
+Publication pending.

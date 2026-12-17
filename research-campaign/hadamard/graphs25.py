@@ -4,14 +4,22 @@ from graphs28 import reduce,graphs
 from shape_four import solve
 from math import isqrt
 
-def replay(K,g,kernel=None):
+def replay(K,g,kernel=None,*,minimum_nullity=0):
     order=sorted(range(len(K)),key=lambda i:K[i][0])
     vals=[(0,[r for k,r,_ in g if k==i], [0]*K[i][0]) for i in range(len(K))]
     # Relabel vertices by type size, keeping original type indices.
     vals=[(0,[tuple(sorted(order.index(j) for j in r))for r in vals[i][1]],vals[i][2])for i in order]
     r=[4*K[k][3]-1 for k in order for _ in range(K[k][0])]
     n=checks=hits=0
-    for E in graphs(vals):
+    maximum_rank = None
+    if minimum_nullity:
+        nonisolates = sum(bool(row) for _, rows, _ in vals for row in rows)
+        maximum_rank = nonisolates - minimum_nullity
+        # A simple adjacency matrix has even rank over the field of two elements.
+        maximum_rank -= maximum_rank % 2
+        if maximum_rank < 0:
+            return n,checks,hits
+    for E in graphs(vals, maximum_rank=maximum_rank):
         n+=1
         if kernel is None:
             H=[[23*(24*(i==j)-1+4*(j in E[i]))-x*y for j,y in enumerate(r[:i+1])] for i,x in enumerate(r)]

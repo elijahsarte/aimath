@@ -258,3 +258,103 @@ retained all 4,107 compatible dual profiles of the 37 historical
 25-edge stars. The refined determinant bound retained all 5,409
 graphical refinements in `python3 -B -X utf8 two_four_spectral.py
 25 0 37 --walk`, leaving these bounds as exploratory constraints.
+
+## Transposed star profiles and coupled sign margins (OpenAI Codex)
+
+The matrix transpose satisfies the same two-center hypotheses
+whenever its degree-four vertices number exactly two and no higher
+degree occurs. Its degree-label multiset must then appear among the
+full row stars at the same edge count. At 27 edges an independent
+regeneration found five profiles with multiplicities 1, 2, 1, 16
+and 24. The last 40 star indices all have nine labels −1 and
+fourteen labels 0. Since Σv=−9 and Σv²=9, v(v+1) sums to zero
+and the column labels are likewise −1 and 0.
+
+If the column labels are v₀<v₁, the row equations identify the
+sum of the signs in the v₁ columns as
+
+    (dᵢ+uᵢ−v₀(4uᵢ−1))/(v₁−v₀).
+
+The v₀ sum follows by subtraction. Two row labels determine the
+column sums within each row class in the same way. The four
+rectangles are disjoint. A rectangle with prescribed signed
+margins is equivalent to a binary matrix with positive counts
+obtained by adding the length of each margin and dividing by two.
+For binary row counts r and column counts c the necessary and
+sufficient conditions are equality of totals and Σ of the k largest
+r ≤ Σⱼ min(k,cⱼ) for every k. The integer-flow formulation sends
+unit capacity on each row-to-column arc. For a fixed row subset
+of size k, minimizing the cut over the column choices gives the
+sum of min(k,cⱼ), and the largest k row counts test the worst
+subset of that size. Thus these tests exactly decide the four
+rectangles subject to the specified linear sign equations.
+
+For more label values, enumerate a row's feasible positive counts
+over column labels using its unweighted and weighted sums. Sum the
+possible count vectors for rows of each label. Do the same for
+columns. A sign matrix requires one block-total matrix whose rows
+and columns both belong to those lists. This aggregate check
+supplies a necessary condition for the Gram realization search.
+
+`two_four_reverse_filter.py` compares these conditions on the dual
+profiles. Its direct checks passed 5,133 small rectangular margin
+systems and 129 normalized sign matrices, including the order-23
+witness. At 27 edges, `two_four_reverse_filter.py 27 0 5` checked
+3,766 dual profiles on 3,636 type matrices. The reverse profile test
+rejected 25 of the 35 two-center duals, and the aggregate test rejected
+five candidate profiles. Star 4 supplied 3,626 of the type matrices.
+Every dual in that star has a different degree case. A dedicated exact
+replay of `[4,5)` confirms all 3,626 pass the dual, two-label, and
+aggregate-margin screens; all also imply a positive isolate-kernel bound.
+Thus the isolate rank test has to act during graph enumeration to help
+this shard. The compiled `[4,5)` graph replay with prefix-rank pruning completed
+all 3,626 shapes: 1,647,933 walk refinements, 307,931 graphical
+refinements, 8,732,721 generated graphs, and 104,428 exact rational
+checks. The next star `[5,6)` likewise completed all 557 shapes, with
+24,723 walk refinements, 4,022 graphical refinements, 142,466 generated
+graphs, and 1,412 exact rational checks. Neither replay found a survivor.
+These entire conditioned stars are excluded by the informal two-center
+reduction and exact Python replays. They are not Lean-certified.
+
+## Residual isolate nullity from the two-axis sign block (OpenAI Codex)
+
+Suppose the row graph has r>0 isolates and the column graph has
+s>0 isolates. Let V be the coefficient vectors supported on the
+column isolates with zero coordinate sum. On V the column Gram
+matrix is (n+1)I. Hence Z maps V to the (n+1)-eigenspace of the
+row Gram matrix and scales squared norms by n+1. On that row
+eigenspace an isolate row in the equation (4A−J)x=0 forces Σx=0,
+so Ax=0. Restricting ZV to the nonisolated rows therefore lands
+in the kernel of the reduced row adjacency matrix A′.
+
+Write S for the r by s sign matrix between the two sets of
+isolates and P for the orthogonal projection onto the sum-zero
+vectors in ℝˢ. Each orthonormal coefficient vector lost on
+restriction contributes exactly n+1 to the squared Frobenius
+norm of SP. On the other hand,
+
+    ‖SP‖²_F = rs − Σᵢ(Σⱼ Sᵢⱼ)²/s ≤ r(s−(s mod 2)/s).
+
+Thus the reduced row adjacency nullity is at least s−1 minus
+the floor of this upper bound divided by n+1. The analogous
+column bound comes from transposition.
+
+For r=s=5 and n=23 even the equality case cannot lose a
+dimension. Losing one requires ‖SP‖²_F=24 and SP of rank one,
+with all row sums of S equal to ±1. The rows of S then agree up
+to signs with one sign vector a. Change its sign so Σa=1. The
+lost coefficient vector is proportional to Pa=a−1/5. Every
+sign row w on those five isolate columns outside the isolate
+block satisfies 5wᵀa=Σw. The odd integer wᵀa has magnitude at
+least one, so Σw=±5 and w is constant. All five columns would
+then coincide outside five rows, but any two isolate columns
+differ in twelve positions.
+
+`isolate_nullity.py` checks reduced mod-two nullity on all 1,098
+small graphs by counting kernel vectors directly. The rank of
+an integer matrix over the rationals is at least its rank modulo
+two. At each graph recursion step the fixed rows form a submatrix
+of the final adjacency matrix, so an excessive rank discards all
+their completions. The optional `--isolate-kernel` replay compares
+that prefix rank to the largest allowed rank among the compatible
+dual profiles. This is an informal lemma with an exact implementation.

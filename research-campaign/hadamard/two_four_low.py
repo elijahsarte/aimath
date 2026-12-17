@@ -6,6 +6,7 @@ from math import ceil, floor, lcm
 
 from dual_four import dual_profiles
 from graphs25 import replay
+from isolate_nullity import isolate_nullity_lower
 from residual_four import patterns
 from shape_five import known_degree_case, label_edge_test
 from two_four import candidates, conditioned_low_rank, dual, loss, precondition, product, profiles, refine, states, vectors
@@ -66,7 +67,9 @@ def shapes(m, rows, known, q, residual, surplus):
         yield types, counts
 
 
-def run(m, *, star_range=None, kernel=None, per_star=False):
+def run(m, *, star_range=None, kernel=None, per_star=False, isolate_kernel=False):
+    if isolate_kernel and m != 27:
+        raise ValueError("the isolate kernel reduction is enabled only for the 27-edge replay")
     results = Counter()
     stars = full_stars(m, dual_edge_sum=m) if m in (33, 35) else full_stars(m)
     start = 0
@@ -80,6 +83,7 @@ def run(m, *, star_range=None, kernel=None, per_star=False):
             previous = results.copy()
             print(m, "starting star", index, flush=True)
         results["stars"] += 1
+        row_isolates = sum(d == 0 for d, _ in rows)
         if m == 17:
             assert Counter(rows) == {(0,1):11, (2,1):4, (3,0):6, (4,1):2}
             assert all(Counter(v) == {0:6, 1:17} for v in vs)
@@ -93,12 +97,18 @@ def run(m, *, star_range=None, kernel=None, per_star=False):
             if not compatible:
                 continue
             results["duals"] += 1
+            minimum_nullity = 0
+            if isolate_kernel and row_isolates:
+                minimum_nullity = min(isolate_nullity_lower(row_isolates, sum(d == 0 for _,d in profile))
+                                      for profile in compatible)
+                if minimum_nullity:
+                    results["isolate_kernel_shapes"] += 1
             for g in walks(types,counts):
                 results["walks"] += 1
                 if not graphic(types,g):
                     continue
                 results["graphic"] += 1
-                n, checks, hits = replay(types,g,kernel)
+                n, checks, hits = replay(types,g,kernel,minimum_nullity=minimum_nullity)
                 results["graphs"] += n
                 results["checks"] += checks
                 if hits:
@@ -137,6 +147,8 @@ if __name__ == "__main__":
                      help="use the existing exact integer C pivot screen")
     cli.add_argument("--per-star", action="store_true",
                      help="report the start and exact completed counts of each indexed star")
+    cli.add_argument("--isolate-kernel", action="store_true",
+                     help="apply optional exact prefix-rank pruning at 27 edges")
     args = cli.parse_args()
     if args.compiled:
         from tempfile import TemporaryDirectory
@@ -145,7 +157,8 @@ if __name__ == "__main__":
         with TemporaryDirectory(prefix="aimath-hadamard-two-center-") as folder:
             kernel = ModularKernel(folder)
             for m in args.edges:
-                run(m, star_range=args.star_range, kernel=kernel, per_star=args.per_star)
+                run(m, star_range=args.star_range, kernel=kernel, per_star=args.per_star,
+                    isolate_kernel=args.isolate_kernel)
     else:
         for m in args.edges:
-            run(m, star_range=args.star_range, per_star=args.per_star)
+            run(m, star_range=args.star_range, per_star=args.per_star, isolate_kernel=args.isolate_kernel)

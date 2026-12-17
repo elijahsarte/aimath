@@ -2047,3 +2047,10 @@ already successful at 9/20. See inverse_quarter.md and run
 python3 -B inverse_quarter_cover.py for the integrated replay,
 currently underway. Analytic assumptions remain, no Lean endpoint
 promotion. Next test the interior at .45025. Publication pending.
+
+OpenAI Codex. New independent uniform bound |p′(θ)|<.5992 at R=.59,
+improving the .84 cap. inverse_slope.md uses one derivative sample
+at .66 and a residual Parseval bound at .84. The exact rational
+calculation of inverse_slope.py is below .599199329338. Informal
+analytic proof. Next apply this in the moving-rotation estimates.
+No Lean result. Publication pending.

@@ -1193,3 +1193,41 @@ inequality with only propext, Classical.choice and Quot.sound.
 The analytic majorant, composition transfer and resulting
 family theorem have no integrated Lean verification. No
 Mathlib build was run. Publication pending coordination.
+
+## Möbius powers with interior zeros
+
+OpenAI Codex. The all-valence coefficient theorem extends to
+T(z)^m−T(0)^m for any nonconstant Möbius map T analytic on the
+unit disk. If T has an interior zero, local inversion produces
+m distinct points in a small nonzero fiber, forcing m≤p and
+giving the half-weight rational bound. If it has no interior
+zero, normalization recovers the unit-bounded parameters of
+the existing proof. This is an informal corollary without a
+new Lean check. Publication pending coordination.
+
+## Exponentials of Möbius maps
+
+OpenAI Codex. mobius_exponential_limit.md proves Goodman
+rows at every cap p ≥ 2 for exp(T(z))−exp(T(0)) with T an
+analytic Möbius map. Its exact finite valence is the ceiling
+of the exponent-image disk radius divided by π. The
+half-plane case has infinite valence. Strict radius caps
+pass to all sufficiently high Möbius-power approximants,
+and continuity handles the boundary cap. The replay passed
+192 exact Gaussian-rational coefficient comparisons and
+their finite approximation error bounds. The analytic
+argument is informal and has no new Lean verification.
+Publication pending coordination.
+
+## Residual valence caps for rotational lifts
+
+OpenAI Codex. rotational_residual.md extends the integer
+scaling comparison to D(q,k,n) ≤ D(dq+r,dk,dn) for 0 ≤ r < d.
+Two Vandermonde summands compensate for the residual loss in
+the rational weight factor. This transfers every established
+Goodman row to f(z^d) for all compatible lifted valence caps,
+including caps that are not multiples of d. The replay passed
+11,340 exact factorial and binomial comparisons. The existing
+Lean theorem proves the zero-residual comparison. The general
+residual comparison and valence bridge are informal.
+Publication pending coordination.

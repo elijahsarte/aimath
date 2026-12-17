@@ -74,6 +74,23 @@ discriminant $-16p^3+185p^2+58p+1$. For $p=12+t$ this
 equals $-311-2414t-391t^2-16t^3<0$. This proves the
 comparison and completes all rows at every $p\ge6$.
 
+## Möbius maps with a zero in the disk
+
+For each cap $p\ge2$, the result also holds for analytic functions
+of the form $T(z)^m-T(0)^m$ for a nonconstant Möbius map $T$ and integer
+$m\ge1$. If $T$ has a zero in the disk, its local inverse
+maps a neighborhood of zero into the disk. All $m$ distinct
+roots of any sufficiently small nonzero value then give
+distinct points in one fiber of $T^m$. Thus valence at most
+$p$ forces $m\le p$, and the numerator and denominator
+degree bounds give the half-weight rational theorem.
+
+If $T$ has no zero in the disk, then $T(0)\ne0$. Analyticity
+excludes poles in the disk, so normalizing by $T(0)$ gives
+$(1+Az)/(1-Bz)$ with $|A|,|B|\le1$. Multiplying by
+$T(0)^m$ preserves the coefficient inequality. For $m=1$
+the rational theorem suffices directly.
+
 The replay checks the small-valence comparisons, the
 integer polynomial identity and rational instances of
 the first-step gain. These are exact computations alongside

@@ -445,3 +445,7 @@ It compiled with Lean 4.37.0-rc1, warnings fatal, and only the standard
 axioms. This certifies the algebraic combination of the deficiency
 hypotheses, while the graph-theoretic derivation of those hypotheses
 remains informal.
+
+The standalone Lean algebra result and its checkpoint are published in
+`5fe6ea9` on `research/five-codex`; the remote ref was independently
+confirmed.

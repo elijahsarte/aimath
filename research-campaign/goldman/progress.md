@@ -1398,7 +1398,7 @@ nonsymmetric witness checks, and this four-target Gaussian grid. Exact
 finite-target Python evidence only; no Lean proof and no universal
 continuum reduction.
 
-## Broader rational-ray target sample
+## Initial finite sample on a rational target ray
 
 On the fixed Gaussian-rational endpoint tuple, five exact targets
 lambda=t(1-2i), t=1/4,9/32,5/16,11/32,3/8, produce five forbidden
@@ -1407,7 +1407,36 @@ rational_fiber_inertia.md. This yields a connected open forbidden tube
 for a(n-2) under these five target checks. The exact replay verifies
 full-kernel inertia at every disk center and uses rational square-root
 lower bounds to certify adjacency overlaps; w=0 remains outside. The
-disk center/radius formulas are rational in t, but no continuum
-coverage or lower-envelope theorem has been proved. Targets between
-samples and outside the ray remain uncovered. Python exact evidence
-only; no Lean certification or general p=2 theorem.
+This was the finite-stage checkpoint; the interval continuum result for
+this same tuple and ray is established in the section below. Targets
+outside the specified ray interval and other endpoint tuples remain
+uncovered. Python exact evidence only; no Lean certification or general
+p=2 theorem.
+
+## Continuum forbidden-disk union on one fixed ray
+
+For the same endpoint tuple, the five-point sample has now been
+extended to all real targets `lambda(t)=t(1-2i)` for
+`1/4 <= t <= 3/8`. Exact symbolic expansion gives polynomial formulas
+for `A`, `Delta`, `K`, `L`, `C`, and `M=|L|^2-KC`; the formulas and
+interval sign certificate are in `rational_fiber_inertia.md` and
+`rational_fiber_cubic_region.py`. All Bernstein coefficients for `A`
+are negative, while those for `Delta`, `K`, `C`, and `M` are strictly
+positive. Consequently each target's forbidden disk is valid and
+nonempty. A rational radius lower bound `r>1/50` and exact derivative
+bound `|c'|<2000` imply that parameters within `1/100000` have
+strictly overlapping disks. A 12,500-step partition proves the union
+over the entire ray interval is connected. `C>0` further proves `w=0`
+is outside every one of these disks, rather than only the five sampled
+ones.
+
+The replay passes the existing 600 general determinant comparisons,
+the original 5 disk checks, 3 nonsymmetric witness checks, 4-target
+grid, and 5-point ray checks; it also recomputes the continuum
+Bernstein coefficients and verifies exact endpoint values plus five
+full-kernel center witnesses. This is an exact Python-supported
+necessary-condition result under the assumed Schur-Cohn criterion. It
+applies only to this fixed Gaussian-rational endpoint tuple and one
+target ray; it does not establish 2-valence for any `w`, cover other
+targets, or give a general p=2 coefficient theorem. No Lean theorem is
+claimed.

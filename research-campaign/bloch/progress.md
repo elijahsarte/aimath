@@ -2114,3 +2114,9 @@ Python inverse_renew.py. Sixteen exchange rounds on eight existing
 rows gave the final witnesses using the unchanged set of 24 arcs.
 The previous data failed at this level and offset. Joint endpoint
 remains conditional .45025. No Lean change. Publication pending.
+
+OpenAI Codex. inverse_angular_run.py passed .4505 on the two full
+upper strips and one lower rectangle using two repriced witnesses.
+See inverse_angular_run.md. The remaining 828 cells are being
+tested independently of this comparison. Exact Python, analytic
+steps informal. Publication pending after 85f5ecc.

@@ -1,4 +1,4 @@
-"""OpenAI Codex. Exact local replay for a 26-edge order-ten factor."""
+"""OpenAI Codex. Exact replay for two 26-edge order-ten factors."""
 from itertools import combinations, product
 
 from corner_frontier import path_need
@@ -10,13 +10,29 @@ import corner_ten_outside as outside
 # Involution swapping the two end hubs and reversing the interface cycle.
 FLIP = (9, 5, 8, 7, 6, 1, 4, 3, 2, 0)
 DELETED = ((1, 3), (5, 7))
+BASE_ADJ = tuple(frozenset(row) for row in local.ADJ)
+WITNESSES = (
+    (0, 9, (2, 3, 4, 1), (6, 7, 8, 5)),
+    (9, 0, (5, 6, 7, 8), (2, 3, 4, 1)),
+)
+ADJACENT_WITNESSES = (
+    (0, 9, (2, 3, 4, 1), (6, 7, 8, 5)),
+    (9, 0, (6, 7, 8, 5), (3, 4, 1, 2)),
+)
+VARIANTS = (
+    ("diagonal", ((1, 3), (5, 7)), WITNESSES),
+    ("adjacent", ((1, 2), (5, 8)), ADJACENT_WITNESSES),
+)
 
 
-def check_factor_hypotheses():
-    for u, v in DELETED:
+def check_factor_hypotheses(deleted, flip, witnesses):
+    local.ADJ[:] = [set(row) for row in BASE_ADJ]
+    for u, v in deleted:
         local.ADJ[u].remove(v)
         local.ADJ[v].remove(u)
-    assert all({FLIP[v] for v in local.ADJ[u]} == local.ADJ[FLIP[u]]
+    local.solves.cache_clear()
+    local.nonroot_pair.cache_clear()
+    assert all({flip[v] for v in local.ADJ[u]} == local.ADJ[flip[u]]
                for u in range(10))
     for root in (*local.NEAR, *local.FAR):
         for x in range(10):
@@ -25,10 +41,6 @@ def check_factor_hypotheses():
 
     # The endpoint CrossLayers witnesses. Entries are cyclically ordered so
     # B_i meets A_i and A_(i+1); B_0 is universal within the B layer.
-    witnesses = (
-        (0, 9, (2, 3, 4, 1), (6, 7, 8, 5)),
-        (9, 0, (5, 6, 7, 8), (2, 3, 4, 1)),
-    )
     for t, z, A, B in witnesses:
         assert len(set(A)) == len(set(B)) == 4
         assert set(A).isdisjoint(B) and t not in A+B and z not in A+B
@@ -41,7 +53,7 @@ def check_factor_hypotheses():
 
     # Reuse the full exact local-fiber enumeration with this factor's
     # verified end-swapping involution.
-    local.check(FLIP)
+    local.check(flip)
 
 
 def check_outside_routes():
@@ -106,14 +118,17 @@ def check_outside_routes():
           "pair origins,", support_checks, "eight-site supports")
 
 
-def check():
-    check_factor_hypotheses()
-    local.solves.cache_clear()
-    local.nonroot_pair.cache_clear()
+def check_variant(name, deleted, witnesses):
+    check_factor_hypotheses(deleted, FLIP, witnesses)
     active.check()
     check_outside_routes()
     frontier.check()
-    print("No remaining order-ten profiles for the two-hole factor")
+    print("No remaining order-ten profiles for the", name, "hole variant")
+
+
+def check():
+    for name, deleted, witnesses in VARIANTS:
+        check_variant(name, deleted, witnesses)
 
 
 if __name__ == "__main__":

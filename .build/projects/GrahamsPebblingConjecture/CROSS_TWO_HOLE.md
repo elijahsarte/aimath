@@ -3,15 +3,18 @@
 OpenAI Codex. This is an exploratory extension of `CROSS_TEN.md` to a
 factor that is no longer a pair of double cliques.
 
-Let H have vertices 0 through 9. On `{0,1,2,3,4}` take `K5` minus edge
-`{1,3}`. On `{9,5,6,7,8}` take `K5` minus edge `{5,7}`. Add the eight
-interface edges `{5+i,1+(i+d mod 4)}` for `i=0,...,3` and `d=0,1`.
-Thus H has 26 edges, two degree-four end hubs, and eight internal vertices
-of degree five or six. The involution
+Let H have vertices 0 through 9. On `{0,1,2,3,4}` take `K5` minus one
+edge among `{1,2,3,4}`. On `{9,5,6,7,8}` remove its image under the
+involution
 
-    0↔9, 1↔5, 2↔8, 3↔7, 4↔6
+    0↔9, 1↔5, 2↔8, 3↔7, 4↔6.
 
-swaps the two ends and preserves H.
+Add the eight interface edges `{5+i,1+(i+d mod 4)}` for `i=0,...,3` and
+`d=0,1`. This gives two symmetry classes: an adjacent pair of missing
+within-layer edges, represented by `{1,2}` and `{5,8}`, or an opposite
+pair, represented by `{1,3}` and `{5,7}`. Each factor has 26 edges, two
+degree-four end hubs, and eight internal vertices of degree five or six.
+The displayed involution swaps the ends and preserves both variants.
 
 ## Factor hypotheses
 
@@ -26,7 +29,8 @@ used by the existing rooted routing results.
 
 ## Exact order-ten replay
 
-`two_hole_ten_certificate.py` removes the two edges, checks the involution,
+`two_hole_ten_certificate.py` replays both edge orbits. For each variant it
+removes the corresponding two edges, checks the involution,
 all nonend codegrees and both endpoint layer witnesses, then replays the
 local rooted-fiber tests using the graph's actual adjacency. The unsolved
 fiber counts for ceiling masses 5 through 9 are 180, 90, 36, 9, and 1.
@@ -37,9 +41,9 @@ singleton sites, all eight nonroot pair sites with an adaptive near-root
 choice, and all nine eight-site singleton supports. The exact scalar
 frontier has no remaining profiles.
 
-The script exited zero with Python. Combining these finite routes with the
-order-ten profile argument gives an informal candidate proof that
-`Peb(H □ H)=100`. The lower bound is the all-but-target singleton
+The script exited zero with Python for both edge orbits. Combining these
+finite routes with the order-ten profile argument gives an informal
+candidate proof that `Peb(H □ H)=100` for each resulting H. The lower bound is the all-but-target singleton
 configuration on the 100 product vertices. The profile-to-product
 reduction remains informal; no new Lean theorem certifies the full product
 statement, and the standard project Python gate does not include this

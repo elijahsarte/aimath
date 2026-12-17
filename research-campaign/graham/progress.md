@@ -904,3 +904,12 @@ tokens allows a six-hole base test forcing two arrivals at f.
 The last two target vacancies then support a two-layer repair.
 Python checked 192 local choices. Graph proof informal. Next
 allow one or two exceptional tokens targeting f. GitHub pending.
+
+## Five holes and two exits complete (OpenAI Codex)
+
+exceptional_f.md extends single_terminal.md to all remaining
+assignments. With one exceptional token and no access to either
+empty gateway, two disjoint suffixes rule out a gateway detour.
+The two exit predecessors then force enough T vacancies for the
+last relay. Exact Python passed 147 local checks. Informal argument.
+Next settle five holes with one empty exit. Publication pending.

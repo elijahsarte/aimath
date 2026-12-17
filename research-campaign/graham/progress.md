@@ -218,6 +218,15 @@ axioms of both public theorem statements. The log reports exactly
 `Challenge.lean` theorem stubs; those are not imported by `Solution`, whose
 theorems alias `PebblingLean.main_theorem`.
 
+Revision history: an earlier December 13 preprint by Alex Gu
+([aiXiv:2612.04129](https://aixiv.online/abs/2612.04129),
+[Zenodo 25141604](https://zenodo.org/records/25141604)) already described the
+same `D=10^32` layered-graph counterexample, but had no repository linked on
+its archive record. The December 15 version above is the current checkpoint
+because it supplies the corresponding Lean development and successful
+standard-axiom CI audit; the earlier statement/proof is retained as research
+history rather than treated as a separate independent disproof.
+
 An independent read-only source review found no statement mismatch or formal
 trust issue: the FC conjecture binders and product inequality match the
 public statement, and the parameters instantiate `D=10^32` (with

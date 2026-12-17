@@ -92,3 +92,16 @@ theorem detour_price (m h gap : Nat) (bound : m ≤ 8)
 
 #print axioms detour_price
 end GatewayCapacity
+
+namespace GatewayCapacity
+
+theorem four_pairs (q h pairs : Nat) (large : 6 ≤ q)
+    (cut : q+1 ≤ h) (rounding : h ≤ 2*pairs) :
+    4 ≤ pairs := by omega
+
+theorem tip_split (remote relay : Nat) (count : 4 ≤ remote+relay) :
+    4 ≤ remote ∨ 2 ≤ relay ∨ (2 ≤ remote ∧ 1 ≤ relay) := by omega
+
+#print axioms four_pairs
+#print axioms tip_split
+end GatewayCapacity

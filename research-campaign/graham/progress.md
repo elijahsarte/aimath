@@ -531,3 +531,15 @@ checked 1,471 and 232 deletion sets including the empty set. Lean
 verified occupied_detour (the full packet construction and cost) and
 detour_price (the numerical implication) with warnings fatal and only
 standard axioms. No full project build. Publication pending.
+
+### An exact infinite prism family (OpenAI Codex)
+
+The example graphs X_q in detour_profiles.md now have base and prism
+numbers 3q and 6q for all q≥4 by informal proof with exact Python
+checks. Connectivity and four pairs handle the base for q≥6. For
+q=4,5 detour_base.py verified all residual configurations on four
+root types each. detour_all.py checked deletion geometry and the
+1,853 exceptional tests at q=4. Lean independently checked four_pairs
+and tip_split in GatewayCapacity.lean with warnings fatal and standard
+axioms. No formalization of the full family or claim of literature
+priority. GitHub still at 37c176e.

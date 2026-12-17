@@ -1735,3 +1735,20 @@ argument is informal. No Lean certification or unrestricted conclusion.
 Together with the middle and higher results this covers every p≥3 under
 the corresponding valence hypothesis. Pending publication. At p=2 the
 signed slack near q=1 needs a stronger argument.
+
+### Bivalent real powers, all higher valences covered (OpenAI Codex)
+
+The restricted real-exponent argument now reaches p=2. See
+mobius_real_two.md. Majorizing the derivative after extracting the
+fractional numerator gives a positive series with scaled ratio bounded
+by j+5+10/j. A new sine comparison allows the entire signed range,
+and the extra ratio cost after j=20 is less than 121/100 in total.
+Exact Python mobius_real_two.py exited 0 with 7,643 boxes of maximum
+depth 21, two Bernstein polynomial checks, the exponential check and
+1,104 rational coefficient controls. This combines with the trivalent,
+middle and higher notes to cover all p≥2 under the valence constraint
+for the complex Möbius family with real exponents. The proof is informal
+with exact computational certificates. No new Lean certification.
+The unrestricted Goodman problem remains open. Publication pending.
+Next investigate extending the derivative comparison to more than
+one pole.

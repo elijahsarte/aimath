@@ -580,21 +580,20 @@ with 19,016 additional representative colorings. It reported 4,392 graph-only
 Hall trees, 253,612 cut-count comparisons, 1,403 actual tree witnesses and
 526 critical deletions preserved. No Lean promotion occurred.
 
-R61 passed and started a second partial profile. The first profile now covers
-5,456,304/8,706,744 configurations, with 12,166 further representative
-colorings; it checked 386 exact partition queries and 164 actual tree
-witnesses. The new profile has 1,600,128/8,706,744 configurations and 12,166
-representative colorings checked, plus 164 actual tree witnesses among its
-partial Hall run. These are exact partial Python checks under the existing
-premises, not full-profile coverage or Lean certification.
+R61 added 1,600,128 configurations to the same `(3,3,3)` profile,
+bringing coverage to 5,456,304 of 8,706,744. It checked 12,166 additional
+representative colorings, 386 partition queries and 164 actual tree witnesses.
 
-R63 completed the `(3,3,3)` profile: all 8,706,744 configurations are now
-covered. Across the R62–R63 continuation, 29,366 additional representative
-colorings were reported; the final actual-free-palette stage verified 164
-catalog witnesses, with 72 critical deletions preserved. The cumulative
-order-twelve quintic coverage is now 20/21 profiles. This is exact Python
-coverage under the script's premises, not Lean certification; one quintic
-profile and later full-verifier phases remain.
+R62 and R63 added 55,218 and 29,366 representative colorings respectively.
+R63 completed all 8,706,744 configurations of `(3,3,3)`, reaching 20/21
+profiles. The final free-palette stage retained 164 witnesses and 72
+critical deletions.
+
+R64 completed the remaining order-twelve profile `(4,4,4,4)`. The ledger
+checked by verify_hall_joint_packing before R66 records 21/21 profiles,
+21,870,767 configurations, 279,761,455,120 labeled instances and 1,195,835
+representative colorings. This exact Python coverage assumes the stated
+Vizing premises.
 
 R66 passed into the next order-thirteen quintic phase: 12/29 profiles are
 complete, with 592,121 cumulative configurations and 29,924 verified
@@ -655,3 +654,11 @@ representative colorings and 204 independent Burnside counts. Cumulative
 coverage is now 17/29 quintic profiles and 20,839,342 configurations. This is
 conditional exact Python coverage; no Lean promotion occurred, and the next
 profile is in progress.
+
+OpenAI Codex. R78 completed the order-thirteen profile `(3,3,3,3,4)`.
+Its 7,397,720 configurations split as 1,393,560 + 6,004,160, with
+16,042 + 436,118 representative colorings and 89 independent Burnside
+checks. This raises cumulative coverage to 18/29 profiles and 28,237,062
+configurations. The interrupted run emitted R78 PASS. Later stages require
+separate replay. Coverage is conditional on the Vizing premises and remains
+at the Python stage.

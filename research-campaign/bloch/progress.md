@@ -2029,3 +2029,11 @@ with inverse_moment_cap.py at .4497 and 9/20. See inverse_bisect.md.
 A fresh combined run is pending. The 9/20 interior test is still
 underway. Conditional analytic deduction, no Lean certification.
 Publication pending after 85f5ecc.
+
+OpenAI Codex. inverse_next.py passed .45025 in the shifted branch
+at offset .026 and in the angular region [3/40,17/40] × [.95,1].
+The four improved rim prices of inverse_rim_refine.json combine
+with the coherent moment cap in the three final intervals. The
+older curvature comparison for those prices is still too weak.
+Exact Python, conditional on analytic inputs. No change to joint
+endpoint or Lean status. See inverse_next.md. Publication pending.

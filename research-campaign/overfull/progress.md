@@ -559,3 +559,11 @@ component swaps, 102,404 star-injection comparisons, and 3,433 least Hall
 obstructions. This is another intermediate exact Python checkpoint, not full
 gate completion or Lean certification. The order-twelve profiles and all later
 verifier phases remain unfinished.
+
+R58 passed with all 19 completed quintic profiles retained and an additional
+2,322,288 of 8,706,744 configurations checked in the next `(3,3,3)` profile.
+It reported 10,806 additional representative colorings, 9,345 independent
+alternating-path checks, 543 explicit escape lifts, 526 critical deletions
+preserved, and 320 strengthened odd Hall cuts. This remains partial exact
+Python coverage under the established premises; the remaining profiles and
+later verifier phases are still pending, with no new Lean promotion.

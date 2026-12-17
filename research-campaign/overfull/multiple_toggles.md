@@ -1,0 +1,90 @@
+# Deficiency bounds for larger toggle families
+
+OpenAI Codex. Informal deductions in the clustered-cut setting of
+`toggle_center.md` and `odd_shore.md`. Let A be any r≥3 relevant
+toggles. Denote the center cut size by C, and keep j exceptional colors
+of which h are frozen, with `0≤h<j` and `j≥2`.
+
+The three-toggle deficiency bound extends to `D(A)≤2r+2j−2`.
+Write p for the number of heavy port incidences in A. For h≥2,
+use `p≤2r` and the total of `2j−h` extra holes. For h=1 and
+`p≤2r−1`, the same conclusion follows except when p=2r−1 and
+all 2j−1 extras lie in A. In that case all but one row have two
+ports, at least one nonfrozen, and the last row cannot contain
+both holes of a mobile pair. If h=1 and p=2r, all mobile extras
+avoid A, so `D(A)≤2r+1`. For h=0 and `p≤2r−2`, use the 2j
+budget. Equality would require p=2r−2 and all those holes on
+at most one unported row, which cannot contain a full pair.
+For h=0 and p>2r−2, every row contains a port and there are
+no extra holes in A. Equality is therefore possible only with
+h=2 and p=2r. The four frozen port incidences must then be
+concentrated on the two rows carrying every mobile pair.
+
+Summing the toggle inequalities now gives
+
+    (r−2) C ≤ r+2j−2+2 floor(r²/4).
+
+In particular four toggles give `C≤j+5`. At C=j+5 one needs
+h=2 and j≥3. The crossing edges between the four toggles form
+K₂,₂, every crossing edge meets a toggle, and each toggle has
+`D(v)+2q_v=C+1`. The two rows carrying the mobile pairs both
+have deficiency j. The two other deficiencies are (2,4) in
+some order for even j and (3,3) for odd j, since the two
+frozen extra holes lie on those rows and all four deficiencies
+must have the parity of j.
+
+## Four toggles and an odd shore of size k
+
+Let W be that shore and set `a=|A∩W|`. The same missing-edge
+count as in `odd_shore.md`, now for r vertices, gives
+
+    D(A) ≤ 2j−(a−1)C+a²,
+    D(A) ≥ (r−2)C+r−2a(r−a).
+
+The first inequality counts at most `a(a−1)/2` missing edges
+twice. The second uses at most `a(r−a)` crossing edges within A.
+For r=4, combining them and the general deficiency bound gives
+the following caps in order a=0,1,2,3,4:
+
+    j+1,  j+1,  floor((2j+8)/3),  floor((2j+11)/4),  floor((2j+12)/5).
+
+All are at most j+1 except a=2 at j=2. Thus this shore has
+`C≤j+1` when there are at least four toggles and j≥3. The only
+remaining scalar exception has j=2, C=4, and a=2. In that case
+the entire cut is a K₂,₂ on A and both inequalities above are
+equalities. Every toggle has q=2 and deficiency one, and the
+only deficient vertices outside W are the two toggles there.
+There are three missing clique edges in W. Both W toggles have
+missing degree two, so they share a missing edge and each has
+one additional missing incident edge. Graph realizability of
+this exceptional profile is open.
+
+The opposite shore R of the exception has even order at least
+k+3. If `|R|=k+1`, exactly three clique edges are missing in R
+because `D(R)+C=6`. Each R toggle has degree k−3 in R and
+would have to meet all three missing edges, but at most one
+edge can meet both toggles.
+
+Write x,y for the two toggles in R. Both `R\{x}` and `R\{y}`
+are tight odd sets. Each has deficiency sum one and cut size
+k−1 by the equality toggle formula. Thus in every balanced
+interior coloring its crossing edges have distinct colors. Let
+P_x and P_y be the pairs of colors on the center crossings at
+x and y, and let α_x and α_y be the respective missing colors.
+The cut of `R\{x}` contains the k−3 edges of R incident to x
+as well as the center crossings at y. Distinctness forces
+`P_y⊆P_x∪{α_x}`. The symmetric inclusion also holds. If the
+pairs differ, the center has exactly three colors, with
+`P_y\P_x={α_x}` and `P_x\P_y={α_y}`. If the pairs agree,
+the center has exactly two colors, each crossing twice. Each
+twice-crossing color charges a unit of the odd-shore deficit:
+its matching restricted to W misses at least two vertices and
+must miss an odd number, hence at least three. The deficit
+here is three, so the two-color case leaves at most one unit
+for the other colors.
+
+`multiple_toggles.py` exhausts grouped incidence budgets with
+r from three through six and j through 35, then checks the
+four-toggle shore inequalities and the exceptional color-set
+implications on exact finite profiles. These checks are finite
+and no Lean theorem is claimed.

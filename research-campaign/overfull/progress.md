@@ -388,3 +388,25 @@ checks do not assert graph realizability. No new Lean check.
 Next test how the two supported deficiency rows constrain
 the simultaneous pairing or the alternating paths in the
 boundary cases. Publication awaits the coordinator checkpoint.
+
+### Four or more relevant toggles
+
+OpenAI Codex. The general hole-avoidance count in
+`multiple_toggles.md` gives `D(A)≤2|A|+2j−2` for every
+toggle group A, including four or more vertices. Four toggles
+give `C≤j+5`, with an explicit equality profile. If the odd
+shore has size k, a four-toggle group gives the stronger
+`C≤j+1` for j≥3. The scalar exception j=2 and C=4 would have
+the entire center cut a K₂,₂ on the four toggles, each of
+deficiency one, and three missing clique edges on the odd
+shore. The even shore then has at least k+3 vertices, and
+deleting either of its toggles leaves a tight odd set. Its
+tight-set crossing colors restrict the four center edges to
+two or three colors with the exact pattern in the note.
+Realizability of that profile remains open.
+
+`multiple_toggles.py` passed 502,032 grouped deficiency budgets
+and 166,141 four-toggle shore budgets, plus 720 exceptional
+proper coloring profiles. These are exact finite
+checks of the arithmetic in the informal proof. Lean was not
+run for this step. Publication awaits the coordinator checkpoint.

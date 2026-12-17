@@ -923,3 +923,11 @@ the informal argument. one_five.py checked 552 choices. FiveHoles.lean
 passed targeted Lean 4.37.0-rc1 on five arithmetic lemmas with
 fatal warnings and standard axioms only. No graph certification.
 Remaining h=4 cases have one or two empty exits. Publication pending.
+
+## Four holes and one empty exit (OpenAI Codex)
+
+four_one.md uses a three-unit flow when both gateways are vacant,
+and a spare at the live gateway for the common mixed case.
+four_one.py checked 18 mixed multisets including four rare-site
+cases. Graph proof informal. At two gateways only h=4 with two
+vacant exits remains. Publication pending after 85f5ecc.

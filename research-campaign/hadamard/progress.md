@@ -1590,3 +1590,12 @@ singular projected matrices, both excluded by nonsquare determinant.
 See rare30.md. This leaves profiles 9, 14 and 18, with 18 the next
 smallest. Informal coverage proof and exact Python/C++ verification.
 No Lean claim. Publication pending.
+
+### Quotient by exceptional symmetries (OpenAI Codex)
+
+fixed_orbits.py verified that 148,806 assignments have just 34,109
+representatives under the stated relabelings, cutting 196,215,959,055
+unpruned graph outputs to 85,153,928,671. See fixed_orbits.md.
+This is an informal argument with exact counts, independent of the
+pricing and dual filters. Next combine all three on profile 18.
+Publication pending.

@@ -757,3 +757,9 @@ Current profile 21,905,663/36,583,088, cumulative 64,009,771, still
 The other outstanding low graph has edges (0,2),(3,4) and 410 blocks.
 The generator, Burnside, degree, orbit and coloring checks are unchanged.
 Local checkpoint after 37c176e, GitHub write unavailable.
+
+OpenAI Codex. remaining_blocks.py 1 80 160 exited 0. These 80 further
+blocks add 1,339,960 configurations, 184,503 verified colorings, 146
+masks, 1,948,800 ordered and 14,094,823,680 labeled cases. Profile
+23,245,623/36,583,088 and cumulative 65,349,731, conditional on the
+same premises. Next start 160. Publication pending after 37c176e.

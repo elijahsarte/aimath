@@ -1870,3 +1870,15 @@ minors and sums against decreasing Pascal differences. Informal
 proof with 3,024 exact rows and two centroid-only leading
 violations passed. No Lean claim. Next seek stronger constraints
 from true valence where these tests fail. Publication pending.
+
+### Sharp fixed-p test (OpenAI Codex)
+
+See centroid_fixed.md. The all-row criterion for the centroid
+relaxation reduces at each fixed p to the two leading columns
+k=1,p. Exact coefficient tail ordering replaces a scalar majorant,
+and discrete convexity forces endpoint maxima. Passing valences
+form an initial segment. Q=(1−3z/5)^(-2) passes exactly through p=4.
+This cutoff applies to the relaxation and implies sufficiency for
+true valence where it passes. Informal proof and 12,240 exact Python
+transfers checked. No Lean claim. Next isolate additional valence
+constraints beyond the centroid. Publication pending.

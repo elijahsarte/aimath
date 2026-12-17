@@ -1571,3 +1571,13 @@ outputs. See sorted30.md. The derivation is informal with exact
 integer inequalities after numerical trial selection. No Lean claim.
 Next seek stronger prices via dual weights on vertices and recover
 small-profile modular failures separately. Publication pending.
+
+### Simple-edge dual (OpenAI Codex)
+
+pair_price.md derives a dual lower cost using signed vertex prices
+and a penalty for every possible edge with negative reduced cost.
+Exact pair_audit.py controls passed all 51,620 comparisons. Full
+pair_price.py replay reduced 74,728 assignments to 74,502 and
+removed 372,551,006 further outputs. Trial generation is numerical,
+final comparisons are exact and the derivation informal.
+No Lean certification. Pending publication after the nested cuts.

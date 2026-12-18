@@ -2266,3 +2266,11 @@ oracles on synthetic supports passed 48,146 positive and 89,398
 negative cases, plus regular controls. Actual profile 14 replay
 of the 96-node screen is underway. No full-profile conclusion
 for these two tests yet. No Lean claim. Remote b9a7b71.
+
+### Active inverse correction (OpenAI Codex)
+
+price_resolvent.md uses a free supported correction in the upper
+Gram test and a second tangent parameter. Exact rational Python
+checked 4,190 comparisons, improving the bare edge loss in 4,062.
+The C++ replay generator compiled with warnings fatal. Profile
+comparison pending, no new list count. No Lean claim. Remote b9a7b71.

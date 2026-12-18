@@ -1283,3 +1283,9 @@ Exact six_target.py retains 882 of 129,410 marked patterns.
 SixTarget.lean checked the receipt arithmetic under pinned Lean.
 Graph proof informal. Next exploit all seven rows or bypasses in T.
 Remote b9a7b71.
+
+OpenAI Codex. six_cut.md rules out occupied access to either
+exceptional exit via a separator and a shifted base configuration,
+informally pending audit. six_cut.py checked 552 last-site cases
+and two budgets. SixCut.lean checked only those implications.
+Next analyze access to the ordinary empty exit B. Remote b9a7b71.

@@ -2197,3 +2197,12 @@ the intermediate line. The second tangent fails at .451504.
 See inverse_edge_extend.md. Analytic interpolation is informal,
 no Lean claim. Joint remains .451 pending 57 core identities.
 Next test midpoint tangent data. Publication pending after 9c95a03.
+
+OpenAI Codex. The conditional regional bound on [3/8,17/40] ×
+[19/20,1] reaches .451577 by exchanging tangent witnesses between
+neighboring supports. Direct search at t=33/80 failed. Exact Python
+inverse_edge_midpoint.py passed. See inverse_edge_midpoint.md.
+No Lean promotion. Recovered all 87 interior residuals and reduced
+the outstanding comparison at .4515 to eight exploratory deficits.
+Next reprice the first horizontal line. GitHub checkpoint b9a7b71
+contains the earlier work through 60dcc3e. Later changes pending.

@@ -25,11 +25,11 @@ def generate():
     return result
 
 
-def refined(p,a,b,u,v,n=8):
+def refined(p,a,b,u,v,n=8,*,split_value=SPLIT):
     assert V<=u<v<=1
     def line(x,y,z):
         if z==1:
-            return SPLIT
+            return split_value
         coeff=cap((a,b,z,z),0)
         def at(t):
             return (p[a,z]*(b-t)+p[b,z]*(t-a))/(b-a)-coeff*(t-a)*(b-t)/2
@@ -41,18 +41,18 @@ def refined(p,a,b,u,v,n=8):
     return min(floors)
 
 
-def patch(rows):
+def patch(rows,*,split_value=SPLIT):
     assert len(rows)==3 and {tuple(map(Q,r[0])) for r in rows}=={(t,PEAK) for t in XS[-3:]}
     prev=json.loads(CERT.read_text())
     assert len(prev)==5
-    p=reprice(base()+prev+rows,SPLIT)
+    p=reprice(base()+prev+rows,split_value)
     floors={}
     for a,b in zip(XS[-3:],XS[-2:]):
-        parts=[refined(p,a,b,u,v) for u,v in ((W,HIGH),(HIGH,PEAK),(PEAK,Q(1)))]
+        parts=[refined(p,a,b,u,v,split_value=split_value) for u,v in ((W,HIGH),(HIGH,PEAK),(PEAK,Q(1)))]
         print(a,b,*map(float,parts),flush=True)
         floors[a,b,W,Q(1)]=min(parts)
     a,b=XS[-2:]
-    floors[a,b,V,W]=min(refined(p,a,b,u,v) for u,v in ((V,LOW),(LOW,W)))
+    floors[a,b,V,W]=min(refined(p,a,b,u,v,split_value=split_value) for u,v in ((V,LOW),(LOW,W)))
     return floors
 
 

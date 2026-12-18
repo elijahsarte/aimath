@@ -24,7 +24,7 @@ def adjusted(a,b,d,e,beta):
     return total
 
 
-def top(p,a,b,n=8):
+def top(p,a,b,n=8,*,split_value=SPLIT):
     coeff=cap((a,b,W,W),0)
     def at(t):
         return (p[a,W]*(b-t)+p[b,W]*(t-a))/(b-a)-coeff*(t-a)*(b-t)/2
@@ -33,18 +33,18 @@ def top(p,a,b,n=8):
         lo=interval_lower(at(x),at(y),coeff,y-x)
         beta=(x+y)/2-Q('.12')
         k=max(adjusted(x,y,d,e,beta) for d,e in split(W,Q(1),3))
-        floors.append(interval_lower(lo,SPLIT,k,1-W))
+        floors.append(interval_lower(lo,split_value,k,1-W))
     return min(floors)
 
 
-def rectangles():
+def rectangles(*,split_value=SPLIT):
     assert __debug__ and slope(THIRTEEN)<P1 and bounds() and bound()<Q('1.769')
-    assert LEVEL<SPLIT<=band() and W==Q(39,40) and V==Q(19,20)
+    assert LEVEL<split_value<=band() and W==Q(39,40) and V==Q(19,20)
     rows=json.loads(FILE.read_text())
     assert len(rows)==7 and {tuple(map(Q,r[0])) for r in rows}=={(t,W) for t in XS}|{LEFT}
     extra=json.loads(DATA.read_text())+json.loads(OUT.read_text())+rows
-    cells,p=levels(SPLIT)
-    p.update(reprice(extra,SPLIT))
+    cells,p=levels(split_value)
+    p.update(reprice(extra,split_value))
     xs=[Q(j,40) for j in range(3,18) if j!=9]
     assert cells==[(a,b,Q('.9'),V) for a,b in zip(xs,xs[1:])]+[(Q('.075'),Q('.1'),Q('.8'),Q('.9'))]
     floors={}
@@ -56,7 +56,7 @@ def rectangles():
             grid.append(Q(1))
         def line(z):
             if z==1:
-                return SPLIT
+                return split_value
             return interval_lower(p[a,z],p[b,z],cap((a,b,z,z),0),b-a)
         lines={v:line(v) for v in grid}
         for u,v in zip(grid,grid[1:]):
@@ -65,7 +65,7 @@ def rectangles():
     assert len(floors)==32
     for a,b in zip(XS,XS[1:]):
         key=a,b,W,Q(1)
-        floors[key]=max(floors[key],top(p,a,b))
+        floors[key]=max(floors[key],top(p,a,b,split_value=split_value))
     return floors
 
 

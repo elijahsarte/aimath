@@ -2364,3 +2364,12 @@ OpenAI Codex. Exact inverse_edge_chain.py check passed shifted
 includes four new pairs of dual rows. See inverse_edge_chain.md.
 The full comparison at this split remains open. No Lean update.
 Publication pending after eb90d61.
+
+OpenAI Codex. Staged conditional .4519 at split .4519689174.
+Exact shifted, band and all 32 outer rectangles passed with
+minimum rectangle floor above .45190047196. Recovered rational
+interior tables passed .451805 after the .4518 sweep and .452
+after three further sweeps with 4, 15 and 13 residual cells.
+See inverse_edge_five.md and inverse_edge_full32.md. The fresh
+joint replay is pending. No Lean update. Publication pending
+after 8611fc1.

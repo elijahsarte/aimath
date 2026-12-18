@@ -2384,3 +2384,12 @@ quartic transfer from the preceding valence-three argument fails
 at the radial multiplier endpoint, so this route instead improves
 the general window. Next sharpen intermediate moments by comparing
 their high tails. GitHub publication pending.
+
+OpenAI Codex. saturated_pair.md improves the sharp general saturated
+window to 15(j−1)≤2p−1. Derivative tails transfer consecutive signed
+moments, and convolution of inverse columns absorbs the unfavorable
+sign. Exact Python saturated_pair.py passes with margin above .0296.
+Analytic proof informal, no Lean. Replacing individual moment prices
+without transferring signs was too costly. Next couple the second
+and third moments directly to improve the low-order loss.
+GitHub confirmed through b9a7b71, this extension pending.

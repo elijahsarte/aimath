@@ -2056,3 +2056,12 @@ comparisons after approximate trial selection. Python verified
 further representatives and 15 whole lists, leaving 2,488 before
 matching energy. The profile-9 run is active. No Lean update.
 Next optimize the inactive trial coordinates. Publication pending.
+
+### Profile-14 energy intersection (OpenAI Codex)
+
+Recovered the complete price_energy.py --cross replay. Of the 1,368
+lists excluded by the original pair prices, 1,178 pass energy
+and 190 fail energy. The intersection leaves at most 2,246 of
+3,871 lists, with common witnesses still untested. Exact Python
+and C++ after approximate price proposals. No Lean promotion.
+Next intersect the shifted and affine exclusions. Remote b9a7b71.

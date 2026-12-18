@@ -27,3 +27,9 @@ the same profile and dual-option filter. Subtract the number
 of energy successes in this subfamily from the previously verified
 3,424 energy survivors. A list passing both may have two unrelated
 witnesses and need not give a valid matrix.
+
+The full --cross replay completed. Exactly 1,178 of the 1,368
+price exclusions pass the energy test, so 190 fail both tests.
+The four cells (pass both, pass energy only, pass price only,
+fail both) have sizes (2246,1178,257,190). The count 2,246
+is an upper bound even before requiring a common witness.

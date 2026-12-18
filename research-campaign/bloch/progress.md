@@ -2358,3 +2358,9 @@ all 32 outer rectangles for .451805 with split .4518085728.
 Three new dual rows at 159/160 give a minimum outer floor above
 .45180569444. See inverse_edge_peak.md. Interior work continues.
 No Lean update. Publication pending.
+
+OpenAI Codex. Exact inverse_edge_chain.py check passed shifted
+.4519689174 at offset .0166944722. A reflected 32-arc chain
+includes four new pairs of dual rows. See inverse_edge_chain.md.
+The full comparison at this split remains open. No Lean update.
+Publication pending after eb90d61.

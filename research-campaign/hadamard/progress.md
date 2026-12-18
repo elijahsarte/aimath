@@ -1997,3 +1997,13 @@ scalar comparisons, 300 graph controls, and one strict rejection
 beyond --arc-parity. The binary audit passed again. No profile
 count or Lean promotion. Next retain integer cut symmetry and
 higher moments. Publication pending.
+
+### Projected Gram moments over the integers (OpenAI Codex)
+
+slot_integer.md derives exact entries of UᵀGU from constant signed
+products across opposite lists. The --integer mode filters options
+by attainable integer sums. Python verified 226 positive and 274
+negative scalar supports plus 6,779 full and 475 partial targets
+on 300 sign families. Ternary audit passed again. No profile count
+or Lean change. Next use projected opposite neighbor sums to fix
+entries of VᵀV. Publication pending.

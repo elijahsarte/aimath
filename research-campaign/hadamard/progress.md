@@ -1876,3 +1876,15 @@ plus a strict example beyond overlap. The overlap and balance
 audits passed again. No new profile exclusion or Lean result
 claimed. Next exploit the isolated row to split every residual
 graph obligation by sign. Publication pending.
+
+### Ordinary realization retaining the isolated sign (OpenAI Codex)
+
+slot_signed.md adds the --signed projection using the isolated
+row's shift to specify positive neighbor counts. Every retained
+class assignment must realize its internal and bipartite degree
+sequences while meeting energy and walk demands. Independent
+Python enumeration passed 244 feasible and 156 infeasible examples,
+all feasible without the signs. The unsigned residual audit passed
+again. No new profile exclusion or Lean claim. Next compare with
+the individual-mask test and specialize the sign margins on the
+degree-five vertex. Publication pending.

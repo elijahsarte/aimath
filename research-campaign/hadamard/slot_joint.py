@@ -27,7 +27,10 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
         if k==len(records):
             if free or any(any(r)for r in budget+need+walk):return False
             if arc:
-                from slot_arc import reduce
+                if arc==2:
+                    from slot_arc_pair import reduce_pair as reduce
+                else:
+                    from slot_arc import reduce
                 rows=reduce(exc,*paired,link[1],rows)
                 if rows is None:return False
             if link is not None:return solve(rows,cost)

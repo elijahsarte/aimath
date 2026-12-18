@@ -1945,3 +1945,13 @@ domains containing 9,821 masks by direct sign enumeration. No Lean
 or real profile count claimed. Profile 14 list 82 survives --bridge
 --signed. Next exploit simultaneous bit support in pairs of columns.
 Publication pending.
+
+### Pair support and residual degree intervals (OpenAI Codex)
+
+slot_arc_pair.md adds --arc-pair and deletes each proposed row
+or column lacking compatible two-bit choices or enough potential
+neighbors. Of 500 small exact tests surviving bit propagation,
+276 were feasible and 224 were rejected. The former stable
+two-by-two obstruction is detected. No Lean or profile count.
+Next couple the partner counts across different mask types.
+Publication pending.

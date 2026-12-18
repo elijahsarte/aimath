@@ -127,7 +127,8 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
                                            for v,q in zip(r[4],r[5],strict=True))
                                 link=B,pins,y
                             targets=tuple(t for t in targets if (p:=goal(extra,A,t)) is not None
-                                          and joint(*args,pair,p,link,mode in ([2],[3]),mode==[3]))
+                                          and joint(*args,pair,p,link,mode in ([2],[3],[4]),
+                                                    2 if mode==[4] else mode==[3]))
                             if not targets:continue
                         elif not joint(*args,*paired):continue
                 paid=sum(z*z for z in fixed)

@@ -1246,3 +1246,9 @@ by the degree sum identity, including the dummy-column encoding
 for five recorded tokens. Pinned Lean with warnings fatal passed
 and printed only standard axioms. No promotion of the full graph
 assembly. Remote b9a7b71.
+
+OpenAI Codex. two_at_eight.md reduces h=8 to two alternatives with
+distinct intermediates, gateways and exits. Exact two_at_eight.py
+passed four tuples and 28 prices. TwoAtEight.lean checked with pinned
+Lean and warnings fatal (standard axioms). The graph proof is informal.
+Next reduce h=7,6 and the small-hole packings. Remote still b9a7b71.

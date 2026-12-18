@@ -1265,3 +1265,8 @@ two alternatives. Exact six_shared.py passed 43,833 partitions and
 252 last-row extensions. SixShared.lean verifies only numerical
 reductions under pinned Lean with standard axioms. E=2 still open.
 Remote b9a7b71. No change to the full formal project gate.
+
+OpenAI Codex. At h=6,E=2, six_dense.md treats L≤1 informally.
+Exact Python six_dense.py passed both saturated routing enumerations
+including coincident intermediates. No new Lean claim. Next L=2.
+GitHub still b9a7b71.

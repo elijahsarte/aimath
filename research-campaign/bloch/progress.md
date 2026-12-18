@@ -2410,3 +2410,10 @@ Python checks all 28 candidate endpoint pairs with surplus greater
 than .00000461. At .45208 the same offset and test fail on 124
 and 269. Explore adaptive increments or a changed offset. The
 selection argument is informal, no Lean update. Publication pending.
+
+OpenAI Codex. The shifted branch passes .452085 at offset
+.0160686301 by tracking one minimizing direction in
+inverse_edge_boxes.md. Exact Python passed ten unordered
+arc pairs in 42 intervals. Four pairs remain at .45209.
+Explore weighted residual combinations. No new Lean claim.
+Publication pending.

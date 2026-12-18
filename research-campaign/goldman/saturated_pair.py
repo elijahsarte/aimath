@@ -17,8 +17,8 @@ def mul(p,q):
 def power(p,i):
     return mul(p,power(p,i-1)) if i else [1]
 
-def terms(a):
-    R=[Q(i,1000) for i in [0,81,578,448,378,334,302,278,259]]
+def terms(a,r=r,rho=rho,first_bound=81):
+    R=[Q(i,1000) for i in [0,first_bound,578,448,378,334,302,278,259]]
     assert R[1]**2>(1-r)/(1+r)
     assert all(R[j]**2*(2*j-1)>=1 for j in range(2,9))
     rest=[Q(0)]*9
@@ -32,12 +32,12 @@ def terms(a):
     odd=sum(w[k]**2*max(0,1-Q(2*k,a)) for k in range(1,a))
     return pair,excess,odd
 
-def bounds(a):
-    pair,excess,odd=terms(a-1)
+def bounds(a,r=r,rho=rho,first_bound=81):
+    pair,excess,odd=terms(a-1,r,rho,first_bound)
     factor=Q(45,8)*a/(a-1)
     lam=factor*Q(2*a-1,2*a)*Q(2*a-2,2*a-3)
     assert lam<7 and 7*s<1
-    cost=Q(2*a-1,2*a)*(terms(a)[0]+factor*(pair+excess)+5*Q(35,100)*4**(a-2))
+    cost=Q(2*a-1,2*a)*(terms(a,r,rho,first_bound)[0]+factor*(pair+excess)+5*Q(35,100)*4**(a-2))
     prev=Q(2*a-3,2*a-2)*(pair+odd)
     return prev,cost
 

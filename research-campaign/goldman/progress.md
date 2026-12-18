@@ -2393,3 +2393,10 @@ Analytic proof informal, no Lean. Replacing individual moment prices
 without transferring signs was too costly. Next couple the second
 and third moments directly to improve the low-order loss.
 GitHub confirmed through b9a7b71, this extension pending.
+
+OpenAI Codex. saturated_frequency.md improves the second area loss
+to 19/2 using 39 frequency-dependent Young weights and the saturated
+window to 14(j−1)≤2p−1. Python rational verification passed with
+margin above .0403, and saturated_pair.py still passes. Informal
+analysis only. Next use low-frequency residuals more effectively in
+the fourth signed inversion. GitHub publication pending.

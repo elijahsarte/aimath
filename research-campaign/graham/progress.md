@@ -1069,3 +1069,11 @@ profiles and 2,520 low deficit landings. EvenPool.lean passed with
 standard axioms and warnings fatal. Informal graph theorem. Next
 seek a nonuniform pool or fewer votes with redundant transfers.
 GitHub still b9a7b71 after connector loss.
+
+weighted_exits.md replaces the fixed pool by nonuniform weights
+below one half. The key cap L≤H+2+d uses two inexpensive transfers
+in the last deficit-six case. Python checked 3,917 allocations and
+66,808 budgets. WeightedExits.lean passed with pinned Lean,
+warnings fatal and standard axioms only. Informal graph theorem.
+Next replace weights by a dual obstruction or relax the two-gateway
+offer. GitHub still b9a7b71.

@@ -1077,3 +1077,12 @@ in the last deficit-six case. Python checked 3,917 allocations and
 warnings fatal and standard axioms only. Informal graph theorem.
 Next replace weights by a dual obstruction or relax the two-gateway
 offer. GitHub still b9a7b71.
+
+local_offers.md eliminates exit weights. Each unique source needs
+only one alternate destination with two gateway choices via one
+far neighbor. Pool donors at the intermediate before assigning
+destinations and redirect a transfer at equality. LocalOffers.lean
+passed warnings fatal, standard axioms only. Exact Python passed
+4,441 branch and 2,000 donor checks. Graph theorem informal.
+Next permit one gateway with flexible choices elsewhere. Remote
+b9a7b71, later updates still local.

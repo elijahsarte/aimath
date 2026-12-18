@@ -2519,3 +2519,15 @@ unwanted linear coefficients. Harmonic trace estimates bound the
 remaining error. Exact tilted_zero.py passed the scalar budget,
 with no Lean promotion. Next seek a calibration at further rows
 or for more displaced zeros. Publication pending.
+
+OpenAI Codex. tilted_cluster.md extends the p+1 row to arbitrary
+p-zero clusters including zero inside radius 10^(−40p)/2. No
+slope restriction. A backward Fourier solve matches the linearized
+coefficient defect, and the lower coefficients absorb the odd
+modes of the zero product. The tiny radius buys uniform control.
+Exact tilted_cluster.py checked scalar budgets and 858 binomial
+identities, plus Fourier columns through p=40. Analytic proof
+informal, no Lean promotion. The original saturated_mean.py and
+saturated_telescope.py compatibility replays also passed. Next
+calibrate higher rows using their geometric kernels. Publication
+pending.

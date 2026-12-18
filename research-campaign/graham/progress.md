@@ -1297,3 +1297,11 @@ with warnings fatal and standard axioms only. Exact six_ordinary.py
 passed both cut tests and 2,660 ordering checks. Independent audit
 needed, especially the earlier shifted base trace. Next h=5 and
 h=4 for three packed paths. Remote b9a7b71.
+
+OpenAI Codex. five_network.md covers h=5 with four distinct gateways,
+2,2,1,1 unique direct donors and two other routes per donor by
+quotient flow. Exact five_network.py passed 324 patterns, 4,854
+partition states. Graph application informal. Next treat mixed
+direct choices and missing columns. Original verify_python.py
+passed 23,548 local potentials and 7,722 placements. The campaign
+checks are separate. Remote b9a7b71.

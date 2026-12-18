@@ -1252,3 +1252,10 @@ distinct intermediates, gateways and exits. Exact two_at_eight.py
 passed four tuples and 28 prices. TwoAtEight.lean checked with pinned
 Lean and warnings fatal (standard axioms). The graph proof is informal.
 Next reduce h=7,6 and the small-hole packings. Remote still b9a7b71.
+
+OpenAI Codex. two_at_seven.md gives an informal h=7 reduction under
+the two-alternative hypothesis, using simultaneous deliveries at
+saturation. Needs independent graph audit. Exact two_at_seven.py
+passed 4158 price cases, 355 incidence arrays and 12 routing patterns.
+TwoAtSeven.lean verified the scalar lemmas with warnings fatal and
+standard axioms. Next address h=6 and the small cases. Remote b9a7b71.

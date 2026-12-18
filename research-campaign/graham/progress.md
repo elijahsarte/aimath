@@ -1259,3 +1259,9 @@ saturation. Needs independent graph audit. Exact two_at_seven.py
 passed 4158 price cases, 355 incidence arrays and 12 routing patterns.
 TwoAtSeven.lean verified the scalar lemmas with warnings fatal and
 standard axioms. Next address h=6 and the small cases. Remote b9a7b71.
+
+OpenAI Codex. six_shared.md eliminates E=3 at h=6 informally for
+two alternatives. Exact six_shared.py passed 43,833 partitions and
+252 last-row extensions. SixShared.lean verifies only numerical
+reductions under pinned Lean with standard axioms. E=2 still open.
+Remote b9a7b71. No change to the full formal project gate.

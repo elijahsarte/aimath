@@ -35,3 +35,6 @@ below optimum, simultaneous prices reject 64 more in addition to
 additional 25 representatives across 12 whole lists, leaving 4,097
 representatives, 2,323 lists and 31,028,857,016 recursive outputs.
 Use python3 -B price_block_cross.py to check the energy overlap.
+
+The exact energy replay retained nine of these 12 new exclusions,
+bringing the joint upper bound to 2,091 lists.

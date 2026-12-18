@@ -2204,3 +2204,6 @@ the complete center option. Exact Python/C++ retained all 2,038
 small optima and excluded 64 additional tight failures. Profile 14
 falls to 2,323 lists before energy. Next use vector tangents to
 separate high and low residual costs. No Lean update. Remote b9a7b71.
+
+price_block_cross.py confirmed nine new exclusions after energy,
+so at most 2,091 lists remain on profile 14. Exact Python.

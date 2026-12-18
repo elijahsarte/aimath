@@ -1176,3 +1176,10 @@ states and 1,050 second arrivals. TenBranches.lean passed with
 pinned Lean, warnings fatal and standard axioms only. Graph theorem
 informal. Next count positive deficits and blocked paths. Remote
 b9a7b71.
+
+thirteen_exits.md extends the root degree bound to thirteen by
+charging frozen emitters with stock two and counting the possible
+failed paths of a new donor. Python checked 660 budgets through
+degree fourteen. ThirteenExits.lean passed pinned Lean with
+warnings fatal and standard axioms. Graph theorem informal. Next
+analyze equality at fourteen. GitHub b9a7b71.

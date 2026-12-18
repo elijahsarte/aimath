@@ -1922,3 +1922,15 @@ margin tests, plus the paired norm and cross audits. The first 81
 profile 14 lists were already rejected by energy, so the same failures
 under --paired are not new. No Lean change. Next enforce row products
 between the candidate central rows. Publication pending.
+
+### Full central rectangle search (OpenAI Codex)
+
+slot_rectangle.md retains actual sign rows in the graph recursion.
+A full solution gives the row Gram, and the opposite Gram is then
+binary by an informal norm and trace argument even without assuming
+invertibility. The --rectangle option requires all pairwise dot
+products. Exact Python passed 350 feasible and 550 infeasible small
+row families by direct sign enumeration, plus the bridge and cross
+audits. No full profile reduction or Lean promotion claimed. Next
+exploit pair compatibility earlier in the grouped search and test
+the first surviving lists. Publication pending.

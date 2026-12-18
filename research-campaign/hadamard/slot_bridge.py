@@ -4,7 +4,7 @@ from functools import lru_cache
 from ordinary_bank import bank
 from corner_transfer import adjacent
 
-def margins(exc,c,X,B,pins,y,m,group,h,options):
+def margins(exc,c,X,B,pins,y,m,group,h,options,keep=False):
     # pins ordered by the B solver, each entry gives (mask, y value, attachments)
     d=2*m.bit_count()-3
     n=d-len(group)
@@ -23,7 +23,8 @@ def margins(exc,c,X,B,pins,y,m,group,h,options):
         counters=tuple(n+t*(k+2*(z&w).bit_count())
                        for (t,_),k,w in zip(c,shift,support))
         if all(0<=x<=2*n and x%2==0 for x in counters):
-            result.add(tuple(x//2 for x in counters))
+            v=tuple(x//2 for x in counters)
+            result.add((z,v)if keep else v)
     return tuple(sorted(result))
 
 @lru_cache(16384)

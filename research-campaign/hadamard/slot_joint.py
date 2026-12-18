@@ -3,7 +3,7 @@ from functools import lru_cache
 from stub_exact import allocate,digits
 
 @lru_cache(4096)
-def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None):
+def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None,rectangle=False):
     from ordinary_row import extend
     if demand is None:return False
     if paired is not None:
@@ -13,7 +13,10 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
         from slot_paired_norm import weighted
         assert paired is not None
     if link is not None:
-        from slot_bridge import bridge,solve
+        if rectangle:
+            from slot_rectangle import rectangle as bridge,solve
+        else:
+            from slot_bridge import bridge,solve
         assert price is not None
     lo,hi=extra[-2:]
     records=tuple(sorted(((d,a,h) for d,rows in enumerate((lo,hi)) for a,h in rows),
@@ -56,8 +59,9 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                             if link is not None:
                                 opts=bridge(exc,*paired,*link,m,group,h)
                                 if not opts:continue
-                                new=(new[0],(d,)+tuple(m>>j&1 for j in range(5)),
-                                     tuple((new[2][0],)+a for a in opts))
+                                variants=(tuple((z,(new[2][0],)+a)for z,a in opts)
+                                          if rectangle else tuple((new[2][0],)+a for a in opts))
+                                new=(new[0],(d,)+tuple(m>>j&1 for j in range(5)),variants)
                             new+=(h,)
                         pending=tuple(sorted(rows+(new,)))
                     if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending,amount):return True

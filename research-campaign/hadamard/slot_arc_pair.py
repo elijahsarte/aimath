@@ -102,6 +102,11 @@ def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None,reciprocal=F
             narrow=gram(left,right,headL,headR,degL,degR,walkL,walkR,limL,limR)
             if narrow is None:return None
             left,right=narrow
+        if reciprocal>=7:
+            from slot_mod4 import narrow as mod4
+            narrow=mod4(left,right,headL,headR,degL,degR,walkL,walkR,limL,limR,threshold)
+            if narrow is None:return None
+            left,right=narrow
         if left==L and right==R and old==(limL,limR):return left,right
         L,R=left,right
 

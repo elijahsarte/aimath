@@ -2026,3 +2026,13 @@ altered degrees 198 survive the ternary filter alone. Earlier ternary
 audit passed. No real list count or Lean update. Next lift the pair
 equations to modulo four using the fixed positive counts. Publication
 pending.
+
+### Shared ordinary edges modulo four (OpenAI Codex)
+
+slot_mod4.md adds --mod4 using positive intersections and a triangular
+module test with nonunit pivots. Exact Python passed 248 positive
+and 252 negative affine cases, 300 rectangular controls and their
+degree perturbations, and three pivot checks. Ternary and Gram
+audits passed again. No list count or Lean claim. Next retain
+products of pairs of site choices across the two orientations.
+Publication pending.

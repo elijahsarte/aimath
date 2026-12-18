@@ -34,7 +34,10 @@ def extend(B,words):
             i=max(a.bit_length(),b.bit_length())
             B[i]=(a,b)if i==a.bit_length()else(b,a)
 
-def support(groups,edges):
+def negate(x):
+    return x[::-1]
+
+def support(groups,edges,*,plus=plus,extend=extend,negate=negate,reduce_word=reduce_word):
     if not all(groups):return None
     base={}
     extend(base,edges)
@@ -46,12 +49,12 @@ def support(groups,edges):
         total=plus(total,r)
         references.append(r)
         small={}
-        extend(small,(plus(x,r[::-1])for x in g.values()))
+        extend(small,(plus(x,negate(r))for x in g.values()))
         diffs.append(tuple(small.values()))
     # At a leaf, basis already contains all groups but this site.
     def visit(lo,hi,B):
         if lo+1==hi:
-            rhs=plus(total,references[lo][::-1])
+            rhs=plus(total,negate(references[lo]))
             return [tuple(k for k,x in groups[lo].items()
                           if reduce_word(B,plus(rhs,x))==zero)]
         mid=(lo+hi)//2
@@ -64,7 +67,8 @@ def support(groups,edges):
     keep=visit(0,len(groups),base)
     return tuple(keep)if all(keep)else None
 
-def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None,labels=None):
+def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None,labels=None,*,
+           pack=pack,plus=plus,negate=negate):
     n,m=len(left),len(right)
     offset=n*m
     groups=[]
@@ -79,7 +83,7 @@ def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None,la
             for z in family:
                 bits=sum((z>>k&1)<<(k*m+i) for k in range(n))if side else z<<(i*m)
                 value=shift(pack((deg[i],)+wants[i][z]),starts[i])
-                g[z]=plus((0,bits)if side else(bits,0),value)
+                g[z]=plus(negate((bits,0))if side else(bits,0),value)
             groups.append(g)
         for i,j in combinations(range(len(rows)),2):
             if bounds is not None and (not any(bounds[i,x][1]>>j&1 for x in rows[i])

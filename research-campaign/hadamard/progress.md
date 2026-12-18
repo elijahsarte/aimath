@@ -2283,3 +2283,14 @@ rational implementations matched all 200 sampled assignments.
 The rounded penalty decreased on 407 coordinates on profile 9
 and 569 on profile 14. This does not imply a new profile bound.
 No Lean update. Remote b9a7b71.
+
+### Two exact variational formulas (OpenAI Codex)
+
+price_currents.md gives an informal two-sided characterization of
+the inverse equation at order 23. A scalar shift α=2/9 cancels all
+unknown-edge dependence in a global square, leaving arbitrary
+unoriented pair trials with local star costs. Oriented currents
+give the other side. Exact price_currents.py verified 1,104 graph
+instances and 763 cancellation checks by rational arithmetic.
+Next use the unconstrained trials to couple upper and lower star
+domains. No Lean or profile count change. Remote b9a7b71.

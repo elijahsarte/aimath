@@ -2425,3 +2425,11 @@ spending that gain on each higher coefficient separately. Exact
 rational Python passed 38 high-loss intervals and the low-loss case,
 margin above .0234. Informal proof only. Next tighten paired moment
 prices and phase losses. Publication pending.
+
+OpenAI Codex. saturated_split.md obtains the saturated threshold
+10(j−1)≤2p−1 by using a direct Cauchy remainder until r=.9999
+and the moment argument only beyond that point. The third
+coefficient has favorable real sign when the adverse second
+term is largest. Exact Python margins above .036 and .0178 for
+the two ratio regions. No Lean. Next retain the signs of the
+combined nonlinear pairing charges. Publication pending.

@@ -2605,3 +2605,17 @@ star_annulus.py passed 225 Laurent inversions and rational correction
 bounds. Analytic claim informal, no Lean promotion. Next match the
 bottom arc comparison by a calibrated mean-zero reference for
 nonsaturated zero clusters. Remote publication pending.
+
+### A uniform zero-cluster radius for every row
+
+OpenAI Codex. star_clusters.md extends the saturated large-p result
+to all p zeros sufficiently close to zero including arbitrary
+multiplicities and angular arrangements, assuming F(0)=0. One
+existential radius for each sufficiently large p works across every
+m. A mean-normalized symmetric Laurent reference and a linear tilt
+absorb the nonsymmetric error using sign slack. Exact
+star_clusters.py checked 3,248 Laurent identities and 2,080
+Fourier equations. Analytic argument informal and pending audit,
+no Lean certification. Both radius and valence threshold remain
+ineffective. Next reduce reliance on clustering or on large p.
+Publication pending.

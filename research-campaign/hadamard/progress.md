@@ -2150,3 +2150,10 @@ residual costs before applying budget and reciprocal incidence
 constraints. Exact small graph tests retain all 2,038 nonzero
 feasible degree vectors at optimum and reject 787 just below.
 Profile replay pending. No Lean update. Remote b9a7b71.
+
+### Star replay (OpenAI Codex)
+
+Profile 14 price_star.py completed with two additional list
+exclusions. price_star_cross.py confirms both were energy survivors,
+so at most 2,201 lists remain. Exact Python/C++ only. Next refine
+the residual on active vertices by degree. Remote b9a7b71.

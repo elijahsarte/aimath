@@ -45,3 +45,8 @@ for a seeded trial. The C++ propagation retains every case at
 the minimum rounded up to integral score units and rejects 787
 at one unit below. This is a necessary test only. No Lean claim.
 Run python3 -B price_star.py for the profile 14 comparison.
+
+The profile 14 replay retained 4,316 representatives on 2,454
+lists corresponding to 31,543,891,578 recursive outputs. The two
+additional lists 161 and 1220 both pass energy by python3 -B
+price_star_cross.py, lowering the joint upper bound to 2,201.

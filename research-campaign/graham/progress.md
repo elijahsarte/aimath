@@ -1101,3 +1101,13 @@ sources. RelayPairs.lean checked the cancellation, donor choice
 and price on pinned Lean with standard axioms and warnings fatal.
 The graph argument remains informal. Next exploit routes of
 length three with two obstructing vacancies. Remote b9a7b71.
+
+live_relays.md first removes every selected donor adjacent to
+an empty far site. Surviving sources of different exits have
+disjoint far neighborhoods. Alternative gateways can now use
+different intermediates. A single common destination for all
+inflexible sources also suffices. Exact Python checked 147,456
+assignments. LiveRelays.lean passed pinned Lean with warnings
+fatal and standard axioms only. Graph theorem informal. Next
+sum the pressures at all available destinations instead of
+choosing just one. GitHub b9a7b71.

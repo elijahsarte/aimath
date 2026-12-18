@@ -1023,3 +1023,17 @@ Lean with warnings fatal and standard axioms. Python checked 18,563
 schedules. Graph theorem informal. Next replace universal offers
 to a fixed branch by a weighted cover of several branches. GitHub
 still pending after 85f5ecc.
+
+OpenAI Codex. The unmodified full Graham verify_build.py gate
+completed in 436.69 seconds on the pinned cache. It checked 31
+modules, 153 named results, 31 concrete move plans and source
+integrity, including 23,548 potential checks and 7,722 placements.
+This gate covers the original project, separately from the campaign.
+
+majority_offers.md replaces universal offers by four strict
+majorities via a simultaneous deficit estimate. Exact Python
+checked 272,273 vote pairs and 715 vacancy profiles. All four
+MajorityOffers.lean arithmetic lemmas passed pinned Lean with
+warnings fatal and standard axioms only. Graph theorem informal.
+GitHub b9a7b71 verified identical to 60dcc3e. Next fold paths at
+other exceptional exits to reduce four majorities to three.

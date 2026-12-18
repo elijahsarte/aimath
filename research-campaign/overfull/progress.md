@@ -1051,3 +1051,12 @@ count of pruned labeled subtrees. Exact Python and C++ reproduced
 3334444 and passed 3333 with 16,348,892 orbits, including 48 weighted
 strict overfull configurations. Twelve profiles left. No Lean change.
 Next 223 and 2334. Last GitHub read 85f5ecc.
+
+## Order 14 profile 223
+
+OpenAI Codex. Exact python3 -B prefix_orbits.py 223 completed.
+The single block has 386,224,324,170,300 labeled cases, 5,040,150
+orbits and 5,573,222,571 configurations. There were 1,374 Python
+fallbacks and 53 weighted strict overfull outcomes. Eleven profiles
+remain under the earlier premises. No Lean promotion. GitHub b9a7b71
+matches the tree through 60dcc3e, including the prefix verifier.

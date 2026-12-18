@@ -1183,3 +1183,13 @@ failed paths of a new donor. Python checked 660 budgets through
 degree fourteen. ThirteenExits.lean passed pinned Lean with
 warnings fatal and standard axioms. Graph theorem informal. Next
 analyze equality at fourteen. GitHub b9a7b71.
+
+branch_growth.md gives an informal five-short-path theorem with
+no degree restriction. Generate new local donors at zero deficit,
+separate them in birth order and count two points per new branch
+even when parent and reserve overlap. Exact growth.py checked
+2,082 failed assignments, 2,096 redirections, 50 new-donor cases
+and 15,664 allocations. BranchGrowth.lean and GrowthWeights.lean
+passed pinned Lean, warnings fatal, standard axioms. This is not
+a formal graph theorem. Next audit the parent and reserve case,
+then formalize double counting. GitHub b9a7b71, later work local.

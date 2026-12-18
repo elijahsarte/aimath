@@ -1240,3 +1240,9 @@ original exit. Python checked all 60 nonempty incidence patterns.
 FourPacking.lean checks the relay assignment and arithmetic,
 warnings fatal and standard axioms. Next formalize the incidence
 lemma independently and explore three paths. Remote b9a7b71.
+
+IncidenceSplit.lean now proves the six-row split symbolically
+by the degree sum identity, including the dummy-column encoding
+for five recorded tokens. Pinned Lean with warnings fatal passed
+and printed only standard axioms. No promotion of the full graph
+assembly. Remote b9a7b71.

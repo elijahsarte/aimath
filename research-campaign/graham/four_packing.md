@@ -113,3 +113,21 @@ a source can dispatch its pair first.
 FourPacking.lean checks the relay assignment and numerical
 implications only. The incidence lemma is exact Python. The
 graph argument is informal.
+
+## Formal incidence step
+
+IncidenceSplit.lean now independently proves the finite lemma
+in terms of the fifteen nonempty mask counts. The sum of column
+degrees exceeds six by at most two. A triple row consumes the
+entire excess, in which case every column is doubled and one
+can pair a column of the triple with its complement. Without
+a triple, at least one partition into opposite pairs has neither
+pair present as a row. If the degree sum is at least seven,
+one side consists of doubled columns. At degree sum six all
+rows are singleton and any two doubled columns suffice.
+
+This also handles the unrecorded x case by adding a fourth dummy
+exit offered only by x. It cannot be chosen as a doubled exit.
+The formal statement concerns the mask multiplicities. Extraction
+from the graph and lifting the split back to labeled tokens
+remain informal.

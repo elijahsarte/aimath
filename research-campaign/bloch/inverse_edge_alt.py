@@ -5,7 +5,7 @@ from inverse_edge_boxes import LEVEL as SPLIT,check as shifted
 from inverse_edge_five import floor
 
 
-def outer(p):
+def panels(p):
     assert __debug__ and EARLIER<SPLIT
     shifted()
     floors=rectangles(split_value=SPLIT)
@@ -17,7 +17,11 @@ def outer(p):
     assert len(floors)==32
     for c,v in sorted(floors.items(),key=lambda z:z[1])[:8]:
         print('panel',tuple(map(str,c)),float(v),flush=True)
-    return min(floors.values())
+    return floors
+
+
+def outer(p):
+    return min(panels(p).values())
 
 
 def sweep(p):

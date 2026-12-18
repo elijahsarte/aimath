@@ -2478,3 +2478,13 @@ interior already passes .45205. Component checks used the fresh
 991-price table. See inverse_edge_alt.md. Next consolidate the
 two nearby antipodal multipliers at a freely chosen direction.
 No Lean update. Publication pending after d75cb48.
+
+OpenAI Codex. Conditional .45205 via a freely placed antipodal
+multiplier between nearly opposite directions. Directly merging
+the old dual without exchange failed. Reoptimizing ten rows
+at the new directions raises the full exterior minimum above
+.4520572. The 828-cell interior already passed .45205. Exact
+Python component checks with the fresh 991-price table, no
+Lean update. See inverse_edge_focus.md. Next target .452075
+with additional heights and the two preceding t intervals.
+GitHub pending after d492a83.

@@ -2424,3 +2424,10 @@ offset .0160886301. Exact Python evidence, no higher endpoint.
 Both failures are on one arc and its reflection. Extra ratios
 4 and 1/4 do not clear them. Next reprice rows 246 and 244.
 No new Lean claim. Publication pending after 057b80a.
+
+OpenAI Codex. Fresh regeneration of the 991 interior prices from
+original inputs matched the earlier rational table exactly, with
+all coordinate and value checks. Fingerprint and replay snippet in
+inverse_edge_452.md. The components supporting conditional .452
+now have validated inputs. Combined serial rerun still in progress.
+No Lean update. GitHub publication pending after 900c6da.

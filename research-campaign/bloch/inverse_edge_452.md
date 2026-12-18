@@ -32,3 +32,29 @@ remaining minimum exceeds .45201011696 on the rectangle
 recovered rational interior table. Run python3 -B inverse_edge_452.py
 to reproduce the combined calculation from the original inputs.
 The analytic implications remain informal.
+
+## Fresh price-table audit
+
+On 2026-12-18 a fresh inverse_edge_corner.interior() replay
+returned 991 prices. The weak cell counts were 399, 157 and 87,
+then 100, 2, 1 and 1 in the raised comparison. The last corner
+repair gave a floor above .45355232. The resulting dictionary
+equaled the earlier recovered dictionary after that same repair,
+including every rational value and both coordinates at each key.
+This checks the input used in the separate .452 component tests.
+
+The following fingerprint identifies the fresh rational table.
+It is a reproducibility check only. The full arithmetic replay
+still uses the original inputs and assertions.
+
+```python
+from hashlib import sha256
+from inverse_edge_corner import interior
+p = interior()
+assert len(p) == 991
+d = sha256()
+for (x, y), value in sorted(p.items()):
+    for q in (x, y, value):
+        d.update((hex(q.numerator) + '/' + hex(q.denominator) + '\n').encode('ascii'))
+assert d.hexdigest() == 'd771ac45e7ae59a4e72c3a699f523cdf95ff78e75082d79bfb1c78c254c92bd9'
+```

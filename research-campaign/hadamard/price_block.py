@@ -1,8 +1,8 @@
 """OpenAI Codex. Condition all reciprocal prices on a whole star."""
-from price_diagonal import build_diagonal,Path,TemporaryDirectory,ctypes,replay,subprocess
+from price_diagonal import write_diagonal,Path,TemporaryDirectory,ctypes,replay,subprocess
 
-def compile_block(tmp):
-    build_diagonal(tmp,True)
+def write_block(tmp):
+    write_diagonal(tmp,True)
     parent=Path(__file__).resolve().parent
     src=Path(tmp)/'test.cpp'
     s=src.read_text()
@@ -16,6 +16,11 @@ def compile_block(tmp):
     assert s.count(old)==1
     src.write_text(s.replace(old,'''if(transport::excludes(B,r,d,m))return 21;
     return simultaneous::excludes(B,r,d,m)?22:0;'''))
+    return src
+
+def compile_block(tmp):
+    src=write_block(tmp)
+    parent=Path(__file__).resolve().parent
     dest=Path(tmp)/'block.so'
     subprocess.run(['g++','-O3','-Wall','-Wextra','-Werror','-std=c++17',
                     '-DPRICE_PLANE','-I',str(parent),'-shared','-fPIC',str(src),'-o',str(dest)],check=True)

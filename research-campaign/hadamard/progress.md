@@ -2232,3 +2232,17 @@ Remote b9a7b71.
 price_condition_cross.py confirmed 95 new eliminations after energy.
 The joint upper bound falls below two thousand to 1,995 on profile 14.
 Exact Python, no Lean update.
+
+### Restricted support and repricing (OpenAI Codex)
+
+price_domains.md proves the diagonal estimate survives forced
+complete-star updates. Exact Python/C++ support search agrees
+with all 137,544 small oracle instances. Two representatives
+fail support and 23 fail restricted-domain pricing, leaving 2,199
+lists before energy. The single-build refactor preserved all
+six generated translation units byte for byte, checked by
+price_sources.py. Next branch on one complete star. No Lean update.
+Remote b9a7b71.
+
+price_domains_cross.py found 15 additional energy-compatible
+exclusions. The joint profile 14 upper bound is 1,980. Exact Python.

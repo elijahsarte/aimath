@@ -1,7 +1,7 @@
 """OpenAI Codex. Strengthen lower prices using active-inactive stars."""
 from price_frontier import Path,TemporaryDirectory,ctypes,replay,subprocess
 
-def build_diagonal(tmp,diffusion=False):
+def write_diagonal(tmp,diffusion=False):
     parent=Path(__file__).resolve().parent
     def read(name):
         return (parent/name).read_text()
@@ -38,6 +38,11 @@ def build_diagonal(tmp,diffusion=False):
     return transport::excludes(B,r,d,m)?21:0;''')
     src=Path(tmp)/'test.cpp'
     src.write_text(s)
+    return src
+
+def build_diagonal(tmp,diffusion=False):
+    src=write_diagonal(tmp,diffusion)
+    parent=Path(__file__).resolve().parent
     dest=Path(tmp)/'diagonal.so'
     subprocess.run(['g++','-O3','-Wall','-Wextra','-Werror','-std=c++17',
                     '-DPRICE_PLANE','-I',str(parent),'-shared','-fPIC',str(src),'-o',str(dest)],check=True)

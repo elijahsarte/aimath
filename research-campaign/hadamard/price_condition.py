@@ -1,8 +1,8 @@
 """OpenAI Codex. Transfer an edge to the conditioned part of the Gram matrix."""
-from price_vector import compile_vector,Path,TemporaryDirectory,ctypes,replay,subprocess
+from price_vector import write_vector,Path,TemporaryDirectory,ctypes,replay,subprocess
 
-def compile_condition(tmp):
-    compile_vector(tmp)
+def write_condition(tmp):
+    write_vector(tmp)
     parent=Path(__file__).resolve().parent
     src=Path(tmp)/'test.cpp'
     s=src.read_text()
@@ -16,6 +16,11 @@ extern "C" int amplify(int*B,int*r,int*d){
     return condition::excludes(B,r,d)?24:0;
 }
 ''')
+    return src
+
+def compile_condition(tmp):
+    src=write_condition(tmp)
+    parent=Path(__file__).resolve().parent
     dest=Path(tmp)/'condition.so'
     subprocess.run(['g++','-O3','-Wall','-Wextra','-Werror','-std=c++17',
                     '-DPRICE_PLANE','-I',str(parent),'-shared','-fPIC',str(src),'-o',str(dest)],check=True)

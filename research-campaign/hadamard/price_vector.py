@@ -1,8 +1,8 @@
 """OpenAI Codex. Vary each coordinate of the lower dual tangent separately."""
-from price_block import compile_block,Path,TemporaryDirectory,ctypes,replay,subprocess
+from price_block import write_block,Path,TemporaryDirectory,ctypes,replay,subprocess
 
-def compile_vector(tmp):
-    compile_block(tmp)
+def write_vector(tmp):
+    write_block(tmp)
     parent=Path(__file__).resolve().parent
     src=Path(tmp)/'test.cpp'
     s=src.read_text()
@@ -17,6 +17,11 @@ def compile_vector(tmp):
     old='return simultaneous::excludes(B,r,d,m)?22:0;'
     assert s.count(old)==1
     src.write_text(s.replace(old,'return simultaneous::excludes(B,r,d,m);'))
+    return src
+
+def compile_vector(tmp):
+    src=write_vector(tmp)
+    parent=Path(__file__).resolve().parent
     dest=Path(tmp)/'vector.so'
     subprocess.run(['g++','-O3','-Wall','-Wextra','-Werror','-std=c++17',
                     '-DPRICE_PLANE','-I',str(parent),'-shared','-fPIC',str(src),'-o',str(dest)],check=True)

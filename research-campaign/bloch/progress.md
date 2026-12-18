@@ -2439,3 +2439,10 @@ all v≥39/40 for a failing maximizing center through .45201275.
 Exact Python verified the constants. This is an informal reduction,
 not a uniform interpolation price or higher joint endpoint.
 No Lean update. Publication pending after 900c6da.
+
+OpenAI Codex. Three-contact product lemma in inverse_contact_gaps.md.
+Every pair of gap deficits must have product >.00558 for failure at
+.452. Exact Python constants verify the corresponding narrow-region
+exclusion. The uniform anchor comparison remains stronger for small
+t. Informal geometry, no new endpoint or Lean promotion.
+Publication pending after 356f528.

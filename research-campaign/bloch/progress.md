@@ -2213,3 +2213,10 @@ two opposite arcs exclude every real offset in this fixed test.
 Exact Python inverse_edge_offset.py passed. See inverse_edge_offset.md.
 The other branch still requires separate coverage. No Lean update.
 Publication pending after b9a7b71.
+
+OpenAI Codex. The shifted branch reaches .451634952 by proving
+monotonicity of the coupled derivative disk support on the four
+limiting arcs. Exact Python inverse_edge_monotone.py passed and
+the old caps at this offset failed. See inverse_edge_monotone.md.
+No Lean or global promotion. Next optimize arc widths or refine
+the large-antipodal residuals. Publication pending after b9a7b71.

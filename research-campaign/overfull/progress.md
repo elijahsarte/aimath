@@ -1120,3 +1120,11 @@ space. The original ordered count, independent labeled count,
 Burnside equality, group checks and coloring audits all remain.
 Five profiles left under earlier assumptions. No Lean promotion.
 Remote b9a7b71.
+
+## Order 14 profile 3444444
+
+OpenAI Codex. Exact Python/C++ refined_columns.py 3444444 passed
+13 nonempty strata, 245,523,521,040 labeled cases, 8,100,151 orbits
+and 60,424,960 configurations. All colorable, including 13 Python
+fallbacks. Four profiles remain under the preceding premises.
+No Lean promotion. Remote b9a7b71.

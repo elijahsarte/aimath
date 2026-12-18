@@ -2256,3 +2256,13 @@ representatives and 32 lists. price_branch_cross.py found 27
 additional exclusions after energy, lowering the bound to 1,953.
 Next extend to bounded recursive search and test complete Gram
 determinants. No Lean claim. Remote b9a7b71.
+
+### Recursive tests (OpenAI Codex)
+
+price_recursive.md uses bounded star descent ending at a necessary
+Schur congruence. price_twins.md reduces complete neighborhoods to
+initial segments of active twin classes. Both exact Python/C++
+oracles on synthetic supports passed 48,146 positive and 89,398
+negative cases, plus regular controls. Actual profile 14 replay
+of the 96-node screen is underway. No full-profile conclusion
+for these two tests yet. No Lean claim. Remote b9a7b71.

@@ -1168,3 +1168,11 @@ Python found 70 ordered boundary pairs. ExitThreshold.lean passed
 pinned Lean with warnings fatal and standard axioms only. Graph
 theorem informal. Next propagate a transfer along saturated
 branches at degree ten. GitHub b9a7b71.
+
+ten_branches.md eliminates the degree-ten boundary. One transfer
+to each zero-deficit exit forces an original unique donor whose
+short paths give the decisive second transfer. Exact Python 162
+states and 1,050 second arrivals. TenBranches.lean passed with
+pinned Lean, warnings fatal and standard axioms only. Graph theorem
+informal. Next count positive deficits and blocked paths. Remote
+b9a7b71.

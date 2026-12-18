@@ -3,7 +3,7 @@ from functools import lru_cache
 from stub_exact import allocate,digits
 
 @lru_cache(4096)
-def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None,rectangle=False,arc=False):
+def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None,rectangle=False,arc=False,A=None):
     from ordinary_row import extend
     if demand is None:return False
     if paired is not None:
@@ -27,11 +27,13 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
         if k==len(records):
             if free or any(any(r)for r in budget+need+walk):return False
             if arc:
-                if arc==2:
+                if arc>=2:
                     from slot_arc_pair import reduce_pair as reduce
                 else:
                     from slot_arc import reduce
-                rows=reduce(exc,*paired,link[1],rows)
+                if arc==3:
+                    rows=reduce(exc,*paired,link[1],rows,(A,extra[0],extra[1],link[2]))
+                else:rows=reduce(exc,*paired,link[1],rows)
                 if rows is None:return False
             if link is not None:return solve(rows,cost)
             return paired is None or (complete(rows)if cost is None else weighted(rows,cost))
@@ -70,6 +72,7 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                                           if rectangle else tuple((new[2][0],)+a for a in opts))
                                 new=(new[0],(d,)+tuple(m>>j&1 for j in range(5)),variants)
                             new+=(h,)
+                            if arc==3:new+=(group,)
                         pending=tuple(sorted(rows+(new,)))
                     if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending,amount):return True
         return False

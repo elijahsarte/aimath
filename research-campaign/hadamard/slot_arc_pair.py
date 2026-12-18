@@ -2,7 +2,7 @@
 from functools import lru_cache
 from slot_arc import domain,transpose,propagate
 
-def revise(L,R,heads,degree,threshold):
+def revise(L,R,heads,degree,threshold,targets=None):
     # A positive intersection must be threshold or threshold+1.
     keep=[]
     N=len(R)
@@ -35,40 +35,52 @@ def revise(L,R,heads,degree,threshold):
                     else:continue
                     nextset.add(x)
                     if hit and miss:break
-                minimum[x]+=not miss
-                maximum[x]+=hit
+                minimum[x]|=(not miss)<<k
+                maximum[x]|=hit<<k
             alive=nextset
             if not alive:return None
-        alive={x for x in alive if minimum[x]<=degree[i]<=maximum[x]}
+        alive={x for x in alive if minimum[x].bit_count()<=degree[i]<=maximum[x].bit_count()}
+        if targets is not None:
+            from slot_arc_walk import sums
+            attrs,wants=targets
+            alive={x for x in alive if x in wants[i] and
+                   wants[i][x] in sums(attrs,degree[i],minimum[x],maximum[x])}
         if not alive:return None
         keep.append(tuple(x for x in family if x in alive))
     return tuple(keep)
 
-def close(L,R,headL,headR,degL,degR,threshold):
+def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None):
     while True:
         z=propagate(L,R)
         if z is None:return None
         left,right=z
-        left=revise(left,right,headL,degL,threshold)
+        left=revise(left,right,headL,degL,threshold,walkL)
         if left is None:return None
-        right=revise(right,left,headR,degR,threshold)
+        right=revise(right,left,headR,degR,threshold,walkR)
         if right is None:return None
         if left==L and right==R:return left,right
         L,R=left,right
 
 @lru_cache(2048)
-def reduce_pair(exc,c,X,pins,rows):
+def reduce_pair(exc,c,X,pins,rows,walk=None):
     Y=transpose(exc,c,X)
     ordered=sorted(rows,key=lambda r:r[1])
-    masks=tuple(sum(z<<j for j,z in enumerate(b[1:])) for d,b,opts,h in ordered)
+    masks=tuple(sum(z<<j for j,z in enumerate(b[1:])) for d,b,opts,h,*_ in ordered)
     R=tuple(domain(c,exc,Y,masks,m,q,v)for m,v,q in pins)
-    L=tuple(tuple(z>>5 for z,a in opts)for d,b,opts,h in ordered)
-    headL=tuple(opts[0][0]&31 for d,b,opts,h in ordered)
+    L=tuple(tuple(z>>5 for z,a in opts)for d,b,opts,h,*_ in ordered)
+    headL=tuple(opts[0][0]&31 for d,b,opts,h,*_ in ordered)
     headR=tuple(sum(1<<j for j,(s,d)in enumerate(exc)if (s>0)==(m>>j&1))
                 for m,v,q in pins)
     degL=tuple(r[0]for r in ordered)
     degR=tuple(2*m.bit_count()-3-q.bit_count()for m,v,q in pins)
-    narrowed=close(L,R,headL,headR,degL,degR,7)
+    walkL=walkR=None
+    if walk is not None:
+        from slot_arc_walk import transpose_demands
+        attrs=tuple(r[1]for r in ordered)
+        wants=tuple({z>>5:a for z,a in r[2]}for r in ordered)
+        walkL=attrs,wants
+        walkR=transpose_demands(exc,X,*walk,pins,ordered,R)
+    narrowed=close(L,R,headL,headR,degL,degR,7,walkL,walkR)
     if not narrowed:return None
     return tuple(sorted((d,b,tuple((z,a)for z,a in opts if z>>5 in keep),h)
-                        for (d,b,opts,h),keep in zip(ordered,narrowed[0],strict=True)))
+                        for (d,b,opts,h,*_),keep in zip(ordered,narrowed[0],strict=True)))

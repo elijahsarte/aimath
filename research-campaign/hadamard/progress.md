@@ -1955,3 +1955,13 @@ neighbors. Of 500 small exact tests surviving bit propagation,
 two-by-two obstruction is detected. No Lean or profile count.
 Next couple the partner counts across different mask types.
 Publication pending.
+
+### Neighbor attributes on both axes (OpenAI Codex)
+
+slot_arc_walk.md and --arc-walk refine each row and column option
+with a simultaneous six-coordinate sum over its candidate partners.
+Python passed 500 subset comparisons, 338 feasible and 162 infeasible
+margin checks, and two integrated controls. Previous pair tests
+passed again. This remains an informal reduction. No new profile
+or Lean result. Next test consistency between different sites'
+candidate neighborhoods. Publication pending.

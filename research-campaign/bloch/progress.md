@@ -2417,3 +2417,10 @@ inverse_edge_boxes.md. Exact Python passed ten unordered
 arc pairs in 42 intervals. Four pairs remain at .45209.
 Explore weighted residual combinations. No new Lean claim.
 Publication pending.
+
+OpenAI Codex. Weighted dual tests in inverse_edge_weighted.md
+reduce the unresolved arc pairs at .45209 from four to two at
+offset .0160886301. Exact Python evidence, no higher endpoint.
+Both failures are on one arc and its reflection. Extra ratios
+4 and 1/4 do not clear them. Next reprice rows 246 and 244.
+No new Lean claim. Publication pending after 057b80a.

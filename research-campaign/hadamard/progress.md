@@ -1420,3 +1420,447 @@ resolution, without choosing complete center neighborhoods. The full
 degree profiles and simultaneous sign margins, then walk constraints on
 these 306 matrices. This is an informal reduction with exact finite
 checks. No Lean certification or publication claim.
+
+### Edge projections at 28 edges (OpenAI Codex)
+
+The previous 306-matrix checkpoint reached GitHub in caaf203.
+Exact Python regeneration of label_pair28.json passed. Separate
+opposite sign-column budgets prune only 12 of 2,541 pairs. The walk
+chord test with graphical constraints eliminates three profiles and
+retains 4,320 neighbor lists over 179 matrices. A new two-sided Gram
+comparison by projecting unsigned and signed edge incidences onto
+type pairs leaves 234 lists over just 33 matrices. See label_pair28.md.
+Informal deductions with exact Python, no new Lean verification.
+GitHub publication pending. The 28-edge two-center case remains open.
+
+Quantitative slack from rearranging the endpoint values of both
+inverse solves further reduces the count to 173 lists on 30 matrices.
+The sign tests on individual rows then remove none. Next refine
+degree-one vertices by parent class and attack the remaining adjacency
+choices within the large class of degree-three vertices.
+
+Leaf and center refinements reproduced in Python. Of 173 neighbor
+lists, 160 survive the leaf test. After fixing both center neighborhoods
+136 choices remain from 130 lists. It now suffices to enumerate the
+internal graph on the 12 or 13 degree-three vertices of type 4.
+
+### Completing the two-center 28-edge case (OpenAI Codex)
+
+The exact Python replay `python3 -B completion28.py` exited 0.
+All 375,809 graph outputs from 136 center choices have nonsingular
+23R−rrᵀ modulo 1,000,000,007. For a sign realization this matrix
+would annihilate a nonzero vector over the rationals. See
+label_pair28.md for the coverage proof via splitting cells and
+permuting attached leaves. This excludes 28 edges under the existing
+binary Gram and degree reductions. The remaining two-center edge
+counts are 29 through 35. Next use coarse degree-label projection and
+the dual sign equations at 35 edges, where all but three degrees are
+three. Informal proof with exact Python only. The earlier compression
+is in local e6842f5 following GitHub checkpoint 85f5ecc. Publication
+of this result is pending.
+
+### Nearly cubic two-center graphs at 35 edges (OpenAI Codex)
+
+The 28-edge elimination is committed locally. See bulk35.md for the
+new exact Python reduction. At 35 edges, 14 profiles give 1,730
+energy-compatible matrices and just 55 neighbor lists after the
+previous graph and projection tests. Splitting all vertices except
+degree-three vertices with zero label yields 86 exceptional assignments.
+The cache export passed including checks on fixed incidences.
+A direct opposite-profile census became expensive even on the first
+profile. Instead seek a singularity test that prunes partial graphs
+before enumerating the 873,402,219 expected graph outputs. This is
+an informal argument with exact Python, without a Lean proof or
+publication claim. The 35-edge case is still open at this stage.
+
+### Completing the two-center 35-edge case (OpenAI Codex)
+
+The exceptional assignment reduction is in local 16c4dfc.
+The exact modular replay `python3 -B bulk_mod.py` passed. There
+are 37 canonical exceptional assignments after permutation, and
+494 recursion states. Python generated the cell transitions and
+initial Schur complements. C++ checked 385,454,135 graph outputs
+modulo 2³¹−1 without a single zero pivot. See bulk35.md. Separately,
+`python3 -B pivot35.py` verified all 86 first-edge rank-one updates
+and excluded indices 0 through 38 using just 65,634 recursive nodes.
+This second method stalled on 39, as documented in pivot35.md.
+Thus two-center 35 edges is excluded under the earlier hypotheses.
+The remaining two-center counts are 29 through 34. Next adapt the
+walk screening to the larger label supports for even edge counts.
+These are informal arguments with exact computation, without Lean
+verification. GitHub publication pending.
+
+### Triangle thresholds by Hermite interpolation (OpenAI Codex)
+
+The exact rational comparisons `python3 -B triangle34.py` passed.
+Under the binary Gram and record determinant hypotheses, degree at
+most four and 34 edges require at least six triangles, improving to
+seven with exactly two centers. At 46 edges the bound is 29. See
+triangle34.md for all 29–46 counts and the logarithmic trace proof.
+The previous two-center elimination at 35 edges has no determinant
+threshold. The new triangle argument is informal with exact scalar
+checks only. Next bound triangles above from allowed neighbor lists.
+Publication pending.
+
+### Completing the two-center 34-edge case (OpenAI Codex)
+
+All 18 profiles replayed in `python3 -B split34.py` with exact cache
+comparison. The 187 remaining lists allow at most four triangles by
+the new type wedge count. This contradicts the logarithmic trace
+threshold in local 0f511fb at record determinant. Independently,
+`python3 -B color_mod.py` fixes all edges off one bipartite pair,
+generates 2,091 recursion states and excludes all 20,437,876 graph
+outputs over 373 assignments by exact C++ modular elimination. Thus
+34 edges is excluded even without a determinant threshold. The
+--lists, wedge34.py and optional color34.py checks also passed.
+See split34.md. These are informal deductions with exact Python
+and C++ checks only. Publication pending. The open two-center edge
+counts are now 29 through 33. Next try the same projection on even
+edge counts 30 and 32.
+
+### Two-center 32-edge exclusion (OpenAI Codex)
+
+Exact Python regeneration via walk_even.py 32 passed the saved cache
+comparison, leaving eight lists. typed_cell.py matched all 373 earlier
+bipartite recurrences. exclude32.py verified every one of the 44,725
+graph outputs and found no possible singular Gram projection. This
+excludes 32 edges under the binary Gram assumptions without a record
+threshold. See even32.md for the informal coverage proof. Remaining
+two-center counts are 29, 30, 31 and 33. The 30-edge cache needs
+further reductions. No Lean verification. Publication pending.
+
+### Cubic remainder at 30 edges (OpenAI Codex)
+
+The recovered 30-edge cache passed exact regeneration by
+walk_even.py 30. check_even.py passed the dual screen and fixed30.py
+counted 148,806 exceptional assignments, totaling 196,215,959,055
+unpruned graph outputs. The dual tests exclude profile 20 but
+retain 20,528 lists. See even30.md. This is exact Python counting,
+without a full modular search or Lean verification. Next seek a
+fast valid interval test for partial assignments. Publication pending.
+
+### Certified rounding for partial assignments (OpenAI Codex)
+
+price30.py compiled its C++ integer screen and passed all 148,806
+fixed assignments at 30 edges, leaving 77,058 and 141,617,062,437
+recursive outputs. The solver proposes vectors numerically. All
+decisions use integer inequalities with explicitly bounded products,
+including simple-neighbor costs and two residual comparisons.
+See price30.md for proofs and scope. No Lean certification. A first
+modular attempt on profiles 15,19,20 stopped at a failed pivot.
+Next recover every unresolved branch with another prime. Publication
+pending.
+
+### Modular inverse-label support (OpenAI Codex)
+
+support_mod.md proves a necessary inequality when an odd divisor
+of the inverse-label denominator gives a signed support of twice
+its size. support_mod.py passed exact checks for a profile-19
+30-edge candidate with singular 23R−rrᵀ. Its inverse label modulo
+three violates the new bound by eight. The determinant independently
+fails squareness. This is an informal general lemma with exact
+Python verification of one example only. Publication pending.
+
+### Nested pairs of cuts (OpenAI Codex)
+
+The interrupted sorted30 scripts passed exact replay. sorted_audit.py
+checked 51,620 scalar comparisons. sorted30.py checked 148,806
+assignments with 2,184 further upper exclusions and 146 lower
+exclusions, leaving 74,728 assignments and 139,527,887,717 graph
+outputs. See sorted30.md. The derivation is informal with exact
+integer inequalities after numerical trial selection. No Lean claim.
+Next seek stronger prices via dual weights on vertices and recover
+small-profile modular failures separately. Publication pending.
+
+### Simple-edge dual (OpenAI Codex)
+
+pair_price.md derives a dual lower cost using signed vertex prices
+and a penalty for every possible edge with negative reduced cost.
+Exact pair_audit.py controls passed all 51,620 comparisons. Full
+pair_price.py replay reduced 74,728 assignments to 74,502 and
+removed 372,551,006 further outputs. Trial generation is numerical,
+final comparisons are exact and the derivation informal.
+No Lean certification. Pending publication after the nested cuts.
+
+### Three small 30-edge profiles excluded (OpenAI Codex)
+
+rare30.py completed all 260,084,111 recursive outputs at profiles
+15, 19 and 20 on 117 assignments. Two modular misses were exact
+singular projected matrices, both excluded by nonsquare determinant.
+See rare30.md. This leaves profiles 9, 14 and 18, with 18 the next
+smallest. Informal coverage proof and exact Python/C++ verification.
+No Lean claim. Publication pending.
+
+### Quotient by exceptional symmetries (OpenAI Codex)
+
+fixed_orbits.py verified that 148,806 assignments have just 34,109
+representatives under the stated relabelings, cutting 196,215,959,055
+unpruned graph outputs to 85,153,928,671. See fixed_orbits.md.
+This is an informal argument with exact counts, independent of the
+pricing and dual filters. Next combine all three on profile 18.
+Publication pending.
+
+### Profile 18 excluded at 30 edges (OpenAI Codex)
+
+mid_replay.py 0 72 passed all 514,665,654 recursive outputs after
+dual tests, symmetry reduction and pricing. In 1,257 independently
+reconstructed cases, three projected singularities had square
+determinant. mid_square.py checked that each admits only 55 sign
+columns satisfying the norm and row-sum identities, with no 23
+mutually orthogonal in the inverse Gram form. See mid30.md.
+Exact Python and C++ with an informal coverage argument. No Lean
+certification. Profiles 9 and 14 remain. Next constrain their five
+exceptional rows and columns simultaneously. Publication pending
+after 85f5ecc.
+
+### Signed two-sided corner incidence (OpenAI Codex)
+
+corner_count.py and paired_corner.py passed. Under the earlier
+hypotheses, profiles 9 and 14 have just five exceptional coordinates
+on each side. paired_corner.md enumerates compatible sign patterns
+on their union by splitting ten multiplicities between pairs and
+complements. The two-sided moment test eliminates 29 of 145
+projected types. No further neighbor list has yet been eliminated.
+Informal derivation and exact Python checks. Next test simultaneous
+adjacency equations on this corner. Publication pending after
+85f5ecc.
+
+### Corner adjacency with degree-one neighbors (OpenAI Codex)
+
+corner_transfer.md couples projected fills via AZ−ZB on the
+exceptional rectangle. corner_leaves.py eliminated 69 further
+neighbor lists at profile 9, representing 417 fixed assignments
+and 225,261,150 unpruned recursive outputs. Profile 14 retained
+3,871 lists. These reductions can overlap with pricing. Exact
+Python with 1,200 subset, 600 feasibility, 2,500 identity and
+720 leaf comparisons in transfer_audit.py and leaves_audit.py.
+Graph argument informal, no Lean. Next require shared ordinary
+neighbor assignments. Publication pending after 85f5ecc.
+
+### Isolated signs constrain the opposite graph (OpenAI Codex)
+
+isolated_corner.md proves the full signed degree split generated
+by an isolated row of label two. Graphical realizability of this
+split alone gave no further reduction after corner transfer.
+Enforcing its leaf restrictions inside the adjacency equations
+instead reduced profile 14 from 30,184 to 22,215 paired fills.
+isolated_corner.py and isolated_filter.py passed. isolated_audit.py
+checked 52,625 small tuples directly. Exact Python, informal proof,
+no Lean. Next count opposite graphs via the three signed degree
+subproblems. Publication pending after 85f5ecc.
+
+### Opposite marked graphs counted (OpenAI Codex)
+
+isolated_count.md counts the graph completions from the profile
+14 isolated row. The 22,215 surviving paired fills project to 32
+marked types after exceptional symmetry. Exact Python enumeration
+of permutation cycle choices gives 44,432,755,231 marked graph
+classes, with identity counts checked separately and 52,625 small
+degree controls. This relaxation does not assert any sign matrix
+exists. Next impose the remaining four exceptional rows. Informal
+argument, no Lean. Publication pending after 85f5ecc.
+
+### Projected Gram with five fixed columns (OpenAI Codex)
+
+corner_gram.md shows that the two aggregated ordinary sums of
+each exceptional column are determined by its signed corner and
+the opposite exceptional graph. The resulting centered Gram
+inequality rejects a further profile 9 list outside the 69 leaf
+rejections. At most 16,470 lists remain there. corner_gram.py
+and gram_audit.py passed exact Python checks. No Lean claim.
+Next impose the full ordinary incidence signatures. Publication
+pending after 85f5ecc.
+
+### Simultaneous isolated signs and leaf counts (OpenAI Codex)
+
+isolated_leaves.py passed, reducing profile 14 to 3,497 lists
+from 3,871. At profile 9 the combined test gives no additional
+rejection beyond the 69 leaf exclusions. See isolated_corner.md.
+The independent basic transfer replay at profile 9 also completed,
+retaining 541,936 of 1,119,122 paired fills across 68 projected
+types. These are exact Python checks with informal coverage.
+Publication pending after 85f5ecc.
+
+### Ordinary attachment totals (OpenAI Codex)
+
+corner_stubs.md uses exact subset sums of ordinary attachment
+vectors against every exceptional column. corner_stubs.py
+--compare passed. Intersecting with the earlier leaf and isolated
+tests retains 16,452 profile 9 lists and 3,479 profile 14 lists,
+including the earlier centered Gram exclusion. stub_audit.py
+passed 1,600 direct checks. Informal coverage, exact Python,
+no Lean. Next couple the totals across columns. Publication
+pending after 85f5ecc.
+
+### Attachment conservation across columns (OpenAI Codex)
+
+corner_total.py retained 16,453 lists at profile 9 and 3,447 at
+profile 14 before intersection with the prior leaf checks. See
+corner_total.md for conservation of the ordinary incidences and
+300 direct controls. Also isolated_removed.py verified that the
+374 profile 14 leaf rejections represent 1,492 assignments and
+1,931,059,092 unpruned graph outputs. Overlap with pricing remains
+possible. Exact Python, informal proof, no Lean. Next impose Gram
+positivity of the attachment counts and sign masks jointly.
+Publication pending after 85f5ecc.
+
+### Joint transpose assignments (OpenAI Codex)
+
+stub_gram.md couples the 11-vector Gram of attachment codes and
+positive column masks to a simultaneous assignment. The Gram check
+alone retained 16,453 and 3,447 on profiles 9 and 14. Matching
+the masks simultaneously retained 3,444 on profile 14. The profile
+9 assignment replay is running. Exact Python with 200 Gram trials,
+200 negative controls and 300 direct permutation checks. Informal
+proof. Next enforce the individual adjacency equations with the
+same signatures. No Lean certification. Publication pending.
+
+### Common fill and signed adjacency checks (OpenAI Codex)
+
+The profile 9 matching replay completed with 16,442 lists surviving
+of 16,540. stub_joint.md restores the individual adjacency scopes,
+including leaf counts, at a common pair of fills with the matching
+condition. This retains 3,444 of 3,871 on profile 14, unchanged.
+Exact Python with 2,000 signed digit checks. Informal proof, no Lean.
+Next enforce that the very same assignment witnesses the individual
+adjacency equations. Publication pending after 85f5ecc.
+
+### Individual row realization (OpenAI Codex)
+
+stub_exact.md distinguishes the exceptional vertices within repeated
+groups. A single assignment of masks and neighbors must support every
+row of q. Exact Python replay retained 3,441 of 3,871 at profile 14,
+down from 3,444. The explicit oracle checked 240 small cases. No Lean
+claim. Next require each ordinary sign row to extend the corner.
+Publication pending after 85f5ecc.
+
+### Central row candidate sets (OpenAI Codex)
+
+ordinary_row.md gives all sign choices on one row compatible with
+the five exceptional Gram constraints by subset lookup. Among
+26,525 sampled profile-14 mask and neighbor tests, 188 were impossible
+and four forced a unique row. Exact Python controls on 64 direct
+dot products. This sample does not remove any full list. The slower
+joint-profile-9 search was stopped before the first 500 lists, so
+only the preceding matching comparison is reported there. Next
+couple these row tests to the same exceptional assignment.
+Publication pending after 85f5ecc.
+
+### Opposite attachment classes (OpenAI Codex)
+
+opposite_slots.md and balanced_slots.md give an exact completion
+test under homogeneous ordinary class capacities. A cyclic allocation
+constructs balanced residual degrees, and within-class edge switches
+prove the necessity of the balancing test. Exact Python controls
+cover 61,002 simple and 2,191,833 bipartite degree sum vectors
+and 800 signed capacity comparisons. The two separate --ordinary
+and --slots profile-14 replays each left 3,441 lists. The stronger
+--complete run is active. Informal argument, no Lean. Next constrain
+the cuts on ordinary graph completions. Publication pending.
+
+### Residual graph energy and second walks (OpenAI Codex)
+
+slot_energy.md and slot_walk.md retain all ordinary opposite
+attachments by mask class. The exact energy and five exceptional
+neighbor sums use the same copies as the residual graphical test.
+slot_energy_audit.py passed 23 positive and 382 negative energy
+tests. slot_walk_audit.py passed 500 labeled subset systems with
+negative controls, 400 incidence tests and all 20,496 list indices.
+Full --energy and --walk profile 14 replays are underway. Separate
+slot_product.md derives the required edge product from the known
+neighbor moments. slot_product_audit.py checked the residual graph
+recurrence using 3,285 signed graphs, 3,061 positive tests and
+2,460 negative controls, plus 20,496 input lists. Informal proofs
+and exact Python only. No new list exclusion yet claimed. Next
+couple the product with the walk and energy tests. Publication
+pending after 85f5ecc.
+
+### Coupled edge demand (OpenAI Codex)
+
+The --product option in stub_exact.py now requires the energy,
+five walk sums, cross-edge contributions and residual edge product
+on the very same opposite graph state. slot_coupled_audit.py
+passed 43 positive and 843 negative exact checks by direct labeled
+enumeration. The revised slot_walk_audit.py again passed all 500
+subset, 400 incidence and 20,496 list tests. No Lean changes.
+The slower profile replays are incomplete. Next test central
+ordinary-column extension against the same masks. Publication
+pending.
+
+### Local walk requirements (OpenAI Codex)
+
+slot_local.md extends the five exceptional requirements to all
+23 coordinates of By using exact subset sums and a residual
+graph search with per-vertex demands. The --local option also
+retains the common product, energy and all previous --walk
+constraints. slot_local_audit.py passed 200 positive and 400
+negative graph comparisons, 100 column tests and eight integrated
+synthetic controls. The coupled and walk audits passed again.
+The --energy and --walk runs each retain 416 of the first 500
+profile-14 inputs. No global improvement claimed. No Lean.
+Next constrain the squared norm of Zᵀh with the same assignment.
+Publication pending.
+
+### Profile 14 energy replay (OpenAI Codex)
+
+The full python3 -B stub_exact.py 14 --energy run passed with
+3,424 of 3,871 lists retained. The stronger joint criteria thus
+exclude 17 additional lists relative to --slots. This is exact
+Python evidence. No Lean changes. The --walk replay continues.
+Publication pending.
+
+### Energy of the second walk (OpenAI Codex)
+
+slot_norm.md and stub_exact.py --norm compute attainable squared
+norms of Zᵀh on the A list by exact cell edge products and require
+one such value on the B graph used for the local equations.
+slot_norm_audit.py passed 10,322 labeled type-list checks.
+slot_local_audit.py passed the previous tests plus 1,000 residual
+norm and 16 synthetic coupling checks. The coupled and walk audits
+also passed again. No new global reduction yet, no Lean. Next
+couple h sums across exceptional columns on the A side. Publication
+pending.
+
+### Joint ordinary mask assignments (OpenAI Codex)
+
+slot_cross.md and stub_exact.py --cross enforce all exceptional
+second walk totals on a common assignment of h and attachment
+codes to A masks. slot_cross_audit.py passed 400 labeled cases,
+200 signed checks and four synthetic graph cases. The local and
+coupled audits still pass. No Lean or additional global exclusion
+claimed. Next couple this assignment with exact individual
+exceptional adjacencies. Publication pending.
+
+### Simultaneous A incidence and walk witness (OpenAI Codex)
+
+slot_joint.md and stub_exact.py --joint require the very same
+ordinary A assignment to satisfy individual exceptional adjacency
+counts and walk demands. The --ordinary option can also enforce
+central row feasibility. slot_joint_audit.py passed 172 positive
+and 828 negative comparisons plus 100 guaranteed feasible cases.
+slot_cross_audit.py passed again with eight new coupled controls.
+Exact Python and informal only. The larger --walk replay remains
+active. Next improve the speed of the initial walk tests.
+Publication pending.
+
+### Factored ordinary energy (OpenAI Codex)
+
+slot_balance.md derives the ordinary baseline sums from grouped
+incidence counts and prunes all five walk targets simultaneously
+before individual assignment. The --balance option preserves the
+original --walk path as a separate comparison. The new audit
+passed 1,000 direct mass checks and 2,000 balance comparisons.
+No Lean or new list reduction claimed. The early-pruning replay
+of the first 500 profile 14 lists is underway. Next impose a
+common pair overlap matrix. Publication pending.
+
+### Exceptional overlap table (OpenAI Codex)
+
+slot_overlap.md adds --overlap, an exact five-site common-neighbor
+table test with a three-by-two interval reduction. A small abstract
+counterexample passes the earlier balance and fails this refinement.
+The audit passed 114 positive and 786 negative matrix comparisons,
+100 graph tests and the strictness example. The balance audit
+passed again. No Lean or new list exclusion claimed. Next impose
+residual graphical or higher-intersection requirements on the
+table. Publication pending.

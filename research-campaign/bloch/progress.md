@@ -1830,3 +1830,354 @@ global endpoint follows. The complementary angular tests still need
 repricing throughout and cannot exceed the chosen threshold by the
 antipodal-edge estimate alone. The full conditional comparison remains
 .448602291402. No new Lean run. Pending publication after caaf203.
+
+OpenAI Codex. Following publication of inverse_split.py at GitHub
+85f5ecc, inverse_hermite.md gives the reflected cubic interpolant
+with a double node at zero and derives a fourth derivative bound.
+Exact python3 -B inverse_hermite.py passed all 20 comparisons at
+a=33/4000 against the older cubic loss. The direction reversal
+requires uniformity in rotation and reflection of the normalized
+class. The pointwise fourth derivative argument is informal.
+A further two-edge bound in that note factors t² out of the vertical
+curvature for interpolation to v=1. The joint cover at .448602318309
+is under test. The previous conditional .448602291402 remains in
+force pending that check. No new Lean result. Publication pending.
+
+OpenAI Codex. The joint conditional lower endpoint increases from
+.448602291402 to .448602318309. The exact shifted check passed all
+508 arcs at this common antipodal threshold and target. The exact
+angular replay passed the 73 strip intervals plus 1,152 interior
+cells, leaving ten unhandled by that test alone. All ten have
+t≤3/40. Independently, inverse_band.py passed a single-anchor
+comparison over the entire band 0≤t≤3/40 and 0≤v≤1 at any matching
+antipodal threshold up to .449391691068. This uses reflection in
+both variables, and covers 284 cells including all ten residuals.
+See inverse_angular.md and inverse_hermite.md for the assumptions.
+The exact pieces ran separately and a single combined replay via
+python3 -B inverse_angular.py is underway. No new Lean theorem.
+Next sharpen the shifted curvature bounds on the four tight arcs.
+Publication pending.
+
+OpenAI Codex. The single combined command python3 -B inverse_angular.py
+at 786cdfd has now exited 0, confirming the conditional .448602318309
+comparison. An independent weighted Hardy curvature method chooses
+all higher multiplier coefficients by two complex moments and uses
+the |a₂| bound at degree two. Exact Python tests of inverse_hardy.py
+give uniform caps 4.3734 on arcs 112 and 141 and 2.2024 on arcs 269
+and 492, each with 64 rational subdivisions. The analytic argument
+in inverse_hardy.md is informal. No new Lean statement.
+
+OpenAI Codex. Exact inverse_center.py search with these 64-piece
+caps passed all 508 arcs at common target and antipodal threshold
+.448602319615 with offset .0536560154153. The replay now pins this
+output pair. The complementary angular check remains pending at
+this higher value. Publication pending.
+
+OpenAI Codex. The matching angular replay via python3 -B
+inverse_hardy_cover.py passed at .448602319615. It checks the band,
+the 73 strip intervals, and the other 904 interior cells. Of these
+904, successive unresolved counts are 13, 11, 7, 5 and 0. Together
+with the 508 shifted arc checks, this raises the joint conditional
+lower endpoint to .448602319615. This is exact Python arithmetic
+under the informal hypotheses in inverse_hardy.md, without a Lean
+endpoint claim. Next use stationarity at the chosen antipodal
+minimum to improve the shifted sample prices. Publication pending.
+
+OpenAI Codex. The joint conditional lower endpoint has advanced
+from .448602319615 to .44862. The shifted branch now chooses a
+minimum of the antipodal projection and uses its derivative equality
+as a signed dual constraint. Optimizing the existing dual supports
+with that constraint gave two new witnesses, for samples 54 and 246.
+The exact replay python3 -B inverse_stationary_gate.py passed a chain
+of 30 arcs using 27 original sample positions, including the two
+repriced positions. It uses offset .045 and the original quadrant
+curvature and unequal-endpoint tests. Longer interpolation arcs skip
+weak samples. The prior point prices alone failed on 66 of the 508
+short arcs at offset .045 and target .44862. The new multipliers were
+suggested numerically and stored in inverse_stationary_gate.json.
+
+The complementary branch via python3 -B inverse_stationary_cover.py
+passed the single-anchor band, the strip via moving interpolation and
+the 904 other interior cells. Residual counts were 23, 21, 7, 5 and
+0. Both scripts exited 0. See inverse_stationary.md for the informal
+deduction and strict distinction from Lean certification. Next test
+the ceiling of the sparse chain and reoptimize the adjacent samples.
+Publication pending.
+
+OpenAI Codex. For the 30 arcs in inverse_stationary_gate.py and the
+same sample witnesses, inverse_chain.py confirms a common shifted
+level .448620279150 at offset .0454686015842. At .448620279151
+arcs 8 and 15 fail there with opposite monotonicity in the offset,
+excluding every vertical offset up through target .449 in this fixed
+test. This does not bound other arc choices or Bloch's constant.
+Four more stationary duals allow changing the chain and exceeding
+that gate. Exact inverse_bridge.py shifted checks pass .44864 at
+offset .04 using 21 source positions, five of them repriced.
+Angular replay at this level is pending. No new Lean theorem.
+
+OpenAI Codex. The combined command python3 -B inverse_bridge.py
+exited 0. The shifted branch passed on the second 30-arc chain
+and the complementary branch passed the reflected band, strip and
+904 interior cells, with counts 23,21,7,5,0. The joint conditional
+endpoint is now .44864. The argument in inverse_stationary.md is
+informal and no new Lean claim is made. Next expand the pool of
+dual supports for the limiting directions. Publication pending.
+
+OpenAI Codex. Recovered and verified inverse_extended.py at .448705
+for the shifted branch alone. The 26-arc comparison uses a larger
+support pool and the signed angular multiplier. Exact reconstruction
+from inverse_support.json passed at offset .036. See inverse_extended.md.
+At this level the previous complementary strip comparison left two
+intervals at t≥31/80. The prior joint conditional .44864 is unchanged.
+No Lean claim. Next reprice the upper rim using new dual rows.
+Publication pending following local commit 2d36328.
+
+OpenAI Codex. The joint conditional endpoint is now .448705.
+The combined angular replay python3 -B inverse_rim.py exited 0.
+Both previous residual strip intervals are covered by one larger
+rectangle using two new angular prices at v=.95. This rectangle
+alone works through .44916. The remaining 904 interior cells outside
+the band passed with unresolved counts 29,28,10,5,0. The shifted
+branch uses inverse_extended.py at the same endpoint. Exact Python
+comparisons and informal analytic deduction only. Next seek new
+derivative disk constraints at the near-binding shifted samples.
+Publication pending.
+
+OpenAI Codex. The shifted branch alone reaches .4492 using 22 arcs
+and 13 replacement prices at offset .018. Exact inverse_scatter.py
+verification passed. See inverse_scatter.md. Numerical proposals
+add new derivative disk constraints where the approximate primal
+optimizer violates the derivative envelope. A separate real-even
+direct projection search on the same lattice stalled at .44855659,
+short of even the prior joint result. The .4492 angular run leaves
+four strip intervals after inverse_stationary_cover.strip.
+The joint conditional endpoint remains .448705 pending additional
+comparisons. No Lean certification. Publication pending.
+
+OpenAI Codex. The joint conditional endpoint reaches .4492 by the
+exchange method. Exact interior and strip checks left 10 and 4
+residual cells respectively. Three balanced-triple prices at v=.95
+now cover [3/8,17/40] × [.95,1], containing all 14. The independent
+rim_test passed. See inverse_scatter.md for details. The complete
+standalone rerun in inverse_arc.py is in progress. No new Lean result.
+Next increase the shifted and band thresholds and shorten the angular
+verification. Publication pending.
+
+OpenAI Codex. Recovered checkpoint 44f92ea and reran both complete
+arithmetic branches via python3 -B inverse_scatter.py and
+python3 -B inverse_arc.py. Both exited zero at .4492. The 904
+non-band interior cells left 157,155,45,17,10 on successive passes,
+with all final cells and the four strip residuals covered by the
+exchange rectangle. The recovered inverse_tilt.md now derives both
+signs of endpoint tilt. Exact python3 -B inverse_tilt.py checked
+13 zero-tilt prices against the earlier independent evaluation and
+2,574 coefficient identities. The interpolation argument is informal.
+No new endpoint or Lean claim. Next test tilted reach and a stronger
+single band anchor. Publication pending.
+
+OpenAI Codex. inverse_anchor.py improves the reflected band t≤3/40
+for every v using a new single witness. The target cutoff on the
+trillionth grid is now .452546653705 by exact arithmetic for the
+fixed witness. The next trillionth fails the same sufficient test.
+This is a band-only estimate under the earlier analytic assumptions.
+See inverse_anchor.md. A separate trial via inverse_tilt_hint.py with
+13 old supports at γ=0, ±.01, ±.05 found no uniform tilted gain.
+No Lean result. Next continue shifted disk separation and reprice
+the complementary angular cells. Publication pending.
+
+OpenAI Codex. inverse_reflow.py passed the shifted branch at .4495
+and offset .026 via 22 arcs and 12 refined derivative disk duals.
+Exact arithmetic only, conditional analytic deduction. The angular
+branch at this level is being checked. The complete conditional
+endpoint remains .4492. Next reprice any residual angular cells.
+No new Lean certification. Publication pending.
+
+OpenAI Codex. The shifted projection passes at 9/20 with offset
+.025 and target center .126i. See inverse_bisect.md. Added index
+35 and its reflection (.4497), used eight subintervals of each of
+24 arcs for the coupled derivative estimate (.4498), then refined
+one more dual at 246 (.450). Exact Python checks passed for all
+three shifted tests, including failure controls on the last two.
+These comparisons have informal analytic assumptions. No Lean
+certification. Joint angular replays at .4495 and .4497 are in
+progress. Publication pending after 85f5ecc.
+
+OpenAI Codex. Joint conditional bound .4495. Exact Python replays
+of inverse_reflow.py and inverse_closure.py passed. The 904 angular
+cells outside the reflected band and strip yielded 302,301,133,34,31
+residuals in successive passes. All 31 and the 13 outstanding strip
+intervals lie in the verified rectangle [3/40,17/40] × [.95,1].
+See inverse_closure.md. Analytic reductions remain informal, no
+Lean endpoint claim. The .4497 and .45 angular trials are underway.
+Publication pending after 85f5ecc.
+
+OpenAI Codex. inverse_moment_cap.md develops an alternative angular
+curvature estimate by combining all three phases at each frequency
+before applying Parseval. Exact rational replay of inverse_moment_cap.py
+passed at .4497 and .45 on [7/20,17/40] × [.95,1], retaining the
+earlier four exchange prices. This resolves the final three intervals
+of the rim comparison at .45 with slack above .000005. The entire
+rim [3/40,17/40] × [.95,1] is now available at .45. Interior cells
+still under review. Informal argument, no Lean result. Publication
+pending after 85f5ecc.
+
+OpenAI Codex. Joint .4497 passed in parts. Exact Python replay of
+the 24 shifted arcs, reflected band and 872 interior cells after rim
+exclusions gave 15 final residuals, all contained in the rectangle
+of inverse_midline.py. That script checks the missing interpolation
+with inverse_moment_cap.py at .4497 and 9/20. See inverse_bisect.md.
+A fresh combined run is pending. The 9/20 interior test is still
+underway. Conditional analytic deduction, no Lean certification.
+Publication pending after 85f5ecc.
+
+OpenAI Codex. inverse_next.py passed .45025 in the shifted branch
+at offset .026 and in the angular region [3/40,17/40] × [.95,1].
+The four improved rim prices of inverse_rim_refine.json combine
+with the coherent moment cap in the three final intervals. The
+older curvature comparison for those prices is still too weak.
+Exact Python, conditional on analytic inputs. No change to joint
+endpoint or Lean status. See inverse_next.md. Publication pending.
+
+OpenAI Codex. Joint conditional 9/20 comparison passed in parts.
+Exact angular replay after band and rim exclusions left 33 strip
+cells and 27 of 876 interior cells. The verified midline rectangle
+covers 56 of these 60. inverse_lowline.py covers the last four
+using exchanged prices at v=.9. The shifted 24-arc check was
+already successful at 9/20. See inverse_quarter.md and run
+python3 -B inverse_quarter_cover.py for the integrated replay,
+currently underway. Analytic assumptions remain, no Lean endpoint
+promotion. Next test the interior at .45025. Publication pending.
+
+OpenAI Codex. New independent uniform bound |p′(θ)|<.5992 at R=.59,
+improving the .84 cap. inverse_slope.md uses one derivative sample
+at .66 and a residual Parseval bound at .84. The exact rational
+calculation of inverse_slope.py is below .599199329338. Informal
+analytic proof. Next apply this in the moving-rotation estimates.
+No Lean result. Publication pending.
+
+OpenAI Codex. New complex derivative supports improve the uniform
+angular slope estimate from .5992 to .41681 with eight samples and
+.40819 with thirteen. inverse_slope_disks.py passed both rational
+checks. inverse_slope_hint.py is a numerical proposal only. See
+inverse_slope_disks.md for the informal argument. The integrated
+inverse_bisect.py replay at .4497 passed all 15 residual inclusions.
+Integrated .45 replay continues. No Lean changes. Publication pending.
+
+OpenAI Codex. An eleven-disk support gives p″(θ)<1.769 uniformly,
+a one-sided improvement on 1.838257. Exact Python replay passed
+in inverse_second.py and both prior first-derivative checks passed
+unchanged with the common verifier. The discovery hints are numerical
+only. See inverse_slope_disks.md. No Lean result. Publication pending.
+
+OpenAI Codex. Integrated python3 -B inverse_quarter_cover.py passed
+all shifted, interior, strip and final inclusion tests in one run.
+Joint 9/20 is conditional on the earlier informal analytic arguments.
+New projection interval .425607184406 < p < .677666067758 follows
+from 15 derivative samples and the radial upper bound. Exact Python
+checks of inverse_projection.py, inverse_second.py and both earlier
+slope certificates passed. See inverse_slope_disks.md. This permits
+recentring with uniform radius .12604 instead of .135. No Lean
+certification. Publication pending.
+
+OpenAI Codex. Shifted branch at .4508 and offset .020 with
+the same 24 arcs and eight curvature subdivisions per arc as
+inverse_bisect.md. Refine nominal indices 54,59,64,246,242,232 at
+.451 by ten rounds of exchange using inverse_forward.generate.
+python3 -B inverse_forward.py repriced the stored derivative witnesses
+in exact arithmetic and verified the shifted target and the negative
+control without the six refinements. The same data failed to reach
+.4509 at offsets .015 through .025 in steps of .0001. Next refine
+arcs adjacent to index 54. Joint conditional bound still .45. No
+Lean claim. Publication pending after 85f5ecc.
+
+OpenAI Codex. Shifted branch .4513, same .020 offset and 24 arcs.
+inverse_repeated.py uses twelve exchange rounds on 45,54,246,128
+starting with the six inverse_forward replacements. Exact Python
+replayed the four new rows and rejected the earlier rows at this
+level. Adding three initially weaker reflected samples instead
+failed even at .4509. The angular replay at .45025 is separate.
+No change to joint conditional .45. No Lean endpoint. Publication
+pending after 85f5ecc.
+
+OpenAI Codex. Both branches at .45025 passed in separate exact
+Python runs. The recentered moving angular interpolation reduced
+854 cells to 17 residuals, all covered using two additional rational
+prices and one additional rectangle. See inverse_slope_cover.md.
+Integrated python3 -B inverse_slope_finish.py replay underway.
+The reflected band alone now passes .453321044186 via
+inverse_anchor_cap.py. All analytic conclusions conditional, no Lean
+promotion. Next address v=.9 near .4 and improve the .95 rim prices.
+Publication pending after 85f5ecc.
+
+OpenAI Codex. Shifted branch .4515 at offset .018 passed exact
+Python inverse_renew.py. Sixteen exchange rounds on eight existing
+rows gave the final witnesses using the unchanged set of 24 arcs.
+The previous data failed at this level and offset. Joint endpoint
+remains conditional .45025. No Lean change. Publication pending.
+
+OpenAI Codex. inverse_angular_run.py passed .4505 on the two full
+upper strips and one lower rectangle using two repriced witnesses.
+See inverse_angular_run.md. The remaining 828 cells are being
+tested independently of this comparison. Exact Python, analytic
+steps informal. Publication pending after 85f5ecc.
+
+OpenAI Codex. The integrated .45025 replay in inverse_slope_finish.py
+passed including exact equality of the 17 residual cells. A new
+kernel argument in inverse_kernel.md gives |p″|<2.381, |p‴|<10.697,
+|p⁽⁴⁾|<56.002 and extends the reflected band alone to .456787260179.
+python3 -B inverse_kernel.py passed, with the next trillionth-grid
+point rejected for the fixed witness. No formal verification.
+Publication pending after 85f5ecc.
+
+OpenAI Codex. Joint conditional bound .4505, verified with
+python3 -B inverse_core_finish.py. The 828 core cells left 399,
+157 and 87 residuals at .4515 and only two below .4505. Both
+passed with eight new corner prices. The same replay identified
+the exact 30 residuals for .451. See inverse_core_finish.md.
+Analytic steps informal, no Lean promotion. Publication pending.
+
+OpenAI Codex. Joint conditional comparison .451 passed exact
+Python in components. inverse_core_finish.py checked all 30
+residual identities. Ran inverse_core_boxes.groups(), shifted(HIGH)
+and inverse_strip_refine.check(HIGH) separately for HIGH=.451.
+The old final two vertical continuations failed at .45098256
+and .45096477. Coherent sample subtraction improved both above
+.451001. See inverse_coherent.md for the argument and combined
+replay command. Analytic inputs remain informal. No Lean claim.
+Next target .4515 requires the additional 57 core cells and new
+rim prices. Publication pending.
+
+OpenAI Codex. The weighted Parseval argument for f′/(1−az)^m
+gives absolute ceilings 1.818, 7.998 and 53.536 for orders two
+through four and reflected band bound .456977355309. Ran both
+python3 -B inverse_kernel.py and python3 -B inverse_weighted_kernel.py.
+The former reproduced .456787260179. See inverse_weighted_kernel.md.
+No Lean claim. Joint conditional comparison remains .451. A first
+.4515 experiment using v=79/80 failed even at that line. Next
+refine the prices on 39/40. Publication pending after 68f47c0.
+
+OpenAI Codex. Recursive polynomial denominators improve the
+absolute angular derivative bounds to 1.812, 7.973, 53.505.
+The reflected band alone reaches .456979468291. Exact Python
+inverse_schur.py passed. The orthogonality proof is informal,
+see inverse_schur.md. Joint conditional endpoint .451 unchanged.
+Next combine recursive weights with derivative samples.
+Publication pending after f057bc0.
+
+OpenAI Codex. Combined derivative samples and recursive weights
+give −1.165 < p″ < 1.769, |p‴| < 7.549 and |p⁽⁴⁾| < 52.319.
+The reflected band reaches .457041076000 in the exact Python
+test inverse_schur_sample.py. See inverse_schur_sample.md.
+No Lean claim. Joint comparison remains .451. The .4515 test
+at 39/40 still needs smaller caps on the last two intervals.
+Publication pending after 1f06808.
+
+OpenAI Codex. All upper strips pass .4515 by a new Hermite
+comparison using endpoint slope duals. Direct continuation had
+failed twice. The weighted tangent stays above .000026 across
+both remaining t intervals. See inverse_edge_slope.md. Ran
+python3 -B inverse_edge_strip.py and python3 -B inverse_edge_slope.py.
+The shifted branch already passed .4515. Pending coverage of the
+87 core residuals, joint conditional endpoint remains .451.
+Analytic argument informal. No Lean promotion. Publication pending
+after 266211d.

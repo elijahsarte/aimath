@@ -1800,3 +1800,574 @@ and 330 rational rows. The argument depends on the single boundary
 pole. Next consider additional poles or increasing the numerator
 degree by using the next term of the inverse-root expansion.
 Publication pending.
+
+## Sharp column comparison after 85f5ecc
+
+GoldmanCentroid.lean certifies the exact gap and strict inequality
+for k<p using the pinned Lean toolchain with warnings as errors.
+The gap is (p−k)(n+p+k)/(p(n+k)). This isolates the last column as
+the only possible equality column. The analytic argument and the
+column transfer in centroid.md remain informal. Published through
+85f5ecc, new Lean source pending GitHub write access.
+
+### Product centroid extension (OpenAI Codex)
+
+See centroid_product.md. For p-valent F with derivative
+P Q/(1−z)^(2p+1), deg P≤p, Q=∏(1+b_i z) with nonnegative b_i,
+all Goodman rows follow if ∑ b_i/(1+b_i)≤1/√8 or under the more
+general endpoint test there. This allows unbounded degree, including
+logarithmic primitives, by Rouché near the boundary pole and a
+positive suffix decomposition. Informal proof with 10,920 exact
+Python transfers passed. Complex additional factors may break
+positivity. Next investigate complex phases or holomorphic factors
+via absolute perturbation bounds. No Lean claim. Publication pending.
+
+### Analytic centroid extension (OpenAI Codex)
+
+See centroid_analytic.md. The perturbation Q may now have complex
+coefficients and infinitely many terms when it extends across the
+closed disk. With Q(0)=1, β the sum of absolute nonconstant
+coefficients and u=Re(Q′(1)/Q(1)), it suffices that 2u≥β and
+1/(1+2u)+3β≤2. A telescoping difference after eliminating the free
+coefficient controls the output without suffix positivity. Informal
+proof plus 2,160 exact Gaussian rational transfers passed. No Lean
+claim. This still assumes one dominant pole with a restricted
+perturbation. Next optimize the scalar endpoints or address
+multiple boundary poles. Publication pending.
+
+### A second pole without small coefficient mass (OpenAI Codex)
+
+See centroid_second.md. A derivative with denominator
+(1−z)^(2p+1)(1−cz), 0≤c<1, numerator P H with deg P≤p and
+H=∏(1+b_i z), 0≤b_i<1, H(1)/H(−1)≤2, satisfies all Goodman
+rows under p-valence. The argument uses a convex mixture of
+truncated sums and sharper binomial ratios. Informal proof with
+8,640 exact Python transfers and kernel checks passed. No Lean
+claim. This treats aligned real poles and a second pole of order
+one. Next explore the threshold for two exterior poles or phases.
+Publication pending.
+
+### Nonnegative hook coefficients (OpenAI Codex)
+
+See centroid_hooks.md. In the previous derivative formula H need
+only have nonnegative hook kernel coefficients, H and its reciprocal
+analytic through the closed disk, H(0)=1 and H(1)/H(−1)≤2.
+This admits arbitrarily many additional aligned poles, exponential
+multipliers, and a cubic example with nonreal zeros. Convexity of
+1/H(−v) gives a shorter scalar proof. Informal proof plus 5,040
+exact Python rows passed. No Lean claim. Arbitrary pole locations
+and unrestricted kernel signs remain open. Publication pending.
+
+### Exact criterion for the centroid relaxation (OpenAI Codex)
+
+See centroid_sharp.md. Fix a product Q of aligned nonnegative
+linear factors and reciprocal factors, α=Q′(1)/Q(1). All rows
+at all p under the centroid constraint alone hold iff
+Q(1)≤1+2α and Q(1)/Q(−1)≤2(1+2α). Sufficiency applies to
+actual p-valence, necessity only to the larger relaxation.
+The key comparison orders kernel tails by nonnegative Toeplitz
+minors and sums against decreasing Pascal differences. Informal
+proof with 3,024 exact rows and two centroid-only leading
+violations passed. No Lean claim. Next seek stronger constraints
+from true valence where these tests fail. Publication pending.
+
+### Sharp fixed-p test (OpenAI Codex)
+
+See centroid_fixed.md. The all-row criterion for the centroid
+relaxation reduces at each fixed p to the two leading columns
+k=1,p. Exact coefficient tail ordering replaces a scalar majorant,
+and discrete convexity forces endpoint maxima. Passing valences
+form an initial segment. Q=(1−3z/5)^(-2) passes exactly through p=4.
+This cutoff applies to the relaxation and implies sufficiency for
+true valence where it passes. Informal proof and 12,240 exact Python
+transfers checked. No Lean claim. Next isolate additional valence
+constraints beyond the centroid. Publication pending.
+
+### True-valence gain from the inverse cubic (OpenAI Codex)
+
+See centroid_cubic.md. For p≥2 and Q=(1−cz)^(−2), all Goodman
+rows for genuine p-valence extend strictly beyond the exact centroid
+cutoff c_p, including c_4=3/5. The saturated first column has a
+positive cubic derivative term after centering, giving two additional
+inverse roots by Rouché. Compactness gives an existential ε_p>0
+with validity through c_p+ε_p. Informal proof plus 649 exact
+expansions checked. No explicit ε_p or Lean proof. Next quantify
+the obstruction or extend it to general products. Publication pending.
+
+### Explicit five-disk certificate (OpenAI Codex)
+
+See centroid_disks.md. For p=4 and Q=(1−cz)^(−2), true valence
+gives every Goodman row through c=0.6000001. The centroid cutoff
+is exactly 0.6. A failing row forces the derivative into an explicit
+coefficient neighborhood of the saturated column. Five rational
+Rouché disks then contradict four-valence. Exact Python interval,
+polynomial division and disk controls passed. Analytic proof informal,
+no Lean claim. Next exploit output phase normalization or optimize
+inverse targets to enlarge the certified interval. Publication pending.
+
+### Adaptive five-disk certificate (OpenAI Codex)
+
+See centroid_midpoint.md. The p=4 double-pole bound now reaches
+c=0.601. The target is the even part of the scaled polynomial at i,
+with the odd part determining a common shift of two disks. Keeping
+the centroid moment separate gives control of that shift. The
+exact rational Python interval replay passed. Analytic implication
+informal, no Lean claim. Next adapt the interior and boundary
+centers further or extend the method to other p. Publication pending.
+
+### Uniform all-valence gain on bounded product families (OpenAI Codex)
+
+See centroid_strip.md. For every finite A there is ε(A)>0
+such that all rows hold for genuine p-valence simultaneously at
+all p when Q is a finite product of aligned linear and reciprocal
+factors, α=Q′(1)/Q(1)≤A and Q(1)/Q(−1)≤2(1+2α)+ε(A).
+The number of factors is unrestricted. In particular the single
+numerator and repeated double denominator thresholds both increase
+strictly beyond (1+√8)/7 for genuine valence. A limiting centroid
+failure would concentrate its inputs at k/p→0. Its transformed
+derivative has positive cubic phase, forcing p+1 inverse points by
+a logarithmic strip argument. The earlier X test is redundant.
+Informal proof and 3,036 exact moment calculations passed. No
+explicit uniform gain or Lean claim. Next investigate unbounded
+α or effective phase estimates. Publication pending.
+
+### Uniform multiplicative gain with unrestricted α (OpenAI Codex)
+
+See centroid_escape.md. There exists a universal δ>0 such that
+the genuine p-valent product class satisfies every Goodman row
+whenever Z≤(2+δ)(1+2α). This holds across all valences and factor
+counts, including α→∞. In that regime a single denominator pole
+approaches the disk. A midpoint cancellation bound lets the strip
+count use a first-order phase after changing normalization.
+Informal proof with 9,504 exact algebraic checks passed. No explicit
+δ or Lean claim. The full conjecture remains open. Next obtain
+effective constants or remove further multiplier restrictions.
+Publication pending.
+
+### Poisson control of single large-valence columns (OpenAI Codex)
+
+centroid_poisson.md proves informally that for any fixed zero-free
+analytic multiplier Q on a neighborhood of the closed disk with
+Re Q′(1)/Q(1)≥0, all sufficiently large p and single initial columns
+k≤(1−η)p have strict Goodman slack uniformly over n>p. No bound on
+the multiplier norm or product assumption. The slit-strip method
+extends down to every radius R>1/4 by a saddle contour with an
+exponentially small crossed residue. Boundary phase ordering from
+valence then gives monotonicity by the Poisson kernel. Exact Python
+passed 4,584 transfer controls. No Lean result. Next investigate
+mixtures concentrated in narrow bands. Publication pending.
+
+### Arbitrary finite clusters and exterior zeros (OpenAI Codex)
+
+centroid_clusters.md proves strict Goodman rows for all sufficiently
+large p with inputs concentrated in any fixed finite number of
+sufficiently narrow bands below k/p=1. Arbitrary complex phases
+and vanishing leakage to other indices are allowed. Count exterior
+zeros in addition to the inverse points on the strip, remove
+right-half-plane zeros and apply Poisson to the normalized quotient.
+Partial fractions recover each input weight. Python passed 1,640
+exact factorization checks. Analytic proof informal. Next pass to
+arbitrary measures by matching reflected zeros. Publication pending.
+
+### Full interior bands (OpenAI Codex)
+
+centroid_band.md removes the finite cluster count entirely. For
+any fixed interior band a≤k/p≤b with 0<a<b<1 and a fixed multiplier
+Q as above, arbitrary complex inputs in the band with sufficiently
+small leakage satisfy every Goodman row for all sufficiently large
+p. A reflected formula permits atomic approximation with all
+left-half-plane zeros fixed. Positive spectral factorization excludes
+equality. Exact Python checked 2,978 reflected identities and 218
+interlacing systems. The argument is informal and thresholds are
+existential. Next investigate mass accumulating at zero, where
+reflected zeros may also accumulate. Publication pending.
+
+### Lower band edge and arbitrary concentration near zero (OpenAI Codex)
+
+centroid_edge.md extends the large-valence theorem to arbitrary
+distributions in 0≤k/p≤b for each b<1 with small leakage. A canonical
+product allows left zeros accumulating at zero. The possible residue
+at zero costs at most half its Goodman budget, and equality is excluded
+by a reflected spectral factor. Exact Python passed 2,978 finite
+product and residue checks. Analytic estimates informal only. Next
+treat t=1 on the upper edge by projecting against output phase.
+Publication pending.
+
+### All rows for a fixed analytic multiplier at large valence (OpenAI Codex)
+
+centroid_diagonal.md removes the upper cutoff using a projection on
+the output phase and a strict first-order loss at the endpoint. For
+any fixed Q zero-free and analytic on a neighborhood of the closed
+disk with Re Q′(1)/Q(1)>0, every genuinely at most p-valent primitive
+of P Q/(1−z)^(2p+1), deg P≤p, satisfies all Goodman rows at every
+sufficiently large p. No initial coefficient or size restrictions.
+The same holds for real part zero unless |Q| is constant on the
+real diameter. Exact Python passed 5,240 finite checks, while the
+full analytic proof and all compactness steps are informal. No Lean
+claim or effective threshold. Next review edge estimates and seek
+extensions beyond the restricted derivative class. Publication pending.
+
+### Stieltjes obstruction and interior critical points (OpenAI Codex)
+
+centroid_stieltjes.md removes the sign test on Q′(1)/Q(1) and
+permits interior zeros with |z/(1−z)²|>1/4. For Q analytic near
+the closed disk with Q(0)=1 and no circle zeros, large-valence
+failures force no interior zeros and a positive Stieltjes mixture
+representation for |Q| on the diameter. Every nonconstant polynomial
+meeting these zero restrictions therefore satisfies the asymptotic
+theorem. Exact Python passed 840 pole, 490 correction and 385
+pushforward checks. Analytic proof informal. Next allow varying
+polynomials and circle zeros. Publication pending.
+
+### Fixed excess degree and arbitrary roots (OpenAI Codex)
+
+centroid_excess.md treats every numerator of degree at most p+d for
+fixed d, with denominator (1−z)^(2p+1) in the derivative. As p grows,
+the normalized additive Goodman deficit has nonnegative liminf for
+any sequence of rows. Near-failure forces aligned input concentrated
+at k/p→1 and every positive excess coefficient tending to zero.
+No root restrictions. This leaves small possible violations near
+the last column. The argument is informal. Exact Python replay of
+centroid_excess.py passed 2,175 meromorphic reflection systems and
+1,700 free-coefficient transfers. No Lean certification. Next study
+vanishing perturbations at the endpoint. Publication pending.
+
+### Arbitrary fixed excess for real coefficients (OpenAI Codex)
+
+centroid_one.md proves informally, assuming centroid_excess.md, that
+for each fixed excess d all rows hold at all sufficiently large p
+with real Taylor coefficients and no numerator root conditions.
+The derivative denominator is (1−z)^(2p+1). An exact even comparison
+saturates every column. A strip argument on the vanishing perturbation
+scale leaves a signed coefficient beyond the allowed degree. Under
+complex data with d=1 a quadratic imaginary tangent can still cancel
+that coefficient. Exact Python passed 15,136 reciprocal rows, 2,475
+scalar identities and 1,330 higher tails. No Lean verification.
+Next test the finite-p phase shift for that tangent. Publication pending.
+
+### Complex data with limited high phases (OpenAI Codex)
+
+centroid_cone.md extends the real result to arbitrary complex inputs
+when only the first floor((d+1)/2) excess coefficients are real
+relative to the sum of the W inputs. More generally the imaginary
+direction must concentrate in a low-dimensional subspace for failure.
+At d=1 an explicit parabolic strip is necessary. Exact Python passed
+10,416 coefficient and 1,086 tangent checks. The proof is informal.
+Next examine the small complex perturbation inside this strip.
+Publication pending.
+
+### All complex data at one excess degree (OpenAI Codex)
+
+centroid_shift.md now resolves the surviving imaginary tangent at
+d=1. For all sufficiently large p the denominator (1−z)^(2p+1)
+and arbitrary numerator degree at most p+1 in the derivative give
+all Goodman rows under p-valence. The finite-p radial displacement
+of the two boundary inverses leaves an explicit positive margin.
+A remaining cubic coefficient then has fixed sign. Exact Python
+passed 500 phase and margin systems and 19,434 row checks. Informal
+proof only, with no effective threshold. Next test d=2, where the
+next free coefficient may cancel a second-order term. Publication
+pending.
+
+### Two excess degrees with a final window (OpenAI Codex)
+
+centroid_window.md handles d=2 with arbitrary complex coefficients
+when the first p inputs are supported in k≥p−c√p for some c>0
+and p sufficiently large. The quartic term in the phase equation
+has fixed sign after the cosine cost is retained. Exact Python
+passed 3,325 scalar cancellations and 2,080 tail checks. The analytic
+proof is informal and thresholds existential. Next treat spread
+outside the window by retaining nonlocal moment terms. Pending
+publication.
+
+### Signed obstruction at excess degree two (OpenAI Codex)
+
+centroid_sign.md treats arbitrary complex coefficients without the
+support restriction whenever h₁ h₂ ≥ −K h₁²/p for fixed K, with the
+imaginary parts measured relative to the input sum. The corrected
+mixed term in any hypothetical counterexample must instead approach
+−m₃−h₁²m₁/2 to leading order. Exact Python passed 1,650 completed
+sine squares and 2,475 tail coefficients. The analytic argument is
+informal, with no effective threshold. Publication pending. Next
+retain the fourth moment and the input-phase covariance.
+
+### All fixed excess degrees on a single column (OpenAI Codex)
+
+centroid_energy.md proves informally that one arbitrary nonzero
+input among the first p coefficients suffices for every fixed
+excess d and all large p with arbitrary complex numerator. The
+geometric reciprocal column gives a bounded-degree rational modulus
+comparison. The exact boundary energy transported by a disk
+automorphism is a strict sum-of-squares improvement over the
+finite-p correction. Python passed 15,147 transfers and 5,049
+systems of energy, weight, and differential checks. No Lean proof
+or effective threshold. Next treat multiple columns by controlling
+the phase and variance errors relative to this energy. Publication
+pending.
+
+### Arbitrary complex inputs, every fixed excess degree (OpenAI Codex)
+
+centroid_residues.md extends centroid_energy.md to all complex
+inputs and all fixed d for sufficiently large p in the family
+F′ = A/(1−z)^(2p+1), deg A ≤ p+d. The informal proof subtracts
+the squared output budget from the squared transfer and divides
+by the positive budget. All residues away from −1 are nonpositive,
+including after the special correction for p−k≤d. Partial fractions
+give a compact positive measure. Right-side poles can be removed
+at a cost with favorable sign in every output row. The transported
+boundary energy then gives the strict contradiction. Python checked
+570 pole systems and 3,276 transfers. No effective threshold or
+Lean certification. Re-audit the analytic argument and earlier
+concentration dependencies. The unrestricted Goodman problem
+remains open in this research. Publication pending.
+
+### Quantitative gap and all extremizers (OpenAI Codex)
+
+centroid_stability.md gives an informal stability consequence for
+every fixed d at large p. The normalized deficit is at least c_d
+times the capped rotation-invariant perturbation scale divided by
+p. Equality at one Goodman row forces equality at every row. The
+normalized extremizers are aligned reciprocal mixtures supported
+on k≥p−d. Perturbing the pth power of a univalent function proves
+optimality of the factor 1/p for d≥2. Python passed 464 reciprocal
+columns and 398 sharpness computations. No formal verification or
+effective threshold. Next consider the order at d=1 and varying
+denominators. Publication pending.
+
+### Sharp order also at excess one (OpenAI Codex)
+
+centroid_winding.md gives perturbations at d=1 with the same
+1/p order relative to the capped tangent scale. A reciprocal
+lower-column term removes the excess quadratic coefficient.
+Strict convexity of the log radius and the order of the two
+equal-radius phases give p-valence by boundary winding. Exact
+Python passed 397 deficit calculations and 3,100 phase identities.
+Informal proof only. Next consider varying denominators and
+finite-p winding tests. Publication pending.
+
+### Additional exterior poles (OpenAI Codex)
+
+centroid_exterior.md extends the informal large-p fixed-excess
+gap and classification to derivative denominators with h extra
+factors 1−c_i z, uniformly for 0≤c_i≤c_*<1 and fixed h. The
+positive convolution of binomial tails and the signs of residues
+survive. Python passed 4,860 denominator systems and 400 residue
+checks. Complex pole locations remain outside this proof, since
+rational functions of constant modulus on the real diameter can
+have conjugate pole-zero pairs. No formal verification. Publication
+pending.
+
+### Arbitrary complex poles away from the negative ray (OpenAI Codex)
+
+centroid_phase.md extends the informal all-row fixed-excess
+argument to a fixed number of extra poles with reciprocals in
+a compact subset of the punctured disk excluding the negative
+real interval. Nonconstant rational limits of unit modulus on the
+real diameter are now ruled out by applying the boundary energy
+at finite phase before taking a small perturbation scale.
+Python passed 3,768 complex-phase and signed-tail systems.
+No formal verification or effective threshold. Negative real poles
+can meet the reciprocal columns directly, so the current
+concentration proof does not cover them. Publication pending.
+
+### Finite-p boundary root criterion (OpenAI Codex)
+
+root_winding.md handles arbitrary analytic order-p inputs when
+modulus sublevels on an exhaustion are connected. The pth root
+is univalent by orbit counting, giving every Goodman row by
+Bieberbach convolution. A failure in this case needs an interval
+of radii with opposing phase increments on separate boundary
+arcs. Includes an explicit weighted Taylor criterion around
+Koebe powers. Python checked 8,125 phase systems and 1,390
+coefficient rows. Informal proof. No unrestricted conclusion
+or Lean verification. Publication pending.
+
+### Polynomial uniformization from two extrema (OpenAI Codex)
+
+strip_lift.md removes the order-p assumption for a partial
+conclusion. Two simple boundary modulus extrema on an exhaustion
+about possibly moving centers give a polynomial lift of degree at
+most p. Attach the missing angular intervals and power caps and
+uniformize the resulting sphere. Thus previous polynomial-lift
+Goodman rows apply, including the first two for every p. Python
+passed 80,080 sheet counts and 272 ramification ledgers.
+Uniformization is informal. Next consider more than two extrema
+and possible topological obstructions. Publication pending.
+
+### Disjoint-arc polynomial-lift criterion (OpenAI Codex)
+
+branch_lift.md replaces the two-extrema assumption by a budget
+test on the full tree of boundary sublevel arcs. Each branch needs
+enough angular turns for positive width. The maximum cost over
+disjoint arc families is exactly the minimum total for this
+construction. The resulting strip gluings and power caps give a
+sphere, hence a polynomial model and the earlier partial Goodman
+rows. Python passed 287,013 small-tree allocations and 5,150
+topology counts. Informal argument, with no formal verification.
+Publication pending.
+
+### Sharp curvature threshold (OpenAI Codex)
+
+curvature_lift.md gives a finite-p model criterion with no prior
+valence assumption. Total absolute boundary curvature below
+2π(p+1) on an exhaustion gives a projection with at most p maxima,
+then a lift of degree at most p and the known polynomial-lift
+Goodman rows. The strict threshold is sharp for the model even
+under p-valence by z+a z^(p+1) and a Newton-sum obstruction.
+Python passed 2,940 crossing systems and 1,791 obstruction checks.
+Informal proof. Equality of curvature alone does not imply a
+Goodman violation. Publication pending.
+
+### Projection hook bound for every row (OpenAI Codex)
+
+projection_hook.md now gives all Goodman rows when some projection
+has at most 2p angular derivative sign changes on each of an
+exhausting sequence of circles. Multiply the projected derivative
+by the sign-change polynomial to form a positive measure. Division
+without the constant quotient term yields hook coefficients and
+exactly the required paired budgets. In particular all rows now
+follow under the curvature criterion, independently of the model.
+Python passed 2,320 Gaussian integer division checks and 40,260
+paired budgets. The proof is informal. Next bound the cost of
+additional boundary oscillations. Publication pending.
+
+### Uniform allowance for extra projection oscillations (OpenAI Codex)
+
+projection_error.md replaces the sign-change cap by an approximate
+sign test. A negative mass of up to δB/9 is admissible where δ
+is the node dispersion and B the first-p Fourier budget. The
+estimate combines a simplex expectation for complete homogeneous
+polynomials with a subset swap for elementary polynomials. Python
+passed 1,035 Gaussian node systems and 5,050 finite margins. This
+is informal and does not show that every p-valent function meets
+the test. Publication pending.
+
+### Quarter-dispersion allowance (OpenAI Codex)
+
+projection_pairs.md improves the negative-mass budget from δB/9
+to δB/4 uniformly for every row. Sample a subset through two or
+four disjoint pairs and strengthen the simplex moment for the
+higher rows. The termwise first-row bound is tight for a four-node
+example. Python passed 1,035 Gaussian node systems and 5,050
+budget checks. Informal deduction, no Lean result. Next optimize
+the nodes against an arbitrary fixed projection and investigate
+how much of the boundary criterion follows from valence.
+Publication pending.
+
+### An L¹ primitive transport criterion (OpenAI Codex)
+
+projection_transport.md bounds every normalized quotient derivative
+by 2/Δ, uniformly in p and n, using two nodes at distance Δ.
+It suffices to approximate the weighted primitive in L¹ by a
+monotone lift with the same increment, within δΔB/4. This covers
+even non-BV boundary data as a sparse-series example shows. Python
+passed 17,187 diameter comparisons, 1,800 quotient budgets and 40
+sparse checks. No general consequence from valence or formal
+certification yet. Next exploit arbitrary polynomial factors and
+signed winding data. Publication pending.
+
+### Second row for every analytic saturated zero (OpenAI Codex)
+
+saturated_second.md proves informally that ord₀F=p≥2 and at most
+p-valence imply |C_{p+2}|≤p(2p+1)|C_p|, with equality precisely
+for Koebe powers up to rotations and scaling. No restriction on
+the first logarithmic coefficient or the Taylor tail. Rouché on
+radius 16/25 gives |H|²≤9/2 for the normalized inverse root,
+and comparison of two radial deficits plus weighted Bergman
+contraction controls the real second variation. Python passed
+10,000 charges and 12,600 column checks. The analytic theorem
+has not been checked in Lean. Next compare three weighted deficits
+for the third row. Publication pending.
+
+### Every saturated input through a linear window (OpenAI Codex)
+
+saturated_window.md proves informally the sharp saturated Goodman
+rows through 39(j−1)≤2p−1, n=p+j, for arbitrary analytic F with
+ord₀F=p≥2, no next-coefficient restriction. Compare every integer
+radial deficit to the first, invert the linearization by the
+substitution z=u/(1+u)², then control the phases in successive
+normalized coefficient ratios. Python passed 1,830 inverse and
+linearization tests, 11,852 coefficient ratios and the rational
+constant bounds. No Lean certification. Next try direct inversion
+of the radial kernel and improve the window. Publication pending.
+
+### Sharp saturated third row down to p=5 (OpenAI Codex)
+
+saturated_third.md combines the second and third radial deficits
+to eliminate the real cubic variation. A sharpened second charge
+and exact polynomial positivity now cover p≥5, improving the
+window's p≥40 for this row. Python passed 15 shifted coefficients
+and 8,379 loss identities. Informal analytic theorem. The smaller
+p require a stronger joint area estimate. Publication pending.
+
+### Valence-four third row (OpenAI Codex)
+
+saturated_four.md improves the sharp saturated third row to p=4,
+using a coupled second and third radial deficit and a common
+weighted Bergman estimate on the two remainder tails. Python
+confirmed all 60 rational intervals including polynomial checks
+for the infinitely many higher coefficients. Informal proof.
+Remaining third-row valences are 2 and 3. Next combine the
+lower-order tail terms before applying separate square bounds.
+Publication pending.
+
+### Uniform sharp third saturated coefficient (OpenAI Codex)
+
+saturated_cross.md completes the cases p=2 and p=3 and gives an
+informal proof for all p≥2. Pair the exact derivative tails before
+bounding them. Their mixed product has a uniform pointwise square
+completion and the remaining convolution costs at most δ²/30.
+saturated_cross.py passed 14 coefficients per small valence and
+84 uniform coefficients by exact Python. No formal verification.
+Next investigate higher rows using paired tail products.
+Publication pending after 85f5ecc.
+
+### Fourth saturated row down to valence six (OpenAI Codex)
+
+saturated_quartic.md proves informally the sharp n=p+4 row
+for p≥6, down from p≥59, with the same Koebe equality family.
+Transfer the fourth tail to the third derivative and optimize
+the resulting two-tail quadratic pointwise before integration.
+Exact Python passed 166 polynomial coefficients and 4,950 loss
+identities. No Lean verification. Next tighten the fourth tail
+transfer at small valence. Publication pending.
+
+### Fourth saturated row at p=5 (OpenAI Codex)
+
+saturated_five.md gives the sharp bound 715 at valence five via
+frequency-dependent transfer of the fourth tail and joint low
+coefficients. Python passed 40 polynomial coefficients and every
+frequency comparison. Analytic proof informal. Next improve the
+low-frequency derivative coupling at p=4. Publication pending.
+
+### Valence four, row eight (OpenAI Codex)
+
+saturated_eight.md gives the sharp bound 330 and equality case
+for F=z⁴+O(z⁵) at most four-valent. Keep the degree-three upper
+weight surplus and exact fourth and fifth cubic tail entries.
+A four-variable Hermitian form passes via all leading minors.
+Exact Python 114 rational coefficients. Informal proof. Remaining
+saturated fourth-row valences are 2 and 3. Publication pending.
+
+### Seventh coefficient at valence three (OpenAI Codex)
+
+saturated_seven.md proves informally the sharp 126 when x≤.85
+or 1−x≤1/3600. Frequency-dependent Young transfer at multiplier
+three and a matching of the cubic linear tails yield nine exact
+positive definite 10×10 matrix checks and 21 scalar coefficients.
+Python passed, no Lean. The intermediate band needs a better
+nonlinear bound. Constant Young transfer alone lost too much at
+small deficit. Next retain nonlinear mixed products. Publication pending.
+
+### Sharp seventh coefficient for valence three (OpenAI Codex)
+
+saturated_lift.md closes the entire intermediate band in the
+preceding partial result. For at most three-valent F=z³+O(z⁴),
+the sharp bound is 126 with equality just for Koebe cubes.
+Keep pair products in the transfer, add two nonpositive area
+terms, then allow the symmetric pairs to vary independently.
+Exact Python passed 33 rational 80×80 positive definite matrices,
+63 scalar coefficients and tail constants. Analysis informal,
+no Lean. Together this yields the saturated fourth row at p≥3.
+Remaining p=2 has a smaller multiplier margin. Next study that
+obstruction or higher saturated rows. Publication pending.

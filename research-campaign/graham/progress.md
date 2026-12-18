@@ -579,3 +579,447 @@ checks of the cutoff and symmetric families passed, including a=18
 with all 43,758 eight-subsets. No full project build or general
 conjecture claim. Next exploit simultaneous pooling at distinct
 centers. Publication pending.
+
+## Three-neighbor theorem after 85f5ecc
+
+core_tokens.md removes the clique-size cutoff and lowers t to three
+by packing disjoint packets using spare pebbles. The proof for the
+base and Boolean prism is informal. Exact six-site resource checks
+passed at two through five pairs. Next investigate the boundary with
+two neighbors and formalize the packet packing step. The earlier
+prism avoidance lemmas were published at 85f5ecc. New publication
+pending GitHub write access.
+
+## Split graph prisms (OpenAI Codex)
+
+split_prism.md gives an informal proof of the Boolean prism inequality
+for every connected split graph, including leaf cases. The crucial
+bound deg(x)+deg(r)+g≥6 for distance at least three is now formal in
+SplitPotential.lean. Targeted Lean 4.37.0-rc1 passed obstruction and
+degree_bound with warnings fatal and only standard axioms. The six
+finite packet tests in split_prism.py passed, with all 74 exceptional
+allocations routed twice. Next extend the degree argument to graphs
+with edges outside the clique. Published through 85f5ecc. Direct push
+still lacks an HTTPS password and the GitHub connector is unavailable.
+
+## Exit rows beyond split graphs (OpenAI Codex)
+
+exit_rows.md extends the prism proof to diameter at most three with
+completely joined neighborhoods at distance three, plus a local
+relaxation. Exact Python passed 1,130,354 scalar controls. ExitRows.lean
+passed targeted Lean 4.37.0-rc1 with warnings fatal and only standard
+axioms on pack and double_pack. The full graph application is informal.
+The original verify_python.py also passed with 23,548 local potential
+cases and 7,722 six-cycle placements. No full Lean build. Next replace
+complete joins by partially shared exits. Remote remains 85f5ecc.
+
+## Shared exits (OpenAI Codex)
+
+shared_exits.md removes the complete-join condition when each far
+source has k gateways offering d exits each, d≥2, k≥max(1,2−g)
+and k+d+g≥6. No simultaneous common exit needed. The large-hole
+count exit_budget passed Lean 4.37.0-rc1 with standard axioms only
+and fatal warnings. The graph theorem is informal. shared_exits.py
+passed finite counts and cyclic examples. Next test irregular
+gateway degrees or singleton exit sets. Remote remains 85f5ecc.
+
+## Three internally disjoint paths at zero gap (OpenAI Codex)
+
+three_paths.md removes the fourth path requirement by exploiting the
+target layer in the unique four-hole pattern. The price-seven packet
+leaves a one-pebble deficit, but the target must then meet the seven
+helper sites. Lean 4.37.0-rc1 verified prism_helpers in FiberRemainders
+with warnings fatal and standard axioms. Three finite controls passed
+in three_paths.py. The graph argument remains informal. Next isolate
+the two-path positive-gap exception where only five helpers are
+guaranteed. New results await GitHub write access after 85f5ecc.
+
+## Two paths at gap one (OpenAI Codex)
+
+two_path_cut.md resolves the five-helper exception using a cut
+potential and an opposite-layer bypass. This gives the two-path
+prism criterion when n+1 suffices. The proof is informal, with
+exact checks of 33,280 local graphs including 400 obstructions to
+n+1 sufficiency. Next examine the zero-gap two-path case, where
+there is an additional possible vacancy. Publication pending.
+
+## Arbitrary hole weights (OpenAI Codex)
+
+HoleWeights.lean proves bound and hole_cut with warnings fatal and
+standard axioms on Lean 4.37.0-rc1. Use weight w counting pairs
+outside H and singles in H, requiring no increase across edges from
+outside H and at most doubling on exit from H. If x is outside H,
+the target lies in H and q w(x)<w(r), then n+2q<p+|H| for any
+sufficient p. This formalizes the potential step of two_path_cut.md
+at q=3. The construction from a minimum-hole walk remains informal.
+For p=n two successive cuts must contain at least six vertices in
+total, besides the root. Next use this to force occupied paths around
+sparse gateways. Remote remains 85f5ecc.
+
+## Mixed shortest paths (OpenAI Codex)
+
+mixed_paths.md allows the three-path and two-by-two gateway patterns
+to coexist at p=n. Alternating matching components give the required
+even exit counts at three holes. Exact Python controls of 31 scalar
+cases and 133,568 colored row systems passed. Informal proof only.
+The next obstruction is a rigid three-versus-one gateway split,
+where an even matching may fail. Pending publication after 85f5ecc.
+
+## Unbalanced rows (OpenAI Codex)
+
+unbalanced.md removes the two-by-two balance constraint at p=n.
+Hall and alternating paths reduce the parity failure to one common
+triple and one singleton. A mixed-layer routing resolves this pattern.
+Exact tests passed 122,082 colored multisets and 120 target supports.
+Informal proof with earlier formal ingredients. Next permit just
+three gateways reaching two exits. Publication pending after 85f5ecc.
+
+## Width criterion (OpenAI Codex)
+
+path_width.md now gives a symmetric local sufficient condition for
+the prism at p=n. At every distance-three pair count distinct internal
+vertices of shortest paths on each side. At least two per side and
+at least six in total suffice, without requiring three disjoint paths.
+Exact path_width.py checks passed 70,225 pairs of three-by-three
+incidence graphs, 31 scalar cases and the two-star examples.
+Informal graph proof. Next investigate widths summing to five or
+less by exploiting longer paths. Publication pending after 85f5ecc.
+
+PathWidth.lean now proves matching and two_sources under weaker
+asymmetric assumptions. Two choices on each shore of the first
+source and total width five on the second suffice for disjoint
+interiors. Targeted Lean 4.37.0-rc1 passed with warnings fatal and
+only standard axioms. The other hole counts in path_width.md are
+still informal. Remote remains 85f5ecc.
+
+## Total width five (OpenAI Codex)
+
+width_five.md lowers the total width in path_width.md to five via
+an arbitrary five-site bypass and two-layer routing. Keep at least
+two internal vertices per shore. The proof uses the Lean hole and
+matching lemmas, with the full implication informal. Exact Python
+passed 8,264 four-row systems and 3,864 five-row systems with 54
+rigid residuals. Next analyze width two on both sides simultaneously.
+GitHub remains at 85f5ecc.
+
+## Three holes without the width-sum assumption (OpenAI Codex)
+
+three_holes.md handles all four-pair rows with k,d≥2 in the
+three-hole case. The common gateways case uses the extra pebble
+in the reverse compression or two distinct bypass predecessors.
+The proof is informal. Exact finite tests in three_holes.py classified
+7, 572, 45,849 and 3,192,396 systems on two through five gateways.
+Next analyze four and five holes when k=d=2. Publication pending.
+
+## All five-hole cases and two vacant exits (OpenAI Codex)
+
+twin_bypass.md resolves five holes and four holes with two empty
+exits under k,d≥2. The two-bypass construction uses an integral
+flow with one transit unit per occupied site. Exact Python passed
+the common-gateway allocations and 18 mixed multisets. A restricted
+three-exit attempt fails on all 21 multisets. Next use target-layer
+hole information for h=4,b=3. Graph proofs informal. Remote remains
+85f5ecc.
+
+## Three-exit separators (OpenAI Codex)
+
+last_gateway.md reduces any remaining prism failure under two
+disjoint shortest paths and p=n to three empty exits separating
+all far pair sources. It suffices to impose the deletion condition
+only on width-(2,2) sites. The four-connected corollary is informal.
+Python checked the 62 possible last-gateway choices and seven
+two-gateway patterns. Next use the separator structure to handle
+degree-three roots. Remote remains 85f5ecc.
+
+## Two-token test at the separator (OpenAI Codex)
+
+two_token.md uses order sufficiency on an artificial five-pebble
+source to force two disjoint paths to the same exit. The argument
+rules out multiplicities 4,3,3 for three distinct selected gateways
+with no near pair. The informal reduction is supported by exact
+Python checks of 21 row multisets and 63 suffix choices. Corrected
+the exploratory 4,4,2 count to three removable rows. Next handle
+two dominant gateways and the claimed exit case. Pending GitHub.
+
+## Claimed exit eliminated (OpenAI Codex)
+
+near_exit.md excludes one near pair in the last four-hole case by
+relaying along one bypass in both layers. near_exit.py passed all
+40 support restrictions with two final patterns. Informal graph
+proof. The remaining rows are all far. Next use the final predecessor
+of a bypass to constrain the T holes for unbalanced rows.
+
+## Two shortest paths suffice at order mass (OpenAI Codex)
+
+two_routes.md combines the previous reductions to give an informal
+prism theorem at every root of eccentricity at most three with two
+internally disjoint shortest paths per far vertex, assuming n suffices.
+This removes the connectivity and width-sum restrictions. The last
+step uses three arrivals and a gateway spare to make a four-stack
+and repeats a suffix in the target layer. suffix_layers.py passed
+32 reserve checks and 60 remaining vacancy assignments including
+the common-gateway case. The theorem is not fully Lean certified.
+Next formalize the allocation and examine sources with matching
+number one. Publication pending after 85f5ecc.
+
+## Suffix allocation formally checked (OpenAI Codex)
+
+SuffixAllocation.lean passed targeted Lean 4.37.0-rc1 with warnings
+fatal and only propext, Classical.choice and Quot.sound. The five
+audited results are reserve, allocate, duplicate, constant_rows and
+choose_source. This verifies the integer allocation including a
+source choice before the exit is known. The translation to graph
+paths and the full prism argument remain informal. No full build.
+
+## One-sided choices (OpenAI Codex)
+
+thin_rows.md removes width requirements for one hole and for two
+holes when the second vacancy is a gateway. For a vacant exit and
+at least two gateways per row only repeated doubletons can obstruct
+the method. Python checked all 2,051 choices up to five gateways.
+Informal flow argument. Next use two-layer routing on the doubleton.
+
+## Two gateways suffice at two holes (OpenAI Codex)
+
+doubleton.md resolves the repeated row by reverse compression
+and two-layer detours. This completes the two-hole test with
+at least two gateways at every far source. Exact Python checks
+of finite allocations and reassignment passed through five sites.
+Graph argument informal. Next address singleton rows with a common
+exit. Publication pending after 85f5ecc.
+
+## Common gateway with no width requirement (OpenAI Codex)
+
+common_gateway.md handles the two-hole case if all three tokens
+can use a common gateway, even with just one route each. Use a
+detour to eliminate extras in reverse compression, then combine
+two-layer relays with the small-set bypass. Exact Python passed
+3,825 path checks. Graph proof informal. The remaining case has
+a singleton row and no common gateway. GitHub pending after 85f5ecc.
+
+## Two holes settled without shortest-path width (OpenAI Codex)
+
+two_holes.md resolves the final mixed assignment a,a,b by proving
+that deleting both gateways separates the two repeated sources from
+the root and empty exit. The resulting relay works in both directions.
+This completes h≤2 for eccentricity at most three and n sufficient
+without a multiplicity hypothesis. The graph proof remains informal.
+two_holes.py passed 55,296 move simulations. TwoHoles.lean passed
+targeted Lean 4.37.0-rc1 with warnings fatal and standard axioms only
+for extra, vacancies and reverse. No full rebuild. Next investigate
+three holes with one empty exit and thin rows. Publication pending.
+
+## Three holes and one vacant exit (OpenAI Codex)
+
+one_exit.md handles all rows having two occupied gateways even
+when a single exit suffices for every shortest path. Four tokens
+force at most three offered gateways via vertical transfers. In
+the two-gateway case two disjoint prefixes handle a shared vacancy.
+one_exit.py checked 24,788 multisets across ground sets of size
+two through five. Informal argument. Next allow a common vacant
+gateway in some rows. Publication pending after 85f5ecc.
+
+## Live matching with a vacant gateway (OpenAI Codex)
+
+live_matching.md relaxes the preceding step to two gateways, of
+which one can be empty. Only the common pair a,w remains for one
+empty exit. live_matching.py checked all 15 reduced systems and
+49 mixed assignments. No Lean claim. Next resolve this last case
+where the available single delivery costs seven. Publication pending.
+
+## Common vacant gateway resolved (OpenAI Codex)
+
+vacant_pair.md closes the last case of live_matching.md. Thus
+at h=3 with one vacant exit it suffices that each far token
+has two gateways. The key last bypass trades a transfer at a
+gateway for a prefix at the doubled source. Six reverse allocations
+and ten source multiplicity cases passed exact Python, with one
+negative control. Informal graph argument. Next address h=3 with
+two empty exits but only one exit offered by some rows. GitHub
+pending after 85f5ecc.
+
+## A claimed exit at three holes (OpenAI Codex)
+
+claimed_double.md resolves one near token and two vacant exits
+under the two-gateway condition. Reserving the two other gateways
+allows a transfer at the last predecessor even with three vacant
+far sources counted with repetition. Python checked 117 local
+hole/predecessor cases. Informal proof. Next handle four far
+tokens with some rows restricted to a single exit. GitHub pending.
+
+## Three holes with no exit multiplicity bound (OpenAI Codex)
+
+two_exit_width.md closes the h=3 test for eccentricity at most
+three with two gateways per far source. The Python classification
+of 1,139 ordered equality patterns checks 835 direct successes,
+98 vertical exclusions and a four-family reduction for 206 cases.
+The final routing argument is informal. With these assumptions
+h≤3 is settled in the prism test. The upper-hole bound still needs
+control of the single-exit term K. Next extend the h=4 cases and
+investigate adaptive assignment there. Publication pending.
+
+## Large exit sets (OpenAI Codex)
+
+Correction to the preceding outlook. Two gateways imply K=0
+in gateway_capacity.md because no far shortest path is unique.
+Thus h≥6 is covered. many_exits.md handles h=4,5 with at least
+three vacant exits under this same width condition. ManyExits.lean
+checked four counting lemmas with warnings fatal and only standard
+axioms. The graph proof is informal. Remaining tests at this width
+have h=4,5 and at most two empty exits. The original verify_python.py
+completed with status zero at dbd8c81 including 23,548 local potential
+checks and 7,722 cycle placements. No full formal rebuild. GitHub
+pending after 85f5ecc.
+
+## Bypass audit and limitation (OpenAI Codex)
+
+suffix_audit.md corrects an avoidance inference in twin_bypass.md.
+The five-hole use and all mixed four-hole uses are repaired,
+including a separate 18-multiset Python allocation check. The
+two_routes.md graph theorem is provisional for five AB tokens
+when the vacant nonexit is adjacent to none and only that vacancy
+is accessible on the marked bypass. Investigate the resulting
+single transit separator. No prior certificate or Lean proof is
+changed. GitHub pending after 85f5ecc.
+
+## Repair at the transit cut (OpenAI Codex)
+
+transit_cut.md supplies the missing case in suffix_audit.md.
+A six-hole base configuration of mass n forces either a shortcut
+or a three-token relay with two continuations from the separator.
+If the remaining target vacancy separates Z from the root, meet
+there using one prefix per layer. This restores the informal
+two_routes.md conclusion subject to the full chain of arguments.
+transit_cut.py passed 408,969 finite simulations. TransitCut.lean
+passed targeted Lean 4.37.0-rc1 checking six accounting lemmas
+with warnings fatal and standard axioms only. The path extraction
+and full theorem remain informal. Next relax exit width for five
+holes. GitHub pending after 85f5ecc.
+
+## Six tokens sharing one terminal (OpenAI Codex)
+
+single_terminal.md handles the common two vacant gateways case
+even when both lead only to e. A unit cut after reserving two
+tokens allows a six-hole base test forcing two arrivals at f.
+The last two target vacancies then support a two-layer repair.
+Python checked 192 local choices. Graph proof informal. Next
+allow one or two exceptional tokens targeting f. GitHub pending.
+
+## Five holes and two exits complete (OpenAI Codex)
+
+exceptional_f.md extends single_terminal.md to all remaining
+assignments. With one exceptional token and no access to either
+empty gateway, two disjoint suffixes rule out a gateway detour.
+The two exit predecessors then force enough T vacancies for the
+last relay. Exact Python passed 147 local checks. Informal argument.
+Next settle five holes with one empty exit. Publication pending.
+
+## Five holes complete under the two-gateway condition (OpenAI Codex)
+
+one_five.md treats a single vacant exit via paired paths and
+a six-hole base test removing the first remaining vacancy on a
+detour. This completes h=5 under the two-gateway assumption in
+the informal argument. one_five.py checked 552 choices. FiveHoles.lean
+passed targeted Lean 4.37.0-rc1 on five arithmetic lemmas with
+fatal warnings and standard axioms only. No graph certification.
+Remaining h=4 cases have one or two empty exits. Publication pending.
+
+## Four holes and one empty exit (OpenAI Codex)
+
+four_one.md uses a three-unit flow when both gateways are vacant,
+and a spare at the live gateway for the common mixed case.
+four_one.py checked 18 mixed multisets including four rare-site
+cases. Graph proof informal. At two gateways only h=4 with two
+vacant exits remains. Publication pending after 85f5ecc.
+
+## Two-gateway prism theorem (OpenAI Codex)
+
+last_four.md closes the h=4 case with two vacant exits. Exact
+Python last_four.py checked 18 mixed assignments. The graph-level
+synthesis in two_gateway_prism.md is informal. At n sufficient and
+root eccentricity at most three it requires just two distance-two
+neighbors of every distance-three vertex. The earlier assumption
+of two internally disjoint shortest paths is thus relaxed in this
+argument. No Lean promotion of the graph theorem. Independent
+audit and further work on single-gateway rows remain necessary.
+Publication pending after 85f5ecc.
+
+## Extending to one-step detours (OpenAI Codex)
+
+detour_capacity.md permits single-gateway sources with five short
+internally disjoint paths and a same-exit rerouting hypothesis for
+unique shortest paths. A missing helper is charged to a vacant far
+site. Two surviving exceptional branches cannot both require nine
+pebbles at six holes. Python checked 11,117 stock patterns and 2,808
+prices. DetourCapacity.lean passed four scalar lemmas with fatal
+warnings and standard axioms. Informal graph proof. Next formalize
+the short-path step. Publication pending after 85f5ecc.
+
+## Formal short-path reserve (OpenAI Codex)
+
+ShortDetours.lean proves short_detour_reserve and five_paths_odd_test.
+These are graph-level results in the existing pebbling model. A
+packing of k simple paths excluding r until the final edge supplies
+a delivery with a full reserve when at most k sites including r
+are empty and each path fits the price. In particular the three-
+to five-hole step for a singleton gateway in detour_capacity.md
+is now formal given the five paths. Recompiled FiberRemainders.lean
+to a temporary olean with the existing pinned dependencies, then
+checked ShortDetours.lean. Lean 4.37.0-rc1 with warnings fatal and
+standard axioms only. Neither the complete prism argument nor
+the full project verification gate is certified by this check.
+Publication pending after 85f5ecc.
+
+detour_budget.md allows transfers between different exceptional
+branches and paths of up to 2H−1 horizontal edges when H far sites
+are vacant. The short packing can depend on the hole count. Exact
+Python checked 15,200 prices and paired alternatives. DetourBudget.lean
+passed with warnings fatal and standard axioms only on the pinned
+cache. Graph routing remains informal. Next remove the restriction
+on landing at a marked emitter in the small H cases. Remote 85f5ecc.
+
+folded_detours.md resolves the short marked transfers for the
+five-short-path variant. One transfer suffices even at H=0.
+FoldedDetours.lean proves the packing step with an extra hole
+given a support implication. Checked with pinned Lean and temporary
+FiberRemainders, warnings fatal and standard axioms only. The new
+prism criterion remains informal. Next exploit simultaneous relays
+to branches outside the exceptional set. Publication pending.
+
+auxiliary_exits.md proves informally that two suitable auxiliary
+exits suffice without transfers between the selected branches.
+The argument reuses the global charge for a new destination and
+folds multiple vacancies. Python checked 6,496 branch cases.
+AuxiliaryExits.lean passed on pinned Lean with warnings fatal and
+standard axioms. Next reduce the number of required auxiliary
+gateways or weaken the distinct-neighbor condition. GitHub still
+at 85f5ecc.
+
+four_auxiliary.md uses one designated gateway per auxiliary exit
+at four exits. Short paths follow automatically for the unique
+sources. FourAuxiliary.lean passed with warnings fatal on pinned
+dependencies, standard axioms only. Informal graph theorem. Next
+address shared far intermediates or three exits. Publication pending.
+
+flexible_exits.md permits exits depending on the exceptional
+witness set, inside or outside K, and different gateway lists for
+each source. Exact Python checked 7,638 allocations and 3,584 prices.
+Informal theorem, using the earlier formal scalar bounds. Next
+replace the distinct intermediate condition by a capacity count
+on pairs moving together. Remote still 85f5ecc.
+
+pair_cover.md replaces surviving transfers by an oriented condition
+on each pair. Marking one donor per far vacancy makes shared empty
+intermediates usable. At h=6,7 a short suffix handles the surcharge.
+PairCover.lean passed pinned Lean with warnings fatal and standard
+axioms only. Python checked 86,367 local mask pairs. The prism
+criterion remains informal. Next allow some missing pairs by marking
+fewer donors or forcing more exceptional branches. GitHub 85f5ecc.
+
+shared_offers.md gives a four-exit criterion allowing arbitrary
+reuse of intermediates. Retain half charges and pool every local
+token at each exceptional emitter. SharedOffers.lean passed pinned
+Lean with warnings fatal and standard axioms. Python checked 18,563
+schedules. Graph theorem informal. Next replace universal offers
+to a fixed branch by a weighted cover of several branches. GitHub
+still pending after 85f5ecc.

@@ -793,3 +793,261 @@ orbit, Burnside and degree checks. On 1 0 80 the first 74,815 successful
 proposals and five fallback calls reproduced the unaccelerated totals
 exactly. No Lean verification of the concrete witnesses. Earlier
 checkpoint through 299 published on research/five-codex at caaf203.
+
+## Profile (3,3,4,4,4) complete after 85f5ecc
+
+Both full fast_remaining.py replays ended in PASS. Arguments 0 0 410
+gave 8,529,229 graphs and 2,021,815 colorings including nine fallback
+calls. Arguments 1 0 367 independently reproduced the previously
+counted 7,123,065 graphs and 1,621,787 colorings with 68 fallback calls.
+Only the first row adds coverage since the last checkpoint.
+profile_closure.py passed its separate census check against R82/R87.
+Use --replay to repeat both complete witness runs. Total profile
+coverage is 36,583,088 of 36,583,088 and cumulative coverage now
+78,687,196 configurations with 20/29 profiles complete under existing
+Vizing hypotheses. Exact Python, no new Lean verification.
+Next rank the nine remaining profiles by residual orbit count.
+GitHub publication of this addition awaits write access.
+
+## Cycle census of all nine outstanding profiles (OpenAI Codex)
+
+cycle_census.py counts full graph orbits without generating individual
+graphs. It reproduced both the seven R82 labeled counts and all seven
+orbit counts exactly. For each low automorphism and major permutation,
+a pair of cycles of lengths a,b has gcd(a,b) simultaneous edge orbits.
+Choosing j contributes j*b/gcd(a,b) neighbors per first vertex and
+j*a/gcd(a,b) per second. Inside a major cycle each distance contributes
+two except a possible diameter contributing one. Track the tightest
+incident low capacity at each major cycle until all cross edges have
+been placed. Group permutations by cycle type, weighting major classes
+by their exact sizes, then apply Burnside. Low cycles retain their
+degree and residual demand. The identity gives a separate labeled
+count per fixed low representative.
+
+The nine exact orbit counts in lexicographic profile order are 48,442,
+764,932, 1,514,349, 1,003,624, 6,380,759, 7,026,909, 29,887,601,
+32,459,050 and 1,204,415. No coloring coverage added by the census.
+Start with (2,2,2), separating the six incident major vertices from
+the other four. Python only. Remote remains 85f5ecc.
+
+## Profile (2,2,2) complete (OpenAI Codex)
+
+three_twos.py passed all 48,442 representatives. Six major vertices
+meet the three low pairs and four meet none, forced by low capacity.
+The internal graphs on these sets are reduced separately by the order
+48 matching stabilizer and S₄. The cross matrix is partitioned by
+the remaining stabilizers. Each full orbit has size the product of the
+two internal orbit sizes and cross orbit size by orbit-stabilizer.
+Every representative passed degree, adjacency and explicit coloring
+verification. The total 51,087,240 major graphs times 18,900 placements
+matches the independent cycle census at 965,548,836,000 labeled cases.
+Cumulative coverage is 129,774,436 under the same hypotheses with
+21/29 profiles complete. Python only. Next (2,3,3) requires several
+incidence types. Publication pending after GitHub 85f5ecc.
+
+## Profile (2,3,3) complete (OpenAI Codex)
+
+two_threes.py passed 764,932 graph representatives and every coloring
+was checked in Python. Split by the number j of common major neighbors
+of the degree-three vertices. Capacity one at each neighbor of the
+degree-two vertex forces the remaining masks uniquely up to placement.
+The 3−j singletons of each degree-three type stay on the same side
+of the cut, so the low swap acts there alone. Every mask class stays
+intact. This permits the same independent internal reductions as for
+three_twos.py. For j=0,1,2,3 respectively the orbit counts were
+205945,406005,139697,13285 and the fallback counts 16,23,20,16.
+The totals match cycle_census.py at 5,199,947,600,400 labeled cases
+and degree_count at 134,114,216 configurations. Cumulative coverage
+263,888,652 and 22/29 profiles under prior hypotheses. No Lean claim.
+Next generalize the cut to (2,4,4). Publication pending after 85f5ecc.
+
+## Profile (2,4,4) complete (OpenAI Codex)
+
+two_fours.py passed all five intersection strata. The j=0 cut splits
+the two four-element blocks, so it only uses the subgroup fixing
+both. Its 63,503 representatives reduce to 32,253 under exchange.
+An exchanging permutation has doubled cycle lengths of its two-step
+product on one block, with 4! choices of the first bijection. This
+gives the independent Burnside correction in first(). The other cuts
+keep both singleton types on one side. The earlier (2,3,3) replay
+passed again after extracting the cut function. Its coloring requirement
+remains unconditional.
+
+The first (2,4,4) run exposed a genuinely uncolorable graph at j=4.
+The new complete replay verifies a strict overfull witness for any such
+exception and separately determines connectivity. Exactly one weighted
+configuration is exceptional. It is disconnected, with a seven-vertex
+component on mask 8065 spanning 16 edges, exceeding 15. All other
+representatives have verified five-colorings. Totals 1,003,624 graph
+orbits and 6,852,489,616,350 labeled cases agree with cycle_census.py.
+Adding 173,258,934 configurations gives 437,147,586 with 23/29 profiles
+complete, one disconnected and the rest colorable. Conditional on the
+same premises, Python only. Next (2,3,4,4). Pending GitHub access.
+
+## Profile (2,3,4,4) complete (OpenAI Codex)
+
+four_low.py passed all three low strata. Its two sides keep every
+mask class intact. When the low swap fixes the seed multiset, all
+types it moves stay on one side. This lets the two internal group
+actions operate independently, followed by cross-matrix orbits under
+their stabilizers. Both labeled and orbit totals match the independent
+cycle census in each stratum. Ordered incidence counts independently
+agree as well. The 265343,541314,707692 representatives all passed
+coloring checks. New coverage 23,507,442 configurations and
+802,686,693,060 labeled cases. Cumulative 460,655,028 configurations
+with 24/29 complete, one disconnected overfull case and all others
+colorable under prior assumptions. Python checks, no new Lean results.
+Next investigate the all-four seven-low profile. Publication pending.
+
+## Profile (4,4,4,4,4,4,4) complete (OpenAI Codex)
+
+The interrupted seven_low.py run ended in PASS. All 29 low strata
+were checked against independent Burnside totals. Fourteen cannot
+fit the demand into six columns of capacity three. For the other
+15, assign incidence rows in descending bit order. Among identical
+columns choose a suffix to avoid permuting equivalent choices.
+Take low automorphism orbits, lift each stabilizing permutation by
+all equal-mask bijections, then partition major graph completions
+under that group. All 1,204,415 representatives passed five-coloring
+checks and the total labeled count is 6,971,470,200. Adding 10,438,090
+configurations gives 471,093,118 with 25/29 profiles complete, one
+disconnected overfull and all others colorable under prior hypotheses.
+Exact Python, no new Lean claim. Next (3,3,4). GitHub pending after
+85f5ecc.
+
+## Profile (3,3,4) complete (OpenAI Codex)
+
+three_low.py ended in PASS on all 18 incidence representatives.
+The cut respects both equal-mask permutations and any stabilizing
+low swap. Its label and orbit counts agree with the independent
+cycle census at 48,670,335,214,200 and 7,026,909 respectively.
+Among 660,577,426 configurations the checker verified strict overfull
+witnesses for 490 and five-colorings for the rest. This count does
+not distinguish connectivity among the 490. Cumulative coverage is
+1,131,670,544 with 26/29 complete under the earlier premises. Exact
+Python checks with optional C++ proposals, no Lean claim. Next
+(3,3,3,4). Publication pending after 85f5ecc.
+
+## Profile (3,3,3,4) complete (OpenAI Codex)
+
+major_orbits.py 3334 passed 42+78 incidence representatives. It uses
+the stabilizer lifts from triple_three.py and partitions completions
+in C++ by keeping the least edge mask under all lifted permutations.
+The recursion fixes the neighbors of one vertex at a time, forcing
+every later vertex that needs all remaining neighbors. It checks
+properness and color range independently of matching_hint.cpp.
+Python verifies fallback results, equality of raw counts and orbit
+weights with degree_count, ordered incidence totals, and both
+independent cycle census fields. The C++ checks are essential here.
+The earlier 2344 run reproduced all three prior strata. The separate
+Python cut replay in triple_three.py passed the first 2,255,025
+orbits and is still running on the other 4,125,734.
+
+Both strata passed the C++ and Python verifier with 6,380,759
+colorings and 7,614,893,847,960 labeled cases. Adding 127,164,060
+gives 1,258,834,604 configurations with 27/29 complete under the
+same premises. No Lean certification. Next 3444 and 44444. Publication
+pending after 85f5ecc.
+
+## All 29 quintic profiles at order 13 (OpenAI Codex)
+
+The separate triple_three.py cut replay finished both strata and
+matched all 6,380,759 representative colorings. major_orbits.py
+3444 finished six strata with 29,887,601 orbits, 25,959,346,158,060
+labeled cases and 419,253,821 configurations including 70 strict
+overfull. The 44444 run finished eleven strata with 32,459,050
+orbits, 6,956,816,112,540 labeled cases and 330,360,920 configurations
+including 97 strict overfull. These are exact Python and C++ checks.
+
+python3 -B final_ledger.py reconciled the R87 extension and all nine
+remaining profiles against fresh counts. It checks incidence and
+Burnside totals and classifies disconnected strict exceptions. The
+coloring and witness counts are inputs from the separate full replays.
+Every component contains a major vertex by the adjacency restrictions
+and therefore has at least six vertices. A disconnected graph splits
+6+7. Only the whole seven-side can itself be strict overfull in either
+component by simplicity and the degree bound. Any witness crossing
+both components requires this seven-side to be strict. For total
+missing degree D and missing degree d on the six-side this means
+D−d≤3 by handshake. Enumerate the low subset there. No fixed edge
+may cross. Assign zero-mask majors by a binomial choice and multiply
+the two independent labeled degree counts. Uniqueness of the six-side
+prevents double counting.
+
+Under the earlier reduction hypotheses all 29 profiles now account
+for 2,008,449,345 configurations. There are 2,008,448,687 covered
+by colorings and 658 by strict witnesses, of which 39 are disconnected
+and 619 connected. The latter split as 490,66,63 on 334,3444,44444.
+These are counts in the existing sorted-mask convention. This does
+not address larger orders or the general conjecture. QuinticShore.lean
+passed targeted Lean 4.37.0-rc1 with fatal warnings and only standard
+axioms on four arithmetic lemmas for the component and cut arguments.
+Neither the census nor the reduction is certified by those lemmas.
+Next study the connected cuts and the remaining order-14 requirements.
+GitHub pending after 85f5ecc.
+
+## Fourteen order-14 profiles excluded (OpenAI Codex)
+
+even_merge.md combines the earlier pair identification and two-cut
+lemmas with a new complementary side count. Under the smaller-order
+and Vizing premises this removes all 14 profiles with a two and
+total deficiency at least ten. even_merge.py passed the low catalog
+screen. EvenMerge.lean checked force, short and impossible with
+warnings fatal and standard axioms only. The graph argument remains
+informal. Twenty profiles left before any further reductions. Next
+analyze the deficiency-eight cases where the whole merged graph
+already has strict excess. Publication pending after 85f5ecc.
+
+## Order-14 census and first direct profile (OpenAI Codex)
+
+fourteen_census.py extends the cycle index calculation using low
+automorphisms grouped by degree and neighbor signatures, checking
+all edges. It reproduced the prior 3444 and 44444 censuses stratum
+by stratum at order 13. At order 14 after even_merge.md, 95 of
+206 low strata are feasible across the 20 profiles. Totals are
+23,786,063,335,934,200 fixed-stratum labeled instances and
+1,583,214,998 graph orbits. The two profiles 3333344 and 33444444
+have none. These counts by themselves do not check colorability.
+
+first_fourteen.py verified 3334444. Only one low graph remains,
+a 3–4 edge and a triangle on fours. Eight incidence demands from
+threes require four columns of capacity two. The nine from fours
+require three more at capacity three. Every column omits exactly
+one row of its type, forcing the sorted incidence masks. The order
+24 lift group partitions 553 completions into 37 orbits, all with
+proper five-colorings verified in Python. The labeled count matches
+1,393,560 independently. This leaves 17 profiles under the existing
+premises. Exact Python, no Lean certification. Next 333344.
+Publication pending after 85f5ecc.
+
+## Two more order-14 profiles (OpenAI Codex)
+
+fourteen_orbits.py specializes the order and buffer sizes in the
+existing two C++ sources in a temporary directory. It retains the
+degree, orbit, coverage, coloring and overfull checks. Fixed the
+interrupted call to the new census by passing the order explicitly.
+The 3334444 regression matched the independent 37 colorings.
+For 333344 the only feasible stratum gave 740,785 orbits and
+6,812,960 configurations with 116,506,261,200 labeled cases.
+For 33333 the 20 incidence blocks gave 1,198,594 orbits,
+408,864,600 configurations and 50,032,589,166,000 labeled cases.
+Both passed all coloring checks, including two and seven Python
+fallbacks respectively. Exact Python and C++ under prior hypotheses.
+No Lean promotion. Fifteen profiles remain. GitHub pending after
+85f5ecc.
+
+Order 14 continued with fourteen_orbits.py. Profile 2244 passed
+27,647,231,075,100 labeled cases, 2,053,660 orbits and 242,210,861
+configurations, including 31 weighted strict overfull outcomes.
+Profile 244444 passed 618,187,469,760 labeled cases, 3,845,637
+orbits and 40,312,964 configurations, all colorable. Exact Python
+and C++ under the same premises, thirteen profiles left. GitHub
+still at 85f5ecc.
+
+## Profile 3333 at order fourteen
+
+prefix.md records the early canonical comparison and independent
+count of pruned labeled subtrees. Exact Python and C++ reproduced
+3334444 and passed 3333 with 16,348,892 orbits, including 48 weighted
+strict overfull configurations. Twelve profiles left. No Lean change.
+Next 223 and 2334. Last GitHub read 85f5ecc.

@@ -2303,3 +2303,13 @@ whole lists. The 96-node budget leaves 2,113 lists before energy.
 price_recursive_cross.py finds 40 of those new eliminations pass
 energy, reducing the joint bound to 1,913. No Lean promotion.
 Profile 9 domain replay ongoing. Remote b9a7b71.
+
+### Edge stationarity (OpenAI Codex)
+
+price_stationary.md adds two-sided local gains from simultaneous
+current updates, including gains on fixed edges. Unknown edge
+coefficients remain independent of the completion. Exact Python
+checked both steps on 1,094 graphs, attaining both equalities at
+the optima and improving all perturbed controls. Next implement
+the nearest-neighbor star comparison. No Lean promotion or
+profile reduction claimed. Remote b9a7b71.

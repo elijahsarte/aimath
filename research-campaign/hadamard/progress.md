@@ -2228,3 +2228,7 @@ The profile 14 Python/C++ replay eliminated 106 whole lists, leaving
 2,216 before energy. Next restrict all star domains to the allowed
 edges and require an actual graph on the support. No Lean claim.
 Remote b9a7b71.
+
+price_condition_cross.py confirmed 95 new eliminations after energy.
+The joint upper bound falls below two thousand to 1,995 on profile 14.
+Exact Python, no Lean update.

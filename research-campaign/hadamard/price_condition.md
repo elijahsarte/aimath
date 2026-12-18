@@ -55,3 +55,6 @@ The profile 14 replay eliminated 163 additional representatives
 across 106 entire lists. The 3,933 remaining representatives
 span 2,216 lists and 30,640,271,807 recursive outputs. Run python3
 -B price_condition_cross.py for the energy comparison.
+
+Exactly 95 of the 106 additional excluded lists passed energy.
+The combined upper bound is 1,995 lists.

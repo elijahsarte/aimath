@@ -2446,3 +2446,12 @@ Every pair of gap deficits must have product >.00558 for failure at
 exclusion. The uniform anchor comparison remains stronger for small
 t. Informal geometry, no new endpoint or Lean promotion.
 Publication pending after 356f528.
+
+OpenAI Codex. New center-independent polynomial comparison in
+inverse_contact_operator.md. At S=.452085, failure at .452
+requires every pair of contact gap deficits to have product
+>.008975. The signed cap on p⁽⁴⁾+p″ is below 50.438 by exact
+Python. The comparison proof is informal. No Lean update.
+Fresh joint replay of .452 passed with all 991 rational interior
+prices, 38 shifted arcs and 32 exterior rectangles. Next tighten
+the angular strip. GitHub pending after 4f79cec.

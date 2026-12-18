@@ -1323,3 +1323,14 @@ at h=5 with four empty exits and single-exit gateways. Exact
 five_missing.py passed 216 patterns and 1,275 quotient states.
 No new Lean claim. Next isolate a near or double-gateway token.
 Remote b9a7b71.
+
+OpenAI Codex. five_triangle.md treats a near claim plus five
+single-gateway donors at h=5 under the stated path conditions.
+The isolated triangle fails after all 551,662 reachable states
+in five_triangle.py. A six-hole base test forces the missing
+routes in the graph proof (informal). FiveTriangle.lean verified
+the arithmetic. The original verify_build.py passed 31 modules,
+153 named results, 31 concrete support-six plans and source
+integrity with pinned 4.37.0-rc1. This excludes campaign modules.
+Next treat a mixed donor instead of the fifth singleton. Remote
+b9a7b71.

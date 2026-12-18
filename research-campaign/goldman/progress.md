@@ -2509,3 +2509,13 @@ boxes (the latter rerun with an explicit rational type check).
 Squared margins above .0043 and .0056. Analytic proof informal,
 no Lean promotion. Next retain more Hardy prefixes or derive
 a noncentral area inequality for displaced zeros. Publication pending.
+
+OpenAI Codex. tilted_zero.md gives a new informal first-row result
+outside the saturated class. For a zero of order p−1 and a further
+zero of modulus 0<a≤10⁻⁶/p, the p+1 row holds sharply. Equality
+comes from (1−a)² K^p−a K^(p−1) with the Koebe map K. Choosing a
+radial weight via the inverse of its boundary modulus cancels all
+unwanted linear coefficients. Harmonic trace estimates bound the
+remaining error. Exact tilted_zero.py passed the scalar budget,
+with no Lean promotion. Next seek a calibration at further rows
+or for more displaced zeros. Publication pending.

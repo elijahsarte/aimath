@@ -1209,3 +1209,10 @@ Exact Python checked nine budgets and 16,807 local pattern products.
 NineHoles.lean passed pinned Lean with warnings fatal and standard
 axioms only. The graph proof is informal. Next test h=8, where
 one active output can cost eleven. Remote b9a7b71.
+
+eight_holes.md proves informally that three internally disjoint
+alternatives with different exits suffice at h=8. Exact Python
+26,363 receipt assignments. EightHoles.lean proved the resulting
+three budget inequalities inconsistent with standard axioms and
+warnings fatal. Next handle price ten failures at h=7. Remote
+b9a7b71.

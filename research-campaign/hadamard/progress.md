@@ -2126,3 +2126,12 @@ pattern 333133 or its reverse. A concrete six-site example has
 optimum 2,924 versus 2,974 under a width-four cap. Next implement
 four-stub states plus that component as a special transition.
 No Lean update. Remote b9a7b71.
+
+### Energy replay and four-stub implementation (OpenAI Codex)
+
+All 23 lists removed by frontier and exchange pass the previous
+energy screen, so the joint upper bound on profile 14 is now
+2,203. price_four.py verifies 1,196 exact agreements with the
+five-stub algorithm, including consecutive exceptional components.
+Next bound the inverse Gram residual jointly with incident edge
+costs. No Lean update. Remote b9a7b71.

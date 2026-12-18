@@ -32,3 +32,6 @@ chain retains 4,318 on 2,456 lists, down from 2,479 lists prior
 to frontier testing. Recursive outputs counting multiplicity
 drop from 31,737,765,362 to 31,543,898,213. See price_exchange_cross.py
 for the separate energy overlap. No Lean claim.
+
+The separate energy replay found all 23 excluded lists passed
+energy. The joint upper bound decreases to 2,203.

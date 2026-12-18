@@ -82,3 +82,10 @@ the empty state to itself consuming the six special sites in
 either orientation. Every retained path is feasible, and the
 classification shows an optimum is retained. This reduces the
 state bound per step to O(n⁴). No Lean verification.
+
+Run python3 -B price_four.py. The implementation uses the four-stub
+recursion with the special transition. It matches the original
+five-stub search on 1,196 comparisons, comprising all positive
+subcubic degree vectors through six sites with tied coordinates,
+100 seeded larger instances, and four sharp examples including
+repeated and reversed exceptional components.

@@ -2433,3 +2433,13 @@ coefficient has favorable real sign when the adverse second
 term is largest. Exact Python margins above .036 and .0178 for
 the two ratio regions. No Lean. Next retain the signs of the
 combined nonlinear pairing charges. Publication pending.
+
+OpenAI Codex. saturated_kernel.md advances the sharp saturated
+window to 9(j−1)≤2p−1 by Abel summation into a single signed
+area polynomial. This keeps the cancellations in the quadratic
+derivative and nonlinear pairing terms. Exact Python checked
+twelve initial kernels, the infinite tail bound and both radial
+ranges. Margins above .04 and .068 respectively. Informal proof,
+no Lean promotion. Next optimize the direct intermediate range
+and use radial Hessian bounds for a wider kernel domain. Remote
+publication pending after b9a7b71.

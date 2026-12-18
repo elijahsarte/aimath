@@ -2299,3 +2299,10 @@ passed the shifted 24 arcs at .4518063271. The new slope 1.144
 replaces .86 on the two low arcs. See inverse_edge_chord.md.
 The other branch remains separate. No Lean or unconditional
 promotion. Publication pending after b9a7b71.
+
+OpenAI Codex. The shifted branch, band and 32 outer rectangles
+pass .451775 using split .4518063271. Exact inverse_edge_velocity.py
+checked a new vertical rotation rule with minimum floor .45177733224.
+This leaves the 828 interior cells separate. The analytic rule in
+inverse_edge_velocity.md is informal. No Lean promotion. Publication
+pending after b9a7b71.

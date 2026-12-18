@@ -2282,3 +2282,12 @@ minimum upper floor .451757330365 over [2/5,17/40] × [39/40,1].
 The 828 interior cells remain separate. The .451657 joint replay
 continues in parallel. No Lean promotion. Publication pending
 after b9a7b71.
+
+OpenAI Codex. Staged conditional checks now reach .451757 jointly.
+After repricing recovered interior data at split .4517912514, all
+828 cells were revisited and the residual counts were 100, 2,
+1 and 1. A new hybrid witness at (43/80,1/4) cleared the final
+rectangle above .45355232, see inverse_edge_corner.md. The outer
+regions passed separately. A fresh combined inverse_edge_corner.py
+run started at low priority, pending alongside the .451657 joint
+run. No Lean promotion. Last confirmed publication b9a7b71.

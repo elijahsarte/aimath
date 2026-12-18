@@ -2566,3 +2566,17 @@ identities and reran all 166 composition and 2,856 Hessian tests.
 No new Lean claim. Next use the growth deficit at the coefficient
 saddle, where an uncorrected absolute integral loses strictness
 for very small deficits. Publication pending.
+
+### Every fixed linear range for large valence
+
+OpenAI Codex. star_saddle.md gives an informal saturated theorem
+for every fixed finite C, all p sufficiently large depending on C,
+and every 1≤m≤Cp. Equality only for rotated Koebe powers. The exact
+moving-saddle prefactor is holomorphic and conjugation symmetric,
+so its log modulus costs O(1−s), dominated by the strict radial
+gap of order m(1−s). This avoids a nonuniform asymptotic error at
+Koebe. The local result also transfers this range to sufficiently
+small p-zero clusters. Exact star_saddle.py passed 2,400
+normalizations and 14 fixed-row polynomial tests. No Lean promotion.
+Next seek explicit bounds and superlinear ranges by scaling the
+implicit-function estimates in 1−v. Remote publication pending.

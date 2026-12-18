@@ -1102,3 +1102,21 @@ orbits and 15,202,556,415 configurations. 823 Python fallbacks,
 15,279 weighted strict overfull outcomes. Independent Burnside and
 ordered totals agree. Six profiles remain under the earlier premises.
 No Lean promotion. GitHub b9a7b71.
+
+## Order 14 profile 44444444
+
+OpenAI Codex. Exact python3 -B refined_columns.py 44444444 passed
+11 nonempty strata with 23,323,318,200 labeled cases, 1,767,994
+orbits and 33,679,800 configurations. Every orbit received a verified
+five-edge-coloring, with zero fallbacks or overfull exceptions.
+
+The new enumerator processes the most significant incidence bit
+first. Each equal run of partial columns acquires ones only on a
+suffix, so the final columns stay sorted. Conversely every sorted
+matrix makes exactly those suffix choices. The current size bound
+is three, lowered to two when the final low vertex has degree
+three. Residual capacity pruning only rejects rows with insufficient
+space. The original ordered count, independent labeled count,
+Burnside equality, group checks and coloring audits all remain.
+Five profiles left under earlier assumptions. No Lean promotion.
+Remote b9a7b71.

@@ -1193,3 +1193,11 @@ and 15,664 allocations. BranchGrowth.lean and GrowthWeights.lean
 passed pinned Lean, warnings fatal, standard axioms. This is not
 a formal graph theorem. Next audit the parent and reserve case,
 then formalize double counting. GitHub b9a7b71, later work local.
+
+growth_sum.md gives a separate price-twelve result for h≥10
+with just two horizontal alternatives into different gateways.
+GrowthSum.lean verifies the incidence sum with per-exit bounds
+as hypotheses on the pinned cache, warnings fatal, standard axioms.
+parent_overlap.py checked 186 configurations including 16 tight
+two-point cases. The graph argument is informal. Next reduce
+the needed price via a short-path charge at h=9. Remote b9a7b71.

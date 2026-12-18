@@ -2065,3 +2065,12 @@ and 190 fail energy. The intersection leaves at most 2,246 of
 3,871 lists, with common witnesses still untested. Exact Python
 and C++ after approximate price proposals. No Lean promotion.
 Next intersect the shifted and affine exclusions. Remote b9a7b71.
+
+### Continuous contrast amplification (OpenAI Codex)
+
+price_plane.md minimizes the price along an affine trial line
+by a discriminant test. Projecting out arbitrary inactive shifts
+and a common active shift removes one additional whole profile-14
+list, leaving 2,487 by pricing alone. Exact C++ with Python
+replay and independent checks of 26,859 discriminants and 3,948
+identities. Profile 9 running. No Lean. Remote b9a7b71.

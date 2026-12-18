@@ -2,7 +2,7 @@
 from price_energy import TemporaryDirectory,Path,subprocess,ctypes,inputs,json,contents,options,verify
 from fixed_orbits import candidates,Counter,size,groups
 
-def replay(test,index):
+def replay(test,index,new=(11,)):
     r,K,b,vs=list(inputs(30))[index]
     labels=tuple(i for i,(t,*_)in enumerate(K)for j in range(t))
     rhs=[4*K[i][3]-1 for i in labels]
@@ -27,13 +27,13 @@ def replay(test,index):
                 B=(ctypes.c_int*529)(*(24*(i==j)-1+4*(j in f[i])for i in range(23)for j in range(23)))
                 code=test(B,matrix,vec(*d))
                 stats[code]+=1
-                if code in (0,11):
+                if code==0 or code in new:
                     before.add(nr)
                     stats['outputs']+=count
                     if code==0:
                         after.add(nr)
                         stats['retained']+=count
-            if nr%1000==0:print(index,nr,len(before),len(after),stats[11],flush=True)
+            if nr%1000==0:print(index,nr,len(before),len(after),sum(stats[x]for x in new),flush=True)
     assert nr=={9:16540,14:3871}[index]
     print('PASS',index,nr,len(before),len(after),stats,flush=True)
     return before,after

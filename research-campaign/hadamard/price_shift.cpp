@@ -1,5 +1,8 @@
 // OpenAI Codex. Amplify the active contrast in the upper residual price.
 #include "pair_price.cpp"
+#ifdef PRICE_PLANE
+#include "price_plane.hpp"
+#endif
 
 extern "C" int amplify(int* B,int* r,int* d){
     int earlier=deep(B,r,d);
@@ -59,5 +62,9 @@ extern "C" int amplify(int* B,int* r,int* d){
     for(int k=1;k<=512;k*=2){
         if(m*(k*k*score+2*k*linear+quad)<2*(k+1)*(k+1)*loss)return 11;
     }
+#ifdef PRICE_PLANE
+    if(impossible_line(m*score-2*loss,m*linear-2*loss,m*quad-2*loss))return 12;
+    if(plane(A,r,d,q,m,score,loss))return 13;
+#endif
     return 0;
 }

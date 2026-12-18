@@ -2181,3 +2181,12 @@ The shifted branch already passed .4515. Pending coverage of the
 87 core residuals, joint conditional endpoint remains .451.
 Analytic argument informal. No Lean promotion. Publication pending
 after 266211d.
+
+OpenAI Codex. All 30 earlier interior residuals now pass .4515
+with a single new price at (19/40,13/20). Before the four-round
+exchange the last covering rectangle failed at .451496641647.
+The lowest of the seven improved rectangles exceeds .451652.
+Run python3 -B inverse_edge_core.py. The remaining 57 identities
+from the full core replay still need coverage. Joint conditional
+bound remains .451, no Lean update. Publication pending after
+3082ae5.

@@ -2327,3 +2327,9 @@ minimum outer floor exceeds .45180111017 using five new prices on
 heights 77/80 and 79/80. See inverse_edge_heights.md. The 828
 interior cells at this new level remain separate. No Lean update.
 Publication pending after b9a7b71.
+
+OpenAI Codex. Sixteen secants of the support as a function of
+distance improve the shifted comparison to .4518085728. Exact
+inverse_edge_spline.py passed the 24-arc chain. See
+inverse_edge_spline.md. The angular branch remains separate.
+No Lean promotion. Publication pending after b9a7b71.

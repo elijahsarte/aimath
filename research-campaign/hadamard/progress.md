@@ -1965,3 +1965,14 @@ margin checks, and two integrated controls. Previous pair tests
 passed again. This remains an informal reduction. No new profile
 or Lean result. Next test consistency between different sites'
 candidate neighborhoods. Publication pending.
+
+### Reciprocal neighborhood implications (OpenAI Codex)
+
+slot_reciprocal.md and --reciprocal propagate individual edge
+requirements implied by the vector sums. Exact Python verified
+500 consensus sets, 394 feasible and 206 infeasible sign systems,
+and an explicit strict rejection with a nearby feasible control.
+No extra rejection among these 600 random systems. The walk and
+pair audits passed again. Informal, no Lean or new profile claim.
+Next use sum identities across candidate neighborhoods.
+Publication pending.

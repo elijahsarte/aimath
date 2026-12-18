@@ -115,7 +115,7 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                         if any(realize(exc,base,leaf,lo,hi,rows,t,context)
                                for t in witnesses(exc,A,leaf,rows,C,S)
                                if not opposite or slots(exc,c,X,A,B,cols,t,opposite==2,energy_target,walk_target,
-                                                        demand+((base,leaf,t,context,(c,X),A,opposite-11),) if opposite in (12,13,14,15,16) else
+                                                        demand+((base,leaf,t,context,(c,X),A,opposite-11),) if opposite in (12,13,14,15,16,17) else
                                                         demand+((base,leaf,t,context,(c,X),A),) if opposite==11 else
                                                         demand+((base,leaf,t,context,(c,X)),) if opposite==10 else
                                                         demand+((base,leaf,t,context),) if opposite==9 else demand)):
@@ -145,4 +145,4 @@ def run(profile,extend_rows=False,opposite=False,early=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,16 if '--arc-walk' in sys.argv else 15 if '--arc-pair' in sys.argv else 14 if '--arc' in sys.argv else 13 if '--rectangle' in sys.argv else 12 if '--bridge' in sys.argv else 11 if '--paired-norm' in sys.argv else 10 if '--paired' in sys.argv else 9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv or '--balance' in sys.argv or '--overlap' in sys.argv or '--residual' in sys.argv or '--signed' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv,4 if '--signed' in sys.argv else 3 if '--residual' in sys.argv else 2 if '--overlap' in sys.argv else '--balance' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,17 if '--reciprocal' in sys.argv else 16 if '--arc-walk' in sys.argv else 15 if '--arc-pair' in sys.argv else 14 if '--arc' in sys.argv else 13 if '--rectangle' in sys.argv else 12 if '--bridge' in sys.argv else 11 if '--paired-norm' in sys.argv else 10 if '--paired' in sys.argv else 9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv or '--balance' in sys.argv or '--overlap' in sys.argv or '--residual' in sys.argv or '--signed' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv,4 if '--signed' in sys.argv else 3 if '--residual' in sys.argv else 2 if '--overlap' in sys.argv else '--balance' in sys.argv)

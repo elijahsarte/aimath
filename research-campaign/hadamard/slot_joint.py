@@ -31,8 +31,8 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                     from slot_arc_pair import reduce_pair as reduce
                 else:
                     from slot_arc import reduce
-                if arc==3:
-                    rows=reduce(exc,*paired,link[1],rows,(A,extra[0],extra[1],link[2]))
+                if arc>=3:
+                    rows=reduce(exc,*paired,link[1],rows,(A,extra[0],extra[1],link[2]),arc>=4)
                 else:rows=reduce(exc,*paired,link[1],rows)
                 if rows is None:return False
             if link is not None:return solve(rows,cost)
@@ -72,7 +72,7 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                                           if rectangle else tuple((new[2][0],)+a for a in opts))
                                 new=(new[0],(d,)+tuple(m>>j&1 for j in range(5)),variants)
                             new+=(h,)
-                            if arc==3:new+=(group,)
+                            if arc>=3:new+=(group,)
                         pending=tuple(sorted(rows+(new,)))
                     if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending,amount):return True
         return False

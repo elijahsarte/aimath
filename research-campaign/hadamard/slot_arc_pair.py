@@ -2,7 +2,7 @@
 from functools import lru_cache
 from slot_arc import domain,transpose,propagate
 
-def revise(L,R,heads,degree,threshold,targets=None):
+def revise(L,R,heads,degree,threshold,targets=None,limits=None):
     # A positive intersection must be threshold or threshold+1.
     keep=[]
     N=len(R)
@@ -28,6 +28,10 @@ def revise(L,R,heads,degree,threshold,targets=None):
                 for y in other:
                     if y&~one or (full^y)&~zero:continue
                     left=shared+(x&y).bit_count()-threshold
+                    if limits is not None:
+                        from_k=limits.get((k,y),(0,-1))
+                        if left==0 and from_k[0]>>i&1:continue
+                        if left==1 and not (from_k[1]>>i&1):continue
                     if left==0:
                         miss=True
                     elif left==1 and degree[i] and degree[k]:
@@ -45,24 +49,36 @@ def revise(L,R,heads,degree,threshold,targets=None):
             attrs,wants=targets
             alive={x for x in alive if x in wants[i] and
                    wants[i][x] in sums(attrs,degree[i],minimum[x],maximum[x])}
+        if limits is not None:
+            from slot_reciprocal import consensus
+            assert targets is not None
+            for x in alive:
+                old=limits.get((i,x),(0,-1))
+                z=consensus(attrs,degree[i],minimum[x],maximum[x],wants[i][x])
+                assert z is not None
+                assert old[0]&z[0]==old[0] and old[1]&z[1]==z[1]
+                limits[i,x]=z
         if not alive:return None
         keep.append(tuple(x for x in family if x in alive))
     return tuple(keep)
 
-def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None):
+def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None,reciprocal=False):
+    limL={} if reciprocal else None
+    limR={} if reciprocal else None
     while True:
+        old=(limL.copy(),limR.copy()) if reciprocal else (None,None)
         z=propagate(L,R)
         if z is None:return None
         left,right=z
-        left=revise(left,right,headL,degL,threshold,walkL)
+        left=revise(left,right,headL,degL,threshold,walkL,limL)
         if left is None:return None
-        right=revise(right,left,headR,degR,threshold,walkR)
+        right=revise(right,left,headR,degR,threshold,walkR,limR)
         if right is None:return None
-        if left==L and right==R:return left,right
+        if left==L and right==R and old==(limL,limR):return left,right
         L,R=left,right
 
 @lru_cache(2048)
-def reduce_pair(exc,c,X,pins,rows,walk=None):
+def reduce_pair(exc,c,X,pins,rows,walk=None,reciprocal=False):
     Y=transpose(exc,c,X)
     ordered=sorted(rows,key=lambda r:r[1])
     masks=tuple(sum(z<<j for j,z in enumerate(b[1:])) for d,b,opts,h,*_ in ordered)
@@ -80,7 +96,7 @@ def reduce_pair(exc,c,X,pins,rows,walk=None):
         wants=tuple({z>>5:a for z,a in r[2]}for r in ordered)
         walkL=attrs,wants
         walkR=transpose_demands(exc,X,*walk,pins,ordered,R)
-    narrowed=close(L,R,headL,headR,degL,degR,7,walkL,walkR)
+    narrowed=close(L,R,headL,headR,degL,degR,7,walkL,walkR,reciprocal)
     if not narrowed:return None
     return tuple(sorted((d,b,tuple((z,a)for z,a in opts if z>>5 in keep),h)
                         for (d,b,opts,h,*_),keep in zip(ordered,narrowed[0],strict=True)))

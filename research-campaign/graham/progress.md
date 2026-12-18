@@ -1317,3 +1317,9 @@ through C and using the singleton source spare. five_return.py
 passed both, and five_network.py and five_mixed.py replayed all
 927 route patterns unchanged. Graph proof informal. Next cases
 include fewer active exits and near claims. Remote b9a7b71.
+
+OpenAI Codex. five_missing.md treats the absent direct column
+at h=5 with four empty exits and single-exit gateways. Exact
+five_missing.py passed 216 patterns and 1,275 quotient states.
+No new Lean claim. Next isolate a near or double-gateway token.
+Remote b9a7b71.

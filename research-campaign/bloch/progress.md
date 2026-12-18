@@ -2320,3 +2320,10 @@ band and outer strips. Residual counts were 399, 157, 87, then
 74, 1, 0. This is a joint conditional exact Python verification.
 The .451757 comparison remains staged pending its fresh replay.
 No Lean promotion. Publication pending after b9a7b71.
+
+OpenAI Codex. Exact inverse_edge_heights.py passes shifted, band
+and all 32 outer rectangles at .4518, split .4518079942. The
+minimum outer floor exceeds .45180111017 using five new prices on
+heights 77/80 and 79/80. See inverse_edge_heights.md. The 828
+interior cells at this new level remain separate. No Lean update.
+Publication pending after b9a7b71.

@@ -2460,3 +2460,12 @@ equality. Exact Python passed 35 intervals and 15 kernels, with
 squared-ratio margins above .009 and .021. Both previous kernel
 checks also passed. No Lean update. Next retain low derivative
 energy in the leading multiplier charge. Publication pending.
+
+OpenAI Codex. saturated_mean.md reaches 5(j−1)≤2p−1 via Jensen
+on the leading recurrence coefficient followed by AM–GM on all
+squared ratios. A regrouped high-row matrix estimate avoids
+large individual-monomial charges. Exact saturated_mean.py passed
+15 intervals and 22 kernels with margins above .097 and .225.
+Informal proof with the Koebe equality family, no Lean update.
+Next retain the second power in averaging the cubic and phase
+costs. GitHub publication pending.

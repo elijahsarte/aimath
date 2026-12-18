@@ -2257,3 +2257,21 @@ See inverse_edge_finish.md. The analytic argument remains informal.
 This is a conditional exact Python milestone, no Lean promotion.
 Next test the interior at .451657 with split .4516837196.
 Last verified publication b9a7b71, newest changes pending.
+
+OpenAI Codex. Staged conditional result at goal .451657 and
+antipodal split .4516837196. The separate exact check of the
+outer regions passed in inverse_edge_split.py. Using recovered
+exact interior node prices, repricing all available hybrid duals
+at the higher split and revisiting all 828 cells gave residuals
+74, 1 and 0. See inverse_edge_joint.md. A fresh end-to-end
+inverse_edge_joint.py replay started separately and is still
+pending. Strongest completed single run remains .4515. No Lean
+promotion. Next increase the split by repricing shifted samples.
+Publication pending after b9a7b71.
+
+OpenAI Codex. Four renewed endpoints at samples 59, 64, 128 and
+246 improve the shifted branch to .4517912514 after seven exchange
+rounds. Exact Python inverse_edge_hot.py passed all 24 arcs.
+See inverse_edge_hot.md. No Lean promotion. Next apply the higher
+split to all upper strips and the 828 interior cells. Publication
+pending after b9a7b71.

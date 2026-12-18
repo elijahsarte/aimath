@@ -2333,3 +2333,11 @@ distance improve the shifted comparison to .4518085728. Exact
 inverse_edge_spline.py passed the 24-arc chain. See
 inverse_edge_spline.md. The angular branch remains separate.
 No Lean promotion. Publication pending after b9a7b71.
+
+OpenAI Codex. Staged conditional .4518 with split .4518079942.
+Using recovered rational prices, all 828 cells were tested,
+ten remained and one extra bridge sweep cleared all ten.
+See inverse_edge_ten.md. The separately checked outer regions
+are those of inverse_edge_heights.py. A fresh combined replay
+of inverse_edge_ten.py is pending, alongside the earlier
+.451757 replay. No Lean update. Publication pending after b9a7b71.

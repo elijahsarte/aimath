@@ -61,6 +61,7 @@ def interior():
         for k in sorted({k for c in cells for k in corners(c)}):
             p[k]=max(bridge(k,p,axis) for axis in (0,1))
     last(cells,p)
+    return p
 
 
 def check():

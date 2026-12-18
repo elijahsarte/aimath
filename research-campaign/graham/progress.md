@@ -1060,3 +1060,12 @@ argument needs only one destination. Exact Python passed 588
 one-transfer cases. HalfVotes.lean passed with standard axioms
 and warnings fatal. Informal graph proof. Next analyze two exact
 ties or eliminate fixed-pool assumptions. GitHub b9a7b71.
+
+even_pool.md handles all ties for a fixed pool of N≥4 even exits.
+Half the pool per source suffices, including two among four. The
+last case redirects two donors through the same vacant intermediate
+to a third exceptional branch. Exact Python checked 59,663 vote
+profiles and 2,520 low deficit landings. EvenPool.lean passed with
+standard axioms and warnings fatal. Informal graph theorem. Next
+seek a nonuniform pool or fewer votes with redundant transfers.
+GitHub still b9a7b71 after connector loss.

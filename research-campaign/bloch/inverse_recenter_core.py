@@ -14,7 +14,7 @@ def score(c,p):
     return max(cell_lower(c,p),vt,interval_lower(lo,hi,cap(c,0),b-a))
 
 
-def replay(target):
+def replay(target, *, prices=None):
     assert __debug__ and slope(THIRTEEN)<P1 and bounds() and bound()<Q('1.769')
     cells=sorted(tiles())
     rect=[(WIDTH,Q(17,40),Q('.9'),Q(1)),(WIDTH,Q('.1'),Q('.8'),Q(1))]
@@ -33,6 +33,9 @@ def replay(target):
         if i<2:
             for k in sorted({k for c in weak for k in corners(c)}):
                 p[k]=max(bridge(k,p,axis) for axis in (0,1))
+    if prices is not None:
+        assert not prices
+        prices.update(p)
     return {c:score(c,p) for c in weak}
 
 

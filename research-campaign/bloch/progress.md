@@ -2243,3 +2243,17 @@ Exact Python inverse_edge_split.py passed, minimum strip floor
 .4516573984295152. See inverse_edge_split.md. No Lean promotion.
 Next compare the interior under this stronger antipodal hypothesis.
 Latest verified GitHub checkpoint b9a7b71.
+
+OpenAI Codex. Both finite branches now pass jointly at .4515
+under the hypotheses of inverse_quarter.md. The fresh run of
+python3 -B inverse_edge_finish.py rebuilt 991 interior prices
+and treated all 828 cells. Deficits fell from 399 to 157 to 87.
+Seven rectangles covered 34 of these. Additional dual prices
+and bridges left 48, 10, 8. Six new prices and one existing
+upper-strip price finish the eight at a minimum .451675889465.
+The same run checked the shifted 24 arcs, reflected band, strips
+and Hermite tangents, including the earlier negative controls.
+See inverse_edge_finish.md. The analytic argument remains informal.
+This is a conditional exact Python milestone, no Lean promotion.
+Next test the interior at .451657 with split .4516837196.
+Last verified publication b9a7b71, newest changes pending.

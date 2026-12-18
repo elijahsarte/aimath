@@ -118,11 +118,16 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
                         from slot_joint import joint
                         base,leaf,D,central,*paired=context[3]
                         args=(exc,base,leaf,extra,masks,D,demand,central)
-                        if len(paired)==2:
+                        if len(paired)>=2:
                             from slot_paired_norm import goal
-                            pair,A=paired
+                            pair,A,*mode=paired
+                            link=None
+                            if mode:
+                                pins=tuple((m,v,q)for m,r in zip(keys,choice)
+                                           for v,q in zip(r[4],r[5],strict=True))
+                                link=B,pins,y
                             targets=tuple(t for t in targets if (p:=goal(extra,A,t)) is not None
-                                          and joint(*args,pair,p))
+                                          and joint(*args,pair,p,link))
                             if not targets:continue
                         elif not joint(*args,*paired):continue
                 paid=sum(z*z for z in fixed)

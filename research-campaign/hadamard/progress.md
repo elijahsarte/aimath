@@ -1910,3 +1910,15 @@ to the norm used by B. Exact Python checks passed 612 positive and
 cross audits passed again. Informal, no new Lean or profile result.
 Next compare actual profile prefixes with the older energy test.
 Publication pending.
+
+### Central row constraints on the ordinary graph (OpenAI Codex)
+
+slot_bridge.md and --bridge use Zy and the five exceptional columns
+of AZ−ZB to attach a finite list of allowed neighbor counts to each
+ordinary row. These lists must hold on the graph realizing the norm
+and signed margins. Exact Python passed 500 feasible and 500 infeasible
+labeled graph comparisons, 250 feasible and 249 infeasible direct
+margin tests, plus the paired norm and cross audits. The first 81
+profile 14 lists were already rejected by energy, so the same failures
+under --paired are not new. No Lean change. Next enforce row products
+between the candidate central rows. Publication pending.

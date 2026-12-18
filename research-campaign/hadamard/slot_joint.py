@@ -3,7 +3,7 @@ from functools import lru_cache
 from stub_exact import allocate,digits
 
 @lru_cache(4096)
-def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None):
+def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None):
     from ordinary_row import extend
     if demand is None:return False
     if paired is not None:
@@ -12,6 +12,9 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
     if price is not None:
         from slot_paired_norm import weighted
         assert paired is not None
+    if link is not None:
+        from slot_bridge import bridge,solve
+        assert price is not None
     lo,hi=extra[-2:]
     records=tuple(sorted(((d,a,h) for d,rows in enumerate((lo,hi)) for a,h in rows),
                          key=lambda r:(-sum(digits(r[1])),r[0],r[1],-r[2])))
@@ -19,8 +22,9 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
     @lru_cache(4096)
     def visit(k,free,budget,need,walk,last,rows,cost):
         if k==len(records):
-            return (not free and not any(any(r)for r in budget+need+walk) and
-                    (paired is None or (complete(rows)if cost is None else weighted(rows,cost))))
+            if free or any(any(r)for r in budget+need+walk):return False
+            if link is not None:return solve(rows,cost)
+            return paired is None or (complete(rows)if cost is None else weighted(rows,cost))
         d,a,h=records[k]
         for group in allocate(exc,a):
             r=list(budget[d])
@@ -49,6 +53,11 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                         if cost is not None:
                             amount-=h*sum(extra[0][i]for i in group)
                             if amount<0:continue
+                            if link is not None:
+                                opts=bridge(exc,*paired,*link,m,group,h)
+                                if not opts:continue
+                                new=(new[0],(d,)+tuple(m>>j&1 for j in range(5)),
+                                     tuple((new[2][0],)+a for a in opts))
                             new+=(h,)
                         pending=tuple(sorted(rows+(new,)))
                     if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending,amount):return True

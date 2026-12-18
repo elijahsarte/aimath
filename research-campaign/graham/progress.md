@@ -1201,3 +1201,11 @@ as hypotheses on the pinned cache, warnings fatal, standard axioms.
 parent_overlap.py checked 186 configurations including 16 tight
 two-point cases. The graph argument is informal. Next reduce
 the needed price via a short-path charge at h=9. Remote b9a7b71.
+
+nine_holes.md extends the two-alternative test to h=9. The
+price-twelve exception forces five exceptional emitters, two
+empty gateways and ten transfers yielding a double delivery.
+Exact Python checked nine budgets and 16,807 local pattern products.
+NineHoles.lean passed pinned Lean with warnings fatal and standard
+axioms only. The graph proof is informal. Next test h=8, where
+one active output can cost eleven. Remote b9a7b71.

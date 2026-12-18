@@ -2373,3 +2373,12 @@ after three further sweeps with 4, 15 and 13 residual cells.
 See inverse_edge_five.md and inverse_edge_full32.md. The fresh
 joint replay is pending. No Lean update. Publication pending
 after 8611fc1.
+
+OpenAI Codex. Fresh inverse_edge_ten.py joint exact Python replay
+passed .4518 at split .4518079942. Reusing the recovered rational
+interior table, inverse_edge_band32.py and inverse_edge_half32.py
+outer checks passed .451922 and .451944 at split .4519689174.
+Two new certified prices at 37/40 lift the second outer minimum
+above .45194471569. A fresh full replay of the higher target
+remains pending. Analytic reductions conditional, no Lean update.
+GitHub publication pending after 02be511.

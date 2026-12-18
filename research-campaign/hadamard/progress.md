@@ -2082,3 +2082,11 @@ against the prior 2,246 intersection. Of 16 new whole-list
 exclusions, 12 passed energy. The combined count is at most 2,234.
 Exact Python/C++ after trial proposals. No Lean. Next vary active
 coordinates individually. Publication pending after b9a7b71.
+
+### Nearest-neighbor tilt (OpenAI Codex)
+
+price_tilt.md moves each trial coordinate using the local edge
+loss gradient and recomputes all cost certificates. Exact Python
+51,620 price checks and C++ profile 14 replay passed. Pricing
+alone now retains 2,479 lists, down eight. Energy overlap pending.
+No Lean update. Remote b9a7b71.

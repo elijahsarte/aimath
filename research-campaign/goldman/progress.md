@@ -2542,3 +2542,14 @@ tilted_window.py passed 2,032 interpolation cases, low-order bounds
 and 574 mass boxes. Analytic compactness and coercivity informal,
 no Lean promotion. Next quantify the cluster radius or extend the
 coercivity range. Publication pending.
+
+OpenAI Codex. tilted_laplacian.md gives an informal local theorem
+for every p≥2 and every fixed row, in a locally uniform neighborhood
+of K^p. The radial derivative has a positive sine expansion by
+discrete convexity. The imaginary Hessian is the sum of a block-count
+covariance and a form controlled by a graph Laplacian. This removes
+the local row cutoff and yields a general transfer from any sharp
+saturated row with unique equality family to nearby zero clusters.
+Exact tilted_laplacian.py passed 166 composition moments and 2,856
+Hessian entries. No Lean promotion. Global control away from the
+Koebe family remains open. Publication pending.

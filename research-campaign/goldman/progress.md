@@ -2619,3 +2619,13 @@ Fourier equations. Analytic argument informal and pending audit,
 no Lean certification. Both radius and valence threshold remain
 ineffective. Next reduce reliance on clustering or on large p.
 Publication pending.
+
+### A comparison independent of extra root locations
+
+OpenAI Codex. star_outer.md bounds the outer logarithm with model
+−2p log(1−z)+2d log(1+z) at vanishing order p−d. For large p it
+reduces every order p−1 failure to a single additional zero of
+modulus below 100/p. Exact star_outer.py verified 4,864 coefficient
+tests and 2,079 Blaschke comparisons. Informal argument, no Lean.
+Next make the near-zero calibration uniform on that scale.
+Publication pending.

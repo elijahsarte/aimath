@@ -99,7 +99,7 @@ def accept(exc,o,w,A,leaf,h,lo,hi,extend_rows=False,opposite=False,extra=None,no
                     if not all(walk_target):continue
                     if early:
                         from slot_balance import balance
-                        if not balance(exc,c,w[1],X,A,B,W,walk_target,energy_target,early==2):continue
+                        if not balance(exc,c,w[1],X,A,B,W,walk_target,energy_target,max(0,early-1)):continue
                 if not check(gram(lo,hi),W,intersections(T,c,B)):continue
                 for table,cols in filters(exc,o,w,A,True)[X,B]:
                     C=tuple(z.get(col[2:],0)for z,col in zip(table,W))
@@ -139,4 +139,4 @@ def run(profile,extend_rows=False,opposite=False,early=False):
 if __name__=='__main__':
     import sys
     assert __debug__
-    run(int(sys.argv[1]),'--ordinary' in sys.argv,9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv or '--balance' in sys.argv or '--overlap' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv,2 if '--overlap' in sys.argv else '--balance' in sys.argv)
+    run(int(sys.argv[1]),'--ordinary' in sys.argv,9 if '--joint' in sys.argv else 8 if '--cross' in sys.argv else 7 if '--norm' in sys.argv else 6 if '--local' in sys.argv else 5 if '--product' in sys.argv else 4 if '--walk' in sys.argv or '--balance' in sys.argv or '--overlap' in sys.argv or '--residual' in sys.argv else 3 if '--energy' in sys.argv else 2 if '--complete' in sys.argv else '--slots' in sys.argv,3 if '--residual' in sys.argv else 2 if '--overlap' in sys.argv else '--balance' in sys.argv)

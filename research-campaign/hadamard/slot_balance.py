@@ -40,5 +40,8 @@ def balance(exc,c,o,X,A,B,W,req,energy,pairs=False):
     if not feasible(*args):return False
     if pairs:
         from slot_overlap import overlap
-        return overlap(*args)
+        if not overlap(*args):return False
+        if pairs==2:
+            from slot_residual import residual
+            return residual(o,r,mass,req,energy)
     return True

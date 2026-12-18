@@ -1864,3 +1864,15 @@ The audit passed 114 positive and 786 negative matrix comparisons,
 passed again. No Lean or new list exclusion claimed. Next impose
 residual graphical or higher-intersection requirements on the
 table. Publication pending.
+
+### Ordinary realization of exceptional overlaps (OpenAI Codex)
+
+slot_residual.md derives an exact test for the grouped walk and
+energy projection including actual exceptional neighborhoods
+and residual graphicality. Use --residual to add it before the
+individual assignment in stub_exact.py. The independent Python
+audit passed 311 positive and 289 negative labeled comparisons
+plus a strict example beyond overlap. The overlap and balance
+audits passed again. No new profile exclusion or Lean result
+claimed. Next exploit the isolated row to split every residual
+graph obligation by sign. Publication pending.

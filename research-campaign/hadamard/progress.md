@@ -1934,3 +1934,14 @@ row families by direct sign enumeration, plus the bridge and cross
 audits. No full profile reduction or Lean promotion claimed. Next
 exploit pair compatibility earlier in the grouped search and test
 the first surviving lists. Publication pending.
+
+### Both orientations of the central rectangle (OpenAI Codex)
+
+slot_arc.md adds --arc with column lists and propagation from both
+sides. Nonsingularity forces the guessed exceptional B neighborhoods
+for a full rectangle. Exact Python passed 1,000 small rectangle
+checks, an inconsistent stable example, and 88 transposed column
+domains containing 9,821 masks by direct sign enumeration. No Lean
+or real profile count claimed. Profile 14 list 82 survives --bridge
+--signed. Next exploit simultaneous bit support in pairs of columns.
+Publication pending.

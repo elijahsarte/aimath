@@ -3,7 +3,7 @@ from functools import lru_cache
 from stub_exact import allocate,digits
 
 @lru_cache(4096)
-def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None,rectangle=False):
+def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None,link=None,rectangle=False,arc=False):
     from ordinary_row import extend
     if demand is None:return False
     if paired is not None:
@@ -26,6 +26,10 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
     def visit(k,free,budget,need,walk,last,rows,cost):
         if k==len(records):
             if free or any(any(r)for r in budget+need+walk):return False
+            if arc:
+                from slot_arc import reduce
+                rows=reduce(exc,*paired,link[1],rows)
+                if rows is None:return False
             if link is not None:return solve(rows,cost)
             return paired is None or (complete(rows)if cost is None else weighted(rows,cost))
         d,a,h=records[k]

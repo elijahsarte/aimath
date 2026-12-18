@@ -2106,3 +2106,23 @@ at most five. Exact Python checked all seven six-edge blocking
 maxima and 4,084 dynamic-program minima against enumeration of
 12,910 graphs. Next implement the threshold version on profile
 14. No Lean claim. Remote b9a7b71.
+
+### Exact frontier and adaptive trials (OpenAI Codex)
+
+price_frontier.md records 2,043 feasible and 3,413 impossible
+small degree vectors plus 100 tied tests checked by exact Python
+and C++. The frontier lowers the profile 14 joint upper bound
+to 2,222 lists. price_exchange.md adds eight adaptively proposed
+trials, checked by integer threshold tests. Before energy the
+combined pricing chain retains 2,456 of 3,871 lists. Exchange
+overlap pending. No Lean update. Remote b9a7b71.
+
+### Sharp five-edge obstruction (OpenAI Codex)
+
+price_sharp.md classifies a width-five cut in a tie-broken
+optimum via 1,478 exact Python configurations and an informal
+rewiring proof. It forces a consecutive component of degree
+pattern 333133 or its reverse. A concrete six-site example has
+optimum 2,924 versus 2,974 under a width-four cap. Next implement
+four-stub states plus that component as a special transition.
+No Lean update. Remote b9a7b71.

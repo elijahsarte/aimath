@@ -1305,3 +1305,9 @@ partition states. Graph application informal. Next treat mixed
 direct choices and missing columns. Original verify_python.py
 passed 23,548 local potentials and 7,722 placements. The campaign
 checks are separate. Remote b9a7b71.
+
+OpenAI Codex. five_mixed.md handles 601/603 mixed four-column
+patterns under the specified route hypotheses. Exact Python
+five_mixed.py visited 3,304 states and five_network.py passed again.
+Two residuals both have A,A,B,B,C,CD. Failure forces binary T.
+Graph reduction informal. Remote b9a7b71.

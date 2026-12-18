@@ -3,12 +3,13 @@ from itertools import combinations,combinations_with_replacement,product
 from collections import Counter
 from functools import cache
 
-def route(rows,p,goals):
+def route(rows,p,goals,direct=None):
     cap={}
     def edge(a,b,n):
         cap.setdefault(a,{})[b]=n
         cap.setdefault(b,{}).setdefault(a,0)
     for i in range(18):
+        if rows[i]<0:continue
         a=p[i]
         edge(a,a+20,1)
         if i<6:
@@ -18,7 +19,10 @@ def route(rows,p,goals):
             b=p[(i-6)//2]
             edge(b+20,a,6)
             edge(a+20,b,6)
-        edge(a+20,40+rows[i],6)
+        if direct and i<6:
+            for t in direct[i]:edge(a+20,40+t,6)
+        else:
+            edge(a+20,40+rows[i],6)
     for j in goals:edge(40+j,70,3)
     for _ in range(6):
         parent={60:None}
@@ -36,7 +40,7 @@ def route(rows,p,goals):
             cap[v][u]-=1
             cap[u][v]+=1
             u=v
-    return [a for a in set(p) if not cap[a][a+20]]
+    return [a for a in set(p) if a in cap and not cap[a][a+20]]
 
 def resolve(rows):
     @cache

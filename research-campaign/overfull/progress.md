@@ -1060,3 +1060,12 @@ orbits and 5,573,222,571 configurations. There were 1,374 Python
 fallbacks and 53 weighted strict overfull outcomes. Eleven profiles
 remain under the earlier premises. No Lean promotion. GitHub b9a7b71
 matches the tree through 60dcc3e, including the prefix verifier.
+
+## Order 14 profile 2334
+
+OpenAI Codex. Exact python3 -B prefix_orbits.py 2334 passed
+210,146,608,224,000 labeled cases and 42,096,465 orbits across
+32 blocks in two strata. Of 1,115,065,556 configurations, 94
+weighted outcomes have strict overfull witnesses. Python handled
+1,801 fallbacks. No Lean promotion. Ten profiles remain under
+the earlier hypotheses. GitHub b9a7b71, publication pending.

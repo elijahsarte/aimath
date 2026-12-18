@@ -2157,3 +2157,14 @@ Profile 14 price_star.py completed with two additional list
 exclusions. price_star_cross.py confirms both were energy survivors,
 so at most 2,201 lists remain. Exact Python/C++ only. Next refine
 the residual on active vertices by degree. Remote b9a7b71.
+
+### Lower Gram dual (OpenAI Codex)
+
+price_lower.md derives a degree-sensitive centered star inequality
+for the lower Gram test. Exact rational checks passed on 838 graphs.
+Profile 14 Python/C++ replay eliminated 32 additional representatives
+and 22 lists, leaving at most 2,432 lists before energy. No Lean
+claim. Next combine upper and lower local prices. Remote b9a7b71.
+
+price_lower_cross.py completed with 18 additional exclusions after
+energy, bringing the profile 14 upper bound to 2,183. Exact Python.

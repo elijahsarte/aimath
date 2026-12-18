@@ -1289,3 +1289,11 @@ exceptional exit via a separator and a shifted base configuration,
 informally pending audit. six_cut.py checked 552 last-site cases
 and two budgets. SixCut.lean checked only those implications.
 Next analyze access to the ordinary empty exit B. Remote b9a7b71.
+
+OpenAI Codex. six_ordinary.md completes a proposed informal h=6
+proof under the two-alternative hypothesis via a second gateway
+cut and three base paths. SixOrdinary.lean passed pinned Lean
+with warnings fatal and standard axioms only. Exact six_ordinary.py
+passed both cut tests and 2,660 ordering checks. Independent audit
+needed, especially the earlier shifted base trace. Next h=5 and
+h=4 for three packed paths. Remote b9a7b71.

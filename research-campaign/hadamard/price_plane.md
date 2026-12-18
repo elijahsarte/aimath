@@ -41,3 +41,19 @@ removed by the projected direction, beyond the shift test. There
 remain 4,371 representatives, 2,487 lists and 31,745,571,935
 recursive outputs before intersection with energy. Neither
 the number of distinct completions nor full existence follows.
+
+## Energy overlap of the new exclusions
+
+Run python3 -B price_intersection.py after the baseline check
+price_energy.py --cross. It reproduces the exact 7,312 return
+codes in deterministic candidate order, then projects those codes
+onto the list numbers for the two intermediate cutoffs. The 16
+whole lists lost since the 2,503-list stage include 12 energy
+successes with one-based filtered numbers
+
+    594 1364 1399 1730 1836 1928 2643 2953 2960 3098 3106 3813
+
+Of the 12, eleven were newly excluded by the first contrast
+amplification and one by projection. This reduces the combined
+upper bound from 2,246 to 2,235 and then to 2,234. The energy
+and price witnesses are still permitted to be different.

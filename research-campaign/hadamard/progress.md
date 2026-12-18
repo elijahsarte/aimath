@@ -2074,3 +2074,11 @@ and a common active shift removes one additional whole profile-14
 list, leaving 2,487 by pricing alone. Exact C++ with Python
 replay and independent checks of 26,859 discriminants and 3,948
 identities. Profile 9 running. No Lean. Remote b9a7b71.
+
+### Intersecting amplified prices and energy (OpenAI Codex)
+
+price_intersection.py replayed both profile-14 amplified prices
+against the prior 2,246 intersection. Of 16 new whole-list
+exclusions, 12 passed energy. The combined count is at most 2,234.
+Exact Python/C++ after trial proposals. No Lean. Next vary active
+coordinates individually. Publication pending after b9a7b71.

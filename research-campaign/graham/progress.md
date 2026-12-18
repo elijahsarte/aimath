@@ -1135,3 +1135,11 @@ schedules. RelayMatching.lean passed on the pinned cache with
 warnings fatal and standard axioms only. Graph argument informal.
 Next allow distinct common anchors for different components.
 Remote b9a7b71, later publication pending.
+
+distant_pair.md counts four disjoint extra obstructions per
+unmatched source when two exit lists do not intersect. This
+extends the distance threshold to three, or five on an occupied
+path. Exact Python passed 65,610 prices. DistantPair.lean passed
+on the pinned cache with warnings fatal and standard axioms.
+Graph proof informal. Next charge vacant middle sites separately
+from vacancies adjacent to donors. Remote b9a7b71.

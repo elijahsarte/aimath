@@ -2531,3 +2531,14 @@ informal, no Lean promotion. The original saturated_mean.py and
 saturated_telescope.py compatibility replays also passed. Next
 calibrate higher rows using their geometric kernels. Publication
 pending.
+
+OpenAI Codex. tilted_window.md extends the sharp 23(j−1)≤8(2p−1)
+window to arbitrary sufficiently small clusters of p zeros containing
+zero, radius existential for fixed p. Exact telescoped weights
+equal the first variation. The proof uses calibrated radial weights
+and separates the nonlinear remainder from area integrals, since the
+perturbed factor alone need not have saturated area signs. Exact
+tilted_window.py passed 2,032 interpolation cases, low-order bounds
+and 574 mass boxes. Analytic compactness and coercivity informal,
+no Lean promotion. Next quantify the cluster radius or extend the
+coercivity range. Publication pending.

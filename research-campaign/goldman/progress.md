@@ -2580,3 +2580,17 @@ small p-zero clusters. Exact star_saddle.py passed 2,400
 normalizations and 14 fixed-row polynomial tests. No Lean promotion.
 Next seek explicit bounds and superlinear ranges by scaling the
 implicit-function estimates in 1−v. Remote publication pending.
+
+### All saturated rows at sufficiently large valence
+
+OpenAI Codex. star_all.md removes the restriction on m/p in the
+preceding informal theorem. For all p above an unspecified absolute
+threshold, every saturated Goodman row holds with strictness outside
+Koebe powers. Positive harmonic centered-arc deficits control the
+angular shape relative to the actual saddle height deficit. A fixed
+64th integral moment excludes remote peaks without estimates that
+deteriorate with m/p. Exact star_all.py passed 4,257 kernel orders
+and 180 scaling tests. The argument needs independent analytic
+audit. No Lean promotion. Small p and general nonsaturated functions
+remain open. Next seek a finite threshold or all-row fixed-p tests
+using the positive kernel representation. Publication pending.

@@ -2470,3 +2470,11 @@ inverse_contact_pair.md gives M<1.693 for |d|≤.01, M<1.692 for
 argument, gap deficits >.02 for failure at .452 and an exclusion
 through .45201775 above height 39/40. This does not raise the
 global comparison. No Lean update. Publication pending.
+
+OpenAI Codex. Conditional .4520219 at split .452085 by combining
+opposite shifted circles and repricing all 32 exterior panels.
+Minimum floor above .452021905 by exact Python. The 828-cell
+interior already passes .45205. Component checks used the fresh
+991-price table. See inverse_edge_alt.md. Next consolidate the
+two nearby antipodal multipliers at a freely chosen direction.
+No Lean update. Publication pending after d75cb48.

@@ -58,12 +58,12 @@ def check():
     assert (3-t*t)*t*t*v>1-3*t*t
     d=t*(1-v)/(1+t*t*v)
     assert d<ARC
-    floor=S-bound*d*d/2-C*d**3/3
+    floor=S-Q('1.692')*d*d/2-C*d**3/3
     assert floor>Q('.45201775')
     print('contact floor',float(floor))
     arc=Q(".01")
     wide=curvature(arc)
-    assert wide<Q("1.693") and S-wide*arc**2/2-C*arc**3/3>Q(".452")
+    assert wide<Q("1.693") and S-Q('1.693')*arc**2/2-C*arc**3/3>Q(".452")
     print("wider curvature",float(wide))
 
 

@@ -2275,3 +2275,10 @@ rounds. Exact Python inverse_edge_hot.py passed all 24 arcs.
 See inverse_edge_hot.md. No Lean promotion. Next apply the higher
 split to all upper strips and the 828 interior cells. Publication
 pending after b9a7b71.
+
+OpenAI Codex. Exact Python inverse_edge_strong.py verifies the
+shifted branch, band and 32 upper rectangles at .451757, with
+minimum upper floor .451757330365 over [2/5,17/40] × [39/40,1].
+The 828 interior cells remain separate. The .451657 joint replay
+continues in parallel. No Lean promotion. Publication pending
+after b9a7b71.

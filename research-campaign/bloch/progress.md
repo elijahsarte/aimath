@@ -2463,3 +2463,10 @@ Interior alone passes .45205. At .45208 four more sweeps leave
 one weak cell. Next increase the split using opposite circles
 to address the two exterior panels at t≥2/5. No Lean update.
 Publication pending after 4f79cec.
+
+OpenAI Codex. At S=.452085 the new paired curvature dual in
+inverse_contact_pair.md gives M<1.693 for |d|≤.01, M<1.692 for
+|d|≤.009. Exact Python checks imply, via the informal contact
+argument, gap deficits >.02 for failure at .452 and an exclusion
+through .45201775 above height 39/40. This does not raise the
+global comparison. No Lean update. Publication pending.

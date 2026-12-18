@@ -1128,3 +1128,12 @@ OpenAI Codex. Exact Python/C++ refined_columns.py 3444444 passed
 and 60,424,960 configurations. All colorable, including 13 Python
 fallbacks. Four profiles remain under the preceding premises.
 No Lean promotion. Remote b9a7b71.
+
+## Order 14 profile 33344
+
+OpenAI Codex. Exact Python/C++ prefix_orbits.py 33344 passed all
+four strata. The counts are 133,469,494,487,280 labeled cases,
+115,522,433 orbits and 1,183,250,271 configurations with 4,502
+Python fallbacks and 41 weighted strict overfull outcomes.
+Three profiles remain under the earlier assumptions, 3344,
+34444 and 444444. No Lean promotion. Remote b9a7b71.

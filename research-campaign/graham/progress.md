@@ -1037,3 +1037,10 @@ MajorityOffers.lean arithmetic lemmas passed pinned Lean with
 warnings fatal and standard axioms only. Graph theorem informal.
 GitHub b9a7b71 verified identical to 60dcc3e. Next fold paths at
 other exceptional exits to reduce four majorities to three.
+
+three_majorities.md stops a short path at a different exceptional
+exit and pays for the other arrival with two direct receipts. This
+reduces four strict majorities to three. ThreeMajorities.lean passed
+on the pinned cache, warnings fatal and standard axioms. Python
+checked 156,232 price profiles. Graph result informal. Next test
+two majorities and exploit leftover gateway spares. Remote b9a7b71.

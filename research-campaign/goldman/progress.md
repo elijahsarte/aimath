@@ -2417,3 +2417,11 @@ The transfer pairs now run through degree 16. Exact Python checks
 passed with margin above .029, including all three preceding
 replays. No Lean update. Next exploit a phase-sensitive derivative
 tail or cancellation in the fourth transfer. Publication pending.
+
+OpenAI Codex. saturated_lower.md improves the sharp saturated range
+to 11(j−1)≤2p−1. Cauchy comparison forces a positive third radial
+moment when the second loss is large. Whole-column inversion avoids
+spending that gain on each higher coefficient separately. Exact
+rational Python passed 38 high-loss intervals and the low-loss case,
+margin above .0234. Informal proof only. Next tighten paired moment
+prices and phase losses. Publication pending.

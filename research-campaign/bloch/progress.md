@@ -2431,3 +2431,11 @@ all coordinate and value checks. Fingerprint and replay snippet in
 inverse_edge_452.md. The components supporting conditional .452
 now have validated inputs. Combined serial rerun still in progress.
 No Lean update. GitHub publication pending after 900c6da.
+
+OpenAI Codex. New contact obstruction in inverse_contact.md.
+The first-order center terms at two nearly opposite contacts
+cancel up to a cubic correction. At S=.452085 this excludes
+all v≥39/40 for a failing maximizing center through .45201275.
+Exact Python verified the constants. This is an informal reduction,
+not a uniform interpolation price or higher joint endpoint.
+No Lean update. Publication pending after 900c6da.

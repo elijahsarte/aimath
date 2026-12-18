@@ -1119,3 +1119,11 @@ tests and only one test needs to deliver. Exact Python enumerated
 passed on the pinned cache with warnings fatal and standard axioms
 only. Graph proof informal. Next incorporate multi-exit gateways.
 GitHub b9a7b71, later publication pending.
+
+mobile_gateway.md permits any one exit label per multi-exit
+gateway in the detour criterion, while the initial test still
+keeps every exit. Savings on empty frozen gateways pay for assigned
+vacancies. Python passed 41,942 price checks. MobileGateway.lean
+passed pinned Lean with warnings fatal and standard axioms. The
+graph assembly remains informal. Next remove the need for one
+consistent choice of label when comparing a pair. Remote b9a7b71.

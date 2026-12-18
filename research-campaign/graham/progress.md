@@ -1111,3 +1111,11 @@ assignments. LiveRelays.lean passed pinned Lean with warnings
 fatal and standard axioms only. Graph theorem informal. Next
 sum the pressures at all available destinations instead of
 choosing just one. GitHub b9a7b71.
+
+common_anchor.md allows different common exits for each distant
+pair of nonflexible sources. One source participates in alternative
+tests and only one test needs to deliver. Exact Python enumerated
+20,810 families lacking global intersection. CommonAnchor.lean
+passed on the pinned cache with warnings fatal and standard axioms
+only. Graph proof informal. Next incorporate multi-exit gateways.
+GitHub b9a7b71, later publication pending.

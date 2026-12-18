@@ -2182,3 +2182,13 @@ incidence. Exact Python/C++ audits retained all 1,558 small witnesses
 but the profile 14 replay found no new exclusions. Next strengthen
 the tangent and use price transfers on shared edges. No Lean update.
 Remote b9a7b71.
+
+### Stronger diagonal and incidence transfers (OpenAI Codex)
+
+price_diagonal.md improves the lower matrix coordinate bound using
+known neighbors. price_diffuse.md equalizes reciprocal option costs
+while preserving every completion price. Exact Python/C++ checks
+passed all 66 budgets and 2,038 optimal witness costs. Profile 14
+drops 2,432 → 2,423 → 2,335 lists before energy, with 4,122 surviving
+representatives. Energy replay pending. Next try stronger dual
+propagation. No Lean claim. Remote b9a7b71.

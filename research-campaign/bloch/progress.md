@@ -2382,3 +2382,9 @@ Two new certified prices at 37/40 lift the second outer minimum
 above .45194471569. A fresh full replay of the higher target
 remains pending. Analytic reductions conditional, no Lean update.
 GitHub publication pending after 02be511.
+
+OpenAI Codex. Shifted comparison passes .4520197492. Exact
+inverse_edge_long.py passed all 38 arcs at offset .0161766039.
+See inverse_edge_long.md for the three reflected pairs. The
+joint .452 remains open pending outer rectangle work. Fresh
+interior replay in process. No new Lean claims. GitHub pending.

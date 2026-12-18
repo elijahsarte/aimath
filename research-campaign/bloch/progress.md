@@ -2402,3 +2402,11 @@ price check. The existing exact .452 interior comparison and
 shared edges use the recovered rational table. Fresh replay
 remains pending. See inverse_edge_452.md. No Lean update.
 GitHub publication pending.
+
+OpenAI Codex. New opposite-shift argument in inverse_edge_pair.md.
+On the shifted branch test f and its conjugate reflection. A joint
+dual residual rules out simultaneous failure. At .452075 exact
+Python checks all 28 candidate endpoint pairs with surplus greater
+than .00000461. At .45208 the same offset and test fail on 124
+and 269. Explore adaptive increments or a changed offset. The
+selection argument is informal, no Lean update. Publication pending.

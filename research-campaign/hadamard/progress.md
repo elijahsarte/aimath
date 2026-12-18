@@ -2192,3 +2192,7 @@ passed all 66 budgets and 2,038 optimal witness costs. Profile 14
 drops 2,432 → 2,423 → 2,335 lists before energy, with 4,122 surviving
 representatives. Energy replay pending. Next try stronger dual
 propagation. No Lean claim. Remote b9a7b71.
+
+price_diffuse_cross.py confirmed six diagonal and 77 transfer
+exclusions survive the energy test, leaving a joint upper bound
+of 2,100 lists on profile 14. Exact Python. Remote b9a7b71.

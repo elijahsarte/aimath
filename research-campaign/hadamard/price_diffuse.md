@@ -44,3 +44,7 @@ representatives across 88 entire lists. The 4,122 surviving representatives
 span 2,335 lists and 31,035,574,897 recursive outputs. The assignments
 are still necessary-test survivors only. The diagonal and transfer
 overlap with energy can be checked by python3 -B price_diffuse_cross.py.
+
+The energy replay retained six of the nine new diagonal exclusions
+and 77 of the 88 transfer exclusions, reducing the joint upper
+bound from 2,183 to 2,177 and finally 2,100.

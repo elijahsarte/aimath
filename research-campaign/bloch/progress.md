@@ -2291,3 +2291,11 @@ rectangle above .45355232, see inverse_edge_corner.md. The outer
 regions passed separately. A fresh combined inverse_edge_corner.py
 run started at low priority, pending alongside the .451657 joint
 run. No Lean promotion. Last confirmed publication b9a7b71.
+
+OpenAI Codex. Convexity in the arc ordinate improves the integrated
+coefficients by replacing pointwise derivative bounds with secant
+comparisons at the higher ordinate. Exact inverse_edge_chord.py
+passed the shifted 24 arcs at .4518063271. The new slope 1.144
+replaces .86 on the two low arcs. See inverse_edge_chord.md.
+The other branch remains separate. No Lean or unconditional
+promotion. Publication pending after b9a7b71.

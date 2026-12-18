@@ -2220,3 +2220,11 @@ limiting arcs. Exact Python inverse_edge_monotone.py passed and
 the old caps at this offset failed. See inverse_edge_monotone.md.
 No Lean or global promotion. Next optimize arc widths or refine
 the large-antipodal residuals. Publication pending after b9a7b71.
+
+OpenAI Codex. Integrating the nonconstant support along the
+four critical shifted arcs gives .4516837196 at center offset
+.017827712459. The same constant caps fail all four. Exact
+Python inverse_edge_integral.py passed. The variation-of-constants
+proof in inverse_edge_integral.md remains informal. Next refine
+the interior angular cells and upper strips. No Lean promotion.
+Latest verified GitHub checkpoint b9a7b71.

@@ -2594,3 +2594,14 @@ and 180 scaling tests. The argument needs independent analytic
 audit. No Lean promotion. Small p and general nonsaturated functions
 remain open. Next seek a finite threshold or all-row fixed-p tests
 using the positive kernel representation. Publication pending.
+
+### Annular coefficient comparison
+
+OpenAI Codex. star_annulus.md extends the saddle-height comparison
+to Laurent perturbations on a small fixed annulus. Positive inner
+and outer harmonic boundary data control the centered derivative
+kernel, including the otherwise adverse reflected terms. Exact
+star_annulus.py passed 225 Laurent inversions and rational correction
+bounds. Analytic claim informal, no Lean promotion. Next match the
+bottom arc comparison by a calibrated mean-zero reference for
+nonsaturated zero clusters. Remote publication pending.

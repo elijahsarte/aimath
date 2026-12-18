@@ -1270,3 +1270,9 @@ OpenAI Codex. At h=6,E=2, six_dense.md treats L≤1 informally.
 Exact Python six_dense.py passed both saturated routing enumerations
 including coincident intermediates. No new Lean claim. Next L=2.
 GitHub still b9a7b71.
+
+OpenAI Codex. six_bypass.md treats E=L=2,k=0 by rerouting along
+a one-hole bypass. Exact six_bypass.py passed 52 position and
+27,000 label tests. SixBypass.lean checked two scalar implications
+with standard axioms. Graph reasoning informal. Remaining h=6 case
+E=L=2,k=1 has three empty exits and two empty emitters. Remote b9a7b71.

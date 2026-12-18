@@ -2207,3 +2207,14 @@ separate high and low residual costs. No Lean update. Remote b9a7b71.
 
 price_block_cross.py confirmed nine new exclusions after energy,
 so at most 2,091 lists remain on profile 14. Exact Python.
+
+### Nonuniform dual (OpenAI Codex)
+
+price_vector.md replaces the common scalar tangent with an arbitrary
+centered coordinate trial. Exact rational checks passed 2,514 cases.
+The profile 14 C++ replay removed list 503, leaving 2,322 before
+energy. Next test consistency under additional fixed edges.
+No Lean claim. Remote b9a7b71.
+
+price_vector_cross.py verified that 503 passes energy. The joint
+upper bound is now 2,090 lists.

@@ -2246,3 +2246,13 @@ Remote b9a7b71.
 
 price_domains_cross.py found 15 additional energy-compatible
 exclusions. The joint profile 14 upper bound is 1,980. Exact Python.
+
+### Complete-star branching (OpenAI Codex)
+
+price_branch.md tests every completion of a chosen incident star
+before repricing reduced demands. Independent exact support audit
+passed 137,544 cases. Profile 14 exact Python/C++ removed 58
+representatives and 32 lists. price_branch_cross.py found 27
+additional exclusions after energy, lowering the bound to 1,953.
+Next extend to bounded recursive search and test complete Gram
+determinants. No Lean claim. Remote b9a7b71.

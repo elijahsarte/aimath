@@ -2443,3 +2443,11 @@ ranges. Margins above .04 and .068 respectively. Informal proof,
 no Lean promotion. Next optimize the direct intermediate range
 and use radial Hessian bounds for a wider kernel domain. Remote
 publication pending after b9a7b71.
+
+OpenAI Codex. saturated_eighth_window.md widens the saturated
+range to 8(j−1)≤2p−1. Five separate direct intervals and the
+third-coefficient sign pay for the stage up to .9998. Abel
+summation now checks thirteen kernels and 84 low rows apiece.
+The Python replays passed exactly at factors eight and nine.
+Informal proof, no Lean promotion. Next improve the Real part
+bound directly in the transition band. Publication pending.

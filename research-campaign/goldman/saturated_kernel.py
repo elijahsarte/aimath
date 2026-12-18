@@ -11,7 +11,7 @@ M=Q(33,8)
 rho=Q(32,1000)
 cut=14
 
-def size(w,start=2,phase=False):
+def size(w,start=2,phase=False,u=u):
     assert 2*(Q(9,7)*w)**2<1
     return sum(((l-(l-1)*u)*w**(l-1)*(l-1 if phase else 1))**2/(2*l-1)
                for l in range(start,8))+Q(128,15)*w**14*(49 if phase else 1)
@@ -59,7 +59,7 @@ def bounds():
         assert Q(l+1,l)*2*v*Q(l+d+1,l-d)<Q(1,2)
         assert 2*e<Q(1,5000)
 
-def bern(p):
+def bern(p,M=M):
     n=len(p)-1
     return [sum(p[j]*M**j*Q(comb(k,j),comb(n,j)) for j in range(k+1)) for k in range(n+1)]
 
@@ -72,16 +72,13 @@ def coeff(a,i,j):
     h=-l*sum((a-2*k)*comb(a,k)*comb(a-2,k-i-j) for k in range(i+j,a+1))
     return t,h
 
-def rows(k):
+def rows(k,v=v,M=M,cap=Q(37,100),bound=Q(48,100),negative=Q(116,1000),n=55):
     w=[0]+[sum((-1)**a*comb(j+a-2,2*a-2)*j*v**(j-1)/2/a for j in range(max(2,a),k+1)) for a in range(1,k+1)]
     p=[0]+[w[a]*a for a in range(2,k+1)]
-    cap=Q(37,100)
     for limit in (cap,Q(20,100),Q(10,100),Q(10,100)):
-        assert max(map(abs,bern(p)),default=0)<=limit
+        assert max(map(abs,bern(p,M)),default=0)<=limit
         p=[j*p[j] for j in range(1,len(p))]
-    bound=Q(48,100)
-    assert w[1]<=-Q(116,1000)
-    n=55
+    assert w[1]<=-negative
     total=sum(abs(w[a])*a*a*4**(a-1) for a in range(2,k+1))
     assert cap+total<=(bound-cap)*(2*n-1)
     mat=[0]*(n+k)

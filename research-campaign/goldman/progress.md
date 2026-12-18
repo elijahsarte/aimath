@@ -2451,3 +2451,12 @@ summation now checks thirteen kernels and 84 low rows apiece.
 The Python replays passed exactly at factors eight and nine.
 Informal proof, no Lean promotion. Next improve the Real part
 bound directly in the transition band. Publication pending.
+
+OpenAI Codex. saturated_seventh_window.md obtains the sharp
+saturated range 7(j−1)≤2p−1. A partial Hardy saving and the
+degree-three Young slack improve the second loss at moderate
+deficit. Radial Hessians lower the signed kernel remainder near
+equality. Exact Python passed 35 intervals and 15 kernels, with
+squared-ratio margins above .009 and .021. Both previous kernel
+checks also passed. No Lean update. Next retain low derivative
+energy in the leading multiplier charge. Publication pending.

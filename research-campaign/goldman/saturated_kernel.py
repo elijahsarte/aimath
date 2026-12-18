@@ -72,10 +72,10 @@ def coeff(a,i,j):
     h=-l*sum((a-2*k)*comb(a,k)*comb(a-2,k-i-j) for k in range(i+j,a+1))
     return t,h
 
-def rows(k,v=v,M=M,cap=Q(37,100),bound=Q(48,100),negative=Q(116,1000),n=55):
+def rows(k,v=v,M=M,cap=Q(37,100),bound=Q(48,100),negative=Q(116,1000),n=55,limits=(Q(20,100),Q(10,100),Q(10,100))):
     w=[0]+[sum((-1)**a*comb(j+a-2,2*a-2)*j*v**(j-1)/2/a for j in range(max(2,a),k+1)) for a in range(1,k+1)]
     p=[0]+[w[a]*a for a in range(2,k+1)]
-    for limit in (cap,Q(20,100),Q(10,100),Q(10,100)):
+    for limit in (cap,*limits):
         assert max(map(abs,bern(p,M)),default=0)<=limit
         p=[j*p[j] for j in range(1,len(p))]
     assert w[1]<=-negative

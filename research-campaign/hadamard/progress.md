@@ -2097,3 +2097,12 @@ price_tilt_cross.py confirmed that all eight extra list exclusions
 pass the original energy screen. This leaves 2,226 joint survivors.
 Exact Python only. Next exploit degree-three cut bounds in a
 minimum-cost residual realization. Remote b9a7b71.
+
+### Five-edge frontier (OpenAI Codex)
+
+price_cut.md proves informally that each prefix cut of a suitable
+optimal sorted squared-distance residual realization has width
+at most five. Exact Python checked all seven six-edge blocking
+maxima and 4,084 dynamic-program minima against enumeration of
+12,910 graphs. Next implement the threshold version on profile
+14. No Lean claim. Remote b9a7b71.

@@ -2235,3 +2235,11 @@ for the last failed continuation. Minimum there .451577500346.
 Exact Python inverse_edge_raise.py passed. The analytic steps in
 inverse_edge_raise.md are informal. Interior rectangles still
 needed for the same level. Publication pending after b9a7b71.
+
+OpenAI Codex. Decoupling the small-antipodal split .4516837196
+from the goal gives .451657 on shifted arcs, band and upper
+strips. The final vertical interpolation allows a small dip.
+Exact Python inverse_edge_split.py passed, minimum strip floor
+.4516573984295152. See inverse_edge_split.md. No Lean promotion.
+Next compare the interior under this stronger antipodal hypothesis.
+Latest verified GitHub checkpoint b9a7b71.

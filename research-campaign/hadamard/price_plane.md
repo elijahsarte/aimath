@@ -57,3 +57,9 @@ Of the 12, eleven were newly excluded by the first contrast
 amplification and one by projection. This reduces the combined
 upper bound from 2,246 to 2,235 and then to 2,234. The energy
 and price witnesses are still permitted to be different.
+
+The profile 9 replay finished for all 16,540 lists, 130,811 fixed
+assignments and 26,359 representatives. Eight line and eight projected
+exclusions reduce the 9,650 surviving lists to 9,643. The survivors
+comprise 14,426 representatives and 28,632,376,365 recursive outputs.
+Energy overlap was not tested here.

@@ -2168,3 +2168,9 @@ claim. Next combine upper and lower local prices. Remote b9a7b71.
 
 price_lower_cross.py completed with 18 additional exclusions after
 energy, bringing the profile 14 upper bound to 2,183. Exact Python.
+
+### Plane replay (OpenAI Codex)
+
+price_plane.py completed profile 9, removing 16 representatives
+across seven more whole lists. Exact Python/C++ leaves at most
+9,643 lists before energy. No Lean claim. Remote b9a7b71.

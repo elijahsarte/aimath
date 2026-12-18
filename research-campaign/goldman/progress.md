@@ -2477,3 +2477,13 @@ Exact Python 179 finite averaging tests, 63 radial intervals and
 .125. Earlier factor-five replay also passed. No Lean update.
 Next exploit the exact negative cubic term at larger ratios.
 Remote publication pending.
+
+OpenAI Codex. saturated_half.md improves the sharp saturated
+coefficient window to 7(j−1)≤2(2p−1). Signed modulus induction,
+the degree-four Abel mass and the smaller disk norm of the
+squared remainder are essential to these estimates. Exact Python
+checks passed for 110 finite averaging tests, 254 radial sign
+cases and 37 kernels through order 40. Squared-mean margins
+exceed .0041 and .036. Analytic proof informal, no Lean update.
+Next retain the energy already charged to the second term in
+the moderate-deficit phase bound. Remote publication pending.

@@ -1044,3 +1044,12 @@ reduces four strict majorities to three. ThreeMajorities.lean passed
 on the pinned cache, warnings fatal and standard axioms. Python
 checked 156,232 price profiles. Graph result informal. Next test
 two majorities and exploit leftover gateway spares. Remote b9a7b71.
+
+two_majorities.md reduces the requirement to two strict majorities.
+Count gateways still empty after direct arrivals in the forced
+branch. An expensive branch consumes at least four doubled deficit
+units. Python passed 13,459 local cases and 318,000 budgets.
+TwoMajorities.lean passed pinned Lean with warnings fatal, standard
+axioms only. Informal prism theorem. Next exploit pairwise common
+exits or the exact equality cases of the simultaneous deficit.
+Remote b9a7b71, later publication pending.

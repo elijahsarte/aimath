@@ -2294,3 +2294,12 @@ give the other side. Exact price_currents.py verified 1,104 graph
 instances and 763 cancellation checks by rational arithmetic.
 Next use the unconstrained trials to couple upper and lower star
 domains. No Lean or profile count change. Remote b9a7b71.
+
+### Recursive replay (OpenAI Codex)
+
+Exact price_recursive.py passed all 7,312 representatives at
+profile 14, removing 83 additional representatives across 54
+whole lists. The 96-node budget leaves 2,113 lists before energy.
+price_recursive_cross.py finds 40 of those new eliminations pass
+energy, reducing the joint bound to 1,913. No Lean promotion.
+Profile 9 domain replay ongoing. Remote b9a7b71.

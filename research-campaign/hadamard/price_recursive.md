@@ -41,3 +41,10 @@ subgraph enumeration checks both tests and checks that credit was
 sufficient. These are synthetic matrices for testing the branch
 and determinant logic. Run python3 -B price_recursive.py for the
 actual profile 14 matrices and pricing. No Lean claim.
+
+The complete profile 14 replay with 96 nodes removed 83 further
+representatives across 54 entire lists. This saves 123,373,782
+recursive outputs. The surviving 3,767 representatives span 2,113
+lists and 30,401,768,740 recursive outputs. Exact Python replay
+via price_recursive_cross.py shows 40 of the new eliminations
+were energy-compatible. The joint bound is now 1,913 lists.

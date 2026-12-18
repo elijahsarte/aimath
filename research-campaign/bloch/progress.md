@@ -2190,3 +2190,10 @@ Run python3 -B inverse_edge_core.py. The remaining 57 identities
 from the full core replay still need coverage. Joint conditional
 bound remains .451, no Lean update. Publication pending after
 3082ae5.
+
+OpenAI Codex. Exact Python inverse_edge_extend.py passed the
+regional .451503 comparison on [3/8,17/40] × [19/20,1], without
+the intermediate line. The second tangent fails at .451504.
+See inverse_edge_extend.md. Analytic interpolation is informal,
+no Lean claim. Joint remains .451 pending 57 core identities.
+Next test midpoint tangent data. Publication pending after 9c95a03.

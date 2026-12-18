@@ -1127,3 +1127,11 @@ vacancies. Python passed 41,942 price checks. MobileGateway.lean
 passed pinned Lean with warnings fatal and standard axioms. The
 graph assembly remains informal. Next remove the need for one
 consistent choice of label when comparing a pair. Remote b9a7b71.
+
+relay_matching.md allows all gateway exits in each branch test.
+A maximal matching reserves one source per matched empty gateway.
+Python replay passed 74,954 incidence patterns and 21,370 delivery
+schedules. RelayMatching.lean passed on the pinned cache with
+warnings fatal and standard axioms only. Graph argument informal.
+Next allow distinct common anchors for different components.
+Remote b9a7b71, later publication pending.

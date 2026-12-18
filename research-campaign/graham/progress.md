@@ -1230,3 +1230,13 @@ Exact Python 135 tests and nine tight cases. SixHoles.lean
 passed standard axioms and warnings fatal on pinned Lean.
 Graph proof informal. Next treat h=5 to weaken the five-path
 prism criterion. Publication pending after b9a7b71.
+
+four_packing.md combines a new five-hole split with the six-,
+seven-, eight- and nine-hole tests. Four internally disjoint paths
+of length at most four per single-gateway far site now suffice
+informally under n sufficiency and eccentricity at most three.
+The long cases include a clarification on returning to the
+original exit. Python checked all 60 nonempty incidence patterns.
+FourPacking.lean checks the relay assignment and arithmetic,
+warnings fatal and standard axioms. Next formalize the incidence
+lemma independently and explore three paths. Remote b9a7b71.

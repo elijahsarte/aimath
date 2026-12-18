@@ -2553,3 +2553,16 @@ saturated row with unique equality family to nearby zero clusters.
 Exact tilted_laplacian.py passed 166 composition moments and 2,856
 Hessian entries. No Lean promotion. Global control away from the
 Koebe family remains open. Publication pending.
+
+### Strict rearranged growth
+
+OpenAI Codex. star_growth.md proves an informal uniform growth
+deficit $r(1-s)/49152$ for the logarithm of the saturated root,
+plus real logarithmic coefficient defects bounded by $2n^2(1-s)$.
+The argument uses angular rearrangement and an integrated flux
+test, followed by harmonic propagation. Exact star_growth.py
+passed the three rational constants. Audited the tilted_laplacian
+identities and reran all 166 composition and 2,856 Hessian tests.
+No new Lean claim. Next use the growth deficit at the coefficient
+saddle, where an uncorrected absolute integral loses strictness
+for very small deficits. Publication pending.

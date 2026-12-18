@@ -2007,3 +2007,12 @@ negative scalar supports plus 6,779 full and 475 partial targets
 on 300 sign families. Ternary audit passed again. No profile count
 or Lean change. Next use projected opposite neighbor sums to fix
 entries of VᵀV. Publication pending.
+
+### Quadratic moments coupled across the two axes (OpenAI Codex)
+
+slot_quadratic.md adds --quadratic and couples row neighbor-sum
+products to opposite column margins by exact rational projections.
+Python checked 900 identities on integral synthetic Gram controls,
+100 perturbed margins and two elimination cases. The integer audit
+passed again. No Lean or profile result. Next retain unprojected
+products using shared undirected edge variables. Publication pending.

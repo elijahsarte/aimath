@@ -89,6 +89,14 @@ def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None,reciprocal=F
             narrow=integer(left,right,headL,headR,degL,degR,walkL,walkR)
             if narrow is None:return None
             left,right=narrow
+        if reciprocal>=5:
+            from slot_quadratic import narrow as quadratic
+            narrow=quadratic(left,right,headL,headR,degL,degR,walkL,walkR)
+            if narrow is None:return None
+            left,right=narrow
+            narrow=quadratic(right,left,headR,headL,degR,degL,walkR,walkL)
+            if narrow is None:return None
+            right,left=narrow
         if left==L and right==R and old==(limL,limR):return left,right
         L,R=left,right
 

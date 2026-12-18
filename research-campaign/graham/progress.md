@@ -1053,3 +1053,10 @@ TwoMajorities.lean passed pinned Lean with warnings fatal, standard
 axioms only. Informal prism theorem. Next exploit pairwise common
 exits or the exact equality cases of the simultaneous deficit.
 Remote b9a7b71, later publication pending.
+
+half_votes.md allows equality for the second exit, so a strict
+majority of a fixed pool per source suffices. The zero deficit
+argument needs only one destination. Exact Python passed 588
+one-transfer cases. HalfVotes.lean passed with standard axioms
+and warnings fatal. Informal graph proof. Next analyze two exact
+ties or eliminate fixed-pool assumptions. GitHub b9a7b71.

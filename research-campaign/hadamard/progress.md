@@ -2142,3 +2142,11 @@ The price_shift.py replay completed for all 16,540 lists, removing
 117 more representatives and lowering the pre-energy count from
 9,742 to 9,650. Exact Python/C++ tests after floating proposals.
 The plane replay is still in progress. No Lean update. Remote b9a7b71.
+
+### Residual star prices (OpenAI Codex)
+
+price_star.md combines incident contrast and inverse Gram
+residual costs before applying budget and reciprocal incidence
+constraints. Exact small graph tests retain all 2,038 nonzero
+feasible degree vectors at optimum and reject 787 just below.
+Profile replay pending. No Lean update. Remote b9a7b71.

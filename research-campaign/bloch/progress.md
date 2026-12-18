@@ -2341,3 +2341,8 @@ See inverse_edge_ten.md. The separately checked outer regions
 are those of inverse_edge_heights.py. A fresh combined replay
 of inverse_edge_ten.py is pending, alongside the earlier
 .451757 replay. No Lean update. Publication pending after b9a7b71.
+
+OpenAI Codex. Fresh inverse_edge_corner.py joint exact Python replay
+passed .451757, split .4517912514, including all 828 interior cells.
+The conclusion is conditional on the earlier analytic reductions.
+The .4518 replay remains pending. No Lean update. Publication pending.

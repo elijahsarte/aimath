@@ -1143,3 +1143,10 @@ path. Exact Python passed 65,610 prices. DistantPair.lean passed
 on the pinned cache with warnings fatal and standard axioms.
 Graph proof informal. Next charge vacant middle sites separately
 from vacancies adjacent to donors. Remote b9a7b71.
+
+middle_holes.md allows four far steps between nonflexible sources
+with disjoint lists. A blocked pair uses a distinct vacant midpoint
+untouched by any original donor. Exact Python 23,811 cases.
+MiddleHoles.lean passed pinned Lean, warnings fatal and standard
+axioms only. Graph argument informal. Next investigate the case
+of two adjacent vacant middle sites. Remote b9a7b71.

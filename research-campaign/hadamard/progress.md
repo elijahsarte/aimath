@@ -1888,3 +1888,14 @@ all feasible without the signs. The unsigned residual audit passed
 again. No new profile exclusion or Lean claim. Next compare with
 the individual-mask test and specialize the sign margins on the
 degree-five vertex. Publication pending.
+
+### One graph for all isolated transpose columns (OpenAI Codex)
+
+slot_paired.md and --paired refine the joint assignment by requiring
+one residual ordinary A graph for h and every isolated-column sign.
+The exact audit passed 849 positive and 151 negative cases, all
+separately feasible by coordinate, and two integrated controls.
+slot_joint_audit.py and slot_cross_audit.py passed again. Informal
+and Python only. No actual profile reduction claimed. Next force
+the norm on this same residual graph. The cutoff at 60dcc3e was
+published via b9a7b71. These changes are pending publication.

@@ -2196,3 +2196,11 @@ propagation. No Lean claim. Remote b9a7b71.
 price_diffuse_cross.py confirmed six diagonal and 77 transfer
 exclusions survive the energy test, leaving a joint upper bound
 of 2,100 lists on profile 14. Exact Python. Remote b9a7b71.
+
+### Simultaneous endpoint transfers (OpenAI Codex)
+
+price_block.md conditions every other site's cheapest price on
+the complete center option. Exact Python/C++ retained all 2,038
+small optima and excluded 64 additional tight failures. Profile 14
+falls to 2,323 lists before energy. Next use vector tangents to
+separate high and low residual costs. No Lean update. Remote b9a7b71.

@@ -2228,3 +2228,10 @@ Python inverse_edge_integral.py passed. The variation-of-constants
 proof in inverse_edge_integral.md remains informal. Next refine
 the interior angular cells and upper strips. No Lean promotion.
 Latest verified GitHub checkpoint b9a7b71.
+
+OpenAI Codex. Shifted, band and upper strips pass .451577 with
+the new tangent midpoints and a 12-piece transverse subdivision
+for the last failed continuation. Minimum there .451577500346.
+Exact Python inverse_edge_raise.py passed. The analytic steps in
+inverse_edge_raise.md are informal. Interior rectangles still
+needed for the same level. Publication pending after b9a7b71.

@@ -2388,3 +2388,17 @@ inverse_edge_long.py passed all 38 arcs at offset .0161766039.
 See inverse_edge_long.md for the three reflected pairs. The
 joint .452 remains open pending outer rectangle work. Fresh
 interior replay in process. No new Lean claims. GitHub pending.
+
+OpenAI Codex. Seven repriced shifted rows lift the exact 38-arc
+check to .4520671618 at offset .0160486301. Verified by
+inverse_edge_reprice.py. The earlier fixed offset missed .45205
+on four arc pairs. Angular branch pending. No Lean update.
+GitHub publication pending after b7e8590.
+
+OpenAI Codex. Staged conditional .452 at split .4520671618.
+Shifted, band and 32 exterior rectangles pass at this split,
+with minimum rectangle floor above .45201011696 after the new
+price check. The existing exact .452 interior comparison and
+shared edges use the recovered rational table. Fresh replay
+remains pending. See inverse_edge_452.md. No Lean update.
+GitHub publication pending.

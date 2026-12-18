@@ -2346,3 +2346,15 @@ OpenAI Codex. Fresh inverse_edge_corner.py joint exact Python replay
 passed .451757, split .4517912514, including all 828 interior cells.
 The conclusion is conditional on the earlier analytic reductions.
 The .4518 replay remains pending. No Lean update. Publication pending.
+
+OpenAI Codex. Exact inverse_edge_adaptive.py passed shifted
+.4518093863, improving .4518085728 by using independent support
+radii on the 16 lower-arc pieces. The earlier spline check also
+passed with the strengthened global maximum test. See
+inverse_edge_adaptive.md. No Lean update. Publication pending.
+
+OpenAI Codex. Exact inverse_edge_peak.py passed shifted, band and
+all 32 outer rectangles for .451805 with split .4518085728.
+Three new dual rows at 159/160 give a minimum outer floor above
+.45180569444. See inverse_edge_peak.md. Interior work continues.
+No Lean update. Publication pending.

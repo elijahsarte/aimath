@@ -40,7 +40,7 @@ def correction(parts,a,d,low):
     return total
 
 
-def check():
+def compare(spline,LEVEL,OFFSET,PAIRS):
     assert __debug__
     rows=json.loads(HOT.read_text())
     assert set(map(int,rows))==set(KEYS) and pack(rows,CHAIN)==rows
@@ -56,8 +56,7 @@ def check():
         if k==1:
             cap,parts=spline(a,w)
             assert cap==c
-            x,y,u,g=parts[-1]
-            assert (c-LEVEL)*(1-w*w/6)>u+g*(y-x)
+            assert (c-LEVEL)*(1-w*w/6)>max(u+g*(y-x) for x,y,u,g in parts)
         else:
             m*=gain(i,l,c)
             assert (c-LEVEL)*(1-w*w/6)>m*w**k
@@ -74,6 +73,10 @@ def check():
             gaps.append(endpoint-LEVEL-loss)
     assert len(gaps)==8
     print('shifted spline',LEVEL,float(min(gaps)),flush=True)
+
+
+def check():
+    compare(spline,LEVEL,OFFSET,PAIRS)
 
 
 LEVEL=Q('.4518085728')

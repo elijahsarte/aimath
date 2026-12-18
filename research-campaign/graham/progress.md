@@ -1086,3 +1086,10 @@ passed warnings fatal, standard axioms only. Exact Python passed
 4,441 branch and 2,000 donor checks. Graph theorem informal.
 Next permit one gateway with flexible choices elsewhere. Remote
 b9a7b71, later updates still local.
+
+return_relay.md allows returns to the same exit via a different
+gateway and an entire unserved exit. The charge argument tolerates
+three unused tokens. Exact Python checked 960 local choices.
+ReturnRelay.lean passed pinned Lean, warnings fatal and standard
+axioms. Informal graph argument. Next exploit equality when two
+unserved exits use all four allowed excess tokens. GitHub b9a7b71.

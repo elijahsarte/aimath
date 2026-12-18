@@ -1223,3 +1223,10 @@ The one-gateway example refutes charging two extra vacancies per
 shared exit. One suffices. SevenHoles.lean passed pinned Lean with
 warnings fatal and standard axioms. Graph theorem informal. Next
 handle h=6 with empty exceptional emitters. Remote b9a7b71.
+
+six_holes.md proves price eight at h=6 with three alternatives
+by forcing a new unique donor with only two remaining exits.
+Exact Python 135 tests and nine tight cases. SixHoles.lean
+passed standard axioms and warnings fatal on pinned Lean.
+Graph proof informal. Next treat h=5 to weaken the five-path
+prism criterion. Publication pending after b9a7b71.

@@ -2408,3 +2408,12 @@ Python verification passed with .04113 margin. No Lean. The
 high-moment series grows rapidly at the next threshold, so the
 next step is to extend paired bounds beyond degree eight.
 Remote publication pending.
+
+OpenAI Codex. saturated_radius.md proves the saturated window
+12(j−1)≤2p−1 informally. A quadratic sign assumption improves
+the support radius only until it contradicts the corresponding
+second loss, giving a universal bound Y>−1.77δ near equality.
+The transfer pairs now run through degree 16. Exact Python checks
+passed with margin above .029, including all three preceding
+replays. No Lean update. Next exploit a phase-sensitive derivative
+tail or cancellation in the fourth transfer. Publication pending.

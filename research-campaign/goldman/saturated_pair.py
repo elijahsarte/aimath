@@ -12,16 +12,16 @@ rho=Q(161,1000)
 s=v/(1-v)**2
 
 def mul(p,q):
-    return [sum(p[j]*q[i-j] for j in range(i+1) if j<len(p) and i-j<len(q)) for i in range(9)]
+    return [sum(p[j]*q[i-j] for j in range(i+1) if j<len(p) and i-j<len(q)) for i in range(17)]
 
 def power(p,i):
     return mul(p,power(p,i-1)) if i else [1]
 
 def terms(a,r=r,rho=rho,first_bound=81):
-    R=[Q(i,1000) for i in [0,first_bound,578,448,378,334,302,278,259]]
+    R=[Q(i,1000) for i in [0,first_bound,578,448,378,334,302,278,259,243,230,219,209,200,193,186,180]]
     assert R[1]**2>(1-r)/(1+r)
-    assert all(R[j]**2*(2*j-1)>=1 for j in range(2,9))
-    rest=[Q(0)]*9
+    assert all(R[j]**2*(2*j-1)>=1 for j in range(2,17))
+    rest=[Q(0)]*17
     for i in range(2,a+1):
         f=mul(power([1,1],a-i),power(R,i))
         rest=[t+comb(a,i)*rho**(i-2)*z for t,z in zip(rest,f)]

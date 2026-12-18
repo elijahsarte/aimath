@@ -49,3 +49,10 @@ remaining lists account for 4,372 representatives and 31,745,821,483
 recursive outputs, down from 31,750,846,221 outputs. This is a price
 count before intersecting with the energy test. No conclusion about
 existence of a sign realization or complete exclusion of profile 14.
+
+The profile 9 replay on all 16,540 lists also completed. Of
+130,811 fixed assignments, 26,359 are orbit representatives.
+Amplifying the active contrast removes 117 more representatives,
+retaining 14,442. The number of retained whole lists drops
+from 9,742 to 9,650 and outputs with repetitions drop from
+28,663,610,185 to 28,632,747,564. These are pricing-only bounds.

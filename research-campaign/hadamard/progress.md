@@ -2135,3 +2135,10 @@ energy screen, so the joint upper bound on profile 14 is now
 five-stub algorithm, including consecutive exceptional components.
 Next bound the inverse Gram residual jointly with incident edge
 costs. No Lean update. Remote b9a7b71.
+
+### Contrast amplification on profile 9 (OpenAI Codex)
+
+The price_shift.py replay completed for all 16,540 lists, removing
+117 more representatives and lowering the pre-energy count from
+9,742 to 9,650. Exact Python/C++ tests after floating proposals.
+The plane replay is still in progress. No Lean update. Remote b9a7b71.

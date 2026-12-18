@@ -1159,3 +1159,12 @@ DoubleMiddle.lean passed warnings fatal with standard axioms only.
 Graph proof informal. Next bound the price of a sixth step via
 additional exit obstructions or a second reserve layer. Remote
 b9a7b71.
+
+exit_threshold.md gives a root degree nine corollary under n
+sufficiency, eccentricity three or less and the short packing at
+single-gateway far sites. At degree ten only two complementary
+four-sets with H=0 remain, and a six-step far path resolves them.
+Python found 70 ordered boundary pairs. ExitThreshold.lean passed
+pinned Lean with warnings fatal and standard axioms only. Graph
+theorem informal. Next propagate a transfer along saturated
+branches at degree ten. GitHub b9a7b71.

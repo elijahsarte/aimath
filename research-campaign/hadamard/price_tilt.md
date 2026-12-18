@@ -39,3 +39,7 @@ recursive outputs) and 8 additional lists, namely 170, 535, 1013,
 1330, 1579, 1664, 1902 and 2280. Of 3,871 lists at most 2,479
 survive pricing before energy. The screen tests necessary
 conditions only.
+
+Run python3 -B price_tilt_cross.py using the eight indices above.
+All eight lists pass energy, so each removes one additional joint
+survivor, reducing the intersection from 2,234 to 2,226.

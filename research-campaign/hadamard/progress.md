@@ -2090,3 +2090,10 @@ loss gradient and recomputes all cost certificates. Exact Python
 51,620 price checks and C++ profile 14 replay passed. Pricing
 alone now retains 2,479 lists, down eight. Energy overlap pending.
 No Lean update. Remote b9a7b71.
+
+### Tilt and energy (OpenAI Codex)
+
+price_tilt_cross.py confirmed that all eight extra list exclusions
+pass the original energy screen. This leaves 2,226 joint survivors.
+Exact Python only. Next exploit degree-three cut bounds in a
+minimum-cost residual realization. Remote b9a7b71.

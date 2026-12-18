@@ -1216,3 +1216,10 @@ alternatives with different exits suffice at h=8. Exact Python
 three budget inequalities inconsistent with standard axioms and
 warnings fatal. Next handle price ten failures at h=7. Remote
 b9a7b71.
+
+seven_holes.md proves the three-alternative test for h=7.
+Python checked 4,158 assignments including 49 price exceptions.
+The one-gateway example refutes charging two extra vacancies per
+shared exit. One suffices. SevenHoles.lean passed pinned Lean with
+warnings fatal and standard axioms. Graph theorem informal. Next
+handle h=6 with empty exceptional emitters. Remote b9a7b71.

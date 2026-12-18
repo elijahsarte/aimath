@@ -2206,3 +2206,10 @@ No Lean promotion. Recovered all 87 interior residuals and reduced
 the outstanding comparison at .4515 to eight exploratory deficits.
 Next reprice the first horizontal line. GitHub checkpoint b9a7b71
 contains the earlier work through 60dcc3e. Later changes pending.
+
+OpenAI Codex. Shifted 24-arc comparison now passes .451618289
+at offset .017493088 with the original renewal data. At .451618290
+two opposite arcs exclude every real offset in this fixed test.
+Exact Python inverse_edge_offset.py passed. See inverse_edge_offset.md.
+The other branch still requires separate coverage. No Lean update.
+Publication pending after b9a7b71.

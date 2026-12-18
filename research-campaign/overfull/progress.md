@@ -1093,3 +1093,12 @@ OpenAI Codex. Exact python3 -B prefix_orbits.py 334444 completed
 orbits, 238,675,293 configurations, 236 Python fallbacks and five
 weighted strict overfull outcomes. Seven profiles left under the
 earlier premises. No Lean promotion. GitHub b9a7b71.
+
+## Order 14 profile 4444
+
+OpenAI Codex. Exact Python/C++ prefix_orbits.py 4444 passed all
+174 blocks with 8,775,501,002,906,400 labeled cases, 104,301,347
+orbits and 15,202,556,415 configurations. 823 Python fallbacks,
+15,279 weighted strict overfull outcomes. Independent Burnside and
+ordered totals agree. Six profiles remain under the earlier premises.
+No Lean promotion. GitHub b9a7b71.

@@ -1093,3 +1093,11 @@ three unused tokens. Exact Python checked 960 local choices.
 ReturnRelay.lean passed pinned Lean, warnings fatal and standard
 axioms. Informal graph argument. Next exploit equality when two
 unserved exits use all four allowed excess tokens. GitHub b9a7b71.
+
+relay_pairs.md allows arbitrarily many unserved exits if unserved
+sources at different exits are within two far-layer steps. A
+greedy pairing consumes distinct vacancies unusable by the served
+sources. RelayPairs.lean checked the cancellation, donor choice
+and price on pinned Lean with standard axioms and warnings fatal.
+The graph argument remains informal. Next exploit routes of
+length three with two obstructing vacancies. Remote b9a7b71.

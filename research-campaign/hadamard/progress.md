@@ -2046,3 +2046,13 @@ with the earlier 3,424 energy survivors. This repurposes an existing
 assignment screen. No Lean result. Next count the intersection
 and strengthen the price by rescaling active coordinates. Publication
 pending.
+
+### Amplified active contrast (OpenAI Codex)
+
+price_shift.md gives an upper Gram test by rescaling active
+coordinates about their mean. The exact test uses integer
+comparisons after approximate trial selection. Python verified
+38,715 finite identities. The profile-14 C++ replay removed 17
+further representatives and 15 whole lists, leaving 2,488 before
+matching energy. The profile-9 run is active. No Lean update.
+Next optimize the inactive trial coordinates. Publication pending.

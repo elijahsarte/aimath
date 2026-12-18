@@ -1150,3 +1150,12 @@ untouched by any original donor. Exact Python 23,811 cases.
 MiddleHoles.lean passed pinned Lean, warnings fatal and standard
 axioms only. Graph argument informal. Next investigate the case
 of two adjacent vacant middle sites. Remote b9a7b71.
+
+double_middle.md extends the nonflexible pair distance to five
+by matching donors jointly to unpaid vacancies and empty gateways.
+An occupied middle-site collision gives a shorter delivery. Exact
+Python 2,379 assignment patterns and nine price choices. Pinned
+DoubleMiddle.lean passed warnings fatal with standard axioms only.
+Graph proof informal. Next bound the price of a sixth step via
+additional exit obstructions or a second reserve layer. Remote
+b9a7b71.

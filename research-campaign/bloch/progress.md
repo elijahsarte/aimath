@@ -2306,3 +2306,17 @@ checked a new vertical rotation rule with minimum floor .45177733224.
 This leaves the 828 interior cells separate. The analytic rule in
 inverse_edge_velocity.md is informal. No Lean promotion. Publication
 pending after b9a7b71.
+
+OpenAI Codex. Integrating a positive curvature remainder on the
+low arcs gives .4518079942 in the shifted branch alone. Exact
+inverse_edge_quadratic.py passed including 16 ordinate subdivisions
+for the second derivative. See inverse_edge_quadratic.md. No Lean.
+Publication pending after b9a7b71.
+
+OpenAI Codex. The fresh end-to-end inverse_edge_joint.py replay
+has now passed .451657 at antipodal split .4516837196, including
+991 reconstructed nodes, all 828 interior cells, the shifted arcs,
+band and outer strips. Residual counts were 399, 157, 87, then
+74, 1, 0. This is a joint conditional exact Python verification.
+The .451757 comparison remains staged pending its fresh replay.
+No Lean promotion. Publication pending after b9a7b71.

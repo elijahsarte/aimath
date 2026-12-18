@@ -2174,3 +2174,11 @@ energy, bringing the profile 14 upper bound to 2,183. Exact Python.
 price_plane.py completed profile 9, removing 16 representatives
 across seven more whole lists. Exact Python/C++ leaves at most
 9,643 lists before energy. No Lean claim. Remote b9a7b71.
+
+### Simultaneous prices (OpenAI Codex)
+
+price_joint.md combines upper and lower local costs with reciprocal
+incidence. Exact Python/C++ audits retained all 1,558 small witnesses
+but the profile 14 replay found no new exclusions. Next strengthen
+the tangent and use price transfers on shared edges. No Lean update.
+Remote b9a7b71.

@@ -1276,3 +1276,10 @@ a one-hole bypass. Exact six_bypass.py passed 52 position and
 27,000 label tests. SixBypass.lean checked two scalar implications
 with standard axioms. Graph reasoning informal. Remaining h=6 case
 E=L=2,k=1 has three empty exits and two empty emitters. Remote b9a7b71.
+
+OpenAI Codex. six_target.md forces three of six source and gateway
+holes for every choice of representatives in the last h=6 case.
+Exact six_target.py retains 882 of 129,410 marked patterns.
+SixTarget.lean checked the receipt arithmetic under pinned Lean.
+Graph proof informal. Next exploit all seven rows or bypasses in T.
+Remote b9a7b71.

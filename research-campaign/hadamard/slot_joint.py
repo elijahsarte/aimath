@@ -32,7 +32,7 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None
                 else:
                     from slot_arc import reduce
                 if arc>=3:
-                    rows=reduce(exc,*paired,link[1],rows,(A,extra[0],extra[1],link[2]),arc>=4)
+                    rows=reduce(exc,*paired,link[1],rows,(A,extra[0],extra[1],link[2]),arc-3)
                 else:rows=reduce(exc,*paired,link[1],rows)
                 if rows is None:return False
             if link is not None:return solve(rows,cost)

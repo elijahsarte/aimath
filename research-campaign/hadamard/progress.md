@@ -1976,3 +1976,14 @@ No extra rejection among these 600 random systems. The walk and
 pair audits passed again. Informal, no Lean or new profile claim.
 Next use sum identities across candidate neighborhoods.
 Publication pending.
+
+### Shared binary equations for both sign orientations (OpenAI Codex)
+
+slot_arc_parity.md adds --arc-parity to propagate the ordinary sign
+bits and alternating adjacency moments in one linear system.
+Python passed 119 positive and 381 negative direct affine tests,
+300 graph and matrix controls, a strict example beyond reciprocal
+propagation and the prior reciprocal audit. Informal, no Lean or
+profile count. Lists 82 and 83 survive --bridge --signed. Next
+retain odd-prime constraints and exact integer moment targets.
+Publication pending.

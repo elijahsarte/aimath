@@ -2400,3 +2400,11 @@ window to 14(j−1)≤2p−1. Python rational verification passed with
 margin above .0403, and saturated_pair.py still passes. Informal
 analysis only. Next use low-frequency residuals more effectively in
 the fourth signed inversion. GitHub publication pending.
+
+OpenAI Codex. saturated_fourth_transfer.md reaches 13(j−1)≤2p−1
+for saturated functions using a signed fourth-to-third transfer
+and Cauchy estimates on both direct and ratio recurrences. Rational
+Python verification passed with .04113 margin. No Lean. The
+high-moment series grows rapidly at the next threshold, so the
+next step is to extend paired bounds beyond degree eight.
+Remote publication pending.

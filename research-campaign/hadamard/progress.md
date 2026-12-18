@@ -1987,3 +1987,13 @@ propagation and the prior reciprocal audit. Informal, no Lean or
 profile count. Lists 82 and 83 survive --bridge --signed. Next
 retain odd-prime constraints and exact integer moment targets.
 Publication pending.
+
+### Odd-characteristic graph constraints (OpenAI Codex)
+
+slot_ternary.md and --ternary put the sign choices and ordinary
+edge variables from both orientations in a shared affine system
+modulo three. Exact Python passed 156 positive and 344 negative
+scalar comparisons, 300 graph controls, and one strict rejection
+beyond --arc-parity. The binary audit passed again. No profile
+count or Lean promotion. Next retain integer cut symmetry and
+higher moments. Publication pending.

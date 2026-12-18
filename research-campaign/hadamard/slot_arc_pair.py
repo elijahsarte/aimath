@@ -74,9 +74,14 @@ def close(L,R,headL,headR,degL,degR,threshold,walkL=None,walkR=None,reciprocal=F
         if left is None:return None
         right=revise(right,left,headR,degR,threshold,walkR,limR)
         if right is None:return None
-        if reciprocal==2:
+        if reciprocal>=2:
             from slot_arc_parity import prune
             narrow=prune(left,right,degL,walkL,degR,walkR)
+            if narrow is None:return None
+            left,right=narrow
+        if reciprocal>=3:
+            from slot_ternary import prune
+            narrow=prune(left,right,degL,walkL,degR,walkR,limL,limR)
             if narrow is None:return None
             left,right=narrow
         if left==L and right==R and old==(limL,limR):return left,right

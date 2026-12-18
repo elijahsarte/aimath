@@ -2469,3 +2469,11 @@ large individual-monomial charges. Exact saturated_mean.py passed
 Informal proof with the Koebe equality family, no Lean update.
 Next retain the second power in averaging the cubic and phase
 costs. GitHub publication pending.
+
+OpenAI Codex. saturated_average.md reaches 4(j−1)≤2p−1 through
+three recurrence-weight averages and a sharper modulus bootstrap.
+Exact Python 179 finite averaging tests, 63 radial intervals and
+30 signed kernels passed. Squared-mean margins exceed .0056 and
+.125. Earlier factor-five replay also passed. No Lean update.
+Next exploit the exact negative cubic term at larger ratios.
+Remote publication pending.

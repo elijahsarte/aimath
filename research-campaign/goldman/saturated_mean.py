@@ -39,25 +39,25 @@ def direct():
         gaps.append(delta)
     print('direct',float(min(gaps)))
 
-def radial(k):
+def radial(k,v=v,M=M,cap=Q(63,100),bound=Q(81,100),neg=Q(21,100),
+           limits=(Q(39,100),Q(30,100),Q(31,100)),
+           deriv=(Q(80,100),8,6),n=30,first=4):
     w=[0]+[sum((-1)**a*comb(j+a-2,2*a-2)*j*v**(j-1)/2/a for j in range(max(2,a),k+1)) for a in range(1,k+1)]
     p=[0]+[w[a]*a for a in range(2,k+1)]
-    cap=Q(63,100)
-    bound=Q(81,100)
-    for limit in (cap,Q(39,100),Q(30,100),Q(31,100)):
+    for limit in (cap,*limits):
         assert max(map(abs,bern(p,M)),default=0)<=limit
         p=[j*p[j] for j in range(1,len(p))]
-    assert w[1]<=-Q(21,100)
+    assert w[1]<=-neg
     p=[0]+[w[a]*a for a in range(2,k+1)]
     for i in (0,1):
         p=[j*p[j] for j in range(1,len(p))]
         for t in (0,1):
             if not i:
-                assert max(map(abs,bern([(1+2*j*t)*x for j,x in enumerate(p)],M)))<=Q(80,100)
+                assert max(map(abs,bern([(1+2*j*t)*x for j,x in enumerate(p)],M)))<=deriv[0]
             q=[(3+2*j*t)*x for j,x in enumerate(p)]
             f=[0]+[sum(16*q[h]*q[j-h] for h in range(len(q)) if 0<=j-h<len(q)) for j in range(2*len(q)-1)]
-            assert max(bern(f,M))<=(8 if not i else 6)**2
-    n=30
+            assert max(bern(f,M))<=deriv[i+1]**2
+    assert n>k
     tail=0
     mat=[0]*(n+k)
     for d in range(k):
@@ -74,7 +74,7 @@ def radial(k):
                 mat[i]+=add*(10 if i==1 else 1)
                 mat[j]+=add*(Q(1,10) if i==1 else 1)
     assert cap+tail<=(bound-cap)*(2*n-1)
-    assert mat[1]<4 and all(mat[i]<(2*i-1)*bound for i in range(2,n))
+    assert mat[1]<first and all(mat[i]<(2*i-1)*bound for i in range(2,n))
     return max(mat[i]/(2*i-1) for i in range(2,n))
 
 def kernel():

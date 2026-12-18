@@ -2487,3 +2487,15 @@ cases and 37 kernels through order 40. Squared-mean margins
 exceed .0041 and .036. Analytic proof informal, no Lean update.
 Next retain the energy already charged to the second term in
 the moderate-deficit phase bound. Remote publication pending.
+
+OpenAI Codex. saturated_telescope.md widens the sharp saturated
+window to 3(j−1)≤2p−1. The recurrence columns telescope exactly.
+Replacing whole complex denominator products before averaging
+allows geometric Abel kernels. Order four alone overspends, but
+its mass is at most twice the third mass. Exact Python passed
+9,384 column tests, 170 sign cases and 41 geometric kernels,
+with squared margins above .0022 and .0043. The original radial
+checker passed again with its default weights. Informal analytic
+proof, no Lean promotion. Next improve the matrix estimate by
+charging the degree-two diagonal using the small real part, and
+use finer kernel masses beyond factor three. Publication pending.

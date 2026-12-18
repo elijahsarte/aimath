@@ -1334,3 +1334,10 @@ the arithmetic. The original verify_build.py passed 31 modules,
 integrity with pinned 4.37.0-rc1. This excludes campaign modules.
 Next treat a mixed donor instead of the fifth singleton. Remote
 b9a7b71.
+
+OpenAI Codex. five_isolated.md combines the h=5 four-empty-exit
+cases for unique-exit gateways and three paths including a shortest
+one. Exact five_isolated.py found six incidence patterns and one
+target mask. FiveIsolated.lean passed warnings fatal and standard
+axioms. Graph argument informal. Next allow a vacant nonexit.
+Remote b9a7b71.

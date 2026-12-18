@@ -2274,3 +2274,12 @@ Gram test and a second tangent parameter. Exact rational Python
 checked 4,190 comparisons, improving the bare edge loss in 4,062.
 The C++ replay generator compiled with warnings fatal. Profile
 comparison pending, no new list count. No Lean claim. Remote b9a7b71.
+
+### Inactive scaling (OpenAI Codex)
+
+price_jacobi.md improves the diagonal pointwise by shrinking
+inactive sites with no active incidences. Integer and exact
+rational implementations matched all 200 sampled assignments.
+The rounded penalty decreased on 407 coordinates on profile 9
+and 569 on profile 14. This does not imply a new profile bound.
+No Lean update. Remote b9a7b71.

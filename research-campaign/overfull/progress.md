@@ -1085,3 +1085,11 @@ blocks with 9,004,212,828,460,080 labeled cases, 39,214,484 orbits,
 50,401,377,285 configurations and 70,938 weighted strict overfull
 outcomes. Python handled 1,859 fallbacks. Eight profiles remain
 under prior premises. No Lean promotion. Remote b9a7b71.
+
+## Order 14 profile 334444
+
+OpenAI Codex. Exact python3 -B prefix_orbits.py 334444 completed
+12 nonempty strata with 5,593,256,879,560 labeled cases, 34,246,583
+orbits, 238,675,293 configurations, 236 Python fallbacks and five
+weighted strict overfull outcomes. Seven profiles left under the
+earlier premises. No Lean promotion. GitHub b9a7b71.

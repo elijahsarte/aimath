@@ -2016,3 +2016,13 @@ Python checked 900 identities on integral synthetic Gram controls,
 100 perturbed margins and two elimination cases. The integer audit
 passed again. No Lean or profile result. Next retain unprojected
 products using shared undirected edge variables. Publication pending.
+
+### Both full off-diagonal Gram systems (OpenAI Codex)
+
+slot_gram.md adds --gram and appends all signed pair products to
+the shared ternary edge system. Python checked 4,094 packed vectors,
+300 two-axis integral Gram controls and 300 altered degrees. Of the
+altered degrees 198 survive the ternary filter alone. Earlier ternary
+audit passed. No real list count or Lean update. Next lift the pair
+equations to modulo four using the fixed positive counts. Publication
+pending.

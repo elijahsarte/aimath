@@ -64,7 +64,7 @@ def support(groups,edges):
     keep=visit(0,len(groups),base)
     return tuple(keep)if all(keep)else None
 
-def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None):
+def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None,labels=None):
     n,m=len(left),len(right)
     offset=n*m
     groups=[]
@@ -85,6 +85,7 @@ def system(left,right,degree,walk,other_degree,other_walk,limL=None,limR=None):
             if bounds is not None and (not any(bounds[i,x][1]>>j&1 for x in rows[i])
                                        or not any(bounds[j,x][1]>>i&1 for x in rows[j])):
                 continue
+            if labels is not None:labels.append((side,i,j))
             edges.append(plus(shift(U[i],starts[j]),shift(U[j],starts[i])))
         offset+=width*len(rows)
     return groups,edges

@@ -2371,3 +2371,16 @@ Exact Python passed 33 rational 80×80 positive definite matrices,
 no Lean. Together this yields the saturated fourth row at p≥3.
 Remaining p=2 has a smaller multiplier margin. Next study that
 obstruction or higher saturated rows. Publication pending.
+
+### Signed saturated window (OpenAI Codex)
+
+saturated_signed.md lowers the linear-window factor from 39 to 18.
+Thus 18(j−1)≤2p−1 suffices for the sharp saturated row p+j,
+with equality only at Koebe powers. Retain alternating moment signs
+after inversion and absorb the third and fourth real terms together.
+Exact Python rational bounds passed with squared-ratio margin
+above .0176 times the first deficit. Informal proof. At p=2 the
+quartic transfer from the preceding valence-three argument fails
+at the radial multiplier endpoint, so this route instead improves
+the general window. Next sharpen intermediate moments by comparing
+their high tails. GitHub publication pending.

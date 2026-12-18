@@ -32,6 +32,7 @@ def outer(p):
     for c,v in sorted(floors.items(),key=lambda z:z[1])[:6]:
         print('floor',tuple(map(str,c)),float(v),flush=True)
     assert min(floors.values())>LEVEL
+    return min(floors.values())
 
 
 def check():

@@ -2455,3 +2455,11 @@ Python. The comparison proof is informal. No Lean update.
 Fresh joint replay of .452 passed with all 991 rational interior
 prices, 38 shifted arcs and 32 exterior rectangles. Next tighten
 the angular strip. GitHub pending after 4f79cec.
+
+OpenAI Codex. Exact conditional .45201 component checks passed
+at split .4520671618. Fresh interior, 38 shifted arcs and
+32 rectangles plus two final cell updates in inverse_edge_sweep.md.
+Interior alone passes .45205. At .45208 four more sweeps leave
+one weak cell. Next increase the split using opposite circles
+to address the two exterior panels at t≥2/5. No Lean update.
+Publication pending after 4f79cec.

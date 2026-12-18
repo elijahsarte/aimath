@@ -2499,3 +2499,13 @@ checker passed again with its default weights. Informal analytic
 proof, no Lean promotion. Next improve the matrix estimate by
 charging the degree-two diagonal using the small real part, and
 use finer kernel masses beyond factor three. Publication pending.
+
+OpenAI Codex. saturated_prefix.md advances to 23(j−1)≤8(2p−1).
+The extra Hardy prefix savings bound the diagonal of degree two
+in the geometric kernels. A uniform price at order four still
+fails, so enclose all seven leading Abel masses together. Exact
+Python passed 150 sign cases, 45 kernels and 574 rational mass
+boxes (the latter rerun with an explicit rational type check).
+Squared margins above .0043 and .0056. Analytic proof informal,
+no Lean promotion. Next retain more Hardy prefixes or derive
+a noncentral area inequality for displaced zeros. Publication pending.

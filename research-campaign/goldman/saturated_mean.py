@@ -41,7 +41,7 @@ def direct():
 
 def radial(k,v=v,M=M,cap=Q(63,100),bound=Q(81,100),neg=Q(21,100),
            limits=(Q(39,100),Q(30,100),Q(31,100)),
-           deriv=(Q(80,100),8,6),n=30,first=4,geometric=False):
+           deriv=(Q(80,100),8,6),n=30,first=4,geometric=False,slope=0):
     w=[0]+[sum((-1)**a*comb(j+a-2,2*a-2)*(1 if geometric else j)*v**(j-1)/2/a for j in range(max(2,a),k+1)) for a in range(1,k+1)]
     p=[0]+[w[a]*a for a in range(2,k+1)]
     for limit in (cap,*limits):
@@ -73,6 +73,13 @@ def radial(k,v=v,M=M,cap=Q(63,100),bound=Q(81,100),neg=Q(21,100),
                 add=abs(z)+abs(b)
                 mat[i]+=add*(10 if i==1 else 1)
                 mat[j]+=add*(Q(1,10) if i==1 else 1)
+    if slope:
+        assert slope>0 and M>=4
+        p=[0]+[w[a]*a for a in range(2,k+1)]
+        p[0]+=slope*M
+        p[1]-=slope
+        assert max(bern(p,M))<=cap
+        mat[2]-=2*slope*(M-Q(3,2))*4/6
     assert cap+tail<=(bound-cap)*(2*n-1)
     assert mat[1]<first and all(mat[i]<(2*i-1)*bound for i in range(2,n))
     return max(mat[i]/(2*i-1) for i in range(2,n))

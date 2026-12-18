@@ -44,7 +44,7 @@ def top(R,X):
     assert save>0 and (cap-1-R*R-save*D*t0*t0)/(4*R*R)<t0
     return t0
 
-def modulus(R,signed):
+def modulus(R,signed,u=u):
     m=R-Q(36,100)*root(1-R*R)
     for i in range(6):
         w=u/m
@@ -57,7 +57,7 @@ def modulus(R,signed):
             return m
         m=Q(int(10**6*(R-diff)),10**6)
 
-def norms(v,phase=False):
+def norms(v,phase=False,u=u,B=B):
     return 4*B*v*v/3+sum((l-(l-1)*u)*v**(2*l-2)*(l-1 if phase else 1)**2/(2*l-1) for l in range(3,8))+Q(128,15)*v**14*(49 if phase else 1)
 
 def tail(v):

@@ -2218,3 +2218,13 @@ No Lean claim. Remote b9a7b71.
 
 price_vector_cross.py verified that 503 passes energy. The joint
 upper bound is now 2,090 lists.
+
+### Reconditioning on candidate edges (OpenAI Codex)
+
+price_condition.md excludes each pair failing the repriced Gram
+tests with that pair made fixed. The independent colored oracle
+retained 2,038 optimal assignments and rejected 379 smaller budgets.
+The profile 14 Python/C++ replay eliminated 106 whole lists, leaving
+2,216 before energy. Next restrict all star domains to the allowed
+edges and require an actual graph on the support. No Lean claim.
+Remote b9a7b71.

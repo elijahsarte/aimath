@@ -117,7 +117,14 @@ def allows(cols,isolated,signs,t,x,target,req,edge_target=None):
                     if len(context)>3:
                         from slot_joint import joint
                         base,leaf,D,central,*paired=context[3]
-                        if not joint(exc,base,leaf,extra,masks,D,demand,central,*paired):continue
+                        args=(exc,base,leaf,extra,masks,D,demand,central)
+                        if len(paired)==2:
+                            from slot_paired_norm import goal
+                            pair,A=paired
+                            targets=tuple(t for t in targets if (p:=goal(extra,A,t)) is not None
+                                          and joint(*args,pair,p))
+                            if not targets:continue
+                        elif not joint(*args,*paired):continue
                 paid=sum(z*z for z in fixed)
                 budget=tuple(z-paid for z in targets if z>=paid)
                 if not budget:continue

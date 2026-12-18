@@ -3,21 +3,24 @@ from functools import lru_cache
 from stub_exact import allocate,digits
 
 @lru_cache(4096)
-def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None):
+def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None,price=None):
     from ordinary_row import extend
     if demand is None:return False
     if paired is not None:
         from slot_paired import columns,row,complete
         cols=columns(exc,*paired)
+    if price is not None:
+        from slot_paired_norm import weighted
+        assert paired is not None
     lo,hi=extra[-2:]
     records=tuple(sorted(((d,a,h) for d,rows in enumerate((lo,hi)) for a,h in rows),
                          key=lambda r:(-sum(digits(r[1])),r[0],r[1],-r[2])))
     budget=(tuple(leaf),tuple(a-b for a,b in zip(base,leaf)))
     @lru_cache(4096)
-    def visit(k,free,budget,need,walk,last,rows):
+    def visit(k,free,budget,need,walk,last,rows,cost):
         if k==len(records):
             return (not free and not any(any(r)for r in budget+need+walk) and
-                    (paired is None or complete(rows)))
+                    (paired is None or (complete(rows)if cost is None else weighted(rows,cost))))
         d,a,h=records[k]
         for group in allocate(exc,a):
             r=list(budget[d])
@@ -39,12 +42,17 @@ def joint(exc,base,leaf,extra,masks,D,demand,central=None,paired=None):
                 else:
                     lower=m if k+1<len(records) and records[k+1]==records[k] else 0
                     pending=rows
+                    amount=cost
                     if paired is not None:
                         new=row(exc,cols,1+2*d,h,m,group)
                         if new is None:continue
+                        if cost is not None:
+                            amount-=h*sum(extra[0][i]for i in group)
+                            if amount<0:continue
+                            new+=(h,)
                         pending=tuple(sorted(rows+(new,)))
-                    if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending):return True
+                    if visit(k+1,free[:pos]+free[pos+1:],cap,tuple(nxt),left,lower,pending,amount):return True
         return False
-    ok=visit(0,tuple(sorted(masks)),budget,D,demand,0,())
+    ok=visit(0,tuple(sorted(masks)),budget,D,demand,0,(),price)
     visit.cache_clear()
     return ok

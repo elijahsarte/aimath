@@ -1899,3 +1899,14 @@ slot_joint_audit.py and slot_cross_audit.py passed again. Informal
 and Python only. No actual profile reduction claimed. Next force
 the norm on this same residual graph. The cutoff at 60dcc3e was
 published via b9a7b71. These changes are pending publication.
+
+### Coupled graph and second-walk norm (OpenAI Codex)
+
+slot_paired_norm.md and --paired-norm require a common A realization
+for ordinary margins, sign demands and the edge product corresponding
+to the norm used by B. Exact Python checks passed 612 positive and
+750 negative comparisons, including 184 strict rejections, plus
+600 norm decompositions and 15 joint prices. The paired, joint and
+cross audits passed again. Informal, no new Lean or profile result.
+Next compare actual profile prefixes with the older energy test.
+Publication pending.

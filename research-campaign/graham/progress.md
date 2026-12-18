@@ -1311,3 +1311,9 @@ patterns under the specified route hypotheses. Exact Python
 five_mixed.py visited 3,304 states and five_network.py passed again.
 Two residuals both have A,A,B,B,C,CD. Failure forces binary T.
 Graph reduction informal. Remote b9a7b71.
+
+OpenAI Codex. The two five_mixed.md residuals close by returning
+through C and using the singleton source spare. five_return.py
+passed both, and five_network.py and five_mixed.py replayed all
+927 route patterns unchanged. Graph proof informal. Next cases
+include fewer active exits and near claims. Remote b9a7b71.

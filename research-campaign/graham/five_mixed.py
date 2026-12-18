@@ -2,11 +2,11 @@
 from five_network import route,cache,Counter,product,combinations,combinations_with_replacement
 from itertools import permutations
 
-def resolve(direct,rows):
+def resolve(direct,rows,transit=False):
     @cache
     def visit(p):
         for goals in combinations(range(4),2):
-            taken=route(rows,p,goals,direct)
+            taken=route(rows,p,goals,direct,transit)
             if taken is None:continue
             for x,y in combinations(taken,2):
                 q=tuple(min(x,y) if z in (x,y) else z for z in p)

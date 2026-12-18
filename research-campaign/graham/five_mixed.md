@@ -45,3 +45,22 @@ for price eight. Thus failure forces the opposite layer to be
 exactly the odd test and T binary with seven holes. They include
 r and the exits of A,B by vertical transfer. This is a starting
 point for the residual cases. No Lean promotion.
+
+## Both residuals close through an unused gateway
+
+OpenAI Codex. The CD donor can use C's spare to send a unit
+back to the C donor. More explicitly let x be the C source,
+z the CD source, and u,v the distinct far intermediates of x
+to A,B. Send x's pair to u and then to A. Send z's pair to C,
+use the spare there to reach x, use x's remaining spare to
+reach v, and use its spare to reach B. Neither u nor v equals x.
+The four direct tokens give two additional units at each of
+A,B. Each now has four including its spare. No transit site
+needs a second spare, even if it is another donor's source.
+
+Exact five_return.py also finds a flow without branching for
+both residuals after allowing unused gateways as unit transit
+sites. The earlier restricted-network replays give unchanged
+counts. Together these computations cover every profile under
+the hypotheses at the start of this note. The lemma remains
+informal, with no requirement on the graph beyond those stated.

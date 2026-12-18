@@ -3,7 +3,7 @@ from itertools import combinations,combinations_with_replacement,product
 from collections import Counter
 from functools import cache
 
-def route(rows,p,goals,direct=None):
+def route(rows,p,goals,direct=None,transit=False):
     cap={}
     def edge(a,b,n):
         cap.setdefault(a,{})[b]=n
@@ -23,6 +23,14 @@ def route(rows,p,goals,direct=None):
             for t in direct[i]:edge(a+20,40+t,6)
         else:
             edge(a+20,40+rows[i],6)
+    if transit:
+        for j in range(4):
+            if j in goals:continue
+            # Unused gateways may spend their one spare returning to a far site.
+            edge(40+j,50+j,1)
+            for y in set(p):
+                if 40+j in cap.get(y+20,{}):
+                    edge(50+j,y,6)
     for j in goals:edge(40+j,70,3)
     for _ in range(6):
         parent={60:None}

@@ -2036,3 +2036,13 @@ degree perturbations, and three pivot checks. Ternary and Gram
 audits passed again. No list count or Lean claim. Next retain
 products of pairs of site choices across the two orientations.
 Publication pending.
+
+### Residual prices counted on profile 14 lists (OpenAI Codex)
+
+price_energy.md intersects the pricing and corner test domains.
+Exact Python and C++ replays found 1,368 of 3,871 lists with no
+unexcluded fixed assignment. At most 2,503 remain before intersection
+with the earlier 3,424 energy survivors. This repurposes an existing
+assignment screen. No Lean result. Next count the intersection
+and strengthen the price by rescaling active coordinates. Publication
+pending.

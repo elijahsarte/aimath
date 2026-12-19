@@ -1509,3 +1509,9 @@ by a three-blocker lift. Exact five_two_empty.py checked
 four count cases, 3125 receipt assignments and eight paired
 lift budgets. Graph claims informal. Next six Z-only tokens.
 Last Graham publication a09eba1.
+
+five_two_six.md resolves the last six Z-only case at two
+empty exits by separating access to Y through W or Z and
+choosing the base occupied blocker accordingly. Exact
+five_two_six.py passed 14 local budgets. Informal graph
+lifting. Next fewer exits at h=5. Remote da87044.

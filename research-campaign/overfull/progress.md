@@ -1253,3 +1253,10 @@ graphs by explicit matching partitions. eight_ports.md gives
 a necessary and sufficient distinct-color test for matching
 cuts of size up to five between seven-vertex shores. Informal
 coverage. Next remove the matching condition. Remote b153289.
+
+seven_ports.py verifies all 167270 maximal assignments with
+repeated cut endpoints, giving an exact distinct-color test.
+apex_fill.md proves an informal even-order saturation lemma
+for arbitrary k. Four scalar steps passed pinned Lean with
+standard axioms. Next allow repeated colors across a cut.
+Last confirmed remote d1dae9b.

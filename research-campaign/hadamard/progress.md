@@ -2534,3 +2534,11 @@ raising the conditional six-triangle count from 651 to 872 on
 profile 9 and from 3804 to 3806 for the light profile 14 test.
 No Lean claim. Next refine the four-cycle lower bounds using
 actual candidate endpoint sets. Last Hadamard commit 058c7fb.
+
+OpenAI Codex. triangle_wedge_set.py passed all 20411 records.
+Counting unavoidable common neighbors over subsets of middle
+types raises the profile 9 conditional six-triangle count from
+872 to 1911 with the projected residual bound. No increase on
+profile 14. Informal proof, exact Python. Next tighten the upper
+spectral endpoint from the neighbor lists. Last Hadamard
+publication 8b2a0e0.

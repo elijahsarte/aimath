@@ -1627,3 +1627,15 @@ passed 65 four-exit masks, 69 three-exit masks, one claim
 and 74 blocker tests. Informal graph argument only. Next
 audit the three-hole and higher-hole dependencies of the
 packing hypothesis. Last confirmed campaign remote 3724495.
+
+OpenAI Codex. prism_selected.md assembles the conditional prism
+result for n-sufficient graphs at roots of eccentricity at most
+three, with one assigned exit per gateway and a three-path packing
+including the direct path at each single-gateway far source.
+Truncating at the first exit pair clarifies both three-pair tests
+in six_cut.md and six_ordinary.md. Informal graph proof dependent
+on the earlier reductions. Exact prism_selected.py passed 15
+receipt budgets, four saturation orders and ten small obstruction
+counts plus both earlier cut checks. No new Lean graph claim.
+Next investigate whether the coherent assignment can be dropped.
+Last confirmed Graham publication 520a687.

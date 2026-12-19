@@ -1327,3 +1327,13 @@ result now covers cuts through six. The separate dense_apex.py
 that result through 13. Exact computation with informal coverage.
 Next seek a smaller partition family and star constructions.
 Last confirmed remote 0c67780.
+
+OpenAI Codex. zero_split.md covers odd n tips with n colors
+and full apex when r zero-port tips form a clique with at most
+one nonneighbor each among the remaining tips, which miss at
+most r internal edges. Counting omitted colors pays all parity
+losses in the detachment. Informal graph proof relying on the
+previous core results. Exact Python verified 145696 budgets
+and 19866 load vectors. ZeroSplit.lean passed the pinned strict
+check for four arithmetic lemmas only. Next allow repeated
+omissions when the core misses more edges. Remote e40b2fd.

@@ -1190,3 +1190,9 @@ premises, with 33 of 34 covered. The queued process did not
 start on its own after interruption. A fresh prefix_orbits.py
 34444 is running into .git/over26-five.log. No Lean change.
 Last verified remote e65fe4a.
+
+OpenAI Codex. five_ledger.py verified the first two PASS rows in
+over26-five.log against an independent Burnside enumeration of
+all seven strata. 84416858 of 368825278 orbits recorded. The
+remaining strata 2–6 are pending. Only prefix_orbits.py 34444
+checks the colorings and strict witnesses. Remote e309790.

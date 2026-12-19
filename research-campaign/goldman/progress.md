@@ -2685,3 +2685,10 @@ norms in both factorial and comparison row weights. Recovered
 star_power_large.py and extended exact tests to the weighted
 norm. Passed 148 columns at three weights and 402 ratio pairs.
 Large-row tail remains open. Informal proof. Remote d61b015.
+
+OpenAI Codex. star_absorb.md reduces large-row comparison to a
+one-sided saddle loss with no exponential factor in d. Conditional
+on the earlier analytic hypotheses. Exact star_absorb.py checked
+152 signed columns and 1200 scalar cases. Next audit the saddle
+loss uniformly when v tends to zero slowly. No Lean change.
+Last verified remote e309790.

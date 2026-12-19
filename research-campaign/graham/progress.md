@@ -1594,3 +1594,13 @@ Exact four_balanced.py passed three balanced profiles, 18
 removals, two relay checks, six doubled-column cases and
 144 relay swaps. Next exactly three common offers with
 mixed donors. Previous Graham publication ddd5a97.
+
+OpenAI Codex. four_mixed.md closes the 22 remaining mixed
+profiles at h=4. Reverse receipts through singleton sources
+give a symbolic test with 1452 label pairs. Six profiles need
+further arguments, five by forced adjacency at BC holes and
+one by a base experiment. Exact four_mixed.py also checked
+66 final relay assignments. This completes the informal
+four-hole analysis under the packed-path hypotheses, subject
+to audit. No Lean graph claim. Next audit and consolidate
+the four-hole case. Last Graham publication 98bf659.

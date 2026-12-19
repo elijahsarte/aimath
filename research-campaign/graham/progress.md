@@ -1515,3 +1515,11 @@ empty exits by separating access to Y through W or Z and
 choosing the base occupied blocker accordingly. Exact
 five_two_six.py passed 14 local budgets. Informal graph
 lifting. Next fewer exits at h=5. Remote da87044.
+
+five_low.md excludes zero or one empty exits for h=5
+under the three-packed-path and unique-exit hypotheses.
+The graph argument remains informal. Exact five_low.py
+passed 210 capacity, 72 packing, 3 terminal and 20 split
+checks. Pinned Init Lean with warnings fatal passed three
+scalar implications in FiveLow.lean with standard axioms.
+Next h=4 with three disjoint short routes. Remote 18a3c87.

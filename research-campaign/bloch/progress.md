@@ -2631,3 +2631,14 @@ auxiliary lemmas. The global argument remains informal. Next
 raise the threshold by repricing symmetric eastern samples and
 rechecking the other 17 panels and interior residuals. Last
 confirmed Bloch remote fad7737.
+
+OpenAI Codex. Conditional global comparison .45267 via
+inverse_contact_five.md. Five symmetric samples give 90 eastern
+leaves. The 991 validated prices cover 819 interior cells by
+ordinary interpolation and nine by contact comparison at .452685.
+The remaining seventeen exterior panels also pass .452685 as
+two rectangles with nine and one contact leaves. Exact Python
+component checks on the earlier validated tables. Informal
+analytic argument, no new Lean result. At .452671 one eastern
+box near (.3997,.957) remains unresolved. Next reprice nearby
+asymmetric nodes. Last confirmed campaign remote 520a687.

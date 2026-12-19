@@ -2723,3 +2723,10 @@ proof. Exact star_uniform_energy.py passed 17136 monomial
 trace cases and 860 variations through order 40. No Lean change.
 Next track the gain through the annular comparison. Remote
 publication coordinated separately.
+
+OpenAI Codex. star_even_log.md uses the even part of log B on
+the annulus, obtaining positive-radius reference price
+Cθ²((1−v)²+1/p) instead of Cpθ². Informal conditional proof.
+star_even_log.py passed 358 Laurent and moment checks exactly.
+No Lean changes. Next optimize the admissible defect exponent.
+Publication coordinated separately.

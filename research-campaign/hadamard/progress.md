@@ -2460,3 +2460,11 @@ all 99901 completions and 32 direct determinant tests. This
 addresses the earlier cutoff defect independently of the revised
 inequality. The conditional six-triangle conclusion stands.
 Last confirmed remote 9055b7a.
+
+OpenAI Codex. cell_min.py and cell_burn.py check profile 14
+before pricing. The exact minimum over adaptive pivot choices
+is 42181638271 outputs versus 42181655863 previously. Even
+removing every duplicate under within-cell permutations leaves
+41412618328 orbits. This approach alone saves less than 2%.
+Informal coverage, exact Python. Next profile 9 and methods
+using determinant restrictions during recursion. Remote 57c715d.

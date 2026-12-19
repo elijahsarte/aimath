@@ -1558,3 +1558,12 @@ two common-gateway donors instead allows a reverse path to
 the outside donor. Exact four_almost.py passed 590 incidence
 cases and eight local arithmetic cases. No Lean promotion.
 Next three common offers. Prior Graham publication f1e65fb.
+
+OpenAI Codex. four_triangle.md handles h=4 direct profile
+A,A,A,B,C of singletons with arbitrary packed gateways.
+A bypass forces every A source empty in T. Outside donor
+transfers force A itself empty, concentrating all three at
+one hole. Informal graph argument. Exact four_triangle.py
+checked 2669 removal, 701 depleted relay and four blocker
+cases. Next missing third column or mixed donors. Previous
+Graham publication faac858.

@@ -1275,3 +1275,11 @@ cut with no strict odd set permits a coloring with at most
 one repeated cut color, of multiplicity at most three. Informal
 proof with exact Python witnesses. Next drop minimum degree
 and handle smaller cuts. Remote 632f840.
+
+port_shape.md classifies violations for odd k on shores of
+size k+2. For k=5, minimum degree three, all 7+7 cuts of
+size ≤5 are covered under odd-set inequalities. PortShape.lean
+passed six scalar implications, not the graph theorem.
+repeat_sharp.py verified an unrestricted counterexample to
+one repeat, including 8192 odd sets. Next include paired
+repeats in small-cut enumeration. Remote 700060b.

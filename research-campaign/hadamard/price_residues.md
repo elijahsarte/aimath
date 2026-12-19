@@ -22,3 +22,10 @@ use the factored exact determinant. All fixed-part counts match
 the separate Bareiss run, and no square survives. Run python3
 -B price_residues.py. Computational checks, informal correctness
 argument. The modular shortcut changes no earlier audit path.
+
+At 9.676 on profile 9 the same test returned no square.
+The fixed-part counts for n=0,2,4,6,8,10 are respectively
+37289,2799,242,24,3,1. The bracket decided 323 nodes positively
+and 303695 negatively. Only eleven of 37289 full leaves lacked
+a modular exclusion, and their direct determinants were all
+nonsquares. This raises the conditional profile 9 floor to 9.676.

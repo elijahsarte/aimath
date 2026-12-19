@@ -39,3 +39,4 @@ if __name__=='__main__':
     assert not test((0,4,3,14),9672500,True)
     assert not test((1,3,2,15),9701300,True)
     assert not test((1,3,2,15),9706000)
+    assert not test((0,4,3,14),9676000)

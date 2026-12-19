@@ -1529,3 +1529,14 @@ hypotheses, zero or one empty exit is excluded informally.
 Exact four_low.py checked 16 capacity cases and 466 local
 target stocks including five relay cases. Next two empty exits.
 Last confirmed remote e7229bc.
+
+OpenAI Codex. four_two.md gives an informal solution at h=4
+with two vacant exits, under the three short packed paths
+including the direct one and unique-exit assumptions. A bypass
+in the target layer uses a shared gateway in reverse to supply
+the prefix even when the selected source has just one token.
+Six-hole base experiments handle the two extreme counts of
+singletons. Exact four_two.py passed 11 direct profiles, 60
+relay cases, 24 exit, 6 endpoint, 5 vertical and 10 base
+checks. No Lean claim on the graph argument. Next three
+vacant exits, then audit. Last Graham remote 5c686b8.

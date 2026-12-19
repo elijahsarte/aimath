@@ -1236,3 +1236,8 @@ certify the scalar cut classification. Last remote a03aecb.
 SevenCut.lean passed pinned Lean with warnings fatal and standard
 axioms only. This verifies the arithmetic implications classify
 and twoCut. Graph premises remain informal. Remote 572515d.
+
+seven_core.py verified all 23604 fifteen-edge cases and 70560
+single-edge deletions from sixteen-edge cores. seven_core.md
+extends to fewer edges by saturation. Next study extension
+across the cut. Remote 5b5e02d.

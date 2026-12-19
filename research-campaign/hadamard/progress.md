@@ -2474,3 +2474,10 @@ and Burnside checks, with 38711039080 adaptive outputs and
 38444872890 within-cell orbits. Optimizing the order saves only
 5736 leaves. Next combine cycle counts and spectral tests for
 five triangles at profile 9. Last confirmed remote b48aedc.
+
+OpenAI Codex. Exact price_residues.py tests excluded every
+square through 9.677 and 9.708 on profiles 9 and 14 respectively.
+The terminal counts were unchanged despite additional Schur
+decisions. These are conditional spectral bounds with informal
+coverage. Next identify whole intervals of constant counts by
+certifying a lower bound on every pruned subtree. Remote 55d5d7c.

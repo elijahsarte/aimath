@@ -1649,3 +1649,15 @@ but fails global coherence. Exact prism_local.py verifies
 proof with dependencies from prism_selected.md. Next seek
 selection only on conflicting offers. Last Graham checkpoint
 2a5bf29.
+
+OpenAI Codex. prism_broad.md drops joint exit selection at
+single-gateway sites whose gateway has at least five exits.
+A direct receipt at that vacant gateway rules out competing
+horizontal offers. The remaining three empty exits force
+coherence by their direct gateway choices. A 30-vertex
+n-sufficient example fails even two-site joint selection.
+Informal proof under earlier reductions. Exact prism_broad.py
+passed seven incidence patterns, eight choices, twelve links
+and five pair budgets. No Lean claim. Next handle gateways
+with four exits in the all-exits-vacant branch. Last Graham
+publication b6ff2f6.

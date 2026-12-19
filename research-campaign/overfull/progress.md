@@ -1247,3 +1247,9 @@ subgraphs of the 1055 strict configurations, conditional on
 the shore classification. Exact seven_join.py checks 139256
 palette pairs. Next generalize palette matching beyond cuts
 of size two. Last remote c757ff5.
+
+eight_ports.py certified 5908 sorted-degree maximal eight-vertex
+graphs by explicit matching partitions. eight_ports.md gives
+a necessary and sufficient distinct-color test for matching
+cuts of size up to five between seven-vertex shores. Informal
+coverage. Next remove the matching condition. Remote b153289.

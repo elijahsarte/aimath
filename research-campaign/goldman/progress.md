@@ -2894,3 +2894,11 @@ suffice. Exact separated_four.py verified 117 cells, 898
 Bernstein leaves and eight endpoint comparisons. Informal
 proof only. Next exploit the shape of the image of the
 reciprocal map. Last observed publication fa39279.
+
+OpenAI Codex. separated_radial.md combines a normalized omitted
+value estimate with the area theorem at two radii. The informal
+all-row conclusion reaches deg P≤floor(.47p) at p≥34000.
+Exact Python checked seven contours, fourteen endpoint tests
+and 1012 Bernstein leaves. No new Lean result. Next sharpen
+the disk bound via additional exterior constraints and examine
+the barrier near half the degree. Last confirmed remote 9c116f1.

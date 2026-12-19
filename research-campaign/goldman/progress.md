@@ -2796,3 +2796,12 @@ bound use only propext, Classical.choice and Quot.sound. This
 formalizes the scalar matching lemma of hook_covariance.md,
 leaving the complex analytic argument and enumeration outside
 Lean. Last observed remote 45ae1af.
+
+OpenAI Codex. hook_valent.md applies the optimal criterion to
+an exactly p-valent analytic family g^p+a g^k for p≥10 and
+p/3≤k≤2p/3. The univalent g is a Koebe perturbation with a
+positive analytic tail under a derivative budget. A complex
+annulus of a is allowed. Strict all-row bounds are informal.
+hook_valent.py passed six general polynomial comparisons,
+twelve small degrees and 919 additional exact tests. Next
+allow complex perturbation tails. Last observed remote 1de9e9f.

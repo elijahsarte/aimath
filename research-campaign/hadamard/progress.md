@@ -2341,3 +2341,13 @@ price_nearest.py passed the exact profile 14 replay and removed
 finds 25 of those outside recursive cuts and 21 which survive the
 energy test, giving a joint bound of 1,892 lists. No Lean update.
 Next seek a sharp full spectral bound. Remote b9a7b71.
+
+### A full spectral bound (OpenAI Codex)
+
+price_spectral.md gives a uniform floor n+1−4Δ above the edge
+threshold M≥Δ(n−4Δ), sharp for binary order 23 at 28–30 edges.
+Shifting a weighted adjacency estimate strengthens T>9.39I for
+the conditioned profiles 9 and 14. Rational price_spectral.py
+passed both degree encodings, margins and three sharp controls.
+No Lean promotion. Next derive uniform inverse residual bounds.
+Remote b9a7b71.

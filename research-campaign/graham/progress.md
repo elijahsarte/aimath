@@ -1397,3 +1397,11 @@ orders. SixVacant.lean passed targeted Lean 4.37.0-rc1, warnings
 fatal and standard axioms only for four scalar lemmas. Audit
 the graph argument independently. Next extend to five Z-only
 donors and one live donor. Last confirmed remote 5a7bfc2.
+
+OpenAI Codex. five_concentrate.md extends the informal base
+experiment to five Z-only donors via an indirect receipt from
+the sixth. FiveConcentrate.lean passed four scalar lemmas on
+4.37.0-rc1 with warnings fatal and only standard axioms. Exact
+five_concentrate.py checked six stock cases, 144 relative relay
+position tests and 3125 receipt assignments. Next four Z-only
+donors with separated live offers. Last verified remote cd5ec19.

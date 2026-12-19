@@ -2814,3 +2814,11 @@ sum. Exact hook_complex.py passed six polynomial checks, 27
 small cases and 1733 ratios. General proof informal. Next
 allow intermediate powers in the outer polynomial. Last
 observed remote 7b02c08.
+
+OpenAI Codex. hook_outer.md allows all intermediate powers
+between g^k and g^p in the exactly p-valent family via s−1
+independent complex factors with explicit caps and a nonempty
+annulus for a. Informal strict all-row theorem. hook_outer.py
+passed 147 direct degree cases and six positive expansions.
+Next seek a denominator-independent condition on the inner
+univalent map. Last observed remote 7e9bcc0.

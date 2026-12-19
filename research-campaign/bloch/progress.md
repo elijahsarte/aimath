@@ -2687,3 +2687,10 @@ at 52/125. The exact component replay passed 61 ordinary and
 a box near (.39026,.98264). Next exploit the nearly antipodal
 contact pair in the midpoint estimate. No Lean promotion.
 Previous confirmed Bloch remote a33fe51.
+
+OpenAI Codex. inverse_contact_bridge.md adds the symmetric
+sample 1663/4000, yielding 84 ordinary and 32 integrated
+eastern leaves and a conditional global .452732. Exact Python
+component checks, informal analysis. The .452733 test leaves
+a box near (.38823,.96417). Next transfer these supports to
+neighboring symmetric samples. Last Bloch checkpoint f6b4984.

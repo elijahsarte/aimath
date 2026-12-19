@@ -2601,3 +2601,12 @@ recovered, with initial bridge sweeps still pending. Global remains
 conditional .45224453. Next exploit reflection at symmetric
 samples near (.418498,.95923). No Lean promotion. Last Bloch
 remote 8bf3f91.
+
+OpenAI Codex. Symmetry about the middle sampled ray reduces the
+dual problem to real coefficients after a rotation. The rational
+price at x=837/2000 exceeds .452662423446, and the eastern chord
+test passes .45265 on 67 retained leaves in inverse_contact_real.py.
+This is conditional and confined to the east. Next use further
+support exchange and symmetric samples. No Lean claim. The global
+comparison remains .45224453 pending interior replay. Last Bloch
+remote 7e9bcc0.

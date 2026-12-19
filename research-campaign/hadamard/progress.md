@@ -2430,3 +2430,9 @@ the earlier cubic counts. Next larger windows. Remote 9bd634d.
 graphs without a cubic remainder and only eleven requiring
 direct determinants. Exact integer computation with informal
 coverage. Remote 700060b.
+
+Profile 14 passes the exact residue screen through 9.707.
+triangle_ray.md derives record-conditional minima of 4 and 5
+triangles on profiles 9 and 14, with further restrictions at
+equality. Rational bounds checked by triangle_ray.py. Graph
+deduction informal. Next constrain degree mixing. Remote 18a3c87.

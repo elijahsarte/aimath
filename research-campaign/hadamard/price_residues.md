@@ -29,3 +29,7 @@ The fixed-part counts for n=0,2,4,6,8,10 are respectively
 and 303695 negatively. Only eleven of 37289 full leaves lacked
 a modular exclusion, and their direct determinants were all
 nonsquares. This raises the conditional profile 9 floor to 9.676.
+
+The 9.707 run on profile 14 found no square. Fixed-part counts
+were 40392,3074,271,28,4,1 in ascending even order. Exactly
+46 complete n=0 leaves needed direct determinant tests.

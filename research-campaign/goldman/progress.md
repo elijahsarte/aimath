@@ -2788,3 +2788,11 @@ and 459 rational examples violating a relaxed criterion.
 No valence claim on the examples or Lean certification of
 the criterion. Next seek a route from analytic valence to
 numerator control. Last observed remote 0d22250.
+
+OpenAI Codex. HookMatching.lean passed targeted Lean 4.37.0-rc1
+with -DwarningAsError=true against existing compiled dependencies.
+The contraction identity, squared norm induction and marked sum
+bound use only propext, Classical.choice and Quot.sound. This
+formalizes the scalar matching lemma of hook_covariance.md,
+leaving the complex analytic argument and enumeration outside
+Lean. Last observed remote 45ae1af.

@@ -2740,3 +2740,11 @@ out of the localization polynomial. Exact star_sqrt.py checks
 601 derivative and 2340 weight cases. No Lean promotion or
 effective threshold. Next audit the localization and terminal
 bounds independently. Last observed remote checkpoint 9bd634d.
+
+OpenAI Codex. missing_hook.md proves all Goodman rows informally
+for rational f with numerator degree ≤p−1, denominator degree
+≤2p and vanishing order ≥⌈p/3⌉, without a valence condition.
+The zero numerator coefficient allows one common correction
+to the hook transfer. Exact missing_hook.py passed 4978 monomial
+and 8417 weight checks. No Lean promotion. Next improve the
+order requirement through support concentration. Remote da87044.

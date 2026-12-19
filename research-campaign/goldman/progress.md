@@ -2869,3 +2869,12 @@ passed 200 cells with 764 Bernstein leaves, and the rational
 threshold checks. Informal analysis, no Lean promotion. Next
 try varying the power ratio and filters across coefficient
 cells. Last confirmed remote e533dd5.
+
+OpenAI Codex. separated_contours.md raises the degree slope
+for P(g)+b h^p to 11/25 at p≥10000. Integrate the individual
+residue summands on different contours while keeping the
+same cubic filter. Convexity leaves four endpoint estimates.
+Exact separated_contours.py checked 100 cells, 12 filters and
+453 Bernstein leaves. Informal analysis only. Next vary the
+degree ratio and further subdivide the input indices.
+Last confirmed remote 641ab33.

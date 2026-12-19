@@ -2580,3 +2580,13 @@ the new limiting floor above .452593361972. Using just the eastern
 focus file loses too much at height .95, so keep all three focused
 families. The interior replay remains independent. The conditional
 global comparison is still .45224453. Last confirmed remote a8a3da4.
+
+OpenAI Codex. inverse_contact_angles.py excludes minimizing contact
+triples with m<.45264 in the entire exterior, using weighted
+angular variance and a reflected sample ordering. Exact Python
+replay passed 49 retained leaves from 21 focused sample prices,
+plus the remaining 17 panel checks. The contact result cannot be
+used as a uniform interpolation price. The uniform exterior
+comparison remains .45259336. Global remains conditional at
+.45224453 pending interior recovery. No Lean claim. Next adapt
+this contact test to low interior cells. Last Bloch remote 3efecad.

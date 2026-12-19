@@ -2378,3 +2378,10 @@ price_spectral.md. No claim of graphical realizability or extra
 eliminations. Exact Python tests passed all 18 groups, including
 failure at the next thousandth for each relaxed group. Informal
 argument. Last remote b888d10.
+
+OpenAI Codex. price_extend.md encloses the optimal full-graph
+spectral floors for profiles 9 and 14 in (9.672241,9.672242]
+and (9.701081,9.701082]. Exact price_extend.py replay passed
+all 510 hub patterns with explicit upper witnesses. Graph
+coverage informal, no Lean change. Next test whether every
+minimizer has the observed component structure. Remote dd502a4.

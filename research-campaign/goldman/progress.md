@@ -2629,3 +2629,17 @@ modulus below 100/p. Exact star_outer.py verified 4,864 coefficient
 tests and 2,079 Blaschke comparisons. Informal argument, no Lean.
 Next make the near-zero calibration uniform on that scale.
 Publication pending.
+
+### One missing order, every row, no root restriction
+
+OpenAI Codex. star_one.md gives an informal theorem for every
+Goodman row at all sufficiently large p when the order at zero
+is at least p−1. The outer reduction confines a possible extra
+root to 100/p. The bounded rows have a signed derivative independent
+of the scaled root. Diverging rows use either the annular estimate
+or cancellation after subtracting the phase at the small saddle.
+Exact star_one.py passed 1,280 coefficient, 76,800 determinant
+and 960 derivative checks. Analytic proof awaits independent audit.
+No effective threshold or Lean promotion. Next examine order p−2
+and the interaction between its first two rescaled root moments.
+GitHub publication pending.

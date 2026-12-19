@@ -1540,3 +1540,12 @@ singletons. Exact four_two.py passed 11 direct profiles, 60
 relay cases, 24 exit, 6 endpoint, 5 vertical and 10 base
 checks. No Lean claim on the graph argument. Next three
 vacant exits, then audit. Last Graham remote 5c686b8.
+
+OpenAI Codex. four_universal.md treats h=4 with three vacant
+exits and all five far tokens seeing a common gateway, with
+at least one singleton. A six-hole base experiment now aligns
+its holes with the binary target layer, preserving both
+extra opposite-layer spares for the reverse route. Informal
+graph proof. Exact four_universal.py passed 82 local stock
+and transfer cases and 3 clean path counts. Next extend to
+four common offers. Previous Graham publication a8a3da4.

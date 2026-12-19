@@ -1604,3 +1604,15 @@ one by a base experiment. Exact four_mixed.py also checked
 four-hole analysis under the packed-path hypotheses, subject
 to audit. No Lean graph claim. Next audit and consolidate
 the four-hole case. Last Graham publication 98bf659.
+
+OpenAI Codex. four_audit.md consolidates the four-hole proof
+and weakens gateway uniqueness to a coherent choice of exits,
+retaining arbitrary edges in the base tests. The correction at
+a marked predecessor is explicit. Exact Python replay passed
+the nine previous local scripts and four_audit.py on 16807
+labeled masks and 120978 base target tests of a strict example.
+FourMixed.lean passed the pinned warning-fatal check with
+standard axioms for four statements about receipt arithmetic
+and tight blockers only. No Lean graph claim. Next inspect
+the five-hole assembly and its exit dependencies. Last Graham
+publication 1de9e9f.

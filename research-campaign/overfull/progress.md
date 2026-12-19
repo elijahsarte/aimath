@@ -1283,3 +1283,11 @@ passed six scalar implications, not the graph theorem.
 repeat_sharp.py verified an unrestricted counterexample to
 one repeat, including 8192 odd sets. Next include paired
 repeats in small-cut enumeration. Remote 700060b.
+
+OpenAI Codex. port_patterns.py and port_patterns.cpp passed 338894
+shore assignments and 135724 obstruction checks. For simple graphs
+on 14 vertices with maximum degree ≤5 and a 7+7 cut of size ≤5,
+the odd-set inequalities suffice for five-edge-colorability without
+a minimum degree assumption. Exact enumeration and informal coverage
+proof in port_patterns.md. Next consider six cut edges, where every
+palette repeats. Last confirmed remote 5c686b8.

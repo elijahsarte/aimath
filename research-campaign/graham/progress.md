@@ -1475,3 +1475,12 @@ ThreeSpread.lean passed pinned Lean with standard axioms for
 the relay, blocker count and reverse-choice implications only.
 Graph argument informal. Next concentrated three-Z case.
 Last remote cfa5df3.
+
+three_barrier.md treats three concentrated Z-only donors,
+a singleton in the doubled live column and exactly one spare
+between X and Z. Informal argument. three_barrier.py checked
+26 relay patterns and 8 stock balances. ThreeBarrier.lean
+passed pinned Lean with warnings fatal and standard axioms
+for three scalar implications. Next both X and Z occupied,
+then the profiles without a doubled-column singleton.
+Last confirmed remote 079668e.

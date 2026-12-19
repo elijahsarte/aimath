@@ -2496,3 +2496,12 @@ extra exact witnesses. Global comparison unchanged at conditional
 .45205. Fresh 991-price regeneration running after temporary
 storage reset. Next target higher interior cells and lower bands.
 No Lean claim. Remote b9a7b71.
+
+OpenAI Codex. The shifted comparison alone advances to .45209
+at vertical offset .0160886301. Real averaging on reflected
+diagonals and reoptimizing six support problems exclude the two
+remaining self-pairs. Exact inverse_edge_real.py passed all ten
+pairs in 32 intervals, with eleven real projection prices above
+.4582. The old inverse_edge_weighted.py replay reproduced both
+old failures. Graph-independent analytic argument informal.
+Next reoptimize cross pairs 269 and 490. Remote b9a7b71.

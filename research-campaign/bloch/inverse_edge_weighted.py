@@ -14,7 +14,7 @@ def combined(j,k,m,n):
     return m*a+n*b-err,m*lam+n*mu
 
 
-def table(p,l,t,off,ratios=((1,1),(1,2),(2,1)),depth=12):
+def table(p,l,t,off,ratios=((1,1),(1,2),(2,1)),depth=12,*,diagonal=None):
     assert __debug__ and all(c>t and 0<w<1 for c,w,_ in l)
     size=len(p)
     base=[price(p,j,t)+off*l[j][2] for j in range(size)]
@@ -26,6 +26,8 @@ def table(p,l,t,off,ratios=((1,1),(1,2),(2,1)),depth=12):
             a,b=combined(j,k,m,n) if j<=k else combined(k,j,n,m)
             value=a-b*(t-THRESHOLD)+off*(m*l[j][2]+n*l[k][2])
             out.append((value/n,Q(m,n)))
+        if diagonal is not None and j==k and j in diagonal:
+            out.append((2*(diagonal[j]+off*l[j][2]),Q(1)))
         return out
     def test(i,j):
         c,w,_=l[i]

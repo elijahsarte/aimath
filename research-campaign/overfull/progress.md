@@ -1370,3 +1370,13 @@ checked 200573 main budgets, 1281078 split updates and 6156
 sender tests. No new Lean claim. Next reduce the even-order
 cutoff, then study palettes smaller than the shore. This
 does not address tight-set interiors. Remote da53604.
+
+OpenAI Codex. even_small.md concludes the informal distinct
+port criterion at every k≥n, with no remaining shore order
+restriction. It strengthens the fan insertion at two detached
+tips by coloring one exceptional edge first. Exact Python
+and C++ finite witnesses cover orders one through six plus
+the matching and path cases at eight and ten. No Lean claim
+for the graph proof. In a minimal counterexample, any proper
+nontrivial tight odd set must therefore leave more than k
+vertices. Next study k=n−1. Last confirmed remote 641ab33.

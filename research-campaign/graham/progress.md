@@ -1549,3 +1549,12 @@ extra opposite-layer spares for the reverse route. Informal
 graph proof. Exact four_universal.py passed 82 local stock
 and transfer cases and 3 clean path counts. Next extend to
 four common offers. Previous Graham publication a8a3da4.
+
+OpenAI Codex. four_almost.md extends the informal h=4
+three-vacant-exit argument to four common offers, including
+a singleton only at the fifth donor. Two packed prefixes can
+share a relay and fail to supply a second arrival. Reserving
+two common-gateway donors instead allows a reverse path to
+the outside donor. Exact four_almost.py passed 590 incidence
+cases and eight local arithmetic cases. No Lean promotion.
+Next three common offers. Prior Graham publication f1e65fb.

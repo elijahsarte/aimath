@@ -1671,3 +1671,13 @@ swap and four direct offers. Exact prism_three_exits.py passed
 729 plain and 243 mixed lists. Informal proof. Next analyze
 two-exit gateways and noncoherent relay choices. The parent
 published prism_broad.md on research/five-codex.
+
+OpenAI Codex. prism_double_live.md drops simultaneous choices
+at h=4,5 in the presence of a singleton seeing an occupied
+gateway with two exits. Key case uses two vertical transfers
+from a repeated source and a packed route avoiding the common
+gateway. Exact prism_double_live.py passed 18 five-hole slot
+counts, 14 retained-offer counts, and two repeated-source
+budgets among the checks. Informal proof. Next vacant
+two-exit gateways. The preceding three-exit result is on
+research/five-codex.

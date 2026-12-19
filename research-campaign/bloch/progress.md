@@ -2590,3 +2590,14 @@ used as a uniform interpolation price. The uniform exterior
 comparison remains .45259336. Global remains conditional at
 .45224453 pending interior recovery. No Lean claim. Next adapt
 this contact test to low interior cells. Last Bloch remote 3efecad.
+
+OpenAI Codex. A support price on p″+p below 2.171830697223
+excludes exterior minimizing contacts below .452646 in
+inverse_contact_cap.py. Rational replay passed 46 retained
+leaves and 17 other panels. A separate exact chord comparison
+on the eastern rectangle passes .4526465 with 64 retained leaves.
+Both calculations are conditional. The 991 raw nodes have been
+recovered, with initial bridge sweeps still pending. Global remains
+conditional .45224453. Next exploit reflection at symmetric
+samples near (.418498,.95923). No Lean promotion. Last Bloch
+remote 8bf3f91.

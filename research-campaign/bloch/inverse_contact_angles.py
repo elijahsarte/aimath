@@ -44,11 +44,11 @@ def contact(c,s):
     flip=w*max(dist(1/r,twice(a)),dist(1/r,twice(b)))+u*max(dist(1/twice(x),f),dist(1/twice(x),g))
     return v*max(dist(p,lo),dist(p,hi))+min(base,flip)
 
-def lower(c,prices):
+def lower(c,prices,cap=K):
     from inverse_contact import loss
-    return max(S-loss(c[1],c[2]),max(v-2*K*contact(c,k) for k,v in prices.items()))
+    return max(S-loss(c[1],c[2]),max(v-2*cap*contact(c,k) for k,v in prices.items()))
 
-def check(c,prices,level,n=16):
+def check(c,prices,level,n=16,*,cap=K):
     a,b,d,e=c
     assert 0<a<b<=Q(3,5) and 0<=d<e<=1
     stack=[(c,0)]
@@ -59,7 +59,7 @@ def check(c,prices,level,n=16):
         x,y,u,v=rect
         if (3-x*x)*x*x*u>1-3*x*x:
             continue
-        val=lower(rect,prices)
+        val=lower(rect,prices,cap)
         if val>=level:
             leaves+=1
             result=min(val,result)

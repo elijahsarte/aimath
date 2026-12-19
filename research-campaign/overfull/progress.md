@@ -1212,3 +1212,15 @@ replay passed 20 direct profiles and 206 low strata, including
 95 nonempty ones. Through stratum 4 of 34444 the recorded
 orbit total is 1495569852 of 1583214998. Census checks do
 not replay the historical coloring runs. Remote bf0cc33.
+
+## All 34 order-14 profiles accounted for
+
+OpenAI Codex. The last two 34444 strata passed. The complete
+prefix run and five_ledger.py agree on 368825278 orbits, with
+158 weighted strict outcomes and 3263 fallbacks. even_merge.py
+and fourteen_ledger.py passed all profile checks, 1583214998
+historical orbits reconciled with zero missing. See
+fourteen_complete.md for assumptions and replay scope. The
+conclusion remains conditional on the structural reductions
+and earlier orders, without Lean certification. Next classify
+strict witnesses by complementary shore. Last remote ce25465.

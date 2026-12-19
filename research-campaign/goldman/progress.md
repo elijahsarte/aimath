@@ -2757,3 +2757,14 @@ valence. Informal proof. hook_covariance.py passed 120 hook
 identities and 44096 scalar checks plus matching norm tests. No
 Lean promotion. Next quantify how much leading numerator term
 is allowed. Last independently observed remote 5c686b8.
+
+OpenAI Codex. hook_tail.md extends the transfer to analytic
+numerators with an absolute tail budget. Keeping the product
+loss in both covariance bounds yields the exact limiting
+allowance (k+1)/(p+1) for 2≤k<p with this correction, and
+1/p for k=1. The centered four-variable case needs a separate
+variance identity. Exact hook_tail.py checks eight symbolic
+polynomials with 421 positive coefficients and 3500 weight
+comparisons. General argument informal. No implication from
+valence to the tail criterion has been proved. Next seek a
+sharp first-column allowance. Last observed remote 019a224.

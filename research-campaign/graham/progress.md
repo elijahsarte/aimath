@@ -1454,3 +1454,10 @@ case with Z occupied in T. Remote e1a44a2.
 Full verify_build.py passed all 31 modules, 153 named results,
 31 kernel move-plan replays and integrity checks in 791.33s.
 Campaign reductions remain separate. Remote 572515d.
+
+four_last.md proposes the remaining four-Z concentrated case
+with a T spare at Z. Exact four_last.py passed seven local
+patterns including detection of the double relay conflict.
+Use the disjoint base prefixes for B. Informal graph proof
+pending review. Next audit and reduce three Z-only donors.
+Last confirmed remote 88cf06d.

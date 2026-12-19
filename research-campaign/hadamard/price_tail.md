@@ -34,3 +34,8 @@ At 9.705 for profile 14 the same exact check counted 10060,
 851,79,11,1,1 fixed parts in order n=0,2,4,6,8,10. No square
 survives. Therefore any realization under the stated hypotheses
 has least eigenvalue strictly greater than 9.705.
+
+The Bareiss replay at 9.706 for profile 14 gave respectively
+35656,2570,202,19,2,1 fixed parts for n=0,2,4,6,8,10.
+No determinant square survived. Hence the conditional strict
+floor increases to 9.706.

@@ -2413,3 +2413,10 @@ of spectral pruning away from cubic tails. Remote e6ddbdc.
 price_tail.py at 9.705 excludes profile 14 through that endpoint
 by exact integer determinants. Same conditional graph hypotheses.
 Last confirmed remote 2247410.
+
+Bareiss search at 9.706 excluded every remaining square in
+profile 14. Exact Python counts recorded in price_tail.md.
+price_bracket.py checks 1175 Schur decisions on two smaller
+windows against exact Bareiss, all matched. Next extend with
+the two-sided integer bracket and modular square tests.
+Remote fba865a.

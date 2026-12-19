@@ -35,7 +35,7 @@ def tails(n):
     print('cubic',n,len(leaves),len(result),flush=True)
     return result
 
-def screen(c,t):
+def screen(c,t,**options):
     stats=Counter()
     squares=set()
     def complete(a,d,edges):
@@ -56,7 +56,7 @@ def screen(c,t):
                 assert determinant(join(w))==value
                 squares.add(value)
         return True
-    assert run(c,t,exhaust=True,tail=complete)[0]
+    assert run(c,t,exhaust=True,tail=complete,**options)[0]
     print(c,t,stats,len(squares),flush=True)
     return squares
 
@@ -65,3 +65,4 @@ if __name__=='__main__':
     assert not screen((0,4,3,14),9675000)
     assert not screen((1,3,2,15),9704000)
     assert not screen((1,3,2,15),9705000)
+    assert not screen((1,3,2,15),9706000)

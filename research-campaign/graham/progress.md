@@ -1461,3 +1461,9 @@ patterns including detection of the double relay conflict.
 Use the disjoint base prefixes for B. Informal graph proof
 pending review. Next audit and reduce three Z-only donors.
 Last confirmed remote 88cf06d.
+
+three_vacant.md confines the three-Z-only failure to a two-site
+separator or a single separator to B for five sources. Informal
+integral-flow proof. Exact three_vacant.py tests all 87 local
+partitions, 79 routable. Next lift the separator cases in T.
+Confirmed remote 5a24d56.

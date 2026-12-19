@@ -1241,3 +1241,9 @@ seven_core.py verified all 23604 fifteen-edge cases and 70560
 single-edge deletions from sixteen-edge cores. seven_core.md
 extends to fewer edges by saturation. Next study extension
 across the cut. Remote 5b5e02d.
+
+seven_join.md gives a deletion criterion for all spanning
+subgraphs of the 1055 strict configurations, conditional on
+the shore classification. Exact seven_join.py checks 139256
+palette pairs. Next generalize palette matching beyond cuts
+of size two. Last remote c757ff5.

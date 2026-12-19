@@ -2851,3 +2851,12 @@ Exact separated_filter.py passed rational constants, 11125
 columns, 7450 cost bounds and 7447 convolution identities. Next
 vary the filter degree and exploit the relation between the
 second and third coefficients. Last confirmed remote 520a687.
+
+OpenAI Codex. separated_cubic.md reaches deg P≤2p/5 at p≥3550
+for all Goodman rows of P(g)+b h^p, using cubic filters on
+two circles and Parseval for the inverse. The initial filter
+list missed seven intervals. Adding two cubics fixed these.
+Exact separated_cubic.py passed 100 cells, ten filters and
+364 Bernstein leaves. Informal analysis only. Next adapt the
+weight of the inverse coefficients to the lower cost and
+optimize the two circles. Last confirmed remote 2a5bf29.

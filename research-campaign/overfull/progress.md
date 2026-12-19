@@ -1137,3 +1137,15 @@ four strata. The counts are 133,469,494,487,280 labeled cases,
 Python fallbacks and 41 weighted strict overfull outcomes.
 Three profiles remain under the earlier assumptions, 3344,
 34444 and 444444. No Lean promotion. Remote b9a7b71.
+
+## Durable stratum totals for profile 444444
+
+OpenAI Codex. Temporary logs and running jobs for 3344 and 34444
+did not survive the workspace change. Neither is counted complete.
+The exact Python/C++ replay prefix_orbits.py 444444 0 16 1 18 3
+passed 5,046 incidence blocks and 11,798,911 orbits, including 132
+weighted strict overfull outcomes and five fallbacks. six_ledger.py
+checks the historical labeled and orbit counts independently with
+Burnside. Rerun prefix_orbits.py for the coloring and strict witness
+checks. Continue with 13 10 6 15 11 8 2 4 14 17 5 12 7 9.
+Local log .git/over24-six.log. No Lean promotion. Remote b9a7b71.

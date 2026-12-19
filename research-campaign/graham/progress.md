@@ -1661,3 +1661,13 @@ passed seven incidence patterns, eight choices, twelve links
 and five pair budgets. No Lean claim. Next handle gateways
 with four exits in the all-exits-vacant branch. Last Graham
 publication b6ff2f6.
+
+OpenAI Codex. prism_three_exits.md now requires simultaneous
+choices only among single-gateway sites whose gateway has at
+most two exits. At h=4 a clean base path works since all exits
+can receive the other direct delivery. At h=5 a vacant gateway
+to three exits permits two horizontal offers with a relay
+swap and four direct offers. Exact prism_three_exits.py passed
+729 plain and 243 mixed lists. Informal proof. Next analyze
+two-exit gateways and noncoherent relay choices. The parent
+published prism_broad.md on research/five-codex.

@@ -1380,3 +1380,14 @@ the matching and path cases at eight and ten. No Lean claim
 for the graph proof. In a minimal counterexample, any proper
 nontrivial tight odd set must therefore leave more than k
 vertices. Next study k=n−1. Last confirmed remote 641ab33.
+
+OpenAI Codex. minus_one.md treats k=n−1 for even n≥12
+with two universal tips, at total capacity or with fewer
+than k missing tip pairs. A descending order of missing
+degree forces any failed fan onto the unique pair covering
+the complement, allowing an initial common color. Informal
+theorem under degree and odd-set bounds. Python checked
+162404 compressed reservation cases. MinusOne.lean passed
+the pinned strict check with standard axioms for four
+arithmetic statements. Next remove the capacity constraint
+and address fewer universal tips. Remote fa39279.

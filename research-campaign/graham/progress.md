@@ -1357,3 +1357,8 @@ occupied exit, informally. Exact five_spare.py and five_spare_one.py
 cover 223 patterns and 1,136 states. FiveSpare.lean checked slots
 and prices with warnings fatal. Next Z with empty exit. Remote
 b9a7b71.
+
+OpenAI Codex. five_split.md treats six far live donors when
+vacant Z leads to empty c, plus the Z,Z,A,A,B,B singleton split.
+Exact five_split.py passed 28 relay patterns. Graph proof informal.
+Next classify one missing live offer and near claims. Remote 650331e.

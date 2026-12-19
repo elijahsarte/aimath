@@ -1268,3 +1268,10 @@ checks a counterexample to the saturation shortcut. Exact
 Python plus informal reduction. Next test whether single-pair
 repairs always suffice in Vizing-compatible profiles.
 Last confirmed remote 5287e7a.
+
+five_boundary.py checks 20666 cases and 270 signatures with
+zero residuals. Under degrees 3 through 5, a 7+7 five-edge
+cut with no strict odd set permits a coloring with at most
+one repeated cut color, of multiplicity at most three. Informal
+proof with exact Python witnesses. Next drop minimum degree
+and handle smaller cuts. Remote 632f840.

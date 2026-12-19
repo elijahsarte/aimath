@@ -1,11 +1,11 @@
 """OpenAI Codex. Test a prescribed repeated color on a quintic seven-vertex shore."""
 from seven_ports import graphs,combinations,product,Counter
 
-def paint(g,ports,a,b):
+def paint(g,ports,a,b,*extra):
     free=[31]*7
     colors=iter((2,4,8))
     for k,i in enumerate(ports):
-        c=1 if k in (a,b) else next(colors)
+        c=1 if k in (a,b,*extra) else next(colors)
         assert free[i]&c
         free[i]^=c
     initial=free.copy()

@@ -2902,3 +2902,11 @@ Exact Python checked seven contours, fourteen endpoint tests
 and 1012 Bernstein leaves. No new Lean result. Next sharpen
 the disk bound via additional exterior constraints and examine
 the barrier near half the degree. Last confirmed remote 9c116f1.
+
+OpenAI Codex. separated_shorter.md reallocates a fixed pole
+budget between q and the cubic power. The sufficient degree
+is floor(.473p) from p≥16000. Exact Python passed 200 cells,
+2335 Bernstein leaves and fourteen endpoint tests. Informal
+analytic argument. Next vary the fraction of cubic factors
+by second-coefficient cell or add another filter order.
+Last confirmed remote 0ea8da1.

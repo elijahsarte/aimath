@@ -1399,3 +1399,12 @@ exceptional obstruction at the added vertex. Informal proof.
 Exact Python checked 50106 replacements and 2268 temporary
 edges. Next detach a leaf of the missing graph alongside
 a single universal tip. Remote e68ec40.
+
+OpenAI Codex. minus_buffer.md needs only one universal tip
+at k=n−1 and even n≥12, given tight total capacity or fewer
+than k missing pairs. The outstanding tight case has a union
+of missing cycles off the universal tip. Exact Python tested
+143789 low-degree patterns and 1823189 insertions. Informal
+proof by keeping a later edge free. Next detach two neighbors
+in a missing cycle, with no internal edge between them.
+Last confirmed remote f858fa6.

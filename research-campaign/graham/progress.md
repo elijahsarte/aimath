@@ -1467,3 +1467,11 @@ separator or a single separator to B for five sources. Informal
 integral-flow proof. Exact three_vacant.py tests all 87 local
 partitions, 79 routable. Next lift the separator cases in T.
 Confirmed remote 5a24d56.
+
+three_spread.md and three_mixed.md propose a solution with
+three spread Z-only tokens and three far live donors. Exact
+three_spread.py checks 20 live profiles and local routing.
+ThreeSpread.lean passed pinned Lean with standard axioms for
+the relay, blocker count and reverse-choice implications only.
+Graph argument informal. Next concentrated three-Z case.
+Last remote cfa5df3.

@@ -1567,3 +1567,11 @@ one hole. Informal graph argument. Exact four_triangle.py
 checked 2669 removal, 701 depleted relay and four blocker
 cases. Next missing third column or mixed donors. Previous
 Graham publication faac858.
+
+OpenAI Codex. four_two_columns.md settles A,A,A,B,B of
+singletons with arbitrary horizontal gateways. Moving an
+extra base hole from a common starting site to A ensures a
+clean path begins via a far neighbor. Exact Python checked
+3156 exit patterns, 31 vertical cases, 12 blocker allocations
+and nine depleted relay cases. Graph proof informal. Next
+the singleton profile A,A,B,B,C. Last Graham remote 3d902ca.

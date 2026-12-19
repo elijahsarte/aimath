@@ -2610,3 +2610,12 @@ This is conditional and confined to the east. Next use further
 support exchange and symmetric samples. No Lean claim. The global
 comparison remains .45224453 pending interior replay. Last Bloch
 remote 7e9bcc0.
+
+OpenAI Codex. The conditional global comparison rises to .4524.
+inverse_clip_global.py combines the shifted, band and 32-panel
+tests with the 991-node interior replay, three stubborn repairs
+and a final sweep reducing 18 residuals to zero. Exact Python
+component checks recovered the earlier table fingerprint. At
+.45245 one cell remains near (17/40,7/8). Next use the contact
+exclusion there. The general analytic argument is informal.
+Last confirmed remote 55d5d7c.

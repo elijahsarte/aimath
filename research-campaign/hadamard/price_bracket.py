@@ -17,7 +17,7 @@ def build():
         f.restype=c_int
         return f
 
-def experiment(c,t,audit=False):
+def experiment(c,t,audit=False,reject=None):
     assert __debug__
     f=build()
     stats=Counter()
@@ -32,7 +32,7 @@ def experiment(c,t,audit=False):
             assert not x or result==(x==1)
             return result
         return x==1
-    squares=screen(c,t,prune=prune)
+    squares=screen(c,t,prune=prune,reject=reject)
     print('brackets',stats,flush=True)
     return squares
 

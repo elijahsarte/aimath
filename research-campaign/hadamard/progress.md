@@ -2420,3 +2420,8 @@ price_bracket.py checks 1175 Schur decisions on two smaller
 windows against exact Bareiss, all matched. Next extend with
 the two-sided integer bracket and modular square tests.
 Remote fba865a.
+
+price_residues.py checked all 58 small-window residue witnesses
+against exact determinants. The larger replay at 9.706 gave
+35616 modular witnesses, 40 direct determinant fallbacks and
+the earlier cubic counts. Next larger windows. Remote 9bd634d.

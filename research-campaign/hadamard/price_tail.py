@@ -35,7 +35,7 @@ def tails(n):
     print('cubic',n,len(leaves),len(result),flush=True)
     return result
 
-def screen(c,t,**options):
+def screen(c,t,reject=None,**options):
     stats=Counter()
     squares=set()
     def complete(a,d,edges):
@@ -43,6 +43,7 @@ def screen(c,t,**options):
         n=len(active)
         assert n%2==0 and all(a[i]==d[i]==3 for i in active)
         stats[n]+=1
+        if n==0 and reject is not None and reject(edges):return True
         factors=tails(n)
         if not factors:return True
         def join(tail):

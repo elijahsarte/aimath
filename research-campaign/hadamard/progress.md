@@ -2392,3 +2392,10 @@ Both determinants are nonsquare. This strengthens the thresholds
 for actual sign Grams. Further search at 9.672250 and 9.701100
 hits unresolved cubic components. Next factor their determinants
 separately. Informal coverage argument, exact Python. Remote a038d80.
+
+OpenAI Codex. price_square.md and price_square.py continue the
+degree search through all cubic remainders. For realized sign
+Grams the strict floors rise to 9.672500 and 9.701300. Each
+search retained 30 complete leaves with 20 determinant values,
+none square. Exact Python replay and both earlier spectral
+scripts passed. Coverage informal. Remote 9bf6ab2.

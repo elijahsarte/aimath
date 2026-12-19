@@ -2497,3 +2497,9 @@ respectively plus factored cubic tails. Conditional bounds,
 informal coverage, no new Lean result. Next try a larger
 jump or bound the newly opened subtrees by triangle counts.
 Last confirmed remote ca4b3b3.
+
+OpenAI Codex. price_reopen_high.py passed through 9.730
+on profile 14, with 377 positive cutoffs and no surviving
+square under the binary sign hypotheses. Exact Python and
+C++ replay. Next accelerate continuation from the 377 nodes
+and compare profile 9. Last confirmed remote e533dd5.

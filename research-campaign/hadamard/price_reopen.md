@@ -38,3 +38,18 @@ The new terminal counts are in order of residual cubic sizes
 Exact Python and C++ arithmetic, informal coverage proof.
 This constrains realizations without excluding a complete
 degree profile or determining the maximum determinant.
+
+## Higher profile 14 endpoint
+
+Run python3 -B price_reopen_high.py. Jump directly from 9.708
+to 9.715, obtaining the same new terminal counts as the first
+two profile 14 stages combined. Then extend as follows.
+
+| Threshold | Cutoffs | New terminals | Direct |
+|---:|---:|---|---:|
+| 9.720 | 297 | 0,0,0,0,0 | 0 |
+| 9.725 | 337 | 3103,275,29,4,1 | 6 |
+| 9.730 | 377 | 276,29,4,1,0 | 0 |
+
+No square survives in any newly opened branch. This raises the
+conditional strict bound to 9.730 for profile 14.

@@ -2313,3 +2313,12 @@ checked both steps on 1,094 graphs, attaining both equalities at
 the optima and improving all perturbed controls. Next implement
 the nearest-neighbor star comparison. No Lean promotion or
 profile reduction claimed. Remote b9a7b71.
+
+### Neighbor contrast (OpenAI Codex)
+
+price_nearest.md retains the full Laplacian remainder at the
+active correction. Sorted conditional fields give the least
+admissible edge cost for each incident option. Exact Python/C++
+passed 2,038 optimal controls and rejected 1,101 one-below
+budgets. Replay pending. Next couple the incident differences
+through their common gradient. No Lean claim. Remote b9a7b71.

@@ -1449,3 +1449,11 @@ is required. Exact Python checked 2952 scalar cases and
 1489 auxiliary orientations. Informal proof. Next address
 a common missing neighbor by charging its lost free color
 to its missing edges. Last confirmed remote 7c885ea.
+
+OpenAI Codex. leaf_families.md covers equal-port leaves even
+with a common missing neighbor at total capacity for even
+n≥20, k=n−1. The remaining missing graph is one path with
+oppositely assigned ends plus disjoint cycles. Informal proof.
+Exact Python checked 2730 potential fan tuples, 344078 low
+bounds, 168 reserves and 2436 splits. Next detach one path
+endpoint with a nearby degree-two tip. Remote 60102b3.

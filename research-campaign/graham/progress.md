@@ -1370,3 +1370,12 @@ graph proof. Next move the deficient column to a. Remote d4f1009.
 The same note now covers A,B,B,C,C in 99 quotient states using
 only the forced alternatives to a and b. Next handle mixed donors.
 Mixed AB and AC also pass in 20 and 2 states. Near claims remain.
+
+OpenAI Codex. five_claim.md closes the single-isolation branch
+with one Z-only donor by the prior relay split and price exclusion.
+Informal. Next study at least three Z-only donors. Remote eab42b3.
+
+OpenAI Codex. five_three.md gives a two-gateway cut criterion.
+Exact five_three.py checks 87 three-donor and 1657 four-donor
+partitions. Next control collapsed relays using base sufficiency.
+No Lean changes. Last confirmed remote eab42b3.

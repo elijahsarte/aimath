@@ -2322,3 +2322,14 @@ admissible edge cost for each incident option. Exact Python/C++
 passed 2,038 optimal controls and rejected 1,101 one-below
 budgets. Replay pending. Next couple the incident differences
 through their common gradient. No Lean claim. Remote b9a7b71.
+
+### Coupled contrast series (OpenAI Codex)
+
+price_gradient.md expands the active minimum into nonnegative
+Laplacian and gradient squares. A scalar tangent permits separate
+neighbor choices while retaining a common penalty. Exact Python
+checked 838 five-step telescoping identities and exact limiting
+minima. The C++ gradient screen accepted 2,038 optimum controls and
+excluded 117 one-below budgets under the new objective. No global
+profile claim or Lean promotion. Next exploit the complement
+of the active subspace. Remote b9a7b71.

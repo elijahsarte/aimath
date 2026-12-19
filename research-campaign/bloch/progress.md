@@ -2619,3 +2619,15 @@ component checks recovered the earlier table fingerprint. At
 .45245 one cell remains near (17/40,7/8). Next use the contact
 exclusion there. The general analytic argument is informal.
 Last confirmed remote 55d5d7c.
+
+OpenAI Codex. Conditional global comparison .45265 in
+inverse_contact_global.md. The exact Python component replay
+passed the 32 exterior panels and 828 interior cells. The failure
+of uniform interpolation on [17/40,9/20] × [7/8,9/10] is resolved
+for minimizing contacts using the lower left price and the chord
+bound. Keep contact estimates out of the uniform price tables.
+LowBarrier.lean reached clean strict Lean axiom reports for five
+auxiliary lemmas. The global argument remains informal. Next
+raise the threshold by repricing symmetric eastern samples and
+rechecking the other 17 panels and interior residuals. Last
+confirmed Bloch remote fad7737.

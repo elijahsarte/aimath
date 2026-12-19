@@ -2526,3 +2526,11 @@ bound. On profile 14 this lighter test covers 3804 records,
 short of the earlier 3871 by search. Informal proof. Next
 optimize the residual trial under sorted pair prices. Last
 confirmed remote 9c116f1.
+
+OpenAI Codex. triangle_project.md projects the residual direction
+off the type space and uses distinct neighbor lower costs for
+each type pair. Exact Python passed all retained list records,
+raising the conditional six-triangle count from 651 to 872 on
+profile 9 and from 3804 to 3806 for the light profile 14 test.
+No Lean claim. Next refine the four-cycle lower bounds using
+actual candidate endpoint sets. Last Hadamard commit 058c7fb.

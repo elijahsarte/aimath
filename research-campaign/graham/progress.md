@@ -1691,3 +1691,13 @@ plain and 120 mixed alternatives. Informal graph proof.
 Next treat incompatible choices at multi-exit relays when
 all singleton donors have unique shortest routes. Previous
 Graham checkpoint 9c116f1.
+
+OpenAI Codex. prism_mixed_relays.md removes simultaneous
+choices from the entire h=4 test under individual packings.
+A crossing test avoids collisions in two levels of transit.
+The expanded hole screen treats undedicated gateways as
+eligible to block any alternative, retaining within-donor
+disjointness. Exact Python passed 20736 crossing lists and
+1716 label comparisons. Informal argument relying on earlier
+case splits. Next shared gateways at h=5. Last confirmed
+Graham checkpoint before the vacant branch 9c116f1.

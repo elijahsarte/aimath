@@ -1432,3 +1432,12 @@ both live donors also seeing Z. The complete repository Python
 gate passed at f5d83e6 after adding the installed elan to PATH,
 including 23548 potential cases and 7722 six-cycle placements.
 This gate does not cover the campaign notes. Last remote f5d83e6.
+
+OpenAI Codex correction. Two vertical transfers above one spare
+give only one onward move. occupied_source.md replaces the
+incorrect token count in the six-, five- and four-token notes.
+The revised argument distinguishes sites and lifts the
+three-pair test for concentration. Replayed occupied_source.py
+and the five affected scalar and routing scripts. Earlier stock
+tables apply after the new case split only. Graph reasoning
+informal, no Lean claims about multiplicity. Remote d8fb119.

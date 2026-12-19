@@ -29,8 +29,9 @@ transfer. If Z has a T spare, any other token at a T spare can
 go vertically at its source and via Z to c in T. Two tokens at
 the same T hole also suffice by going vertically twice. Failure
 would require six distinct further T holes with only three left.
-Thus Z is a T hole. Two tokens at T spares would still suffice,
-giving two units to Z in T. At least five tokens therefore sit
+Thus Z is a T hole. Two tokens at distinct T spares give two units to Z in T.
+For coincident transfers use occupied_source.md, which resolves
+the case of any T-occupied donor site. In the remaining case at least five tokens sit
 over the two remaining T holes. Call these X,Y with multiplicities
 x≥y, so x≥3 and if x<5 then y≥1.
 

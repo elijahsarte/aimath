@@ -49,7 +49,8 @@ transit site uses its pair separately from the transit spare.
 ## Finish by counting T holes
 
 As in four_spread.md, Z must be empty in T, and at most one
-Z-only token sits over a T spare. If both remaining holes X,Y
+Z-only token sits over a T spare after the coincident-transfer
+correction in occupied_source.md. If both remaining holes X,Y
 host Z-only donors, send L vertically and via A to a in T.
 M and four horizontal donors suffice at A in D.
 

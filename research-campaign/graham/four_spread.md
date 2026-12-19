@@ -36,11 +36,33 @@ Hence any two Z-only tokens can be spent on T while the other
 two plus L and M put a pair on c in D. If Z is occupied in T,
 failure needs four distinct source holes by six_vacant.md but
 only three remain. Thus Z is empty in T and at most one of
-the four tokens sits over a T spare. Call the two holes left X,Y.
+the four tokens sits over a T spare after applying the correction
+below. Call the two holes left X,Y.
+
+For clarity, the two-token vertical test only excludes distinct
+T-occupied source sites. A repeated T-occupied site would force
+both remaining holes onto its packed alternatives by the
+one-token argument below. Then all four Z-only tokens would
+be there. This contradicts spread. For a concentrated source over a T spare use the following
+argument instead. Both live direct paths must also be blocked.
+For example if L,A have T spares then L goes vertically via A.
+The other donor M sends an extra input to R by reversing via
+B,S,P,R in D, shortening if M=S. Four X tokens sent through
+R (here X=P) thus give five inputs and three receipts at A.
+If M=R use its direct offer to A instead. The argument for
+M,B is symmetric. Thus a relay blocker is its column's live
+source. Apply four_barrier.md from the three-pair base test
+onward and four_lift.md. Their clean-path exclusion holds
+because P has a T spare, and after one vertical P move either
+exit a,b has three horizontal and one direct offer or c has
+three direct Z tokens plus a reverse live route. The
+occupied-exit suffix argument uses no singleton assumption.
 
 If both X,Y host Z-only tokens, A,B,L,M have T spares.
-If both L and M see Z, send both vertically then through Z
-in T, leaving the original four direct tokens for D. Otherwise
+If both L and M see Z and have distinct sites, send both
+vertically then through Z in T, leaving four direct tokens for D.
+If L=M send one vertically via A and the other directly to A
+with the four horizontal offers in D. Otherwise
 say M does not see Z. Either M sees A or its only gateway is
 B. In the latter case it has a packed horizontal alternative
 to A by the usual price exclusion. Thus send L vertically

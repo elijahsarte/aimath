@@ -29,8 +29,9 @@ If Z is occupied in T, a Z-only token over a T spare or two at
 the same T hole suffice for an arrival at c in T. This combines
 with a vertical transfer at c as in six_vacant.md. Five distinct
 source holes cannot fit into three remaining holes. Thus Z is
-empty in T, and at most one Z-only token sits over a T spare
-or two would again send one unit to c. At least four are over
+empty in T. Two Z-only tokens over distinct T spares would again
+send one unit to c. For a repeated source use occupied_source.md.
+We can thus restrict to at most one token over a T spare. At least four are over
 the two residual holes X,Y. If both holes host Z-only donors,
 L and A have T spares. Send L vertically at its source and then
 via A to a. The five Z-only donors still send two to a in D.

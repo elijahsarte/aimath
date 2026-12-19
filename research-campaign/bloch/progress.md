@@ -2505,3 +2505,11 @@ pairs in 32 intervals, with eleven real projection prices above
 .4582. The old inverse_edge_weighted.py replay reproduced both
 old failures. Graph-independent analytic argument informal.
 Next reoptimize cross pairs 269 and 490. Remote b9a7b71.
+
+OpenAI Codex. Shifted branch .45233 from pair-specific joint
+objectives and exterior angular anchors. Exact inverse_edge_cross.py
+eliminated all 55 pairs among ten weak arcs, least surplus above
+.0013544. Fixed offset .0175. This improves the shifted split
+only. The .45205 global bound remains conditional. Next reprice
+the angular branch and address short arcs touching the real axis.
+No Lean promotion. Remote b9a7b71.

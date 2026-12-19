@@ -2652,3 +2652,12 @@ offset method achieves .452674. Exact Python component checks
 with the previously reconstructed tables. No new Lean result.
 At .45273 an eastern cell near (.39370,.98338) is unresolved.
 Next reprice near that point. Last confirmed remote e533dd5.
+
+OpenAI Codex. inverse_contact_north.md raises the conditional
+comparison to .452725 with a new symmetric support certificate.
+Python checked 93 eastern leaves and the stronger .452758
+comparison on the 828 interior cells and 17 western panels
+using the earlier validated prices. Informal analytic reduction.
+At .452726 the east still stalls near (.39122,.98217). Next
+seek simultaneous curvature bounds on nearly opposite rays.
+Last confirmed campaign remote 641ab33.

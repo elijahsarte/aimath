@@ -2572,3 +2572,11 @@ interior run left three cells after bridge sweeps. Next propagate
 the stronger prices into those cells. The global comparison remains
 conditional at .45224453. No Lean promotion. Last confirmed remote
 5c686b8.
+
+OpenAI Codex. Conditional exterior comparison .45259336 by the
+low-value curvature lemma in inverse_clip_barrier.md. Exact Python
+components passed, with the prior 31 floors above .45260694 and
+the new limiting floor above .452593361972. Using just the eastern
+focus file loses too much at height .95, so keep all three focused
+families. The interior replay remains independent. The conditional
+global comparison is still .45224453. Last confirmed remote a8a3da4.

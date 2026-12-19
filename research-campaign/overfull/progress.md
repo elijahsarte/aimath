@@ -1176,3 +1176,17 @@ OpenAI Codex. over26-four.log passed 3344 stratum 0 in 95 blocks,
 475 weighted overfull outcomes and 2244 fallbacks. Independent
 fourteen_census.count reproduced labels and orbits. Stratum 1
 expects 97198920 orbits and is still pending. Remote b888d10.
+
+## Order 14 profile 3344 complete
+
+OpenAI Codex. prefix_orbits.py 3344 completed both strata.
+four_ledger.py checked the entire over26-four.log and independently
+recomputed both labeled and Burnside counts. The 173 incidence
+blocks cover 221890787 orbits, 8880446199 configurations, 569
+weighted overfull outcomes and 2664 fallbacks. Replay the prefix
+script for actual colorings and witnesses. This leaves 34444
+as the only profile under the earlier smaller-order and Vizing
+premises, with 33 of 34 covered. The queued process did not
+start on its own after interruption. A fresh prefix_orbits.py
+34444 is running into .git/over26-five.log. No Lean change.
+Last verified remote e65fe4a.

@@ -1425,3 +1425,11 @@ suffice. Exact Python passed 86152 insertion tests and 363
 patterns. Informal proof. Next exploit the three equal parts
 and missing perfect matchings in the periodic case.
 Last confirmed remote 2dad6a0.
+
+OpenAI Codex. periodic.md settles the missing-cycle exception
+of minus_buffer.md. The three palettes use independent residue
+labels, so arbitrary cyclic orders of the missing triples
+work. Exact Python checked all 5167 permutations through
+odd class size seven. The informal one-universal-tip result
+now covers total capacity and F<k. Next handle arbitrary F
+with a single universal tip. Remote f813cb9.

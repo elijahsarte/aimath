@@ -2822,3 +2822,13 @@ annulus for a. Informal strict all-row theorem. hook_outer.py
 passed 147 direct degree cases and six positive expansions.
 Next seek a denominator-independent condition on the inner
 univalent map. Last observed remote 7e9bcc0.
+
+OpenAI Codex. separated_powers.md gives all Goodman rows for
+a g^k+b h^p with unrestricted complex amplitudes and arbitrary
+normalized univalent g,h, whenever the stated binomial gap test
+passes. In particular p−k≥sqrt(2p log(p+1)) suffices. For h=g
+this includes polynomial compositions of valence at most p.
+The proof uses the univalent coefficient theorem and is informal.
+separated_powers.py passed 43420 rational row checks and eight
+finite range tests. Next arbitrary lower polynomial terms via
+the inverse theorem. Last observed remote 7e9bcc0.

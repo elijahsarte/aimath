@@ -47,5 +47,5 @@ if __name__=='__main__':
     reps=list(graphs())
     for k in (6,7,8):
         r=test(k,reps)
-        if k in (6,7):
-            assert (r["feasible"],r["maximal"])=={6:(555380,359),7:(1332480,354)}[k]
+        if k in (6,7,8):
+            assert (r["feasible"],r["maximal"])=={6:(555380,359),7:(1332480,354),8:(2652648,901)}[k]

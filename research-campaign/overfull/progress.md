@@ -1303,3 +1303,11 @@ Python and informal graph arguments. PaletteStep.lean passed five
 scalar steps with strict warnings and standard axioms only. Next
 test compatibility of two shores with six cut edges. Last confirmed
 remote 8bf3f91.
+
+OpenAI Codex. dense_apex.py and dense_apex.cpp checked 147,
+1398 and 15098 terminal graphs on shores of 7, 9 and 11 vertices.
+The degree and odd-set conditions suffice with distinct ports
+whenever the palette has at least the shore order, by the previous
+one-color reduction. Informal proof and Python-checked colorings.
+The additional eight-color seven-vertex check passed 901 maximal
+cases. Next n=13 and general structural reduction. Remote 1de9e9f.

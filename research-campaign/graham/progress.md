@@ -1523,3 +1523,9 @@ passed 210 capacity, 72 packing, 3 terminal and 20 split
 checks. Pinned Init Lean with warnings fatal passed three
 scalar implications in FiveLow.lean with standard axioms.
 Next h=4 with three disjoint short routes. Remote 18a3c87.
+
+Recovered four_low.md. At h=4 under the three packed paths
+hypotheses, zero or one empty exit is excluded informally.
+Exact four_low.py checked 16 capacity cases and 466 local
+target stocks including five relay cases. Next two empty exits.
+Last confirmed remote e7229bc.

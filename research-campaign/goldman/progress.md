@@ -2706,3 +2706,11 @@ conditional on the annular comparison and star_power inputs.
 FixedRadius.lean passed warnings-fatal with standard axioms
 for scalar absorption only. Next audit analytic uniformity and
 small rows. Last confirmed remote 158a531.
+
+star_budget.md and star_budget_end.md propose the explicit
+exponent 1/1000 in the high-vanishing-order result under the
+uniform analytic inputs. star_budget.py checks selected power
+balances exactly, with slowest listed saving 87/1000. Neither
+the uniform analytic hypotheses nor the full comparison are
+Lean certified. Next audit the angular energy assumptions.
+Last confirmed remote 52038ce.

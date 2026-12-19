@@ -21,8 +21,8 @@ def graphs():
         reps=seen.values()
     return reps
 
-def color(g,p):
-    free=[31 ^ (((1<<x)-1)<<sum(p[:i])) for i,x in enumerate(p)]
+def color(g,p,k=5):
+    free=[((1<<k)-1) ^ (((1<<x)-1)<<sum(p[:i])) for i,x in enumerate(p)]
     initial=free.copy()
     path=[]
     def go(left):
@@ -47,34 +47,35 @@ def color(g,p):
         initial[i]^=c
         initial[j]^=c
 
-def check():
+def check(k=5):
     counts=Counter()
     for g in graphs():
         deg=[sum(v in e for e in g) for v in range(7)]
-        if len(g)>15 or max(deg)>5:continue
+        if len(g)>3*k or max(deg)>k:continue
         constraints=[]
-        for n in (2,4,6):
+        for n in (2,3,4,5,6):
             for s in combinations(range(7),n):
-                cap=5*n//2-sum(i in s and j in s for i,j in g)
-                if cap<5:constraints.append((s,cap))
+                cap=k*(n//2)-sum(i in s and j in s for i,j in g)
+                if n%2 and cap<0:constraints.append(((),cap))
+                if not n%2 and cap<k:constraints.append((s,cap))
         def walk(p,remaining):
             i=len(p)
             if i==7:
-                blocked={i for i,m in enumerate(p) if m+deg[i]==5}
+                blocked={i for i,m in enumerate(p) if m+deg[i]==k}
                 for s,cap in constraints:
                     val=sum(p[j] for j in s)
                     if val>cap:return
                     if val==cap:blocked.update(s)
                 if remaining and len(blocked)<7:return
-                color(g,p)
+                color(g,p,k)
                 counts[sum(p)]+=1
                 return
-            for v in range(min(remaining,5-deg[i])+1):
+            for v in range(min(remaining,k-deg[i])+1):
                 walk(p+(v,),remaining-v)
-        walk((),5)
-    assert counts=={5:167270}
+        walk((),k)
+    assert counts=={k:{3:3374,4:31359,5:167270}[k]}
     print(counts)
 
 if __name__=='__main__':
     assert __debug__
-    check()
+    for k in (3,4,5):check(k)

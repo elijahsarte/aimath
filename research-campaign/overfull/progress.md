@@ -1260,3 +1260,11 @@ apex_fill.md proves an informal even-order saturation lemma
 for arbitrary k. Four scalar steps passed pinned Lean with
 standard axioms. Next allow repeated colors across a cut.
 Last confirmed remote d1dae9b.
+
+seven_ports.py passed all three residual palettes. Together
+with repeated_colors.md this characterizes every prescribed
+equality pattern for 7+7 cuts of size ≤5. repeat_test.py
+checks a counterexample to the saturation shortcut. Exact
+Python plus informal reduction. Next test whether single-pair
+repairs always suffice in Vizing-compatible profiles.
+Last confirmed remote 5287e7a.

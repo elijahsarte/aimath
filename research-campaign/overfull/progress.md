@@ -1441,3 +1441,11 @@ fan order and a mark replacement. Exact Python checked
 76272 replacements and 2478 temporary cases. No new Lean
 graph claim. Next detach leaves with equal port counts in
 a missing graph without isolates. Remote efe3423.
+
+OpenAI Codex. two_leaves.md handles a tight total at k=n−1
+for even n≥12 when the missing graph has two leaves with
+distinct partners and equal port counts. No universal tip
+is required. Exact Python checked 2952 scalar cases and
+1489 auxiliary orientations. Informal proof. Next address
+a common missing neighbor by charging its lost free color
+to its missing edges. Last confirmed remote 7c885ea.

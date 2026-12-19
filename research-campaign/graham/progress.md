@@ -1681,3 +1681,13 @@ counts, 14 retained-offer counts, and two repeated-source
 budgets among the checks. Informal proof. Next vacant
 two-exit gateways. The preceding three-exit result is on
 research/five-codex.
+
+OpenAI Codex. prism_double_vacant.md removes simultaneous
+selection at four and five holes with a singleton seeing a
+vacant two-exit gateway. A direct Z pair can match either
+exit. In the exceptional spread case horizontal offers are
+needed only at the third exit. Exact Python checked 240
+plain and 120 mixed alternatives. Informal graph proof.
+Next treat incompatible choices at multi-exit relays when
+all singleton donors have unique shortest routes. Previous
+Graham checkpoint 9c116f1.

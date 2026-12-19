@@ -2516,3 +2516,13 @@ reached 9.720 after 49643 additional complete leaves and the
 separate cubic tails. Exact computation with informal coverage.
 The conditional bounds now differ by .010. Next examine the
 profile 9 tail growth above 9.720. Remote 683ffc4.
+
+OpenAI Codex. triangle_rank.md separates the rank-one correction
+before interpolation and sorts residuals across directed type
+pairs. Exact Python passed all 20411 retained list records.
+Under the record and sign hypotheses at least 651 profile 9
+records require six triangles versus 178 by the old quotient
+bound. On profile 14 this lighter test covers 3804 records,
+short of the earlier 3871 by search. Informal proof. Next
+optimize the residual trial under sorted pair prices. Last
+confirmed remote 9c116f1.

@@ -1156,3 +1156,17 @@ Burnside, checking duplicate totals and counting each index once.
 121 fallbacks. The checks certify counts only. Coloring relies on
 the original prefix runs. Index 17 still pending at snapshot,
 8 2 4 5 7 launched in over25-six.log. Last remote af31fdb.
+
+## Order 14 profile 444444 complete
+
+OpenAI Codex. The prefix_orbits.py 444444 Python/C++ runs passed
+all 19 strata. six_ledger.py independently verified Burnside
+counts against all three logs, including repeated runs. Totals
+187536 blocks, 159267136266420 labeled counts summed over the
+low representatives, 602344892 orbits, 5687455065 configurations,
+328 weighted strict overfull outcomes and 245 fallbacks. Replay
+python3 -B prefix_orbits.py 444444 for coloring and witnesses,
+python3 -B six_ledger.py for the census alone. Under the earlier
+reductions this leaves 3344 and 34444 (32/34 profiles covered).
+3344 running then 34444 queued in over26-four and over26-five
+logs under .git. No Lean promotion. Prior remote 2256589.

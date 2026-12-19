@@ -2878,3 +2878,11 @@ Exact separated_contours.py checked 100 cells, 12 filters and
 453 Bernstein leaves. Informal analysis only. Next vary the
 degree ratio and further subdivide the input indices.
 Last confirmed remote 641ab33.
+
+OpenAI Codex. separated_third.md reaches deg P≤23p/50 at
+p≥18000 using three contours and filter power floor(q/3).
+Five missed cells were filled by rounded averages of two
+cubics each. Exact separated_third.py passed six threshold
+tests and 563 Bernstein leaves on 100 cells. Informal
+analytic proof only. Next exploit higher-order information on
+the reciprocal map. Last observed publication 62bb99c.

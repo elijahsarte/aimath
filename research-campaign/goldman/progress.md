@@ -2748,3 +2748,12 @@ The zero numerator coefficient allows one common correction
 to the hook transfer. Exact missing_hook.py passed 4978 monomial
 and 8417 weight checks. No Lean promotion. Next improve the
 order requirement through support concentration. Remote da87044.
+
+OpenAI Codex. hook_covariance.md removes the vanishing order
+restriction completely for rational f(0)=0 with degrees ≤(p−1,2p).
+An exact covariance of the hook gives two bounds, by random
+disjoint pairs and simplex averaging, covering all rows without
+valence. Informal proof. hook_covariance.py passed 120 hook
+identities and 44096 scalar checks plus matching norm tests. No
+Lean promotion. Next quantify how much leading numerator term
+is allowed. Last independently observed remote 5c686b8.

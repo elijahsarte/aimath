@@ -1433,3 +1433,11 @@ work. Exact Python checked all 5167 permutations through
 odd class size seven. The informal one-universal-tip result
 now covers total capacity and F<k. Next handle arbitrary F
 with a single universal tip. Remote f813cb9.
+
+OpenAI Codex. one_universal.md removes the capacity and
+density assumptions with a single universal tip, k=n−1,
+even n≥12. This uses the periodic coloring, the earlier
+fan order and a mark replacement. Exact Python checked
+76272 replacements and 2478 temporary cases. No new Lean
+graph claim. Next detach leaves with equal port counts in
+a missing graph without isolates. Remote efe3423.

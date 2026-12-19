@@ -2562,3 +2562,13 @@ The three eastern replacements raise the conditional outer
 comparison to .45234945 on all 32 panels. Exact Python component
 checks, analytic assumptions unchanged. The interior is being
 tested separately. Last confirmed remote 632f840.
+
+OpenAI Codex. Conditional exterior comparison .45257412. The
+centered reflected band allows the full shifted split .45275855.
+Combining ordinary and focused prices before interpolation gives
+a standalone replay of all 32 panels by inverse_clip_sharp.py.
+The exact Python minimum exceeds .452574128252. The old .45234945
+interior run left three cells after bridge sweeps. Next propagate
+the stronger prices into those cells. The global comparison remains
+conditional at .45224453. No Lean promotion. Last confirmed remote
+5c686b8.

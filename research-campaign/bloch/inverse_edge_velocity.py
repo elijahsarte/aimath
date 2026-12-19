@@ -40,6 +40,17 @@ def top(p,a,b,n=8,*,split_value=SPLIT):
 def rectangles(*,split_value=SPLIT):
     assert __debug__ and slope(THIRTEEN)<P1 and bounds() and bound()<Q('1.769')
     assert LEVEL<split_value<=band() and W==Q(39,40) and V==Q(19,20)
+    return _prices(split_value)
+
+
+def sharper_rectangles(*,split_value):
+    from inverse_anchor_cap import ceiling
+    assert __debug__ and slope(THIRTEEN)<P1 and bounds() and bound()<Q('1.769')
+    assert LEVEL<split_value<=ceiling() and W==Q(39,40) and V==Q(19,20)
+    return _prices(split_value)
+
+
+def _prices(split_value):
     rows=json.loads(FILE.read_text())
     assert len(rows)==7 and {tuple(map(Q,r[0])) for r in rows}=={(t,W) for t in XS}|{LEFT}
     extra=json.loads(DATA.read_text())+json.loads(OUT.read_text())+rows

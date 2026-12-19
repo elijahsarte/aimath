@@ -1405,3 +1405,11 @@ the sixth. FiveConcentrate.lean passed four scalar lemmas on
 five_concentrate.py checked six stock cases, 144 relative relay
 position tests and 3125 receipt assignments. Next four Z-only
 donors with separated live offers. Last verified remote cd5ec19.
+
+OpenAI Codex. four_spread.md treats four Z-only donors with L,M
+assigned to A,B when the Z-only sources are spread or either
+live donor sees Z. Exact four_spread.py passed 20 cases.
+FourSpread.lean passed pinned Lean with warnings fatal and only
+standard axioms for the choice and arithmetic lemmas. The graph
+argument remains informal. Next four concentrated without the
+extra direct edge. Last verified remote 780f286.

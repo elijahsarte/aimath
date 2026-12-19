@@ -2724,3 +2724,10 @@ checks passed 46 ordinary and 24 integrated leaves. At .452746
 the east still stalls near (.38704,.98861). Next improve the
 perpendicular support functional. No Lean promotion. Last
 Bloch checkpoint f813cb9.
+
+OpenAI Codex. inverse_contact_dense.md achieves conditional
+global .4527462 via nineteen conjugate pairs on the integrated
+middle arc. Exact component checks covered 44 ordinary and 45
+integrated eastern leaves. At .4527465 a box remains near
+(.386915,.988717). Next sharpen the two outer curvature terms.
+No Lean promotion. Previous confirmed Bloch remote 0ea8da1.

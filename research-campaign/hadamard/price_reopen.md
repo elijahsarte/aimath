@@ -69,3 +69,16 @@ The same exact recursion gives the following counts.
 The cutoff count can decrease because a previously positive
 subtree may now be excluded in full by determinant tests.
 The conditional strict floor for profile 9 is therefore 9.695.
+
+The second run of price_reopen_nine.py jumps from the baseline
+to 9.695, with the same 348 cutoffs and summed terminal counts.
+At 9.710 the remainder of size ten reappears and is tested
+using all 21 distinct cubic factors.
+
+| Threshold | Cutoffs | New terminals through size ten | Direct |
+|---:|---:|---|---:|
+| 9.700 | 2156 | 2211,202,23,4,1,0 | 0 |
+| 9.710 | 417 | 38427,2897,251,25,3,1 | 8 |
+| 9.720 | 478 | 9005,792,82,11,3,0 | 0 |
+
+All tests passed, raising the conditional strict floor to 9.720.

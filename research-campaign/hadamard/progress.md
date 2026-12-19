@@ -2510,3 +2510,9 @@ floor to 9.695 on profile 9. The 9.685 step reduced the live
 cutoffs from 1175 to 328. Exact computation with informal
 coverage. Next compare higher simultaneous thresholds.
 Last confirmed remote 6867859.
+
+OpenAI Codex. The larger profile 9 jumps in price_reopen_nine.py
+reached 9.720 after 49643 additional complete leaves and the
+separate cubic tails. Exact computation with informal coverage.
+The conditional bounds now differ by .010. Next examine the
+profile 9 tail growth above 9.720. Remote 683ffc4.

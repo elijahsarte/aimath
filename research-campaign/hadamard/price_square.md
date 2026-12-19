@@ -26,3 +26,20 @@ a reduction in the number of admissible lists.
 Run python3 -B price_square.py. The extension is optional in
 price_extend.py and remains disabled for the earlier two replays.
 Exact arithmetic in Python, informal coverage proof.
+
+## Wider windows
+
+With identical tests and larger thresholds the exact Python
+enumeration gave the following counts. The leaves column counts
+terminal graphs with multiplicity under the signature pruning.
+
+| Profile | Threshold | Leaves | Distinct determinants | Squares |
+|---|---:|---:|---:|---:|
+| 9 | 9.675 | 20048 | 3615 | 0 |
+| 14 | 9.704 | 2625 | 1000 | 0 |
+
+Thus the same strict bounds hold at these increased thresholds.
+The search completed before the output counts were pinned in
+price_square_wide.py. Run python3 -B price_square_wide.py to
+reproduce. The original price_square.py still requires 30 leaves
+and 20 determinants at each original threshold.

@@ -2,7 +2,7 @@
 from price_unique import run,determinant,isqrt
 from collections import Counter
 
-def square_screen(c,t):
+def square_screen(c,t,expected=(30,20)):
     leaves=[]
     ok,stats,_=run(c,t,leaves,exhaust=True)
     assert ok and leaves
@@ -15,7 +15,7 @@ def square_screen(c,t):
         dets[determinant(edges)]+=1
     squares=[d for d in dets if isqrt(d)**2==d]
     print(t,sum(stats.values()),len(leaves),len(dets),len(squares),flush=True)
-    assert len(leaves)==30 and len(dets)==20
+    assert (len(leaves),len(dets))==expected
     return squares
 
 if __name__=='__main__':

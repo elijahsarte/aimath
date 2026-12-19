@@ -2399,3 +2399,8 @@ Grams the strict floors rise to 9.672500 and 9.701300. Each
 search retained 30 complete leaves with 20 determinant values,
 none square. Exact Python replay and both earlier spectral
 scripts passed. Coverage informal. Remote 9bf6ab2.
+
+Wider exact square screens excluding 20048 and 2625 leaves give
+λmin > 9.675 and > 9.704 respectively under the same realizability
+hypotheses. Python enumeration with informal coverage proof.
+Next factor cubic tails to avoid repeated determinants. Remote 39a40fd.

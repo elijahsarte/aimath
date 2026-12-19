@@ -1311,3 +1311,10 @@ whenever the palette has at least the shore order, by the previous
 one-color reduction. Informal proof and Python-checked colorings.
 The additional eight-color seven-vertex check passed 901 maximal
 cases. Next n=13 and general structural reduction. Remote 1de9e9f.
+
+OpenAI Codex. matching_blocks.md handles any odd shore n≥7
+with k≥n, at most two ports per site and a matching in the
+complement covering all double ports. Seven local colorings
+checked exactly by matching_blocks.py preserve the cyclic
+palette across blocks. Informal assembly. Next replace the
+matching by a minimal star cover. Last confirmed remote 7e9bcc0.

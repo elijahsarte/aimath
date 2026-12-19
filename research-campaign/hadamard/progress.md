@@ -2443,3 +2443,13 @@ At the record threshold each needs at least five triangles, and
 wedge upper bound rules out a list yet. Exact Python with informal
 conditional argument. Next use fixed edges to sharpen the remaining
 73 profile 14 lists. Last confirmed remote 7491829.
+
+OpenAI Codex. Under the retained list and sign realization
+hypotheses at the record threshold, profile 14 needs at least
+six triangles. triangle_fixed.py passed 4822593 search nodes,
+99901 five-triangle completions and 32 direct nonsquare tests.
+An early incidence cutoff missed edges at saturated neighbors.
+The corrected cutoff allows either endpoint to be active. Exact
+Python and C++ with informal proof in triangle_fixed.md. Next
+audit without this cutoff, then apply cycle budgets to profile 9.
+Last confirmed remote f1e65fb.

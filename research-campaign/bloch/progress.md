@@ -2702,3 +2702,17 @@ six integrated leaves at conditional .452741. No Lean claim.
 At .452742 the east stalls near (.38579,.98696). Next seek
 a nonsymmetric support directly near that region. Previous
 Bloch checkpoint e449a43.
+
+OpenAI Codex. inverse_contact_wider.md extends the integrated
+curvature argument beyond its original rectangle. Conditional
+global .452743 with 41 ordinary and 14 integrated leaves.
+Exact Python component checks, no Lean claim. At .452744 a box
+near (.38648,.98778) remains. Next reprice the .35 sample on
+the long arc. Last Bloch checkpoint a8f129c.
+
+OpenAI Codex. inverse_contact_flank.md uses eight support
+exchanges on the nonsymmetric sample (7/20,39/40). Exact Python
+component checks passed 46 ordinary and 21 integrated leaves for
+conditional .452744. At .452745 a box near (.38691,.98822)
+remains. Next tune the auxiliary direction and curvature bound.
+No new Lean claim. Previous Bloch checkpoint a8f129c.

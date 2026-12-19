@@ -2547,3 +2547,8 @@ to .45207031 using the band ceiling .452546653705 below the
 shifted split. Exact component checks passed with a fresh
 fingerprinted table, all 828 cells and 32 panels. Next reprice
 three residuals at .4521. Last remote b153289.
+
+Conditional global comparison .45217. Ten new dual witnesses
+repair three rectangles and the bridge residual counts are
+18,2,0 on all 828 cells. Exact Python checks. Next strengthen
+the two limiting joined panels. Last remote d1dae9b.

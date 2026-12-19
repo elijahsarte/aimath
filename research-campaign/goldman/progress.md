@@ -2692,3 +2692,11 @@ on the earlier analytic hypotheses. Exact star_absorb.py checked
 152 signed columns and 1200 scalar cases. Next audit the saddle
 loss uniformly when v tends to zero slowly. No Lean change.
 Last verified remote e309790.
+
+OpenAI Codex. star_vanish.md derives the conditional saddle loss
+for large rows with v tending to zero, keeping absolute constants
+on v²h. Exact star_vanish.py passed 432 Fourier kernel cases.
+SaddleLoss.lean checked imagShift and absorb in pinned Lean
+4.37.0-rc1 with cached Mathlib, warnings fatal and standard axioms
+only. Analytic argument informal. Next fixed positive radius.
+Last verified remote bf0cc33.

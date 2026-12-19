@@ -1205,3 +1205,10 @@ Last confirmed remote eb397d2.
 OpenAI Codex. 34444 stratum 4 passed and five_ledger.py matched
 the run against Burnside. 281180132 orbits across five strata.
 5 and 6 remain. Last verified remote f5d83e6.
+
+OpenAI Codex. fourteen_ledger.py reconciles the historical
+profile totals with a full order-14 Burnside census. Exact
+replay passed 20 direct profiles and 206 low strata, including
+95 nonempty ones. Through stratum 4 of 34444 the recorded
+orbit total is 1495569852 of 1583214998. Census checks do
+not replay the historical coloring runs. Remote bf0cc33.

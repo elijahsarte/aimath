@@ -2716,3 +2716,11 @@ component checks passed 46 ordinary and 21 integrated leaves for
 conditional .452744. At .452745 a box near (.38691,.98822)
 remains. Next tune the auxiliary direction and curvature bound.
 No new Lean claim. Previous Bloch checkpoint a8f129c.
+
+OpenAI Codex. inverse_contact_joint.md tunes the auxiliary
+direction at (7/20,39/40) and inserts a symmetric sample at
+83/200. Conditional global .452745. Exact Python component
+checks passed 46 ordinary and 24 integrated leaves. At .452746
+the east still stalls near (.38704,.98861). Next improve the
+perpendicular support functional. No Lean promotion. Last
+Bloch checkpoint f813cb9.

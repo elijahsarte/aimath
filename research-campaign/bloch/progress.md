@@ -2679,3 +2679,11 @@ supports and 61 ordinary plus 27 integrated eastern leaves.
 At .452729 a box near (.39087,.98275) remains. Next combine
 this with a common bound for the other two rays. No new Lean
 claim. Previous remote in campaign history includes f533965.
+
+OpenAI Codex. inverse_contact_refine.md raises the conditional
+global comparison to .4527286 after five more support exchanges
+at 52/125. The exact component replay passed 61 ordinary and
+32 integrated eastern leaves. The .4527287 test still leaves
+a box near (.39026,.98264). Next exploit the nearly antipodal
+contact pair in the midpoint estimate. No Lean promotion.
+Previous confirmed Bloch remote a33fe51.

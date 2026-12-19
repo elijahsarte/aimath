@@ -1484,3 +1484,10 @@ passed pinned Lean with warnings fatal and standard axioms
 for three scalar implications. Next both X and Z occupied,
 then the profiles without a doubled-column singleton.
 Last confirmed remote 079668e.
+
+three_both.md completes concentrated three-Z donors with a
+singleton in the doubled column in the informal model. Exact
+three_both.py checks 18 reverse choices, the remaining stock
+pattern and 6 lift budgets. Next mixed profiles AZ,AZ,B and
+AZ,BZ,AB including extra Z adjacency. Prior barrier revision
+79723a7.

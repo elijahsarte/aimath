@@ -2642,3 +2642,13 @@ component checks on the earlier validated tables. Informal
 analytic argument, no new Lean result. At .452671 one eastern
 box near (.3997,.957) remains unresolved. Next reprice nearby
 asymmetric nodes. Last confirmed campaign remote 520a687.
+
+OpenAI Codex. inverse_contact_two.md raises the conditional
+global comparison to .45272. Two additional symmetric prices
+give 56 eastern leaves. Separate western checks use ten and
+one leaves. Of 828 interior cells, 815 pass by ordinary tests
+and 13 pass by contact comparisons. The separate nonsymmetric
+offset method achieves .452674. Exact Python component checks
+with the previously reconstructed tables. No new Lean result.
+At .45273 an eastern cell near (.39370,.98338) is unresolved.
+Next reprice near that point. Last confirmed remote e533dd5.

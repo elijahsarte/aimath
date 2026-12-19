@@ -1337,3 +1337,14 @@ previous core results. Exact Python verified 145696 budgets
 and 19866 load vectors. ZeroSplit.lean passed the pinned strict
 check for four arithmetic lemmas only. Next allow repeated
 omissions when the core misses more edges. Remote e40b2fd.
+
+OpenAI Codex. zero_fan.md gives an informal proof of the
+distinct-port criterion on every odd shore n≥7 with k≥n.
+Temporary edges with a zero-port endpoint fill the missing
+core budget, including when all marks meet one zero. Relies
+on the earlier core and splitting lemmas and finite checks.
+Python checked 15098 augmentations at order 11 and 225 star
+inputs. ZeroFan.lean passed with warnings as errors and only
+standard axioms for five arithmetic lemmas. The full conjecture
+remains open. Next tackle even shores, where the omission parity
+is reversed. Last confirmed remote 6739549.

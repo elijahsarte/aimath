@@ -1616,3 +1616,14 @@ standard axioms for four statements about receipt arithmetic
 and tight blockers only. No Lean graph claim. Next inspect
 the five-hole assembly and its exit dependencies. Last Graham
 publication 1de9e9f.
+
+OpenAI Codex. five_audit.md adapts the five-hole assembly
+to the selected exits of four_audit.md. Corrected the relay
+identification in the two-blocker argument, including a direct
+two-layer solution with both live tokens at one relay. Added
+the analogous relabeling at a single live token and addressed
+unselected final edges at the triangle. Exact five_audit.py
+passed 65 four-exit masks, 69 three-exit masks, one claim
+and 74 blocker tests. Informal graph argument only. Next
+audit the three-hole and higher-hole dependencies of the
+packing hypothesis. Last confirmed campaign remote 3724495.

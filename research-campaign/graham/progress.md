@@ -1441,3 +1441,12 @@ three-pair test for concentration. Replayed occupied_source.py
 and the five affected scalar and routing scripts. Earlier stock
 tables apply after the new case split only. Graph reasoning
 informal, no Lean claims about multiplicity. Remote d8fb119.
+
+OpenAI Codex. four_dual.md treats both live donors seeing A and Z,
+including coincident donor sites. four_fixed.md treats four at X
+with a singleton live donor when Z is empty in T. The replacement
+argument injects an extra receipt at the first intersection with
+an acyclic ancestry. Exact four_dual.py passed 10 local tests and
+replace_path.py checked 372 path substitutions through five sites.
+The graph claims are informal. Next the remaining concentrated
+case with Z occupied in T. Remote e1a44a2.

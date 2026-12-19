@@ -1196,3 +1196,8 @@ over26-five.log against an independent Burnside enumeration of
 all seven strata. 84416858 of 368825278 orbits recorded. The
 remaining strata 2–6 are pending. Only prefix_orbits.py 34444
 checks the colorings and strict witnesses. Remote e309790.
+
+OpenAI Codex. Strata 2 and 3 of 34444 passed. Independent
+five_ledger.py replay against over26-five.log confirms four
+strata totaling 232589485 orbits. Strata 4,5,6 remain.
+Last confirmed remote eb397d2.

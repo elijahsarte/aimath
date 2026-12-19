@@ -1413,3 +1413,13 @@ FourSpread.lean passed pinned Lean with warnings fatal and only
 standard axioms for the choice and arithmetic lemmas. The graph
 argument remains informal. Next four concentrated without the
 extra direct edge. Last verified remote 780f286.
+
+OpenAI Codex. four_common.md, four_barrier.md and four_lift.md
+complete the informal concentrated case with two distinct live
+columns. An earlier four-pair idea failed because direct edges
+can repeat. Leaving J occupied and using three pairs avoids
+requiring distinct paths on a repeated edge. four_barrier.py
+passed three loss patterns. FourBarrier.lean passed four scalar
+checks with warnings fatal on pinned Lean. The graph argument
+needs independent review. Next both live donors restricted to A.
+Last confirmed remote eb397d2.

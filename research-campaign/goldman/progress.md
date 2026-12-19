@@ -2714,3 +2714,12 @@ balances exactly, with slowest listed saving 87/1000. Neither
 the uniform analytic hypotheses nor the full comparison are
 Lean certified. Next audit the angular energy assumptions.
 Last confirmed remote 52038ce.
+
+OpenAI Codex. star_uniform_energy.md supplies the local energy
+input to star_budget_end uniformly in growing defect, improving
+the error in the area estimate to C(κE+θ√E)/p. The slope and
+real modes then cost θ²/p² in place of θ². Informal analytic
+proof. Exact star_uniform_energy.py passed 17136 monomial
+trace cases and 860 variations through order 40. No Lean change.
+Next track the gain through the annular comparison. Remote
+publication coordinated separately.

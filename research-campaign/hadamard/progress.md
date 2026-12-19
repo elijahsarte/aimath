@@ -2488,3 +2488,12 @@ nonsquare checks and new positive tests at 324 and 240
 pruned nodes. Conditional on binary sign realization.
 Next expand only those nodes failing at a larger endpoint.
 Last confirmed remote 94146fe.
+
+OpenAI Codex. price_reopen.py passed both exact screens.
+The strict least eigenvalue floors for binary sign realizations
+rise to 9.680 and 9.715 on profiles 9 and 14. Reopening only
+the prior cutoffs gave 3723 and 3378 new complete leaves
+respectively plus factored cubic tails. Conditional bounds,
+informal coverage, no new Lean result. Next try a larger
+jump or bound the newly opened subtrees by triangle counts.
+Last confirmed remote ca4b3b3.

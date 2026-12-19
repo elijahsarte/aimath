@@ -1,0 +1,40 @@
+# Reopening spectral subtrees after determinant exclusions
+
+OpenAI Codex. Under the binary Gram and sign realization assumptions
+of price_residues.md the strict least eigenvalue bounds rise to
+9.680 for profile 9 and 9.715 for profile 14.
+
+Replay the baseline recursion at 9.677 and 9.708 respectively.
+As in price_interval.md, use the earlier exact nonsquare tests
+on the identical baseline terminal branches. Save the original
+degree vector and fixed edges at each node cut off by strict
+positive definiteness. These data suffice because the recursion
+uses no information about ancestors for branching or pruning.
+The original vector is exactly the residual degrees plus the
+fixed incidences.
+
+At a larger threshold apply the recursion to each saved node,
+collecting the new positive cutoffs. Include a saved node itself
+when it still passes. At every new terminal perform the modular
+witness test for full graphs and fall back to exact determinants.
+Use the exact cubic factor enumeration of price_tail.md whenever
+a cubic remainder is present. No square survives. By induction,
+at each stage a possible realization must lie below one of the
+current cutoffs in the recursion tree up to relabeling. It
+therefore has least eigenvalue strictly above that stage's
+threshold. This uses disjoint branches of the search tree,
+without assuming disjoint isomorphism classes.
+
+Run python3 -B price_reopen.py after price_residues.py.
+The new terminal counts are in order of residual cubic sizes
+0, 2, 4, 6, 8. Direct counts refer to size zero only.
+
+| Profile | Threshold | Cutoffs | New terminals | Direct |
+|---|---:|---:|---|---:|
+| 9 | 9.680 | 1175 | 3723,348,37,6,2 | 0 |
+| 14 | 9.710 | 252 | 3378,304,33,5,1 | 12 |
+| 14 | 9.715 | 281 | 0,0,0,0,0 | 0 |
+
+Exact Python and C++ arithmetic, informal coverage proof.
+This constrains realizations without excluding a complete
+degree profile or determining the maximum determinant.

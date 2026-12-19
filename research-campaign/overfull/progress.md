@@ -1291,3 +1291,15 @@ the odd-set inequalities suffice for five-edge-colorability without
 a minimum degree assumption. Exact enumeration and informal coverage
 proof in port_patterns.md. Next consider six cut edges, where every
 palette repeats. Last confirmed remote 5c686b8.
+
+OpenAI Codex. all_palettes.md proves a one-color reduction from
+k≥n+1 for any odd simple shore of order n≥7 with ports. The
+seven-vertex distinct-color test now holds for every palette,
+giving a criterion for arbitrary prescribed cut partitions via
+internal matchings. all_palettes.py verified 359 and 354 maximal
+assignments at k=6 and 7, respectively. boundary_small.py checked
+the simpler obstruction test at two and three cut edges. Exact
+Python and informal graph arguments. PaletteStep.lean passed five
+scalar steps with strict warnings and standard axioms only. Next
+test compatibility of two shores with six cut edges. Last confirmed
+remote 8bf3f91.

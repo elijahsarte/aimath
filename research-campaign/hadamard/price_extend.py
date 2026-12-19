@@ -35,7 +35,7 @@ def positive(d,edges,t):
         prev=pivot
     return True
 
-def visit(a,edges,t,stats,depth=0):
+def visit(a,edges,t,stats,depth=0,collect=None):
     d=a.copy()
     for i,j in edges:
         d[i]-=1
@@ -46,6 +46,10 @@ def visit(a,edges,t,stats,depth=0):
         return True
     opts=[i for i,x in enumerate(d) if 0<x<3]
     if not opts:
+        if collect is not None:
+            assert not any(d)
+            collect.append(tuple(edges))
+            return True
         active=[i for i,x in enumerate(d) if x]
         n=len(active)
         if n:
@@ -71,16 +75,16 @@ def visit(a,edges,t,stats,depth=0):
         key=tuple(sorted(map(sig,choice)))
         if key in seen:continue
         seen.add(key)
-        if not visit(a,edges+[(i,j) for j in choice],t,stats,depth+1):return False
+        if not visit(a,edges+[(i,j) for j in choice],t,stats,depth+1,collect):return False
     return True
 
-def run(c,t):
+def run(c,t,collect=None):
     stats=Counter()
     for e in (0,1):
         for p in patterns(c,4-e):
             a,edges=stars(c,e,p)
             assert len(a)==23 and sum(a)==60
-            if not visit(a,edges,t,stats):return False,stats,p
+            if not visit(a,edges,t,stats,collect=collect):return False,stats,p
     return True,stats,None
 
 if __name__=='__main__':

@@ -2385,3 +2385,10 @@ and (9.701081,9.701082]. Exact price_extend.py replay passed
 all 510 hub patterns with explicit upper witnesses. Graph
 coverage informal, no Lean change. Next test whether every
 minimizer has the observed component structure. Remote dd502a4.
+
+OpenAI Codex. price_unique.py exhausts the upper endpoints and
+finds exactly one extremal graph up to isomorphism per profile.
+Both determinants are nonsquare. This strengthens the thresholds
+for actual sign Grams. Further search at 9.672250 and 9.701100
+hits unresolved cubic components. Next factor their determinants
+separately. Informal coverage argument, exact Python. Remote a038d80.

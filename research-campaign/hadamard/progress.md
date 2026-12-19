@@ -2409,3 +2409,7 @@ price_tail.py independently recombined cubic determinant factors
 for both wider screens. Counts reconcile at 20048 and 2625.
 Exact Python, informal rank-one argument. Next reduce the cost
 of spectral pruning away from cubic tails. Remote e6ddbdc.
+
+price_tail.py at 9.705 excludes profile 14 through that endpoint
+by exact integer determinants. Same conditional graph hypotheses.
+Last confirmed remote 2247410.

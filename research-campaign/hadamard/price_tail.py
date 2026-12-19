@@ -64,3 +64,4 @@ if __name__=='__main__':
     assert __debug__
     assert not screen((0,4,3,14),9675000)
     assert not screen((1,3,2,15),9704000)
+    assert not screen((1,3,2,15),9705000)

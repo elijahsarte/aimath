@@ -29,3 +29,8 @@ test. The direct search has many more branches outside the
 cubic part, so this change alone only saves a small fraction
 of the work. The coverage proof is informal and the arithmetic
 checks are exact Python.
+
+At 9.705 for profile 14 the same exact check counted 10060,
+851,79,11,1,1 fixed parts in order n=0,2,4,6,8,10. No square
+survives. Therefore any realization under the stated hypotheses
+has least eigenvalue strictly greater than 9.705.

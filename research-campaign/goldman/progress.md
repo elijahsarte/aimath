@@ -2841,3 +2841,13 @@ separated_poly.py checked 57155 column and 14360 degree cases
 plus eleven cutoffs. Informal proof using the inverse coefficient
 bound. Next exploit the unused intermediate coefficients. Last
 confirmed remote 55d5d7c.
+OpenAI Codex. separated_filter.md uses vanishing intermediate
+inverse coefficients and a contour filter to reach deg P≤3p/8
+for p≥896 in P(g)+b h^p with P(0)=0. Informal theorem, all
+Goodman rows, using the exterior area and univalent coefficient
+theorems. The preliminary scalar bound failed at 2048. Retaining
+j in the cost and summing a geometric progression resolves this.
+Exact separated_filter.py passed rational constants, 11125
+columns, 7450 cost bounds and 7447 convolution identities. Next
+vary the filter degree and exploit the relation between the
+second and third coefficients. Last confirmed remote 520a687.

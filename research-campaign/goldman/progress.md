@@ -2832,3 +2832,12 @@ The proof uses the univalent coefficient theorem and is informal.
 separated_powers.py passed 43420 rational row checks and eight
 finite range tests. Next arbitrary lower polynomial terms via
 the inverse theorem. Last observed remote 7e9bcc0.
+
+OpenAI Codex. separated_poly.md extends separated powers to
+arbitrary P(g)+b h^p by inverting the lower polynomial through
+the univalent map g. The elementary sufficient degree range
+reaches p/3−O(log p), and q=331 works at p=1000. Exact
+separated_poly.py checked 57155 column and 14360 degree cases
+plus eleven cutoffs. Informal proof using the inverse coefficient
+bound. Next exploit the unused intermediate coefficients. Last
+confirmed remote 55d5d7c.

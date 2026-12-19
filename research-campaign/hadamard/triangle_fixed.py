@@ -65,7 +65,7 @@ def build(tmp):
 
 callback=c.CFUNCTYPE(None,c.POINTER(c.c_int))
 
-def scan(fn):
+def scan(fn,unpruned=False):
     extra=[]
     @callback
     def save(p):
@@ -106,7 +106,11 @@ def scan(fn):
     assert stats['lists']==73 and stats['fixed']==143
     assert sum(v for k,v in stats.items() if k[0]=='left')==54
     assert sum(v for k,v in stats.items() if k[0]=='after')==32
-    assert list(counts)==[4822593,99901,32] and len(extra)==32
+    if unpruned:
+        assert counts[0]==277818380
+    else:
+        assert counts[0]==4822593
+    assert list(counts)[1:]==[99901,32] and len(extra)==32
     for edges in extra:
         assert len({tuple(sorted(e)) for e in edges})==30 and all(0<=i<23 and 0<=j<23 and i!=j for i,j in edges)
         z=determinant(edges)

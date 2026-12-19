@@ -2453,3 +2453,10 @@ The corrected cutoff allows either endpoint to be active. Exact
 Python and C++ with informal proof in triangle_fixed.md. Next
 audit without this cutoff, then apply cycle budgets to profile 9.
 Last confirmed remote f1e65fb.
+
+OpenAI Codex. triangle_audit.py disabled the incidence cutoff
+entirely. The exact replay visited 277818380 nodes and reproduced
+all 99901 completions and 32 direct determinant tests. This
+addresses the earlier cutoff defect independently of the revised
+inequality. The conditional six-triangle conclusion stands.
+Last confirmed remote 9055b7a.

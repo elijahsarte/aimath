@@ -76,3 +76,11 @@ Bareiss elimination. This excludes five triangles.
 Run python3 -B triangle_lists.py and python3 -B triangle_fixed.py.
 Exact Python and C++ arithmetic, with an informal coverage proof.
 Neither the list reduction nor the finite search is certified in Lean.
+
+## Replay with the incidence test disabled
+
+Run python3 -B triangle_audit.py. This compiles a temporary copy
+without the incidence bound. It visits 277818380 nodes, reaching
+the same 99901 five-triangle completions and 32 direct nonsquare
+checks. This audit shares the assignment, symmetry, cycle counting
+and determinant code. It tests the incidence pruning specifically.

@@ -2860,3 +2860,12 @@ Exact separated_cubic.py passed 100 cells, ten filters and
 364 Bernstein leaves. Informal analysis only. Next adapt the
 weight of the inverse coefficients to the lower cost and
 optimize the two circles. Last confirmed remote 2a5bf29.
+
+OpenAI Codex. separated_weight.md tilts the binomial costs of
+P(g)+b h^p and enlarges the inverse circle. All Goodman rows
+hold for deg P≤2p/5 at p≥1600, or deg P≤81p/200 at p≥16000.
+The cubic list left gaps at .41. Exact separated_weight.py
+passed 200 cells with 764 Bernstein leaves, and the rational
+threshold checks. Informal analysis, no Lean promotion. Next
+try varying the power ratio and filters across coefficient
+cells. Last confirmed remote e533dd5.

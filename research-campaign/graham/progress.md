@@ -1388,3 +1388,12 @@ an unequal split. RelayInterval.lean passed targeted 4.37.0-rc1
 with warnings fatal and standard axioms only. The graph and
 flow reductions remain informal. Next use spare transits to
 repair quota failures. Last confirmed remote b888d10.
+
+OpenAI Codex. six_vacant.md gives an informal proof for all six
+Z-only donors, bypassing failed relay matchings via a six-hole
+base experiment and a vertical copy. Exact six_vacant.py checked
+7 surviving stock patterns, 805 path replacements and 100 suffix
+orders. SixVacant.lean passed targeted Lean 4.37.0-rc1, warnings
+fatal and standard axioms only for four scalar lemmas. Audit
+the graph argument independently. Next extend to five Z-only
+donors and one live donor. Last confirmed remote 5a7bfc2.

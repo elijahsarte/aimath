@@ -1417,3 +1417,11 @@ deletions found 24 balanced labeled core colorings and 36
 blocked trail comparisons. This does not refute the dense
 case. Next use matching port counts on neighboring missing
 vertices. Remote f0c8044.
+
+OpenAI Codex. cycle_repeat.md cuts the missing-cycle case
+of minus_buffer.md down to periodic 0,1,2 port counts.
+A reserved universal tip and two equal-count detached tips
+suffice. Exact Python passed 86152 insertion tests and 363
+patterns. Informal proof. Next exploit the three equal parts
+and missing perfect matchings in the periodic case.
+Last confirmed remote 2dad6a0.

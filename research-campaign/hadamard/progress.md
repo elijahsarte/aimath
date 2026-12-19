@@ -2503,3 +2503,10 @@ on profile 14, with 377 positive cutoffs and no surviving
 square under the binary sign hypotheses. Exact Python and
 C++ replay. Next accelerate continuation from the 377 nodes
 and compare profile 9. Last confirmed remote e533dd5.
+
+OpenAI Codex. The five price_reopen_nine.py levels passed
+with no determinant square, extending the conditional strict
+floor to 9.695 on profile 9. The 9.685 step reduced the live
+cutoffs from 1175 to 328. Exact computation with informal
+coverage. Next compare higher simultaneous thresholds.
+Last confirmed remote 6867859.

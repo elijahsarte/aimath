@@ -53,3 +53,19 @@ two profile 14 stages combined. Then extend as follows.
 
 No square survives in any newly opened branch. This raises the
 conditional strict bound to 9.730 for profile 14.
+
+## Additional profile 9 cutoffs
+
+Run python3 -B price_reopen_nine.py. Starting with the original
+two stages, reopen all 1175 cutoffs at the next threshold.
+The same exact recursion gives the following counts.
+
+| Threshold | Cutoffs | New terminals | Direct |
+|---:|---:|---|---:|
+| 9.685 | 328 | 2758,231,25,3,0 | 0 |
+| 9.690 | 336 | 0,0,0,0,0 | 0 |
+| 9.695 | 348 | 29,4,1,0,0 | 0 |
+
+The cutoff count can decrease because a previously positive
+subtree may now be excluded in full by determinant tests.
+The conditional strict floor for profile 9 is therefore 9.695.

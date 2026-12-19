@@ -1575,3 +1575,13 @@ clean path begins via a far neighbor. Exact Python checked
 3156 exit patterns, 31 vertical cases, 12 blocker allocations
 and nine depleted relay cases. Graph proof informal. Next
 the singleton profile A,A,B,B,C. Last Graham remote 3d902ca.
+
+OpenAI Codex. four_last_singletons.md treats the final
+singleton-only profile (2,2,1) at h=4. An extra unit in
+reverse compression would yield a sixth token in the short
+column and two D deliveries. In the binary case the two
+doubled donors force a triangle of sites, and a base pair
+must occur at the remaining exit. Informal proof. Exact
+four_last_singletons.py passed 144 relay, 116 removal and
+nine depleted-relay checks. Next mixed donors at h=4.
+Prior Graham publication c8c570d.

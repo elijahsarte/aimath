@@ -2488,3 +2488,11 @@ Python component checks with the fresh 991-price table, no
 Lean update. See inverse_edge_focus.md. Next target .452075
 with additional heights and the two preceding t intervals.
 GitHub pending after d492a83.
+
+OpenAI Codex. Recovered interrupted zenith rows and verified
+inverse_edge_zenith.py. At S=.452085 all ten panels above
+height 19/20 for t in [3/10,17/40] pass .45207229 using eight
+extra exact witnesses. Global comparison unchanged at conditional
+.45205. Fresh 991-price regeneration running after temporary
+storage reset. Next target higher interior cells and lower bands.
+No Lean claim. Remote b9a7b71.

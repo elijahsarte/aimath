@@ -2404,3 +2404,8 @@ Wider exact square screens excluding 20048 and 2625 leaves give
 λmin > 9.675 and > 9.704 respectively under the same realizability
 hypotheses. Python enumeration with informal coverage proof.
 Next factor cubic tails to avoid repeated determinants. Remote 39a40fd.
+
+price_tail.py independently recombined cubic determinant factors
+for both wider screens. Counts reconcile at 20048 and 2625.
+Exact Python, informal rank-one argument. Next reduce the cost
+of spectral pruning away from cubic tails. Remote e6ddbdc.

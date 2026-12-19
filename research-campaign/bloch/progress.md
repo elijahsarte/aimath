@@ -2557,3 +2557,8 @@ Conditional global .45224453. Six new exact prices for joined
 panels and 18 to zero bridge sweep. Next limiting panels at
 height .9 to .95. Exact components, analytical assumptions
 unchanged. Last confirmed remote b6c7e48.
+
+The three eastern replacements raise the conditional outer
+comparison to .45234945 on all 32 panels. Exact Python component
+checks, analytic assumptions unchanged. The interior is being
+tested separately. Last confirmed remote 632f840.

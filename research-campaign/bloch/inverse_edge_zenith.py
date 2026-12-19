@@ -31,19 +31,19 @@ def generate():
     return result
 
 
-def added(data):
+def added(data,s=SPLIT):
     assert __debug__ and len(data)==8
     p={}
     for h,r in data+json.loads(FILE.read_text()):
         key=tuple(map(Q,r[0]))
         assert key not in p
-        p[key]=point(r,SPLIT,Q(h))
+        p[key]=point(r,s,Q(h))
     assert len(p)==18
     result={}
     for i,(a,b) in enumerate(zip(XS,XS[1:])):
-        result[a,b,V,W]=panel(p,a,b,V,W,SPLIT,n=2)
+        result[a,b,V,W]=panel(p,a,b,V,W,s,n=2)
         pairs=((W,Q(1)),) if i<3 else ((W,HIGH),(HIGH,Q(1)))
-        result[a,b,W,Q(1)]=min(panel(p,a,b,x,y,SPLIT,n=2) for x,y in pairs)
+        result[a,b,W,Q(1)]=min(panel(p,a,b,x,y,s,n=2) for x,y in pairs)
     return result
 
 

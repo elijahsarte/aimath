@@ -2541,3 +2541,9 @@ Shifted comparison .45275855 at offset .02004666 passed all
 55 pairs with minimum margin above .0013351. This is an exact
 finite test of a conditional branch. The bisection is a discovery
 method only. No global gain or Lean change. Remote bceb287.
+
+inverse_clip_cells.md raises the conditional global comparison
+to .45207031 using the band ceiling .452546653705 below the
+shifted split. Exact component checks passed with a fresh
+fingerprinted table, all 828 cells and 32 panels. Next reprice
+three residuals at .4521. Last remote b153289.

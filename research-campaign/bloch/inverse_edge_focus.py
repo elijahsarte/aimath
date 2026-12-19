@@ -125,7 +125,7 @@ def generate():
     return result
 
 
-def extra():
+def extra(s=SPLIT):
     rows=json.loads(FILE.read_text())
     assert __debug__ and len(rows)==10
     p={}
@@ -134,17 +134,17 @@ def extra():
         assert row[0]==seed[0] and h==Q(round(focus(seed)*10**8),10**8)
         key=tuple(map(Q,row[0]))
         assert key not in p and row[3][1:]==[0,0]
-        p[key]=point(row,SPLIT,h)
+        p[key]=point(row,s,h)
     keep=[r for r in json.loads(DATA.read_text()) if r[0]==["2/5","9/10"]]
     assert len(keep)==1
-    p.update(reprice(keep,SPLIT))
+    p.update(reprice(keep,s))
     assert len(p)==11
     result={}
     for i in range(2,5):
         x,y=XS[i:i+2]
         for u,v in ((BOT,V),(V,W),(W,Q(1))):
             if i!=2 or u==BOT:
-                result[x,y,u,v]=panel(p,x,y,u,v,SPLIT,n=2)
+                result[x,y,u,v]=panel(p,x,y,u,v,s,n=2)
     assert len(result)==7 and min(result.values())>Q('.4520572')
     print('focused panel minimum',float(min(result.values())),flush=True)
     return result

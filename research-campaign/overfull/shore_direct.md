@@ -70,3 +70,18 @@ each disconnected graph and one on each other graph. The 28
 low-stratum totals agree individually with the historical
 coloring logs. These counts supply an independent strict-set
 check, not a second coloring proof. No Lean promotion.
+
+## Common scalar certificate
+
+In SevenCut.lean write t,f,m for the counts in B of threes,
+fours and majors, and k for the number of internal edges at
+threes. Let q count distinct majors touched by those edges.
+Then k≤2q and if t=1 even k≤q. Those q majors can supply
+at most two low contacts each, all others at most three.
+Consequently 3t+2f+q≤3m+c. When m≤2 every major needs at
+least one external major neighbor. When m≤3 the q touched
+majors each need an external major neighbor, separate from
+the 3t−k crossing edges at threes. These and the odd size
+and parity inequalities suffice for the conclusion in
+classify. With c=2, twoCut verifies the final edge count.
+The graph interpretation of the hypotheses remains external.

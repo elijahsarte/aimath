@@ -1232,3 +1232,7 @@ match, with 126 disconnected, 533 bridge and 396 two-cut cases.
 shore_direct.md derives the seven-set restriction and the forced
 major K4 in the two-cut case. Graph argument informal. Next
 certify the scalar cut classification. Last remote a03aecb.
+
+SevenCut.lean passed pinned Lean with warnings fatal and standard
+axioms only. This verifies the arithmetic implications classify
+and twoCut. Graph premises remain informal. Remote 572515d.

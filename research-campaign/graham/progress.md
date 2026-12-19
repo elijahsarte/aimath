@@ -1450,3 +1450,7 @@ an acyclic ancestry. Exact four_dual.py passed 10 local tests and
 replace_path.py checked 372 path substitutions through five sites.
 The graph claims are informal. Next the remaining concentrated
 case with Z occupied in T. Remote e1a44a2.
+
+Full verify_build.py passed all 31 modules, 153 named results,
+31 kernel move-plan replays and integrity checks in 791.33s.
+Campaign reductions remain separate. Remote 572515d.

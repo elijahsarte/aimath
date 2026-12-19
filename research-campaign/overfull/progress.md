@@ -1348,3 +1348,14 @@ inputs. ZeroFan.lean passed with warnings as errors and only
 standard axioms for five arithmetic lemmas. The full conjecture
 remains open. Next tackle even shores, where the omission parity
 is reversed. Last confirmed remote 6739549.
+
+OpenAI Codex. even_tight.md proves informally that an even
+shore n≥22 at k=n is colorable under the degree and total
+capacity bounds whenever at most n/2 tip pairs are missing.
+This includes every graph at total capacity. A second special
+vertex makes the graph regular, and splitting places both
+sets of ports. Python checked 51020 splitting budgets, 9910
+shape counts, 2187 port patterns and 14 fan profiles.
+EvenTight.lean passed the strict pinned check for five
+arithmetic statements with standard axioms. Next remove
+the missing-pair bound using temporary edges. Remote 2a5bf29.

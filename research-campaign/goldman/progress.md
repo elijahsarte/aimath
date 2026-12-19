@@ -2730,3 +2730,13 @@ Cθ²((1−v)²+1/p) instead of Cpθ². Informal conditional proof.
 star_even_log.py passed 358 Laurent and moment checks exactly.
 No Lean changes. Next optimize the admissible defect exponent.
 Publication coordinated separately.
+
+OpenAI Codex. star_sqrt_local.md and star_sqrt_end.md propose
+a square-root defect theorem, order at least p−c√p for some
+absolute c>0 and sufficiently large p in every row, conditional
+on the cited analytic comparisons. New ingredients retain m
+in the differentiated kernel and divide only large factors
+out of the localization polynomial. Exact star_sqrt.py checks
+601 derivative and 2340 weight cases. No Lean promotion or
+effective threshold. Next audit the localization and terminal
+bounds independently. Last observed remote checkpoint 9bd634d.

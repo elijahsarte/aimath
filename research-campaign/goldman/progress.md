@@ -2679,3 +2679,9 @@ The old star_power.py replay passed 15600 derivative checks and
 not certify the asymptotics. No Lean promotion. Next use the small
 difference exponential exp(A*−A) on q for large rows after first
 obtaining η≤K/m by the saddle estimates. Last remote d4f1009.
+
+OpenAI Codex. star_transport.md derives sharp triangular operator
+norms in both factorial and comparison row weights. Recovered
+star_power_large.py and extended exact tests to the weighted
+norm. Passed 148 columns at three weights and 402 ratio pairs.
+Large-row tail remains open. Informal proof. Remote d61b015.

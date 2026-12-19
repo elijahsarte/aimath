@@ -2356,3 +2356,10 @@ OpenAI Codex. Refined conditioned floors 9.391 and 9.408 for
 profiles 9 and 14 with a residual error bound in price_spectral.md.
 Exact price_spectral.py passed. Informal argument, no Lean change.
 Last confirmed remote af31fdb.
+
+OpenAI Codex. price_hubs.md gives a two-dimensional Schur test
+after fixing both degree-four stars. Exact price_hubs.py passed
+315 and 195 patterns at floors 9.641 and 9.644 for profiles 9
+and 14. Both fail 0.001 higher in the relaxation. Next condition
+additional edges near the shared neighbors. Informal proof with
+exact Python arithmetic, no Lean change. Last remote d4f1009.

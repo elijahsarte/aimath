@@ -2669,3 +2669,13 @@ and 123 mode caps. The asymptotic theorem needs independent
 analytic audit, including the earlier annulus and growth inputs.
 No Lean promotion. Next eliminate exponential norm losses via
 direct interpolation in the coefficients at zero. Publication pending.
+
+OpenAI Codex. star_power.md stops at phase control (5), so the
+power-range claim remains incomplete. star_power_small.md supplies
+an informal small-row argument through m≤p^(1/10), differentiating
+at fixed q and accounting for conjugation of positive Laurent modes.
+The old star_power.py replay passed 15600 derivative checks and
+2145 flux tests, including signed interpolation checks. These do
+not certify the asymptotics. No Lean promotion. Next use the small
+difference exponential exp(A*−A) on q for large rows after first
+obtaining η≤K/m by the saddle estimates. Last remote d4f1009.

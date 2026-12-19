@@ -1362,3 +1362,11 @@ OpenAI Codex. five_split.md treats six far live donors when
 vacant Z leads to empty c, plus the Z,Z,A,A,B,B singleton split.
 Exact five_split.py passed 28 relay patterns. Graph proof informal.
 Next classify one missing live offer and near claims. Remote 650331e.
+
+OpenAI Codex. five_return.md resolves live A,A,B,B,C with one
+Z-only donor by returning through C. five_z_return.py passed two
+quotient states and five_split.py passed 28 patterns. Informal
+graph proof. Next move the deficient column to a. Remote d4f1009.
+The same note now covers A,B,B,C,C in 99 quotient states using
+only the forced alternatives to a and b. Next handle mixed donors.
+Mixed AB and AC also pass in 20 and 2 states. Near claims remain.

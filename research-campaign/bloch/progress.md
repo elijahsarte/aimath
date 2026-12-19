@@ -2513,3 +2513,10 @@ eliminated all 55 pairs among ten weak arcs, least surplus above
 only. The .45205 global bound remains conditional. Next reprice
 the angular branch and address short arcs touching the real axis.
 No Lean promotion. Remote b9a7b71.
+
+OpenAI Codex. Exact inverse_edge_integrate.py advanced the shifted
+branch to .452339 with offset .01747 and 55 pair exclusions.
+The local curvature argument is informal. The global .45205
+remains conditional. At .45234 and .0175 arcs 254 and 500 need
+better witnesses. Next add joint anchors near these arcs.
+No Lean change. Last confirmed remote d4f1009.

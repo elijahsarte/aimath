@@ -2643,3 +2643,16 @@ and 960 derivative checks. Analytic proof awaits independent audit.
 No effective threshold or Lean promotion. Next examine order p−2
 and the interaction between its first two rescaled root moments.
 GitHub publication pending.
+
+### Every fixed defect at zero
+
+OpenAI Codex. star_defect.md extends the proposed all-row large
+valence theorem to vanishing order ≥p−d for each fixed d. Normalize
+the Blaschke factors by 1+2p|α|. Limiting triangular interpolation
+rules out missing roots and unbounded scaled roots. Its derivative
+is exactly m times the constant Laurent mode. A phase-sensitive
+slack estimate then pays for the imaginary root modes uniformly.
+Exact star_defect.py passed 890 symmetric interpolation identities
+and 3,200 limiting identities with derivative checks. The proof
+is informal, no effective p₀(d) or Lean claim. Next seek a growing
+defect range using weighted sequence norms. Publication pending.

@@ -1585,3 +1585,12 @@ must occur at the remaining exit. Informal proof. Exact
 four_last_singletons.py passed 144 relay, 116 removal and
 nine depleted-relay checks. Next mixed donors at h=4.
 Prior Graham publication c8c570d.
+
+OpenAI Codex. four_balanced.md handles mixed h=4 profiles
+with no triple and the cases of two gateways to the same
+exit at one donor. A return through the mixed donor restores
+a depleted relay in the balanced profile. Informal argument.
+Exact four_balanced.py passed three balanced profiles, 18
+removals, two relay checks, six doubled-column cases and
+144 relay swaps. Next exactly three common offers with
+mixed donors. Previous Graham publication ddd5a97.

@@ -2805,3 +2805,12 @@ annulus of a is allowed. Strict all-row bounds are informal.
 hook_valent.py passed six general polynomial comparisons,
 twelve small degrees and 919 additional exact tests. Next
 allow complex perturbation tails. Last observed remote 1de9e9f.
+
+OpenAI Codex. hook_complex.md removes coefficient positivity
+and the absolute derivative sum restriction in hook_valent.md.
+An arbitrary complex D with a uniform derivative bound suffices
+by Parseval and weighted convolution of a truncated coefficient
+sum. Exact hook_complex.py passed six polynomial checks, 27
+small cases and 1733 ratios. General proof informal. Next
+allow intermediate powers in the outer polynomial. Last
+observed remote 7b02c08.

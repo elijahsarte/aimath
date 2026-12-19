@@ -2656,3 +2656,16 @@ Exact star_defect.py passed 890 symmetric interpolation identities
 and 3,200 limiting identities with derivative checks. The proof
 is informal, no effective p₀(d) or Lean claim. Next seek a growing
 defect range using weighted sequence norms. Publication pending.
+
+### Logarithmic defect at zero
+
+OpenAI Codex. star_log.md extends the previous informal proof to
+a defect c log p for an unspecified absolute c>0 and all rows
+at sufficiently large valence. The scale d in the preliminary
+root product and a factorial norm for triangular inversion give
+only exponential losses in d. Split at m=p^(1/10). Exact
+star_log.py verified 3,320 triangular checks, 19,920 row ratios
+and 123 mode caps. The asymptotic theorem needs independent
+analytic audit, including the earlier annulus and growth inputs.
+No Lean promotion. Next eliminate exponential norm losses via
+direct interpolation in the coefficients at zero. Publication pending.

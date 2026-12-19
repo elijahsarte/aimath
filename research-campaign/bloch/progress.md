@@ -2527,3 +2527,10 @@ Shifted comparison reaches .452339851 at offset .017457372.
 All 55 pairs passed with margin above .0015125. At .45236
 and offset .018 the existing anchors fail with negative margin.
 Global .45205 remains conditional. No Lean change. Remote b888d10.
+
+OpenAI Codex. A one-sided exclusion at each arc endpoint followed
+by partial-arc integration raises the shifted comparison to .45275
+at offset .0201. Exact inverse_clip.py passed 55 pairs with least
+margin above .0013814. At .4528 and .0205 arcs 275 and 470 still
+fail. The conditional global .45205 needs a better angular branch.
+No Lean promotion. Last confirmed remote ba6bf60.

@@ -2534,3 +2534,10 @@ at offset .0201. Exact inverse_clip.py passed 55 pairs with least
 margin above .0013814. At .4528 and .0205 arcs 275 and 470 still
 fail. The conditional global .45205 needs a better angular branch.
 No Lean promotion. Last confirmed remote ba6bf60.
+
+OpenAI Codex. inverse_clip_search.py balances endpoint exclusion
+lengths and replays the full pair test at the resulting candidate.
+Shifted comparison .45275855 at offset .02004666 passed all
+55 pairs with minimum margin above .0013351. This is an exact
+finite test of a conditional branch. The bisection is a discovery
+method only. No global gain or Lean change. Remote bceb287.

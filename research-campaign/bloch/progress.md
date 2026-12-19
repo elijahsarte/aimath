@@ -2671,3 +2671,11 @@ new leaves for conditional global .452727. At .452728 the
 method stalls near (.39106,.98246). Next optimize the
 joint support functional. Informal analysis only. Previous
 Bloch publication f533965.
+
+OpenAI Codex. inverse_contact_integral.md integrates the affine
+curvature bound along the middle arc, raising the conditional
+comparison to .452728. Exact Python checked the nine derivative
+supports and 61 ordinary plus 27 integrated eastern leaves.
+At .452729 a box near (.39087,.98275) remains. Next combine
+this with a common bound for the other two rays. No new Lean
+claim. Previous remote in campaign history includes f533965.

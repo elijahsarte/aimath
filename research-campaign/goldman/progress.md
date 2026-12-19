@@ -2886,3 +2886,11 @@ cubics each. Exact separated_third.py passed six threshold
 tests and 563 Bernstein leaves on 100 cells. Informal
 analytic proof only. Next exploit higher-order information on
 the reciprocal map. Last observed publication 62bb99c.
+
+OpenAI Codex. separated_four.md increases the slope to 93/200
+at p≥34000 with an adjusted weight and four contours.
+Adaptive bisection and interpolation of 21 proposal rows
+suffice. Exact separated_four.py verified 117 cells, 898
+Bernstein leaves and eight endpoint comparisons. Informal
+proof only. Next exploit the shape of the image of the
+reciprocal map. Last observed publication fa39279.

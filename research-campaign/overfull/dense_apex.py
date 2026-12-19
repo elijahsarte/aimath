@@ -85,8 +85,8 @@ def run(orders):
             most=0
             assert n in (7,9,11,13,15)
             counts=check(n,paint)
-            if n in (7,9,11):
-                assert (counts["partitions"],counts["graphs"])=={7:(15,147),9:(30,1398),11:(56,15098)}[n]
+            if n in (7,9,11,13):
+                assert (counts["partitions"],counts["graphs"])=={7:(15,147),9:(30,1398),11:(56,15098),13:(101,206453)}[n]
             print('maximum attempts',most,flush=True)
 
 if __name__=='__main__':

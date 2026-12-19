@@ -1,7 +1,7 @@
-# An apex with nine or eleven other vertices
+# An apex with nine, eleven or thirteen other vertices
 
 OpenAI Codex. Informal reduction with exact finite witnesses.
-Let n be 7, 9 or 11 and k≥n. For a simple graph on n vertices
+Let n be 7, 9, 11 or 13 and k≥n. For a simple graph on n vertices
 with ports, the conditions of all_palettes.md suffice for a proper
 k-edge-coloring with pairwise distinct port colors. Equivalently
 this covers any loopless multigraph on n+1 vertices with a specified
@@ -58,8 +58,9 @@ infer impossibility.
 |7|15|147|1|
 |9|30|1398|1|
 |11|56|15098|2|
+|13|101|206453|3|
 
-Run python3 -B dense_apex.py. Counts can include isomorphic graphs.
+Run python3 -B dense_apex.py 7 9 11 13. Counts can include isomorphic graphs.
 The independent k=8 check of all_palettes.py on seven vertices
 also passed 2652648 feasible assignments with 901 maximal cases.
 No Lean certification of the enumerations or graph argument.

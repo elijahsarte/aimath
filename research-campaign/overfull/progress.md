@@ -1318,3 +1318,12 @@ complement covering all double ports. Seven local colorings
 checked exactly by matching_blocks.py preserve the cyclic
 palette across blocks. Informal assembly. Next replace the
 matching by a minimal star cover. Last confirmed remote 7e9bcc0.
+
+OpenAI Codex. six_compare.py verifies all 257749 six-edge
+assignments and 6598722 remaining comparisons by odd-set
+obstructions. With port_patterns.md the simple quintic 7+7
+result now covers cuts through six. The separate dense_apex.py
+13 run passed all 206453 graphs for 101 partitions, extending
+that result through 13. Exact computation with informal coverage.
+Next seek a smaller partition family and star constructions.
+Last confirmed remote 0c67780.

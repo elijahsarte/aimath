@@ -48,7 +48,7 @@ struct Shore {
     }
 };
 extern "C" uint64_t patterns(int n,const int *edges,int c,const int *v,int size,const int *rows){
-    assert(n>=0 && n<=14 && c>=2 && c<=5 && size<=52);
+    assert(n>=0 && n<=14 && c>=2 && c<=6 && size<=52);
     Shore s;
     s.n=n;
     for(int i=0;i<n;i++)s.e[i]={edges[2*i],edges[2*i+1]};

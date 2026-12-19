@@ -1408,3 +1408,12 @@ of missing cycles off the universal tip. Exact Python tested
 proof by keeping a later edge free. Next detach two neighbors
 in a missing cycle, with no internal edge between them.
 Last confirmed remote f858fa6.
+
+OpenAI Codex. pair_switch.md gives a conditional method of
+prescribing the sides in a two-vertex split by exchanging
+alternating paths. The path condition genuinely fails for
+general regular graphs. Exact enumeration on two Petersen
+deletions found 24 balanced labeled core colorings and 36
+blocked trail comparisons. This does not refute the dense
+case. Next use matching port counts on neighboring missing
+vertices. Remote f0c8044.

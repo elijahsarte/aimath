@@ -1423,3 +1423,12 @@ passed three loss patterns. FourBarrier.lean passed four scalar
 checks with warnings fatal on pinned Lean. The graph argument
 needs independent review. Next both live donors restricted to A.
 Last confirmed remote eb397d2.
+
+OpenAI Codex. four_same.md treats four Z-only donors at two or
+more sites with both live offers to A, at least one not seeing Z.
+Exact four_same.py checked 27472 reverse-route assignments and
+3125 five-offer relay placements. Informal graph argument. Next
+both live donors also seeing Z. The complete repository Python
+gate passed at f5d83e6 after adding the installed elan to PATH,
+including 23548 potential cases and 7722 six-cycle placements.
+This gate does not cover the campaign notes. Last remote f5d83e6.

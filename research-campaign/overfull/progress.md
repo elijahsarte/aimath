@@ -1201,3 +1201,7 @@ OpenAI Codex. Strata 2 and 3 of 34444 passed. Independent
 five_ledger.py replay against over26-five.log confirms four
 strata totaling 232589485 orbits. Strata 4,5,6 remain.
 Last confirmed remote eb397d2.
+
+OpenAI Codex. 34444 stratum 4 passed and five_ledger.py matched
+the run against Burnside. 281180132 orbits across five strata.
+5 and 6 remain. Last verified remote f5d83e6.

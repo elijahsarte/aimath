@@ -1701,3 +1701,13 @@ disjointness. Exact Python passed 20736 crossing lists and
 1716 label comparisons. Informal argument relying on earlier
 case splits. Next shared gateways at h=5. Last confirmed
 Graham checkpoint before the vacant branch 9c116f1.
+
+OpenAI Codex. prism_double_hub.md combines the four-hole
+audit with the remaining five-hole cases to give the prism
+bound for a root of eccentricity at most three using individual
+three-path packings only at single-gateway far sites. The
+new two-exit matching check passed 432 profiles in 2118
+quotient states. Informal graph proof relying on the earlier
+reductions, no Lean graph claim. Next weaken packing to sites
+with just one shortest path. Last known Graham publication
+before this assembly was f0c8044.

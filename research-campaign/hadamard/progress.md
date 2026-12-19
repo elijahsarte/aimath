@@ -2351,3 +2351,8 @@ the conditioned profiles 9 and 14. Rational price_spectral.py
 passed both degree encodings, margins and three sharp controls.
 No Lean promotion. Next derive uniform inverse residual bounds.
 Remote b9a7b71.
+
+OpenAI Codex. Refined conditioned floors 9.391 and 9.408 for
+profiles 9 and 14 with a residual error bound in price_spectral.md.
+Exact price_spectral.py passed. Informal argument, no Lean change.
+Last confirmed remote af31fdb.

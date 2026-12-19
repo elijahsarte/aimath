@@ -35,6 +35,11 @@ def check():
         gain=margin(counts,Q(939,100),Q(663,500),Q(1879,12500))
         assert gain>Q(68,1000000)
         print('PASS',index,gain)
+        target=Q(9391 if index==9 else 9408,1000)
+        weight=(20-target)/8-Q(1,10**6)
+        surplus=margin(counts,target,weight,1/(4+2*weight))
+        assert surplus>Q(8 if index==9 else 86,10**6)
+        print('refined',index,target,surplus)
 
 if __name__=='__main__':
     assert __debug__

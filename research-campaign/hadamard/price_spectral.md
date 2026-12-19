@@ -72,3 +72,13 @@ Run python3 -B price_spectral.py. The code reads both profiles
 from the replay inputs, checks both degree encodings, verifies
 the rational margins and constructs the three sharp examples.
 The inequalities are informal. No Lean or new list count.
+
+## Profile-specific refinement
+
+Set λ to 9.391 for profile 9 and 9.408 for profile 14. Take
+t=(20−λ)/8−10⁻⁶ and α=1/(4+2t). This cancels the degree-three
+numerator exactly while keeping D₃=8·10⁻⁶ positive. The exact
+surpluses exceed 8 and 86 parts per million respectively.
+Consequently for an approximate solution v to Tu=b the error
+in bᵀT⁻¹b above 2bᵀv−vᵀTv is bounded by ‖b−Tv‖²/λ, by completing
+the square. The same certificate works after further conditioning.

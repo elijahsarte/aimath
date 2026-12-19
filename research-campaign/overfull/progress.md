@@ -1149,3 +1149,10 @@ checks the historical labeled and orbit counts independently with
 Burnside. Rerun prefix_orbits.py for the coloring and strict witness
 checks. Continue with 13 10 6 15 11 8 2 4 14 17 5 12 7 9.
 Local log .git/over24-six.log. No Lean promotion. Remote b9a7b71.
+
+OpenAI Codex. six_ledger.py replayed both over24-six logs against
+Burnside, checking duplicate totals and counting each index once.
+13/19 strata, 300212059 orbits, 275 weighted overfull outcomes,
+121 fallbacks. The checks certify counts only. Coloring relies on
+the original prefix runs. Index 17 still pending at snapshot,
+8 2 4 5 7 launched in over25-six.log. Last remote af31fdb.

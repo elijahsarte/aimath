@@ -2363,3 +2363,18 @@ after fixing both degree-four stars. Exact price_hubs.py passed
 and 14. Both fail 0.001 higher in the relaxation. Next condition
 additional edges near the shared neighbors. Informal proof with
 exact Python arithmetic, no Lean change. Last remote d4f1009.
+
+### Spectral floors by overlap of the two degree-four neighborhoods
+
+OpenAI Codex. price_overlap.py partitions the price_hubs.md Schur
+tests by hub adjacency and common-neighbor count. Across all 510
+patterns the only group in either profile attaining the previous
+worst thousandth has nonadjacent hubs and exactly three common
+neighbors. For adjacent hubs the strict floors rise to 10.089
+and 10.047 respectively. Thus for these branches the error in
+the inverse quadratic form above its trial value is strictly
+below one tenth of squared residual for nonzero residual, by
+price_spectral.md. No claim of graphical realizability or extra
+eliminations. Exact Python tests passed all 18 groups, including
+failure at the next thousandth for each relaxed group. Informal
+argument. Last remote b888d10.

@@ -2520,3 +2520,10 @@ The local curvature argument is informal. The global .45205
 remains conditional. At .45234 and .0175 arcs 254 and 500 need
 better witnesses. Next add joint anchors near these arcs.
 No Lean change. Last confirmed remote d4f1009.
+
+OpenAI Codex. inverse_balance.py balances arcs 124 and 254 by
+integer bisection then independently checks all arcs and pairs.
+Shifted comparison reaches .452339851 at offset .017457372.
+All 55 pairs passed with margin above .0015125. At .45236
+and offset .018 the existing anchors fail with negative margin.
+Global .45205 remains conditional. No Lean change. Remote b888d10.

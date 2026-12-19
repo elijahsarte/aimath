@@ -1379,3 +1379,12 @@ OpenAI Codex. five_three.md gives a two-gateway cut criterion.
 Exact five_three.py checks 87 three-donor and 1657 four-donor
 partitions. Next control collapsed relays using base sufficiency.
 No Lean changes. Last confirmed remote eab42b3.
+
+OpenAI Codex. relay_interval.md gives the exact feasible quota
+interval for arbitrary two-output one-relay networks. Exact
+relay_interval.py checked all partitions through six donors.
+For six, 895585 permit 3+3, 610792 fail Hall and 9526 require
+an unequal split. RelayInterval.lean passed targeted 4.37.0-rc1
+with warnings fatal and standard axioms only. The graph and
+flow reductions remain informal. Next use spare transits to
+repair quota failures. Last confirmed remote b888d10.

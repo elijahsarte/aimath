@@ -1170,3 +1170,9 @@ python3 -B six_ledger.py for the census alone. Under the earlier
 reductions this leaves 3344 and 34444 (32/34 profiles covered).
 3344 running then 34444 queued in over26-four and over26-five
 logs under .git. No Lean promotion. Prior remote 2256589.
+
+OpenAI Codex. over26-four.log passed 3344 stratum 0 in 95 blocks,
+1763675114355000 labeled, 124691867 orbits, 4763975511 configurations,
+475 weighted overfull outcomes and 2244 fallbacks. Independent
+fourteen_census.count reproduced labels and orbits. Stratum 1
+expects 97198920 orbits and is still pending. Remote b888d10.

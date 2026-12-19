@@ -1491,3 +1491,12 @@ three_both.py checks 18 reverse choices, the remaining stock
 pattern and 6 lift budgets. Next mixed profiles AZ,AZ,B and
 AZ,BZ,AB including extra Z adjacency. Prior barrier revision
 79723a7.
+
+three_extra.md closes the remaining mixed concentrated
+three-Z profiles in the informal prism model. The base
+experiment sends N vertically for b and uses its reverse
+route to supplement a,c instead. Exact three_extra.py checked
+20 profile classifications, 10 local residual stocks and 3
+receipt budgets. Next audit spread and concentration and
+reduce the case of two Z-only donors. Prior publication
+4b77650.

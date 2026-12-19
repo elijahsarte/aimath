@@ -37,3 +37,14 @@ a=2+n, exact C++ pricing accepted all 2,038 minima computed by
 independent exhaustive Python edge sets and rejected 1,101 budgets
 one below minimum. These are tests of the discrete lower bound.
 No Lean claim. Full representative replay uses price_nearest.py.
+
+## Complete profile 14 replay
+
+Among 7,312 representatives the resolvent stage eliminated 41
+after the earlier branch screens, and the nearest comparison
+eliminated one more. The remaining 3,808 representatives represent
+30,455,549,763 recursive outputs and span 2,137 lists. The 30
+list cuts include five previously excluded by price_recursive.py.
+Run python3 -B price_nearest_cross.py. Deduplication leaves
+2,088 lists before energy. Twenty-one of the 25 new cuts passed
+energy, reducing the combined upper bound from 1,913 to 1,892.

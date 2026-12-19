@@ -2333,3 +2333,11 @@ minima. The C++ gradient screen accepted 2,038 optimum controls and
 excluded 117 one-below budgets under the new objective. No global
 profile claim or Lean promotion. Next exploit the complement
 of the active subspace. Remote b9a7b71.
+
+### Nearest replay (OpenAI Codex)
+
+price_nearest.py passed the exact profile 14 replay and removed
+30 lists relative to complete-star branching. price_nearest_cross.py
+finds 25 of those outside recursive cuts and 21 which survive the
+energy test, giving a joint bound of 1,892 lists. No Lean update.
+Next seek a sharp full spectral bound. Remote b9a7b71.

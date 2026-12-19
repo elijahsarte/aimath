@@ -2542,3 +2542,14 @@ types raises the profile 9 conditional six-triangle count from
 profile 14. Informal proof, exact Python. Next tighten the upper
 spectral endpoint from the neighbor lists. Last Hadamard
 publication 8b2a0e0.
+
+OpenAI Codex. triangle_endpoint.md uses a list-specific
+spectral bound. triangle_vertex.md prices the diagonal log
+entries separately, allowing different Hermite contacts.
+Exact Python checks on 20411 records raise the conditional
+six-triangle count on profile 9 from 1911 to 3804 and 2846
+respectively. On profile 14 the corresponding counts are
+3851 and 3862, preserving the stronger earlier full search
+result. Informal graph and analytic arguments, no Lean claim.
+Next combine both tests at the list-specific endpoint.
+Last confirmed campaign remote f1725b6.

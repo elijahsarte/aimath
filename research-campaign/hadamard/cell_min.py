@@ -40,6 +40,8 @@ def collect(idx,frequencies=False):
     print('optimized',idx,new,best.cache_info(),flush=True)
     if idx==14:
         assert (lists,len(counts),sum(counts.values()),old,new)==(3871,407,7312,42181655863,42181638271)
+    if idx==9:
+        assert (lists,len(counts),sum(counts.values()),old,new)==(16540,397,26359,38711044816,38711039080)
     if frequencies:return counts
     return lists,old,new
 

@@ -58,3 +58,11 @@ From this directory run
 `python3 -B -c "from cell_burn import test; test(14)"`.
 The optimization and orbit counts are exact Python computations
 with informal coverage arguments. No Lean assertion is made.
+
+The corresponding profile 9 replay uses
+`python3 -B -c "from cell_burn import test; test(9)"`.
+Its 16540 lists give 26359 fixed representatives and 397 initial
+multisets. The original recursion has 38711044816 outputs and
+the optimized one has 38711039080. Under the within-cell action
+there are 38444872890 orbits. Thus even the latter saving is
+less than 0.7 percent of the original output count.

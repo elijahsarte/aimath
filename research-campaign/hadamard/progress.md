@@ -2468,3 +2468,9 @@ removing every duplicate under within-cell permutations leaves
 41412618328 orbits. This approach alone saves less than 2%.
 Informal coverage, exact Python. Next profile 9 and methods
 using determinant restrictions during recursion. Remote 57c715d.
+
+OpenAI Codex. Profile 9 passes the same exact cell optimization
+and Burnside checks, with 38711039080 adaptive outputs and
+38444872890 within-cell orbits. Optimizing the order saves only
+5736 leaves. Next combine cycle counts and spectral tests for
+five triangles at profile 9. Last confirmed remote b48aedc.

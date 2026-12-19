@@ -23,6 +23,7 @@ def test(idx):
     total=sum(n*orbits(c) for c,n in counts.items())
     print('orbits',idx,total,fixed.cache_info(),flush=True)
     if idx==14:assert total==41412618328
+    if idx==9:assert total==38444872890
     return total
 
 if __name__=='__main__':

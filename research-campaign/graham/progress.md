@@ -1341,3 +1341,13 @@ one. Exact five_isolated.py found six incidence patterns and one
 target mask. FiveIsolated.lean passed warnings fatal and standard
 axioms. Graph argument informal. Next allow a vacant nonexit.
 Remote b9a7b71.
+
+OpenAI Codex. five_hub.md and five_separator.md treat h=5 with
+three empty exits and a far vacancy, under five_isolated.md's
+gateway and path hypotheses. The second note removes the incoming
+assumption by a terminal cut. Exact Python passed 24 spoke patterns,
+both cut options and both sets of 44 allocations. FiveHub.lean
+and FiveSeparator.lean checked the scalar and spoke lemmas with
+pinned Lean, warnings fatal and standard axioms only. The graph
+proof remains informal. Next treat an empty gateway instead of a
+far vacancy. Last confirmed GitHub b9a7b71.

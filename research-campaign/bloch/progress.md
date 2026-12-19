@@ -2661,3 +2661,13 @@ using the earlier validated prices. Informal analytic reduction.
 At .452726 the east still stalls near (.39122,.98217). Next
 seek simultaneous curvature bounds on nearly opposite rays.
 Last confirmed campaign remote 641ab33.
+
+OpenAI Codex. inverse_contact_crosscap.md obtains a new
+curvature bound 2.044 on arcs where the perpendicular
+antipodal average is at most .48. At minimizing contacts
+this holds along a middle arc by the global harmonic test.
+The eastern exact Python check passed 77 ordinary and 26
+new leaves for conditional global .452727. At .452728 the
+method stalls near (.39106,.98246). Next optimize the
+joint support functional. Informal analysis only. Previous
+Bloch publication f533965.

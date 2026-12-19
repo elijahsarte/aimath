@@ -2481,3 +2481,10 @@ The terminal counts were unchanged despite additional Schur
 decisions. These are conditional spectral bounds with informal
 coverage. Next identify whole intervals of constant counts by
 certifying a lower bound on every pruned subtree. Remote 55d5d7c.
+
+OpenAI Codex. price_interval.py raises the strict spectral
+bounds to 9.677015 and 9.708098 using the same terminal
+nonsquare checks and new positive tests at 324 and 240
+pruned nodes. Conditional on binary sign realization.
+Next expand only those nodes failing at a larger endpoint.
+Last confirmed remote 94146fe.

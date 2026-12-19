@@ -2436,3 +2436,10 @@ triangle_ray.md derives record-conditional minima of 4 and 5
 triangles on profiles 9 and 14, with further restrictions at
 equality. Rational bounds checked by triangle_ray.py. Graph
 deduction informal. Next constrain degree mixing. Remote 18a3c87.
+
+OpenAI Codex. triangle_lists.py checks all 20411 retained lists.
+At the record threshold each needs at least five triangles, and
+178 profile 9 and 3798 profile 14 lists need at least six. No
+wedge upper bound rules out a list yet. Exact Python with informal
+conditional argument. Next use fixed edges to sharpen the remaining
+73 profile 14 lists. Last confirmed remote 7491829.

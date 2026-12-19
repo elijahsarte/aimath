@@ -1711,3 +1711,15 @@ quotient states. Informal graph proof relying on the earlier
 reductions, no Lean graph claim. Next weaken packing to sites
 with just one shortest path. Last known Graham publication
 before this assembly was f0c8044.
+
+OpenAI Codex. prism_four_free.md removes the packing assumption
+at single-gateway sites whose gateway sees at least four exits.
+The one-empty-exit proof uses the width-five bypass with a
+transit cut on two remaining tokens. A 26-vertex example shows
+strictness. Exact Python checked all 65780 five-site deletions,
+680 selection profiles and eight prescribed-input allocations.
+PrismFree.lean passed Lean 4.37.0-rc1 with warnings as errors
+and standard axioms for three scalar lemmas and the conditional
+two-token cut. The graph proof remains informal. Next study
+three-exit gateways with all their exits vacant. Last confirmed
+Graham publication 499d9e6 on research/five-codex.

@@ -1391,3 +1391,11 @@ theorem under degree and odd-set bounds. Python checked
 the pinned strict check with standard axioms for four
 arithmetic statements. Next remove the capacity constraint
 and address fewer universal tips. Remote fa39279.
+
+OpenAI Codex. minus_fill.md removes the total capacity
+assumption at k=n−1 for even n≥12 with two universal tips.
+A mark replacement or a labeled temporary edge breaks the
+exceptional obstruction at the added vertex. Informal proof.
+Exact Python checked 50106 replacements and 2268 temporary
+edges. Next detach a leaf of the missing graph alongside
+a single universal tip. Remote e68ec40.

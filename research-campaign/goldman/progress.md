@@ -2700,3 +2700,9 @@ SaddleLoss.lean checked imagShift and absorb in pinned Lean
 4.37.0-rc1 with cached Mathlib, warnings fatal and standard axioms
 only. Analytic argument informal. Next fixed positive radius.
 Last verified remote bf0cc33.
+
+star_fixed_radius.md excludes positive limiting saddle radii
+conditional on the annular comparison and star_power inputs.
+FixedRadius.lean passed warnings-fatal with standard axioms
+for scalar absorption only. Next audit analytic uniformity and
+small rows. Last confirmed remote 158a531.

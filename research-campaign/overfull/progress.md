@@ -1359,3 +1359,14 @@ shape counts, 2187 port patterns and 14 fan profiles.
 EvenTight.lean passed the strict pinned check for five
 arithmetic statements with standard axioms. Next remove
 the missing-pair bound using temporary edges. Remote 2a5bf29.
+
+OpenAI Codex. even_marks.md removes the density condition
+from even_tight.md using either exchanges or temporary edges
+on a cycle of repeatedly marked zeros. A unique exceptional
+edge may need insertion first. Together with zero_fan.md and
+the earlier gap results, the informal degree and odd-set
+criterion now covers every shore n≥22, k≥n. Exact Python
+checked 200573 main budgets, 1281078 split updates and 6156
+sender tests. No new Lean claim. Next reduce the even-order
+cutoff, then study palettes smaller than the shore. This
+does not address tight-set interiors. Remote da53604.

@@ -1500,3 +1500,12 @@ route to supplement a,c instead. Exact three_extra.py checked
 receipt budgets. Next audit spread and concentration and
 reduce the case of two Z-only donors. Prior publication
 4b77650.
+
+Audit recovered the existing two-Z split at three empty exits.
+five_two_empty.md now reduces h=5 with two empty exits to
+vacant gateways leading to an empty and an occupied exit and
+at least five Z-only tokens. five_two_live.md resolves five
+by a three-blocker lift. Exact five_two_empty.py checked
+four count cases, 3125 receipt assignments and eight paired
+lift budgets. Graph claims informal. Next six Z-only tokens.
+Last Graham publication a09eba1.

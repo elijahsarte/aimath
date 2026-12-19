@@ -2776,3 +2776,15 @@ Exact hook_first.py checked four expansions, twelve short cases
 and 1767 scalar identities. The analytic proof is informal.
 Next approach the b=2 column limit via phase cancellation.
 Last observed remote 3d902ca.
+
+OpenAI Codex. hook_optimal.md proves the sharp analytic
+numerator criterion informally for all p. Sharing the same
+simplex moment with every tail coefficient gives the first
+column allowance 2/(p+1). Every allowance (k+1)/(p+1) and
+the tail penalty 2p/(p+1) is individually optimal for p≥2
+by aligned-pole examples. hook_optimal.py passed 6 symbolic
+polynomials, 3 short cases, 267 direct bounds, 3380 ratios
+and 459 rational examples violating a relaxed criterion.
+No valence claim on the examples or Lean certification of
+the criterion. Next seek a route from analytic valence to
+numerator control. Last observed remote 0d22250.

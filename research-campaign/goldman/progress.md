@@ -2768,3 +2768,11 @@ polynomials with 421 positive coefficients and 3500 weight
 comparisons. General argument informal. No implication from
 valence to the tail criterion has been proved. Next seek a
 sharp first-column allowance. Last observed remote 019a224.
+
+OpenAI Codex. hook_first.md raises the allowed first-column
+weight to b/(p+1) with b≥7/4 for p≥3. Two small cases need
+a strict pairing estimate and a centered cubic variance bound.
+Exact hook_first.py checked four expansions, twelve short cases
+and 1767 scalar identities. The analytic proof is informal.
+Next approach the b=2 column limit via phase cancellation.
+Last observed remote 3d902ca.

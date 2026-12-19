@@ -1639,3 +1639,13 @@ receipt budgets, four saturation orders and ten small obstruction
 counts plus both earlier cut checks. No new Lean graph claim.
 Next investigate whether the coherent assignment can be dropped.
 Last confirmed Graham publication 520a687.
+
+OpenAI Codex. prism_local.md reduces the simultaneous exit
+selection assumption to any six single-gateway far sites.
+Use the actual multi-exit proofs at h≥6. An n-sufficient
+44-vertex example admits every proper subset of the constraints
+but fails global coherence. Exact prism_local.py verifies
+420 path triples, 14 links and five pair budgets. Informal
+proof with dependencies from prism_selected.md. Next seek
+selection only on conflicting offers. Last Graham checkpoint
+2a5bf29.

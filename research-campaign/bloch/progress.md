@@ -2552,3 +2552,8 @@ Conditional global comparison .45217. Ten new dual witnesses
 repair three rectangles and the bridge residual counts are
 18,2,0 on all 828 cells. Exact Python checks. Next strengthen
 the two limiting joined panels. Last remote d1dae9b.
+
+Conditional global .45224453. Six new exact prices for joined
+panels and 18 to zero bridge sweep. Next limiting panels at
+height .9 to .95. Exact components, analytical assumptions
+unchanged. Last confirmed remote b6c7e48.

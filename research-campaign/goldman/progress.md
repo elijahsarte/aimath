@@ -3001,3 +3001,14 @@ the classical Loewner–Kufarev representation and remains
 informal. A trial at .496 with existing cuts failed near
 A=1.50. Next optimize contour switches using the sharp bound.
 Last confirmed Goodman checkpoint 6b9f2ff. Publication pending.
+
+OpenAI Codex. separated_half.md reaches degree floor(p/2)
+from p≥32600 for all Goodman rows of P(g)+b h^p. A quadratic
+Loewner loss controls the angle of the second coefficient
+to the reciprocal. The filter exponent is reduced to keep
+the cutoff strictly below p. Exact Python passed 38 endpoint
+tests and 13712 Bernstein leaves over 115 cells. The analytic
+theorem is informal and uses the classical representation.
+Next allow degree beyond half by charging the remaining
+powers to each contour separately. Previous Goodman
+publication f989eeb confirmed. This checkpoint awaits push.

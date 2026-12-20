@@ -2961,3 +2961,13 @@ resolved a failure on t=.67. The analysis remains informal.
 Next exploit the hit probability and stronger angular bounds.
 Last Goodman checkpoint c79a234. Publication of this update
 is pending.
+
+OpenAI Codex. separated_492.md reaches degree floor(.492p)
+from p≥31000. The sharper strip, adaptive third contour and
+exact walk hit probability yield an informal theorem. Exact
+Python checked 80 hitting identities, 38 price endpoints and
+4919 Bernstein leaves on 154 cells. An earlier single-contour
+trial on [.09,.152] failed near A=1.60. Next retain the
+complex modulus of A²−D² to bound angles in the outer disk.
+No Lean promotion. Previous Goodman checkpoint cdff7c3 was
+confirmed on GitHub. This checkpoint awaits publication.

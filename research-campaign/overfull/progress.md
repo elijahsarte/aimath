@@ -1492,3 +1492,12 @@ one safe center. Exact Python checked 15409 orders, 592562
 nonfinal steps and 196 size profiles. Informal graph proof.
 Next test the exceptional small palettes in the high fan and
 the marked-pair cases. Previous Overfull publication 595c4e0.
+
+OpenAI Codex. small_fans.md lowers the k=n−1 shore cutoff
+to n≥9. Equality at an ordinary high fan with earlier neighbors
+forces a missing K₄ and a disjoint star. Bipartiteness or the
+choice of tie order excludes these at k=8,9. Exact Python
+checked three exceptional budgets, 14 marked budgets and
+12 residual sizes. Informal proof. Next address the small
+palettes by a direct maximal-graph certificate. Last confirmed
+Overfull publication 2013e4e.

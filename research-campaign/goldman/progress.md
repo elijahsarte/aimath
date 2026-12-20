@@ -2919,3 +2919,12 @@ tests and 1195 Bernstein leaves on 100 cells. Cubics with the
 same tilt did not reach this slope in the search. Next vary the
 quartic power and sharpen the outer disk estimate near |a|=2.
 No Lean promotion. Last confirmed remote c0b784e.
+
+OpenAI Codex. separated_strip.md uses a joint area inequality
+for F,F² and a strip inequality from oddifying at two omitted
+values. The informal all-row conclusion for P(g)+b h^p reaches
+deg P≤floor(97p/200) from p≥25000. Exact separated_strip.py
+passed 14 endpoints, 100 cells and 1124 Bernstein leaves.
+No Lean promotion. Next retain the exact square-root constraint
+and use more coefficients of the odd exterior maps. Last
+confirmed campaign tip 790998f.

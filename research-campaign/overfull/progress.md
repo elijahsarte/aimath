@@ -1485,3 +1485,10 @@ for all n≥20. Exact Python checked 8498 deficit partitions
 and 5660 forced first pairs plus fan and counting budgets.
 Next formalize the general pairing theorem and reduce the
 order cutoff. Last confirmed remote 3dbdfa4.
+
+OpenAI Codex. last_edge.md reduces the n≥20 bound to n≥12
+for k=n−1. Growing the last insertion backwards needs only
+one safe center. Exact Python checked 15409 orders, 592562
+nonfinal steps and 196 size profiles. Informal graph proof.
+Next test the exceptional small palettes in the high fan and
+the marked-pair cases. Previous Overfull publication 595c4e0.

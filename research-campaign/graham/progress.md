@@ -1828,3 +1828,11 @@ routes, 36 hole choices, four assignments and three merger
 trees. Informal graph proof. Next audit h=5 with two-exit
 gateways under packing only for a unique shortest path.
 Last Graham publication 346b8da.
+
+OpenAI Codex. prism_five_live.md removes packing at occupied
+two-exit gateways for h=5. With four empty exits, split the
+two ordinary donors instead of the flexible donors. Exact
+Python checked 14 slot profiles, 108 direct relay splits and
+36 swaps. Informal graph proof. Next treat vacant two-exit
+gateways at five holes, especially all six donors at one
+vacancy. Last Graham publication 09a79de.

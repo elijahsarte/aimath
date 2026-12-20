@@ -1797,3 +1797,12 @@ checked 7119 reserve routes on all 52 source partitions and
 three gateway counts. Informal proof. Next handle one donor
 outside the common gateway, and then mixed direct types.
 Last confirmed Graham publication 89b3e08.
+
+OpenAI Codex. prism_shared_four.md removes alternative path
+assumptions with four direct offers at one occupied two-exit
+gateway among three empty exits at h=4. It also repairs a
+spent spare in prism_double_live.md. The proof uses a bypass
+or three direct pairs in a six-hole base experiment. Exact
+Python checked 26072 contracted paths and replay stocks on
+113 hole profiles. Informal graph proof. Next treat at most
+three direct offers at G. Last Graham publication dcb4367.

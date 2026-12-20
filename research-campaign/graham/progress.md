@@ -1781,3 +1781,10 @@ Python checked 288 rejected prefixes, four surviving lists
 and six marking budgets. Informal graph proof. Next handle
 a vacant gateway with one occupied exit and the occupied
 gateway case at h=4. Last Graham publication 23d4a33.
+
+OpenAI Codex. prism_double_live.md treats a vacant gateway
+with an occupied exit at h=4 and two empty exits. A bypass
+from an outside donor handles the common flexible gateway.
+Exact Python verified 7772 contracted move sequences.
+Informal proof. Next handle a flexible occupied gateway
+among three empty exits. Last Graham publication 5a015dc.

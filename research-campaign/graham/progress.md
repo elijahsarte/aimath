@@ -1845,3 +1845,12 @@ forced holes replace packed paths. Exact Python tested
 prefixes and four assignments. Informal graph proof.
 Next mixed vacant inputs at two empty exits and the
 three-empty-exit cases. Last Graham publication 642fcd9.
+
+OpenAI Codex. prism_five_pair.md handles the other h=5
+two-empty-exit profiles for a singleton at a vacant gateway
+to both exits. The five-plus-one split uses a third clean
+route once the minority gateway is inaccessible. Exact
+Python checked 35 assignments, 17 budgets and 10752 directed
+networks, including 6432 with three disjoint transit routes.
+Informal graph proof. Next h=5 with three empty exits and
+a vacant gateway to two of them. Last publication a0bffd3.

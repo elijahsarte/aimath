@@ -2569,3 +2569,11 @@ outside the neighborhood. Exact Python gives 4976 conditional
 six-triangle records in profile 9, 3866 in profile 14. Next
 use type restrictions on the two-step endpoints. No Lean
 promotion. Previous Hadamard publication 790998f.
+
+OpenAI Codex. triangle_support.md excludes local triangle
+positions without two distinct candidate endpoints, raising
+the conditional profile 9 count from 4976 to 5462. Exact
+Python checked 20411 records. The graph reasoning is informal.
+Next constrain all pairs at a vertex by the same chosen
+neighbors and count forced common neighbors by their types.
+Previous Hadamard publication cfd43ef.

@@ -2766,3 +2766,12 @@ The .4527471 test stalls near (.387116,.988759). Next combine
 the two outer curvatures with the middle contact estimate in
 a single support price. No Lean claim. Last confirmed Bloch
 publication 3dbdfa4.
+
+OpenAI Codex. inverse_contact_signed.md bounds the curvature
+defect at the contacts and charges both outer displacements.
+The conditional global comparison reaches .4527471. Exact
+Python component replay on the prior validated eastern input
+rechecked both support prices and 41 ordinary, three midpoint
+and 45 integrated leaves. Depth alone failed. Next tighten
+the interval at .4527472 using the signed angular cross term.
+No Lean claim. Previous Bloch publication 1015d5f.

@@ -1457,3 +1457,11 @@ oppositely assigned ends plus disjoint cycles. Informal proof.
 Exact Python checked 2730 potential fan tuples, 344078 low
 bounds, 168 reserves and 2436 splits. Next detach one path
 endpoint with a nearby degree-two tip. Remote 60102b3.
+
+OpenAI Codex. path_ends.md closes the path and cycles case by
+detaching two nearby tips with at most one excess of each sign.
+For even n≥20 this proves informally that the degree and odd-set
+bounds suffice at k=n−1 for total capacity or F<k. Exact Python
+checked 7271 path windows and 1485 budgets. Next complete to
+capacity without creating an exceptional covering pair. Last
+confirmed branch tip c0b784e.

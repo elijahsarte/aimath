@@ -2971,3 +2971,13 @@ trial on [.09,.152] failed near A=1.60. Next retain the
 complex modulus of A²−D² to bound angles in the outer disk.
 No Lean promotion. Previous Goodman checkpoint cdff7c3 was
 confirmed on GitHub. This checkpoint awaits publication.
+
+OpenAI Codex. separated_493.md uses the order −5 coefficient
+of both odd maps and a common complex linear functional.
+The informal all-row result reaches floor(.493p) at p≥31000.
+Exact Python checked 80 identities, 38 endpoints, 119 cells
+and 3466 Bernstein leaves after replacing knots near A=.84.
+Next use the modulus of A²−D² near the outer boundary and
+vary the functional with angle. No Lean promotion. Previous
+Goodman checkpoint 729599d confirmed on GitHub. Publication
+of this advance is pending.

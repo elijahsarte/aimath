@@ -1548,3 +1548,13 @@ arithmetic implications. Informal graph proof. Next exploit
 the same first-star freedom at much larger excess, or charge
 the first leaf for more than one previously processed star.
 Previous Overfull publication 66d4f11.
+
+OpenAI Codex. broad_band.md widens the one-apex k=n−2
+interval to F≤n+floor((n−12)/6) for n≥12, and to
+n+floor((n−12)/2) when there are at least two missing
+leaves. The first star enables a third-center estimate.
+Closed neighborhoods replace consecutive paths. Python
+checked 3422363 high budgets among other tests. BroadBand.lean
+checked seven arithmetic implications. Graph proof informal.
+Next handle disjoint missing neighborhoods or a pair with
+different special demands. Previous publication 437a045.

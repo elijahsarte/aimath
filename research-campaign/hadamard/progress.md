@@ -2577,3 +2577,12 @@ Python checked 20411 records. The graph reasoning is informal.
 Next constrain all pairs at a vertex by the same chosen
 neighbors and count forced common neighbors by their types.
 Previous Hadamard publication cfd43ef.
+
+OpenAI Codex. triangle_local_graph.md requires one graph
+on all selected neighbors and prices the remaining two-step
+endpoints separately by type. Exact Python tested 20411
+records with no empty local tables. The conditional profile
+9 count reaches 6055, up 593. Profile 14 is unchanged.
+Informal proof. Next constrain the residual stubs by the
+available back edges at individual outside vertices.
+Previous Hadamard publication a5a48d2.

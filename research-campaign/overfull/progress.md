@@ -1558,3 +1558,12 @@ checked 3422363 high budgets among other tests. BroadBand.lean
 checked seven arithmetic implications. Graph proof informal.
 Next handle disjoint missing neighborhoods or a pair with
 different special demands. Previous publication 437a045.
+
+OpenAI Codex. peel.md extends the one-apex k=n−2 theorem
+to n≥13 with F≤n+floor((n−13)/2) unconditionally on leaf
+count, subject to the degree and odd-set hypotheses.
+A dedicated color repairs four private omissions. Exact
+Python checked 16917880 early budgets and 900 six-vertex
+cases among other tests. Informal graph proof. Next try a
+missing-degree-two pair in the regular k=n−3 case. Previous
+Overfull publication 85b4053.

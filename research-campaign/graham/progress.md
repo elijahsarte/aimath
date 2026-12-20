@@ -1854,3 +1854,12 @@ Python checked 35 assignments, 17 budgets and 10752 directed
 networks, including 6432 with three disjoint transit routes.
 Informal graph proof. Next h=5 with three empty exits and
 a vacant gateway to two of them. Last publication a0bffd3.
+
+OpenAI Codex. prism_five_one.md covers h=5 with three
+vacant exits and one token seeing only a vacant two-exit
+gateway Z. The last triangle uses the reserved donor to
+restore Z before replaying the deficient exit. Python
+checked 176 lists in 906 quotient states plus four lists
+without Z alternatives, nine last-source choices and the
+base stocks. Informal proof. Next treat four to six Z-only
+tokens without packings. Previous Graham publication af9662c.

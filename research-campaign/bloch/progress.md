@@ -2812,3 +2812,14 @@ complex support rows and an eastern cover including 77 new
 leaves. The .45274955 test stalls near (.38805,.99005). Next
 optimize the joint support profile around this angle. No Lean
 claim. Previous confirmed Bloch publication 76f72bd.
+
+OpenAI Codex. inverse_contact_profile.md uses eight angles
+and 42 derivative supports per row with larger multipliers.
+The conditional global comparison reaches .4527505. Exact
+Python component verification on the prior eastern input
+passed all eight prices and 45 ordinary, three midpoint,
+18 earlier integrated, two second-arc and 15 joint leaves.
+At .452751 a box remains near (.38928,.99091). Next couple
+the upper bound for the perpendicular value to the lower
+curvature bound and adjust the angular range. No Lean
+promotion. Previous confirmed Bloch publication f6eba8c.

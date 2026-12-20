@@ -2602,3 +2602,10 @@ and all 3871 profile 14 records, giving another route to the
 latter conditional result. Informal proof. Next price the
 exact polynomial quotient on the entire spectral interval.
 Previous publication b85f3d2.
+
+OpenAI Codex. triangle_cubic.md checks the exact quotient
+for each of 1560 contact triples on the full spectral
+interval. Exact Python raises profile 9 from 7193 to 7978
+and retains all of profile 14. Conditional comparison,
+informal proof. Next use closed-walk counts at positive
+four-cycle number as well. Prior publication 416e769.

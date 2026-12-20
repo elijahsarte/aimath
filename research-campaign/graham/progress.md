@@ -1764,3 +1764,11 @@ covers the unchanged verification sources, with 31 modules,
 153 named results and 31 kernel-replayed plans. Two recent
 reruns were interrupted by workspace restarts. These base
 checks exclude the campaign prism lemmas.
+
+OpenAI Codex. prism_double_mix.md completes the h=4 vacant
+two-exit test when at least three tokens see Z and one sees
+only Z. The exceptional common gateway forces two outside
+donors at one T hole. Exact Python checked 175 two-row and
+five one-row profiles, 52 restarts, one exception and four
+marking budgets. Informal proof. Next reduce to two or one
+direct Z offers. Previous Graham publication ec0d16d.

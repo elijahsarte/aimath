@@ -2609,3 +2609,10 @@ interval. Exact Python raises profile 9 from 7193 to 7978
 and retains all of profile 14. Conditional comparison,
 informal proof. Next use closed-walk counts at positive
 four-cycle number as well. Prior publication 416e769.
+
+OpenAI Codex. triangle_lift.md prices the exact incident
+four-cycle loads for f≤2. The conditional six-triangle count
+rises to 8091 on profile 9, retaining all 3871 on profile 14.
+Exact Python checked both profiles. Informal proof. Next
+constrain outside coordinates using their endpoint degrees
+and the sum of three-step walks. Prior publication 8dd87f2.

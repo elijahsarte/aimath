@@ -2747,3 +2747,12 @@ negative kernel occurs. Exact Python component replay passed
 The .4527468 test stalls near (.386915,.988949). Next sharpen
 the negative kernel cost by pricing the lower curvature directly.
 No Lean claim. Previous Bloch checkpoint a726c3f.
+
+OpenAI Codex. inverse_contact_cancel.md gives global
+curvature cap 2.1311 and pairs the positive and negative parts
+of the slope kernel. Exact Python component replay passed
+43 ordinary and 55 integrated leaves, conditional global
+comparison .4527469. At .4527470 a box remains near
+(.386975,.988986). Next reduce the slope penalty by integrating
+the kernel against the contact constraint. No Lean claim.
+Previous confirmed Bloch checkpoint 27d372b.

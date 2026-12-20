@@ -2936,3 +2936,11 @@ passed 32 endpoint tests, 101 cells and 2322 Bernstein leaves.
 The analytic proof remains informal. Next refine the angular
 constraints and optimize near the half-degree barrier. Last
 observed Goodman publication fc67ee4.
+
+OpenAI Codex. separated_fortynine.md reaches deg P≤floor(.49p)
+at p≥54000 with an extra interpolation knot at 1.98. A numerical
+trial retaining 1.97 failed the .025 contour test. The revised
+exact Python certificate passed 32 endpoint tests, 107 cells
+and 2632 Bernstein leaves. Informal analysis. Next clip the
+disk by rational ellipses from the two omitted values. Previous
+Goodman publication c688640.

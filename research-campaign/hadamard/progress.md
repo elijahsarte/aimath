@@ -2562,3 +2562,10 @@ then 4970. Profile 14 reaches 3866 of 3871 by this test.
 Informal analytic argument. Next constrain triangles by
 available endpoint types at each vertex. Previous confirmed
 campaign tip 27d372b.
+
+OpenAI Codex. triangle_incidence.md charges the spare quartic
+slope to repeated two-step endpoints separately inside and
+outside the neighborhood. Exact Python gives 4976 conditional
+six-triangle records in profile 9, 3866 in profile 14. Next
+use type restrictions on the two-step endpoints. No Lean
+promotion. Previous Hadamard publication 790998f.

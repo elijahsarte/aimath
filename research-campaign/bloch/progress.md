@@ -2803,3 +2803,12 @@ global .452749. At .4527495 a box remains near (.38813,.98997).
 Next vary the two arc weights to match the first unresolved
 sample and exploit the slope at the contact. No Lean claim.
 Previous confirmed Bloch publication 52c16c4.
+
+OpenAI Codex. inverse_contact_pairmean.md prices the antipodal
+derivative and interpolates the slope term. A secant estimate
+and a common tangent for both sample lengths yield conditional
+global .4527495. Exact Python component replay rechecked three
+complex support rows and an eastern cover including 77 new
+leaves. The .45274955 test stalls near (.38805,.99005). Next
+optimize the joint support profile around this angle. No Lean
+claim. Previous confirmed Bloch publication 76f72bd.

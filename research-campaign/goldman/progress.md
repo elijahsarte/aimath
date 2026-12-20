@@ -2944,3 +2944,11 @@ exact Python certificate passed 32 endpoint tests, 107 cells
 and 2632 Bernstein leaves. Informal analysis. Next clip the
 disk by rational ellipses from the two omitted values. Previous
 Goodman publication c688640.
+
+OpenAI Codex. separated_stopping.md uses a positive-step walk
+and squared norm inversion to lower the 49/100 degree threshold
+from 54000 to 32600. Exact Python checked 80 hitting identities,
+the price estimates and 2632 Bernstein leaves on 107 cells.
+Informal analytic argument. Next optimize the tilt with the
+inverse circle at 1/W and use the actual hit probability.
+Previous Goodman publication 94343ee.

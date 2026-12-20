@@ -2731,3 +2731,11 @@ middle arc. Exact component checks covered 44 ordinary and 45
 integrated eastern leaves. At .4527465 a box remains near
 (.386915,.988717). Next sharpen the two outer curvature terms.
 No Lean promotion. Previous confirmed Bloch remote 0ea8da1.
+
+OpenAI Codex. inverse_contact_rotate.md rotates the sampled
+triangle within the integrated comparison and keeps the sine
+kernel on its constant term. Conditional global .4527465.
+Exact Python component replay passed 43 ordinary and 50 rotated
+leaves. A trial at .4527466 leaves a box near (.386934,.988724).
+Next exploit derivative cancellation between the two outer
+contacts. No Lean claim. Previous confirmed Bloch remote 8f558d9.

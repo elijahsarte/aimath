@@ -1745,3 +1745,22 @@ hole exclusions and seven residual lists. Informal graph
 lemma. The h=4,5 tests still need those packings. Next study
 four holes with a two-exit gateway. Last confirmed campaign
 publication 790998f.
+
+OpenAI Codex. prism_double_all.md handles five far tokens
+sharing a vacant gateway with both empty exits at h=4.
+The one-extra-pebble branch uses a transit cut and replaces
+one prefix by a path carrying the extra unit. Exact Python
+checked 24 two-path allocations, five suffix cases and four
+vertical or bypass budgets. Informal proof. Next handle
+mixed donors at a vacant gateway. Last Graham checkpoint
+f9f8751.
+
+OpenAI Codex. Verification record for 2026-12-20.
+The standalone command
+python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py
+completed with exit 0 through 23548 local potential cases
+and 7722 placements. The last full base audit at f5d83e6
+covers the unchanged verification sources, with 31 modules,
+153 named results and 31 kernel-replayed plans. Two recent
+reruns were interrupted by workspace restarts. These base
+checks exclude the campaign prism lemmas.

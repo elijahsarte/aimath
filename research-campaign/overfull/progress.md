@@ -1529,3 +1529,12 @@ the alternative placements. OneExtra.lean passed five
 arithmetic lemmas. The graph theorem is informal. Next
 handle F=n for even n via two special vertices. Previous
 Overfull publication 4085211.
+
+OpenAI Codex. even_band.md covers even n≥14 and k=n−2
+through F=n+floor((n−14)/8). Reserve an xy color at the
+only possible pair of large centers and split two tips
+with equal special assignments when there are few leaves.
+Exact Python checked 1134 size pairs. EvenBand.lean verified
+six arithmetic implications. Informal graph proof. Next
+transfer the extra range to odd shores with temporary pairs.
+Previous Overfull publication 7d63d4b.

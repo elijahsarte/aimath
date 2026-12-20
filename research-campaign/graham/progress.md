@@ -1788,3 +1788,12 @@ from an outside donor handles the common flexible gateway.
 Exact Python verified 7772 contracted move sequences.
 Informal proof. Next handle a flexible occupied gateway
 among three empty exits. Last Graham publication 5a015dc.
+
+OpenAI Codex. prism_shared_five.md covers h=4 and three empty
+exits with all donors seeing one occupied two-exit gateway.
+The base experiment chooses reserves according to the last
+T hole and handles c occupied separately. Exact Python
+checked 7119 reserve routes on all 52 source partitions and
+three gateway counts. Informal proof. Next handle one donor
+outside the common gateway, and then mixed direct types.
+Last confirmed Graham publication 89b3e08.

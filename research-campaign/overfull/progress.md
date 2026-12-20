@@ -1511,3 +1511,12 @@ any positive first pair under strict deficiency, with standard
 axioms and no warnings. Next study k=n−2 beginning with a
 tight deletion or a simple regular completion. Previous
 Overfull publication b4f0b83.
+
+OpenAI Codex. two_below.md proves informally the one-apex
+criterion for k=n−2 when n≥9 and F≤n−1, including every
+regular odd-tip example. Exact Python tested fan and capacity
+bounds through order 84. TwoBelow.lean verified five scalar
+implications with standard axioms. Next handle two units of
+deficit after filling an odd shore, or vary the missing
+graph while preserving the original port capacities.
+Previous Overfull publication ec76152.

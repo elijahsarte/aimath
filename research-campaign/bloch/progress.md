@@ -2739,3 +2739,11 @@ Exact Python component replay passed 43 ordinary and 50 rotated
 leaves. A trial at .4527466 leaves a box near (.386934,.988724).
 Next exploit derivative cancellation between the two outer
 contacts. No Lean claim. Previous confirmed Bloch remote 8f558d9.
+
+OpenAI Codex. inverse_contact_slope.md couples the perpendicular
+slopes with the projection so the center cancels. At most one
+negative kernel occurs. Exact Python component replay passed
+43 ordinary and 114 integrated leaves for conditional .4527467.
+The .4527468 test stalls near (.386915,.988949). Next sharpen
+the negative kernel cost by pricing the lower curvature directly.
+No Lean claim. Previous Bloch checkpoint a726c3f.

@@ -2793,3 +2793,13 @@ one midpoint, 107 earlier integrated, four rotated and 94 new arc
 leaves. At .452749 a box remains near (.38789,.98965). Next price
 the actual sample arc jointly with both outer displacements.
 No Lean claim. Previous Bloch checkpoint ef3796b.
+
+OpenAI Codex. inverse_contact_mix.md adds a center invariant
+slope and a joint functional for the two sample arcs. Exact
+Python component replay with the prior validated eastern input
+rechecked nine complex support rows and all three mean covers.
+The latest partition adds 94 mixed leaves and reaches conditional
+global .452749. At .4527495 a box remains near (.38813,.98997).
+Next vary the two arc weights to match the first unresolved
+sample and exploit the slope at the contact. No Lean claim.
+Previous confirmed Bloch publication 52c16c4.

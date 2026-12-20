@@ -2910,3 +2910,12 @@ is floor(.473p) from p≥16000. Exact Python passed 200 cells,
 analytic argument. Next vary the fraction of cubic factors
 by second-coefficient cell or add another filter order.
 Last confirmed remote 0ea8da1.
+
+OpenAI Codex. separated_quartic.md gives the informal all-row
+conclusion for P(g)+b h^p at deg P≤floor(12p/25), p≥24000.
+The common quartic uses a smaller tilt and permits signed
+coefficients. Exact separated_quartic.py passed fourteen endpoint
+tests and 1195 Bernstein leaves on 100 cells. Cubics with the
+same tilt did not reach this slope in the search. Next vary the
+quartic power and sharpen the outer disk estimate near |a|=2.
+No Lean promotion. Last confirmed remote c0b784e.

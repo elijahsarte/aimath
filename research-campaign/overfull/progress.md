@@ -1465,3 +1465,12 @@ bounds suffice at k=n−1 for total capacity or F<k. Exact Python
 checked 7271 path windows and 1485 budgets. Next complete to
 capacity without creating an exceptional covering pair. Last
 confirmed branch tip c0b784e.
+
+OpenAI Codex. minus_complete.md gives an informal proof for
+arbitrary even shores n≥20 at k=n−1 under degree and odd-set
+bounds. The zero-endpoint case uses a temporary edge and all
+single missing neighbors of the larger center. Exact Python
+passed 62524 replacements, 264 constructions and 9438 fan tests.
+MinusComplete.lean passed seven arithmetic lemmas with standard
+axioms. Next exploit parity for odd shores at k=n−1 and check
+the lower size cutoff. Last confirmed campaign remote a726c3f.

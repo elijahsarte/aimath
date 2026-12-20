@@ -2756,3 +2756,13 @@ comparison .4527469. At .4527470 a box remains near
 (.386975,.988986). Next reduce the slope penalty by integrating
 the kernel against the contact constraint. No Lean claim.
 Previous confirmed Bloch checkpoint 27d372b.
+
+OpenAI Codex. inverse_contact_perp.md jointly prices the
+outer curvatures and derivative difference with two affine
+bounds. Interpolation in the unknown angular gap gives five
+new midpoint leaves alongside 43 ordinary and 43 integrated.
+Exact Python component replay, conditional global .452747.
+The .4527471 test stalls near (.387116,.988759). Next combine
+the two outer curvatures with the middle contact estimate in
+a single support price. No Lean claim. Last confirmed Bloch
+publication 3dbdfa4.

@@ -2775,3 +2775,12 @@ rechecked both support prices and 41 ordinary, three midpoint
 and 45 integrated leaves. Depth alone failed. Next tighten
 the interval at .4527472 using the signed angular cross term.
 No Lean claim. Previous Bloch publication 1015d5f.
+
+OpenAI Codex. inverse_contact_mean.md prices the exact middle
+arc integral jointly with outer curvature. The conditional
+global comparison reaches .4527472. Exact Python component replay
+rechecked three complex support rows and 40 ordinary, five
+midpoint, 39 prior integrated and five new eastern leaves.
+At .4527473 a box remains near (.38707,.98874). Next rotate the
+sample in the mean bound and retain the signed outer costs.
+No Lean claim. Previous confirmed Bloch publication 5c285db.

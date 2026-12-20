@@ -2784,3 +2784,12 @@ midpoint, 39 prior integrated and five new eastern leaves.
 At .4527473 a box remains near (.38707,.98874). Next rotate the
 sample in the mean bound and retain the signed outer costs.
 No Lean claim. Previous confirmed Bloch publication 5c285db.
+
+OpenAI Codex. inverse_contact_tail.md extends the integral test
+to (.35,.975) and rotates the zero-angle samples. The conditional
+global comparison reaches .4527485. Exact Python component replay
+verified all six complex mean prices and a cover with 40 ordinary,
+one midpoint, 107 earlier integrated, four rotated and 94 new arc
+leaves. At .452749 a box remains near (.38789,.98965). Next price
+the actual sample arc jointly with both outer displacements.
+No Lean claim. Previous Bloch checkpoint ef3796b.

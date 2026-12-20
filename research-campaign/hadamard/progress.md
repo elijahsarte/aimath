@@ -2594,3 +2594,11 @@ tested 20411 records and raises the conditional six-triangle
 count to 6749 on profile 9. BackStubs.lean verified three
 list lemmas. Next require integral global triangle and
 four-cycle budgets across centers. Prior publication c5bbb24.
+
+OpenAI Codex. triangle_residual.md obtains a positive cubic
+walk penalty from the fifth divided difference. The exact
+Python six-triangle test now covers 7193 profile 9 records
+and all 3871 profile 14 records, giving another route to the
+latter conditional result. Informal proof. Next price the
+exact polynomial quotient on the entire spectral interval.
+Previous publication b85f3d2.

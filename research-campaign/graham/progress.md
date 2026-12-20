@@ -1816,3 +1816,15 @@ blocker transfers, 1728 retained lists and 14 other routes.
 The theorem is informal. Next treat h=4 with two empty
 exits and a nonexit hole when the flexible gateway is
 occupied. Last confirmed Graham publication 5171236.
+
+OpenAI Codex. prism_shared_two.md covers h=4 with two
+empty exits and five inputs at a common occupied gateway
+without packed alternatives. A transit cut chooses a base
+hole, or an ancestry path through Y permits a T replay.
+Together with the outside cases this treats a singleton at
+an occupied two-exit gateway in this configuration. Exact
+Python checked 10752 small directed networks, 2826 reserve
+routes, 36 hole choices, four assignments and three merger
+trees. Informal graph proof. Next audit h=5 with two-exit
+gateways under packing only for a unique shortest path.
+Last Graham publication 346b8da.

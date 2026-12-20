@@ -2981,3 +2981,13 @@ Next use the modulus of A²−D² near the outer boundary and
 vary the functional with angle. No Lean promotion. Previous
 Goodman checkpoint 729599d confirmed on GitHub. Publication
 of this advance is pending.
+
+OpenAI Codex. separated_494.md adds a second constraint
+on the real exterior coefficients by compressing the joint
+area inequality. The informal all-row conclusion reaches
+degree floor(.494p) at p≥31000. Exact Python passed 80
+identities, 108 endpoint comparisons across three tables
+and 5525 Bernstein leaves on 167 cells. Extra proposals
+fixed a t=.56 test near A=1.97. Next combine the compression
+with higher Faber polynomials. No Lean promotion. Last
+confirmed Goodman checkpoint fe5e2b5. Publication pending.

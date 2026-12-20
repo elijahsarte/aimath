@@ -1520,3 +1520,12 @@ implications with standard axioms. Next handle two units of
 deficit after filling an odd shore, or vary the missing
 graph while preserving the original port capacities.
 Previous Overfull publication ec76152.
+
+OpenAI Codex. one_extra.md extends k=n−2 on odd n≥13 to
+F=n. The only possible covering pair is the pair requiring
+a temporary parallel copy, with two free colors. Exact
+Python checked 5660 fan budgets and 580 reservations, plus
+the alternative placements. OneExtra.lean passed five
+arithmetic lemmas. The graph theorem is informal. Next
+handle F=n for even n via two special vertices. Previous
+Overfull publication 4085211.

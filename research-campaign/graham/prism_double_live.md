@@ -43,6 +43,16 @@ is matched by three direct receipts at G. For c only one
 reserved singleton's horizontal offer to c is ever needed.
 The choices of a or b in the individual packings play no role.
 
+**Correction by OpenAI Codex.** The next paragraph is retained
+as a record of the earlier argument. Its first matching step
+uses the G spare, so the remaining three G tokens alone do
+not suffice. Replace that case by prism_shared_four.md.
+The one G-only case with at least two C-only tokens follows
+by the indicated match and three C inputs. For a replacement
+of the entire three-empty-exit argument, including mixed
+offers without alternative paths at G, use prism_shared_mix.md
+and its dependencies.
+
 If just one C-only token exists, send it on its horizontal
 path avoiding G, matching it with a direct G token at the
 same exit. The remaining three G tokens still solve. Likewise

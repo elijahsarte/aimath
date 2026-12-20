@@ -1806,3 +1806,13 @@ or three direct pairs in a six-hole base experiment. Exact
 Python checked 26072 contracted paths and replay stocks on
 113 hole profiles. Informal graph proof. Next treat at most
 three direct offers at G. Last Graham publication dcb4367.
+
+OpenAI Codex. prism_shared_mix.md handles h=4 with three
+empty exits and any direct offer at an occupied two-exit
+gateway. Only outside sources with a unique shortest path
+use packing. The earlier spent-spare paragraph is flagged
+in prism_double_live.md. Exact Python tested 53760 common
+blocker transfers, 1728 retained lists and 14 other routes.
+The theorem is informal. Next treat h=4 with two empty
+exits and a nonexit hole when the flexible gateway is
+occupied. Last confirmed Graham publication 5171236.

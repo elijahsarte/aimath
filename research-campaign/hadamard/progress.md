@@ -2553,3 +2553,12 @@ respectively. On profile 14 the corresponding counts are
 result. Informal graph and analytic arguments, no Lean claim.
 Next combine both tests at the list-specific endpoint.
 Last confirmed campaign remote f1725b6.
+
+OpenAI Codex. triangle_radau.md combines list endpoints and
+vertex prices, then proposes double Hermite contacts from
+weighted local moments. Exact Python checked all 20411 lists,
+raising the conditional profile 9 six-triangle count to 4588
+then 4970. Profile 14 reaches 3866 of 3871 by this test.
+Informal analytic argument. Next constrain triangles by
+available endpoint types at each vertex. Previous confirmed
+campaign tip 27d372b.

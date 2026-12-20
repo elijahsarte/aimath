@@ -1735,3 +1735,13 @@ six last marks and 4984 source and hole positions. Informal
 graph theorem with earlier dependencies. Next handle two-exit
 gateways. Last confirmed Graham publication 7c885ea on
 research/five-codex.
+
+OpenAI Codex. prism_double_three.md drops the packing premise
+at two-exit gateways in the h=3 test. A bypass includes the
+gateway even with six T holes because the gateway or its
+source must be vacant in T. Exact prism_double_three.py
+checked 277 incidence lists, including 250 direct cases, 20
+hole exclusions and seven residual lists. Informal graph
+lemma. The h=4,5 tests still need those packings. Next study
+four holes with a two-exit gateway. Last confirmed campaign
+publication 790998f.

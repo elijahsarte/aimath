@@ -1538,3 +1538,13 @@ Exact Python checked 1134 size pairs. EvenBand.lean verified
 six arithmetic implications. Informal graph proof. Next
 transfer the extra range to odd shores with temporary pairs.
 Previous Overfull publication 7d63d4b.
+
+OpenAI Codex. odd_band.md permits the smaller of floor((n−14)/8)
+and floor((n−9)/9) extra missing pairs above n on odd shores
+n≥15 at k=n−2. Hall allows an arbitrary first star before the
+remaining temporary edges. Exact Python checked 17250 star
+choices and 132765 greedy steps. OddBand.lean verified five
+arithmetic implications. Informal graph proof. Next exploit
+the same first-star freedom at much larger excess, or charge
+the first leaf for more than one previously processed star.
+Previous Overfull publication 66d4f11.

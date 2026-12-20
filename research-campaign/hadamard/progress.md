@@ -2586,3 +2586,11 @@ records with no empty local tables. The conditional profile
 Informal proof. Next constrain the residual stubs by the
 available back edges at individual outside vertices.
 Previous Hadamard publication a5a48d2.
+
+OpenAI Codex. triangle_back.md charges each possible outside
+target for its actual return stubs, maximizing the deficit
+over sender subsets independently at three thresholds. Python
+tested 20411 records and raises the conditional six-triangle
+count to 6749 on profile 9. BackStubs.lean verified three
+list lemmas. Next require integral global triangle and
+four-cycle budgets across centers. Prior publication c5bbb24.

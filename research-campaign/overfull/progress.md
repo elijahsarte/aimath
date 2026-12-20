@@ -1501,3 +1501,13 @@ checked three exceptional budgets, 14 marked budgets and
 12 residual sizes. Informal proof. Next address the small
 palettes by a direct maximal-graph certificate. Last confirmed
 Overfull publication 2013e4e.
+
+OpenAI Codex. small_minus.md completes the informal one-apex
+criterion at every k≥n−1. Exact Python checked all terminal
+graphs through n=8, including 200346 at order eight using
+small_minus.cpp for witness proposals. OddDeficits.lean
+separately proves the general degree-pairing lemma, including
+any positive first pair under strict deficiency, with standard
+axioms and no warnings. Next study k=n−2 beginning with a
+tight deletion or a simple regular completion. Previous
+Overfull publication b4f0b83.

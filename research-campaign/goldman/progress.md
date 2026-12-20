@@ -2991,3 +2991,13 @@ and 5525 Bernstein leaves on 167 cells. Extra proposals
 fixed a t=.56 test near A=1.97. Next combine the compression
 with higher Faber polynomials. No Lean promotion. Last
 confirmed Goodman checkpoint fe5e2b5. Publication pending.
+
+OpenAI Codex. separated_loewner.md derives nested disks for
+radial Loewner evolution. The resulting sharp radial estimate
+|F(Z)|≤1/t+t improves every radius in separated_494.md.
+Exact Python verified a polynomial identity by interpolation
+on 25 points and checked nineteen radii. The argument uses
+the classical Loewner–Kufarev representation and remains
+informal. A trial at .496 with existing cuts failed near
+A=1.50. Next optimize contour switches using the sharp bound.
+Last confirmed Goodman checkpoint 6b9f2ff. Publication pending.

@@ -1772,3 +1772,12 @@ donors at one T hole. Exact Python checked 175 two-row and
 five one-row profiles, 52 restarts, one exception and four
 marking budgets. Informal proof. Next reduce to two or one
 direct Z offers. Previous Graham publication ec0d16d.
+
+OpenAI Codex. prism_double_few.md covers the last one- and
+two-offer cases for a vacant two-exit gateway with both exits
+empty at h=4. The second bypass can reuse a clean suffix
+from the first by cutting at the first intersection. Exact
+Python checked 288 rejected prefixes, four surviving lists
+and six marking budgets. Informal graph proof. Next handle
+a vacant gateway with one occupied exit and the occupied
+gateway case at h=4. Last Graham publication 23d4a33.

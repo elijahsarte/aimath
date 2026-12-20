@@ -1723,3 +1723,15 @@ and standard axioms for three scalar lemmas and the conditional
 two-token cut. The graph proof remains informal. Next study
 three-exit gateways with all their exits vacant. Last confirmed
 Graham publication 499d9e6 on research/five-codex.
+
+OpenAI Codex. prism_three_free.md removes short-path packings
+also at single-gateway far sites with three exits. In the
+vacant six-donor branch a five-mark bypass allows one repeated
+prefix in opposite layers. With five ordinary donors a Z
+alternative suffices in 1423 quotient states, and otherwise
+the triangle argument applies. Exact prism_three_free.py
+passed 242 plain and 80 mixed flow profiles, two residual lists,
+six last marks and 4984 source and hole positions. Informal
+graph theorem with earlier dependencies. Next handle two-exit
+gateways. Last confirmed Graham publication 7c885ea on
+research/five-codex.

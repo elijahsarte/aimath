@@ -1474,3 +1474,14 @@ passed 62524 replacements, 264 constructions and 9438 fan tests.
 MinusComplete.lean passed seven arithmetic lemmas with standard
 axioms. Next exploit parity for odd shores at k=n−1 and check
 the lower size cutoff. Last confirmed campaign remote a726c3f.
+
+OpenAI Codex. odd_minus.md treats odd n≥21 at k=n−1 by
+maximizing the simple shore after filling the apex. Outside
+the tight deletion case the deficient tips form a clique.
+Pairing deficits there gives a regular completion, and the
+saturated tips pay for all missing edges. Together with
+minus_complete.md this gives an informal proof at k=n−1
+for all n≥20. Exact Python checked 8498 deficit partitions
+and 5660 forced first pairs plus fan and counting budgets.
+Next formalize the general pairing theorem and reduce the
+order cutoff. Last confirmed remote 3dbdfa4.

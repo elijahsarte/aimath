@@ -2952,3 +2952,12 @@ the price estimates and 2632 Bernstein leaves on 107 cells.
 Informal analytic argument. Next optimize the tilt with the
 inverse circle at 1/W and use the actual hit probability.
 Previous Goodman publication 94343ee.
+
+OpenAI Codex. separated_491.md raises the sufficient degree
+ratio to 491/1000 at p≥32600 with inversion at 1/W. Exact
+separated_491.py checked the price, 32 endpoints and 4263
+Bernstein leaves on 153 cells. Extra proposals near A=1.974
+resolved a failure on t=.67. The analysis remains informal.
+Next exploit the hit probability and stronger angular bounds.
+Last Goodman checkpoint c79a234. Publication of this update
+is pending.

@@ -1836,3 +1836,12 @@ Python checked 14 slot profiles, 108 direct relay splits and
 36 swaps. Informal graph proof. Next treat vacant two-exit
 gateways at five holes, especially all six donors at one
 vacancy. Last Graham publication 09a79de.
+
+OpenAI Codex. prism_five_common.md proves the h=5 case of
+six inputs at a common vacant two-exit gateway with just
+two empty exits. Two transit cuts and the order of two
+forced holes replace packed paths. Exact Python tested
+16384 directed graphs, 16 reserve paths, six duplicate
+prefixes and four assignments. Informal graph proof.
+Next mixed vacant inputs at two empty exits and the
+three-empty-exit cases. Last Graham publication 642fcd9.

@@ -2928,3 +2928,11 @@ passed 14 endpoints, 100 cells and 1124 Bernstein leaves.
 No Lean promotion. Next retain the exact square-root constraint
 and use more coefficients of the odd exterior maps. Last
 confirmed campaign tip 790998f.
+
+OpenAI Codex. separated_sixteen.md reaches deg P≤floor(.489p)
+from p≥25000 using a third exterior polynomial and sixteen
+contours. The two-power trial failed near A=1.428. Exact Python
+passed 32 endpoint tests, 101 cells and 2322 Bernstein leaves.
+The analytic proof remains informal. Next refine the angular
+constraints and optimize near the half-degree barrier. Last
+observed Goodman publication fc67ee4.

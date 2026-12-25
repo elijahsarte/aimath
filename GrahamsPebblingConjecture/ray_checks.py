@@ -76,6 +76,25 @@ def lifetimes(groups):
     return result
 
 
+def failure_runs(groups):
+    """Yield maximal [lo, hi) runs with the same positive failure count.
+
+    Count distinct Pareto points failing any fixed positive peak-speed jump.
+    """
+    events = defaultdict(int)
+    for lo, hi in lifetimes(groups).values():
+        if hi is not None:
+            events[lo] += 1
+            events[hi] -= 1
+    start = active = 0
+    for k, change in sorted(events.items()):
+        if change:
+            if active:
+                yield start, k, active
+            start = k
+            active += change
+
+
 def obstruction(groups, k):
     """A feasible threshold that fails every positive top-speed jump, or None."""
     if k < 0:
@@ -120,6 +139,7 @@ if __name__ == "__main__":
         assert actual == expected, (groups, k, spans, expected)
 
     ties = {2: ((6, 6),), 4: ((4, 4),), 6: ((0, 0),)}
+    assert list(failure_runs(ties)) == [(0, 2, 1)]
     assert lifetimes(ties) == {
         (2, 6, 6): (0, 1), (4, 4, 4): (1, 2), (6, 0, 0): (2, None)}
 
@@ -143,12 +163,24 @@ if __name__ == "__main__":
             groups = compile_rays(donors)
             spans = lifetimes(groups)
             start, step, stable = stabilization(groups)
+            runs = list(failure_runs(groups))
+            counts = []
+            for lo, hi, n in runs:
+                assert lo == len(counts) and hi > lo and n > 0
+                assert not counts or counts[-1] != n
+                counts.extend([n] * (hi - lo))
+            assert len(counts) == start
             assert max((hi for _, hi in spans.values() if hi is not None),
                        default=0) == start
             for k in range(start + 3):
                 check_owners(groups, spans, k)
                 expected = tuple(prune(exhaustive(donors, k).items()))
                 assert evaluate(groups, k) == expected, (donors, k)
+                for jump in (1, 3):
+                    later = exhaustive(donors, k + jump).items()
+                    failed = sum(not any(q >= p and v >= l for q, v in later)
+                                 for p, l in shift(expected, step * jump))
+                    assert failed == (counts[k] if k < start else 0)
                 witness = obstruction(groups, k)
                 assert (witness is None) == (k >= start)
                 if witness is not None:
@@ -166,6 +198,7 @@ if __name__ == "__main__":
     donors = [((2 * huge + 3,), 1)]
     start, step, stable = stabilization(compile_rays(donors))
     assert (start, step) == (huge + 1, 4)
+    assert list(failure_runs(compile_rays(donors))) == [(0, start, 1)]
     assert lifetimes(compile_rays(donors)) == {
         (2, 1, 2*huge+5): (0, start), (4, 3, 4): (0, None)}
     assert obstruction(compile_rays(donors), huge) == (2*huge+1, 4*huge+5)

@@ -2681,7 +2681,7 @@ theorem cover_of_jump (ds : Profiles) (k D r : Nat)
   · rw [eq] at hp hl
     exact ⟨b,hb,eq,by omega,by omega⟩
   have lt : b.step < D := Nat.lt_of_le_of_ne (bound b hb) eq
-  have gain : b.step*(r+1) < D*(r+1) := Nat.mul_lt_mul_of_pos_right lt (Nat.succ_pos r)
+  have gain : b.step*(r+1) < D*(r+1) := Nat.mul_lt_mul_of_pos_right lt (show 0 < r+1 by omega)
   have progress : a.sent+a.step*k < b.sent+b.step*k := by omega
   obtain ⟨c,hc,he,hu,hv⟩ := cover_of_jump ds k D r bound jump b hb
   exact ⟨c,hc,he,by omega,by omega⟩
@@ -2909,5 +2909,92 @@ theorem owns_interval {ds : Profiles} {a : BudgetRay} {i j k : Nat}
   rw [owns_iff] at hi hk ⊢
   exact ⟨hi.1, hi.2.1, fun b hb lt => Nat.le_trans (hi.2.2.1 b hb lt) ij,
     fun b hb lt => Nat.lt_of_le_of_lt jk (hk.2.2.2 b hb lt)⟩
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Maximize among the rays meeting both lower bounds, breaking ties by speed. -/
+private theorem maximal_ray (xs : List BudgetRay) (k p l : Nat)
+    (h : ∃ a ∈ xs, p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k) :
+    ∃ a ∈ xs, p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k ∧
+      ∀ b ∈ xs, b.covers a k → a.covers b k ∧ b.step ≤ a.step := by
+  classical
+  induction xs with
+  | nil => simp at h
+  | cons x xs ih =>
+    by_cases tail : ∃ a ∈ xs, p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k
+    · obtain ⟨a,ha,hp,hl,H⟩ := ih tail
+      by_cases good : x.covers a k → a.covers x k ∧ x.step ≤ a.step
+      · refine ⟨a,by simp [ha],hp,hl,?_⟩
+        intro b hb
+        rcases List.mem_cons.mp hb with rfl | hb
+        · exact good
+        · exact H b hb
+      · unfold BudgetRay.covers at *
+        refine ⟨x,by simp,by omega,by omega,?_⟩
+        intro b hb c
+        rcases List.mem_cons.mp hb with rfl | hb
+        · omega
+        · specialize H b hb
+          omega
+    · simp only [List.mem_cons] at h
+      obtain ⟨a,ha,hp,hl⟩ := h
+      rcases ha with rfl | ha
+      · refine ⟨a,by simp,hp,hl,?_⟩
+        intro b hb c
+        unfold BudgetRay.covers at *
+        rcases List.mem_cons.mp hb with rfl | hb
+        · omega
+        · exact False.elim (tail ⟨b,hb,by omega,by omega⟩)
+      · exact False.elim (tail ⟨a,ha,hp,hl⟩)
+
+theorem pool_iff_owner (ds : Profiles) (k p l : Nat) :
+    Pool false ds k p l ↔ ∃ a, owns ds a k ∧
+      p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k := by
+  rw [rays_iff]
+  constructor
+  · intro h
+    obtain ⟨a,ha,hp,hl,H⟩ := maximal_ray _ _ _ _ h
+    exact ⟨a,⟨ha,H⟩,hp,hl⟩
+  · rintro ⟨a,ha,hp,hl⟩
+    exact ⟨a,ha.1,hp,hl⟩
+
+/-- For a frontier owner, even one successful positive jump at peak speed
+forces the owner itself to have peak speed. -/
+theorem owner_jump {ds : Profiles} {a : BudgetRay} {k : Nat}
+    (h : owns ds a k) (r : Nat) :
+    Pool false ds (k+(r+1)) (a.sent+a.step*k+(peak ds).step*(r+1))
+      (a.loss+a.step*k+(peak ds).step*(r+1)) ↔ a.step = (peak ds).step := by
+  rw [rays_iff]
+  constructor
+  · rintro ⟨b,hb,hp,hl⟩
+    rw [Nat.mul_add b.step k] at hp hl
+    have bound := (peak_spec ds).2 b hb
+    have le := Nat.mul_le_mul_right (r+1) bound
+    obtain ⟨c,s⟩ := h.2 b hb ⟨by omega,by omega⟩
+    have := (peak_spec ds).2 a h.1
+    unfold BudgetRay.covers at c
+    by_cases lt : b.step < (peak ds).step
+    · have := Nat.mul_lt_mul_of_pos_right lt (show 0 < r+1 by omega)
+      omega
+    · omega
+  · intro e
+    refine ⟨a,h.1,?_⟩
+    simp [Nat.mul_add, Nat.add_assoc, e]
+
+theorem cutoff_iff_owners (ds : Profiles) (k : Nat) :
+    cutoff ds ≤ k ↔ ∀ a, owns ds a k → a.step = (peak ds).step := by
+  rw [cutoff_iff_jump ds k 0]
+  constructor
+  · intro jump a h
+    exact (owner_jump h 0).mp (jump _ _ ((rays_iff ..).mpr
+      ⟨a,h.1,Nat.le_refl _,Nat.le_refl _⟩))
+  · intro fast p l h
+    obtain ⟨a,ha,hp,hl⟩ := (pool_iff_owner ..).mp h
+    apply (rays_iff ..).mpr
+    refine ⟨a,ha.1,?_⟩
+    rw [Nat.mul_add a.step k, ← fast a ha]
+    omega
 
 end Pebbling.Layer

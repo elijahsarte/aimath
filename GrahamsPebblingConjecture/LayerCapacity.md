@@ -2490,3 +2490,38 @@ grid with slopes two and four, budgets zero through three cover every
 transition because the relative displacement at three exceeds four.
 The scan optimization and owner enumeration are checked in Python.
 The Lean interval proof uses the raw ray list.
+
+## Counting failed jumps on the frontier
+
+Fix a budget k and let D be the largest slope. For any positive
+integer r, ask which Pareto points remain feasible after adding Dr
+to both thresholds and r to the budget. The set of failures is
+independent of r, even before stabilization.
+
+In Lean, pool_iff_owner shows that every feasible pair lies below
+an owner. The induction in maximal_ray keeps a maximal qualifying
+tail endpoint unless the head dominates it strictly or wins a tie.
+In either case any tail ray defeating the head would also defeat
+the chosen tail endpoint. In particular a Pareto point must equal
+an owner endpoint.
+
+For owner a, a successful jump witnessed by b requires b at k to
+cover a with at least (D - b.step) r spare in each coordinate.
+Maximality rules out positive slack, and the tie rule then forces
+a.step = D. Conversely a fastest owner witnesses its own jump.
+This is owner_jump. Together with downward closure it yields
+cutoff_iff_owners, so the failure count is positive at every budget
+strictly below the cutoff and zero thereafter. The classification
+requires maximality. A threshold below the frontier can spend
+its slack on a short jump.
+
+After within-slope pruning, each distinct failing point corresponds
+to exactly one active finite interval. Faster rivals eventually
+cover every slower ray, while a fastest ray has no finite stop.
+The failure_runs generator sorts the signed interval endpoints
+and combines simultaneous changes before emitting constant counts.
+This costs O(R log R) time and O(R) space after lifetimes. The
+total number of failures across budgets is also the sum of finite
+interval lengths, counting a point separately at each budget.
+The tests check counts directly against exhaustive allocations at
+jump lengths one and three, including budgets beyond the cutoff.

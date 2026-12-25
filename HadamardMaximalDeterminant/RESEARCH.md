@@ -911,6 +911,38 @@ counts it once. Memoize by suffix, n, d and the two residual totals.
 The enumeration and uniqueness counts are Python results. Only one
 witness per case is required for the formal attainment theorem.
 
+### Fractional cost and the rounding gap
+
+Allow nonnegative rational masses of total 23 on ambient pairs.
+Charge the total mass outside the support. The exact minima are
+
+    forest   1 6 7 3 10/3 8 2 2 2 1
+    path     2 2 2 5 2 2 2 2/3 1 3 1/3 1/3 3/2 2 10/3 2 5/2 4 3/5
+
+Exactly eight costs decrease. The largest additive saving is 2/3,
+at forest 5 and paths 11, 12 and 15. In every case rounding up
+gives the integer optimum proved above.
+
+For a point (x,y) of charge f, find integers a,b,c,S with S positive
+and a x + b y + c <= S f throughout the ambient set. Summing against
+the masses bounds cost below by (a X + b Y + 23 c)/S for target
+(X,Y). Equality requires every positive mass to lie on the plane
+of equality. This argument applies to real masses too.
+
+tests/fractional.py tries noncollinear triples. It solves the three
+mass and moment equations by Cramer's rule, rejects negative masses,
+then interpolates the charges on the triple and checks the inequality
+everywhere. A zero mass is allowed, so the target mean may lie on
+an edge. Each successful triple proves optimality independently of
+the search order or completeness of the facet enumeration.
+
+Forest.prices_checked checks all 29 certificates. Forest.fractional_optimum
+proves the bound for arbitrary finite lists after clearing a common
+positive denominator, verifies equality for the stored mixture and
+locates the bound in the half-open interval (need-1, need]. As with
+the integer costs, these conclusions use only two projected moments.
+
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -931,6 +963,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/separation.py
     python -B tests/defects.py
     python -B tests/optima.py
+    python -B tests/fractional.py
     python -B tests/layouts.py
     python -B tests/triples.py
     python -B tests/sunflower.py

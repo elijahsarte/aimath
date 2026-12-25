@@ -143,7 +143,21 @@ def _sample_peak(l, r, rate, depth):
             assert 0 <= defect <= 3*delta**2
             error = C*defect**2/(4*(v+2*refined))
             assert 16*precision*(precision-1)**3*error <= gain
-            best = max(best, candidate, point, key=value)
+            # vertexBudget and vertexContraction at the clipped sample.
+            D = precision-1
+            M = 12*D**2
+            k = v+3*refined
+            K = 4*k*k-3*defect
+            assert 6*D*delta <= k and 3*M*defect <= 3*k*k <= K
+            q = refined-2*k*defect/K
+            assert offset <= q <= refined
+            corrected = probe+h*q
+            tail = -h*slope(corrected)/C
+            assert K**2*tail == 9*defect**3
+            assert 0 <= M**2*tail <= defect
+            error = C*tail**2/(4*(v+2*q))
+            assert 16*precision*D**3*M**4*error <= gain
+            best = max(best, candidate, point, corrected, key=value)
             vertex_cap = min(vertex_cap, value(best)+error)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
@@ -372,7 +386,7 @@ if __name__ == "__main__":
                     l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
                 j = sign*move
                 assert v < j < 1 and lo == j*(E-(j-v)**2)
-                assert (hi-lo)*16*2**192*(2**192-1)**3 <= lo-v*E
+                assert (hi-lo)*16*12**4*2**192*(2**192-1)**11 <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
 
@@ -386,7 +400,7 @@ if __name__ == "__main__":
     t, r = _relative_trial(v, E, 64)
     assert t < 1-v < t+r/(2*(v+3*t))
     lo, hi, move = _sample_peak(Q(0), Q(1), lambda j: E-(j-v)**2, 0)
-    assert lo == move*(E-(move-v)**2) and 0 < hi-lo < Q(1, 10**600)
+    assert lo == move*(E-(move-v)**2) and 0 < hi-lo < Q(1, 10**1800)
 
     # Check the cap independently against the depressed cubic height.
     for v in (Q(1, 9), Q(2, 3), Q(99, 100)):

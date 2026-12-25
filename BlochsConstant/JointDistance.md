@@ -1346,3 +1346,38 @@ clipping inequalities as hypotheses. At b = 64 the denominator
 is just below 2^772. Tests include a threshold deficit of 10^−300
 to exercise clipping after refinement, plus the exact peak at
 v = 1/4, e = 5/16, x = 1/2.
+
+## A Halley correction after clipping
+
+Keep the preceding notation and put D = P−1, M = 12D². Recompute
+k = v+3p at the clipped point and set K = 4k²−3z. Since p ≥ t,
+the step bound still gives 6Dh ≤ k. Thus
+
+    3Mz ≤ 108D²h² ≤ 3k² ≤ K.
+
+Indeed M ≥ 3, so the first two inequalities give 3z ≤ k².
+Lean's vertexBudget packages the estimate assuming 3k² ≤ K.
+
+Take s = 2kz/K and q = p−s. The correction stays inside [t,p]
+even when the endpoint cuts off almost the entire Newton step.
+To see this, put d = p−t. Then z = 2(v+3t)(d−h)+3d² ≤ 3d²,
+so 0 ≤ s ≤ 2d²/k ≤ 2d/3 since k ≥ 3d and k > 0.
+
+The new deficit w = z−2ks+3s² satisfies K²w = 9z³. Squaring
+3Mz ≤ K and multiplying by z proves M²w ≤ z without dividing
+by z, covering exact stationary points too (vertexContraction).
+Since q ≥ t, the curvature denominator at q is at least the
+original one at t. Combining the slope bounds gives
+
+    w² ≤ z²/M⁴ ≤ r²/(16D²M⁴).
+
+Using the original gain estimate at t now yields
+
+    upper − lower ≤ (lower − F(v)) / (16·12⁴ P (P−1)¹¹).
+
+This comparison uses t as the common reference because moving
+back from p decreases the curvature denominator. Python checks
+feasibility, the residual identity and the combined gain estimate
+exactly. The Lean lemmas prove the budget and slope contraction
+separately. vertexCorrectionInside proves feasibility given the
+local bound z ≤ 3d². The final combination remains on paper. At b = 64 the denominator exceeds 2^2322.

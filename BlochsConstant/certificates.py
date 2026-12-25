@@ -93,6 +93,18 @@ theorem priced{angle} {args}
   dsimp only at h ⊢
   rw [envelope] at h ⊢
   exact boxTangent _ _ _ _ _ _ _ _ _ _ _ _ h hk ⟨ht, hu⟩ hs hb (by decide +kernel)"""
+        yield f"""
+theorem accuracy{angle} {args}
+    (s l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (hs : l ≤ s ∧ s ≤ r) (ht : l ≤ t ∧ t ≤ r)
+    (hg : residual {p} {q} s l r A B k ≤ k*(1/2^47)) :
+    A+(B-A)*t+k*penalty {p} {q} x y t+k*(9/10)*(t-s)^2 ≤
+      A+(B-A)*s+k*penalty {p} {q} x y s+k*(143/10^12) := by
+  have hu : 0 ≤ s ∧ s ≤ 1 := by grind
+  have hv := verticalGap _ _ _ _ _ hx hy hu (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+  exact Rat.le_trans (priced{angle} x y hx hy s l r A B k t hk hu hl hr ht)
+    (capWidth _ _ _ _ _ _ _ _ _ _ hk hv (by decide +kernel) hg)"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

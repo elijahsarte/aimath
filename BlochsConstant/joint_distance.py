@@ -153,6 +153,22 @@ def signed(i):
     return lower, upper, s
 
 
+WIDTH_LIMIT = Q(143, 10**12)
+CONTACT_RADIUS = Q(1261, 10**8)
+
+
+def gap_bound(i):
+    """Uniform vertical error from sideGap in Cubic.lean."""
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    scale = max(m, n)*(h+max(error(i), error(i+1)))**2
+    total = Q(0)
+    for j, weight in ((i, m), (i+1, n)):
+        a, b = offsets(j)
+        total += weight*(b-a)*(2*error(j)+h/2)
+    return total/scale
+
+
 def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
     """Return a uniform lower bound, upper bound and contact for the box maximum.
 
@@ -184,14 +200,15 @@ def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
         s = (u+v)/2
     price = a+(b-a)*s
     g = gradient(s)
-    lower_poly = envelope(i, False)
-    lower = price+k*power(lower_poly, s)
-    upper = price+k*power(p, s)+max(g*(l-s), g*(r-s))
-    # The Bernstein hull bounds the vertical gap on the unit interval.
-    u, v, w, z = (x-y for x, y in zip(p, lower_poly))
-    gap = max(u, u+v/3, u+(2*v+w)/3, u+v+w+z)
-    assert gap+Q(1, 2**47) < Q(1, 10**9)
-    assert 0 <= upper-lower <= k*(gap+Q(1, 2**47))
+    surcharge = max(g*(l-s), g*(r-s))
+    assert 0 <= surcharge <= k/2**47
+    gap = gap_bound(i)
+    assert gap+Q(1, 2**47) <= WIDTH_LIMIT
+    value = price+k*power(p, s)
+    # Both floors hold at the same feasible contact.
+    lower = max(price+k*power(envelope(i, False), s), value-k*gap)
+    upper = value+surcharge
+    assert 0 <= upper-lower <= k*WIDTH_LIMIT
     return lower, upper, s
 
 
@@ -207,7 +224,9 @@ def check_boxes(i):
             coeff = restricted(tuple(k*x for x in row), l, r, A, B)
             best, cap, _ = enclose(coeff, tol)
             assert l <= s <= r and lo <= hi and best <= hi <= cap+tol
-            assert lo <= cap and hi-lo <= k*Q(1, 10**9)
+            assert lo <= cap and hi-lo <= k*WIDTH_LIMIT
+            if k:
+                assert hi-lo < k*CURVATURE*CONTACT_RADIUS**2
             if not k:
                 assert lo == hi == max(A+(B-A)*l, A+(B-A)*r)
 
@@ -230,6 +249,7 @@ def check_offsets(i):
                     surplus = 4*value((t+u)/2)-2*(actual+value(u))
                     assert surplus >= check_curvature(i)*(t-u)**2
                     assert power(lower, t) <= actual <= power(upper, t)
+                    assert power(upper, t)-actual <= gap_bound(i)
 
 
 if __name__ == "__main__":

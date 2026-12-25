@@ -179,18 +179,41 @@ actual offsets in priced76962 through priced100914. The upper
 certificate needs no assumptions about how the contact was found.
 
 In Python, priced_box returns (lower, upper, s). The lower bound
-evaluates the signed lower polynomial with prices at s. Both bounds
+takes the better of two certified floors at s. Both bounds
 apply to the maximum for every admissible offset pair. If G′ has
 one sign, choose the maximizing endpoint so the tangent surcharge
 vanishes. Otherwise bisect the decreasing derivative 48 times and
 use the final midpoint. The grid checks give −2 ≤ F″/2 ≤ −0.9,
-so |g| ≤ 4k/2^49 and the surcharge is at most k/2^47. The largest
-Bernstein coefficient of the upper minus lower polynomial bounds
-their vertical gap. Adding 2^−47 to this coefficient gives less
-than 10^−9 on all seven segments. Consequently the enclosure width
-is at most k times 10^−9, independently of the prices. This width
-argument uses Python rational checks and is external to Lean.
-Zero scale and singleton boxes require no division.
+so |g| ≤ 4k/2^49 and the surcharge is at most k/2^47.
+
+### Uniform accuracy and contact location
+
+For one signed offset x in [a,b], put e = max(−a,b). The slack
+in the left envelope before multiplying by the normalized weight is
+
+    (1−t)(e²−x²) + 2h t(1−t)(b−x) ≤ (b−a)(2e+h/2).
+
+Indeed e−|x| ≤ b−a and t(1−t) ≤ 1/4. For the left node use
+[−high,−low]. For the right use [low,high] and replace t by 1−t.
+The weighted sum E of these bounds is gapBound in Lean and gap_bound
+in Python. The largest E is about 1.42935 × 10⁻¹⁰ on the final pair.
+Subtracting kE from the priced upper polynomial at s gives a second
+floor alongside the priced lower polynomial. Their maximum preserves
+the width guarantee even when the lower polynomial is less precise.
+
+Write V for the actual priced objective. On each segment Lean checks
+E + 2⁻⁴⁷ ≤ 143/10¹². Given a feasible s with tangent surcharge at
+most k/2⁴⁷, accuracy76962 through accuracy100914 prove for all
+admissible rational offsets and all t in the box
+
+    V(t) + 0.9 k (t−s)² ≤ V(s) + k (143/10¹²).
+
+Python checks the surcharge exactly for each returned contact.
+Lean does not formalize the bisection algorithm. For k > 0,
+contactRadius implies |t−s| < 0.00001261 whenever V(t) ≥ V(s),
+including any maximizer if attained. This is in normalized segment
+coordinates. For k = 0 the value enclosure is exact and there is
+no location claim. Singleton boxes also require no division.
 
 For example, run from this directory
 

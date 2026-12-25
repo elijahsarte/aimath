@@ -244,3 +244,7 @@ import OverfullConjecture
 #print axioms OverfullConjecture.palette_capped_pair
 #print axioms OverfullConjecture.palette_capped_accumulate
 #print axioms OverfullConjecture.palette_capped_dominance
+#print axioms OverfullConjecture.Quota.charge
+#print axioms OverfullConjecture.Quota.sources
+#print axioms OverfullConjecture.Quota.transfer
+#print axioms OverfullConjecture.Quota.residual

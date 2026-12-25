@@ -1,5 +1,5 @@
 """Order 23 with a common clique of size k and at least three petals."""
-from itertools import product
+from itertools import combinations, product
 from math import isqrt, lcm
 
 from cliques import partitions
@@ -40,6 +40,32 @@ def residuals(k, p, t):
             yield (z, x, y), delta*loss-5*(h*u+r*w)**2
 
 
+def energy_width(groups, sizes, rows, gaps):
+    """Minimum number of block classes in a separating sum of squares."""
+    if not rows:
+        return 0
+    energies = []
+    for i, group in enumerate(groups):
+        m = sum(sizes[j] for j in group)
+        # Each ordered pair inside a clique adds 4 to the baseline Gram sum.
+        target = m*(24-m) + 4*sum(sizes[j]*(sizes[j]-1) for j in group)
+        values = [23*sum(row[j] for j in group)**2-target for row in rows]
+        assert values == gaps[i*(i+3)//2]
+        energies.append(values)
+    for width in range(1, len(groups)+1):
+        for subset in combinations(energies, width):
+            totals = list(map(sum, zip(*subset, strict=True)))
+            if min(totals) > 0 or max(totals) < 0:
+                return width
+    # On the remaining support, hub square + twice four-clique square
+    # is 9 or 41. Its required total is not 9*23 modulo 32.
+    assert sizes == (3, 1, 1, 1, 1, 8, 4, 1, 1, 1, 1)
+    assert groups[3] == [6]
+    assert {r[0]**2 + 2*r[6]**2 for r in rows} == {9, 41}
+    assert (87 + 2*128 - 9*23) % 32 == 8
+    return None
+
+
 def audit(k, p, t, score):
     sizes = (k,) + p + t
     labels = [i for i, n in enumerate(sizes) for _ in range(n)]
@@ -78,14 +104,18 @@ def audit(k, p, t, score):
                          for b in range(23) if labels[b] in f)
             gaps.append([23*sum(row[a] for a in g)*sum(row[b] for b in f)-target
                          for row in rows])
+    width = energy_width(groups, sizes, rows, gaps)
     if rows and not any(min(v) > 0 or max(v) < 0 for v in gaps):
         assert (k, p, t) == (3, (1,)*3, (10,) + (1,)*7)
         assert all(sum(row[1:4])**2 + sum(row[5:])**2 >= 10 for row in rows)
         assert min(a+b for a, b in zip(gaps[2], gaps[5], strict=True)) == 48
-        return len(rows), 1
-    return len(rows), 0
+        assert width == 2
+        return len(rows), 1, width
+    return len(rows), 0, width
+
 
 def verify():
+    widths = {}
     total = big = squares = live = roots = exceptional = 0
     for k in range(2, 21):
         for p, t, score in scan(k):
@@ -96,12 +126,15 @@ def verify():
             if isqrt(score)**2 != score:
                 continue
             squares += 1
-            count, extra = audit(k, p, t, score)
+            count, extra, width = audit(k, p, t, score)
+            widths[width] = widths.get(width, 0) + 1
             live += bool(count)
             exceptional += extra
             roots += count
 
     assert (total, big, squares, live, roots, exceptional) == (83243, 3871, 30, 29, 123, 1)
+    assert widths == {0: 1, 1: 26, 2: 2, None: 1}
+    print("Energy exclusions: 26 single, 2 paired, 1 modular")
     print(total, "configurations,", big, "above record,", squares, "squares,",
           live, "with roots,", roots, "profiles, 0 left")
 

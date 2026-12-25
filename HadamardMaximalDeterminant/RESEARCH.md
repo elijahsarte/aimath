@@ -470,8 +470,30 @@ squared sums total m(24-m) for group size m. This requires 63+119=182.
 But each column has x^2+y^2 >= 10, giving at least 230. Sunflower.lean
 checks this implication by kernel reduction with L=30, scaled h=195
 and scaled D=9075, then proves the list contradiction. Python checks
-agreement of the two residuals on all exceptional profiles. The matrix
-reduction, Gram totals and general enumeration remain outside Lean.
+agreement of the two residuals on all exceptional profiles. The theorem
+impossibleFromRows now derives both totals from the individual row
+inner products. For a group of size m, adjoining another row adds
+23 - 2m to the energy. The column index is independent of the profile,
+so repeated profiles need not encode identical columns.
+
+### Eliminating mixed products from the sunflower test
+
+For each class of equal-sized blocks on one side, let S be its column
+sum. With m rows and block sizes j, its required total of S^2 is
+
+    m(24-m) + 4 sum_j j(j-1).
+
+The correction counts ordered pairs within blocks. The scan checks
+this formula against direct Gram sums. Of the 29 nonempty supports,
+26 fail a single square range and two more fail a sum of two squares.
+The remaining support has k=3, four singleton petals and tail
+(8,4,1,1,1,1). Write z for the hub sum and b for the four-clique sum.
+All seven profiles have z^2 + 2b^2 in {9,41}. If N columns give 41,
+then 207 + 32N = 87 + 2(128) = 343, forcing N = 17/4.
+Thus class squares alone suffice for this entire scan, including
+a congruence in the last case. Lean proves modularObstruction from
+the support and totals. The matrix reduction, this seven-profile
+support check and the general enumeration remain outside Lean.
 
 ## Local checks
 

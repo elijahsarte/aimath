@@ -2696,3 +2696,38 @@ d=0 through 2/5 by convexity and equality at both ends.
 Regression checks compare the implicit search with a full hull over
 both band endpoints and both window endpoints at every knot. They
 also invert the returned loss independently with the budget solver.
+
+## The entire band frontier in one sweep
+
+`attack_quota_band_frontier` returns the vertices (d,V(d)) in order.
+For example, the abstract cuts (1,9), (4,-8), (2,-5) give
+
+    (0,18/91), (9/56,9/14), (5/14,10/7), (2/3,125/42), (1,79/14).
+
+Thus even three cuts can give four distinct marginal costs.
+
+At budget B each knot imposes s t >= g-B on a single anchor t,
+where s = b(1-h) and g = v-a-min(0,b)h. Zero slopes impose a
+constant budget floor. Positive slopes contribute lower walls
+(g-B)/s and negative slopes upper walls. Include 0 and 1 as domain
+walls. Write L for the maximum lower wall and U for the minimum
+upper wall. Even when the span is empty, its signed width U-L
+gives the correct feasibility test U-L >= d for every d >= 0.
+
+Merge the activation times of L and U. Keep each encountered pair's
+affine difference c+mB globally. Every such difference dominates
+U-L everywhere, and at each B at least one equals it. This also
+explains why intermediate pairs at simultaneous switches are harmless.
+Lean's band_sparse_pairs proves this reduction given active witnesses.
+All m are positive except for the constant domain difference 1.
+So V is the upper hull of the floor and lines (d-c)/m
+(band_inverse_row), restricted to [0,1]. With P cut/knot pairs
+the two wall hulls have at most P+2 pieces combined. Merging adds
+at most P+1 differences, giving O(P log(P+1)) rational operations
+and O(P) space after knot construction.
+
+Tests compare each vertex and segment midpoint to the fixed-length
+solver. This checks the entire interpolant under convexity. The chord
+minus the true value is concave and nonnegative between matching
+endpoints. If positive anywhere inside, interpolation with the
+opposite endpoint makes it positive at the midpoint too.

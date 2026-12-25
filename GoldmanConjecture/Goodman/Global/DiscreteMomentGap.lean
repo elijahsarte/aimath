@@ -3710,3 +3710,47 @@ theorem anchor_band_growth (p q x z d e v w : F) (hp : 0 < p) (hq : 0 < q)
       grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- A sweep need retain only a jointly extremal pair at each budget.
+The left wall of that pair gives a canonical feasible start. -/
+theorem band_sparse_pairs {I J : Type} (L : I → F) (U : J → F)
+    (keep : I → J → Prop) (i : I) (j : J) (d : F)
+    (active : keep i j) (lo : ∀ k, L k ≤ L i) (hi : ∀ k, U j ≤ U k) :
+    (∃ x, (∀ k, L k ≤ x) ∧ (∀ k, x+d ≤ U k)) ↔
+      ∀ k t, keep k t → d ≤ U t - L k := by
+  constructor
+  · rintro ⟨x, hx, hy⟩ k t _
+    have := hx k
+    have := hy t
+    grind
+  · intro bounds
+    refine ⟨L i, lo, ?_⟩
+    intro k
+    have := bounds i j active
+    have := hi k
+    grind
+
+/-- Invert a rising width constraint without division. The two equations
+certify the coefficients of the corresponding loss line. -/
+theorem band_inverse_row (c m a b d B : F) (hm : 0 < m)
+    (ha : m*a = -c) (hb : m*b = 1) :
+    d ≤ c+m*B ↔ a+b*d ≤ B := by
+  have eq : m*(B-(a+b*d)) = c+m*B-d := by
+    have h : m*b*d = d := by rw [hb, Lean.Grind.Semiring.one_mul]
+    grind
+  constructor
+  · intro bound
+    by_cases h : B < a+b*d
+    · have := OrderedRing.mul_pos hm (show 0 < a+b*d-B by grind)
+      grind
+    · grind
+  · intro bound
+    have := OrderedRing.mul_nonneg (show 0 ≤ m by grind)
+      (show 0 ≤ B-(a+b*d) by grind)
+    grind
+
+end Goodman.MomentGap

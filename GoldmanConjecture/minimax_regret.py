@@ -490,6 +490,41 @@ def attack_quota_anchor_band(intervals, scores, labels, start, end, length):
     return _anchor_loss(_quota_cuts(intervals, scores, labels, start, end), length)
 
 
+def attack_quota_band_frontier(intervals, scores, labels, start, end):
+    """All (band length, minimum loss) vertices, including lengths 0 and 1."""
+    return _band_frontier(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _band_frontier(cuts):
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    lows = {(Q(0), Q(0))}
+    highs = {(Q(1), Q(0))}
+    floor = Q(0)
+    for h, v in _window_frontier(cuts):
+        for a, b in cuts:
+            demand = v-a-min(0, b)*h
+            slope = b*(1-h)
+            if slope:
+                walls = lows if slope > 0 else highs
+                walls.add((demand/slope, -1/slope))
+            else:
+                floor = max(floor, demand)
+
+    # Width is the minimum of affine slacks in the budget. Only pairs
+    # active together are needed, including at coincident switches.
+    bounds = [(floor, Q(0))]
+    for c, m in _active_slacks(lows, highs):
+        if m:
+            bounds.append((-c/m, 1/m))
+        else:
+            assert c == 1  # both domain walls
+    hull = _upper_hull(bounds)
+    vertices = [(Q(0), max(a for a, _ in bounds))]
+    vertices.extend((d, a+b*d) for d, a, b in hull[1:] if 0 < d < 1)
+    vertices.append((Q(1), max(a+b for a, b in bounds)))
+    return tuple(vertices)
+
+
 def _anchor_loss(cuts, length=0):
     """Locate both optimal endpoints by searching implicit knot switches."""
     length = Q(length)
@@ -1194,8 +1229,25 @@ def _verify_sharp_anchor():
         previous, z = expected, 1/(1+z)
 
 
+def _verify_band_frontier():
+    cuts = [(1, 9), (4, -8), (2, -5)]
+    assert _band_frontier(cuts) == (
+        (0, Q(18, 91)), (Q(9, 56), Q(9, 14)), (Q(5, 14), Q(10, 7)),
+        (Q(2, 3), Q(125, 42)), (1, Q(79, 14)))
+    for rows in (cuts, [(2, 0)], [(0, 1)], [(0, 1), (1, -1)]):
+        _check_anchor_budget(rows, _window_frontier(rows), *_anchor_loss(rows)[:2])
+
+
 def _check_anchor_budget(cuts, knots, loss, span):
     assert _anchor_budget(cuts, loss) == span
+    curve = _band_frontier(cuts)
+    assert curve[0] == (0, loss) and curve[-1][0] == 1
+    previous = -1
+    for (d, v), (e, w) in zip(curve, curve[1:]):
+        assert d < e and v <= w and previous < (w-v)/(e-d)
+        previous = (w-v)/(e-d)
+        assert _anchor_loss(cuts, e)[0] == w
+        assert _anchor_loss(cuts, (d+e)/2)[0] == (v+w)/2
     for d in (span[1]-span[0], Q(2, 5), Q(1)):
         value, starts, proof = _anchor_loss(cuts, d)
         l, r = _anchor_budget(cuts, value)
@@ -1498,6 +1550,7 @@ def verify_intervals():
 
 
 def verify():
+    _verify_band_frontier()
     _verify_anchor_search()
     _verify_offset_cap()
     _verify_fixed_slopes()

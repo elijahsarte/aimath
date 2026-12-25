@@ -251,6 +251,68 @@ def reprice_regret(i, low, high, contact, scale, delta_low, delta_high):
     return max(gain(error-lo, s-l), gain(error+hi, r-s))
 
 
+def price_interval(i, low, high, start, stop, scale=1):
+    """Cache two searches. Query by slope to get (feasible contact, regret cap)."""
+    l, r, a, b, k = map(Q, (low, high, start, stop, scale))
+    if a > b:
+        raise ValueError("reversed slope interval")
+    s = priced_box(i, l, r, 0, a, k)[2]
+    u = priced_box(i, l, r, 0, b, k)[2]
+    budget = contact_regret(i, k)
+    d = u-s
+    correction = d*(b-a-k*CURVATURE*d)
+
+    def query(slope):
+        price = Q(slope)
+        if not a <= price <= b:
+            raise ValueError("slope outside cached interval")
+        j = (price-a)/(b-a) if a != b else Q(0)
+        mixed = (s+j*d, budget+j*(1-j)*correction)
+        left = (s, reprice_regret(i, l, r, s, k, price-a, price-a))
+        right = (u, reprice_regret(i, l, r, u, k, price-b, price-b))
+        return min((mixed, left, right), key=lambda pair: pair[1])
+
+    return query
+
+
+def check_price_interval(i):
+    (left, m), (right, n) = GRID[i:i+2]
+    h = Q(right-left, 10**6)
+    D = max(m, n)*(h+max(error(i), error(i+1)))**2
+    tiny = Q(1, 10**6)
+    for l, r, a, b, k in [(0, 1, -tiny, tiny, 1), (0, 1, -2, 3, 0),
+                          (Q(1, 3), Q(3, 4), -2, 1, 2), (0, 1, 0, 0, 1),
+                          (Q(1, 2), Q(1, 2), -1, 1, 3)]:
+        query = price_interval(i, l, r, a, b, k)
+        for step in range(9):
+            price = a+(b-a)*Q(step, 8)
+            v, cap = query(price)
+            assert l <= v <= r and cap >= 0
+            for x in offsets(i):
+                for y in offsets(i+1):
+                    def value(t):
+                        return price*t+k*((1-t)*m*(h*t-x)**2+t*n*(h*(1-t)+y)**2)/D
+
+                    # The derivative of the original cubic via centered differences.
+                    def slope(t):
+                        return (8*(value(t+1)-value(t-1))-value(t+2)+value(t-2))/12
+
+                    lo, hi = Q(l), Q(r)
+                    if slope(lo) <= 0:
+                        optimum = value(lo)
+                    elif slope(hi) >= 0:
+                        optimum = value(hi)
+                    else:
+                        for _ in range(40):
+                            mid = (lo+hi)/2
+                            if slope(mid) > 0:
+                                lo = mid
+                            else:
+                                hi = mid
+                        optimum = value(lo)+slope(lo)*(hi-lo)
+                    assert optimum <= value(v)+cap
+
+
 def near_radius_squared(i, tolerance=NEAR_TOL):
     """Best dyadic squared radius for objective shortfall <= scale*tolerance."""
     eps = Q(tolerance)
@@ -383,6 +445,7 @@ if __name__ == "__main__":
     for i in range(len(GRID)-1):
         check_offsets(i)
         check_boxes(i)
+        check_price_interval(i)
         for eps in (NEAR_TOL, Q(1, 10**32), Q(1)):
             candidates = [(contact_regret(i)+m*eps)*m/(CURVATURE*(m-1))
                           for m in (2**n for n in range(1, 32))]

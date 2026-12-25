@@ -155,8 +155,52 @@ theorem witness (p q : Node) (s M x y : Rat)
   grind
 
 
-/-- A uniform midpoint surplus for the actual offsets. The quadratic
+/-- A uniform weighted Jensen surplus for the actual offsets. The quadratic
 coefficient is largest at the high-left, low-right corner. -/
+theorem weighted (p q : Node) (x y t u : Rat)
+    (j : Rat) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hx : x ≤ p.high) (hy : q.low ≤ y)
+    (ht : 0 ≤ t ∧ t ≤ 1) (hu : 0 ≤ u ∧ u ≤ 1)
+    (hm : 0 ≤ p.weight / denom p q * width p q)
+    (hn : 0 ≤ q.weight / denom p q * width p q)
+    (hc : let h := width p q
+          let m := p.weight / denom p q
+          let n := q.weight / denom p q
+          let c := m*(h*h+2*h*p.high)-2*n*(h*h+h*q.low)
+          c ≤ -(9/10) ∧ c+3*(n-m)*h*h ≤ -(9/10)) :
+    (1-j)*penalty p q x y t + j*penalty p q x y u +
+      (9/10)*j*(1-j)*(t-u)^2 ≤ penalty p q x y ((1-j)*t+j*u) := by
+  let h := width p q
+  let m := p.weight / denom p q
+  let n := q.weight / denom p q
+  let v := (1-j)*t+j*u
+  have j0 : 0 ≤ 1-j := by grind
+  have hv : 0 ≤ v ∧ v ≤ 1 := by
+    have := Rat.mul_nonneg j0 ht.1
+    have := Rat.mul_nonneg hj.1 hu.1
+    have := Rat.mul_le_mul_of_nonneg_left ht.2 j0
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  let w := (t+u+v)/3
+  have hw : 3*w = t+u+v := by unfold w; grind
+  have hw0 : 0 ≤ w := by grind
+  have hw1 : 0 ≤ 1-w := by grind
+  have a := Rat.mul_le_mul_of_nonneg_right hc.1 hw1
+  have b := Rat.mul_le_mul_of_nonneg_right hc.2 hw0
+  have l := Rat.mul_le_mul_of_nonneg_left hx hm
+  have r := Rat.mul_le_mul_of_nonneg_left hy hn
+  have fac : m*(h*h+2*h*x)-2*n*(h*h+h*y)+3*(n-m)*h*h*w ≤ -(9/10) := by
+    unfold m n h
+    grind
+  have sq := diffSq t u
+  have rem := Rat.mul_le_mul_of_nonneg_right fac sq
+  have bound := Rat.mul_le_mul_of_nonneg_right rem (Rat.mul_nonneg hj.1 j0)
+  unfold m n h w v at bound
+  unfold penalty
+  grind
+
+
 theorem midpoint (p q : Node) (x y t u : Rat)
     (hx : x ≤ p.high) (hy : q.low ≤ y)
     (ht : 0 ≤ t ∧ t ≤ 1) (hu : 0 ≤ u ∧ u ≤ 1)
@@ -169,24 +213,22 @@ theorem midpoint (p q : Node) (x y t u : Rat)
           c ≤ -(9/10) ∧ c+3*(n-m)*h*h ≤ -(9/10)) :
     2*(penalty p q x y t + penalty p q x y u) + (9/10)*(t-u)^2 ≤
       4*penalty p q x y ((t+u)/2) := by
-  let h := width p q
-  let m := p.weight / denom p q
-  let n := q.weight / denom p q
-  let w := (t+u)/2
-  have hw : 2*w = t+u := by unfold w; grind
-  have hw0 : 0 ≤ w := by grind
-  have hw1 : 0 ≤ 1-w := by grind
-  have a := Rat.mul_le_mul_of_nonneg_right hc.1 hw1
-  have b := Rat.mul_le_mul_of_nonneg_right hc.2 hw0
-  have l := Rat.mul_le_mul_of_nonneg_left hx hm
-  have r := Rat.mul_le_mul_of_nonneg_left hy hn
-  have fac : m*(h*h+2*h*x)-2*n*(h*h+h*y)+3*(n-m)*h*h*w ≤ -(9/10) := by
-    unfold m n h
-    grind
-  have sq := diffSq t u
-  have rem := Rat.mul_le_mul_of_nonneg_right fac sq
-  unfold m n h w at rem
-  unfold penalty
+  have h := weighted p q x y t u (1/2) (by decide +kernel) hx hy ht hu hm hn hc
+  have eq : (1-1/2)*t+1/2*u = (t+u)/2 := by grind
+  rw [eq] at h
+  grind
+
+/-- Interpolating two approximate contacts for objectives f(z) + price*z. -/
+theorem blendRegret (f : Rat → Rat) (a b s u t j K R : Rat)
+    (hj : 0 ≤ j ∧ j ≤ 1)
+    (ha : f t+a*t ≤ f s+a*s+R)
+    (hb : f t+b*t ≤ f u+b*u+R)
+    (hc : (1-j)*f s+j*f u+K*j*(1-j)*(s-u)^2 ≤ f ((1-j)*s+j*u)) :
+    f t+((1-j)*a+j*b)*t ≤
+      f ((1-j)*s+j*u)+((1-j)*a+j*b)*((1-j)*s+j*u)+R+
+      j*(1-j)*((b-a)*(u-s)-K*(u-s)^2) := by
+  have h := Rat.mul_le_mul_of_nonneg_left ha (show 0 ≤ 1-j by grind)
+  have g := Rat.mul_le_mul_of_nonneg_left hb hj.1
   grind
 
 
@@ -824,6 +866,42 @@ theorem near76962 (x y : Rat)
   unfold f
   grind
 
+theorem blend76962 (x y : Rat)
+    (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
+    (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node76962 node80956 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node76962 node80956 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node76962 node80956 x y t+price*t ≤ k*penalty node76962 node80956 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized76962 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized76962 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node76962 node80956 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret76962 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret76962 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node76962 node80956 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
+
 theorem belowWinner76962 (x y : Rat)
     (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
     (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
@@ -971,6 +1049,42 @@ theorem near80956 (x y : Rat)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind
+
+theorem blend80956 (x y : Rat)
+    (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
+    (hy : node84949.low ≤ y ∧ y ≤ node84949.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node80956 node84949 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node80956 node84949 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node80956 node84949 x y t+price*t ≤ k*penalty node80956 node84949 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized80956 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized80956 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node80956 node84949 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret80956 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret80956 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node80956 node84949 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
 
 theorem belowWinner80956 (x y : Rat)
     (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
@@ -1120,6 +1234,42 @@ theorem near84949 (x y : Rat)
   unfold f
   grind
 
+theorem blend84949 (x y : Rat)
+    (hx : node84949.low ≤ x ∧ x ≤ node84949.high)
+    (hy : node88941.low ≤ y ∧ y ≤ node88941.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node84949 node88941 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node84949 node88941 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node84949 node88941 x y t+price*t ≤ k*penalty node84949 node88941 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized84949 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized84949 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node84949 node88941 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret84949 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret84949 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node84949 node88941 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
+
 theorem quadratic88941 (x y : Rat)
     (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
     (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
@@ -1258,6 +1408,42 @@ theorem near88941 (x y : Rat)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind
+
+theorem blend88941 (x y : Rat)
+    (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
+    (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node88941 node92933 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node88941 node92933 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node88941 node92933 x y t+price*t ≤ k*penalty node88941 node92933 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized88941 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized88941 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node88941 node92933 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret88941 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret88941 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node88941 node92933 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
 
 theorem belowWinner88941 (x y : Rat)
     (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
@@ -1407,6 +1593,42 @@ theorem near92933 (x y : Rat)
   unfold f
   grind
 
+theorem blend92933 (x y : Rat)
+    (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
+    (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node92933 node96924 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node92933 node96924 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node92933 node96924 x y t+price*t ≤ k*penalty node92933 node96924 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized92933 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized92933 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node92933 node96924 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret92933 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret92933 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node92933 node96924 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
+
 theorem belowWinner92933 (x y : Rat)
     (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
     (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
@@ -1555,6 +1777,42 @@ theorem near96924 (x y : Rat)
   unfold f
   grind
 
+theorem blend96924 (x y : Rat)
+    (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
+    (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node96924 node100914 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node96924 node100914 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node96924 node100914 x y t+price*t ≤ k*penalty node96924 node100914 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized96924 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized96924 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node96924 node100914 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret96924 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret96924 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node96924 node100914 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
+
 theorem belowWinner96924 (x y : Rat)
     (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
     (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
@@ -1702,6 +1960,42 @@ theorem near100914 (x y : Rat)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind
+
+theorem blend100914 (x y : Rat)
+    (hx : node100914.low ≤ x ∧ x ≤ node100914.high)
+    (hy : node104904.low ≤ y ∧ y ≤ node104904.high)
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope node100914 node104904 z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope node100914 node104904 z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty node100914 node104904 x y t+price*t ≤ k*penalty node100914 node104904 x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized100914 x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized100914 x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty node100914 node104904 x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret100914 x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret100914 x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted node100914 node104904 x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind
 
 theorem belowWinner100914 (x y : Rat)
     (hx : node100914.low ≤ x ∧ x ≤ node100914.high)

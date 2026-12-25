@@ -161,6 +161,40 @@ theorem near{angle} {args}
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind"""
+        yield f"""
+theorem blend{angle} {args}
+    (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => a-0+k*upperSlope {p} {q} z) l r
+    let u := search 48 (fun z => b-0+k*upperSlope {p} {q} z) l r
+    let v := (1-j)*s+j*u
+    let price := (1-j)*a+j*b
+    l ≤ v ∧ v ≤ r ∧
+      k*penalty {p} {q} x y t+price*t ≤ k*penalty {p} {q} x y v+price*v+
+        k*(910116/10^25)+j*(1-j)*((b-a)*(u-s)-k*(9/10)*(u-s)^2) := by
+  intro s u v price
+  have hs : l ≤ s ∧ s ≤ r := (optimized{angle} x y hx hy l r 0 a k t hk hl hr ht).1
+  have hu : l ≤ u ∧ u ≤ r := (optimized{angle} x y hx hy l r 0 b k t hk hl hr ht).1
+  have h0 : 0 ≤ 1-j := by grind
+  have hv : l ≤ v ∧ v ≤ r := by
+    have := Rat.mul_le_mul_of_nonneg_left hs.1 h0
+    have := Rat.mul_le_mul_of_nonneg_left hs.2 h0
+    have := Rat.mul_le_mul_of_nonneg_left hu.1 hj.1
+    have := Rat.mul_le_mul_of_nonneg_left hu.2 hj.1
+    unfold v
+    grind
+  refine ⟨hv.1, hv.2, blendRegret (fun z => k*penalty {p} {q} x y z)
+    a b s u t j (k*(9/10)) _ hj ?_ ?_ ?_⟩
+  · have h := regret{angle} x y hx hy l r 0 a k t hk hl hr ht
+    unfold s
+    grind
+  · have h := regret{angle} x y hx hy l r 0 b k t hk hl hr ht
+    unfold u
+    grind
+  · have h := Rat.mul_le_mul_of_nonneg_left
+      (weighted {p} {q} x y s u j hj hx.2 hy.1 (by grind) (by grind)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk
+    grind"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

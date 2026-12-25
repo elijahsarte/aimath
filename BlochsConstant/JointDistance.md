@@ -400,3 +400,49 @@ in evaluating the penalty at s remains.
 The script checks against the clipped quadratic from the actual
 derivative at each offset corner for the endpoints and midpoint of
 each test range. At zero scale it checks affine endpoint gains directly.
+
+## Interpolating contacts across a price interval
+
+For fixed offsets and box let f be k times the penalty and K = 9k/10.
+The common price shift cancels, leaving the objective f(t) + pt.
+Compute contacts s and u at slopes a and b. For 0 ≤ j ≤ 1 put
+
+    p = (1−j)a + jb,    v = (1−j)s + ju,    d = u−s.
+
+The theorem weighted extends the midpoint surplus to arbitrary
+rational weights. For a cubic with quadratic and cubic coefficients
+c and g, the exact difference f(v) − (1−j)f(s) − jf(u) equals
+
+    −j(1−j)d² [c + g(s+u+v)].
+
+The bracket is half the second derivative at (s+u+v)/3, a feasible
+point, so it is at most −K. The midpoint result follows by specialization.
+
+Suppose each endpoint contact has regret at most R. Multiply the two
+regret inequalities for the same competitor t by 1−j and j, then add.
+The weighted price terms at the contacts sum to pv + j(1−j)(b−a)d.
+Subtracting the Jensen surplus gives the blendRegret inequality
+
+    f(t) + pt − f(v) − pv ≤ R + j(1−j)[(b−a)d − Kd²].
+
+Each generated blend theorem proves feasibility and this inequality
+with R = k·910116/10²⁵. No division by k or assumption about the order
+of the contacts is needed. For K > 0, completing the square gives a
+uniform bound R + (b−a)²/(16K) even before computing the contacts.
+
+The function price_interval(i,l,r,a,b,k) returns a callable. Query it
+with B−A to get a contact and a regret cap without another search.
+Python uses the tighter segment R from contact_regret and takes the
+least cap among interpolation and the two individual repricing bounds,
+retaining the corresponding contact. This also handles equal slopes and
+boxes of zero width. Add the cap to an upper bound on the objective
+at that contact, including A when computing absolute values.
+
+On segment index 2 with the full box, k = 1, a = −10⁻⁶ and b = 10⁻⁶,
+the query at zero returns v ≈ 0.500024914605 and a cap of about
+2.75002·10⁻¹³. Either endpoint alone gives about 2.77848·10⁻¹³.
+The comparison measures the certified loss. The check_price_interval
+test covers nine weights per case at all offset corners. It differentiates
+the original squares with a four-point formula exact for cubics and
+bounds an interior maximum by the tangent from the left end of a
+40-step derivative bracket.

@@ -612,3 +612,32 @@ In tree_checks.py, inverse_tail takes K from the first quota K+1
 where the steepest line dominates. In the two-fiber example above,
 K = 4 and M = 37. Adding eight pebbles at mass 36 raises delivery
 from three to five. From 37 onward it always adds exactly one.
+## Sharp gains for an arbitrary mass increment
+
+Fix d >= 0. Compare worst deliveries at two masses by writing
+D(n) = G(n+d) - G(n). The two worst configurations can differ.
+This comparison does not prescribe where to place extra pebbles on
+a given board. Under the same singleton cross-edge assumption,
+
+    max D = G(C(0)+d)
+    min D = min(G(d), floor(d/S)).
+
+For the maximum put k = G(n), r = G(C(0)+d). Convexity gives
+C(k+r)-C(k) >= C(r)-C(0) >= d by comparing r successive increments
+(Mixed.interval_compare). Since C(k) >= n, delivery at n+d is at
+most k+r. Taking n = C(0) attains equality for every d (gain_max).
+
+For the minimum let q = floor(d/S). If k is positive, then
+C(k-1) < n and C(k-1+q) <= C(k-1)+q*S < n+d. Thus delivery rises
+by at least q. If k is zero, monotonicity gives at least G(d)
+(gain_min_bound). Mass zero realizes G(d). At mass C(K)+1, the
+next q full periods and the remaining fewer than S pebbles give
+exactly q additional deliveries by the affine tail (stable_gain).
+These witnesses prove gain_min_attained.
+
+tree_checks.gain_extrema returns both extrema with starting masses
+using a constant number of envelope queries independent of d.
+In the two-fiber example, adding eight can give zero gain from
+mass zero or two from mass 24. The tests compare both witnesses
+and bounds with forward threshold tables through two periods of
+increments, including d = 0.

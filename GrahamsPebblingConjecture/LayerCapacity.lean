@@ -1742,3 +1742,97 @@ theorem onset_exact (t : T) (K : Nat)
         · omega
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Moving a fixed budget interval right can only increase its cost. -/
+theorem interval_compare (t : T) (i j d : Nat) (h : i ≤ j) :
+    cost t (i+d) + cost t j ≤ cost t (j+d) + cost t i := by
+  have step (a b : Nat) (hab : a ≤ b) :
+      cost t (a+1) + cost t b ≤ cost t (b+1) + cost t a := by
+    induction hab with
+    | refl => omega
+    | @step b _ ih =>
+      change cost t (a+1) + cost t (b+1) ≤ cost t (b+2) + cost t a
+      have := convex t b
+      omega
+  induction d with
+  | zero => simp [Nat.add_comm]
+  | succ d ih =>
+    rw [← Nat.add_assoc i d 1, ← Nat.add_assoc j d 1]
+    have := step (i+d) (j+d) (by omega)
+    omega
+
+/-- The end of the zero plateau simultaneously maximizes every window gain. -/
+theorem gain_max (t : T) (n d : Nat) :
+    guarantee t (n+d) - guarantee t n ≤
+      guarantee t (cost t 0+d) - guarantee t (cost t 0) := by
+  have z := (guarantee_le t (cost t 0) 0).mpr (Nat.le_refl _)
+  let k := guarantee t n
+  let r := guarantee t (cost t 0+d)
+  have a := (guarantee_le t n k).mp (Nat.le_refl _)
+  have b := (guarantee_le t (cost t 0+d) r).mp (Nat.le_refl _)
+  have c := interval_compare t 0 k r (Nat.zero_le _)
+  rw [Nat.zero_add] at c
+  have := (guarantee_le t (n+d) (k+r)).mpr (by omega)
+  omega
+
+theorem window_bound (t : T) (k q : Nat) :
+    cost t (k+q) ≤ cost t k + q * slope t := by
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    rw [Nat.succ_mul, ← Nat.add_assoc k q 1]
+    have := (costTail t).step (k+q)
+    omega
+
+/-- A window crossing q full periods gains q unless delayed by the initial plateau. -/
+theorem gain_min_bound (t : T) (n d q : Nat) (hd : q * slope t ≤ d) :
+    min (guarantee t d) q ≤ guarantee t (n+d) - guarantee t n := by
+  cases e : guarantee t n with
+  | zero =>
+    have h := (guarantee_le t (n+d) (guarantee t (n+d))).mp (Nat.le_refl _)
+    have := (guarantee_le t d (guarantee t (n+d))).mpr (by omega)
+    omega
+  | succ k =>
+    have a := guarantee_le t n k
+    have b := window_bound t k q
+    have c := guarantee_le t (n+d) (k+q)
+    omega
+
+end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- The first mass above a stable budget realizes the full-period quotient. -/
+theorem stable_gain (t : T) (K d q : Nat)
+    (tail : ∀ k, K ≤ k → cost t (k+1) = cost t k + slope t)
+    (lo : q * slope t ≤ d) (hi : d < (q+1) * slope t) :
+    guarantee t (cost t K + 1 + d) - guarantee t (cost t K + 1) = q := by
+  have line (r : Nat) : cost t (K+r) = cost t K + r * slope t := by
+    induction r with
+    | zero => simp
+    | succ r ih =>
+      rw [← Nat.add_assoc K r 1, tail (K+r) (by omega), ih, Nat.succ_mul,
+          Nat.add_assoc]
+  have a := guarantee_le t (cost t K + 1) K
+  have b := guarantee_le t (cost t K + 1) (K+1)
+  rw [tail K (Nat.le_refl _)] at b
+  have c := guarantee_le t (cost t K + 1 + d) (K+q)
+  have e := guarantee_le t (cost t K + 1 + d) (K+(q+1))
+  rw [line] at c e
+  rw [Nat.succ_mul] at hi e
+  omega
+
+theorem gain_min_attained (t : T) (K d q : Nat)
+    (tail : ∀ k, K ≤ k → cost t (k+1) = cost t k + slope t)
+    (lo : q * slope t ≤ d) (hi : d < (q+1) * slope t) :
+    ∃ n, guarantee t (n+d) - guarantee t n = min (guarantee t d) q := by
+  by_cases h : guarantee t d ≤ q
+  · refine ⟨0, ?_⟩
+    have := (guarantee_le t 0 0).mpr (Nat.zero_le _)
+    rw [Nat.zero_add]
+    omega
+  · exact ⟨_, (stable_gain t K d q tail lo hi).trans (by omega)⟩
+
+end Pebbling.Layer.Mixed

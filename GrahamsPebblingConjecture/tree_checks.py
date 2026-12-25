@@ -101,6 +101,20 @@ def inverse_tail(fibers, parents):
     return mixed_certificate(fibers, parents, start - 1)[0], slope
 
 
+def gain_extrema(fibers, parents, delta):
+    """Return (gain, starting mass) for the minimum and maximum of G(n+delta)-G(n)."""
+    if delta < 0:
+        raise ValueError("nonnegative increment required")
+    start, period, _ = mixed_tail(fibers, parents)
+    last_zero = mixed_certificate(fibers, parents, 1)[0] - 1
+    low = mixed_inverse(fibers, parents, delta)[0]
+    minimum = (low, 0)
+    if low > delta // period:
+        minimum = (delta // period, mixed_certificate(fibers, parents, start)[0])
+    high = mixed_inverse(fibers, parents, last_zero + delta)[0]
+    return minimum, (high, last_zero)
+
+
 def mixed_certificate(fibers, parents, quota):
     """Optimize arbitrary (widths, source_width) fibers without iterating to quota."""
     if quota < 1:
@@ -228,6 +242,11 @@ def check_inverse_tail():
             failures = [m for m in range(len(table) - period)
                         if table[m + period] != table[m] + 1]
             assert max(failures, default=-1) + 1 == start
+            for delta in range(2 * period + 1):
+                gains = [b - a for a, b in zip(table, table[delta:])]
+                lower, upper = gain_extrema(fibers, parents, delta)
+                assert gains[lower[1]] == lower[0] == min(gains)
+                assert gains[upper[1]] == upper[0] == max(gains)
             mass = start + period * 10**100
             assert mixed_inverse(fibers, parents, mass)[0] == table[start] + 10**100
             cases += 1

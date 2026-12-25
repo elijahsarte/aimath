@@ -58,6 +58,60 @@ def interval_simplex(intervals):
     return t-dot(a, x), tuple(x), tuple(q), t, c
 
 
+def interval_centers(intervals):
+    """Return value, optimal threshold interval and all extreme centers.
+
+    Every minimax decision is a convex combination of the returned centers.
+    """
+    pairs = [(Q(a), Q(b)) for a, b in intervals]
+    if not pairs or any(a > b for a, b in pairs):
+        raise ValueError("need nonempty ordered intervals")
+    floor = max(a for a, _ in pairs)
+    events = {floor: []}
+    for a, b in pairs:
+        if b > floor:
+            events.setdefault(b, []).append(a)
+
+    # Between events the mass and cost of the mandatory allocations
+    # both grow linearly as the threshold descends.
+    t = max(events)
+    mass = rate = cost = penalty = Q(0)
+    samples = []
+    for level in sorted(events, reverse=True):
+        step = t-level
+        if rate:
+            step = min(step, (1-mass)/rate)
+        t -= step
+        mass += rate*step
+        cost += penalty*step
+        samples.append((t-floor+cost, t))
+        if mass == 1:
+            break
+        for a in events[level]:
+            rate += 1/(level-a)
+            penalty += (floor-a)/(level-a)
+
+    value, lo = min(samples)
+    hi = max(t for z, t in samples if z == value)
+    vertices = []
+    for t in sorted(t for z, t in samples if z == value):
+        base = [((b-t)/(b-a) if b > t else Q(0)) for a, b in pairs]
+        spare = 1-sum(base)
+        if not spare:
+            vertices.append(tuple(base))
+            continue
+        for i, (a, _) in enumerate(pairs):
+            if a == floor:
+                # At an interior knot a vertex needs a bending coordinate
+                # that stays at its mandatory mass (receives no surplus).
+                if lo < t < hi and len(events[t]) == 1 and pairs[i][1] == t:
+                    continue
+                x = base.copy()
+                x[i] += spare
+                vertices.append(tuple(x))
+    return value, (lo, hi), tuple(vertices)
+
+
 def equalizer(rows):
     """Probabilities equalizing the selected payoffs, or None if singular."""
     k = len(rows)
@@ -177,7 +231,32 @@ def minimax_regret(nodes, data, payoff, result, modes, radius, *, upper=False,
         center = tuple(sum(p*vertices[j][i] for j, p in primal) for i in range(len(nodes)))
 
 
+def _corner_centers(table, value):
+    """Intersect the optimal cap with all simplex and corner constraints."""
+    n = len(table[0])
+    planes = [row+(value,) for row in table]
+    planes.extend(tuple(Q(i == j) for j in range(n))+(Q(0),) for i in range(n))
+    vertices = set()
+    for active in combinations(planes, n-1):
+        rows = _reduce_balances([(Q(1),)*(n+1), *active], range(n))
+        if len(rows) == n:
+            x = tuple(row[-1] for row in rows)
+            if min(x) >= 0 and max(dot(row, x) for row in table) <= value:
+                vertices.add(x)
+    return vertices
+
+
 def verify_intervals():
+    bent = [(0, 6), (0, 6), (3, 4), (3, 3)]
+    z, span, centers = interval_centers(bent)
+    table = [tuple(Q(max(f)-v) for v in f) for f in set(product(*bent))]
+    assert z == 3 and span == (Q(15, 4), 6)
+    assert set(centers) == _corner_centers(table, z)
+    triangle = [(0, 4), (0, 4), (2, 2), (2, 2)]
+    z, span, centers = interval_centers(triangle)
+    assert z == 2 and span == (2, 4)
+    assert set(centers) == {(Q(1, 2), Q(1, 2), 0, 0),
+                            (0, 0, 1, 0), (0, 0, 0, 1)}
     choices = [(a, b) for a in range(-1, 2) for b in range(a, 2)]
     count = 0
     for n in range(1, 6):
@@ -188,11 +267,21 @@ def verify_intervals():
             assert t == max(h-(h-l)*p for (l, h), p in zip(intervals, x))
             assert c == max(l+(h-l)*p for (l, h), p in zip(intervals, q))
             assert z == t-dot(a, x) == dot(b, q)-c
+            value, (lo, hi), centers = interval_centers(intervals)
+            assert value == z and lo <= t <= hi
+            thresholds = set()
+            for y in centers:
+                assert min(y) >= 0 and sum(y) == 1
+                cap = max(h-(h-l)*p for (l, h), p in zip(intervals, y))
+                assert cap-dot(a, y) == z
+                thresholds.add(cap)
+            assert thresholds == {lo, hi}
             if n <= 3:
                 # Independent full corner game, including dominated attacks.
                 table = [tuple(Q(max(f)-v) for v in f)
                          for f in sorted(set(product(*intervals)))]
                 assert saddle(table, n)[0] == z
+                assert set(centers) == _corner_centers(table, z)
             count += 1
     print(f"{count} interval simplex certificates verified")
 

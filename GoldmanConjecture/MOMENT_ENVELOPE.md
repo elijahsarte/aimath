@@ -1569,3 +1569,53 @@ even though it never appears as an attack.
 Run `python -B minimax_regret.py` for all 9330 ordered lists of one to
 five intervals with endpoints in {-1,0,1}. Through length three the
 test also solves the full corner game independently by basis search.
+
+### The entire optimal face from a scalar profile
+
+For t >= A define m_i(t) = (b_i-t)/w_i if b_i > t and zero
+otherwise. This avoids dividing by zero even for deterministic rewards.
+The cap inequalities and nonnegativity say exactly x >= m(t).
+Thus t is feasible iff M(t) = sum m_i(t) <= 1. For every unit decision,
+
+    t - a.x = P(t) + sum_i (A-a_i)(x_i-m_i(t)),
+    P(t) = t - A + sum_i (A-a_i)m_i(t).
+
+Lean proves the identity in interval_profile and the vanishing
+criterion under feasibility in interval_profile_eq. Consequently
+P(t) is the least capped objective at t. Its minimizing slice is
+m(t) plus mass 1-M(t) distributed arbitrarily on J = {i : a_i = A}.
+At a globally minimizing threshold every such decision has actual
+threshold exactly t, since any slack would permit a strict decrease.
+
+The feasible thresholds form a closed ray. On it P is convex and
+piecewise linear, increasing strictly beyond max b_i. Scan downwards
+as before, stopping at A or the first point M=1. Between events a
+unit descent increases M by sum 1/w_i and the mandatory cost by
+sum (A-a_i)/w_i over the current active set. The smallest and largest
+sampled minimizers delimit the full optimal interval [L,U].
+
+For each i in J trace x^i(t) = m(t) + (1-M(t)) e_i. Between sampled
+thresholds these curves are affine. Their sampled points therefore
+generate the whole optimal face by convex combinations. To identify
+its vertices, note that t = value + a.x is affine on that face.
+At L and U every slice vertex is consequently extreme. At an interior
+sample t all indices j with b_j=t belong to J, since otherwise P
+would have a positive slope jump. If any such j differs from i,
+then x^i_j(t)=0. A decomposition using a smaller threshold would
+force positive mass there, so by affinity all terms must have the
+same threshold. Slice extremality now suffices. If only i bends,
+its bend cancels in x^i, giving a strict interpolation of neighboring
+samples with distinct thresholds. This proves the exact filter in
+interval_centers. Coincident choices at M=1 are emitted once.
+
+For [0,4] twice and [2,2] twice the optimal interval is [2,4].
+The centers form a triangle with vertices (1/2,1/2,0,0) and the last
+two unit vectors. For [0,6] twice, [3,4] and [3,3], the value is 3
+on [15/4,6]. At t=4 the extra vertex (1/3,1/3,0,1/3) illustrates
+why keeping only the two endpoint slices would fail.
+
+Run python -B minimax_regret.py for both examples and the 9330 cases
+above. Through length three and for the extra-vertex example the test
+independently intersects the unit mass equation with every choice of
+p-1 active corner caps or zero coordinates, rejecting singular and
+infeasible intersections, and compares the full vertex sets.

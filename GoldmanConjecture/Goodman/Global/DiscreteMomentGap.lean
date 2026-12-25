@@ -2147,3 +2147,54 @@ theorem interval_regret_optimal (l : List I) (a b x q y : I → F) (t c r : F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- At a fixed threshold, m is the mandatory mass vector. The residual
+cost charges only excess mass outside the maximal lower endpoints. -/
+theorem interval_profile (l : List I) (a x m : I → F) (t A : F)
+    (mass : rowEval x (fun _ => 1) l = 1) :
+    t - rowEval x a l =
+      t - A + rowEval m (fun i => A - a i) l +
+      rowEval (fun i => x i - m i) (fun i => A - a i) l := by
+  have split (s : List I) :
+      rowEval m (fun i => A - a i) s +
+      rowEval (fun i => x i - m i) (fun i => A - a i) s =
+      A * rowEval x (fun _ => 1) s - rowEval x a s := by
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons i s ih => simp only [rowEval]; grind
+  have h := split l
+  rw [mass] at h
+  grind
+
+/-- Exact equality test for the threshold profile, including tied maxima. -/
+theorem interval_profile_eq (l : List I) (a x m : I → F) (t A : F)
+    (mass : rowEval x (fun _ => 1) l = 1)
+    (floor : ∀ i ∈ l, a i ≤ A) (required : ∀ i ∈ l, m i ≤ x i) :
+    t - rowEval x a l = t - A + rowEval m (fun i => A - a i) l ↔
+      ∀ i ∈ l, x i = m i ∨ a i = A := by
+  have aux (s : List I) (sub : ∀ i ∈ s, i ∈ l) :
+      0 ≤ rowEval (fun i => x i - m i) (fun i => A - a i) s ∧
+      (rowEval (fun i => x i - m i) (fun i => A - a i) s = 0 ↔
+        ∀ i ∈ s, x i = m i ∨ a i = A) := by
+    induction s with
+    | nil => simp [rowEval]
+    | cons i s ih =>
+      have hi := sub i (by simp)
+      have h := OrderedRing.mul_nonneg (show 0 ≤ x i - m i from by
+        have := required i hi; grind) (show 0 ≤ A - a i from by
+        have := floor i hi; grind)
+      specialize ih (by grind)
+      rw [rowEval, List.forall_mem_cons]
+      have hz : (x i - m i)*(A - a i) = 0 ↔ x i = m i ∨ a i = A := by
+        grind
+      grind
+  have h := aux l (by simp)
+  rw [interval_profile l a x m t A mass]
+  grind
+
+end Goodman.MomentGap

@@ -118,6 +118,18 @@ theorem optimized{angle} {args}
     unfold s residual upperSlope slope
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy{angle} x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩"""
+        yield f"""
+theorem sharp{angle} {args}
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope {p} {q} z) l r
+    A+(B-A)*s+k*penalty {p} {q} x y s ≤ A+(B-A)*t+k*penalty {p} {q} x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact {p} {q} x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope ({p}.weight / denom {p} {q}) ({q}.weight / denom {p} {q})
+      (width {p} {q}) (-{p}.low) {q}.high ({p}.err^2) ({q}.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

@@ -228,14 +228,13 @@ theorem locate (v s t M L r : Rat)
 
 /-- The larger endpoint of the priced tangent bounds the whole box.
 The retained square measures the loss away from the contact. -/
-theorem boxTangent (a b c d v t s l r A B k : Rat)
+theorem pricedLine (a b c d v t s A B k : Rat)
     (hv : v ≤ power a b c d t) (hk : 0 ≤ k)
     (ht : 0 ≤ t ∧ t ≤ 1) (hs : 0 ≤ s ∧ s ≤ 1)
-    (hb : l ≤ t ∧ t ≤ r)
     (hc : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10)) :
     let z := A+(B-A)*s+k*power a b c d s
     let g := B-A+k*slope b c d s
-    A+(B-A)*t+k*v+k*(9/10)*(t-s)^2 ≤ max (z+g*(l-s)) (z+g*(r-s)) := by
+    A+(B-A)*t+k*v+k*(9/10)*(t-s)^2 ≤ z+g*(t-s) := by
   intro z g
   have fac : c+d*(t+2*s) ≤ -(9/10) := by
     have h₁ := Rat.mul_le_mul_of_nonneg_right hc.1
@@ -248,9 +247,20 @@ theorem boxTangent (a b c d v t s l r A B k : Rat)
     unfold power slope at *
     grind
   have hscaled := Rat.mul_le_mul_of_nonneg_left h hk
-  have hline : A+(B-A)*t+k*v+k*(9/10)*(t-s)^2 ≤ z+g*(t-s) := by
-    unfold z g
-    grind
+  show A+(B-A)*t+k*v+k*(9/10)*(t-s)^2 ≤ z+g*(t-s)
+  unfold z g
+  grind
+
+theorem boxTangent (a b c d v t s l r A B k : Rat)
+    (hv : v ≤ power a b c d t) (hk : 0 ≤ k)
+    (ht : 0 ≤ t ∧ t ≤ 1) (hs : 0 ≤ s ∧ s ≤ 1)
+    (hb : l ≤ t ∧ t ≤ r)
+    (hc : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10)) :
+    let z := A+(B-A)*s+k*power a b c d s
+    let g := B-A+k*slope b c d s
+    A+(B-A)*t+k*v+k*(9/10)*(t-s)^2 ≤ max (z+g*(l-s)) (z+g*(r-s)) := by
+  intro z g
+  have hline := pricedLine a b c d v t s A B k hv hk ht hs hc
   apply Rat.le_trans hline
   by_cases hg : 0 ≤ g
   · have := Rat.mul_le_mul_of_nonneg_left hb.2 hg
@@ -376,21 +386,17 @@ theorem dropBound (b c d x y : Rat) (hx : 0 ≤ x) (hy : y ≤ 1) (h : x ≤ y)
 def search (n : Nat) (g : Rat → Rat) (l r : Rat) :=
   if g l ≤ 0 then l else if 0 ≤ g r then r else bisect g n l r
 
-theorem searchSpec (n : Nat) (hn : (2:Rat)^n = 281474976710656) (g : Rat → Rat) (l r k : Rat)
+theorem searchCases (n : Nat) (hn : (2:Rat)^n = 281474976710656) (g : Rat → Rat) (l r k : Rat)
     (hl : 0 ≤ l) (hr : r ≤ 1) (hlr : l ≤ r) (hk : 0 ≤ k)
     (hd : ∀ x y : Rat, 0 ≤ x → y ≤ 1 → x ≤ y → g x-g y ≤ k*(4*(y-x))) :
     let s := search n g l r
-    (l ≤ s ∧ s ≤ r) ∧ max (g s*(l-s)) (g s*(r-s)) ≤ k*(1/2^47) := by
-  have hp := Rat.mul_le_mul_of_nonneg_left (show (0 : Rat) ≤ 1/2^47 by decide +kernel) hk
+    (l ≤ s ∧ s ≤ r) ∧ ((s = l ∧ g s ≤ 0) ∨ (s = r ∧ 0 ≤ g s) ∨
+      (-g s ≤ k*(1/2^47) ∧ g s ≤ k*(1/2^47))) := by
   unfold search
   split
-  · have := Rat.mul_le_mul_of_nonneg_right (show g l ≤ 0 by assumption)
-      (show 0 ≤ r-l by grind)
-    grind
+  · grind
   split
-  · have := Rat.mul_le_mul_of_nonneg_left (show l-r ≤ 0 by grind)
-      (show 0 ≤ g r by assumption)
-    grind
+  · grind
   obtain ⟨u,v,hu,huv,hv,gu,gv,hs,hw⟩ := bracket g n l r hl hr hlr (by grind) (by grind)
   rw [hn] at hw
   let s := (u+v)/2
@@ -400,16 +406,29 @@ theorem searchSpec (n : Nat) (hn : (2:Rat)^n = 281474976710656) (g : Rat → Rat
     (show 2*(v-u) ≤ 1/2^47 by grind) hk
   have ha : -g s ≤ k*(1/2^47) := by unfold s at *; grind
   have hb : g s ≤ k*(1/2^47) := by unfold s at *; grind
-  have sl : 0 ≤ s-l ∧ s-l ≤ 1 := by unfold s; grind
-  have sr : 0 ≤ r-s ∧ r-s ≤ 1 := by unfold s; grind
+  rw [hs]
+  exact ⟨by grind, Or.inr (Or.inr ⟨ha,hb⟩)⟩
+
+theorem searchSpec (n : Nat) (hn : (2:Rat)^n = 281474976710656) (g : Rat → Rat) (l r k : Rat)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (hlr : l ≤ r) (hk : 0 ≤ k)
+    (hd : ∀ x y : Rat, 0 ≤ x → y ≤ 1 → x ≤ y → g x-g y ≤ k*(4*(y-x))) :
+    let s := search n g l r
+    (l ≤ s ∧ s ≤ r) ∧ max (g s*(l-s)) (g s*(r-s)) ≤ k*(1/2^47) := by
+  have hp := Rat.mul_le_mul_of_nonneg_left (show (0 : Rat) ≤ 1/2^47 by decide +kernel) hk
+  let s := search n g l r
+  obtain ⟨hs,h⟩ := searchCases n hn g l r k hl hr hlr hk hd
+  rcases h with h | h | ⟨ha,hb⟩
+  · have := Rat.mul_le_mul_of_nonneg_right h.2 (show 0 ≤ r-l by grind)
+    grind
+  · have := Rat.mul_le_mul_of_nonneg_left (show l-r ≤ 0 by grind) h.2
+    grind
+  have sl : 0 ≤ s-l ∧ s-l ≤ 1 := by grind
+  have sr : 0 ≤ r-s ∧ r-s ≤ 1 := by grind
   have a := Rat.mul_le_mul_of_nonneg_right ha sl.1
   have b := Rat.mul_le_mul_of_nonneg_right hb sr.1
   have c := Rat.mul_le_mul_of_nonneg_left sl.2 (show 0 ≤ k*(1/2^47) by grind)
   have d := Rat.mul_le_mul_of_nonneg_left sr.2 (show 0 ≤ k*(1/2^47) by grind)
-  rw [hs]
-  change (l ≤ s ∧ s ≤ r) ∧ max (g s*(l-s)) (g s*(r-s)) ≤ _
   grind
-
 
 theorem cubicSearch (b c d l r A B k : Rat) (hl : 0 ≤ l) (hr : r ≤ 1)
     (hlr : l ≤ r) (hk : 0 ≤ k) (hc : -2 ≤ c ∧ -2 ≤ c+3*d) :
@@ -422,6 +441,113 @@ theorem cubicSearch (b c d l r A B k : Rat) (hl : 0 ≤ l) (hr : r ≤ 1)
   have := Rat.mul_le_mul_of_nonneg_left (dropBound b c d x y hx hy h hc) hk
   unfold g
   grind
+
+end BlochFresh
+
+namespace BlochFresh
+
+def defect (p q : Node) (x y z : Rat) := upper p q z - penalty p q x y z
+
+theorem defectChange (p q : Node) (x y s t D : Rat)
+    (hs : 0 ≤ s ∧ s ≤ 1) (ht : 0 ≤ t ∧ t ≤ 1)
+    (hd : t-s ≤ D ∧ s-t ≤ D)
+    (bound : ∀ z, 0 ≤ z → z ≤ 1 → 0 ≤ defect p q x y z ∧ defect p q x y z ≤ gapBound p q) :
+    defect p q x y s - defect p q x y t ≤ 4*gapBound p q*D := by
+  let f := defect p q x y
+  let a := 4*f (1/2)-3*f 0-f 1
+  let b := f 0+3*f 1-4*f (1/2)
+  let m := (s+t)/2
+  have id : f s-f t = ((1-m)*a+m*b)*(s-t) := by
+    unfold a b m f defect upper penalty
+    grind
+  have h0 := bound 0 (by decide +kernel) (by decide +kernel)
+  have h1 := bound 1 (by decide +kernel) (by decide +kernel)
+  have h2 := bound (1/2) (by decide +kernel) (by decide +kernel)
+  let G := 4*gapBound p q
+  have ha : -G ≤ a ∧ a ≤ G := by unfold G a f; grind
+  have hb : -G ≤ b ∧ b ≤ G := by unfold G b f; grind
+  have hm : 0 ≤ m ∧ 0 ≤ 1-m := by unfold m; grind
+  have l := Rat.mul_le_mul_of_nonneg_left ha.1 hm.2
+  have r := Rat.mul_le_mul_of_nonneg_left hb.1 hm.1
+  have u := Rat.mul_le_mul_of_nonneg_left ha.2 hm.2
+  have v := Rat.mul_le_mul_of_nonneg_left hb.2 hm.1
+  have hG : 0 ≤ G := by unfold G; grind
+  change f s-f t ≤ G*D
+  rw [id]
+  by_cases h : 0 ≤ s-t
+  · have := Rat.mul_le_mul_of_nonneg_right (show (1-m)*a+m*b ≤ G by grind) h
+    have := Rat.mul_le_mul_of_nonneg_left hd.2 hG
+    grind
+  · have := Rat.mul_le_mul_of_nonneg_right (show -G ≤ (1-m)*a+m*b by grind)
+      (show 0 ≤ t-s by grind)
+    have := Rat.mul_le_mul_of_nonneg_left hd.1 hG
+    grind
+
+theorem sharpContact (p q : Node) (x y a b c d l r A B k t : Rat)
+    (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
+    (hk : 0 < k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
+    (hh : 0 ≤ width p q) (hm : 0 ≤ p.weight / denom p q)
+    (hn : 0 ≤ q.weight / denom p q)
+    (he : ∀ z, upper p q z = power a b c d z)
+    (hc : -2 ≤ c ∧ -2 ≤ c+3*d) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10))
+    (hg : 4*gapBound p q + 1/2^47 < (9/10)*(636/10^12)) :
+    let g := fun z => B-A+k*slope b c d z
+    let s := search 48 g l r
+    A+(B-A)*s+k*penalty p q x y s ≤ A+(B-A)*t+k*penalty p q x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  intro g s hw
+  have hk0 : 0 ≤ k := by grind
+  have drop : ∀ u v, 0 ≤ u → v ≤ 1 → u ≤ v → g u-g v ≤ k*(4*(v-u)) := by
+    intro u v h₁ h₂ h
+    have := Rat.mul_le_mul_of_nonneg_left (dropBound b c d u v h₁ h₂ h hc) hk0
+    unfold g slope
+    grind
+  obtain ⟨hs,hcase⟩ := searchCases 48 (by decide +kernel) g l r k hl hr
+    (Rat.le_trans ht.1 ht.2) hk0 drop
+  change l ≤ s ∧ s ≤ r at hs
+  change (s = l ∧ g s ≤ 0) ∨ (s = r ∧ 0 ≤ g s) ∨
+      (-g s ≤ k*(1/2^47) ∧ g s ≤ k*(1/2^47)) at hcase
+  clear_value s
+  clear drop
+  have hsu : 0 ≤ s ∧ s ≤ 1 := by grind
+  have htu : 0 ≤ t ∧ t ≤ 1 := by grind
+  let D := max (s-t) (t-s)
+  have hd : t-s ≤ D ∧ s-t ≤ D := by unfold D; grind
+  have line : g s*(t-s) ≤ k*(1/2^47)*D := by
+    have pos : 0 ≤ k*(1/2^47) := by grind
+    have zero := Rat.mul_nonneg pos (show 0 ≤ D by grind)
+    rcases hcase with h | h | h
+    · have := Rat.mul_le_mul_of_nonneg_right h.2 (show 0 ≤ t-s by grind)
+      grind
+    · have := Rat.mul_nonneg h.2 (show 0 ≤ s-t by grind)
+      grind
+    · by_cases ht' : s ≤ t
+      · have := Rat.mul_le_mul_of_nonneg_right h.2 (show 0 ≤ t-s by grind)
+        have := Rat.mul_le_mul_of_nonneg_left hd.1 pos
+        grind
+      · have := Rat.mul_le_mul_of_nonneg_right h.1 (show 0 ≤ s-t by grind)
+        have := Rat.mul_le_mul_of_nonneg_left hd.2 pos
+        grind
+  have changeBound := defectChange p q x y s t D hsu htu hd (by
+    intro z hz hz'
+    exact ⟨by unfold defect; have := majorize p q x y z hx hy hz hz' hh hm hn; grind,
+      verticalGap p q x y z hx hy ⟨hz,hz'⟩ hh hm hn⟩)
+  have err := Rat.mul_le_mul_of_nonneg_left changeBound hk0
+  unfold defect at err
+  rw [he s, he t] at err
+  have tan := pricedLine a b c d (power a b c d t) t s A B k
+    (by grind) hk0 htu hsu hu
+  dsimp only at tan
+  unfold g at line
+  have sq : D^2 = (t-s)^2 := by unfold D; grind
+  have loss : k*D*((9/10)*D-(4*gapBound p q+1/2^47)) ≤ 0 := by
+    rw [← sq] at tan
+    grind
+  by_cases h : D < 636/10^12
+  · grind
+  · have := Rat.mul_pos (Rat.mul_pos hk (show 0 < D by grind))
+      (show 0 < (9/10)*D-(4*gapBound p q+1/2^47) by grind)
+    grind
 
 end BlochFresh
 
@@ -526,6 +652,20 @@ theorem optimized76962 (x y : Rat)
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy76962 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
 
+theorem sharp76962 (x y : Rat)
+    (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
+    (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node76962 node80956 z) l r
+    A+(B-A)*s+k*penalty node76962 node80956 x y s ≤ A+(B-A)*t+k*penalty node76962 node80956 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node76962 node80956 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node76962.weight / denom node76962 node80956) (node80956.weight / denom node76962 node80956)
+      (width node76962 node80956) (-node76962.low) node80956.high (node76962.err^2) (node80956.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner76962 (x y : Rat)
     (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
     (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
@@ -624,6 +764,20 @@ theorem optimized80956 (x y : Rat)
     unfold s residual upperSlope slope
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy80956 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
+
+theorem sharp80956 (x y : Rat)
+    (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
+    (hy : node84949.low ≤ y ∧ y ≤ node84949.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node80956 node84949 z) l r
+    A+(B-A)*s+k*penalty node80956 node84949 x y s ≤ A+(B-A)*t+k*penalty node80956 node84949 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node80956 node84949 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node80956.weight / denom node80956 node84949) (node84949.weight / denom node80956 node84949)
+      (width node80956 node84949) (-node80956.low) node84949.high (node80956.err^2) (node84949.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem belowWinner80956 (x y : Rat)
     (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
@@ -724,6 +878,20 @@ theorem optimized84949 (x y : Rat)
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy84949 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
 
+theorem sharp84949 (x y : Rat)
+    (hx : node84949.low ≤ x ∧ x ≤ node84949.high)
+    (hy : node88941.low ≤ y ∧ y ≤ node88941.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node84949 node88941 z) l r
+    A+(B-A)*s+k*penalty node84949 node88941 x y s ≤ A+(B-A)*t+k*penalty node84949 node88941 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node84949 node88941 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node84949.weight / denom node84949 node88941) (node88941.weight / denom node84949 node88941)
+      (width node84949 node88941) (-node84949.low) node88941.high (node84949.err^2) (node88941.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem quadratic88941 (x y : Rat)
     (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
     (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
@@ -813,6 +981,20 @@ theorem optimized88941 (x y : Rat)
     unfold s residual upperSlope slope
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy88941 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
+
+theorem sharp88941 (x y : Rat)
+    (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
+    (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node88941 node92933 z) l r
+    A+(B-A)*s+k*penalty node88941 node92933 x y s ≤ A+(B-A)*t+k*penalty node88941 node92933 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node88941 node92933 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node88941.weight / denom node88941 node92933) (node92933.weight / denom node88941 node92933)
+      (width node88941 node92933) (-node88941.low) node92933.high (node88941.err^2) (node92933.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem belowWinner88941 (x y : Rat)
     (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
@@ -913,6 +1095,20 @@ theorem optimized92933 (x y : Rat)
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy92933 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
 
+theorem sharp92933 (x y : Rat)
+    (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
+    (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node92933 node96924 z) l r
+    A+(B-A)*s+k*penalty node92933 node96924 x y s ≤ A+(B-A)*t+k*penalty node92933 node96924 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node92933 node96924 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node92933.weight / denom node92933 node96924) (node96924.weight / denom node92933 node96924)
+      (width node92933 node96924) (-node92933.low) node96924.high (node92933.err^2) (node96924.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner92933 (x y : Rat)
     (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
     (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
@@ -1012,6 +1208,20 @@ theorem optimized96924 (x y : Rat)
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy96924 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
 
+theorem sharp96924 (x y : Rat)
+    (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
+    (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node96924 node100914 z) l r
+    A+(B-A)*s+k*penalty node96924 node100914 x y s ≤ A+(B-A)*t+k*penalty node96924 node100914 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node96924 node100914 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node96924.weight / denom node96924 node100914) (node100914.weight / denom node96924 node100914)
+      (width node96924 node100914) (-node96924.low) node100914.high (node96924.err^2) (node100914.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner96924 (x y : Rat)
     (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
     (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
@@ -1110,6 +1320,20 @@ theorem optimized100914 (x y : Rat)
     unfold s residual upperSlope slope
     exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
   exact ⟨h.1, accuracy100914 x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩
+
+theorem sharp100914 (x y : Rat)
+    (hx : node100914.low ≤ x ∧ x ≤ node100914.high)
+    (hy : node104904.low ≤ y ∧ y ≤ node104904.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node100914 node104904 z) l r
+    A+(B-A)*s+k*penalty node100914 node104904 x y s ≤ A+(B-A)*t+k*penalty node100914 node104904 x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  exact sharpContact node100914 node104904 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node100914.weight / denom node100914 node104904) (node104904.weight / denom node100914 node104904)
+      (width node100914 node104904) (-node100914.low) node104904.high (node100914.err^2) (node104904.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem belowWinner100914 (x y : Rat)
     (hx : node100914.low ≤ x ∧ x ≤ node100914.high)

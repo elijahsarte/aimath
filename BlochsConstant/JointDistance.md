@@ -229,7 +229,8 @@ bound since both endpoint distances are at most one. Endpoint
 exits follow directly from the sign test. Python additionally
 checks the bracket at every split and retains the r−l factor
 in its midpoint derivative check.
- For k > 0,
+
+For k > 0,
 contactRadius implies |t−s| < 0.00001261 whenever V(t) ≥ V(s),
 including any maximizer if attained. This is in normalized segment
 coordinates. For k = 0 the value enclosure is exact and there is
@@ -245,3 +246,38 @@ The contact is approximately 0.6000257962. The maximum lies in
 2/3 + 5(0.2499903234). The script cross-checks 126 cases by
 Bernstein subdivision of the priced upper cubic, including
 negative prices, endpoint contacts and degenerate intervals.
+
+
+## A sharper location bound from cancellation
+
+For k > 0 the seven sharp theorems give |t−s| < 6.36 × 10⁻¹⁰
+whenever V(t) ≥ V(s) in the search box. Here s is the same
+48-step contact as before. The result applies even if no rational
+maximizer exists. It improves the value-only radius by a factor of
+about 19,800 while leaving the absolute value enclosure unchanged.
+
+Write F = upper − penalty and G = gapBound. The cubic terms cancel,
+so F is quadratic. With f₀, fₘ, f₁ its values at 0, 1/2, 1, put
+
+    a = 4fₘ − 3f₀ − f₁,     b = f₀ + 3f₁ − 4fₘ.
+
+All three samples lie in [0,G], hence |a|, |b| ≤ 4G. For
+m = (s+t)/2, defectChange proves the bound using the identity
+
+    F(s) − F(t) = (s−t)((1−m)a + mb).
+
+This avoids dividing by s−t. The factor 4 is optimal from the
+three sample bounds alone, as F(z) = 4Gz(1−z) illustrates.
+
+Let D = |s−t|. At an endpoint exit g(s)(t−s) ≤ 0 by feasibility.
+At an interior exit searchCases gives |g(s)| ≤ k/2⁴⁷. Combining
+the priced upper tangent with the defect change therefore gives
+
+    V(t) − V(s) ≤ kD(4G + 2⁻⁴⁷ − 0.9D).
+
+Each generated instance checks 4G + 2⁻⁴⁷ < 0.9 × 6.36 × 10⁻¹⁰
+by rational arithmetic. Beyond or at the stated radius the right
+side is strictly negative. The Python check differentiates the
+original squared distances at all four offset corners and checks
+the derivative signs at each feasible radius boundary for positive
+scales. Lean covers the entire offset intervals.

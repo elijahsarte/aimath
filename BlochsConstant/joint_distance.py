@@ -154,7 +154,7 @@ def signed(i):
 
 
 WIDTH_LIMIT = Q(143, 10**12)
-CONTACT_RADIUS = Q(1261, 10**8)
+CONTACT_RADIUS = Q(636, 10**12)
 
 
 def gap_bound(i):
@@ -207,12 +207,36 @@ def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
     assert 0 <= surcharge <= k/2**47
     gap = gap_bound(i)
     assert gap+Q(1, 2**47) <= WIDTH_LIMIT
+    assert 4*gap+Q(1, 2**47) < CURVATURE*CONTACT_RADIUS
     value = price+k*power(p, s)
     # Both floors hold at the same feasible contact.
     lower = max(price+k*power(envelope(i, False), s), value-k*gap)
     upper = value+surcharge
     assert 0 <= upper-lower <= k*WIDTH_LIMIT
     return lower, upper, s
+
+
+def check_contact(i, l, r, A, B, k, s):
+    """Bracket the true optimum by differentiating the squared distances."""
+    if not k:
+        return
+    (left, m), (right, n) = GRID[i:i+2]
+    h = Q(right-left, 10**6)
+    scale = max(m, n)*(h+max(error(i), error(i+1)))**2
+    _, b, c, d = envelope(i, True)
+    for x in offsets(i):
+        for y in offsets(i+1):
+            def derivative(t):
+                u, v = h*t-x, h*(1-t)+y
+                return (m*u*(2*h*(1-t)-u)+n*v*(v-2*h*t))/scale
+
+            # The derivative discrepancy is affine, so endpoints suffice.
+            for t in (0, 1):
+                assert abs(b+2*c*t+3*d*t*t-derivative(t)) <= 4*gap_bound(i)
+            if l <= s-CONTACT_RADIUS:
+                assert B-A+k*derivative(s-CONTACT_RADIUS) > 0
+            if s+CONTACT_RADIUS <= r:
+                assert B-A+k*derivative(s+CONTACT_RADIUS) < 0
 
 
 def check_boxes(i):
@@ -224,12 +248,13 @@ def check_boxes(i):
         for A, B, k in [(1, -2, 1), (-2, 1, 1), (0, 1, 5), (2, 2, 0),
                         (0, 0, 1), (-3, -2, 0)]:
             lo, hi, s = priced_box(i, l, r, A, B, k)
+            check_contact(i, l, r, A, B, k, s)
             coeff = restricted(tuple(k*x for x in row), l, r, A, B)
             best, cap, _ = enclose(coeff, tol)
             assert l <= s <= r and lo <= hi and best <= hi <= cap+tol
             assert lo <= cap and hi-lo <= k*WIDTH_LIMIT
             if k:
-                assert hi-lo < k*CURVATURE*CONTACT_RADIUS**2
+                assert hi-lo < k*CURVATURE*Q(1261, 10**8)**2  # value-only bound
             if not k:
                 assert lo == hi == max(A+(B-A)*l, A+(B-A)*r)
 

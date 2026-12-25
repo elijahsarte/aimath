@@ -3064,3 +3064,52 @@ need individual square and realizability tests.
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/TwoRoots.lean
     python -B tests/staircase.py
+
+### Adjacent roots with shared cliques
+
+Take two adjacent clique roots of sizes k,m. Each remaining clique
+joins the left root, the right root, both or neither, with no edges
+between these cliques. Require each of the first three families to
+be nonempty. Write their determinant/response pairs in that order
+as (u,v), (x,y), (c,d), (a,b). Put w=c-d and f=3a-b.
+
+In the shifted border, eliminating the shared cliques subtracts
+(d/c) times the all-ones matrix. Before the private updates the
+three coordinates therefore have matrix
+
+    diag(5/k, 5/m, f/a) + (w/c) J.
+
+The shared response can exceed one. Test D=25c+5(k+m)w and
+S=Df+25wa for strict positivity. These are the scaled leading
+two and three dimensional determinants. SharedRoots.pivot supplies
+the first pivot by symmetry. Failure is permanent since each
+private update subtracts a positive semidefinite matrix.
+
+The left update uses direction (1,0,1) and weight v/u, the right
+uses (0,1,1) and y/x. The normalized score is
+
+    5^(k+m-2) ((Su-Lv)x - (Ru-Ev)y)
+    L=(5c+mw)(5a+kf), R=(5c+kw)(5a+mf)
+    E=5(k+m)ca+km(cf+wa).
+
+SharedRoots.cleared proves the integer expansion. The cost_pos
+and correlation proofs give positive costs and LR-SE=(25ca-kmwf)^2,
+so the staircase argument applies unchanged. Each rank-one
+subtraction from a positive definite matrix preserves positivity
+exactly when its new determinant is positive, by conjugating the
+old matrix to the identity. Thus check Su-Lv before the final score.
+
+At order 23, order roots by size and break ties by private total,
+retaining ordered partitions on ties. After the initial pivot tests
+644,744 groups contain 8,757,946 descriptions. The staircase alone
+discards 8,525,431. Direct leading-minor enumeration agrees on every
+group maximum, including discarded groups. The peak normalized
+score is 494666367187500000. Of 79,331 above-record descriptions,
+51 have square scores. Rebuilding their Gram matrices verifies all
+51 determinants. Block tests exclude 10 by missing profiles, 38
+by intervals and 3 by modular inconsistency. This excludes a record
+improvement in this family. Matrix reduction, enumeration and
+realizability tests remain outside Lean.
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/SharedRoots.lean
+    python -B tests/shared_roots.py

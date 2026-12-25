@@ -835,6 +835,40 @@ theorem approxGrowth (K d r G : Rat) (hd : 0 < d) (hr : 0 ≤ r) (hs : r ≤ d)
   grind
 
 -- Orient by position, allowing either order of prices.
+theorem secantMotion (f g : Rat → Rat) (K a b L s t u v : Rat)
+    (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      (1-j)*f s+j*f t+K*j*(1-j)*(t-s)^2 ≤ f ((1-j)*s+j*t))
+    (left : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      f ((1-j)*s+j*t)+a*((1-j)*s+j*t) ≤ f s+a*s+K*u^2)
+    (other : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      (1-j)*g s+j*g t+K*j*(1-j)*(t-s)^2 ≤ g ((1-j)*s+j*t))
+    (change : g t-g s-(f t-f s) = L*(t-s))
+    (right : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      g ((1-j)*s+j*t)+b*((1-j)*s+j*t) ≤ g t+b*t+K*v^2) :
+    t-s ≤ u+v ∨ 2*K*(t-s-u-v) ≤ b-a+L := by
+  by_cases close : t-s ≤ u+v
+  · exact Or.inl close
+  right
+  have hd : 0 < t-s := by grind
+  have hLeft : K*(t-s)*(t-s-2*u) ≤ f s+a*s-(f t+a*t) := by
+    apply approxGrowth _ _ _ _ hd hu (by grind)
+    intro j hj
+    have := mix j hj
+    have := left j hj
+    grind
+  have R : K*(t-s)*(t-s-2*v) ≤ g t+b*t-(g s+b*s) := by
+    apply approxGrowth _ _ _ _ hd hv (by grind)
+    intro j hj
+    have := other (1-j) (by grind)
+    have := right (1-j) (by grind)
+    grind
+  by_cases ok : 2*K*(t-s-u-v) ≤ b-a+L
+  · exact ok
+  have := Rat.mul_pos hd (show 0 < 2*K*(t-s-u-v)-(b-a+L) by grind)
+  grind
+
+
 theorem approxMotion (f : Rat → Rat) (K a b s t u v : Rat)
     (hu : 0 ≤ u) (hv : 0 ≤ v)
     (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
@@ -844,27 +878,32 @@ theorem approxMotion (f : Rat → Rat) (K a b s t u v : Rat)
     (right : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
       f ((1-j)*s+j*t)+b*((1-j)*s+j*t) ≤ f t+b*t+K*v^2) :
     t-s ≤ u+v ∨ 2*K*(t-s-u-v) ≤ b-a := by
-  by_cases close : t-s ≤ u+v
-  · exact Or.inl close
-  right
-  have hd : 0 < t-s := by grind
-  have L : K*(t-s)*(t-s-2*u) ≤ f s+a*s-(f t+a*t) := by
-    apply approxGrowth _ _ _ _ hd hu (by grind)
-    intro j hj
-    have := mix j hj
-    have := left j hj
-    grind
-  have R : K*(t-s)*(t-s-2*v) ≤ f t+b*t-(f s+b*s) := by
-    apply approxGrowth _ _ _ _ hd hv (by grind)
-    intro j hj
-    have := mix (1-j) (by grind)
-    have := right (1-j) (by grind)
-    grind
-  by_cases ok : 2*K*(t-s-u-v) ≤ b-a
-  · exact ok
-  have := Rat.mul_pos hd (show 0 < 2*K*(t-s-u-v)-(b-a) by grind)
+  have := secantMotion f f K a b 0 s t u v hu hv mix left mix (by grind) right
   grind
 
+-- The change of penalty is quadratic even though each penalty is cubic.
+theorem offsetSecant (p q : Node) (x y X Y s t : Rat) :
+    penalty p q X Y t - penalty p q X Y s -
+      (penalty p q x y t - penalty p q x y s) =
+    (q.weight / denom p q * (Y^2-y^2) - p.weight / denom p q * (X^2-x^2) +
+      2*width p q*(q.weight / denom p q*(Y-y)-p.weight / denom p q*(X-x))*
+        (1-s-t))*(t-s) := by
+  unfold penalty
+  grind
+
+theorem solveMotion (K A B s t u v : Rat)
+    (pos : 0 < 2*K+B)
+    (h : t-s ≤ u+v ∨ 2*K*(t-s-u-v) ≤ A+B*(1-s-t)) :
+    t-s ≤ u+v ∨ t-s ≤ (A+B*(1-2*s)+2*K*(u+v))/(2*K+B) := by
+  rcases h with small | large
+  · exact Or.inl small
+  right
+  let w := (A+B*(1-2*s)+2*K*(u+v))/(2*K+B)
+  have eq : w*(2*K+B) = A+B*(1-2*s)+2*K*(u+v) := Rat.div_mul_cancel (by grind)
+  by_cases ok : t-s ≤ w
+  · exact ok
+  have := Rat.mul_pos pos (show 0 < t-s-w by grind)
+  grind
 
 theorem sharpRadius (f : Rat → Rat) (l r t s k : Rat)
     (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)

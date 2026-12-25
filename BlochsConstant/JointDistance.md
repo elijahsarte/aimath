@@ -583,3 +583,51 @@ on each segment against three cached quotes, for both the corrected
 query and a fresh search. The guarantee concerns contacts for the
 same offsets throughout. Independent changes in offsets would leave
 an extra term when adding the growth inequalities.
+
+## Changing both offsets and prices
+
+That extra term can be computed exactly. On one segment let f and g
+be the penalties at offsets (x,y) and (X,Y), both scaled by k > 0.
+Keep the box fixed. Put M = km/D, N = kn/D, K = 0.9k and define
+
+    A = b−a + N(Y²−y²) − M(X²−x²)
+    B = 2h[N(Y−y) − M(X−x)].
+
+The cubic terms cancel. Lean's offsetSecant gives the unscaled
+identity which, after scaling and adding the price change, reads
+
+    (g(t)+bt − g(s)−bs) − (f(t)+at − f(s)−as)
+        = (t−s)[A+B(1−s−t)].
+
+Keep the two regret bounds Ku² and Kv² above. Write r = u+v,
+d = t−s and H = A+B(1−2s). Applying approxGrowth separately to
+the two objectives gives secantMotion. For d > r it implies
+2K(d−r) ≤ H−Bd. For d < −r interchange the objectives and points
+to get 2K(−d−r) ≤ −H+Bd. Thus when 2K+B > 0,
+
+    min(−r,(H−2Kr)/(2K+B)) ≤ d ≤ max(r,(H+2Kr)/(2K+B)).
+
+Lean's solveMotion proves the upper rearrangement. Python's
+offset_window intersects both bounds across quotes with known
+offsets. At identical offsets the formula reduces to motion_window.
+The tests prescribe stationary prices from exact cubic differences,
+add outward slopes at the boundaries, and evaluate actual shortfalls
+for displaced contacts. Each segment has 32 cases compared pairwise.
+
+### Uniform drift at a fixed price
+
+For exact optimizers take r = 0 and a = b. Let A₀ be the sum of M
+and N times their respective ranges of squared offsets, and B₀ be
+2h times the corresponding weighted sum of interval lengths.
+Then |A| ≤ A₀ and |B| ≤ B₀. The scale cancels in
+
+    |d| ≤ (A₀+B₀|1−2s|)/(2K−B₀).
+
+The function offset_radius checks denominator positivity and evaluates
+this bound with fractions. If the old optimum is exactly at 1/2,
+the new optimum moves by less than 2.4 × 10⁻¹⁴ on every segment,
+even for independent admissible offsets. The largest radius is about
+2.34142 × 10⁻¹⁴ on the final segment. The midpoint hypothesis matters
+because it removes the term linear in the offset widths from H.
+These numerical bounds are Python checks. As before, for real
+optimizers the polynomial inequalities extend by continuity.

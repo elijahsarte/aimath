@@ -419,6 +419,96 @@ def motion_window(low, high, scale, target_regret, quotes):
     return lo, hi
 
 
+def offset_window(i, low, high, scale, target, target_regret, quotes):
+    """Transport contacts between known offset pairs on one segment.
+
+    Quotes are (contact, slope change, absolute regret, old offset pair).
+    Target is the new offset pair. All slopes and regrets are in priced units.
+    """
+    low, high, k = map(Q, (low, high, scale))
+    if not 0 <= low <= high <= 1 or k <= 0 or not 0 <= i < len(GRID)-1:
+        raise ValueError("expected a grid segment, unit box and positive scale")
+
+    def checked(pair):
+        x, y = map(Q, pair)
+        for j, z in ((i, x), (i+1, y)):
+            a, b = offsets(j)
+            if not a <= z <= b:
+                raise ValueError("offset outside certified interval")
+        return x, y
+
+    X, Y = checked(target)
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    factor = k/(max(m, n)*(h+max(error(i), error(i+1)))**2)
+    K = k*CURVATURE
+    v = _sqrt_upper(Q(target_regret)/K)
+    lo, hi = low, high
+    for s, delta, regret, pair in quotes:
+        s, delta, regret = map(Q, (s, delta, regret))
+        if not low <= s <= high:
+            raise ValueError("contact outside box")
+        x, y = checked(pair)
+        A = delta+factor*(n*(Y**2-y**2)-m*(X**2-x**2))
+        B = 2*h*factor*(n*(Y-y)-m*(X-x))
+        radius = v+_sqrt_upper(regret/K)
+        force = A+B*(1-2*s)
+        assert 2*K+B > 0
+        lo = max(lo, s+min(-radius, (force-2*K*radius)/(2*K+B)))
+        hi = min(hi, s+max(radius, (force+2*K*radius)/(2*K+B)))
+        if lo > hi:
+            raise ValueError("inconsistent contact windows")
+    return lo, hi
+
+
+def offset_radius(i, contact):
+    """Fixed-price exact optimizer drift for any two admissible offset pairs."""
+    s = Q(contact)
+    if not 0 <= s <= 1 or not 0 <= i < len(GRID)-1:
+        raise ValueError("expected a grid segment and unit contact")
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    D = max(m, n)*(h+max(error(i), error(i+1)))**2
+    A = B = Q(0)
+    for j, weight in ((i, m), (i+1, n)):
+        a, b = offsets(j)
+        A += weight*(error(j)**2-(0 if a <= 0 <= b else min(a*a, b*b)))
+        B += 2*h*weight*(b-a)
+    assert B < 2*CURVATURE*D
+    return (A+B*abs(1-2*s))/(2*CURVATURE*D-B)
+
+
+def check_offset_motion(i):
+    """Construct exact stationary and boundary optima from the original squares."""
+    (l, m), (r, n) = GRID[i:i+2]
+    h, k = Q(r-l, 10**6), Q(7, 3)
+    D = max(m, n)*(h+max(error(i), error(i+1)))**2
+    cases = []
+    assert offset_radius(i, Q(1, 2)) < Q(24, 10**15)
+    for x in offsets(i):
+        for y in offsets(i+1):
+            def f(t):
+                return k*((1-t)*m*(h*t-x)**2+t*n*(h*(1-t)+y)**2)/D
+
+            for p, tilt in [(0, -1), (Q(1, 3), 0), (Q(1, 2), 0), (1, 1)]:
+                # Four-point central derivative, exact on cubics.
+                price = tilt+(f(p+2)-8*f(p+1)+8*f(p-1)-f(p-2))/12
+                for s in (p, p+Q(1 if p < 1 else -1, 10**11)):
+                    cases.append((s, price, f(p)-f(s)+price*(p-s), (x, y)))
+    for t, b, loss, target in cases:
+        quotes = [(s, b-a, cost, pair) for s, a, cost, pair in cases]
+        lo, hi = offset_window(i, 0, 1, k, target, loss, quotes)
+        assert lo <= t <= hi
+        if loss == 0:
+            radius = offset_radius(i, t)
+            for pair in {q[3] for q in quotes}:
+                a, bnd = offset_window(i, 0, 1, k, pair, 0, [(t, 0, 0, target)])
+                assert t-radius <= a <= bnd <= t+radius
+        fixed = [q for q in quotes if q[3] == target]
+        assert offset_window(i, 0, 1, k, target, loss, fixed) == motion_window(
+            0, 1, k, loss, [q[:3] for q in fixed])
+
+
 def check_motion():
     # For -K*t² the unconstrained optimizers differ by delta/(2K).
     K = CURVATURE
@@ -552,6 +642,7 @@ if __name__ == "__main__":
     bounds = []
     for i in range(len(GRID)-1):
         check_offsets(i)
+        check_offset_motion(i)
         check_boxes(i)
         check_price_interval(i)
         for eps in (NEAR_TOL, Q(1, 10**32), Q(1)):

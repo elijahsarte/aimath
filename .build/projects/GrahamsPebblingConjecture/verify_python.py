@@ -12,6 +12,10 @@ from aimath_verification import Cache
 
 
 def verify_all(accelerate_cuts=False):
+    from dyadic_checks import verify_dyadic
+    verify_dyadic()
+    from height_cuts import verify_height_cuts
+    verify_height_cuts()
     from balanced_large_targets import verify_balanced_large_targets
     from eleven_cut_targets import verify_eleven_cut_targets
     from eight_checks import verify_eight
@@ -74,6 +78,12 @@ def verify_all(accelerate_cuts=False):
     verify_partition_covers()
     verify_rooted_capped_covers()
     verify_potential()
+    from column_heights import verify_columns
+    from column_witness import verify_witnesses
+    from antipode_trees import verify_antipodes
+    verify_columns()
+    verify_witnesses()
+    verify_antipodes()
 
 
 if __name__ == "__main__":

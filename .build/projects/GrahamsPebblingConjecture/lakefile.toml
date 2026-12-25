@@ -9,8 +9,9 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "PebblingResearch"
-roots = ["Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "NearClique",
+roots = ["Pebbling", "Clique", "Reduction", "Lifting", "Dense", "Minimal", "Support", "Potential", "Dyadic", "NearClique",
          "PacketRouting", "CoreFeeding", "OriginalLemke", "PathWeights", "PathTransfers", "RelayDiscount",
          "LargeSupportRouting", "MovePlans", "LemkeReplay", "PlanRequirements", "ApexPackets", "LinearDemands",
          "PacketCovers", "CoreWeights", "ManyPacketDiscounts", "PartitionScores", "ShallowRelays",
-         "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting"]
+         "IntegerFlowCuts", "LemkeFiberConnectivity", "SplitExitRouting", "ForestStocks", "LemkeRootedBounds",
+         "Assembly", "ColumnHeights", "ColumnWitness", "TreeOffers"]

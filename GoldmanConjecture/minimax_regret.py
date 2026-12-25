@@ -136,6 +136,11 @@ def _attack_face(intervals):
 def interval_attack_slice(intervals, threshold=None):
     """Return value, full threshold range and one attack at threshold (default low)."""
     value, a, width, forced, free, fixed = _attack_face(intervals)
+    span, q = _slice(a, width, forced, free, fixed, threshold)
+    return value, span, q
+
+
+def _slice(a, width, forced, free, fixed, threshold):
     floor = max(a)
 
     def crossing(indices):
@@ -157,7 +162,7 @@ def interval_attack_slice(intervals, threshold=None):
         q[i] = min(spare, (c-a[i])/width[i]) if width[i] else spare
         spare -= q[i]
     assert spare == 0
-    return value, (low, high), tuple(q)
+    return (low, high), tuple(q)
 
 
 def best_attack(intervals, scores):
@@ -247,6 +252,20 @@ def attack_price(intervals, scores, result):
     if not fixed and (slope > 0 or (c > floor and slope)):
         raise ValueError("invalid supporting slope")
     return price
+
+
+def maximizing_attack_slice(intervals, scores, threshold=None):
+    """Return maximum score, all maximizing levels and one witness at a level."""
+    intervals, s = tuple(intervals), tuple(map(Q, scores))
+    result = best_attack(intervals, s)
+    price = attack_price(intervals, s, result)
+    _, a, width, forced, free, fixed = _attack_face(intervals)
+    # Tightness promotes strict winners to forced caps and removes losers.
+    forced.extend(i for i in free if s[i] > price)
+    ties = [i for i in free if s[i] == price]
+    slope = sum((s[i]-price)/width[i] for i in forced)
+    span, q = _slice(a, width, forced, ties, fixed or slope < 0, threshold)
+    return result[0], span, q
 
 
 def interval_attacks(intervals):
@@ -433,6 +452,12 @@ def _check_attacks(intervals, z, independent):
         attack_price(intervals, direction, (score, level, attack))
         assert score == dot(direction, attack) == max(dot(direction, v) for v in vertices)
         assert attack in vertices and level == dot(b, attack)-z
+        optimal = [c for c, v in zip(levels, vertices) if dot(direction, v) == score]
+        lo, hi = min(optimal), max(optimal)
+        for c in {lo, hi, (lo+hi)/2}:
+            reward, projected, witness = maximizing_attack_slice(intervals, direction, c)
+            assert (reward, projected) == (score, (lo, hi))
+            attack_price(intervals, direction, (reward, c, witness))
         for v in vertices:
             candidate = dot(direction, v)
             try:
@@ -453,7 +478,24 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def verify_flat_optimum():
+    case = [(0, 6)]*2 + [(1, 3)]*3
+    scores = [0, 0, 1, Q(3, 5), -1]
+    for c in (Q(3, 2), Q(5, 3), Q(9, 5)):
+        reward, span, q = maximizing_attack_slice(case, scores, c)
+        assert (reward, span) == (Q(2, 5), (Q(3, 2), Q(9, 5)))
+        assert q == (c/6, c/6, (c-1)/2, (9-5*c)/6, 0)
+    for c in (Q(7, 5), Q(2)):
+        interval_attack_slice(case, c)  # Feasible before imposing the score.
+        try:
+            maximizing_attack_slice(case, scores, c)
+        except ValueError:
+            continue
+        raise AssertionError("accepted a nonmaximizing threshold")
+
+
 def verify_intervals():
+    verify_flat_optimum()
     large = [(0, 6)]*2 + [(1, 3)]*100
     scores = [0, 0]+[1]*50+[-1]*50
     result = best_attack(large, scores)

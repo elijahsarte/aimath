@@ -1795,3 +1795,36 @@ of best_attack, in O(p log p) rational operations for p intervals.
 The large example has price 75/76. The small regression checks both
 acceptance and rejection across enumerated vertices, including ties.
 The necessity and root construction arguments here remain informal.
+
+## Projecting the exposed face from one certificate
+
+Fix a single maximizing attack (c,q) and its certified price p.
+For a feasible competitor (c+d,v), the score loss is exactly
+
+    -D(p)d + sum_i [slope_i d - (s_i-p)(v_i-q_i)].
+
+Every term is nonnegative. Lean's attack_tie_iff proves that the
+loss vanishes exactly when each term vanishes, assuming equal mass,
+the slope sign and the local inequalities. reduced_score_tight_iff
+factors the local equality for a coordinate of rate r into
+s_i = p or v_i = q_i + r d. This includes r = 0 for unused slots.
+
+Thus a single price describes all maximizers. Keep the forced caps,
+promote free scores strictly above p to forced caps, discard scores
+strictly below p and leave only ties free. Unbounded slots cannot
+be promoted by the price lower bound. A negative D pins the level
+to the floor, and an originally fixed level stays fixed. Otherwise
+the same mass projection as for the original face applies. These
+conditions suffice because they make every loss term zero.
+
+Python maximizing_attack_slice implements this reduction in O(n log n)
+rational operations including price discovery. It returns the score,
+closed level interval and a witness at the requested level (default
+left endpoint). The endpoint comparison uses the fact that the level
+equals b.q minus the game value and is therefore affine on the face.
+
+For two [0,6] and three [1,3] with scores (0,0,1,3/5,-1), the price
+is 3/5. The first three caps must bind and the last slot stays empty.
+The fourth mass (9-5c)/6 lies between zero and (c-1)/2 precisely for
+3/2 <= c <= 9/5. The score stays 2/5 throughout. Both 7/5 and 2
+are feasible levels before scoring and excluded afterwards.

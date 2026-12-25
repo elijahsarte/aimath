@@ -2428,22 +2428,68 @@ theorem filled_score (u v r d z : F) (cap : v ≤ u + r*d)
     rw [eq]
     grind
 
-/-- Sum the local reduced-score bounds. The price cancels by mass
-balance, leaving just the slope times the threshold displacement. -/
-theorem attack_score_bound (l : List I) (q v s slope : I → F) (price d : F)
-    (mass : rowEval q (fun _ => 1) l = rowEval v (fun _ => 1) l)
-    (localBound : ∀ i ∈ l, (s i-price)*(v i-q i) ≤ slope i*d) :
-    rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d := by
-  suffices h : rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d +
-      price*(rowEval v (fun _ => 1) l - rowEval q (fun _ => 1) l) by
-    rw [mass] at h
+/-- At a filled coordinate equality either preserves the moving cap
+or the coordinate is tied at the price. Set r = 0 for an empty slot. -/
+theorem reduced_score_tight_iff (u v r d score price : F) :
+    (score-price)*(v-u) = ((score-price)*r)*d ↔
+      score = price ∨ v = u+r*d := by
+  have factor : (score-price)*(v-u) - ((score-price)*r)*d =
+      (score-price)*(v-(u+r*d)) := by grind
+  constructor
+  · intro h
+    have zero : (score-price)*(v-(u+r*d)) = 0 := by grind
+    by_cases hp : score = price
+    · exact .inl hp
+    right
+    have inv : (score-price)⁻¹ * (score-price) = 1 :=
+      Field.inv_mul_cancel (by grind)
+    have eq := congrArg (fun x => (score-price)⁻¹ * x) zero
     grind
-  clear mass
+  · rintro (h | h) <;> rw [h] <;> grind
+
+private theorem priced_bound (l : List I) (q v s slope : I → F) (price d : F)
+    (localBound : ∀ i ∈ l, (s i-price)*(v i-q i) ≤ slope i*d) :
+    rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d +
+      price*(rowEval v (fun _ => 1) l - rowEval q (fun _ => 1) l) := by
   induction l with
   | nil => simp only [rowEval]; grind
   | cons i l ih =>
     have := localBound i (by simp)
     specialize ih (by grind)
+    simp only [rowEval]
+    grind
+
+/-- Mass balance cancels the price. -/
+theorem attack_score_bound (l : List I) (q v s slope : I → F) (price d : F)
+    (mass : rowEval q (fun _ => 1) l = rowEval v (fun _ => 1) l)
+    (localBound : ∀ i ∈ l, (s i-price)*(v i-q i) ≤ slope i*d) :
+    rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d := by
+  have h := priced_bound l q v s slope price d localBound
+  rw [mass] at h
+  grind
+
+/-- A competitor ties precisely when the threshold penalty vanishes
+and every coordinate attains its reduced-score bound. -/
+theorem attack_tie_iff (l : List I) (q v s slope : I → F) (price d : F)
+    (mass : rowEval q (fun _ => 1) l = rowEval v (fun _ => 1) l)
+    (sign : rowEval slope (fun _ => 1) l*d ≤ 0)
+    (localBound : ∀ i ∈ l, (s i-price)*(v i-q i) ≤ slope i*d) :
+    rowEval v s l = rowEval q s l ↔ rowEval slope (fun _ => 1) l*d = 0 ∧
+      ∀ i ∈ l, (s i-price)*(v i-q i) = slope i*d := by
+  have bound := attack_score_bound l q v s slope price d mass localBound
+  suffices h : (rowEval v s l - rowEval q s l = rowEval slope (fun _ => 1) l*d +
+      price*(rowEval v (fun _ => 1) l - rowEval q (fun _ => 1) l)) ↔
+      ∀ i ∈ l, (s i-price)*(v i-q i) = slope i*d by
+    rw [mass] at h
+    grind
+  clear bound sign mass
+  induction l with
+  | nil => simp only [rowEval]; grind
+  | cons i l ih =>
+    have head := localBound i (by simp)
+    have tail := fun j (hj : j ∈ l) => localBound j (by simp [hj])
+    have bound := priced_bound l q v s slope price d tail
+    rw [List.forall_mem_cons, ← ih tail]
     simp only [rowEval]
     grind
 

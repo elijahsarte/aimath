@@ -1596,6 +1596,63 @@ through four and B/A >= 10000/2005 > 4 for every balanced count above
 four. This optimizes the unrestricted score only. Retain the full
 threshold scan when looking for smaller square values.
 
+## Strict convexity across quotient changes
+
+Every balanced count is exposed on the lower convex chain for every
+n > 0. This removes the quotient interval loop for unrestricted maxima.
+
+Interpolate in real k from 1 to n using the same formulas for A and
+H = B/A, with r = n-qk now real. At k = n/q both neighboring formulas
+give A = 5^(n-k)(q+5)^k and H = kq/(q+5), so both are continuous.
+On each open piece the derivatives of log A and H are respectively
+
+    L_q = log((q+5)^(q+1)/(5(q+6)^q)),   h_q = q(q+1)/((q+5)(q+6)).
+
+Both sequences start at zero for q = 0. With x = q+5, subtract the
+preceding terms to get
+
+    ΔL_q = q log(1 + 1/(x²-1)),   Δh_q = 10q/((x-1)x(x+1)).
+
+In particular A strictly increases. Integrating 1/(1+t) between 0
+and z gives z/(1+z) < log(1+z) < z for z > 0. Hence
+
+    10/x < Δh_q/ΔL_q < 10x/(x²-1).
+
+The next upper bound is below the current lower bound since
+x³ < (x²-1)(x+1). Thus h_q/L_q strictly decreases with q, being
+a running average of strictly decreasing ratios with weights ΔL_q.
+
+Now use A as horizontal coordinate. On each piece
+
+    dB/dA = H + h_q/L_q.
+
+This increases strictly within the piece and jumps upward as q drops.
+Integrating on either side of any interior count gives strictly ordered
+secant slopes, even if one step crosses several breakpoints. In particular
+for d_i = A(i+1)-A(i), u_i = B(i+1)-B(i), we have
+
+    d_i > 0,    u_i d_(i+1) < u_(i+1) d_i.
+
+For C > 0 binary search for the first i with S d_i <= C u_i, using
+n as sentinel. This gives the least maximizing count by the exchange
+argument above. Equality exposes exactly the two adjacent balanced
+counts. For C < 0 apply the sign implication to the negated score,
+so a rise forces all later steps to rise. For C = 0 use monotonicity
+of A. Both cases need only the endpoints. At n = 10000 positive cost
+takes at most 14 edge comparisons plus one final score evaluation.
+This counts evaluations only and still excludes constrained searches.
+
+GlobalSlopes.lean checks the increment numerator, separation inequality,
+weighted ratio update and discrete sign and maximum arguments conditional
+on the secant inequalities. The interpolation and logarithm proof above
+remains on paper. The script checks all 11,175 consecutive triples through
+n = 151, tests each edge at equality and compares unit perturbations with
+the quotient algorithm. This includes 2,123 quotient-changing edges.
+It also repeats the signed exhaustive partition comparison through 23.
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/GlobalSlopes.lean
+    python -B tests/global_slopes.py
+
 ## Positive forest maxima reduce to clique partitions through order 23
 
 For each size n and exact flower count k retain the lower convex chain

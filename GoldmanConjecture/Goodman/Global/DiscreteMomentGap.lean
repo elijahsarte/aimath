@@ -2672,3 +2672,66 @@ theorem group_fill (f g r s : F) (hr : 0 ≤ r) (hs : 0 ≤ s)
   exact ⟨1-f-g,0,by grind⟩
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Gluing independent pool witnesses preserves both prescribed totals. -/
+theorem pool_totals_iff (l r : List I) (lo hi : I → F) (y z : F)
+    (nd : (l ++ r).Nodup) (bounds : ∀ i ∈ l ++ r, lo i ≤ hi i) :
+    (∃ q : I → F, rowEval q (fun _ => 1) l = y ∧
+      rowEval q (fun _ => 1) r = z ∧ ∀ i ∈ l ++ r, lo i ≤ q i ∧ q i ≤ hi i) ↔
+    (rowEval lo (fun _ => 1) l ≤ y ∧ y ≤ rowEval hi (fun _ => 1) l) ∧
+    (rowEval lo (fun _ => 1) r ≤ z ∧ z ≤ rowEval hi (fun _ => 1) r) := by
+  classical
+  obtain ⟨left,right,disj⟩ := List.nodup_append.mp nd
+  rw [← box_mass_iff l lo hi y left (by grind),
+      ← box_mass_iff r lo hi z right (by grind)]
+  constructor
+  · rintro ⟨q,h,k,b⟩
+    exact ⟨⟨q,h,by grind⟩,⟨q,k,by grind⟩⟩
+  rintro ⟨⟨u,hu,bu⟩,⟨v,hv,bv⟩⟩
+  let q := fun i => if i ∈ l then u i else v i
+  have agree (s : List I) (w : I → F) (h : ∀ i ∈ s, q i = w i) :
+      rowEval q (fun _ => 1) s = rowEval w (fun _ => 1) s := by
+    induction s with
+    | nil => rfl
+    | cons i s ih =>
+      rw [rowEval, rowEval, h i (by simp), ih (by grind)]
+  refine ⟨q,(agree l u (by intro i h; simp [q,h])).trans hu,?_,?_⟩
+  · apply Eq.trans _ hv
+    apply agree
+    intro i hi
+    have hn : i ∉ l := fun h => disj i h i hi rfl
+    simp [q,hn]
+  · intro i hi
+    unfold q
+    split <;> grind
+
+/-- Eliminate the common level from lower and upper cuts. Each lower
+cut must lie below every upper cut, including cuts from other pools. -/
+theorem common_level_iff (l : List I) (low high : I → F) (a b : F) :
+    (∃ c : F, a ≤ c ∧ c ≤ b ∧ ∀ i ∈ l, low i ≤ c ∧ c ≤ high i) ↔
+    a ≤ b ∧ (∀ i ∈ l, low i ≤ b ∧ a ≤ high i) ∧
+      ∀ i ∈ l, ∀ j ∈ l, low i ≤ high j := by
+  constructor
+  · rintro ⟨c,ha,hb,h⟩
+    exact ⟨by grind, fun i hi => by have := h i hi; grind,
+      fun i hi j hj => by have := h i hi; have := h j hj; grind⟩
+  classical
+  rintro ⟨ab,outer,cross⟩
+  induction l generalizing a with
+  | nil => exact ⟨a,by grind⟩
+  | cons i l ih =>
+    let p := if a ≤ low i then low i else a
+    have hp : a ≤ p ∧ low i ≤ p ∧ p ≤ b ∧ p ≤ high i := by
+      unfold p
+      split <;> grind
+    obtain ⟨c,hc,hb,h⟩ := ih p hp.2.2.1 (by unfold p; split <;> grind) (by grind)
+    by_cases ok : c ≤ high i
+    · exact ⟨c,by grind⟩
+    exact ⟨high i,by grind⟩
+
+end Goodman.MomentGap

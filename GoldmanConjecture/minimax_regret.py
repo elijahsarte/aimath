@@ -300,6 +300,60 @@ def attack_group_range(intervals, scores, group):
     return peak(universe-selected), peak(selected)
 
 
+def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
+    """Return the maximizing level interval and an attack with given group masses.
+
+    labels[i] indexes totals. Choose the lowest level unless threshold is given.
+    """
+    _, face = _maximizing_face(intervals, scores)
+    a, width, forced, ties, _ = face
+    labels, totals = tuple(labels), tuple(map(Q, totals))
+    if (len(labels) != len(a) or any(type(i) is not int or not 0 <= i < len(totals)
+                                    for i in labels)):
+        raise ValueError("invalid partition")
+    if sum(totals) != 1 or min(totals) < 0:
+        raise ValueError("expected nonnegative masses summing to one")
+    (low, high), _ = _slice(*face, None)
+    floor = max(a)
+    base = [Q(0)]*len(totals)
+    rate = base.copy()
+    for i in forced:
+        g = labels[i]
+        base[g] += (floor-a[i])/width[i]
+        rate[g] += 1/width[i]
+    for y, f, r in zip(totals, base, rate):
+        if r:
+            high = min(high, floor+(y-f)/r)
+        elif y < f:
+            raise ValueError("forced mass exceeds quota")
+    for i in ties:
+        g = labels[i]
+        if width[i]:
+            base[g] += (floor-a[i])/width[i]
+            rate[g] += 1/width[i]
+        else:
+            base[g] += 1
+    for y, f, r in zip(totals, base, rate):
+        if r:
+            low = max(low, floor+(y-f)/r)
+        elif y > f:
+            raise ValueError("insufficient group capacity")
+    c = low if threshold is None else Q(threshold)
+    if not low <= c <= high:
+        raise ValueError("no common level for these quotas and threshold")
+    spare = list(totals)
+    q = [Q(0)]*len(a)
+    for i in forced:
+        q[i] = (c-a[i])/width[i]
+        spare[labels[i]] -= q[i]
+    for i in ties:
+        g = labels[i]
+        q[i] = min(spare[g], (c-a[i])/width[i]) if width[i] else spare[g]
+        spare[g] -= q[i]
+    assert not any(spare)
+    return (low, high), tuple(q)
+
+
 def attack_geometry(intervals, scores):
     """Return affine dimension, relative-interior level and maximizing attack."""
     _, face = _maximizing_face(intervals, scores)
@@ -552,6 +606,49 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def verify_partition():
+    case = [(0, 6)]*2 + [(1, 3)]*3
+    scores = [0]*5
+    quotas = (Q(1, 2), Q(2, 5), Q(1, 10))
+    labels = (0, 0, 1, 2, 2)
+    for g, y in enumerate(quotas):
+        lower, upper = attack_group_range(case, scores, [i for i in range(5)
+                                                        if labels[i] == g])
+        assert lower[0] <= y <= upper[0]
+    try:
+        attack_partition_slice(case, scores, labels, quotas)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("incompatible levels accepted")
+
+    direction = [0, 0, 1, Q(3, 5), -1]
+    target = (Q(5, 9), Q(1, 3), Q(1, 9))
+    span, q = attack_partition_slice(case, direction, labels, target)
+    assert span == (Q(5, 3), Q(5, 3))
+    assert q == (Q(5, 18), Q(5, 18), Q(1, 3), Q(1, 9), 0)
+    attack_price(case, direction, (Q(2, 5), span[0], q))
+
+    # A vertical section of the projected hull ends on vertex-pair segments.
+    for intervals in (case, [(2, 2)]*4, [(0, 6)]*2 + [(1, 3)]*2):
+        z, _, vertices = interval_attacks(intervals)
+        b = tuple(h for _, h in intervals)
+        n = len(b)
+        for bits in product(range(2), repeat=n):
+            points = [(dot(bits, v), dot(b, v)-z) for v in vertices]
+            masses = {x for x, _ in points}
+            for y in masses | {(min(masses)+max(masses))/2}:
+                levels = [c for x, c in points if x == y]
+                levels.extend(c+(d-c)*(y-x)/(w-x) for x, c in points
+                              for w, d in points if x < y < w)
+                for level in (min(levels), max(levels)):
+                    span, q = attack_partition_slice(intervals, [0]*n, bits,
+                                                     (1-y, y), level)
+                    assert span == (min(levels), max(levels))
+                    assert dot(bits, q) == y
+                    attack_price(intervals, [0]*n, (0, level, q))
+
+
 def verify_flat_optimum():
     case = [(0, 6)]*2 + [(1, 3)]*3
     scores = [0, 0, 1, Q(3, 5), -1]
@@ -569,6 +666,7 @@ def verify_flat_optimum():
 
 
 def verify_intervals():
+    verify_partition()
     verify_flat_optimum()
     large = [(0, 6)]*2 + [(1, 3)]*100
     scores = [0, 0]+[1]*50+[-1]*50

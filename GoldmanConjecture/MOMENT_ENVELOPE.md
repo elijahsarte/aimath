@@ -1911,3 +1911,50 @@ with t measured from the left endpoint. The reduction from individual
 slots to pools remains on paper. The independent cases in
 minimax_regret.py check every subset against maximizing vertices
 and certify both returned attacks with attack_price.
+
+## Simultaneous quotas and elimination of the attack level
+
+Partition the slots into groups and prescribe nonnegative masses y_g
+summing to one. On the maximizing face write t = c - max(a), with
+original range [L,H] in this shifted coordinate. For group g let
+
+    f_g + r_g t = sum of forced caps
+    h_g + s_g t = sum of forced and tied caps.
+
+Use unit capacity for a zero-width tie. Both rates are nonnegative.
+At fixed t the necessary and sufficient condition is
+
+    f_g + r_g t <= y_g <= h_g + s_g t    for every g.
+
+Necessity follows by summation. For sufficiency assign the forced
+caps, then fill ties independently within each group until its quota
+is met. The total mass is already one. Lean pool_totals_iff glues
+two disjoint lists of individual boxes with prescribed totals using
+box_mass_iff. Repeating this argument gives the partition construction.
+
+Zero rates give direct tests. For positive rates the exact level
+interval is obtained by raising L to each (y_g-h_g)/s_g and lowering
+H to each (y_g-f_g)/r_g, using maxima and minima respectively.
+Equivalently compare each lower cut with each upper cut, including
+the original endpoints, as proved in Lean common_level_iff. In
+particular the cross-group inequalities in quota space are
+
+    r_j (y_i-h_i) <= s_i (y_j-f_j)    when s_i,r_j > 0.
+
+These and the endpoint and zero-rate tests give a half-space
+description with no level variable. attack_partition_slice instead
+intersects the cuts in linear time after face reduction and returns
+the unshifted level interval and a witness at any requested level.
+
+For two [0,6] followed by three [1,3] and zero scores, group the
+slots consecutively in sizes 2,1,2. The quotas (1/2,2/5,1/10)
+pass all three separate group range tests. Yet the first group
+forces c/3 = 1/2 and the second needs (c-1)/2 >= 2/5. Thus no
+common level exists. With scores (0,0,1,3/5,-1) the quotas
+(5/9,1/3,1/9) instead select exactly c = 5/3.
+
+Run python minimax_regret.py for these examples and an independent
+check of two-group sections. Project all attack vertices to group
+mass and level. Every edge of this convex hull joins projected
+vertices, so intersecting all vertex pairs with a fixed mass line
+recovers both extremal levels, including degenerate sections.

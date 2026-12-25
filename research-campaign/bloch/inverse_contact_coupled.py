@@ -313,7 +313,7 @@ def mixed(c,level,prices,centers,table=DATA,*,tight=False):
             return True
     return False
 
-def cover(p,level,depth=32,table=DATA):
+def cover(p,level,depth=32,table=DATA,*,local=False):
     stack=[(EAST,0)]
     prices={k:(1-((B-v)/(B-level))**2)/4 for k,v in p.items() if v>=level}
     centers=[k for k in prices if allowed(*k) and cot(*k)==0]
@@ -329,6 +329,16 @@ def cover(p,level,depth=32,table=DATA):
         if midpoint(c,level):
             outer+=1
             continue
+        if local and allowed(a,d) and allowed(b,e):
+            low=signed_angle(cot(b,e))[0]
+            high=signed_angle(cot(a,d))[1]
+            nodes=sorted(table)
+            # Keep every segment meeting the angular interval.
+            subset={t:table[t] for x,y in zip(nodes,nodes[1:])
+                    if x<=high and low<=y for t in (x,y)}
+            if subset and mixed(c,level,relevant,centers,subset,tight=True):
+                both+=1
+                continue
         if mixed(c,level,relevant,centers,table):
             both+=1
             continue

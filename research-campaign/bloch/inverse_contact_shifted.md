@@ -49,4 +49,16 @@ enclose 2 atan(r) after doubling. The larger endpoint error over
 both nodes is below 323/10^9. Use the exact rational enclosure
 error in both the slope and quadratic terms. This checks a
 neighborhood of the reported surviving box under the same
-hypotheses. The rest of the eastern region at .4527525 remains open.
+hypotheses.
+
+## Full eastern comparison at .4527525
+
+For each eligible box retain both endpoints of every grid segment
+intersecting its closed angular enclosure. These segments are consecutive,
+so restriction preserves the interpolant wherever the enclosure is
+covered. The containment test rejects any extrapolation. Bound the
+angle error and multiplier variation on this restricted grid, falling
+back to the full grid if needed. At depth limit 42 the exact rational
+cover returns (46, 37, 35, 0, 3, 4604, None), with no unresolved box.
+This improves the conditional eastern comparison by 1/100000000.
+It does not establish an unconditional Bloch bound.

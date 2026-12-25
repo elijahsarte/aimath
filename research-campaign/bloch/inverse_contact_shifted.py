@@ -198,7 +198,7 @@ DATA={
     ),
 }
 
-TARGET=Q('.45275249')
+TARGET=Q('.4527525')
 
 def local_comparison(prices):
     """Retain only the interpolation segment covering the critical rectangle."""
@@ -224,7 +224,7 @@ def east(p):
         assert bound-Q(1,10**12)<=price<bound
     prices=joint(transfer(p))
     local_comparison(prices)
-    assert cover(prices,TARGET,42,DATA)==(46,36,36,0,3,2918,None)
+    assert cover(prices,TARGET,42,DATA,local=True)==(46,37,35,0,3,4604,None)
     print('conditional eastern comparison',TARGET,flush=True)
 
 if __name__=='__main__':

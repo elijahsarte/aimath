@@ -130,8 +130,33 @@ theorem guaranteed_of_cap_improvement59 (b : ℝ) (hb : b ≤ 2243/5000)
   obtain ⟨c, hc⟩ := center_of_canonical_cover59 f hf R s hR hR1 hcover
   exact hrs.not_ge (hcap s (radial_winding_disk17 f hf.1 R hR hR1 c (hr.trans hrs) hc))
 
-/-- Only test caps in a cofinal set below b. At a tested cap q the cover
-    may attain q exactly, since the original failed radius is smaller. -/
+/-- Cofinal tests tolerate losses tending to zero at any rate. -/
+theorem guaranteed_of_vanishing_loss59 (b : ℝ) (hb : b ≤ 2243/5000)
+    (tests : Set ℝ) (loss : ℝ → ℝ)
+    (hcofinal : ∀ r : ℝ, 0 < r → r < b → ∃ q ∈ tests, r < q ∧ q < b)
+    (hsmall : ∀ ε : ℝ, 0 < ε → ∃ a : ℝ, a < b ∧
+      ∀ q ∈ tests, a < q → q < b → loss q ≤ ε)
+    (hcover : ∀ (f : ℂ → ℂ), BlochNormalized f →
+      (∀ rot : ℂ, ‖rot‖ = 1 → (897141/2000000 : ℝ) < antipodalProjection52 f rot) →
+      ∀ q ∈ tests, 0 < q → q < b → RadiusCap f q →
+        ∃ R : ℝ, 0 < R ∧ R < 1 ∧
+          ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
+            q - loss q ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
+  apply guaranteed_of_cap_improvement59 b hb
+  intro f hf hlarge r hr hlt hcap
+  obtain ⟨a, ha, htail⟩ := hsmall ((b - r) / 2) (by linarith)
+  obtain ⟨q, hq, hnear, hqb⟩ := hcofinal (max a ((r + b) / 2))
+    (lt_of_lt_of_le (by linarith) (le_max_right _ _)) (max_lt ha (by linarith))
+  obtain ⟨haq, hmid⟩ := max_lt_iff.mp hnear
+  have hrq : r < q := by linarith
+  have himprove : r < q - loss q := by linarith [htail q hq haq hqb]
+  have hcapq : RadiusCap f q := fun s hs => (hcap s hs).trans hrq.le
+  obtain ⟨R, hR, hR1, hc⟩ := hcover f hf hlarge q hq (hr.trans hrq) hqb hcapq
+  exact ⟨R, q - loss q, hR, hR1, himprove, hc⟩
+
+#print axioms guaranteed_of_vanishing_loss59
+
+/-- Exact covers are the zero-loss case. -/
 theorem guaranteed_of_cofinal_caps59 (b : ℝ) (hb : b ≤ 2243/5000)
     (tests : Set ℝ)
     (hcofinal : ∀ r : ℝ, 0 < r → r < b → ∃ q ∈ tests, r < q ∧ q < b)
@@ -141,12 +166,10 @@ theorem guaranteed_of_cofinal_caps59 (b : ℝ) (hb : b ≤ 2243/5000)
         ∃ R : ℝ, 0 < R ∧ R < 1 ∧
           ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
             q ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
-  apply guaranteed_of_cap_improvement59 b hb
-  intro f hf hlarge r hr hlt hcap
-  obtain ⟨q, hq, hrq, hqb⟩ := hcofinal r hr hlt
-  have hcapq : RadiusCap f q := fun s hs => (hcap s hs).trans hrq.le
-  obtain ⟨R, hR, hR1, hc⟩ := hcover f hf hlarge q hq (hr.trans hrq) hqb hcapq
-  exact ⟨R, q, hR, hR1, hrq, hc⟩
+  apply guaranteed_of_vanishing_loss59 b hb tests (fun _ => 0) hcofinal
+  · intro ε hε
+    exact ⟨b - 1, by linarith, fun _ _ _ _ => hε.le⟩
+  · simpa only [sub_zero] using hcover
 
 /-- Rational test radii can also be restricted to any final interval. -/
 theorem rational_caps_cofinal59 (a b : ℝ) (hab : a < b) :

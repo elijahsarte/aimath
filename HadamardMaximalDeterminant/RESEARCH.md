@@ -2857,6 +2857,50 @@ determinant estimates. The matrix and logarithm arguments remain
 on paper. clique_profile.py independently checks the unexpanded
 shifts and computes the profile minima by exact rational arithmetic.
 
+## Clique number at most 12 by a cubic trace estimate
+
+Under the same hypotheses on Q, **every clique has size at most 12**.
+By the preceding profile it suffices to exclude a maximal 13-clique
+with 8 <= z <= 10. Work with the scaled Schur complement M = 295 B.
+Its principal block C on the z zero-neighbor vertices has diagonal
+d = 1680 and off-diagonal entries -90 or 205. Write C = d I + W.
+
+For x > -1 the polynomial x - x^2/2 + x^3/3 majorizes log(1+x).
+The difference vanishes at zero and has derivative x^3/(1+x).
+Apply this to the eigenvalues of W/d. If S sums squared entries over
+unordered pairs and P sums products around unordered triples, then
+
+    log(det C / d^z) <= -S/d^2 + 2P/d^3.
+
+Crucially, adding edges cannot improve this bound over the empty
+graph. For each triple of entries a,b,c in {-90,205}, direct checking
+by number of positive entries gives
+
+    16(abc + 90^3) <= d(a^2+b^2+c^2 - 3*90^2).
+
+Each pair occurs z-2 <= 8 times and its squared excess is nonnegative.
+Summing therefore gives d S - 2P >= d binom(z,2) 90^2 + 2 binom(z,3) 90^3.
+With x = 90/d and y = binom(z,2) x^2 + 2 binom(z,3) x^3 we obtain
+
+    det C <= d^z / (1+y+y^2/2).
+
+Eliminate C before applying Hadamard to the remaining 10-z vertices.
+A vertex with k >= 2 clique neighbors already has diagonal at most
+1770-176 = 1594. At k = 1 its diagonal is 1634 and its coupling
+vector v to C has entries -85 or 210. The largest eigenvalue of C
+is at most its maximum absolute row sum, bounded by 1680+9*205 = 3525.
+Thus v' C^(-1) v >= 8*85^2/3525 > 16. Every remaining diagonal after
+elimination is at most 1618, regardless of the remaining edges.
+
+    4 det Q <= 5^12 * 59 * d^z * 1618^(10-z) / (295^10 * (1+y+y^2/2)).
+
+For z = 8,9,10 the ratios to target are below 0.990357, 0.996533,
+0.997582 respectively. CliqueProfile.lean checks the triple inequality,
+the scalar consequence of summation, the diagonal correction implication
+and the final comparisons combined with the previous profile. The trace,
+counting and Schur arguments are on paper. tests/clique_profile.py
+checks the bounds with exact fractions and a separate row sum for each z.
+
 ## Local checks
 
     python -B tests/clique_profile.py

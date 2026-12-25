@@ -95,4 +95,59 @@ theorem large (n value : Nat) (lo : 15 ≤ n) (hi : n ≤ 23)
   simp only [Nat.add_sub_of_le lo] at row
   exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_le_of_lt bound row)
 
+-- In the zero-neighbor block the two possible entries are -90 and 205.
+def entry (edge : Bool) : Int := if edge then 205 else -90
+
+theorem triangle_cost : ∀ i j k : Bool,
+    16 * (entry i * entry j * entry k + 90^3) ≤
+    1680 * (entry i^2 + entry j^2 + entry k^2 - 3*90^2) := by decide +kernel
+
+-- Sums over unordered pairs and unordered triples, respectively.
+theorem cubic_loss (pairs triples squares products : Int)
+    (summed : 16*(products + triples*90^3) ≤
+      1680*8*(squares - pairs*90^2)) :
+    1680*(pairs*90^2) + 2*(triples*90^3) ≤ 1680*squares - 2*products := by
+  simp only [Int.reducePow] at *
+  omega
+
+-- loss is a lower estimate of the Schur diagonal correction, scaled by 3525.
+theorem remaining_diagonal (k loss : Nat) (pos : 1 ≤ k) (hi : k < 13)
+    (one : k = 1 → 8*85^2 ≤ loss) :
+    1770*3525 ≤ (1618 + (18-k)*(5+3*k))*3525 + loss := by
+  by_cases h : k = 1
+  · have := one h
+    subst k
+    omega
+  have hd := (diagonal 13 k (by decide) (by decide) hi).2.2 (by omega)
+  change 176 ≤ (18-k)*(5+3*k) at hd
+  omega
+
+-- y = num / den for the cubic trace bound at the empty graph.
+def num (z : Nat) :=
+  z*(z-1)*90^2*3*1680 + 2*z*(z-1)*(z-2)*90^3
+def den : Nat := 6*1680^3
+def divisor (z : Nat) :=
+  295^10 * (2*den^2 + 2*num z*den + num z^2)
+def cap (z : Nat) :=
+  5^12 * 59 * 1680^z * 1618^(10-z) * (2*den^2)
+
+theorem exclude_thirteen (z value : Nat) (lo : 8 ≤ z) (hi : z ≤ 10)
+    (bound : value * divisor z ≤ cap z) : value < 662671875^2 := by
+  have tab : ∀ i : Fin 3, cap (8+i.val) < 662671875^2 * divisor (8+i.val) :=
+    by decide +kernel
+  have row := tab ⟨z-8, by omega⟩
+  simp only [Nat.add_sub_of_le lo] at row
+  exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_le_of_lt bound row)
+
+theorem improved_profile (n z o value : Nat) (lo : 6 ≤ n) (hi : n ≤ 14)
+    (size : n+z+o ≤ 23) (target : 662671875^2 ≤ value)
+    (bound : value * (s n^(23-n)*gain n z o) ≤ base n z o * (2*b n z o^2))
+    (cubic : n = 13 → value * divisor z ≤ cap z) : n ≤ 12 := by
+  obtain ⟨hn, _, hz⟩ := profile n z o value lo hi size target bound
+  by_cases h : n = 13
+  · subst n
+    exact False.elim (Nat.not_lt.mpr target
+      (exclude_thirteen z value hz (by omega) (cubic rfl)))
+  omega
+
 end Hadamard.CliqueProfile

@@ -57,6 +57,33 @@ def survey():
             yield floors
 
 
+def cubic_survey():
+    """Uniform determinant bounds after eliminating the zero-neighbor block."""
+    from itertools import product
+    from math import comb
+
+    d, r, s = 1680, 90, 295
+    for z in range(8, 11):
+        for a, b, c in product((-r, s-r), repeat=3):
+            excess = a*a+b*b+c*c-3*r*r
+            assert 2*(z-2)*(a*b*c+r**3) <= d*excess
+
+        # Check each outside degree, allowing arbitrary edges to the block.
+        for k in range(1, 13):
+            diagonal = 6*s-(18-k)*(5+3*k)
+            coupling = min(abs(s*edge-r+5*k) for edge in (0, 1))
+            correction = Fraction(z*coupling**2, d+(z-1)*(s-r))
+            assert diagonal-correction <= 1618
+
+        x = Fraction(r, d)
+        y = comb(z, 2)*x*x + 2*comb(z, 3)*x**3
+        base = Fraction(5**12*59*d**z*1618**(10-z), TARGET*s**10)
+        upper = base/(1+y+y*y/2)
+        assert upper < 1
+        print("13 excluded, z =", z, "ratio bound", float(upper))
+
+
 if __name__ == "__main__":
     assert list(survey()) == [(1, 0), (3, 0), (4, 0), (5, 1),
                               (6, 3), (7, 5), (8, 6), (9, 8)]
+    cubic_survey()

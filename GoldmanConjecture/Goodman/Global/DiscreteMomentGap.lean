@@ -3662,4 +3662,51 @@ theorem anchor_budget_wall (d : Nat → F) (p n : Nat) (hp : p ≤ n)
     (by intro j hj hn; have := fall j hj hn; grind) (-capacity)
   grind
 
+/-- Eroding a budget interval gives every feasible band start. -/
+theorem anchor_band_budget (ok : F → Prop) (l r x d : F) (hd : 0 ≤ d)
+    (span : ∀ t, ok t ↔ l ≤ t ∧ t ≤ r) :
+    (∀ t, x ≤ t → t ≤ x+d → ok t) ↔ l ≤ x ∧ x ≤ r-d := by
+  have h : x ≤ x+d := by grind
+  constructor
+  · intro all
+    have := (span x).mp (all x (by grind) h)
+    have := (span (x+d)).mp (all _ h (by grind))
+    grind
+  · intro bounds t ht hu
+    exact (span t).mpr (by grind)
+
+/-- The slope sign selects the worse band endpoint. -/
+theorem anchor_band_row [DecidableLT F] (a b x d y : F) (hd : 0 ≤ d) :
+    (∀ t, x ≤ t → t ≤ x+d → y ≤ a+b*t) ↔
+      y ≤ a+b*x+(if b < 0 then b*d else 0) := by
+  have h : x ≤ x+d := by grind
+  constructor
+  · intro all
+    have := all x (by grind) h
+    have := all (x+d) h (by grind)
+    split <;> grind
+  · intro bound t ht hu
+    split at bound
+    · have := OrderedRing.mul_nonneg (show 0 ≤ -b by grind) (show 0 ≤ x+d-t by grind)
+      grind
+    · have := OrderedRing.mul_nonneg (show 0 ≤ b by grind) (show 0 ≤ t-x by grind)
+      grind
+
+/-- Opposing tight losses force growth even after relocating the band. -/
+theorem anchor_band_growth (p q x z d e v w : F) (hp : 0 < p) (hq : 0 < q)
+    (hd : d < e) (left : v+p*(x-z) ≤ w)
+    (right : v+q*((z+e)-(x+d)) ≤ w) :
+    p*q*(e-d) ≤ (p+q)*(w-v) ∧ v < w := by
+  have a := OrderedRing.mul_nonneg (show 0 ≤ q by grind)
+    (show 0 ≤ w-(v+p*(x-z)) by grind)
+  have b := OrderedRing.mul_nonneg (show 0 ≤ p by grind)
+    (show 0 ≤ w-(v+q*((z+e)-(x+d))) by grind)
+  constructor
+  · grind
+  · by_cases h : z < x
+    · have := OrderedRing.mul_pos hp (show 0 < x-z by grind)
+      grind
+    · have := OrderedRing.mul_pos hq (show 0 < (z+e)-(x+d) by grind)
+      grind
+
 end Goodman.MomentGap

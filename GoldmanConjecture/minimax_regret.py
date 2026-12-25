@@ -481,8 +481,21 @@ def _track_starts(policy):
     return -excess, span
 
 
-def _anchor_loss(cuts):
+def attack_quota_anchor_band(intervals, scores, labels, start, end, length):
+    """Minimize worst loss over a freely placed anchor band of given length.
+
+    Return loss, interval of optimal left endpoints, and binding knot/cut
+    witnesses (h,v,a,b) evaluated at the worse end of the band.
+    """
+    return _anchor_loss(_quota_cuts(intervals, scores, labels, start, end), length)
+
+
+def _anchor_loss(cuts, length=0):
     """Locate both optimal endpoints by searching implicit knot switches."""
+    length = Q(length)
+    if not 0 <= length <= 1:
+        raise ValueError("anchor length must lie in [0,1]")
+    limit = 1-length
     cuts = tuple((Q(a), Q(b)) for a, b in cuts)
     knots = _window_frontier(cuts)
     drops = [(v-w)/(k-h) for (h, v), (k, w) in zip(knots, knots[1:])]
@@ -490,7 +503,7 @@ def _anchor_loss(cuts):
 
     def line(a, b, i):
         h, v = knots[i]
-        return a + min(0, b)*h - v, b*(1-h)
+        return a + min(0, b)*(h+length*(1-h)) - v, b*(1-h)
 
     def locate(right):
         # Each interval contains knot indices in increasing activation time.
@@ -501,7 +514,8 @@ def _anchor_loss(cuts):
             return j if b >= 0 else n-j
 
         def switch(b, j):
-            return (min(0, b) + drops[j if b > 0 else n-1-j])/b
+            t = (min(0, b) + drops[j if b > 0 else n-1-j])/b
+            return t if b > 0 else t-length
 
         while True:
             mids = [(switch(b, (l+r)//2), r-l)
@@ -526,7 +540,7 @@ def _anchor_loss(cuts):
                         r = j
                 return l
 
-            if 0 < t < 1:
+            if 0 < t < limit:
                 values = []
                 for a, b, l, r in ranges:
                     i = index(b, active(b, l, r, right))
@@ -542,12 +556,15 @@ def _anchor_loss(cuts):
 
         for a, b, j, _ in ranges:
             i = index(b, j)
-            rows[line(a, b, i)] = (*knots[i], a, b)
+            p, m = line(a, b, i)
+            # Only the final hull uses a unit coordinate. This also
+            # handles length one, where all scaled slopes vanish.
+            rows[p, m*limit] = (*knots[i], a, b)
 
     locate(False)
     locate(True)
     excess, span, proof = _peak_margin(rows)
-    return -excess, span, tuple(rows[line] for line in proof)
+    return -excess, tuple(limit*x for x in span), tuple(rows[line] for line in proof)
 
 
 def check_anchor_span(cuts, loss, span):
@@ -1179,6 +1196,20 @@ def _verify_sharp_anchor():
 
 def _check_anchor_budget(cuts, knots, loss, span):
     assert _anchor_budget(cuts, loss) == span
+    for d in (span[1]-span[0], Q(2, 5), Q(1)):
+        value, starts, proof = _anchor_loss(cuts, d)
+        l, r = _anchor_budget(cuts, value)
+        assert starts == (l, r-d)
+        assert (value == loss) == (d <= span[1]-span[0])
+        # Independent full product, testing both band endpoints.
+        rows = [(a+b*((1-h)*x+min_h)-v, b*(1-h)*(1-d))
+                for h, v in knots for a, b in cuts
+                for x in (0, d) for min_h in (0, h)]
+        y, interval, _ = _peak_margin(rows)
+        assert (value, starts) == (-y, tuple((1-d)*x for x in interval))
+        for h, v, a, b in proof:
+            x = (1-h)*l if b >= 0 else (1-h)*(l+d)+h
+            assert v-a-b*x == value
     assert _anchor_budget(cuts, loss-Q(1, 1000)) is None
     for budget in (loss+Q(1, 1000), loss+1):
         expected = _clip_unit(

@@ -2653,3 +2653,46 @@ anchor_demand_step and anchor_budget_wall. The frontier and binary
 search remain in Python. The regression suite checks the minimum
 budget against the minimax solver and larger budgets by directly
 clipping both endpoint constraints at every knot.
+
+## How much does a guaranteed anchor interval cost?
+
+Use attack_quota_anchor_band with length d in [0,1]. It returns
+the least worst loss V(d), all optimal left endpoints, and binding
+knot/cut witnesses. The adaptive comparator still chooses freely at
+each width. The fixed anchor may be anywhere in [x,x+d].
+
+For the two cuts above, d=2/5 costs 8/45 and forces the band
+[2/45,4/9]. Indeed the losses from the first cut at width zero
+and the second at width 3/5 are 1/5-x/2 and 2(x+d)/5.
+They meet at the stated start. The other knot constraints are
+weaker there (including zero loss at width one).
+
+At knot (h,v), signed excess for cut (a,b) becomes
+
+    a + min(0,b) (h + d(1-h)) - v + b(1-h)x.
+
+This follows by taking the worse endpoint twice, first in the
+window and then in the band (anchor_band_row). Thus negative cuts
+translate their entire switch list left by d. Search on [0,1-d]
+with the same ordering and complexity as for a single anchor.
+Rescale only the final hull to the unit interval, so even d=1
+requires no division by the domain length.
+
+If budget B admits [l,r], its feasible starts are [l,r-d], empty
+when d exceeds r-l (anchor_band_budget). In particular V stays
+at V(0) exactly through the length of the original optimal span.
+V is convex and piecewise linear since its epigraph is the projection
+of the finite linear inequalities in (x,d,B), including the domain.
+It therefore increases strictly beyond the initial plateau.
+
+More quantitatively, suppose two tight losses have slopes -p and q
+in the anchor, p,q positive. Moving the start from x to z and growing
+to length e>d forces loss increases of at least p(x-z) and
+q(z+e-x-d) respectively. Weight by q and p to cancel relocation.
+Lean proves (p+q)(V(e)-V(d)) >= pq(e-d) in anchor_band_growth
+given those two bounds. The example attains this rate 2/9 from
+d=0 through 2/5 by convexity and equality at both ends.
+
+Regression checks compare the implicit search with a full hull over
+both band endpoints and both window endpoints at every knot. They
+also invert the returned loss independently with the budget solver.

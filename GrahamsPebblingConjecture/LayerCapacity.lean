@@ -95,4 +95,137 @@ theorem exact_threshold (layers : List (List Nat)) (valid : [] ∉ layers)
       obtain ⟨n, rest, hn⟩ := (ih tail _).mpr h
       exact ⟨n, .step (sharp xs ne b) rest, hn⟩
 
+/-- Increase one pile by d. -/
+inductive AddPile (d : Nat) : List Nat → List Nat → Prop
+  | here (x xs) : AddPile d (x :: xs) ((x + d) :: xs)
+  | there (x) {xs ys} : AddPile d xs ys → AddPile d (x :: xs) (x :: ys)
+
+theorem add_sum {d xs ys} (h : AddPile d xs ys) : ys.sum = xs.sum + d := by
+  induction h <;> simp only [List.sum_cons] <;> omega
+
+theorem pair_gain {xs ys} (h : AddPile 2 xs ys) (b : Nat) :
+    capacity ys b = capacity xs b + 1 := by
+  have stats : pairs ys = pairs xs + 1 ∧ odds ys = odds xs := by
+    induction h <;> simp only [pairs, odds] <;> omega
+  unfold capacity
+  omega
+
+theorem single_gain {xs ys} (h : AddPile 1 xs ys) (b : Nat) :
+    capacity ys b ≤ capacity xs (b + 1) := by
+  have stats : (pairs ys = pairs xs ∧ odds ys = odds xs + 1) ∨
+      (pairs ys = pairs xs + 1 ∧ odds xs = odds ys + 1) := by
+    induction h <;> simp only [pairs, odds] <;> omega
+  unfold capacity
+  omega
+
+abbrev Rows := List (List Nat)
+
+/-- The last row collects arrivals. Earlier rows emit pairs. -/
+def potential : Rows → Nat → Nat
+  | [], b => b
+  | [xs], b => xs.sum + b
+  | xs :: ys :: rest, b => potential (ys :: rest) (capacity xs b)
+
+theorem monotone_input (rows : Rows) {a b : Nat} (h : a ≤ b) :
+    potential rows a ≤ potential rows b := by
+  induction rows generalizing a b with
+  | nil => exact h
+  | cons xs rest ih =>
+    cases rest with
+    | nil => simp only [potential]; omega
+    | cons ys tail =>
+      simp only [potential]
+      apply ih
+      unfold capacity
+      omega
+
+theorem spend {xs ys} (h : AddPile 2 xs ys) (rest : Rows)
+    {a b : Nat} (hab : a ≤ b + 1) :
+    potential (xs :: rest) a ≤ potential (ys :: rest) b := by
+  cases rest with
+  | nil => simp only [potential, add_sum h]; omega
+  | cons z zs =>
+    simp only [potential, pair_gain h]
+    apply monotone_input
+    unfold capacity
+    omega
+
+theorem deposit {xs ys} (h : AddPile 1 xs ys) (rest : Rows) (b : Nat) :
+    potential (ys :: rest) b ≤ potential (xs :: rest) (b + 1) := by
+  cases rest with
+  | nil => simp only [potential, add_sum h]; omega
+  | cons z zs => exact monotone_input _ (single_gain h b)
+
+/-- Allow both directions and even arbitrary edges inside each row. -/
+inductive Move : Rows → Rows → Prop
+  | forward {x X y Y} (r : Rows) : AddPile 2 x X → AddPile 1 y Y →
+      Move (X :: y :: r) (x :: Y :: r)
+  | backward {x X y Y} (r : Rows) : AddPile 1 x X → AddPile 2 y Y →
+      Move (x :: Y :: r) (X :: y :: r)
+  | within {x X Z} (r : Rows) : AddPile 2 x X → AddPile 1 x Z →
+      Move (X :: r) (Z :: r)
+  | later (x) {r s} : Move r s → Move (x :: r) (x :: s)
+
+theorem move_bound {r s} (m : Move r s) (b : Nat) :
+    potential s b ≤ potential r b := by
+  induction m generalizing b with
+  | forward rest p q =>
+    simp only [potential, pair_gain p]
+    exact deposit q rest _
+  | backward rest p q =>
+    apply spend q rest
+    apply Nat.le_trans (single_gain p b)
+    unfold capacity
+    omega
+  | within rest p q => exact Nat.le_trans (deposit q rest b) (spend p rest (Nat.le_refl _))
+  | @later x r s m ih =>
+    cases r with
+    | nil => cases m
+    | cons y ys =>
+      cases s with
+      | nil => cases m
+      | cons z zs => exact ih (capacity x b)
+
+inductive Play : Rows → Rows → Prop
+  | stop (r) : Play r r
+  | step {r s t} : Move r s → Play s t → Play r t
+
+theorem play_bound {r s} (h : Play r s) (b : Nat) :
+    potential s b ≤ potential r b := by
+  induction h with
+  | stop => exact Nat.le_refl _
+  | step m _ ih => exact Nat.le_trans ih (move_bound m b)
+
+theorem potential_threshold (layers : Rows) (t b goal : Nat) :
+    goal ≤ potential (layers ++ [[t]]) b ↔ required layers (goal - t) ≤ b := by
+  induction layers generalizing b with
+  | nil => simp only [List.nil_append, potential, List.sum_cons, List.sum_nil, required]; omega
+  | cons x r ih =>
+    rw [required, ← inverse, ← ih (capacity x b)]
+    cases r <;> rfl
+
+theorem necessary {layers finalRows : Rows} {t u b : Nat}
+    (h : Play (layers ++ [[t]]) (finalRows ++ [[u]])) :
+    required layers (u - t) ≤ b := by
+  apply (potential_threshold layers t b u).mp
+  apply Nat.le_trans _ (play_bound h b)
+  clear h
+  induction finalRows generalizing b with
+  | nil => simp [potential]
+  | cons x r ih =>
+    specialize ih (b := capacity x b)
+    cases r <;> exact ih
+
+/-- Every target stock attained by unrestricted play can be matched
+by a forward allocation using only the source pairs. -/
+theorem forward_dominates {layers finalRows : Rows} {source t u : Nat}
+    (valid : [] ∉ layers)
+    (h : Play ([source] :: (layers ++ [[t]])) (finalRows ++ [[u]])) :
+    ∃ n, Through layers (source / 2) n ∧ u ≤ t + n := by
+  have bound := necessary (layers := [source] :: layers) (b := 0) h
+  rw [required, ← inverse] at bound
+  simp only [capacity, pairs, Nat.zero_add, Nat.add_zero, Nat.zero_min] at bound
+  obtain ⟨n, hn, le⟩ := (exact_threshold layers valid _ _).mpr bound
+  exact ⟨n, hn, by omega⟩
+
 end Pebbling.Layer

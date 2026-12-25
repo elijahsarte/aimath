@@ -715,6 +715,30 @@ nonnegative weights of total mass 23. Python regenerates the supports
 and checks the affine equalities and search counts. As for the pair
 cuts, Lean does not certify the scan or profile enumeration.
 
+### Deriving the eight residual targets from the Gram graphs
+
+For each of the five forests and three paths, number the rows from 0
+through 22 in the order used by the profile search. Store the neighbors
+of each row in the graph of off-diagonal entries equal to 3. Then
+G = 24I - J + 4A. For a rectangle U x V its forced total is
+
+    24 |U intersect V| - |U| |V| + 4 sum_{i in U} |N(i) intersect V|.
+
+This counts both orientations of internal edges, including when U = V.
+The generator tests/layouts.py builds each flower as a union of cliques
+on the hub and one petal, and each path from consecutive block unions.
+It decodes the one-based moment indices in lower triangular order
+(the mass equation has index zero) and checks the formula above.
+
+In Lean, layouts_checked instead sums the entries of each rectangle
+directly. The length check prevents zip from dropping cases.
+project_totals lifts gram_valid to a whole projection by induction.
+Consequently exclude_gram needs only the Gram equations, column count
+and projected support membership for the selected case. No moment
+totals are assumed. This works for arbitrary integer entries whenever
+the support condition holds. The correspondence of the stored graphs
+to the search and the completeness of the supports remain Python checks.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -731,6 +755,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py
+    python -B tests/layouts.py
     python -B tests/triples.py
     python -B tests/sunflower.py
     python -B tests/windmill.py

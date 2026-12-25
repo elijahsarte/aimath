@@ -1612,12 +1612,14 @@ def _reduce_balances(rows, columns):
     return rows[:rank]
 
 
-def _section_support(response, rows):
+def _section_support(response, rows, bounds=None):
     """Exact box support for independent balance rows, with primal witness."""
-    if not rows:
+    if bounds is None and not rows:
         return sum(map(abs, response)), tuple((v > 0)-(v < 0) for v in response)
-    if len(rows) == 1:
+    if bounds is None and len(rows) == 1:
         return _balanced_support(response, rows[0])
+    if bounds is None:
+        bounds = ((-1, 1),)*len(response)
     indices = range(len(response))
     for basis in combinations(indices, len(rows)):
         reduced = _reduce_balances(rows, basis)
@@ -1630,20 +1632,21 @@ def _section_support(response, rows):
                 continue
             v = response[j]-sum(response[i]*row[j]
                                 for i, row in zip(basis, reduced))
-            value += abs(v)
+            residual = v
             if not v:
                 # First nonzero coefficient after adding epsilon^(i+1).
                 v = next((-row[j] for i, row in zip(basis, reduced)
                           if i < j and row[j]), Q(1))
-            t[j] = (v > 0)-(v < 0)
+            t[j] = bounds[j][int(v > 0)]
+            value += residual*t[j]
         for i, row in zip(basis, reduced):
             t[i] = -sum(x*y for x, y in zip(row, t))
-        if max(map(abs, t)) <= 1:
+        if all(lo <= x <= hi for x, (lo, hi) in zip(t, bounds)):
             return value, tuple(t)
     raise AssertionError("no primal-dual basis")
 
 
-def _sharp_response(nodes, data, payoff, result, upper, modes, rows=()):
+def _sharp_response(nodes, data, payoff, result, upper, modes, rows=(), bounds=None):
     """Maximize response norm per unit loss, ignoring invisible directions."""
     nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
     data = tuple(None if v is None else Q(v) for v in data)
@@ -1664,7 +1667,7 @@ def _sharp_response(nodes, data, payoff, result, upper, modes, rows=()):
             cost = -cost
         assert cost >= 0
         response = _response(modes, direction)
-        length = _section_support(response, rows)[0]
+        length = _section_support(response, rows, bounds)[0]
         if length > best*cost:
             witness = tuple(w+step*v for w, v in zip(u, direction))
             if not cost:
@@ -1688,9 +1691,11 @@ def payoff_radius(nodes, data, payoff, result, *, upper=False):
 
 
 def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None,
-                balances=()):
+                balances=(), bounds=None):
     """Sharp coefficient radius, boundary coefficients and tying competitor.
 
+    Optional bounds give unit (lo, hi) intervals containing zero,
+    scaled by the radius. Defaults to [-1, 1] in each coordinate.
     Each row in balances and the optional balance must annihilate e.
     Row j adds e[j]*modes[j] to the payoff. None triples mean every
     coefficient vector preserves optimality, possibly with persistent ties.
@@ -1705,14 +1710,21 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
     if any(len(row) != len(modes) for row in rows):
         raise ValueError("need one balance coefficient per mode")
     rows = _reduce_balances(rows, range(len(modes)))
-    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, rows)
+    if bounds is not None:
+        bounds = tuple((Q(lo), Q(hi)) for lo, hi in bounds)
+        if len(bounds) != len(modes) or any(not lo <= 0 <= hi for lo, hi in bounds):
+            raise ValueError("need one interval containing zero per mode")
+        # For a minimum maximize the response to the negative error.
+        if not upper:
+            bounds = tuple((-hi, -lo) for lo, hi in bounds)
+    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, rows, bounds)
     if C == 0:
         return None, None, None
     u = result[0][int(upper)][-1]
     response = _response(modes, tuple(a-b for a, b in zip(w, u)))
     r = Q(0) if C is None else 1/C
     scale = r if upper else -r
-    _, signs = _section_support(response, rows)
+    _, signs = _section_support(response, rows, bounds)
     return r, tuple(scale*t for t in signs), w
 
 
@@ -1728,6 +1740,38 @@ def _slice_vertices(balance):
                 c[i] = -Q(sum(x*y for x, y in zip(c, balance)), a)
                 if abs(c[i]) <= 1:
                     yield tuple(c)
+
+
+def verify_intervals():
+    # Independent enumeration in slacks t-lo and hi-t.
+    for bounds in (((-2, 1), (0, 3), (-1, 0), (-1, 2)),
+                   ((0, 0), (0, 1), (0, 2), (-2, 0))):
+        lo, hi = zip(*bounds)
+        for rows in ((), ((1, 1, 1, 0),), ((2, 1, 0, 1), (0, 1, 3, -1))):
+            matrix = [tuple(int(j % 4 == i) for j in range(8)) for i in range(4)]
+            matrix.extend(row+(0,)*4 for row in rows)
+            rhs = [b-a for a, b in bounds]
+            rhs.extend(-sum(a*b for a, b in zip(row, lo)) for row in rows)
+            verts = [tuple(a+b for a, b in zip(lo, w))
+                     for w in basic_witnesses(8, matrix, rhs)]
+            reduced = _reduce_balances([tuple(map(Q, row)) for row in rows], range(4))
+            for v in product(range(-2, 3), repeat=4):
+                value, t = _section_support(v, reduced, bounds)
+                assert t in verts
+                assert value == sum(a*b for a, b in zip(v, t))
+                assert value == max(sum(a*b for a, b in zip(v, w)) for w in verts)
+
+    nodes, data, payoff = (1, 4, 9), (1, None, None), (0, 6, 10)
+    result = certify_missing_grid(nodes, data, payoff=payoff)
+    modes = ((0, 2, 0), (0, 0, 1))
+    for upper, radius, error, competitor in (
+            (False, 3, (-3, -3), (0, 1, 0)),
+            (True, 2, (4, 4), (0, 1, 0))):
+        assert mode_radius(nodes, data, payoff, result, modes, upper=upper,
+                           balance=(1, -1), bounds=((-1, 3), (-2, 2))) == (
+                               radius, error, competitor)
+    assert mode_radius(nodes, data, payoff, result, modes,
+                       bounds=((0, 1), (0, 1))) == (None, None, None)
 
 
 def verify_sections():
@@ -1937,6 +1981,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_intervals()
     verify_sections()
     verify_modes()
     verify_tangent_generators()

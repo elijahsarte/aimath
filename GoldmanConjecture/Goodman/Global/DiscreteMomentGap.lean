@@ -1670,6 +1670,71 @@ theorem mode_robust_iff (l : List I) (m : List J) (B : J → I → K)
     rw [mode_pairing, funext resp]
     grind
 
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+private theorem center_response {H : Type} (rows : List H) (A : H → J → K) (c : H → K)
+    (l : List I) (m : List J) (B : J → I → K) (d : I → K) (v : J → K)
+    (resp : ∀ j, rowEval (B j) d l = rowEval c (fun h => A h j) rows + v j)
+    (e : J → K) (he : ∀ h, rowEval e (A h) m = 0) :
+      rowEval e (fun j => rowEval (B j) d l) m =
+        rowEval e v m := by
+    have swap (v : J → K) (s : List J) : rowEval e v s = rowEval v e s := by
+      induction s with
+      | nil => rfl
+      | cons j s ih => simp only [rowEval, ih]; grind
+    have vanish (s : List H) : rowEval c (fun h => rowEval (A h) e m) s = 0 := by
+      induction s with
+      | nil => rfl
+      | cons h s ih => rw [rowEval, ih, ← swap, he]; grind
+    have eq (j : J) : rowEval (B j) d l =
+        v j + rowEval c (fun h => A h j) rows := by rw [resp]; grind
+    rw [funext eq, swap, mode_pairing, vanish, swap v]
+    grind
+
+/-- Exact worst loss for asymmetric mode intervals, allowing zero widths. -/
+theorem interval_mode_iff {H : Type} (rows : List H) (A : H → J → K) (c : H → K)
+    (l : List I) (m : List J) (B : J → I → K)
+    (f d : I → K) (lo hi v t : J → K) (r : K) (hr : 0 ≤ r)
+    (resp : ∀ j, rowEval (B j) d l = rowEval c (fun h => A h j) rows + v j)
+    (ht : ∀ j, lo j ≤ t j ∧ t j ≤ hi j) (hb : ∀ h, rowEval t (A h) m = 0)
+    (sat : ∀ j, (0 ≤ v j ∧ t j = lo j) ∨ (v j ≤ 0 ∧ t j = hi j) ∨ v j = 0) :
+    (∀ e : J → K, (∀ j, r * lo j ≤ e j ∧ e j ≤ r * hi j) →
+      (∀ h, rowEval e (A h) m = 0) →
+      0 ≤ rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l) ↔
+    0 ≤ rowEval f d l + r * rowEval t v m := by
+  have center := center_response rows A c l m B d v resp
+  constructor
+  · intro h
+    have scale (w : J → K) (s : List J) :
+        rowEval (fun j => r * t j) w s = r * rowEval t w s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons j s ih => simp only [rowEval, ih]; grind
+    have bal : ∀ h, rowEval (fun j => r * t j) (A h) m = 0 := by intro h; rw [scale, hb]; grind
+    specialize h (fun j => r * t j) (by
+      intro j
+      have hj := ht j
+      have h₁ := OrderedRing.mul_nonneg hr (show 0 ≤ t j - lo j by grind)
+      have h₂ := OrderedRing.mul_nonneg hr (show 0 ≤ hi j - t j by grind)
+      grind) bal
+    rw [mode_pairing, center _ bal, scale] at h
+    exact h
+  · intro bound e he bal
+    have term (j : J) : 0 ≤ (e j - r * t j) * v j := by
+      have hj := he j
+      rcases sat j with h | h | h
+      · exact OrderedRing.mul_nonneg (by grind) h.1
+      · have := OrderedRing.mul_nonneg (show 0 ≤ r * t j - e j by grind)
+          (show 0 ≤ -v j by grind)
+        grind
+      · grind
+    have total (s : List J) : r * rowEval t v s ≤ rowEval e v s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons j s ih => simp only [rowEval]; have := term j; grind
+    rw [mode_pairing, center _ bal]
+    have := total m
+    grind
+
 /-- Certificate for a box intersected with a family of conservation equations. -/
 theorem constrained_mode_iff {H : Type} (rows : List H) (A : H → J → K) (c : H → K)
     (l : List I) (m : List J) (B : J → I → K)
@@ -1681,21 +1746,7 @@ theorem constrained_mode_iff {H : Type} (rows : List H) (A : H → J → K) (c :
     (∀ e : J → K, (∀ j, -r ≤ e j ∧ e j ≤ r) → (∀ h, rowEval e (A h) m = 0) →
       0 ≤ rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l) ↔
     r * rowEval (fun _ => 1) x m ≤ rowEval f d l := by
-  have center (e : J → K) (he : ∀ h, rowEval e (A h) m = 0) :
-      rowEval e (fun j => rowEval (B j) d l) m =
-        rowEval e (fun j => σ j * x j) m := by
-    have swap (v : J → K) (s : List J) : rowEval e v s = rowEval v e s := by
-      induction s with
-      | nil => rfl
-      | cons j s ih => simp only [rowEval, ih]; grind
-    have vanish (s : List H) : rowEval c (fun h => rowEval (A h) e m) s = 0 := by
-      induction s with
-      | nil => rfl
-      | cons h s ih => rw [rowEval, ih, ← swap, he]; grind
-    have eq (j : J) : rowEval (B j) d l =
-        σ j * x j + rowEval c (fun h => A h j) rows := by rw [resp]; grind
-    rw [funext eq, swap, mode_pairing, vanish, swap (fun j => σ j * x j)]
-    grind
+  have center := center_response rows A c l m B d (fun j => σ j * x j) resp
   constructor
   · intro h
     have scale (v : J → K) (s : List J) :

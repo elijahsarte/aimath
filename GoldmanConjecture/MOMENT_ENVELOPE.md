@@ -1214,3 +1214,48 @@ nodes. Adding t_3 = 0 makes the radius infinite. `verify_sections`
 checks both orientations with a redundant row and compares 1875
 support evaluations with independent vertex enumeration using
 nonnegative variables 1+t and 1-t.
+
+## Asymmetric errors and one-sided constraints
+
+Let K consist of balanced vectors At = 0 with l_j <= t_j <= h_j,
+where l_j <= 0 <= h_j. Allow both endpoints to vanish. For a
+competitor direction d with mode response v = Bd, the worst decrease
+in a minimizing gap at radius r is r times support_K(-v). For a
+maximizing gap it is r times support_K(v). The tangent generator
+argument still applies by subadditivity and positive homogeneity.
+In particular a nonzero response may have zero adverse effect.
+
+For any multiplier c put z = v - A^T c. On K we have
+
+    v.t = z.t <= sum_j max(l_j z_j, h_j z_j).
+
+Equality holds precisely when every positive residual selects the
+upper endpoint and every negative one selects the lower. Lean's
+`interval_mode_iff` proves the minimizing version for a supplied
+certificate, including attainment at r t and the converse for every
+r >= 0. The following existence argument is on paper.
+
+With one-sided bounds the dual objective need not be coercive.
+Enlarge each interval to [l_j - eta, h_j + eta] for eta > 0.
+The new objective dominates eta times the residual one-norm, so
+after row reduction it is coercive. Use the same generic perturbation
+of v as above, fixed independently of eta. The rank argument gives
+a minimizing basis. In its local residual coordinates y the change is
+
+    sum_i max((l_i - eta)y_i, (h_i + eta)y_i) + y . D_out t_out.
+
+Testing each coordinate in both directions places -D_out t_out in
+the enlarged basis intervals. Along eta tending to zero some basis
+recurs infinitely often. Exterior choices converge to the selected
+original endpoints and the basis values converge by linearity.
+Closed inequalities preserve feasibility. Removing the perturbation
+preserves every required nonzero sign. Thus the finite search succeeds
+directly on the original intervals, even when K is a singleton.
+
+For mass one on (1,4,9), take payoffs (0,6,10) and modes (0,2,0),
+(0,0,1). Equal coefficients with unit bounds [-1,3] and [-2,2]
+give a common parameter s in [-r,2r]. The middle payoff 6+2s
+first ties the minimum at s = -3 and the maximum 10+s at s = 4.
+The sharp radii are therefore 3 and 2. `verify_intervals` checks
+both ties, an infinite radius and 3750 support problems against
+independent enumeration in the nonnegative slacks t-l and h-t.

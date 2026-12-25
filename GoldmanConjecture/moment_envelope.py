@@ -148,6 +148,54 @@ def recover_weights(nodes, data):
     return tuple(weights)
 
 
+def missing_interval(nodes, data):
+    """Replace one None by t. Return (interval, separator coefficients).
+
+    Exactly one result is None. Each finite endpoint is (t, weights).
+    A None endpoint denotes infinity. Coefficients are in ascending order.
+    """
+    nodes = tuple(map(Q, nodes))
+    data = tuple(None if v is None else Q(v) for v in data)
+    if data.count(None) != 1:
+        raise ValueError("expected one missing moment")
+    j = data.index(None)
+
+    def solve(t):
+        return recover_weights(nodes, data[:j]+(t,)+data[j+1:])
+
+    def cardinal(i):
+        roots = nodes[:i]+nodes[i+1:]
+        scale = prod(nodes[i]-x for x in roots)
+        return tuple(Q(c)/scale for c in monic_product(roots))
+
+    base = solve(0)
+    slope = tuple(b-a for a, b in zip(base, solve(1)))
+    lower = upper = None
+    for i, (a, b) in enumerate(zip(base, slope)):
+        if not b:
+            if a < 0:
+                return None, cardinal(i)
+            continue
+        bound = (-a/b, i)
+        if b > 0:
+            lower = bound if lower is None else max(lower, bound)
+        else:
+            upper = bound if upper is None else min(upper, bound)
+    if lower and upper and lower[0] > upper[0]:
+        # Cancel the unknown coefficient with positive cardinal multipliers.
+        i, h = lower[1], upper[1]
+        return None, tuple(c/slope[i]-d/slope[h]
+                           for c, d in zip(cardinal(i), cardinal(h)))
+
+    def endpoint(bound):
+        if bound is None:
+            return None
+        t = bound[0]
+        return t, tuple(a+t*b for a, b in zip(base, slope))
+
+    return (endpoint(lower), endpoint(upper)), None
+
+
 def power_witnesses(p, data):
     """Return simultaneous lower/upper witnesses given moments 0 through d-1.
 
@@ -569,6 +617,42 @@ def verify_recovery():
     print(f"{count} signed inversions verified")
 
 
+def verify_missing():
+    count = 0
+    for p in range(1, 6):
+        nodes = (Q(0), Q(-1), Q(1), Q(3, 2), Q(-2))[:p]
+
+        def observe(weights, k):
+            return sum(w*x**k for w, x in zip(weights, nodes))
+
+        for weights in product((-1, 0, 1), repeat=p):
+            row = tuple(observe(weights, k) for k in range(p))
+            for j in range(p):
+                count += 1
+                interval, cert = missing_interval(nodes, row[:j]+(None,)+row[j+1:])
+                if cert is not None:
+                    assert interval is None and len(cert) == p and cert[j] == 0
+                    assert all(sum(c*x**k for k, c in enumerate(cert)) >= 0
+                               for x in nodes)
+                    assert sum(c*v for c, v in zip(cert, row)) < 0
+                    continue
+                # Independently compute cardinal coefficients by interpolation.
+                direction = []
+                for i, x in enumerate(nodes):
+                    roots = nodes[:i]+nodes[i+1:]
+                    direction.append(Q(monic_product(roots)[j])/prod(x-y for y in roots))
+                for sign, end in zip((-1, 1), interval):
+                    if end is None:
+                        assert all(sign*d >= 0 for d in direction)
+                        continue
+                    t, witness = end
+                    assert min(witness) >= 0
+                    assert all(observe(witness, k) == (t if k == j else row[k])
+                               for k in range(p))
+                    assert any(w == 0 and sign*d < 0 for w, d in zip(witness, direction))
+    print(f"{count} missing moment intervals or separators verified")
+
+
 def verify_full_grid():
     count = 0
     for p in range(1, 7):
@@ -882,4 +966,5 @@ if __name__ == "__main__":
     verify_separation()
     verify_recovery()
     verify_full_grid()
+    verify_missing()
     verify_recurrence()

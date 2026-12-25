@@ -925,3 +925,72 @@ theorem constrained_grid_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
     exact ⟨xs, rfl, hp, h⟩
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K]
+
+/-- Combine two mass vectors in the same node order. -/
+def mixMass (t : K) (xs ys : List (K × K)) :=
+  List.zipWith (fun x y => (x.1, (1-t)*x.2 + t*y.2)) xs ys
+
+theorem mixMass_spec (t : K) (xs ys : List (K × K))
+    (same : xs.map Prod.fst = ys.map Prod.fst) (f : K → K) :
+    (mixMass t xs ys).map Prod.fst = xs.map Prod.fst ∧
+    moment f (mixMass t xs ys) = (1-t)*moment f xs + t*moment f ys := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp [mixMass, moment] at * <;> grind
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at same
+    | cons y ys =>
+      simp only [List.map_cons, List.cons.injEq] at same
+      obtain ⟨nodes, mass⟩ := ih ys same.2
+      unfold mixMass at *
+      simp only [List.zipWith, List.map_cons, nodes, moment, mass, same.1]
+      grind
+
+/-- With any one observation omitted, the entire signed solution set is
+parametrized by the missing value, using just two inversions. -/
+theorem missing_moment_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
+    (j : Nat) (hj : j < rs.length) (P : List (K × K) → Prop) :
+    (∃ xs : List (K × K), xs.map Prod.fst = rs ∧ P xs ∧
+      ∀ k < rs.length, k ≠ j → m k = tower (fun _ => 1) k xs) ↔
+    ∃ t : K, P (mixMass t (recover rs (fun k => if k = j then 0 else m k))
+      (recover rs (fun k => if k = j then 1 else m k))) := by
+  let fill := fun (t : K) (k : Nat) => if k = j then t else m k
+  let line := fun t => mixMass t (recover rs (fill 0)) (recover rs (fill 1))
+  have spec (t : K) (k : Nat) (hk : k < rs.length) :
+      (line t).map Prod.fst = rs ∧ fill t k = tower (fun _ => 1) k (line t) := by
+    obtain ⟨nodes, mass⟩ := mixMass_spec t (recover rs (fill 0)) (recover rs (fill 1))
+      (by rw [recover_nodes, recover_nodes]) (fun x => 1 * x^k)
+    refine ⟨nodes.trans (recover_nodes _ _), ?_⟩
+    unfold line tower
+    rw [mass]
+    have a := recover_prefix rs (fill 0) hd k hk
+    have b := recover_prefix rs (fill 1) hd k hk
+    unfold tower at a b
+    rw [← a, ← b]
+    unfold fill
+    split <;> grind
+  change _ ↔ ∃ t, P (line t)
+  constructor
+  · rintro ⟨xs, nodes, hp, h⟩
+    let t := tower (fun _ => 1) j xs
+    refine ⟨t, ?_⟩
+    have unique (ys : List (K × K)) (hn : ys.map Prod.fst = rs)
+        (hm : ∀ k < rs.length, fill t k = tower (fun _ => 1) k ys) :
+        recover rs (fill t) = ys := by
+      rw [← hn] at hd hm ⊢
+      exact recover_unique ys _ hd (fun k hk => hm k (by simpa))
+    rw [← unique (line t) (spec t j hj).1 (fun k hk => (spec t k hk).2),
+      unique xs nodes (by
+        intro k hk
+        by_cases e : k = j
+        · simp [fill, e, t]
+        · simpa [fill, e] using h k hk e)]
+    exact hp
+  · rintro ⟨t, hp⟩
+    exact ⟨line t, (spec t j hj).1, hp, fun k hk ne => by
+      simpa [fill, ne] using (spec t k hk).2⟩
+
+end Goodman.MomentGap

@@ -636,3 +636,47 @@ Run `python moment_envelope.py` for 3276 additional cases on unsorted
 rational grids through six nodes, including zero. The sweep recovers each
 signed input, perturbs the final observation in both directions, and
 checks each separator and its sign reversal with `check_grid_separator`.
+
+## One missing observation on a specified grid
+
+Take p distinct nodes and observations of degrees 0 through p-1 with
+degree j missing. Lean's `missing_moment_test` reduces existence with
+any predicate P on the ordered mass list to existence of a scalar t.
+Recover u with the hole filled by 0 and v with it filled by 1. By
+`mixMass_spec`, the weights
+
+    w(t) = u + t (v-u)
+
+match the known data and give moment t at j. Conversely, insert the
+actual j-th moment of any solution and apply `recover_unique` to both
+lists. This argument works over a field without an order.
+
+For rational nonnegative weights, `missing_interval(nodes, data)` takes
+one None in the data. Write b = v-u. Each positive b_i gives a lower
+bound -u_i/b_i and each negative b_i an upper bound. Intersecting them
+gives sharp endpoints with witnesses, including coincident endpoints.
+For example, on (-1,0,1) with mass 1 and second moment 1/2 the weights
+are (1/4-t/2, 1/2, 1/4+t/2), so the first moment ranges from -1/2 to
+1/2. If mass is missing on a grid containing zero, arbitrary extra mass
+at zero explains the unbounded upper endpoint whenever feasible.
+
+To certify an empty interval let C_i be the cardinal polynomial equal
+to one at node i and zero at all others. Its integral is u_i + b_i t
+by signed recovery, so its degree-j coefficient is b_i. A fixed negative
+weight gives the separator C_i directly. Otherwise take an active lower
+index i and upper index h with lower bound L exceeding upper bound U.
+Then
+
+    C_i / b_i - C_h / b_h
+
+is nonnegative on the grid, has zero degree-j coefficient, and integrates
+to U-L < 0. If j = p-1 the leading terms cancel, leaving a polynomial
+of degree p-2 vanishing at all nodes except i and h. For interior holes
+the coefficient representation allows the highest degree to remain.
+Two inversions and at most two cardinal products cost O(p^2) rational
+operations and O(p) working space.
+
+The ordered interval and separator arguments are implemented in Python.
+`verify_missing` tests every hole for signed ternary masses through five
+nodes. It verifies finite endpoint sharpness by finding a zero mass
+whose cardinal coefficient forces it negative in the outward direction.

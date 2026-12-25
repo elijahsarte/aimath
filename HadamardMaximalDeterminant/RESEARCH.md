@@ -1119,6 +1119,53 @@ computational exclusion complements the single-cycle scan. It does
 not cover cycles connected by extra edges or arbitrary mixtures with
 other non-clique components.
 
+## Two cycles connected by a bridge
+
+Take two cycles of length at least four, add one edge between chosen
+roots, then replace every vertex by a nonempty clique. The bridge
+becomes a complete bipartite join of the two root cliques. Allow an
+arbitrary disjoint clique tail.
+
+For a shifted cycle matrix A with determinant a, let u be all ones
+and p the root indicator. Store three adjugate pairings
+
+    b = u' adj(A) u,    r = p' adj(A) p,    x = p' adj(A) u.
+
+Closing the path at a final block of size m gives r = m d and
+x = m(d-X-Y) before restoring the common power of 5, where d is
+the path determinant in the cycle recurrence and X,Y are its two
+scaled endpoint responses to ones. Bridge.closeRoot checks the
+elimination with either right hand side.
+
+Write c,f,s,y for the corresponding data of the second cycle C
+with root q. The off-diagonal block is p q'. Its Schur complement
+in C is C - (r/a) q q', so the determinant is h = ac-rs.
+For positive definite sides the joined matrix is positive definite
+exactly when h > 0. Indeed, at fixed root sums w,z the minimum
+quadratic form is a w^2/r + 2wz + c z^2/s by projection onto
+inv(A)p and inv(C)q. Bridge.square completes this square.
+
+For the inverse applied to ones, scale the solution by h. Its root
+sums satisfy a w = h x - r z and c z = h y - s w. Bridge.roots
+solves these equations and Bridge.response verifies that the full
+adjugate sum is
+
+    B = (h b + s x^2)/a + (h f + r y^2)/c - 2xy.
+
+The two quotients are the sums of the diagonal adjugate blocks.
+With tail pair (d,e) the score is (4h-B)d-he.
+
+tests/bridge.py fixes the root last, quotients the remaining path
+by reversal and sorts the sides by size then tuple. At order 14,
+marking every possible root of the unrooted cycle representatives
+recovers the same cases and direct elimination checks every score.
+At order 23 there are 8,938,721 positive definite shifted cases,
+579,130 above the record and three with square score above it.
+Direct determinants confirm all three and none admits a column
+under the joins.py tests. This computational exclusion leaves open
+longer connecting paths and multiple bridges. Lean checks the scalar
+identities, while the matrix reduction and enumeration remain outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -1137,6 +1184,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Joins.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Cycles.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MultiCycles.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Bridge.lean
+    python -B tests/bridge.py  # requires NumPy
     python -B tests/multi_cycles.py  # requires NumPy
     python -B tests/cycles.py  # requires NumPy
     python -B tests/joins.py  # requires NumPy

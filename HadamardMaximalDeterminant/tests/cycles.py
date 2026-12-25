@@ -16,6 +16,16 @@ def border(d, b, r, y, m):
     return h, v
 
 
+def extend_path(d, b, l, r, c, x, y, m):
+    path = border(d, b, r, y, m)
+    if path:
+        h, v = path
+        left, rem = divmod(h*l+m*c*c, d)
+        total, err = divmod(h*x-m*c*(d-y), d)
+        assert not (rem or err)
+        return h, v, left, m*d, -m*c, total, m*(d-y)
+
+
 def components(order):
     def extend(p, n, d, b, l, r, c, x, y):
         # Fix a largest block first. Compare rotations only at ties.
@@ -31,13 +41,9 @@ def components(order):
                     yield q, n-m, factor*a, factor*f
             if m == n:
                 continue
-            path = border(d, b, r, y, m)
+            path = extend_path(d, b, l, r, c, x, y, m)
             if path:
-                h, v = path
-                left, rem = divmod(h*l+m*c*c, d)
-                total, err = divmod(h*x-m*c*(d-y), d)
-                assert not (rem or err)
-                yield from extend(q, n-m, h, v, left, m*d, -m*c, total, m*(d-y))
+                yield from extend(q, n-m, *path)
 
     for a in range(1, order-2):
         yield from extend((a,), order-a, 5+a, a, a, a, a, a, a)

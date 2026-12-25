@@ -696,3 +696,69 @@ theorem minimum_root_separator (xs : List (R × R)) (f : R → R) (m : Nat → R
     exact root_separator xs f m other t hw hs neg (fun k hk => agree k (by omega))
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {R : Type} [CommRing R]
+
+private theorem tilted_zero (rs : List R) (x : R) (f : R → R)
+    (h : f x = 0 ∨ x ∈ rs) : tilted f rs x = 0 := by
+  induction rs generalizing f with
+  | nil => simpa [tilted] using h
+  | cons a rs ih =>
+    apply ih (fun y => f y * (a-y))
+    simp only [List.mem_cons] at h
+    grind
+
+/-- The grid polynomial annihilates every shifted moment window. -/
+theorem grid_recurrence (xs : List (R × R)) (rs : List R) (f : R → R)
+    (cover : ∀ z ∈ xs, z.1 ∈ rs) (n : Nat) :
+    rootValue (fun k => tower f (n+k) xs) rs = 0 := by
+  let g := fun x => f x * x^n
+  rw [rootValue_eq xs g _ rs (by
+    intro k _
+    unfold tower g
+    simp only [Lean.Grind.Semiring.pow_add, Lean.Grind.Semiring.mul_assoc])]
+  induction xs with
+  | nil => rfl
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at cover
+    rw [moment, tilted_zero rs x g (.inr cover.1), ih cover.2]
+    grind
+
+private theorem sign_cancel (n : Nat) (a : R) (h : (-1 : R)^n * a = 0) : a = 0 := by
+  induction n with
+  | zero => rw [Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.one_mul] at h; exact h
+  | succ n ih =>
+    rw [Lean.Grind.Semiring.pow_succ] at h
+    apply ih
+    grind
+
+/-- A finite list of observations extends a known prefix witness exactly
+when every complete shifted window satisfies the grid recurrence. -/
+theorem grid_extension (xs : List (R × R)) (rs : List R) (f : R → R)
+    (cover : ∀ z ∈ xs, z.1 ∈ rs) (m : Nat → R) (len : Nat)
+    (prefix_eq : ∀ k < rs.length, m k = tower f k xs) :
+    (∀ k < len, m k = tower f k xs) ↔
+    ∀ n, n + rs.length < len → rootValue (fun k => m (n+k)) rs = 0 := by
+  constructor
+  · intro agree n hn
+    have h := rootValue_difference (fun k => m (n+k))
+      (fun k => tower f (n+k) xs) rs (fun k hk => agree _ (by omega))
+    rw [grid_recurrence xs rs f cover n, agree _ hn] at h
+    grind
+  · intro rec_eq d
+    induction d using Nat.strongRecOn with
+    | ind d ih =>
+      intro hd
+      by_cases small : d < rs.length
+      · exact prefix_eq d small
+      let n := d - rs.length
+      have e : n + rs.length = d := by omega
+      have h := rootValue_difference (fun k => m (n+k))
+        (fun k => tower f (n+k) xs) rs (fun k hk => ih _ (by omega) (by omega))
+      rw [rec_eq n (by omega), grid_recurrence xs rs f cover n, e] at h
+      have := sign_cancel rs.length (m d - tower f d xs) (by grind)
+      grind
+
+end Goodman.MomentGap

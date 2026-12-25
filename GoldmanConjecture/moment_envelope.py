@@ -121,6 +121,14 @@ def power(weights, degree):
     return sum(w*j**(2*degree) for j, w in enumerate(weights, 1))
 
 
+def monic_product(nodes):
+    """Ascending coefficients of the product of x-a over nodes a."""
+    poly = [1]
+    for a in nodes:
+        poly = [u-a*v for u, v in zip([0]+poly, poly+[0])]
+    return poly
+
+
 def power_witnesses(p, data):
     """Return simultaneous lower/upper witnesses given moments 0 through d-1.
 
@@ -138,10 +146,7 @@ def power_witnesses(p, data):
                  for j in range(1, p+1) if j not in indices}
         if len(signs) > 1 or (signs and signs <= found.keys()):
             continue
-        # Coefficients in ascending order.
-        poly = [1]
-        for i in indices:
-            poly = [a-i*i*b for a, b in zip([0]+poly, poly+[0])]
+        poly = monic_product(i*i for i in indices)
         weights = [Q(0)]*p
         for i in indices:
             # Synthetic division by x-i^2 and Horner evaluation at i^2.
@@ -170,7 +175,11 @@ def check_separator(p, data, certificate):
     roots = tuple(map(Q, roots))
     if any(sign*prod(a-j*j for a in roots) < 0 for j in range(1, p+1)):
         return False
-    row = list(map(Q, data[:len(roots)+1]))
+    # Each zero root contributes -x, shifting the moment window.
+    shift = roots.count(0)
+    sign *= (-1)**shift
+    row = list(map(Q, data[shift:len(roots)+1]))
+    roots = tuple(a for a in roots if a)
     for a in roots:
         row = [a*x-y for x, y in zip(row, row[1:])]
     return sign*row[0] < 0
@@ -204,10 +213,25 @@ def certify_moments(p, data):
         raise ValueError("require a nonempty grid and mass")
     if data[0] < 0:
         return (1, ()), (Q(0),)*p
+    if len(data) >= p:
+        try:
+            (_, weights), _ = power_witnesses(p, data[:p])
+        except ValueError:
+            # A negative interpolated weight need not be the first obstruction.
+            pass
+        else:
+            nodes = tuple(i*i for i in range(1, p+1))
+            poly = monic_product(nodes)
+            for d in range(p, len(data)):
+                residual = sum(c*m for c, m in zip(poly, data[d-p:d+1]))
+                if residual:
+                    sign = (-1)**d * (-1 if residual > 0 else 1)
+                    return (sign, nodes + (0,)*(d-p)), weights
+            return None, weights
+
     witness = (data[0],) + (Q(0),)*(p-1)
-    for d in range(1, len(data)):
-        if d <= p:
-            pair = power_witnesses(p, data[:d])
+    for d in range(1, min(p, len(data))):
+        pair = power_witnesses(p, data[:d])
         for side, (indices, w) in zip((1, -1), pair):
             if side*(data[d]-power(w, d)) < 0:
                 roots = tuple(i*i for i in indices) + (0,)*(d-len(indices))
@@ -481,6 +505,21 @@ def verify_separation():
     print(f"{count} moment feasibility cases checked by elimination")
 
 
+def verify_recurrence():
+    # A facet search through all intermediate degrees is impractical here.
+    for p in (1, 2, 17, 32):
+        weights = tuple(Q(j % 3, j+1) for j in range(1, p+1))
+        data = tuple(power(weights, k) for k in range(p+65))
+        assert certify_moments(p, data) == (None, weights)
+        for d in (p, p+1, p+64):
+            for delta in (Q(-2, 7), Q(3, 11)):
+                bad = data[:d] + (data[d]+delta,) + data[d+1:]
+                result = certify_moments(p, bad)
+                assert result[1] == weights and len(result[0][1]) == d
+                assert check_moment_result(p, bad, result)
+    print("Full-grid extensions and first failures checked through p = 32")
+
+
 def verify_conditioning():
     count = 0
     for p in range(4, 9):
@@ -750,3 +789,4 @@ if __name__ == "__main__":
     verify_prefixes()
     verify_conditioning()
     verify_separation()
+    verify_recurrence()

@@ -554,3 +554,34 @@ leaves precisely (-1)^d times the discrepancy at d for any d roots.
 excludes every shorter signed root product. Grid nonnegativity of the
 chosen product is checked separately, as required by `root_separator`.
 Existence of the facet witnesses remains outside the formal proof.
+
+## Extending a full grid prefix
+
+Let G(x) = product over grid nodes a of (x-a), with ascending coefficients
+c_0,...,c_p and c_p = 1. For a candidate sequence m, form
+
+    E_n = sum_{j=0}^p c_j m_{n+j}.
+
+Every grid measure gives E_n = 0 by integrating x^n G(x). Conversely,
+given weights matching the first p entries, suppose the first nonzero
+residual occurs at n. Induction through the earlier windows gives agreement
+through degree n+p-1, since the newest entry has coefficient one. Thus E_n
+is exactly the observed minus predicted moment at degree n+p. Multiplying
+x^n G(x) by the opposite sign of E_n gives a minimum degree separator.
+The checker uses factors (a-x), so the stored sign also includes (-1)^(n+p).
+
+Lean proves both implications for any finite observation length in
+`grid_extension`, using `grid_recurrence` for necessity. The grid list may
+contain repeated nodes and the witness may have signed weights and an
+arbitrary density. Only the minimality argument needs positivity. The
+theorem assumes the initial matching witness. It does not prove inversion
+of the Vandermonde matrix or existence of the shorter facet witnesses.
+
+For L >= p entries, `certify_moments` first tries interpolation on all p
+nodes. With nonnegative weights this takes O(p^2 + p(L-p)) rational
+operations including the recurrence checks, ignoring operand bit lengths.
+Negative weights trigger the shorter prefix search because an earlier
+degree may already separate. For example, on three nodes the data (1,0,0)
+already violate the degree-one lower bound. Zero roots in a late certificate
+are checked by shifting the input window, independently of the solver's
+coefficient calculation.

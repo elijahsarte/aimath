@@ -422,6 +422,57 @@ rows in the two disjoint size-five blocks. The required total is -20.
 Lean proves the contradiction given these moments. The matrix reduction
 and the preceding enumeration remain outside Lean.
 
+## A shared clique of arbitrary size
+
+Replace the windmill hub by a clique of k rows, each adjacent to
+every petal row. Keep at least three nonempty petals and allow a
+disjoint tail. The new scan covers 2 <= k <= 20. Together with the
+single hub and two-petal calculations this covers all common-core
+clique families of this form.
+
+Use the rational weights and P,T,v,u,q from the windmill calculation.
+Write z for the hub sum and retain r=1-P. Eliminating the petals and
+tail in B=(G+J)/4 leaves 5I+rJ on the hub. Its eigenvalues are 5 on
+contrasts and h=5+kr on constants. Put D=h(4-P-T)-kr^2. The removed
+blocks have determinants A,C and weighted numerators b=AP,d=CT.
+The determinant lemma gives
+
+    det(G)/4^22 = 5^(k-1) A C D
+                = 5^(k-1) [(4H-kA-(5-k)b)C-Hd],  H=Ah.
+
+Indeed the all-ones vector reduces to r times the hub ones vector.
+A sign column s reduces to its hub entries minus v, with sum W=z-kv.
+Using the inverse (I-rJ/h)/5 on that residual gives
+
+    5 s' B^-1 s = 23-q-2zv+kv^2-rW^2/h,
+    one' B^-1 s = u+rW/h.
+
+Thus the necessary equation s' G^-1 s = 1 becomes
+
+    D [h(q-3)+10zv-5kv^2+rz^2] = 5(hu+rW)^2.
+
+Both sides scale by L^4 after clearing denominators as in sunflower.py.
+Column negation permits z >= 0. At zero the scan keeps both orientations.
+The 83,243 partition pairs give 3,871 above threshold and 30 squares.
+All 30 determinants are checked directly, as are bordered determinants
+for every root and a nonroot when available at each hub sum.
+
+For each side group equal-sized blocks together, keeping the hub
+separate. For groups U,V the sum over columns of their two group sums
+multiplied together equals the sum of G on U times V (Cartesian product).
+One candidate has no roots. Of the 29 with roots (123 profiles in all),
+28 violate an individual product range.
+
+The exception has k=3, p=(1,1,1), t=(10,1,1,1,1,1,1,1).
+Let x,y sum the three petals and seven isolated rows respectively.
+Within either group distinct rows have inner product -1, so their
+squared sums total m(24-m) for group size m. This requires 63+119=182.
+But each column has x^2+y^2 >= 10, giving at least 230. Sunflower.lean
+checks this implication by kernel reduction with L=30, scaled h=195
+and scaled D=9075, then proves the list contradiction. Python checks
+agreement of the two residuals on all exceptional profiles. The matrix
+reduction, Gram totals and general enumeration remain outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -433,6 +484,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/PathColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/OverlapColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Windmill.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Sunflower.lean
+    python -B tests/sunflower.py
     python -B tests/windmill.py
     python -B tests/overlap.py
     python -B tests/cliques.py

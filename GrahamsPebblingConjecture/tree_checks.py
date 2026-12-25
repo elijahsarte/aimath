@@ -85,12 +85,16 @@ def _mixed_lines(fibers, parents):
 
 def mixed_tail(fibers, parents):
     """Return first quota Q, slope S and offset B with threshold(q)=S*q+B for q>=Q."""
-    root = _mixed_lines(fibers, parents)[0]
+    start, slope, intercept = _tail_parameters(_mixed_lines(fibers, parents)[0])
+    return start + 1, slope, intercept + 1 - slope
+
+
+def _tail_parameters(root):
     slope, intercept, _ = max(root)
     # At budget k=q-1 the steepest line must dominate every competitor.
     start = max([0] + [(b - intercept + slope - a - 1) // (slope - a)
                        for a, b, _ in root if a < slope])
-    return start + 1, slope, intercept + 1 - slope
+    return start, slope, intercept
 
 
 def inverse_tail(fibers, parents):
@@ -113,6 +117,38 @@ def gain_extrema(fibers, parents, delta):
         minimum = (delta // period, mixed_certificate(fibers, parents, start)[0])
     high = mixed_inverse(fibers, parents, last_zero + delta)[0]
     return minimum, (high, last_zero)
+
+
+def gain_span(fibers, parents, lower, delta, target):
+    """First and last qualifying masses >= lower, possibly with gaps.
+
+    Return None for no hits and (first, None) for unbounded hits.
+    """
+    if min(lower, delta, target) < 0:
+        raise ValueError("nonnegative lower bound, increment and target required")
+    lines = _mixed_lines(fibers, parents)[0]
+    if target == 0:
+        return lower, None
+    r = target - 1
+
+    def cost(i):
+        return _best(lines, i)[0]
+
+    k = max(0, min((lower - b + a - 1) // a for a, b, _ in lines))
+    first = max(lower, cost(k+r) + 1 - delta)
+    if first > cost(k):
+        return None
+    hi, slope, _ = _tail_parameters(lines)
+    if r * slope < delta:
+        return first, None
+    # The first budget dominated by the steepest line already fails.
+    while hi - k > 1:
+        mid = (hi + k) // 2
+        if cost(mid+r) < cost(mid) + delta:
+            k = mid
+        else:
+            hi = mid
+    return first, cost(k)
 
 
 def gain_count(fibers, parents, stop, delta, target):
@@ -295,6 +331,14 @@ def check_inverse_tail():
             assert max(failures, default=-1) + 1 == start
             for delta in range(2 * period + 1):
                 gains = [b - a for a, b in zip(table, table[delta:])]
+                for target in range(max(gains)+2):
+                    hits = [i for i, g in enumerate(gains) if g >= target]
+                    repeats = any(i >= start for i in hits)
+                    for lower in {0, start // 2, start}:
+                        first = next((i for i in hits if i >= lower), None)
+                        expected = None if first is None else (
+                            first, None if repeats else hits[-1])
+                        assert gain_span(fibers, parents, lower, delta, target) == expected
                 for stop in (len(gains), len(gains)//2):
                     for target in range(max(gains)+2):
                         expected = sum(g >= target for g in gains[:stop])
@@ -402,6 +446,9 @@ def check():
 
 if __name__ == "__main__":
     huge = 10**100
+    wide = [((2*huge+2,), 1)]
+    assert gain_span(wide, (), 0, 3, 2) == (2*huge+3, 4*huge+1)
+    assert gain_span(wide, (), 4*huge+2, 3, 2) is None
     # Single source of width one has G(m) = floor(m/2).
     assert gain_count([((), 1)], (), huge, huge+1, huge//2+1) == huge//2
     check_inverse_tail()

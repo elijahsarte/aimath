@@ -1914,3 +1914,92 @@ theorem gain_tally (t : T) (n d r K : Nat) :
       omega
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+def Hits (t : T) (d r m : Nat) : Prop :=
+  guarantee t m + r < guarantee t (m+d)
+
+theorem hits_iff (t : T) (d r m : Nat) :
+    Hits t d r m ↔ cost t (guarantee t m + r) < m+d := by
+  unfold Hits
+  have := guarantee_le t (m+d) (guarantee t m + r)
+  omega
+
+/-- A failed budget window excludes every mass beyond its endpoint. -/
+theorem no_later_hit (t : T) (d r k m : Nat)
+    (fail : cost t k + d ≤ cost t (k+r)) (later : k ≤ guarantee t m) :
+    ¬ Hits t d r m := by
+  rw [hits_iff]
+  have := interval_compare t k (guarantee t m) r later
+  have := (guarantee_le t m (guarantee t m)).mp (Nat.le_refl _)
+  omega
+
+theorem endpoint_hit (t : T) (d r k : Nat)
+    (win : cost t (k+r) < cost t k + d) : Hits t d r (cost t k) := by
+  rw [hits_iff]
+  have h := (guarantee_le t (cost t k) k).mpr (Nat.le_refl _)
+  exact Nat.lt_of_le_of_lt (mono t (Nat.add_le_add_right h r)) win
+
+/-- Exact successor query, including the case of an empty suffix. -/
+theorem next_hit (t : T) (d r n k : Nat) (hk : guarantee t n = k) :
+    (∃ m, n ≤ m ∧ Hits t d r m) ↔
+      cost t (k+r) < cost t k + d ∧
+      Hits t d r (max n (cost t (k+r) + 1 - d)) ∧
+      ∀ m, n ≤ m → Hits t d r m → max n (cost t (k+r) + 1 - d) ≤ m := by
+  have later (m : Nat) (h : n ≤ m) : k ≤ guarantee t m := by
+    have a := guarantee_le t n (guarantee t m)
+    have b := (guarantee_le t m (guarantee t m)).mp (Nat.le_refl _)
+    omega
+  constructor
+  · rintro ⟨m, hn, hm⟩
+    have win : cost t (k+r) < cost t k + d := by
+      exact Nat.lt_of_not_ge (fun h => no_later_hit t d r k m h (later m hn) hm)
+    refine ⟨win, ?_, ?_⟩
+    · let x := max n (cost t (k+r) + 1 - d)
+      have a := (guarantee_le t n k).mp (by omega)
+      have b : guarantee t x ≤ k := (guarantee_le t x k).mpr (by unfold x; omega)
+      have c := mono t (Nat.add_le_add_right b r)
+      change Hits t d r x
+      rw [hits_iff]
+      have : cost t (k+r) < x+d := by unfold x; omega
+      omega
+    · intro j hj hit
+      rw [hits_iff] at hit
+      have := mono t (Nat.add_le_add_right (later j hj) r)
+      omega
+  · rintro ⟨_, h, _⟩
+    exact ⟨_, Nat.le_max_left _ _, h⟩
+
+theorem last_hit (t : T) (d r k : Nat)
+    (win : cost t (k+r) < cost t k + d)
+    (fail : cost t (k+1) + d ≤ cost t (k+1+r)) :
+    Hits t d r (cost t k) ∧ ∀ m, Hits t d r m → m ≤ cost t k := by
+  refine ⟨endpoint_hit t d r k win, ?_⟩
+  intro m hm
+  have h : ¬ k+1 ≤ guarantee t m := fun a => no_later_hit t d r _ m fail a hm
+  exact (guarantee_le t m k).mp (by omega)
+
+theorem unbounded_hits (t : T) (K d r : Nat)
+    (tail : ∀ k, K ≤ k → cost t (k+1) = cost t k + slope t) :
+    (∀ n, ∃ m, n ≤ m ∧ Hits t d r m) ↔ r * slope t < d := by
+  constructor
+  · intro h
+    obtain ⟨m, hm, hit⟩ := h (cost t K + 1)
+    have line : cost t (K+r) = cost t K + r * slope t := by
+      clear hit h
+      induction r with
+      | zero => simp
+      | succ r ih =>
+        rw [← Nat.add_assoc K r 1, tail (K+r) (by omega), ih, Nat.succ_mul,
+            Nat.add_assoc]
+    have := guarantee_le t m K
+    exact Nat.lt_of_not_ge (fun bad =>
+      no_later_hit t d r K m (by omega) (by omega) hit)
+  · intro h n
+    let k := guarantee t n
+    have a := window_bound t k r
+    exact ⟨cost t k, (guarantee_le t n k).mp (Nat.le_refl _),
+      endpoint_hit t d r k (by omega)⟩
+
+end Pebbling.Layer.Mixed

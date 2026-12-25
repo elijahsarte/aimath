@@ -680,3 +680,34 @@ envelope evaluation and search are tested in Python.
 For the two-fiber example with N = 50 and d = 8 the counts for
 targets 0 through 3 are 50, 33, 14, 0. Taking adjacent differences
 gives 17 masses with no gain, 19 with gain one and 14 with gain two.
+
+## First and last masses achieving a gain
+
+For a positive target r+1 and a lower bound n, put k = G(n).
+The least qualifying mass at or above n, if one exists, is
+
+    x = max(n, C(k+r)+1-d).
+
+It exists exactly when x <= C(k). Indeed G stays equal to k
+from n through C(k), where the shifted mass must exceed C(k+r).
+Every later plateau has a weakly larger window C(j+r)-C(j)
+by interval_compare. Thus failure at the current endpoint rules
+out the entire suffix. Conversely even a successful endpoint
+can be followed by a gap when G increases.
+
+With eventual slope S, hits occur arbitrarily far out exactly
+when r*S < d. The window bound gives a successful endpoint
+above any lower bound in this case. Otherwise the first affine
+tail budget K already fails, including at equality. Binary search
+between k and K finds adjacent winning and losing budgets j,j+1.
+The last hit is C(j). Mixed.next_hit, last_hit and unbounded_hits
+prove these claims in Lean. The Python implementation gain_span
+uses O(L) arithmetic operations after building L root lines for
+an empty or unbounded answer and O(L log(K+2)) for a finite span.
+
+For a single fiber of source width one and one layer of width
+2H+2 (H positive), C(k) = max(4k+3, 2k+2H+3). With d=3 and
+target two, exactly the endpoints of budgets 0 through H-1 win.
+The first is 2H+3 and the last is 4H+1. The regression uses
+H = 10^100. Small tests instead enumerate gains through a full
+period beyond inverse onset to distinguish finite and recurring hits.

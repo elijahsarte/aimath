@@ -33,8 +33,8 @@ def evaluate(groups, k):
                        for d, points in groups.items() for p, l in points))
 
 
-def deficits(points, fastest):
-    """Minimum diagonal shifts for two frontiers in prune order."""
+def crossings(points, fastest):
+    """Adjacent candidates for the minimum signed diagonal shift."""
     i = 0
     for p, loss in points:
         # p-q increases along fastest, loss-v decreases. The crossing
@@ -44,8 +44,36 @@ def deficits(points, fastest):
             if p - q >= loss - v:
                 break
             i += 1
-        yield min(max(0, p - q, loss - v)
-                  for q, v in fastest[max(0, i-1):i+1])
+        yield [(p - q, loss - v) for q, v in fastest[max(0, i-1):i+1]]
+
+
+def deficits(points, fastest):
+    """Minimum diagonal shifts for two frontiers in prune order."""
+    for candidates in crossings(points, fastest):
+        yield min(max(0, x, y) for x, y in candidates)
+
+
+def lifetimes(groups):
+    """Map (step, sent, loss) to nonempty [start, stop), None for infinity."""
+    result = {}
+    for d, points in groups.items():
+        starts = [0] * len(points)
+        stops = [None] * len(points)
+        for e, rivals in groups.items():
+            if e > d:
+                for i, need in enumerate(deficits(points, rivals)):
+                    end = (need + e - d - 1) // (e - d)
+                    if stops[i] is None or end < stops[i]:
+                        stops[i] = end
+            elif e < d:
+                for i, candidates in enumerate(crossings(points, rivals)):
+                    # Strict domination excludes an exact tie in both coordinates.
+                    margin = max(min(-x, -y) - (x == y) for x, y in candidates)
+                    starts[i] = max(starts[i], margin // (d - e) + 1)
+        for (p, loss), lo, hi in zip(points, starts, stops):
+            if hi is None or lo < hi:
+                result[d, p, loss] = lo, hi
+    return result
 
 
 def obstruction(groups, k):
@@ -81,6 +109,20 @@ def shift(points, delta):
 if __name__ == "__main__":
     from itertools import combinations
 
+    def check_owners(groups, spans, k):
+        owners = {}
+        for d in sorted(groups):
+            for p, loss in groups[d]:
+                owners[p+d*k, loss+d*k] = (d, p, loss)
+        expected = {owners[point] for point in prune(owners)}
+        actual = {ray for ray, (lo, hi) in spans.items()
+                  if lo <= k and (hi is None or k < hi)}
+        assert actual == expected, (groups, k, spans, expected)
+
+    ties = {2: ((6, 6),), 4: ((4, 4),), 6: ((0, 0),)}
+    assert lifetimes(ties) == {
+        (2, 6, 6): (0, 1), (4, 4, 4): (1, 2), (6, 0, 0): (2, None)}
+
     chains = [tuple(zip(reversed(xs), ys))
               for n in range(1, 6)
               for xs in combinations(range(5), n)
@@ -89,14 +131,22 @@ if __name__ == "__main__":
         assert list(deficits(points, fastest)) == [
             min(max(0, p-q, loss-v) for q, v in fastest)
             for p, loss in points]
+        groups = {2: points, 4: fastest}
+        spans = lifetimes(groups)
+        for k in range(4):
+            check_owners(groups, spans, k)
 
     profiles = [((), 1), ((5,), 2), ((1, 9), 1), ((13, 2), 3)]
     count = 0
     for size in range(5):
         for donors in product(profiles, repeat=size):
             groups = compile_rays(donors)
+            spans = lifetimes(groups)
             start, step, stable = stabilization(groups)
+            assert max((hi for _, hi in spans.values() if hi is not None),
+                       default=0) == start
             for k in range(start + 3):
+                check_owners(groups, spans, k)
                 expected = tuple(prune(exhaustive(donors, k).items()))
                 assert evaluate(groups, k) == expected, (donors, k)
                 witness = obstruction(groups, k)
@@ -116,6 +166,8 @@ if __name__ == "__main__":
     donors = [((2 * huge + 3,), 1)]
     start, step, stable = stabilization(compile_rays(donors))
     assert (start, step) == (huge + 1, 4)
+    assert lifetimes(compile_rays(donors)) == {
+        (2, 1, 2*huge+5): (0, start), (4, 3, 4): (0, None)}
     assert obstruction(compile_rays(donors), huge) == (2*huge+1, 4*huge+5)
     assert shift(pooled(donors, start - 1), step) != stable
     assert pooled(donors, start + huge) == shift(stable, step * huge)

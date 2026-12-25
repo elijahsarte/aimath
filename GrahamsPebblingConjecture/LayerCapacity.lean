@@ -2841,3 +2841,73 @@ theorem cutoff_iff_jump (ds : Profiles) (k r : Nat) :
     rwa [he]
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+def BudgetRay.covers (b a : BudgetRay) (k : Nat) : Prop :=
+  a.sent+a.step*k ≤ b.sent+b.step*k ∧ a.loss+a.step*k ≤ b.loss+b.step*k
+
+/-- Pareto maximal, with coincident endpoints assigned to the fastest ray. -/
+def owns (ds : Profiles) (a : BudgetRay) (k : Nat) : Prop :=
+  a ∈ rays ds ∧ ∀ b ∈ rays ds, b.covers a k → a.covers b k ∧ b.step ≤ a.step
+
+/-- Escape a slower ray by passing either coordinate or matching both. -/
+def releaseAt (b a : BudgetRay) :=
+  min (catchUp b a) (min
+    (catchUp ⟨b.sent+1,0,b.step⟩ a)
+    (catchUp ⟨0,b.loss+1,b.step⟩ a))
+
+theorem releaseAt_le (b a : BudgetRay) (k : Nat) (h : b.step < a.step) :
+    releaseAt b a ≤ k ↔ ¬ (b.covers a k ∧ ¬ a.covers b k) := by
+  have m (x y : Nat) : min x y ≤ k ↔ x ≤ k ∨ y ≤ k := by omega
+  unfold releaseAt
+  rw [m, m, catchUp_le b a k h, catchUp_le ⟨b.sent+1,0,b.step⟩ a k h,
+    catchUp_le ⟨0,b.loss+1,b.step⟩ a k h]
+  have := Nat.mul_le_mul_right k (Nat.le_of_lt h)
+  simp only [BudgetRay.covers]
+  omega
+
+/-- Slower competitors impose inclusive starts, faster ones exclusive ends. -/
+theorem owns_iff (ds : Profiles) (a : BudgetRay) (k : Nat) :
+    owns ds a k ↔ a ∈ rays ds ∧
+      (∀ b ∈ rays ds, b.step = a.step → b.covers a 0 → a.covers b 0) ∧
+      (∀ b ∈ rays ds, b.step < a.step → releaseAt b a ≤ k) ∧
+      (∀ b ∈ rays ds, a.step < b.step → k < catchUp a b) := by
+  constructor
+  · rintro ⟨ha,H⟩
+    refine ⟨ha, ?_, ?_, ?_⟩
+    · intro b hb e c
+      specialize H b hb
+      simp [BudgetRay.covers,e] at H c ⊢
+      grind
+    · intro b hb lt
+      apply (releaseAt_le b a k lt).mpr
+      intro bad
+      exact bad.2 (H b hb bad.1).1
+    · intro b hb lt
+      apply Nat.lt_of_not_ge
+      intro h
+      exact Nat.not_le_of_gt lt (H b hb ((catchUp_le a b k lt).mp h)).2
+  · rintro ⟨ha,E,S,F⟩
+    refine ⟨ha, ?_⟩
+    intro b hb c
+    have le : b.step ≤ a.step := by
+      apply Nat.le_of_not_gt
+      intro lt
+      exact Nat.not_le_of_gt (F b hb lt) ((catchUp_le a b k lt).mpr c)
+    refine ⟨?_,le⟩
+    by_cases e : b.step = a.step
+    · specialize E b hb e
+      simp [BudgetRay.covers,e] at E c ⊢
+      grind
+    · have lt : b.step < a.step := by omega
+      exact Classical.byContradiction fun n => (releaseAt_le b a k lt).mp (S b hb lt) ⟨c,n⟩
+
+theorem owns_interval {ds : Profiles} {a : BudgetRay} {i j k : Nat}
+    (hi : owns ds a i) (hk : owns ds a k) (ij : i ≤ j) (jk : j ≤ k) :
+    owns ds a j := by
+  rw [owns_iff] at hi hk ⊢
+  exact ⟨hi.1, hi.2.1, fun b hb lt => Nat.le_trans (hi.2.2.1 b hb lt) ij,
+    fun b hb lt => Nat.lt_of_le_of_lt jk (hk.2.2.2 b hb lt)⟩
+
+end Pebbling.Layer

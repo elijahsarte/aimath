@@ -2445,3 +2445,48 @@ same maximum for both points. Frontier sizes can still grow with the
 pool. The algorithm never scans up to K. For one row of width 2N+3
 and source size one, the rays start at (1,2N+5) and (3,4) with slopes
 2 and 4. Their loss gap forces K = N+1, tested with N = 10^100.
+
+## Frontier membership before stabilization
+
+A ray owns its endpoint at budget k if the endpoint is Pareto maximal
+and no faster ray has the same endpoint. Every frontier point has an
+owner by finiteness. Equal slopes at the same point give identical
+rays. Lean proves the exact membership test in owns_iff and the
+no-return property in owns_interval. Thus each distinct ray contributes
+on one possibly empty integer interval. With R retained rays there
+are at most 2R starts and stops, even for arbitrarily large widths.
+
+For ray (d,p,l) and rival (e,q,v), write x = p-q and y = l-v.
+First prune within each slope. For e > d the rival takes over at
+
+    ceil(max(0,x,y) / (e-d)).
+
+Use the earliest such budget as the exclusive stop, or infinity.
+For e < d the rival still blocks the ray precisely when
+
+    (d-e) k <= min(-x,-y) - [x = y].
+
+The correction excludes equality in both coordinates. Equivalently,
+releaseAt takes the first time the candidate matches or exceeds both
+coordinates or strictly exceeds either one. Take the largest release
+time over slower rivals and zero as the inclusive start. In the
+synthetic example with (d,p,l) equal to (2,6,6), (4,4,4), (6,0,0),
+the middle ray owns only budget one. Both changes occur at exact ties.
+
+In ray_checks.py, lifetimes compares whole slope groups by the same
+crossing scan as deficits. For slower rivals maximize the corrected
+margin above. Before the crossing the uncorrected margin increases
+strictly, and after it decreases strictly. At equality subtracting
+one cannot put that candidate below either neighbor because all
+coordinates are integers. The two crossing candidates still suffice.
+With s slopes, the scans therefore cost O(sR) integer operations
+and O(R) storage after compilation. The largest finite stop (default
+zero) recovers the translation cutoff since fastest coverage fails
+exactly when some slower ray owns a frontier point.
+
+The Python tests independently form endpoint sets, retain the fastest
+owner at each coincidence and prune by coordinates. On the five-by-five
+grid with slopes two and four, budgets zero through three cover every
+transition because the relative displacement at three exceeds four.
+The scan optimization and owner enumeration are checked in Python.
+The Lean interval proof uses the raw ray list.

@@ -1276,12 +1276,43 @@ translation from boards to tokens and the connection to the Boolean
 masks in ExitQuota.lean remain paper arguments. The theorem concerns
 inward routing only.
 
-The standard-library Python solver uses Edmonds' blossom algorithm and
-returns destinations in far-pair order. Its cubic time bound is in the
-expanded token count after graph construction, so large binary-encoded
-piles can be expensive. The checks compare with brute force on every
+## Exact compression for binary pile sizes
+
+For a far pile with n pairs and d distinct exits, d positive, set
+
+    k = max(0, floor((n + 1 - d)/2))
+    r = n - 2k
+
+Keep r tokens and add k to the final output. This leaves at most d
+tokens per pile. For n at least d the remainder is d or d-1 according
+to parity.
+
+Fix all other destinations. While more than d tokens remain, some exit
+receives at least two from this pile. Removing two there costs exactly
+one delivery regardless of the background stock. Before the last removal
+there are r+2 > d tokens whenever k is positive. Conversely, restore
+all 2k arrivals at any one allowed exit to gain exactly k. Thus the
+optimum shifts by k for every fixed background. Maximizing over the other
+destinations preserves the shift, so the reductions compose even for
+overlapping masks. BatchCompression.lean proves the single-pile quota
+equivalence and cutoff. Composition across piles is a paper argument.
+
+The bound is sharp for this rule. Give each of d exits one pebble and
+take n = d, with d at least two. Sending one to each delivers d.
+Keeping d-2 and crediting one delivers at most d-1.
+
+The standard-library solver compressed_route returns destination counts
+per pile. Its blossom search takes cubic time in at most the sum of
+distinct exit counts per pile plus the number of odd middle piles,
+after graph construction. Arithmetic on pile sizes still depends on bit
+length. Only the compatibility wrapper optimal_route expands the schedule.
+Two-pile checks enumerate destination multisets and replay the expanded
+certificates. A separate 101-digit case checks the compact certificate.
+
+The matching checks compare with brute force on every
 six-vertex simple graph and every multiset of up to four nonempty masks
 on three exits for every starting parity pattern.
 
+    lean BatchCompression.lean
     lean TokenMatching.lean
     python -B token_matching_checks.py

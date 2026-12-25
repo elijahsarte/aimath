@@ -1,6 +1,6 @@
 """Exact inward pebbling via maximum cardinality matching. Standard library only."""
 
-from collections import deque
+from collections import Counter, deque
 from itertools import combinations, combinations_with_replacement, product
 
 from exit_quota_checks import replay, route
@@ -65,14 +65,22 @@ def maximum_matching(adj):
     return mate
 
 
-def optimal_route(mid, far, exits):
-    """Return maximum middle output and a replayable destination per far pair."""
-    masks = []
+def compressed_route(mid, far, exits):
+    """Return optimal output and a destination Counter per far pile."""
+    if any(x < 0 for x in mid):
+        raise ValueError("negative middle pile")
+    masks, batches = [], []
+    bonus = 0
     for x, edge in zip(far, exits, strict=True):
         mask = frozenset(edge)
-        if not mask or not mask.issubset(range(len(mid))):
-            raise ValueError("each far vertex needs valid middle exits")
-        masks.extend([mask] * (x // 2))
+        if x < 0 or not mask or not mask.issubset(range(len(mid))):
+            raise ValueError("invalid far pile or exits")
+        n = x // 2
+        removed = max(0, (n - len(mask) + 1) // 2)
+        keep = n - 2 * removed
+        batches.append((len(masks), keep, removed, min(mask)))
+        masks.extend([mask] * keep)
+        bonus += removed
     count = len(masks)
     masks.extend(frozenset([i]) for i, x in enumerate(mid) if x % 2)
     adj = [[] for _ in masks]
@@ -83,7 +91,42 @@ def optimal_route(mid, far, exits):
     mate = maximum_matching(adj)
     schedule = [min(masks[i] & masks[j]) if j >= 0 else min(masks[i])
                 for i, j in enumerate(mate[:count])]
-    return sum(x // 2 for x in mid) + sum(i < j for i, j in enumerate(mate)), schedule
+    plans = []
+    for start, keep, removed, dest in batches:
+        plan = Counter(schedule[start:start + keep])
+        if removed:
+            plan[dest] += 2 * removed
+        plans.append(plan)
+    score = bonus + sum(x // 2 for x in mid) + sum(i < j for i, j in enumerate(mate))
+    return score, plans
+
+
+def optimal_route(mid, far, exits):
+    """Expand the compressed certificate for callers expecting one exit per pair."""
+    score, plans = compressed_route(mid, far, exits)
+    return score, [v for plan in plans for v in plan.elements()]
+
+
+def check_batches():
+    edges = [(0,), (0, 1), (1, 2), (0, 1, 2)]
+    tested = 0
+    for a, b in product(edges, repeat=2):
+        for n, m in product(range(7), repeat=2):
+            # Enumerate destination multisets independently of compression.
+            choices = product(combinations_with_replacement(a, n),
+                              combinations_with_replacement(b, m))
+            arrivals = {tuple((x + y).count(i) for i in range(3)) for x, y in choices}
+            for mid in product((2, 3), repeat=3):
+                far = (2*n+1, 2*m)
+                score, path = optimal_route(mid, far, (a, b))
+                assert replay(mid, far, (a, b), path) == score
+                assert score == max(sum((u+v)//2 for u, v in zip(mid, row))
+                                    for row in arrivals)
+                tested += 1
+    big = 10**100
+    score, plans = compressed_route((1, 1), (4*big,), ((0, 1),))
+    assert score == big + 1 and plans == [Counter({0: 2*big-1, 1: 1})]
+    print(tested, "two-pile compression checks and a 101-digit pile")
 
 
 def check_matching():
@@ -126,3 +169,4 @@ def check_routes():
 if __name__ == "__main__":
     check_matching()
     check_routes()
+    check_batches()

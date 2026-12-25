@@ -1161,3 +1161,56 @@ interior coordinates would admit a nonzero balanced displacement in
 both directions. This oracle checks 3375 three-mode support problems
 and, combined with moment vertices, both orientations of the radius
 on the signed grids in verify_modes.
+
+### Several simultaneous conservation equations
+
+Pass rows with `mode_radius(..., balances=rows)`. The optional single
+`balance` adds one more equation. Row reduction discards dependencies.
+For a mode response v and remaining matrix A of rank k, the required
+unit support is
+
+    max {v.t : A t = 0, |t_j| <= 1} = min_c ||v - A^T c||_1.
+
+Indeed every residual gives an upper bound by pairing with t. Equality
+holds if t matches the sign at each nonzero residual coordinate.
+Lean's `constrained_mode_iff` proves that such a pair gives the exact
+robustness test for each direction, using the negative scaled witness
+for necessity. The existence argument below is separate from Lean.
+
+For k >= 2 try each invertible k-column subset I in increasing index
+order within the subset. Write D = A_I^{-1} A. Interpolate on I,
+giving residuals r_j = v_j - sum_i v_{I_i} D_{ij}. Set exterior t_j
+to their signs. Break zeros by using v_j + epsilon^(j+1) throughout
+the interpolation and taking the first nonzero coefficient. Solve
+t_I = -D_out t_out. Accept if all entries have magnitude at most one.
+This costs at most binomial(m,k) basis trials for m modes, without
+enumerating exterior sign patterns. Rank one retains the median method.
+
+To prove termination choose epsilon positive and small enough to
+realize all these signs simultaneously. Each exterior polynomial has
+a unique term epsilon^(j+1), so none vanishes. The perturbed dual
+minimum exists by coercivity since A has full row rank. Choose a
+minimizer maximizing the rank of columns with zero residual. If this
+rank is below k, move in a nonzero direction orthogonal to these
+columns. The objective is locally affine and hence constant until
+another residual vanishes. Full rank ensures a crossing in at least
+one direction, increasing the rank, a contradiction. Thus some basis
+I is tight and every exterior residual is nonzero.
+
+Use the basis residuals z as free local dual coordinates. The objective
+change near zero is exactly
+
+    ||z||_1 + z . (D_out t_out).
+
+Testing both signs of each coordinate gives the required box bounds
+on t_I. Removing the perturbation preserves signs wherever the original
+residual was nonzero. Thus the returned witness attains the original
+bound even in degenerate cases.
+
+For example, fix mass one on (1,4) with payoff (0,5) and mode response
+(0,0,3) for moving mass to 4. Impose 2t_1+t_3 = 3t_2-t_3 = 0.
+The critical radius is 5/3 with error (5/6,-5/9,-5/3), tying both
+nodes. Adding t_3 = 0 makes the radius infinite. `verify_sections`
+checks both orientations with a redundant row and compares 1875
+support evaluations with independent vertex enumeration using
+nonnegative variables 1+t and 1-t.

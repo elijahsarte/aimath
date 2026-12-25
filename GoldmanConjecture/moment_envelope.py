@@ -1594,7 +1594,56 @@ def _balanced_support(response, balance):
     return sum(map(abs, residual)), tuple(signs)
 
 
-def _sharp_response(nodes, data, payoff, result, upper, modes, balance=None):
+def _reduce_balances(rows, columns):
+    """Return independent equations with identity on the pivot columns."""
+    rows = list(rows)
+    rank = 0
+    for j in columns:
+        k = next((i for i in range(rank, len(rows)) if rows[i][j]), None)
+        if k is None:
+            continue
+        rows[rank], rows[k] = rows[k], rows[rank]
+        pivot = tuple(x/rows[rank][j] for x in rows[rank])
+        for i, row in enumerate(rows):
+            if i != rank and row[j]:
+                rows[i] = tuple(x-row[j]*y for x, y in zip(row, pivot))
+        rows[rank] = pivot
+        rank += 1
+    return rows[:rank]
+
+
+def _section_support(response, rows):
+    """Exact box support for independent balance rows, with primal witness."""
+    if not rows:
+        return sum(map(abs, response)), tuple((v > 0)-(v < 0) for v in response)
+    if len(rows) == 1:
+        return _balanced_support(response, rows[0])
+    indices = range(len(response))
+    for basis in combinations(indices, len(rows)):
+        reduced = _reduce_balances(rows, basis)
+        if len(reduced) != len(rows):
+            continue
+        t = [Q(0)]*len(response)
+        value = Q(0)
+        for j in indices:
+            if j in basis:
+                continue
+            v = response[j]-sum(response[i]*row[j]
+                                for i, row in zip(basis, reduced))
+            value += abs(v)
+            if not v:
+                # First nonzero coefficient after adding epsilon^(i+1).
+                v = next((-row[j] for i, row in zip(basis, reduced)
+                          if i < j and row[j]), Q(1))
+            t[j] = (v > 0)-(v < 0)
+        for i, row in zip(basis, reduced):
+            t[i] = -sum(x*y for x, y in zip(row, t))
+        if max(map(abs, t)) <= 1:
+            return value, tuple(t)
+    raise AssertionError("no primal-dual basis")
+
+
+def _sharp_response(nodes, data, payoff, result, upper, modes, rows=()):
     """Maximize response norm per unit loss, ignoring invisible directions."""
     nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
     data = tuple(None if v is None else Q(v) for v in data)
@@ -1615,8 +1664,7 @@ def _sharp_response(nodes, data, payoff, result, upper, modes, balance=None):
             cost = -cost
         assert cost >= 0
         response = _response(modes, direction)
-        length = (sum(map(abs, response)) if balance is None
-                  else _balanced_support(response, balance)[0])
+        length = _section_support(response, rows)[0]
         if length > best*cost:
             witness = tuple(w+step*v for w, v in zip(u, direction))
             if not cost:
@@ -1639,10 +1687,11 @@ def payoff_radius(nodes, data, payoff, result, *, upper=False):
     return r, tuple(scale*((a > b)-(a < b)) for a, b in zip(w, u)), w
 
 
-def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None):
+def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None,
+                balances=()):
     """Sharp coefficient radius, boundary coefficients and tying competitor.
 
-    Optional balance requires dot(balance, e) = 0.
+    Each row in balances and the optional balance must annihilate e.
     Row j adds e[j]*modes[j] to the payoff. None triples mean every
     coefficient vector preserves optimality, possibly with persistent ties.
     """
@@ -1650,21 +1699,21 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
     modes = tuple(tuple(map(Q, row)) for row in modes)
     if any(len(row) != len(nodes) for row in modes):
         raise ValueError("each mode must have one entry per node")
+    rows = [tuple(map(Q, row)) for row in balances]
     if balance is not None:
-        balance = tuple(map(Q, balance))
-        if len(balance) != len(modes):
-            raise ValueError("need one balance coefficient per mode")
-    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, balance)
+        rows.append(tuple(map(Q, balance)))
+    if any(len(row) != len(modes) for row in rows):
+        raise ValueError("need one balance coefficient per mode")
+    rows = _reduce_balances(rows, range(len(modes)))
+    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, rows)
     if C == 0:
         return None, None, None
     u = result[0][int(upper)][-1]
     response = _response(modes, tuple(a-b for a, b in zip(w, u)))
     r = Q(0) if C is None else 1/C
     scale = r if upper else -r
-    if balance is not None:
-        _, signs = _balanced_support(response, balance)
-        return r, tuple(scale*t for t in signs), w
-    return r, tuple(scale*((v > 0)-(v < 0)) for v in response), w
+    _, signs = _section_support(response, rows)
+    return r, tuple(scale*t for t in signs), w
 
 
 def _slice_vertices(balance):
@@ -1679,6 +1728,35 @@ def _slice_vertices(balance):
                 c[i] = -Q(sum(x*y for x, y in zip(c, balance)), a)
                 if abs(c[i]) <= 1:
                     yield tuple(c)
+
+
+def verify_sections():
+    # Enumerate vertices independently with nonnegative variables 1+t, 1-t.
+    for matrix in (((2, 1, 0, 1), (0, 1, 3, -1)),
+                   ((1, 1, 0, 0), (0, 0, 1, 1)),
+                   ((1, 2, 0, 1), (1, 0, 0, -1), (0, 1, 1, 0))):
+        system = [tuple(int(j % 4 == i) for j in range(8)) for i in range(4)]
+        system.extend(row+(0,)*4 for row in matrix)
+        vertices = basic_witnesses(8, system, [2]*4+list(map(sum, matrix)))
+        rows = [tuple(map(Q, row)) for row in matrix]
+        for f in product(range(-2, 3), repeat=4):
+            value, t = _section_support(f, rows)
+            assert max(map(abs, t)) <= 1 and not any(_response(matrix, t))
+            assert value == sum(x*y for x, y in zip(f, t))
+            assert value == max(sum(x*(y-1) for x, y in zip(f, w))
+                                for w in vertices)
+
+    nodes, data, f = (1, 4), (1, None), (0, 5)
+    cert = certify_missing_grid(nodes, data, payoff=f)
+    modes = ((0, 0), (0, 0), (0, 3))
+    rows = ((2, 0, 1), (0, 3, -1), (2, 3, 0))
+    for upper in (False, True):
+        r, e, w = mode_radius(nodes, data, f, cert, modes, upper=upper,
+                              balance=rows[0], balances=rows[1:])
+        assert r == Q(5, 3) and e == (r/2, -r/3, -r)
+        assert w == (int(upper), int(not upper))
+        assert mode_radius(nodes, data, f, cert, modes, upper=upper,
+                           balances=rows+((0, 0, 1),)) == (None, None, None)
 
 
 def verify_modes():
@@ -1859,6 +1937,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_sections()
     verify_modes()
     verify_tangent_generators()
     verify_decomposition()

@@ -424,6 +424,29 @@ def attack_quota_anchor(intervals, scores, labels, start, end):
     return _anchor_loss(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_tracking(intervals, scores, labels, start, end):
+    """Track the nested policy returned by attack_quota_windows.
+
+    Return the minimum maximum start error, all minimizing anchors as
+    a closed interval, and a certified upper bound on margin loss.
+    """
+    return _tracking_bound(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _tracking_bound(cuts):
+    cuts = tuple(cuts)
+    policy, _ = _window_policy(cuts)
+    error, span = _track_starts(policy)
+    return error, span, error * max(abs(b) for _, b in cuts)
+
+
+def _track_starts(policy):
+    # Both signed errors are affine between consecutive policy knots.
+    excess, span, _ = _peak_margin(
+        (sign*x, sign*(h-1)) for h, _, x in policy for sign in (-1, 1))
+    return -excess, span
+
+
 def _anchor_loss(cuts):
     cuts = tuple(cuts)
     rows = {}
@@ -826,6 +849,19 @@ def _check_attacks(intervals, z, independent):
 
 def _check_anchor(cuts, knots):
     loss, span, proof = _anchor_loss(cuts)
+    error, anchors, bound = _tracking_bound(cuts)
+    policy, _ = _window_policy(cuts)
+    rows = [(1-h, x) for h, _, x in policy if h < 1]
+    # Independent pairwise intersection formula, including singleton cases.
+    assert error == max(abs(s*x-r*y)/(r+s) for r, x in rows for s, y in rows)
+    assert anchors == (max([Q(0)] + [(x-error)/r for r, x in rows]),
+                       min([Q(1)] + [(x+error)/r for r, x in rows]))
+    assert 0 <= error <= 1 and (1-error)**2 >= 4*error
+    assert loss <= bound
+    for t in anchors:
+        for h, v in knots:
+            assert all(v-bound <= a+b*((1-h)*t+offset)
+                       for a, b in cuts for offset in (0, h))
     assert loss >= 0 and 0 <= span[0] <= span[1] <= 1
     # Independently enumerate intersections of actual endpoint losses.
     lines = set()
@@ -1084,6 +1120,15 @@ def verify_intervals():
 
 
 def verify():
+    # Nested starts min(1-h,q). Approach sqrt(2)-1 rationally.
+    q = Q(1, 2)
+    previous = 0
+    for _ in range(12):
+        policy = ((Q(0), 0, q), (1-q, 0, q), (Q(1), 0, Q(0)))
+        error, span = _track_starts(policy)
+        assert previous < error == q*(1-q)/(1+q)
+        assert span == (q+error, q+error)
+        previous, q = error, 1/(2+q)
     verify_intervals()
     nodes = (-1, 0, 1)
     modes = ((1, 0, -1), (0, 2, 1))

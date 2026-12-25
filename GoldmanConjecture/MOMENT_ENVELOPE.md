@@ -2219,3 +2219,43 @@ and K knots the reduction uses O(NK) space and O(NK log(NK+1))
 rational operations. Run python -B minimax_regret.py for comparison
 against all intersections of both endpoint losses on the small
 families, including flat and duplicate cuts.
+
+## Sharp tracking error for nested windows
+
+Write r = 1-h and let x be the adaptive start. The two endpoints of
+the anchored window both move by rt-x. Minimize the maximum absolute
+displacement E over t in [0,1]. Linear interpolation makes the knots
+sufficient. At r > 0 the allowed anchors form [(x-E)/r,(x+E)/r].
+At r = 0 the start is zero and imposes no restriction.
+
+Every interval meets [0,1] since 0 ≤ x ≤ r. Comparing each lower
+endpoint with each upper endpoint therefore gives the exact formula
+
+    E = max |s x - r y| / (r+s)
+
+over pairs (r,x), (s,y) with positive unused lengths, allowing repeats.
+For r ≥ s nesting says 0 ≤ x-y ≤ r-s. Hence
+
+    s x - r y = s(x-y) - (r-s)y ≤ s(r-s),
+    r y - s x = (r-s)y - s(x-y) ≤ s(r-s).
+
+With q = s/r this bounds the ratio by r q(1-q)/(1+q). Its maximum
+is C = 3-2√2, since C(1+q)-q(1-q) = (q-(√2-1))².
+The nested path x = min(r,q) attains the ratio q(1-q)/(1+q)
+at r = 1 and s = q. Thus the constant is sharp for nested paths.
+The rational tests iterate q ↦ 1/(2+q) toward the maximizing q.
+
+Lean's tracking_pair uses the sufficient condition (1-C)² ≤ 4C
+so rational upper certificates also work. tracking_exists takes
+clipped lower endpoints l = max(0,(x-C)/r), with l = 0 at r = 0.
+It constructs a common anchor by keeping the largest lower endpoint.
+tracking_pivot proves that a newly selected endpoint respects every
+upper bound. tracking_margin transfers displacement to loss at most
+L E for cuts of absolute slope at most L, absorbing the width term
+into the intercept. This does not establish sharpness for margin loss.
+
+attack_quota_tracking solves the signed displacement problem with two
+lines per knot, using O(K log(K+1)) rational operations and O(K) space
+after the window sweep. It returns E, the full optimal anchor interval
+for tracking, and L E. Use attack_quota_anchor for exact margin loss.
+The tests compare both solvers and check the pair formula independently.

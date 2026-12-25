@@ -3102,3 +3102,96 @@ theorem anchor_optimal (a b c : I → F) (h : J → F) (V : F → F)
   exact (margin_optimal A B t w ht feas left right).2 x u hx hy ((reduce x u).mp good)
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Sharp uniform bound on the obstruction from two nested windows.
+r and s are the unused lengths, x and y the starts. -/
+theorem tracking_pair (r s x y C : F) (hs : 0 ≤ s) (hr : s ≤ r) (hu : r ≤ 1)
+    (hy : 0 ≤ y) (ys : y ≤ s) (hn : y ≤ x) (he : x-y ≤ r-s)
+    (hc : 0 ≤ C) (disc : (1-C)*(1-C) ≤ 4*C) :
+    s*x-r*y ≤ C*(r+s) ∧ r*y-s*x ≤ C*(r+s) := by
+  have quad : s*(1-s) ≤ C*(1+s) := by
+    let z := 2*s-(1-C)
+    have sq : 0 ≤ z*z := by
+      by_cases h : 0 ≤ z
+      · exact OrderedRing.mul_nonneg h h
+      exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos (by grind) (by grind)
+    unfold z at sq
+    grind
+  have bound : s*(r-s) ≤ C*(r+s) := by
+    by_cases h : C ≤ s
+    · have := OrderedRing.mul_nonneg (show 0 ≤ s-C by grind) (show 0 ≤ 1-r by grind)
+      grind
+    have := OrderedRing.mul_nonneg (show 0 ≤ C-s by grind) (show 0 ≤ r-s by grind)
+    have := OrderedRing.mul_nonneg hc hs
+    grind
+  have d : 0 ≤ r-s := by grind
+  have := OrderedRing.mul_nonneg d hy
+  have := OrderedRing.mul_nonneg hs (show 0 ≤ r-s-(x-y) by grind)
+  have := OrderedRing.mul_nonneg d (show 0 ≤ s-y by grind)
+  have := OrderedRing.mul_nonneg hs (show 0 ≤ x-y by grind)
+  grind
+
+/-- A tight lower constraint at a positive unused length converts
+pairwise compatibility into a common tracking anchor. -/
+theorem tracking_pivot (r x t C : F) (hr : 0 < r) (tight : r*t = x-C)
+    (s y : F) (hi : s*x-r*y ≤ C*(r+s)) :
+    s*t ≤ y+C := by
+  have eq : r*(s*t) = s*(x-C) := by rw [← tight]; grind
+
+  by_cases k : s*t ≤ y+C
+  · exact k
+  have := OrderedRing.mul_pos hr (show 0 < s*t-(y+C) by grind)
+  grind
+
+theorem tracking_margin (a b x u v L C : F) (feas : v ≤ a+b*x)
+    (hb : -L ≤ b ∧ b ≤ L) (err : x-C ≤ u ∧ u ≤ x+C) :
+    v-L*C ≤ a+b*u := by
+  by_cases h : 0 ≤ b
+  · have := OrderedRing.mul_nonneg h (show 0 ≤ u-x+C by grind)
+    have := OrderedRing.mul_nonneg (show 0 ≤ L-b by grind) (show 0 ≤ C by grind)
+    grind
+  have := OrderedRing.mul_nonneg (show 0 ≤ -b by grind) (show 0 ≤ x+C-u by grind)
+  have := OrderedRing.mul_nonneg (show 0 ≤ L+b by grind) (show 0 ≤ C by grind)
+  grind
+
+
+
+/-- Finite interval intersection for the tracking constraints. Each lower
+endpoint is supplied by its defining equation to avoid division at r=0. -/
+theorem tracking_exists {I : Type} (r x l : I → F) (C : F) (hc : 0 ≤ C)
+    (box : ∀ i, 0 ≤ x i ∧ x i ≤ r i)
+    (lower : ∀ i, x i-C ≤ r i*l i ∧ l i ≤ 1 ∧
+      (l i = 0 ∨ (0 < r i ∧ r i*l i = x i-C)))
+    (pair : ∀ i j, r j*x i-r i*x j ≤ C*(r i+r j)) (rows : List I) :
+    ∃ t : F, 0 ≤ t ∧ t ≤ 1 ∧ ∀ i ∈ rows, x i-C ≤ r i*t ∧ r i*t ≤ x i+C := by
+  suffices ∃ t : F, 0 ≤ t ∧ t ≤ 1 ∧ (∀ i ∈ rows, l i ≤ t) ∧
+      ∀ j, r j*t ≤ x j+C by
+    obtain ⟨t,ht,hu,h,up⟩ := this
+    refine ⟨t,ht,hu,?_⟩
+    intro i hi
+    have le := h i hi
+    have := box i
+    have := (lower i).1
+    have := OrderedRing.mul_nonneg (show 0 ≤ r i by grind) (show 0 ≤ t-l i by grind)
+    exact ⟨by grind,up i⟩
+  induction rows with
+  | nil =>
+    refine ⟨0,by grind,by grind,by simp,?_⟩
+    intro j
+    have := box j
+    grind
+  | cons i rows ih =>
+    obtain ⟨t,ht,hu,h,up⟩ := ih
+    by_cases le : l i ≤ t
+    · exact ⟨t,ht,hu,by grind,up⟩
+    obtain ⟨_,u,d⟩ := lower i
+    obtain ⟨pos,eq⟩ := d.resolve_left (by grind)
+    refine ⟨l i,by grind,u,by grind,?_⟩
+    intro j
+    exact tracking_pivot _ _ _ _ pos eq _ _ (pair i j)
+end Goodman.MomentGap

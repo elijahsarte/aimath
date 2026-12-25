@@ -1,6 +1,7 @@
 """Exact minimax regret on a fixed-mass moment fiber, for small grids."""
 
 from fractions import Fraction as Q
+from heapq import merge
 from itertools import chain, combinations, combinations_with_replacement, product
 
 from moment_envelope import (
@@ -326,6 +327,51 @@ def _partition_bounds(intervals, scores, labels, totals):
     return face, low, high, lower, list(zip(base, rate))
 
 
+def _upper_hull(lines):
+    """Return (activation time, intercept, slope) with None for minus infinity."""
+    best = {}
+    for a, b in lines:
+        best[b] = max(a, best.get(b, a))
+    hull = []
+    for b, a in sorted(best.items()):
+        while hull:
+            start, c, d = hull[-1]
+            t = (c-a)/(b-d)
+            if start is None or start < t:
+                break
+            hull.pop()
+        hull.append((t if hull else None, a, b))
+    return hull
+
+
+def _active_slacks(lows, highs):
+    """Global necessary cuts, one per cell of the two envelopes."""
+    lower = _upper_hull(lows)
+    negative = _upper_hull((-a, -b) for a, b in highs)
+    _, a, b = lower[0]
+    _, c, d = negative[0]
+    yield -c-a, -d-b
+    for _, side, u, v in merge(((t, 0, u, v) for t, u, v in lower[1:]),
+                               ((t, 1, u, v) for t, u, v in negative[1:])):
+        if side:
+            c, d = u, v
+        else:
+            a, b = u, v
+        yield -c-a, -d-b
+
+
+def _clip_unit(slacks):
+    left, right = Q(0), Q(1)
+    for a, b in slacks:
+        if b > 0:
+            left = max(left, -a/b)
+        elif b < 0:
+            right = min(right, -a/b)
+        elif a < 0:
+            return None
+    return (left, right) if left <= right else None
+
+
 def attack_quota_segment(intervals, scores, labels, start, end):
     """Closed parameter interval for attainable (1-t)*start+t*end, or None."""
     labels = tuple(labels)
@@ -347,16 +393,7 @@ def attack_quota_segment(intervals, scores, labels, start, end):
         else:
             tests.append((h-x, x-y))
 
-    # Every upper minus every lower must be nonnegative.
-    left, right = Q(0), Q(1)
-    for a, b in chain(tests, ((c-a, d-b) for a, b in lows for c, d in highs)):
-        if b > 0:
-            left = max(left, -a/b)
-        elif b < 0:
-            right = min(right, -a/b)
-        elif a < 0:
-            return None
-    return (left, right) if left <= right else None
+    return _clip_unit(chain(tests, _active_slacks(lows, highs)))
 
 
 def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
@@ -649,6 +686,16 @@ def _check_attacks(intervals, z, independent):
 
 
 def verify_partition():
+    # Compare the full minimum slack function, even for infeasible systems.
+    lines = list(product(map(Q, (-1, 0, 1)), repeat=2))
+    for lows, highs in product(combinations(lines, 3), repeat=2):
+        cuts = list(_active_slacks(lows, highs))
+        pairs = [(c-a, d-b) for a, b in lows for c, d in highs]
+        assert len(cuts) <= len(lows)+len(highs)-1
+        assert _clip_unit(cuts) == _clip_unit(pairs)
+        for t in (0, Q(1, 2), 1):
+            assert min(a+b*t for a, b in cuts) == min(a+b*t for a, b in pairs)
+
     case = [(0, 6)]*2 + [(1, 3)]*3
     scores = [0]*5
     quotas = (Q(1, 2), Q(2, 5), Q(1, 10))

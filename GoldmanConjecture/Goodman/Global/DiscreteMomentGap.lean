@@ -2785,3 +2785,77 @@ theorem partition_totals_iff (gs : List I) (slots : I → List J)
       split <;> grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- The steeper line dominates exactly to the right of the crossing. -/
+theorem line_crossing_iff (a b c d t x : F) (steeper : b < d)
+    (cross : a+b*t = c+d*t) :
+    a+b*x ≤ c+d*x ↔ t ≤ x := by
+  have pos : 0 < d-b := by grind
+  constructor
+  · intro h
+    by_cases k : x < t
+    · have := OrderedRing.mul_pos pos (show 0 < t-x by grind)
+      grind
+    grind
+  intro h
+  have := OrderedRing.mul_nonneg (show 0 ≤ d-b by grind) (show 0 ≤ x-t by grind)
+  grind
+
+/-- A reversed pair of breakpoints makes the middle constraint redundant,
+including at a triple tie. Negating lines and level handles upper cuts. -/
+theorem discard_middle_iff (a b c d e f s t x y : F)
+    (left : b < d) (right : d < f)
+    (first : a+b*s = c+d*s) (second : c+d*t = e+f*t) (rev : t ≤ s) :
+    (a+b*x ≤ y ∧ c+d*x ≤ y ∧ e+f*x ≤ y) ↔
+    (a+b*x ≤ y ∧ e+f*x ≤ y) := by
+  have h := line_crossing_iff a b c d s x left first
+  have k := line_crossing_iff c d e f t x right second
+  grind
+
+/-- Endpoint tests certify the entire interval of a fixed pair of cuts. -/
+theorem affine_cell_iff (a b c d l r : F) (order : l ≤ r) :
+    (∀ x : F, l ≤ x → x ≤ r → a+b*x ≤ c+d*x) ↔
+    a+b*l ≤ c+d*l ∧ a+b*r ≤ c+d*r := by
+  constructor
+  · intro h
+    exact ⟨h l (by grind) order, h r order (by grind)⟩
+  intro h x hl hr
+  by_cases k : b ≤ d
+  · have := OrderedRing.mul_nonneg (show 0 ≤ d-b by grind) (show 0 ≤ x-l by grind)
+    grind
+  have := OrderedRing.mul_nonneg (show 0 ≤ b-d by grind) (show 0 ≤ r-x by grind)
+  grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I J : Type} [LE F] [IsLinearOrder F]
+
+/-- The sweep may retain extra pairs at simultaneous events. It suffices
+to include one extremizing pair at each parameter. -/
+theorem swept_level_iff (lower : I → F → F) (upper : J → F → F)
+    (keep : I → J → Prop) (x : F)
+    (covers : ∃ i j, keep i j ∧ (∀ k, lower k x ≤ lower i x) ∧
+      (∀ k, upper j x ≤ upper k x)) :
+    (∃ y, (∀ i, lower i x ≤ y) ∧ (∀ j, y ≤ upper j x)) ↔
+    ∀ i j, keep i j → lower i x ≤ upper j x := by
+  constructor
+  · rintro ⟨y,h,k⟩ i j _
+    have := h i
+    have := k j
+    grind
+  intro h
+  obtain ⟨i,j,p,l,u⟩ := covers
+  refine ⟨lower i x,l,?_⟩
+  intro k
+  have := h i j p
+  have := u k
+  grind
+
+end Goodman.MomentGap

@@ -1974,8 +1974,9 @@ out the entire segment.
 
 Sufficiency follows pointwise from common_level_iff and
 partition_totals_iff once the box sums are identified with the
-affine caps. Streaming the pairs costs quadratic time and linear
-extra space in the group count after aggregation. Neither original
+affine caps. The envelope sweep below reduces the quadratic pair
+scan to O(g log g) rational operations and O(g) extra space for
+g groups after aggregation. Neither original
 endpoint needs to be attainable. For a nonempty result, obtain
 witnesses from attack_partition_slice at the surviving endpoints.
 Interpolating both levels and allocations gives witnesses throughout
@@ -1986,3 +1987,33 @@ In the five-slot zero-score example, move from (1/2,0,1/2) to
 take at most 1/4 and the third at most 1/2. Exactly [0,1/2]
 survives, or [1/2,1] in reverse. The two-group tests independently
 recover the mass extrema by scanning the maximizing vertices.
+
+### A linear certificate for the entire quota path
+
+Write L_i and U_j for the affine lower and upper level cuts, including
+the two constant endpoints. Build the maximum envelopes of L and -U.
+For each slope keep only the largest intercept. Insert lines by
+increasing slope, recording when each becomes maximal. If a new line
+crosses the last line at or before the latter's activation, pop the
+last line and retry. Before activation its predecessor dominates it,
+and from activation onward the new line dominates it
+(`line_crossing_iff`, `discard_middle_iff`). Otherwise the new line
+lies below the last line before the crossing and above the entire
+old envelope afterwards. This preserves the envelope by induction.
+Each line enters and leaves the stack at most once.
+
+Merge both stacks in activation order. Emit U_j - L_i initially and
+after each change of active pair. With p and q input lines this gives
+at most p+q-1 slacks. At every parameter one emitted slack equals
+min U - max L, and every emitted slack bounds this difference from
+above everywhere. Thus their pointwise minimum is exact, even outside
+[0,1]. Simultaneous events may emit a redundant pair. The Lean lemma
+`swept_level_iff` proves feasibility given this coverage condition.
+`affine_cell_iff` also allows checking dominance on each bounded
+cell at just its two endpoints. The Python implementation clips
+against each emitted slack globally, keeping zero-rate tests separate.
+
+The regression compares against all nine pair differences for each
+of 7,056 pairs of three-line families with coefficients in {-1,0,1}.
+It checks both the clipped interval and the minimum slack at 0, 1/2
+and 1, including cases where no parameter works.

@@ -1,0 +1,89 @@
+{
+  "abstract": {
+    "degree_sequences": 637,
+    "quota_cases": 5120,
+    "quota_negative": 3769,
+    "quota_positive": 1351,
+    "targeted_graphs": 1,
+    "targeted_matching_checks": 4,
+    "trees": 18248
+  },
+  "actual": {
+    "both_tight": 91,
+    "closed": 1584,
+    "critical": 526,
+    "critical_closed": 1052,
+    "even": 97,
+    "odd": 1487,
+    "outer_colors": 5397,
+    "outer_tight": 91,
+    "stars": 2492,
+    "tree": 1403,
+    "tree_rows": 3486
+  },
+  "graph": {
+    "assignment_checks": 618,
+    "boundary": 3,
+    "budget_graphs": 37,
+    "budget_orientations": 1372,
+    "budget_sets": 4536,
+    "critical": 29,
+    "critical_preserved": 29,
+    "graphs": 1679,
+    "matching_checks": 4658,
+    "noncritical_class2": 7,
+    "ordinary": 29,
+    "orientations": 1694,
+    "paired_graphs": 64,
+    "paired_orientations": 1692,
+    "paired_sets": 6645,
+    "tight_sets": 618,
+    "tree_candidates": 618,
+    "tree_graphs": 37,
+    "tree_orientations": 1372,
+    "tree_sets": 4536,
+    "val_graphs": 65
+  },
+  "partial": [
+    {
+      "colorings": 46442,
+      "components": 1,
+      "covered_colorable": 266688,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 46442,
+      "graphs": 266688,
+      "incidence_orbits": 1,
+      "incidences": 1,
+      "independent_labeled": 16129290240,
+      "independent_ordered": 60480,
+      "labeled": 16129290240,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 439,
+      "nested_excluded": 0,
+      "ordered": 60480,
+      "selected": [
+        [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "total_graphs": 8706744,
+      "total_incidences": 23,
+      "total_ordered": 407400
+    }
+  ]
+}

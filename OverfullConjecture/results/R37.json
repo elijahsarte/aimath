@@ -1,0 +1,1534 @@
+{
+  "abstract": {
+    "feasible": 648,
+    "infeasible": 84,
+    "profiles": 9,
+    "queries": 732
+  },
+  "boundary": [
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 54,
+      "balanced_colorings": 27,
+      "brute_queries": 27,
+      "density_rows": 3456,
+      "eligible": 0,
+      "exact_queries": 27,
+      "exterior_colorable": 27,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 27,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 1,
+      "kempe_trials": 109,
+      "lifts": 0,
+      "loss_above_k": 27,
+      "matching_checks": 54,
+      "n": 9,
+      "near_one": 9,
+      "near_two": 18,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 1,
+      "pairs": 36,
+      "potential_drop": 6,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 3,
+      "swaps": 3,
+      "tight": 0,
+      "triple_supports": 90,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 26,
+      "unresolved": 27
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 46,
+      "balanced_colorings": 36,
+      "brute_queries": 36,
+      "density_rows": 11776,
+      "eligible": 0,
+      "exact_queries": 36,
+      "exterior_colorable": 36,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 36,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 1,
+      "kempe_trials": 169,
+      "lifts": 0,
+      "loss_above_k": 36,
+      "matching_checks": 46,
+      "n": 11,
+      "near_one": 9,
+      "near_two": 27,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 1,
+      "pairs": 55,
+      "potential_drop": 12,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 3,
+      "swaps": 6,
+      "tight": 0,
+      "triple_supports": 78,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 34,
+      "unresolved": 36
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 54,
+      "balanced_colorings": 36,
+      "brute_queries": 36,
+      "density_rows": 13824,
+      "eligible": 0,
+      "exact_queries": 36,
+      "exterior_colorable": 36,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 36,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 1,
+      "kempe_trials": 157,
+      "lifts": 0,
+      "loss_above_k": 36,
+      "matching_checks": 54,
+      "n": 11,
+      "near_one": 9,
+      "near_two": 27,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 1,
+      "pairs": 55,
+      "potential_drop": 8,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 3,
+      "swaps": 4,
+      "tight": 0,
+      "triple_supports": 90,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 38,
+      "unresolved": 36
+    }
+  ],
+  "controls": [
+    {
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "k": 4,
+      "metrics": {
+        "above_k_lifts": 13,
+        "bad_supports": 8,
+        "balanced_colorings": 14,
+        "brute_queries": 14,
+        "density_rows": 512,
+        "eligible": 1,
+        "exact_queries": 14,
+        "exterior_colorable": 14,
+        "exterior_noncolorable": 0,
+        "fixed_failure": 8,
+        "fixed_success": 6,
+        "graph_guarantee_density": 0,
+        "graph_guarantee_matching": 0,
+        "graph_guarantee_raw": 0,
+        "graphs": 1,
+        "kempe_trials": 46,
+        "lifts": 13,
+        "loss_above_k": 14,
+        "matching_checks": 8,
+        "n": 9,
+        "near_one": 2,
+        "near_two": 12,
+        "no_perfect_matching": 2,
+        "no_safe_matching": 2,
+        "nonoverfull": 1,
+        "pairs": 36,
+        "potential_drop": 14,
+        "repaired": 7,
+        "structural_guarantee": 0,
+        "structural_queries": 0,
+        "swaps": 7,
+        "tight": 0,
+        "triple_supports": 20,
+        "unbalanced_repaired": 0,
+        "unbalanced_trials": 2,
+        "unresolved": 1
+      },
+      "n": 9,
+      "name": "cyclic"
+    },
+    {
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "k": 4,
+      "metrics": {
+        "above_k_lifts": 13,
+        "bad_supports": 8,
+        "balanced_colorings": 14,
+        "brute_queries": 14,
+        "density_rows": 2304,
+        "eligible": 1,
+        "exact_queries": 14,
+        "exterior_colorable": 14,
+        "exterior_noncolorable": 0,
+        "fixed_failure": 10,
+        "fixed_success": 4,
+        "graph_guarantee_density": 0,
+        "graph_guarantee_matching": 0,
+        "graph_guarantee_raw": 0,
+        "graphs": 1,
+        "kempe_trials": 59,
+        "lifts": 13,
+        "loss_above_k": 14,
+        "matching_checks": 9,
+        "n": 11,
+        "near_one": 2,
+        "near_two": 12,
+        "no_perfect_matching": 2,
+        "no_safe_matching": 2,
+        "nonoverfull": 1,
+        "pairs": 55,
+        "potential_drop": 10,
+        "repaired": 9,
+        "structural_guarantee": 0,
+        "structural_queries": 0,
+        "swaps": 5,
+        "tight": 0,
+        "triple_supports": 20,
+        "unbalanced_repaired": 0,
+        "unbalanced_trials": 0,
+        "unresolved": 1
+      },
+      "n": 11,
+      "name": "cyclic"
+    },
+    {
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          10,
+          11
+        ]
+      ],
+      "k": 5,
+      "metrics": {
+        "above_k_lifts": 4,
+        "bad_supports": 0,
+        "balanced_colorings": 4,
+        "brute_queries": 4,
+        "density_rows": 0,
+        "eligible": 1,
+        "exact_queries": 4,
+        "exterior_colorable": 4,
+        "exterior_noncolorable": 0,
+        "fixed_failure": 3,
+        "fixed_success": 1,
+        "graph_guarantee_density": 0,
+        "graph_guarantee_matching": 0,
+        "graph_guarantee_raw": 0,
+        "graphs": 1,
+        "kempe_trials": 17,
+        "lifts": 4,
+        "loss_above_k": 4,
+        "matching_checks": 0,
+        "n": 13,
+        "near_one": 0,
+        "near_two": 4,
+        "no_perfect_matching": 0,
+        "no_safe_matching": 0,
+        "nonoverfull": 1,
+        "pairs": 78,
+        "potential_drop": 4,
+        "repaired": 3,
+        "structural_guarantee": 0,
+        "structural_queries": 0,
+        "swaps": 2,
+        "tight": 0,
+        "triple_supports": 0,
+        "unbalanced_repaired": 0,
+        "unbalanced_trials": 0,
+        "unresolved": 0
+      },
+      "n": 13,
+      "name": "cyclic"
+    },
+    {
+      "edges": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "k": 6,
+      "metrics": {
+        "above_k_lifts": 0,
+        "bad_supports": 10,
+        "balanced_colorings": 1,
+        "brute_queries": 1,
+        "density_rows": 640,
+        "eligible": 1,
+        "exact_queries": 1,
+        "exterior_colorable": 1,
+        "exterior_noncolorable": 0,
+        "fixed_failure": 1,
+        "fixed_success": 0,
+        "graph_guarantee_density": 0,
+        "graph_guarantee_matching": 0,
+        "graph_guarantee_raw": 0,
+        "graphs": 1,
+        "kempe_trials": 5,
+        "lifts": 1,
+        "loss_above_k": 0,
+        "matching_checks": 10,
+        "n": 9,
+        "near_one": 1,
+        "near_two": 0,
+        "no_perfect_matching": 0,
+        "no_safe_matching": 0,
+        "nonoverfull": 1,
+        "pairs": 1,
+        "potential_drop": 0,
+        "repaired": 1,
+        "structural_guarantee": 0,
+        "structural_queries": 1,
+        "swaps": 0,
+        "tight": 0,
+        "triple_supports": 20,
+        "unbalanced_repaired": 0,
+        "unbalanced_trials": 0,
+        "unresolved": 0
+      },
+      "n": 9,
+      "name": "perturbed_R36"
+    },
+    {
+      "edges": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "k": 6,
+      "metrics": {
+        "above_k_lifts": 0,
+        "bad_supports": 3,
+        "balanced_colorings": 1,
+        "brute_queries": 1,
+        "density_rows": 192,
+        "eligible": 1,
+        "exact_queries": 1,
+        "exterior_colorable": 1,
+        "exterior_noncolorable": 0,
+        "fixed_failure": 0,
+        "fixed_success": 1,
+        "graph_guarantee_density": 0,
+        "graph_guarantee_matching": 0,
+        "graph_guarantee_raw": 0,
+        "graphs": 1,
+        "kempe_trials": 0,
+        "lifts": 1,
+        "loss_above_k": 0,
+        "matching_checks": 3,
+        "n": 9,
+        "near_one": 1,
+        "near_two": 0,
+        "no_perfect_matching": 0,
+        "no_safe_matching": 0,
+        "nonoverfull": 1,
+        "pairs": 1,
+        "potential_drop": 0,
+        "repaired": 0,
+        "structural_guarantee": 0,
+        "structural_queries": 1,
+        "swaps": 0,
+        "tight": 0,
+        "triple_supports": 10,
+        "unbalanced_repaired": 0,
+        "unbalanced_trials": 0,
+        "unresolved": 0
+      },
+      "n": 9,
+      "name": "perturbed_R36"
+    }
+  ],
+  "critical": [
+    {
+      "deficiency": 3,
+      "deficient_edges": 0,
+      "deletions": 12,
+      "edges": 12,
+      "incident_edges": 6,
+      "intersection_checks": 6,
+      "k": 3,
+      "n": 9,
+      "slack": 0,
+      "triple_colors": 6
+    },
+    {
+      "deficiency": 3,
+      "deficient_edges": 0,
+      "deletions": 15,
+      "edges": 15,
+      "incident_edges": 6,
+      "intersection_checks": 6,
+      "k": 3,
+      "n": 11,
+      "slack": 0,
+      "triple_colors": 6
+    },
+    {
+      "deficiency": 3,
+      "deficient_edges": 0,
+      "deletions": 15,
+      "edges": 15,
+      "incident_edges": 6,
+      "intersection_checks": 6,
+      "k": 3,
+      "n": 11,
+      "slack": 0,
+      "triple_colors": 6
+    }
+  ],
+  "orders": [
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 1,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 0,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 1,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 1,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 2,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 2,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 6,
+      "brute_queries": 6,
+      "density_rows": 0,
+      "eligible": 1,
+      "exact_queries": 6,
+      "exterior_colorable": 6,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 6,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 4,
+      "kempe_trials": 0,
+      "lifts": 6,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 3,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 2,
+      "pairs": 6,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 6,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 11,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 4,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 105,
+      "bad_supports": 0,
+      "balanced_colorings": 236,
+      "brute_queries": 236,
+      "density_rows": 0,
+      "eligible": 25,
+      "exact_queries": 236,
+      "exterior_colorable": 236,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 236,
+      "graph_guarantee_density": 104,
+      "graph_guarantee_matching": 104,
+      "graph_guarantee_raw": 104,
+      "graphs": 34,
+      "kempe_trials": 0,
+      "lifts": 236,
+      "loss_above_k": 105,
+      "matching_checks": 0,
+      "n": 5,
+      "near_one": 104,
+      "near_two": 100,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 27,
+      "pairs": 270,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 79,
+      "structural_queries": 79,
+      "swaps": 0,
+      "tight": 32,
+      "triple_supports": 104,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 156,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 6,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 1525,
+      "bad_supports": 1434,
+      "balanced_colorings": 3628,
+      "brute_queries": 3628,
+      "density_rows": 15216,
+      "eligible": 975,
+      "exact_queries": 3628,
+      "exterior_colorable": 3628,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 576,
+      "fixed_success": 3052,
+      "graph_guarantee_density": 463,
+      "graph_guarantee_matching": 440,
+      "graph_guarantee_raw": 414,
+      "graphs": 1044,
+      "kempe_trials": 2369,
+      "lifts": 3539,
+      "loss_above_k": 1586,
+      "matching_checks": 951,
+      "n": 7,
+      "near_one": 833,
+      "near_two": 2611,
+      "no_perfect_matching": 483,
+      "no_safe_matching": 506,
+      "nonoverfull": 993,
+      "pairs": 20853,
+      "potential_drop": 3030,
+      "repaired": 484,
+      "structural_guarantee": 384,
+      "structural_queries": 686,
+      "swaps": 1515,
+      "tight": 184,
+      "triple_supports": 4694,
+      "unbalanced_repaired": 3,
+      "unbalanced_trials": 109,
+      "unresolved": 89
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 12346,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 8,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    }
+  ],
+  "parity": {
+    "all_major_feasible": 126,
+    "deficient_edge_queries": 1148,
+    "feasible_major": 606,
+    "major_edge_queries": 1198,
+    "nonoverfull_profiles": 416,
+    "positive_slack_profiles": 70,
+    "vectors": 952
+  },
+  "saturated": [
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 0,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 1,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 2,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 6,
+      "brute_queries": 6,
+      "density_rows": 0,
+      "eligible": 1,
+      "exact_queries": 6,
+      "exterior_colorable": 6,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 6,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 2,
+      "kempe_trials": 0,
+      "lifts": 6,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 3,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 2,
+      "pairs": 6,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 6,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 4,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 214,
+      "bad_supports": 0,
+      "balanced_colorings": 259,
+      "brute_queries": 259,
+      "density_rows": 0,
+      "eligible": 25,
+      "exact_queries": 259,
+      "exterior_colorable": 259,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 259,
+      "graph_guarantee_density": 137,
+      "graph_guarantee_matching": 137,
+      "graph_guarantee_raw": 137,
+      "graphs": 27,
+      "kempe_trials": 0,
+      "lifts": 259,
+      "loss_above_k": 214,
+      "matching_checks": 0,
+      "n": 5,
+      "near_one": 137,
+      "near_two": 77,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 27,
+      "pairs": 270,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 56,
+      "structural_queries": 56,
+      "swaps": 0,
+      "tight": 45,
+      "triple_supports": 137,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 6,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    },
+    {
+      "above_k_lifts": 7070,
+      "bad_supports": 11412,
+      "balanced_colorings": 8901,
+      "brute_queries": 8901,
+      "density_rows": 128992,
+      "eligible": 975,
+      "exact_queries": 8901,
+      "exterior_colorable": 8901,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 3772,
+      "fixed_success": 5129,
+      "graph_guarantee_density": 519,
+      "graph_guarantee_matching": 351,
+      "graph_guarantee_raw": 261,
+      "graphs": 993,
+      "kempe_trials": 20370,
+      "lifts": 8153,
+      "loss_above_k": 7818,
+      "matching_checks": 8062,
+      "n": 7,
+      "near_one": 2735,
+      "near_two": 5083,
+      "no_perfect_matching": 3350,
+      "no_safe_matching": 3518,
+      "nonoverfull": 993,
+      "pairs": 20853,
+      "potential_drop": 5922,
+      "repaired": 3024,
+      "structural_guarantee": 93,
+      "structural_queries": 1615,
+      "swaps": 2961,
+      "tight": 1083,
+      "triple_supports": 19901,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 590,
+      "unresolved": 748
+    },
+    {
+      "above_k_lifts": 0,
+      "bad_supports": 0,
+      "balanced_colorings": 0,
+      "brute_queries": 0,
+      "density_rows": 0,
+      "eligible": 0,
+      "exact_queries": 0,
+      "exterior_colorable": 0,
+      "exterior_noncolorable": 0,
+      "fixed_failure": 0,
+      "fixed_success": 0,
+      "graph_guarantee_density": 0,
+      "graph_guarantee_matching": 0,
+      "graph_guarantee_raw": 0,
+      "graphs": 0,
+      "kempe_trials": 0,
+      "lifts": 0,
+      "loss_above_k": 0,
+      "matching_checks": 0,
+      "n": 8,
+      "near_one": 0,
+      "near_two": 0,
+      "no_perfect_matching": 0,
+      "no_safe_matching": 0,
+      "nonoverfull": 0,
+      "pairs": 0,
+      "potential_drop": 0,
+      "repaired": 0,
+      "structural_guarantee": 0,
+      "structural_queries": 0,
+      "swaps": 0,
+      "tight": 0,
+      "triple_supports": 0,
+      "unbalanced_repaired": 0,
+      "unbalanced_trials": 0,
+      "unresolved": 0
+    }
+  ]
+}

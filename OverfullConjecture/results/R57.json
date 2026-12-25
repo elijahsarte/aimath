@@ -1,0 +1,56 @@
+{
+  "checks": {
+    "balanced_quotas": 1021,
+    "component_boundary": 24798,
+    "component_swaps": 24798,
+    "cut_parity": 25784,
+    "deficient_intersections": 28057,
+    "degree_splits": 168146,
+    "deletion_colorings": 5305,
+    "direct_lifts": 4578,
+    "even_pair_quotas": 61,
+    "exposure_mass": 1021,
+    "fixed_star_hall": 10610,
+    "graph_star_obstructions": 1599,
+    "graphs": 1099,
+    "hall_existence": 5050,
+    "hole_sets": 3433,
+    "joint_handshakes": 33866,
+    "least_obstructions": 3433,
+    "linked_palette": 8556,
+    "one_hole_deficient": 15748,
+    "one_hole_rows": 136556,
+    "positive_even_rows": 50,
+    "quota_arithmetic": 780,
+    "separated_component_lifts": 7625,
+    "simultaneous_cut": 8556,
+    "star_degree_budget": 4055,
+    "star_injection_rows": 102404,
+    "star_odd_cut": 5370,
+    "submodular_rows": 28057
+  },
+  "profile_cover": {
+    "colorings": 943375,
+    "covered": 19,
+    "covered_colorable": 8250074,
+    "covered_disconnected": 0,
+    "covered_overfull": 0,
+    "graphs": 8250074,
+    "labeled": 55738760770,
+    "ordered": 48009555,
+    "remaining": [
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        4,
+        4,
+        4,
+        4
+      ]
+    ],
+    "required": 21
+  }
+}

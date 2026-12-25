@@ -1,0 +1,71 @@
+{
+  "revision": "R01",
+  "kind": "Python computational result, not Lean theorem",
+  "script_sha256": "832d2bc56a9a4c30556f970babdda77e55bd88b52356d53b9a2d69ec779e8706",
+  "orders": [
+    {
+      "n": 0,
+      "labeled_graphs": 1,
+      "eligible": 0,
+      "colorable": 0,
+      "overfull": 0,
+      "counterexamples": 0,
+      "witnesses_verified": 0
+    },
+    {
+      "n": 1,
+      "labeled_graphs": 1,
+      "eligible": 0,
+      "colorable": 0,
+      "overfull": 0,
+      "counterexamples": 0,
+      "witnesses_verified": 0
+    },
+    {
+      "n": 2,
+      "labeled_graphs": 2,
+      "eligible": 1,
+      "colorable": 1,
+      "overfull": 0,
+      "counterexamples": 0,
+      "witnesses_verified": 1
+    },
+    {
+      "n": 3,
+      "labeled_graphs": 8,
+      "eligible": 4,
+      "colorable": 3,
+      "overfull": 1,
+      "counterexamples": 0,
+      "witnesses_verified": 4
+    },
+    {
+      "n": 4,
+      "labeled_graphs": 64,
+      "eligible": 54,
+      "colorable": 50,
+      "overfull": 4,
+      "counterexamples": 0,
+      "witnesses_verified": 54
+    },
+    {
+      "n": 5,
+      "labeled_graphs": 1024,
+      "eligible": 998,
+      "colorable": 925,
+      "overfull": 73,
+      "counterexamples": 0,
+      "witnesses_verified": 998
+    },
+    {
+      "n": 6,
+      "labeled_graphs": 32768,
+      "eligible": 30910,
+      "colorable": 30304,
+      "overfull": 606,
+      "counterexamples": 0,
+      "witnesses_verified": 30910
+    }
+  ],
+  "seconds": 0.935
+}

@@ -1,0 +1,1216 @@
+{
+  "orders": [
+    {
+      "n": 0,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 1,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 2,
+      "graphs": 2,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "saturated": 1,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 1,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 3,
+      "graphs": 4,
+      "nonoverfull": 2,
+      "eligible": 1,
+      "saturated": 2,
+      "additions": 0,
+      "blocks": 2,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 2,
+      "nontrivial_reps": 2,
+      "nonsingleton_blocks": 1,
+      "multi_nonsingleton": 0,
+      "packing_checks": 1,
+      "complement_bounds": 1,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 2,
+      "quotient_odd_rows": 2,
+      "simple_quotients": 2,
+      "small_quotients": 2,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 2,
+      "restrictions": 2,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 4,
+      "graphs": 11,
+      "nonoverfull": 9,
+      "eligible": 7,
+      "saturated": 9,
+      "additions": 10,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 7,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 5,
+      "graphs": 34,
+      "nonoverfull": 27,
+      "eligible": 25,
+      "saturated": 27,
+      "additions": 30,
+      "blocks": 27,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 27,
+      "nontrivial_reps": 27,
+      "nonsingleton_blocks": 21,
+      "multi_nonsingleton": 0,
+      "packing_checks": 25,
+      "complement_bounds": 21,
+      "strict_complement_bounds": 12,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 27,
+      "quotient_odd_rows": 27,
+      "simple_quotients": 27,
+      "small_quotients": 27,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 27,
+      "restrictions": 27,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 6,
+      "graphs": 156,
+      "nonoverfull": 144,
+      "eligible": 131,
+      "saturated": 144,
+      "additions": 484,
+      "blocks": 82,
+      "maximal_pairs": 41,
+      "overlapping_pairs": 41,
+      "subtraction_steps": 41,
+      "representatives": 82,
+      "nontrivial_reps": 41,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 131,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 41,
+      "quotient_odd_rows": 82,
+      "simple_quotients": 7,
+      "small_quotients": 41,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 41,
+      "restrictions": 41,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 7,
+      "graphs": 1044,
+      "nonoverfull": 993,
+      "eligible": 975,
+      "saturated": 993,
+      "additions": 3093,
+      "blocks": 993,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 993,
+      "nontrivial_reps": 993,
+      "nonsingleton_blocks": 938,
+      "multi_nonsingleton": 0,
+      "packing_checks": 975,
+      "complement_bounds": 938,
+      "strict_complement_bounds": 652,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 993,
+      "quotient_odd_rows": 993,
+      "simple_quotients": 993,
+      "small_quotients": 993,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 993,
+      "restrictions": 993,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 8,
+      "graphs": 12346,
+      "nonoverfull": 12214,
+      "eligible": 12184,
+      "saturated": 12214,
+      "additions": 78773,
+      "blocks": 11802,
+      "maximal_pairs": 5901,
+      "overlapping_pairs": 5633,
+      "subtraction_steps": 5633,
+      "representatives": 11802,
+      "nontrivial_reps": 5901,
+      "nonsingleton_blocks": 268,
+      "multi_nonsingleton": 0,
+      "packing_checks": 12184,
+      "complement_bounds": 268,
+      "strict_complement_bounds": 261,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 5901,
+      "quotient_odd_rows": 11802,
+      "simple_quotients": 10,
+      "small_quotients": 5901,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 5901,
+      "restrictions": 5901,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    }
+  ],
+  "fixed": [
+    {
+      "n": 0,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 1,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 2,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "saturated": 1,
+      "additions": 1,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 1,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 3,
+      "graphs": 3,
+      "nonoverfull": 3,
+      "eligible": 2,
+      "saturated": 3,
+      "additions": 4,
+      "blocks": 3,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 3,
+      "nontrivial_reps": 3,
+      "nonsingleton_blocks": 2,
+      "multi_nonsingleton": 0,
+      "packing_checks": 2,
+      "complement_bounds": 2,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 3,
+      "quotient_odd_rows": 3,
+      "simple_quotients": 3,
+      "small_quotients": 3,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 3,
+      "restrictions": 3,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 4,
+      "graphs": 11,
+      "nonoverfull": 11,
+      "eligible": 10,
+      "saturated": 11,
+      "additions": 38,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 10,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 5,
+      "graphs": 38,
+      "nonoverfull": 38,
+      "eligible": 37,
+      "saturated": 38,
+      "additions": 137,
+      "blocks": 38,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 38,
+      "nontrivial_reps": 38,
+      "nonsingleton_blocks": 32,
+      "multi_nonsingleton": 0,
+      "packing_checks": 37,
+      "complement_bounds": 32,
+      "strict_complement_bounds": 9,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 38,
+      "quotient_odd_rows": 38,
+      "simple_quotients": 38,
+      "small_quotients": 38,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 38,
+      "restrictions": 38,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 6,
+      "graphs": 208,
+      "nonoverfull": 208,
+      "eligible": 203,
+      "saturated": 208,
+      "additions": 1461,
+      "blocks": 126,
+      "maximal_pairs": 63,
+      "overlapping_pairs": 63,
+      "subtraction_steps": 63,
+      "representatives": 126,
+      "nontrivial_reps": 63,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 203,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 63,
+      "quotient_odd_rows": 126,
+      "simple_quotients": 10,
+      "small_quotients": 63,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 63,
+      "restrictions": 63,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 7,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 8,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "saturated": 0,
+      "additions": 0,
+      "blocks": 0,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 0,
+      "nontrivial_reps": 0,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 0,
+      "quotient_odd_rows": 0,
+      "simple_quotients": 0,
+      "small_quotients": 0,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    }
+  ],
+  "boundary": [
+    {
+      "n": 9,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 0,
+      "saturated": 1,
+      "additions": 0,
+      "blocks": 1,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 1,
+      "nontrivial_reps": 1,
+      "nonsingleton_blocks": 1,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 1,
+      "strict_complement_bounds": 1,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 1,
+      "quotient_odd_rows": 1,
+      "simple_quotients": 1,
+      "small_quotients": 1,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 1,
+      "quotient_obstructions": 0
+    },
+    {
+      "n": 13,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 0,
+      "saturated": 1,
+      "additions": 0,
+      "blocks": 1,
+      "maximal_pairs": 0,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 1,
+      "nontrivial_reps": 1,
+      "nonsingleton_blocks": 1,
+      "multi_nonsingleton": 0,
+      "packing_checks": 0,
+      "complement_bounds": 1,
+      "strict_complement_bounds": 1,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 1,
+      "quotient_odd_rows": 1,
+      "simple_quotients": 1,
+      "small_quotients": 1,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 0,
+      "restrictions": 0,
+      "inside_obstructions": 1,
+      "quotient_obstructions": 0
+    }
+  ],
+  "control": {
+    "k": 7,
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        12
+      ],
+      [
+        3,
+        16
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        15
+      ],
+      [
+        7,
+        12
+      ],
+      [
+        7,
+        16
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        9,
+        14
+      ],
+      [
+        9,
+        15
+      ],
+      [
+        9,
+        16
+      ],
+      [
+        9,
+        17
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        10,
+        15
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        10,
+        17
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        11,
+        15
+      ],
+      [
+        11,
+        16
+      ],
+      [
+        11,
+        17
+      ],
+      [
+        12,
+        14
+      ],
+      [
+        12,
+        17
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        13,
+        15
+      ],
+      [
+        13,
+        16
+      ],
+      [
+        13,
+        17
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        14,
+        17
+      ],
+      [
+        15,
+        17
+      ]
+    ],
+    "colors": [
+      6,
+      2,
+      1,
+      4,
+      5,
+      0,
+      3,
+      2,
+      0,
+      5,
+      1,
+      3,
+      4,
+      4,
+      5,
+      0,
+      3,
+      6,
+      1,
+      1,
+      5,
+      0,
+      3,
+      3,
+      2,
+      4,
+      6,
+      6,
+      2,
+      0,
+      4,
+      1,
+      2,
+      6,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      0,
+      5,
+      3,
+      1,
+      4,
+      4,
+      5,
+      0,
+      1,
+      6,
+      3,
+      3,
+      5,
+      1,
+      2,
+      4,
+      6,
+      6,
+      2,
+      0
+    ],
+    "metrics": {
+      "n": 18,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "saturated": 1,
+      "additions": 0,
+      "blocks": 2,
+      "maximal_pairs": 1,
+      "overlapping_pairs": 0,
+      "subtraction_steps": 0,
+      "representatives": 2,
+      "nontrivial_reps": 2,
+      "nonsingleton_blocks": 2,
+      "multi_nonsingleton": 1,
+      "packing_checks": 1,
+      "complement_bounds": 2,
+      "strict_complement_bounds": 2,
+      "high_r_checks": 0,
+      "high_r_singletons": 0,
+      "quotient_checks": 1,
+      "quotient_odd_rows": 2,
+      "simple_quotients": 0,
+      "small_quotients": 1,
+      "simultaneous_quotients": 1,
+      "palette_reserve_checks": 1,
+      "palette_reserve_success": 1,
+      "glues": 1,
+      "restrictions": 1,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    }
+  },
+  "high_r": {
+    "k": 5,
+    "edges": [
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        9
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        12,
+        13
+      ]
+    ],
+    "colors": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      3,
+      4,
+      0,
+      2,
+      3,
+      4,
+      0,
+      1,
+      3,
+      4,
+      0,
+      1,
+      2,
+      4,
+      0,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      3,
+      4,
+      0
+    ],
+    "metrics": {
+      "n": 14,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "saturated": 1,
+      "additions": 0,
+      "blocks": 4,
+      "maximal_pairs": 6,
+      "overlapping_pairs": 6,
+      "subtraction_steps": 3,
+      "representatives": 4,
+      "nontrivial_reps": 1,
+      "nonsingleton_blocks": 0,
+      "multi_nonsingleton": 0,
+      "packing_checks": 1,
+      "complement_bounds": 0,
+      "strict_complement_bounds": 0,
+      "high_r_checks": 1,
+      "high_r_singletons": 1,
+      "quotient_checks": 1,
+      "quotient_odd_rows": 8,
+      "simple_quotients": 1,
+      "small_quotients": 1,
+      "simultaneous_quotients": 0,
+      "palette_reserve_checks": 0,
+      "palette_reserve_success": 0,
+      "glues": 1,
+      "restrictions": 1,
+      "inside_obstructions": 0,
+      "quotient_obstructions": 0
+    }
+  },
+  "reserve": [
+    {
+      "exterior": 0,
+      "profiles": 3,
+      "positive": 2,
+      "strict_budget": 2,
+      "parallel": 1
+    },
+    {
+      "exterior": 1,
+      "profiles": 27,
+      "positive": 26,
+      "strict_budget": 26,
+      "parallel": 19
+    },
+    {
+      "exterior": 2,
+      "profiles": 486,
+      "positive": 486,
+      "strict_budget": 486,
+      "parallel": 422
+    },
+    {
+      "exterior": 3,
+      "profiles": 17496,
+      "positive": 17496,
+      "strict_budget": 17496,
+      "parallel": 16472
+    }
+  ]
+}

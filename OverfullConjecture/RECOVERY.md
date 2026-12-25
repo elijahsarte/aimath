@@ -1,0 +1,28 @@
+# Cumulative research recovery — Overfull Conjecture R73 → R87
+
+## Exact application target
+
+Repository `elijahsarte/aimath`, branch `main`, commit `64c96ffd5365569aa75eaf37ba2f2e0db4893a8a`. The entire GitHub project tree was verified identical to the R01–R73 ordered archive overlay plus GitHub's existing `lake-manifest.json` (tree `f29e1e29ad4c4381e4b8d566fc7c905e4d6cd373`). All 87 original archives were recovered and CRC checked. The R74–R87 ZIPs match their Drive SHA-256 values.
+
+**Extract into `OverfullConjecture/`, not the repository root.** This is a project-relative cumulative overlay for the existing dashboard, not a nested bundle of incremental ZIPs. In the pinned baseline, 28 missing research files are added and 3 updated. 151 existing tracked files, including the lockfile, all Lean proof files, the formal audit and full verifier remain byte-identical. The recovered mathematical tree before recovery documentation/evidence has Git tree hash `54001edb3aa3ada50a244e69743b8bd990cbb9da` (182 tracked files including existing lockfile). No deletion is required. Do not apply older queued ZIPs after this recovery.
+
+## Preserved research
+
+R74–R75: exact Burnside coverage and closure of (2,3,3,3); R76–R77: seven low-graph strata of (2,4,4,4,4); R78: closure of (3,3,3,3,4); R79–R81: six-low-vertex profile (3,4,4,4,4,4) closure; R82: exact seven-stratum census for (3,3,4,4,4), edgeless coverage; R83: balanced matching extraction, validation controls, first triangle blocks; R84: triangle closure; R85: degree-four-edge closure; R86: mixed-degree-edge closure; R87: two-edge-path closure. Each checker and result ledger is restored byte-for-byte from the latest original archive that supplied it. The cumulative dispatcher requires every earlier check and each R74–R87 check; the full verifier is not altered.
+
+Restored ledger: 63,034,902 covered configurations, 6,099,999 verified representative colorings, 1,040,600,762,910 weighted fixed-degree-block labeled configurations, 19/29 complete quintic order-13 profiles, 5 structural exclusions. Finite coverage is conditional on Vizing premises; these are Python-only computations, not an unrestricted proof or new Lean certification.
+
+## Verification and evidence
+
+- Archived R72 log: successful 2,001-job Lean build with Lean 4.37.0-rc1 and 243 audited declarations; original `Audit.lean` and `verify_build.py` are byte-identical. The audit parser was rerun against this actual log, yielding all 243 targets; missing output and an injected `sorryAx` are rejected.
+- Archived user logs confirm cumulative Python verification through R79. Repeated R79 logs are duplicates, not evidence that R80–R87 passed on the original computer. Later checkers/ledgers and previous local results are recovered; no new host certification is asserted.
+- Fresh recovery checks: all 81 Python files compile, all 80 JSON files parse, all imports succeed, R83 independent 4,396 small-graph controls reproduce 2,212 validated successes; fresh partial block replay for R84–R87 compared all emitted fields to the exact archived ledgers. The full cumulative replay was not completed here and its partial output is included for transparency. Lean/Lake is not installed in the recovery environment; direct execution of `verify_build.py` failed closed at `lake not found`. No verifier was weakened.
+- `recovery/manifest.json` indexes every original ZIP, hashes, file-level changes, verification results and original logs. `recovery/evidence/` contains 11 unique prior log copies, accounting for all 20 mounted project logs; local account path prefixes and host names are redacted for safe publication. Original SHA-256 values and duplicate source names are recorded; raw originals remain in the conversation. Local partial replay log is also included.
+
+## Full gate and publication
+
+Use the existing global Python and Lean 4.37.0-rc1, and set `MATHGPT_LEAN_SHARED` to the compatible computer-level packages directory, if needed. Existing mathlib pin: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Retain GitHub's lockfile. Run `python -X utf8 verify_build.py` **from the project directory**. The verifier checks pinned dependency revisions, strict warning/error rejection, all 243 axiom audits and the entire cumulative Python suite. Do not publish as a formally verified revision unless that command exits zero. The archive comment requests `AIMATH-VERIFY: formal`.
+
+Important: the live repository `.build/actions_repo.py` registry only recognizes BlochsConstant, GoldmanConjecture, HadamardMaximalDeterminant, GrahamsPebblingConjecture; `.build/projects/`, `.build/config/` and `.build/requests/` contain no OverfullConjecture entry. `build_research.py` rejects unregistered projects. Thus the generic GitHub Actions dispatcher cannot currently verify this project. This is a repository integration defect, not proof of the dashboard's original failure mechanism. The recovery deliberately does not alter shared build infrastructure or other projects; use the direct project full gate, then publish the project-scoped change with Git (non-force push). For a new clone, ensure the exact baseline commit or matching project tree before extracting. Once the gate passes, stage only `OverfullConjecture/`, inspect the staged diff, commit and push; confirm the remote commit. Do not resume new research until the recovery is published and verified.
+
+No numbered archived revision or mathematical source/certificate is known unrecoverable. Unarchived local edits, transient caches, original Git publication history and missing R80–R87 dashboard logs cannot be reconstructed from the accessible sources. No new mathematical exploration was performed.

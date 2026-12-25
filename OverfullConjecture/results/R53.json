@@ -1,0 +1,46 @@
+{
+  "linked": {
+    "actual_linked_paths": 585,
+    "boundary": 3,
+    "boundary_pair_relaxed": 42,
+    "critical": 447,
+    "critical_graphs": 70,
+    "independent_covers": 10634,
+    "independent_groups": 5317,
+    "independent_pairs": 71579,
+    "link_exclusions": 2052,
+    "linked": 907,
+    "matching_options": 24579,
+    "ordinary": 4870,
+    "pair_exclusions": 0,
+    "pairwise": 2959,
+    "relaxed": 2959
+  },
+  "twelve": [
+    {
+      "colorings": 56225,
+      "components": 1,
+      "covered_colorable": 1529808,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 56225,
+      "graphs": 1529808,
+      "incidence_orbits": 15,
+      "incidences": 130,
+      "independent_labeled": 17769790080,
+      "independent_ordered": 1543920,
+      "labeled": 17769790080,
+      "low": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "major": 8,
+      "n": 12,
+      "negative_checks": 0,
+      "nested_excluded": 0,
+      "ordered": 1543920
+    }
+  ]
+}

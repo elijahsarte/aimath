@@ -1,0 +1,691 @@
+{
+  "orders": [
+    {
+      "n": 2,
+      "graphs": 1,
+      "odd_sets": 2,
+      "capacity": 2,
+      "saturation": 0,
+      "pair_bound": 0,
+      "separator": 0,
+      "candidates": 0,
+      "dominated": 0,
+      "retained": 0,
+      "old_soft": 0,
+      "new_soft": 0,
+      "old_guarantee": 1,
+      "new_guarantee": 1,
+      "stronger": 0,
+      "weaker": 0,
+      "selected_safe": 1,
+      "matching_checks": 3,
+      "saturated": 2,
+      "unsafe": 0,
+      "minimal_witnesses": 0,
+      "pair_checks": 0,
+      "connectivity_checks": 0,
+      "overlap_checks": 0,
+      "odd_intersections": 0,
+      "disjoint_pairs": 0,
+      "packing_checks": 2,
+      "dp_states": 3
+    },
+    {
+      "n": 3,
+      "graphs": 1,
+      "odd_sets": 4,
+      "capacity": 3,
+      "saturation": 1,
+      "pair_bound": 0,
+      "separator": 0,
+      "candidates": 0,
+      "dominated": 0,
+      "retained": 0,
+      "old_soft": 0,
+      "new_soft": 0,
+      "old_guarantee": 1,
+      "new_guarantee": 1,
+      "stronger": 0,
+      "weaker": 0,
+      "selected_safe": 1,
+      "matching_checks": 4,
+      "saturated": 3,
+      "unsafe": 0,
+      "minimal_witnesses": 0,
+      "pair_checks": 0,
+      "connectivity_checks": 0,
+      "overlap_checks": 0,
+      "odd_intersections": 0,
+      "disjoint_pairs": 0,
+      "packing_checks": 3,
+      "dp_states": 5
+    },
+    {
+      "n": 4,
+      "graphs": 7,
+      "odd_sets": 56,
+      "capacity": 42,
+      "saturation": 12,
+      "pair_bound": 1,
+      "separator": 0,
+      "candidates": 1,
+      "dominated": 0,
+      "retained": 1,
+      "old_soft": 0,
+      "new_soft": 0,
+      "old_guarantee": 7,
+      "new_guarantee": 7,
+      "stronger": 0,
+      "weaker": 0,
+      "selected_safe": 7,
+      "matching_checks": 50,
+      "saturated": 26,
+      "unsafe": 1,
+      "minimal_witnesses": 1,
+      "pair_checks": 3,
+      "connectivity_checks": 1,
+      "overlap_checks": 0,
+      "odd_intersections": 0,
+      "disjoint_pairs": 0,
+      "packing_checks": 26,
+      "dp_states": 50
+    },
+    {
+      "n": 5,
+      "graphs": 25,
+      "odd_sets": 400,
+      "capacity": 360,
+      "saturation": 23,
+      "pair_bound": 6,
+      "separator": 0,
+      "candidates": 11,
+      "dominated": 0,
+      "retained": 11,
+      "old_soft": 0,
+      "new_soft": 0,
+      "old_guarantee": 25,
+      "new_guarantee": 25,
+      "stronger": 0,
+      "weaker": 0,
+      "selected_safe": 25,
+      "matching_checks": 272,
+      "saturated": 159,
+      "unsafe": 10,
+      "minimal_witnesses": 10,
+      "pair_checks": 72,
+      "connectivity_checks": 10,
+      "overlap_checks": 0,
+      "odd_intersections": 0,
+      "disjoint_pairs": 0,
+      "packing_checks": 159,
+      "dp_states": 241
+    },
+    {
+      "n": 6,
+      "graphs": 131,
+      "odd_sets": 4192,
+      "capacity": 3954,
+      "saturation": 164,
+      "pair_bound": 8,
+      "separator": 0,
+      "candidates": 66,
+      "dominated": 0,
+      "retained": 66,
+      "old_soft": 15,
+      "new_soft": 11,
+      "old_guarantee": 131,
+      "new_guarantee": 131,
+      "stronger": 4,
+      "weaker": 0,
+      "selected_safe": 131,
+      "matching_checks": 3287,
+      "saturated": 1703,
+      "unsafe": 69,
+      "minimal_witnesses": 72,
+      "pair_checks": 559,
+      "connectivity_checks": 72,
+      "overlap_checks": 3,
+      "odd_intersections": 0,
+      "disjoint_pairs": 3,
+      "packing_checks": 1703,
+      "dp_states": 2050
+    },
+    {
+      "n": 7,
+      "graphs": 975,
+      "odd_sets": 62400,
+      "capacity": 61027,
+      "saturation": 784,
+      "pair_bound": 118,
+      "separator": 5,
+      "candidates": 466,
+      "dominated": 0,
+      "retained": 466,
+      "old_soft": 266,
+      "new_soft": 219,
+      "old_guarantee": 975,
+      "new_guarantee": 975,
+      "stronger": 30,
+      "weaker": 0,
+      "selected_safe": 975,
+      "matching_checks": 51290,
+      "saturated": 28650,
+      "unsafe": 816,
+      "minimal_witnesses": 822,
+      "pair_checks": 12515,
+      "connectivity_checks": 822,
+      "overlap_checks": 6,
+      "odd_intersections": 0,
+      "disjoint_pairs": 6,
+      "packing_checks": 28650,
+      "dp_states": 22688
+    },
+    {
+      "n": 8,
+      "graphs": 12184,
+      "odd_sets": 1559552,
+      "capacity": 1544025,
+      "saturation": 10621,
+      "pair_bound": 1024,
+      "separator": 20,
+      "candidates": 3862,
+      "dominated": 219,
+      "retained": 3643,
+      "old_soft": 2823,
+      "new_soft": 2495,
+      "old_guarantee": 12180,
+      "new_guarantee": 12184,
+      "stronger": 176,
+      "weaker": 2,
+      "selected_safe": 12184,
+      "matching_checks": 14204,
+      "saturated": 14204,
+      "unsafe": 1092,
+      "minimal_witnesses": 1092,
+      "pair_checks": 18323,
+      "connectivity_checks": 1092,
+      "overlap_checks": 0,
+      "odd_intersections": 0,
+      "disjoint_pairs": 0,
+      "packing_checks": 14204,
+      "dp_states": 407076
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "graphs": 1,
+    "odd_sets": 256,
+    "capacity": 222,
+    "saturation": 27,
+    "pair_bound": 0,
+    "separator": 0,
+    "candidates": 7,
+    "dominated": 0,
+    "retained": 7,
+    "old_soft": 6,
+    "new_soft": 6,
+    "old_guarantee": 0,
+    "new_guarantee": 0,
+    "stronger": 0,
+    "weaker": 0,
+    "selected_safe": 0,
+    "matching_checks": 135,
+    "saturated": 9,
+    "unsafe": 9,
+    "minimal_witnesses": 9,
+    "pair_checks": 142,
+    "connectivity_checks": 9,
+    "overlap_checks": 0,
+    "odd_intersections": 0,
+    "disjoint_pairs": 0,
+    "packing_checks": 0,
+    "dp_states": 54
+  },
+  "boundary_witness": {
+    "old_soft": 6,
+    "new_soft": 6,
+    "old_mean": [
+      6,
+      6
+    ],
+    "new_mean": [
+      6,
+      6
+    ],
+    "safe": false,
+    "matching": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        8
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 127017984,
+      "old_soft": 6,
+      "new_soft": 2,
+      "old_mean": [
+        6,
+        6
+      ],
+      "new_mean": [
+        2,
+        6
+      ],
+      "safe": true,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 214511617,
+      "old_soft": 6,
+      "new_soft": 2,
+      "old_mean": [
+        6,
+        6
+      ],
+      "new_mean": [
+        2,
+        6
+      ],
+      "safe": true,
+      "matching": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081408,
+      "old_soft": 6,
+      "new_soft": 0,
+      "old_mean": [
+        6,
+        6
+      ],
+      "new_mean": [
+        0,
+        3
+      ],
+      "safe": true,
+      "matching": [
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "mask": 216081409,
+      "old_soft": 6,
+      "new_soft": 0,
+      "old_mean": [
+        6,
+        6
+      ],
+      "new_mean": [
+        0,
+        3
+      ],
+      "safe": true,
+      "matching": [
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "kind": "odd_overlap",
+      "edges": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "matching": [
+        [
+          1,
+          7
+        ]
+      ],
+      "metrics": {
+        "n": 13,
+        "graphs": 1,
+        "odd_sets": 4096,
+        "capacity": 4093,
+        "saturation": 0,
+        "pair_bound": 0,
+        "separator": 0,
+        "candidates": 3,
+        "dominated": 0,
+        "retained": 3,
+        "old_soft": 3,
+        "new_soft": 3,
+        "old_guarantee": 1,
+        "new_guarantee": 1,
+        "stronger": 0,
+        "weaker": 0,
+        "selected_safe": 1,
+        "matching_checks": 3,
+        "saturated": 3,
+        "unsafe": 2,
+        "minimal_witnesses": 4,
+        "pair_checks": 84,
+        "connectivity_checks": 4,
+        "overlap_checks": 2,
+        "odd_intersections": 2,
+        "disjoint_pairs": 0,
+        "packing_checks": 3,
+        "dp_states": 91
+      },
+      "witness": {
+        "old_soft": 3,
+        "new_soft": 3,
+        "old_mean": [
+          25,
+          60
+        ],
+        "new_mean": [
+          25,
+          60
+        ],
+        "safe": true,
+        "matching": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "excess_two",
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "matching": [
+        [
+          0,
+          5
+        ]
+      ],
+      "metrics": {
+        "n": 6,
+        "graphs": 1,
+        "odd_sets": 32,
+        "capacity": 31,
+        "saturation": 0,
+        "pair_bound": 0,
+        "separator": 0,
+        "candidates": 1,
+        "dominated": 0,
+        "retained": 1,
+        "old_soft": 0,
+        "new_soft": 0,
+        "old_guarantee": 1,
+        "new_guarantee": 1,
+        "stronger": 0,
+        "weaker": 0,
+        "selected_safe": 1,
+        "matching_checks": 2,
+        "saturated": 2,
+        "unsafe": 1,
+        "minimal_witnesses": 1,
+        "pair_checks": 10,
+        "connectivity_checks": 1,
+        "overlap_checks": 0,
+        "odd_intersections": 0,
+        "disjoint_pairs": 0,
+        "packing_checks": 2,
+        "dp_states": 21
+      },
+      "witness": {
+        "old_soft": 0,
+        "new_soft": 0,
+        "old_mean": [
+          0,
+          5
+        ],
+        "new_mean": [
+          0,
+          5
+        ],
+        "safe": true,
+        "matching": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "uncrossing_identities": {
+    "odd": 240,
+    "even": 256
+  }
+}

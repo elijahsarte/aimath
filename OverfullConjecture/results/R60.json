@@ -1,0 +1,107 @@
+{
+  "actual": {
+    "actual_tree_verified": 1403,
+    "both_tight": 91,
+    "closed": 1584,
+    "critical": 526,
+    "critical_closed": 1052,
+    "cut_rows": 48864,
+    "cut_survivors": 1403,
+    "domain_survivors": 1403,
+    "edge_survivors": 1403,
+    "even": 97,
+    "matching_domains": 3486,
+    "matching_options": 8723,
+    "odd": 1487,
+    "outer_colors": 5397,
+    "outer_tight": 91,
+    "quota_tests": 91,
+    "stars": 2492,
+    "tree": 1403,
+    "tree_parity_rows": 8064,
+    "tree_rows": 3486
+  },
+  "graph": {
+    "boundary": 3,
+    "critical": 29,
+    "critical_preserved": 29,
+    "cut_rows": 204748,
+    "cut_survivors": 4388,
+    "domain_survivors": 4392,
+    "edge_survivors": 4388,
+    "graphs": 1679,
+    "matching_domains": 11350,
+    "matching_options": 89742,
+    "min_sets": 4392,
+    "new_graphs": 37,
+    "new_orientations": 1372,
+    "noncritical_class2": 7,
+    "old_graphs": 37,
+    "old_orientations": 1372,
+    "ordinary": 29,
+    "orientations": 1694,
+    "quota_tests": 618,
+    "tree_parity_rows": 31252,
+    "tree_result_1": 4,
+    "tree_result_3": 4388,
+    "trees_tested": 4392,
+    "val_graphs": 65
+  },
+  "partial": [
+    {
+      "colorings": 19016,
+      "components": 1,
+      "covered_colorable": 1267200,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 19016,
+      "graphs": 1267200,
+      "incidence_orbits": 1,
+      "incidences": 3,
+      "independent_labeled": 19160064000,
+      "independent_ordered": 45360,
+      "labeled": 19160064000,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 0,
+      "nested_excluded": 0,
+      "ordered": 45360,
+      "selected": [
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          4,
+          6,
+          6
+        ]
+      ],
+      "total_graphs": 8706744,
+      "total_incidences": 23,
+      "total_ordered": 407400
+    }
+  ],
+  "targeted": {
+    "abstract": {
+      "cases": 8649,
+      "interval_gap": 652,
+      "positive": 4773
+    },
+    "target": {
+      "domain_survivors": 1,
+      "matching_domains": 2,
+      "matching_options": 2,
+      "min_sets": 1,
+      "tree_result_1": 1,
+      "trees_tested": 1
+    }
+  }
+}

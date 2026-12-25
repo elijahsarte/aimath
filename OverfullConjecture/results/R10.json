@@ -1,0 +1,131 @@
+{
+  "revision": "R10",
+  "orders": [
+    {
+      "delta": 0,
+      "representatives": 1,
+      "labeled": 1,
+      "eligible_representatives": 0,
+      "eligible_labeled": 0,
+      "colorable_representatives": 1,
+      "colorable_labeled": 1,
+      "overfull_representatives": 0,
+      "overfull_labeled": 0,
+      "critical_representatives": 0,
+      "critical_labeled": 0
+    },
+    {
+      "delta": 1,
+      "representatives": 4,
+      "labeled": 763,
+      "eligible_representatives": 0,
+      "eligible_labeled": 0,
+      "colorable_representatives": 4,
+      "colorable_labeled": 763,
+      "overfull_representatives": 0,
+      "overfull_labeled": 0,
+      "critical_representatives": 0,
+      "critical_labeled": 0
+    },
+    {
+      "delta": 2,
+      "representatives": 41,
+      "labeled": 151455,
+      "eligible_representatives": 0,
+      "eligible_labeled": 0,
+      "colorable_representatives": 26,
+      "colorable_labeled": 130263,
+      "overfull_representatives": 15,
+      "overfull_labeled": 21192,
+      "critical_representatives": 3,
+      "critical_labeled": 3608
+    },
+    {
+      "delta": 3,
+      "representatives": 378,
+      "labeled": 5499165,
+      "eligible_representatives": 378,
+      "eligible_labeled": 5499165,
+      "colorable_representatives": 360,
+      "colorable_labeled": 5354685,
+      "overfull_representatives": 18,
+      "overfull_labeled": 144480,
+      "critical_representatives": 5,
+      "critical_labeled": 47040
+    },
+    {
+      "delta": 4,
+      "representatives": 2166,
+      "labeled": 47818683,
+      "eligible_representatives": 2166,
+      "eligible_labeled": 47818683,
+      "colorable_representatives": 2112,
+      "colorable_labeled": 47403475,
+      "overfull_representatives": 54,
+      "overfull_labeled": 415208,
+      "critical_representatives": 10,
+      "critical_labeled": 92960
+    },
+    {
+      "delta": 5,
+      "representatives": 4869,
+      "labeled": 116035801,
+      "eligible_representatives": 4869,
+      "eligible_labeled": 116035801,
+      "colorable_representatives": 4841,
+      "colorable_labeled": 115807321,
+      "overfull_representatives": 28,
+      "overfull_labeled": 228480,
+      "critical_representatives": 6,
+      "critical_labeled": 35280
+    },
+    {
+      "delta": 6,
+      "representatives": 3843,
+      "labeled": 83016613,
+      "eligible_representatives": 3843,
+      "eligible_labeled": 83016613,
+      "colorable_representatives": 3827,
+      "colorable_labeled": 82995773,
+      "overfull_representatives": 16,
+      "overfull_labeled": 20840,
+      "critical_representatives": 2,
+      "critical_labeled": 1680
+    },
+    {
+      "delta": 7,
+      "representatives": 1044,
+      "labeled": 15912975,
+      "eligible_representatives": 1044,
+      "eligible_labeled": 15912975,
+      "colorable_representatives": 1044,
+      "colorable_labeled": 15912975,
+      "overfull_representatives": 0,
+      "overfull_labeled": 0,
+      "critical_representatives": 0,
+      "critical_labeled": 0
+    }
+  ],
+  "critical_profile": {
+    "n": 8,
+    "critical": 26,
+    "val_orientations": 644,
+    "local_threshold_checks": 351,
+    "threshold_degree_inequalities": 51,
+    "charge_budget_checks": 128,
+    "charge_inequalities": 26,
+    "parity_checks": 322,
+    "even_endpoint_bounds": 0,
+    "odd_nonoverfull_bounds": 0,
+    "subcubic_critical": 5
+  },
+  "dense": {
+    "cyclic_orders": 39,
+    "cyclic_classes": 799,
+    "even_universal": 1083,
+    "odd_universal_complement_matching": 108,
+    "even_delta_minus_two_complement_matching": 3124,
+    "odd_universal_overfull": 7,
+    "odd_universal_unresolved_by_this_route": 54
+  }
+}

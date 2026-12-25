@@ -1,0 +1,1176 @@
+{
+  "orders": [
+    {
+      "n": 0,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "pairs": 0,
+      "candidates": 0,
+      "adjacent": 0,
+      "parallel": 0,
+      "simple": 0,
+      "even_rows": 0,
+      "odd_rows": 0,
+      "size_rows": 0,
+      "global_guarantee": 0,
+      "size_guarantee": 0,
+      "improved": 0,
+      "valid": 0,
+      "invalid": 0,
+      "simple_valid": 0,
+      "simple_eligible": 0,
+      "colored": 0,
+      "noncolorable": 0,
+      "lifts": 0,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 1,
+      "graphs": 1,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "pairs": 0,
+      "candidates": 0,
+      "adjacent": 0,
+      "parallel": 0,
+      "simple": 0,
+      "even_rows": 0,
+      "odd_rows": 0,
+      "size_rows": 0,
+      "global_guarantee": 0,
+      "size_guarantee": 0,
+      "improved": 0,
+      "valid": 0,
+      "invalid": 0,
+      "simple_valid": 0,
+      "simple_eligible": 0,
+      "colored": 0,
+      "noncolorable": 0,
+      "lifts": 0,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 2,
+      "graphs": 2,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "pairs": 1,
+      "candidates": 1,
+      "adjacent": 1,
+      "parallel": 0,
+      "simple": 1,
+      "even_rows": 1,
+      "odd_rows": 1,
+      "size_rows": 1,
+      "global_guarantee": 1,
+      "size_guarantee": 1,
+      "improved": 0,
+      "valid": 1,
+      "invalid": 0,
+      "simple_valid": 1,
+      "simple_eligible": 1,
+      "colored": 1,
+      "noncolorable": 0,
+      "lifts": 1,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 3,
+      "graphs": 4,
+      "nonoverfull": 2,
+      "eligible": 1,
+      "pairs": 6,
+      "candidates": 6,
+      "adjacent": 3,
+      "parallel": 1,
+      "simple": 5,
+      "even_rows": 6,
+      "odd_rows": 12,
+      "size_rows": 6,
+      "global_guarantee": 6,
+      "size_guarantee": 6,
+      "improved": 0,
+      "valid": 6,
+      "invalid": 0,
+      "simple_valid": 5,
+      "simple_eligible": 5,
+      "colored": 6,
+      "noncolorable": 0,
+      "lifts": 6,
+      "tight": 6,
+      "tight_glues": 6,
+      "tight_parallel": 1,
+      "low_odd": 2,
+      "low_glues": 2
+    },
+    {
+      "n": 4,
+      "graphs": 11,
+      "nonoverfull": 9,
+      "eligible": 7,
+      "pairs": 54,
+      "candidates": 27,
+      "adjacent": 12,
+      "parallel": 7,
+      "simple": 20,
+      "even_rows": 54,
+      "odd_rows": 108,
+      "size_rows": 54,
+      "global_guarantee": 3,
+      "size_guarantee": 22,
+      "improved": 19,
+      "valid": 24,
+      "invalid": 3,
+      "simple_valid": 19,
+      "simple_eligible": 11,
+      "colored": 24,
+      "noncolorable": 0,
+      "lifts": 24,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 5,
+      "graphs": 34,
+      "nonoverfull": 27,
+      "eligible": 25,
+      "pairs": 270,
+      "candidates": 141,
+      "adjacent": 44,
+      "parallel": 49,
+      "simple": 92,
+      "even_rows": 564,
+      "odd_rows": 1128,
+      "size_rows": 282,
+      "global_guarantee": 32,
+      "size_guarantee": 109,
+      "improved": 77,
+      "valid": 132,
+      "invalid": 9,
+      "simple_valid": 91,
+      "simple_eligible": 75,
+      "colored": 132,
+      "noncolorable": 0,
+      "lifts": 132,
+      "tight": 32,
+      "tight_glues": 32,
+      "tight_parallel": 0,
+      "low_odd": 5,
+      "low_glues": 5
+    },
+    {
+      "n": 6,
+      "graphs": 156,
+      "nonoverfull": 144,
+      "eligible": 131,
+      "pairs": 2160,
+      "candidates": 857,
+      "adjacent": 267,
+      "parallel": 374,
+      "simple": 483,
+      "even_rows": 6856,
+      "odd_rows": 13712,
+      "size_rows": 2571,
+      "global_guarantee": 8,
+      "size_guarantee": 320,
+      "improved": 312,
+      "valid": 807,
+      "invalid": 50,
+      "simple_valid": 464,
+      "simple_eligible": 435,
+      "colored": 807,
+      "noncolorable": 0,
+      "lifts": 807,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 7,
+      "graphs": 1044,
+      "nonoverfull": 993,
+      "eligible": 975,
+      "pairs": 20853,
+      "candidates": 7583,
+      "adjacent": 2294,
+      "parallel": 3911,
+      "simple": 3672,
+      "even_rows": 121328,
+      "odd_rows": 242656,
+      "size_rows": 22749,
+      "global_guarantee": 184,
+      "size_guarantee": 4135,
+      "improved": 3951,
+      "valid": 7443,
+      "invalid": 140,
+      "simple_valid": 3622,
+      "simple_eligible": 3406,
+      "colored": 7443,
+      "noncolorable": 0,
+      "lifts": 7443,
+      "tight": 184,
+      "tight_glues": 184,
+      "tight_parallel": 14,
+      "low_odd": 19,
+      "low_glues": 19
+    },
+    {
+      "n": 8,
+      "graphs": 12346,
+      "nonoverfull": 12214,
+      "eligible": 12184,
+      "pairs": 341992,
+      "candidates": 106792,
+      "adjacent": 33609,
+      "parallel": 62906,
+      "simple": 43886,
+      "even_rows": 3417344,
+      "odd_rows": 6834688,
+      "size_rows": 427168,
+      "global_guarantee": 15,
+      "size_guarantee": 13924,
+      "improved": 13909,
+      "valid": 105523,
+      "invalid": 1269,
+      "simple_valid": 43289,
+      "simple_eligible": 42875,
+      "colored": 105523,
+      "noncolorable": 0,
+      "lifts": 105523,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    }
+  ],
+  "saturated": [
+    {
+      "n": 0,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "pairs": 0,
+      "candidates": 0,
+      "adjacent": 0,
+      "parallel": 0,
+      "simple": 0,
+      "even_rows": 0,
+      "odd_rows": 0,
+      "size_rows": 0,
+      "global_guarantee": 0,
+      "size_guarantee": 0,
+      "improved": 0,
+      "valid": 0,
+      "invalid": 0,
+      "simple_valid": 0,
+      "simple_eligible": 0,
+      "colored": 0,
+      "noncolorable": 0,
+      "lifts": 0,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 1,
+      "graphs": 0,
+      "nonoverfull": 0,
+      "eligible": 0,
+      "pairs": 0,
+      "candidates": 0,
+      "adjacent": 0,
+      "parallel": 0,
+      "simple": 0,
+      "even_rows": 0,
+      "odd_rows": 0,
+      "size_rows": 0,
+      "global_guarantee": 0,
+      "size_guarantee": 0,
+      "improved": 0,
+      "valid": 0,
+      "invalid": 0,
+      "simple_valid": 0,
+      "simple_eligible": 0,
+      "colored": 0,
+      "noncolorable": 0,
+      "lifts": 0,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 2,
+      "graphs": 1,
+      "nonoverfull": 1,
+      "eligible": 1,
+      "pairs": 1,
+      "candidates": 1,
+      "adjacent": 1,
+      "parallel": 0,
+      "simple": 1,
+      "even_rows": 1,
+      "odd_rows": 1,
+      "size_rows": 1,
+      "global_guarantee": 1,
+      "size_guarantee": 1,
+      "improved": 0,
+      "valid": 1,
+      "invalid": 0,
+      "simple_valid": 1,
+      "simple_eligible": 1,
+      "colored": 1,
+      "noncolorable": 0,
+      "lifts": 1,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 3,
+      "graphs": 2,
+      "nonoverfull": 2,
+      "eligible": 1,
+      "pairs": 6,
+      "candidates": 6,
+      "adjacent": 3,
+      "parallel": 1,
+      "simple": 5,
+      "even_rows": 6,
+      "odd_rows": 12,
+      "size_rows": 6,
+      "global_guarantee": 6,
+      "size_guarantee": 6,
+      "improved": 0,
+      "valid": 6,
+      "invalid": 0,
+      "simple_valid": 5,
+      "simple_eligible": 5,
+      "colored": 6,
+      "noncolorable": 0,
+      "lifts": 6,
+      "tight": 6,
+      "tight_glues": 6,
+      "tight_parallel": 1,
+      "low_odd": 2,
+      "low_glues": 2
+    },
+    {
+      "n": 4,
+      "graphs": 9,
+      "nonoverfull": 9,
+      "eligible": 7,
+      "pairs": 54,
+      "candidates": 4,
+      "adjacent": 4,
+      "parallel": 0,
+      "simple": 4,
+      "even_rows": 8,
+      "odd_rows": 16,
+      "size_rows": 8,
+      "global_guarantee": 4,
+      "size_guarantee": 4,
+      "improved": 0,
+      "valid": 4,
+      "invalid": 0,
+      "simple_valid": 4,
+      "simple_eligible": 0,
+      "colored": 4,
+      "noncolorable": 0,
+      "lifts": 4,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 5,
+      "graphs": 27,
+      "nonoverfull": 27,
+      "eligible": 25,
+      "pairs": 270,
+      "candidates": 45,
+      "adjacent": 15,
+      "parallel": 0,
+      "simple": 45,
+      "even_rows": 180,
+      "odd_rows": 360,
+      "size_rows": 90,
+      "global_guarantee": 45,
+      "size_guarantee": 45,
+      "improved": 0,
+      "valid": 45,
+      "invalid": 0,
+      "simple_valid": 45,
+      "simple_eligible": 33,
+      "colored": 45,
+      "noncolorable": 0,
+      "lifts": 45,
+      "tight": 45,
+      "tight_glues": 45,
+      "tight_parallel": 0,
+      "low_odd": 12,
+      "low_glues": 12
+    },
+    {
+      "n": 6,
+      "graphs": 144,
+      "nonoverfull": 144,
+      "eligible": 131,
+      "pairs": 2160,
+      "candidates": 24,
+      "adjacent": 24,
+      "parallel": 0,
+      "simple": 24,
+      "even_rows": 192,
+      "odd_rows": 384,
+      "size_rows": 72,
+      "global_guarantee": 16,
+      "size_guarantee": 16,
+      "improved": 0,
+      "valid": 16,
+      "invalid": 8,
+      "simple_valid": 16,
+      "simple_eligible": 7,
+      "colored": 16,
+      "noncolorable": 0,
+      "lifts": 16,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    },
+    {
+      "n": 7,
+      "graphs": 993,
+      "nonoverfull": 993,
+      "eligible": 975,
+      "pairs": 20853,
+      "candidates": 1083,
+      "adjacent": 433,
+      "parallel": 177,
+      "simple": 906,
+      "even_rows": 17328,
+      "odd_rows": 34656,
+      "size_rows": 3249,
+      "global_guarantee": 1083,
+      "size_guarantee": 1083,
+      "improved": 0,
+      "valid": 1083,
+      "invalid": 0,
+      "simple_valid": 906,
+      "simple_eligible": 834,
+      "colored": 1083,
+      "noncolorable": 0,
+      "lifts": 1083,
+      "tight": 1083,
+      "tight_glues": 1083,
+      "tight_parallel": 177,
+      "low_odd": 375,
+      "low_glues": 375
+    },
+    {
+      "n": 8,
+      "graphs": 12214,
+      "nonoverfull": 12214,
+      "eligible": 12184,
+      "pairs": 341992,
+      "candidates": 245,
+      "adjacent": 245,
+      "parallel": 85,
+      "simple": 160,
+      "even_rows": 7840,
+      "odd_rows": 15680,
+      "size_rows": 980,
+      "global_guarantee": 26,
+      "size_guarantee": 26,
+      "improved": 0,
+      "valid": 26,
+      "invalid": 219,
+      "simple_valid": 26,
+      "simple_eligible": 8,
+      "colored": 26,
+      "noncolorable": 0,
+      "lifts": 26,
+      "tight": 0,
+      "tight_glues": 0,
+      "tight_parallel": 0,
+      "low_odd": 0,
+      "low_glues": 0
+    }
+  ],
+  "controls": [
+    {
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "k": 6,
+      "metrics": {
+        "n": 9,
+        "graphs": 1,
+        "nonoverfull": 1,
+        "eligible": 1,
+        "pairs": 36,
+        "candidates": 1,
+        "adjacent": 0,
+        "parallel": 0,
+        "simple": 1,
+        "even_rows": 64,
+        "odd_rows": 128,
+        "size_rows": 4,
+        "global_guarantee": 1,
+        "size_guarantee": 1,
+        "improved": 0,
+        "valid": 1,
+        "invalid": 0,
+        "simple_valid": 1,
+        "simple_eligible": 1,
+        "colored": 1,
+        "noncolorable": 0,
+        "lifts": 1,
+        "tight": 1,
+        "tight_glues": 1,
+        "tight_parallel": 0,
+        "low_odd": 1,
+        "low_glues": 1
+      },
+      "detail": {
+        "name": "simple",
+        "pair": [
+          7,
+          8
+        ],
+        "simple": true,
+        "valid": true,
+        "global_guarantee": true,
+        "size_guarantee": true,
+        "tight": true,
+        "quotient": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "bad": [],
+        "coloring": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          3,
+          4,
+          0,
+          1,
+          1,
+          2,
+          3,
+          5,
+          4,
+          2,
+          0,
+          5,
+          5,
+          2,
+          4,
+          0,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "edges": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "k": 6,
+      "metrics": {
+        "n": 9,
+        "graphs": 1,
+        "nonoverfull": 1,
+        "eligible": 1,
+        "pairs": 36,
+        "candidates": 1,
+        "adjacent": 0,
+        "parallel": 1,
+        "simple": 0,
+        "even_rows": 64,
+        "odd_rows": 128,
+        "size_rows": 4,
+        "global_guarantee": 1,
+        "size_guarantee": 1,
+        "improved": 0,
+        "valid": 1,
+        "invalid": 0,
+        "simple_valid": 0,
+        "simple_eligible": 0,
+        "colored": 1,
+        "noncolorable": 0,
+        "lifts": 1,
+        "tight": 1,
+        "tight_glues": 1,
+        "tight_parallel": 1,
+        "low_odd": 1,
+        "low_glues": 1
+      },
+      "detail": {
+        "name": "parallel",
+        "pair": [
+          7,
+          8
+        ],
+        "simple": false,
+        "valid": true,
+        "global_guarantee": true,
+        "size_guarantee": true,
+        "tight": true,
+        "quotient": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        "bad": [],
+        "coloring": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          0,
+          1,
+          5,
+          2,
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          4,
+          2,
+          3,
+          5,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "k": 2,
+      "metrics": {
+        "n": 5,
+        "graphs": 1,
+        "nonoverfull": 1,
+        "eligible": 1,
+        "pairs": 10,
+        "candidates": 8,
+        "adjacent": 3,
+        "parallel": 1,
+        "simple": 7,
+        "even_rows": 32,
+        "odd_rows": 64,
+        "size_rows": 16,
+        "global_guarantee": 1,
+        "size_guarantee": 3,
+        "improved": 2,
+        "valid": 8,
+        "invalid": 0,
+        "simple_valid": 7,
+        "simple_eligible": 7,
+        "colored": 8,
+        "noncolorable": 0,
+        "lifts": 8,
+        "tight": 1,
+        "tight_glues": 1,
+        "tight_parallel": 0,
+        "low_odd": 0,
+        "low_glues": 0
+      },
+      "detail": {
+        "name": "adjacent",
+        "pair": [
+          3,
+          4
+        ],
+        "simple": true,
+        "valid": true,
+        "global_guarantee": true,
+        "size_guarantee": true,
+        "tight": true,
+        "quotient": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "bad": [],
+        "coloring": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "graphs": 1,
+    "nonoverfull": 1,
+    "eligible": 0,
+    "pairs": 36,
+    "candidates": 0,
+    "adjacent": 0,
+    "parallel": 0,
+    "simple": 0,
+    "even_rows": 0,
+    "odd_rows": 0,
+    "size_rows": 0,
+    "global_guarantee": 0,
+    "size_guarantee": 0,
+    "improved": 0,
+    "valid": 0,
+    "invalid": 0,
+    "simple_valid": 0,
+    "simple_eligible": 0,
+    "colored": 0,
+    "noncolorable": 0,
+    "lifts": 0,
+    "tight": 0,
+    "tight_glues": 0,
+    "tight_parallel": 0,
+    "low_odd": 0,
+    "low_glues": 0
+  },
+  "profiles": {
+    "vectors": 19530,
+    "even_vectors": 9765,
+    "feasible": 9636,
+    "three": 23,
+    "four": 269,
+    "allowed_edges": 120387,
+    "disjoint_checks": 372
+  }
+}

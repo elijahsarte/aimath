@@ -1,0 +1,78 @@
+{
+  "abstract": {
+    "extendable": 8201,
+    "hall_subsets": 131478,
+    "hole_rows": 5198,
+    "instances": 9542,
+    "obstructions": 1341
+  },
+  "extended": {
+    "boundary": 0,
+    "critical": 79,
+    "critical_linked": 79,
+    "critical_preserved": 79,
+    "direct_lifts": 254,
+    "exterior_swaps": 2537,
+    "hall_subsets": 76097,
+    "hole_oracle_rows": 2159,
+    "obstruction_vertices": 1716,
+    "obstructions": 544,
+    "odd_cut_rows": 3632,
+    "ordinary": 1705,
+    "ordinary_linked": 320,
+    "ordinary_recovered": 299,
+    "ordinary_remaining": 21,
+    "saturated_classes": 1202,
+    "star_queries": 798,
+    "swap_lifts": 531
+  },
+  "star": {
+    "boundary": 3,
+    "critical": 447,
+    "critical_linked": 447,
+    "critical_preserved": 447,
+    "direct_lifts": 290,
+    "exterior_swaps": 2524,
+    "hall_subsets": 32278,
+    "hole_oracle_rows": 4014,
+    "obstruction_vertices": 3742,
+    "obstructions": 1404,
+    "odd_cut_rows": 5216,
+    "ordinary": 4870,
+    "ordinary_linked": 400,
+    "ordinary_recovered": 400,
+    "ordinary_remaining": 0,
+    "saturated_classes": 2054,
+    "star_queries": 1694,
+    "swap_lifts": 330
+  },
+  "twelve": [
+    {
+      "colorings": 325979,
+      "components": 19,
+      "covered_colorable": 1936116,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 325979,
+      "graphs": 1936116,
+      "incidence_orbits": 10287,
+      "incidences": 58583,
+      "independent_labeled": 1199711960,
+      "independent_ordered": 37009115,
+      "labeled": 1199711960,
+      "low": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 12,
+      "negative_checks": 1,
+      "nested_excluded": 0,
+      "ordered": 37009115
+    }
+  ]
+}

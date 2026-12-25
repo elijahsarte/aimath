@@ -1,0 +1,211 @@
+{
+  "abstract": {
+    "cases": 2400,
+    "joint_feasible": 379,
+    "joint_nodes": 3629,
+    "joint_oracle_nodes": 4528,
+    "joint_queries": 2400,
+    "old_feasible": 620,
+    "strict": 241
+  },
+  "actual": {
+    "actual_free_colors": 202,
+    "actual_joint": 164,
+    "catalog_verified": 164,
+    "closed": 164,
+    "critical": 72,
+    "critical_closed": 144,
+    "cut_rows": 968,
+    "domain_verified": 164,
+    "domains": 394,
+    "even": 18,
+    "free_domain_queries": 164,
+    "free_verified": 164,
+    "good_options": 530,
+    "hypergraphs": 164,
+    "joint_pair_checks": 1598,
+    "nonminimum": 0,
+    "odd": 146,
+    "outer_colors": 496,
+    "outer_tight": 18,
+    "packing_oracles": 164,
+    "pair_checks": 1584,
+    "stars": 234,
+    "zero_options": 622
+  },
+  "cover": {
+    "colorings": 1195835,
+    "covered": 21,
+    "covered_colorable": 21870767,
+    "covered_disconnected": 0,
+    "covered_overfull": 0,
+    "graphs": 21870767,
+    "labeled": 279761455120,
+    "ordered": 61804525,
+    "required": 21
+  },
+  "graph": {
+    "baseline_sets": 365,
+    "boundary": 3,
+    "candidate_hypergraphs": 365,
+    "critical": 12,
+    "critical_preserved": 12,
+    "domains": 822,
+    "exact_sets": 365,
+    "free_domain_queries": 365,
+    "free_result_0": 12,
+    "free_result_3": 4,
+    "free_result_4": 349,
+    "good_options": 2281,
+    "graph_stage_0": 13,
+    "graph_stage_1": 13,
+    "graph_stage_2": 13,
+    "graph_stage_3": 13,
+    "graph_stage_4": 13,
+    "graph_stage_5": 13,
+    "graphs": 234,
+    "joint_feasible": 349,
+    "joint_nodes": 1218,
+    "joint_oracle_nodes": 1246,
+    "joint_pair_checks": 8167,
+    "joint_queries": 353,
+    "noncritical_class2": 2,
+    "nonminimum_sets": 0,
+    "ordinary": 14,
+    "orientation_stage_0": 376,
+    "orientation_stage_1": 376,
+    "orientation_stage_2": 376,
+    "orientation_stage_3": 376,
+    "orientation_stage_4": 368,
+    "orientation_stage_5": 368,
+    "orientations": 574,
+    "packing_oracles": 353,
+    "pair_checks": 8055,
+    "set_stage_0": 365,
+    "set_stage_1": 365,
+    "set_stage_2": 365,
+    "set_stage_3": 365,
+    "set_stage_4": 353,
+    "set_stage_5": 349,
+    "val_graphs": 28,
+    "zero_options": 2833
+  },
+  "targeted": {
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        7,
+        8
+      ]
+    ],
+    "exposure_slots": [
+      10,
+      12,
+      15
+    ],
+    "k": 4,
+    "list_sizes": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "metrics": {
+      "actual_free_colors": 1,
+      "actual_joint": 1,
+      "free_domain_queries": 1,
+      "good_options": 1,
+      "joint_pair_checks": 237,
+      "packing_oracles": 1,
+      "pair_checks": 236,
+      "zero_options": 15
+    },
+    "n": 13
+  },
+  "twelve": [
+    {
+      "colorings": 79446,
+      "components": 1,
+      "covered_colorable": 4913949,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 79446,
+      "graphs": 4913949,
+      "incidence_orbits": 69,
+      "incidences": 873,
+      "independent_labeled": 70243857390,
+      "independent_ordered": 13387570,
+      "labeled": 70243857390,
+      "low": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 8,
+      "n": 12,
+      "negative_checks": 1,
+      "nested_excluded": 0,
+      "ordered": 13387570
+    }
+  ]
+}

@@ -1,0 +1,651 @@
+{
+  "catalog": [
+    {
+      "components": 33,
+      "n": 9,
+      "oracle_graphs": 305,
+      "oracle_profiles": 9,
+      "packing_excluded": 19,
+      "profiles": 9,
+      "profiles_excluded": 2,
+      "remaining": 14
+    },
+    {
+      "components": 46,
+      "n": 10,
+      "oracle_graphs": 1938,
+      "oracle_profiles": 11,
+      "packing_excluded": 33,
+      "profiles": 11,
+      "profiles_excluded": 2,
+      "remaining": 13
+    },
+    {
+      "components": 79,
+      "n": 11,
+      "oracle_graphs": 878,
+      "oracle_profiles": 17,
+      "packing_excluded": 38,
+      "profiles": 17,
+      "profiles_excluded": 2,
+      "remaining": 41
+    },
+    {
+      "components": 119,
+      "n": 12,
+      "oracle_graphs": 2379,
+      "oracle_profiles": 20,
+      "packing_excluded": 68,
+      "profiles": 21,
+      "profiles_excluded": 4,
+      "remaining": 51
+    },
+    {
+      "components": 186,
+      "n": 13,
+      "oracle_graphs": 992,
+      "oracle_profiles": 25,
+      "packing_excluded": 87,
+      "profiles": 29,
+      "profiles_excluded": 4,
+      "remaining": 99
+    },
+    {
+      "components": 267,
+      "n": 14,
+      "oracle_graphs": 2445,
+      "oracle_profiles": 27,
+      "packing_excluded": 141,
+      "profiles": 34,
+      "profiles_excluded": 4,
+      "remaining": 126
+    }
+  ],
+  "general": [
+    {
+      "charge_pass": 0,
+      "distinct_fail": 0,
+      "k": 2,
+      "major_capacity_fail": 0,
+      "packing_fail": 0,
+      "remaining": 0,
+      "total_capacity_fail": 0
+    },
+    {
+      "charge_pass": 0,
+      "distinct_fail": 0,
+      "k": 3,
+      "major_capacity_fail": 0,
+      "packing_fail": 0,
+      "remaining": 0,
+      "total_capacity_fail": 0
+    },
+    {
+      "charge_pass": 11,
+      "distinct_fail": 0,
+      "k": 4,
+      "major_capacity_fail": 0,
+      "packing_fail": 0,
+      "remaining": 11,
+      "total_capacity_fail": 0
+    },
+    {
+      "charge_pass": 123,
+      "distinct_fail": 0,
+      "k": 5,
+      "major_capacity_fail": 1,
+      "packing_fail": 0,
+      "remaining": 122,
+      "total_capacity_fail": 0
+    },
+    {
+      "charge_pass": 935,
+      "distinct_fail": 0,
+      "k": 6,
+      "major_capacity_fail": 12,
+      "packing_fail": 1,
+      "remaining": 922,
+      "total_capacity_fail": 0
+    },
+    {
+      "charge_pass": 5879,
+      "distinct_fail": 1,
+      "k": 7,
+      "major_capacity_fail": 154,
+      "packing_fail": 47,
+      "remaining": 5675,
+      "total_capacity_fail": 2
+    },
+    {
+      "charge_pass": 38070,
+      "distinct_fail": 14,
+      "k": 8,
+      "major_capacity_fail": 1240,
+      "packing_fail": 923,
+      "remaining": 35881,
+      "total_capacity_fail": 12
+    }
+  ],
+  "oracle": {
+    "critical_graphs": 39,
+    "critical_incidences": 158,
+    "token_profiles": 3003
+  },
+  "realization": [
+    {
+      "components": 33,
+      "dp_excluded": 2,
+      "feasible": 12,
+      "independent": 14,
+      "n": 9,
+      "packing_excluded": 19,
+      "profiles": 9,
+      "profiles_feasible": 6,
+      "states": 347,
+      "witnesses": 12
+    },
+    {
+      "components": 46,
+      "dp_excluded": 4,
+      "feasible": 9,
+      "independent": 13,
+      "n": 10,
+      "packing_excluded": 33,
+      "profiles": 11,
+      "profiles_feasible": 8,
+      "states": 560,
+      "witnesses": 9
+    },
+    {
+      "components": 79,
+      "dp_excluded": 4,
+      "feasible": 37,
+      "independent": 0,
+      "n": 11,
+      "packing_excluded": 38,
+      "profiles": 17,
+      "profiles_feasible": 14,
+      "states": 2189,
+      "witnesses": 37
+    },
+    {
+      "components": 119,
+      "dp_excluded": 6,
+      "feasible": 45,
+      "independent": 0,
+      "n": 12,
+      "packing_excluded": 68,
+      "profiles": 21,
+      "profiles_feasible": 15,
+      "states": 4010,
+      "witnesses": 45
+    },
+    {
+      "components": 186,
+      "dp_excluded": 6,
+      "feasible": 93,
+      "independent": 0,
+      "n": 13,
+      "packing_excluded": 87,
+      "profiles": 29,
+      "profiles_feasible": 24,
+      "states": 7708,
+      "witnesses": 93
+    },
+    {
+      "components": 267,
+      "dp_excluded": 11,
+      "feasible": 115,
+      "independent": 0,
+      "n": 14,
+      "packing_excluded": 141,
+      "profiles": 34,
+      "profiles_feasible": 29,
+      "states": 13712,
+      "witnesses": 115
+    }
+  ],
+  "small": [
+    {
+      "colorings": 15,
+      "components": 1,
+      "connected": 15,
+      "excluded": 0,
+      "graphs": 15,
+      "incidences": 1,
+      "independent_labeled": 1350,
+      "independent_ordered": 90,
+      "labeled": 1350,
+      "low": [
+        2,
+        2,
+        2
+      ],
+      "major": 6,
+      "n": 9,
+      "nonoverfull": 15,
+      "oracle_low_graphs": 1,
+      "ordered": 90
+    },
+    {
+      "colorings": 25,
+      "components": 1,
+      "connected": 25,
+      "excluded": 0,
+      "graphs": 25,
+      "incidences": 2,
+      "independent_labeled": 3660,
+      "independent_ordered": 240,
+      "labeled": 3660,
+      "low": [
+        2,
+        3,
+        3
+      ],
+      "major": 6,
+      "n": 9,
+      "nonoverfull": 25,
+      "oracle_low_graphs": 1,
+      "ordered": 240
+    },
+    {
+      "colorings": 31,
+      "components": 1,
+      "connected": 31,
+      "excluded": 0,
+      "graphs": 31,
+      "incidences": 1,
+      "independent_labeled": 465,
+      "independent_ordered": 15,
+      "labeled": 465,
+      "low": [
+        2,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 9,
+      "nonoverfull": 31,
+      "oracle_low_graphs": 1,
+      "ordered": 15
+    },
+    {
+      "colorings": 198,
+      "components": 1,
+      "connected": 198,
+      "excluded": 0,
+      "graphs": 198,
+      "incidences": 7,
+      "independent_labeled": 39360,
+      "independent_ordered": 1380,
+      "labeled": 39360,
+      "low": [
+        3,
+        3,
+        4
+      ],
+      "major": 6,
+      "n": 9,
+      "nonoverfull": 198,
+      "oracle_low_graphs": 1,
+      "ordered": 1380
+    },
+    {
+      "colorings": 0,
+      "components": 3,
+      "connected": 0,
+      "excluded": 3,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        2,
+        3,
+        4,
+        4
+      ],
+      "major": 5,
+      "n": 9,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 4,
+      "ordered": 0
+    },
+    {
+      "colorings": 0,
+      "components": 2,
+      "connected": 0,
+      "excluded": 1,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        3,
+        3,
+        3,
+        4
+      ],
+      "major": 5,
+      "n": 9,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 4,
+      "ordered": 0
+    },
+    {
+      "colorings": 127,
+      "components": 6,
+      "connected": 127,
+      "excluded": 1,
+      "graphs": 127,
+      "incidences": 40,
+      "independent_labeled": 9180,
+      "independent_ordered": 2860,
+      "labeled": 9180,
+      "low": [
+        3,
+        4,
+        4,
+        4
+      ],
+      "major": 5,
+      "n": 9,
+      "nonoverfull": 127,
+      "oracle_low_graphs": 14,
+      "ordered": 2860
+    },
+    {
+      "colorings": 0,
+      "components": 7,
+      "connected": 0,
+      "excluded": 7,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "major": 4,
+      "n": 9,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 26,
+      "ordered": 0
+    },
+    {
+      "colorings": 163,
+      "components": 11,
+      "connected": 163,
+      "excluded": 7,
+      "graphs": 163,
+      "incidences": 111,
+      "independent_labeled": 3354,
+      "independent_ordered": 2358,
+      "labeled": 3354,
+      "low": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 4,
+      "n": 9,
+      "nonoverfull": 163,
+      "oracle_low_graphs": 253,
+      "ordered": 2358
+    },
+    {
+      "colorings": 465,
+      "components": 1,
+      "connected": 465,
+      "excluded": 0,
+      "graphs": 465,
+      "incidences": 1,
+      "independent_labeled": 97650,
+      "independent_ordered": 210,
+      "labeled": 97650,
+      "low": [
+        2,
+        2,
+        3
+      ],
+      "major": 7,
+      "n": 10,
+      "nonoverfull": 465,
+      "oracle_low_graphs": 1,
+      "ordered": 210
+    },
+    {
+      "colorings": 5571,
+      "components": 1,
+      "connected": 5571,
+      "excluded": 0,
+      "graphs": 5571,
+      "incidences": 19,
+      "independent_labeled": 5962320,
+      "independent_ordered": 21840,
+      "labeled": 5962320,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 7,
+      "n": 10,
+      "nonoverfull": 5571,
+      "oracle_low_graphs": 1,
+      "ordered": 21840
+    },
+    {
+      "colorings": 0,
+      "components": 2,
+      "connected": 0,
+      "excluded": 1,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        2,
+        2,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 10,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 2,
+      "ordered": 0
+    },
+    {
+      "colorings": 31,
+      "components": 2,
+      "connected": 31,
+      "excluded": 1,
+      "graphs": 31,
+      "incidences": 1,
+      "independent_labeled": 5580,
+      "independent_ordered": 180,
+      "labeled": 5580,
+      "low": [
+        2,
+        3,
+        3,
+        4
+      ],
+      "major": 6,
+      "n": 10,
+      "nonoverfull": 31,
+      "oracle_low_graphs": 3,
+      "ordered": 180
+    },
+    {
+      "colorings": 700,
+      "components": 1,
+      "connected": 700,
+      "excluded": 0,
+      "graphs": 700,
+      "incidences": 10,
+      "independent_labeled": 130200,
+      "independent_ordered": 1860,
+      "labeled": 130200,
+      "low": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "major": 6,
+      "n": 10,
+      "nonoverfull": 700,
+      "oracle_low_graphs": 1,
+      "ordered": 1860
+    },
+    {
+      "colorings": 700,
+      "components": 2,
+      "connected": 700,
+      "excluded": 0,
+      "graphs": 700,
+      "incidences": 10,
+      "independent_labeled": 130200,
+      "independent_ordered": 1860,
+      "labeled": 130200,
+      "low": [
+        3,
+        3,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 10,
+      "nonoverfull": 700,
+      "oracle_low_graphs": 2,
+      "ordered": 1860
+    },
+    {
+      "colorings": 1254,
+      "components": 1,
+      "connected": 1254,
+      "excluded": 0,
+      "graphs": 1254,
+      "incidences": 25,
+      "independent_labeled": 422280,
+      "independent_ordered": 8460,
+      "labeled": 422280,
+      "low": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 10,
+      "nonoverfull": 1254,
+      "oracle_low_graphs": 1,
+      "ordered": 8460
+    },
+    {
+      "colorings": 0,
+      "components": 6,
+      "connected": 0,
+      "excluded": 6,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        2,
+        3,
+        4,
+        4,
+        4
+      ],
+      "major": 5,
+      "n": 10,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 14,
+      "ordered": 0
+    },
+    {
+      "colorings": 0,
+      "components": 4,
+      "connected": 0,
+      "excluded": 4,
+      "graphs": 0,
+      "incidences": 0,
+      "independent_labeled": 0,
+      "independent_ordered": 0,
+      "labeled": 0,
+      "low": [
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "major": 5,
+      "n": 10,
+      "nonoverfull": 0,
+      "oracle_low_graphs": 14,
+      "ordered": 0
+    },
+    {
+      "colorings": 164,
+      "components": 7,
+      "connected": 164,
+      "excluded": 4,
+      "graphs": 164,
+      "incidences": 34,
+      "independent_labeled": 14640,
+      "independent_ordered": 3000,
+      "labeled": 14640,
+      "low": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 5,
+      "n": 10,
+      "nonoverfull": 164,
+      "oracle_low_graphs": 41,
+      "ordered": 3000
+    },
+    {
+      "colorings": 510,
+      "components": 19,
+      "connected": 510,
+      "excluded": 17,
+      "graphs": 510,
+      "incidences": 170,
+      "independent_labeled": 11160,
+      "independent_ordered": 3720,
+      "labeled": 11160,
+      "low": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 4,
+      "n": 10,
+      "nonoverfull": 510,
+      "oracle_low_graphs": 1858,
+      "ordered": 3720
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "abstract": {
+    "cases": 1104,
+    "count_only_false_positive": 182,
+    "feasible": 793
+  },
+  "actual": {
+    "actual_free_colors": 202,
+    "catalog_verified": 164,
+    "closed": 164,
+    "critical": 72,
+    "critical_closed": 144,
+    "cut_rows": 968,
+    "domain_verified": 164,
+    "domains": 394,
+    "even": 18,
+    "free_domain_queries": 164,
+    "free_verified": 164,
+    "good_options": 530,
+    "hypergraphs": 164,
+    "nonminimum": 0,
+    "odd": 146,
+    "outer_colors": 496,
+    "outer_tight": 18,
+    "packing_oracles": 164,
+    "pair_checks": 1584,
+    "stars": 234,
+    "zero_options": 622
+  },
+  "graph": {
+    "baseline_sets": 365,
+    "boundary": 3,
+    "candidate_hypergraphs": 365,
+    "critical": 12,
+    "critical_preserved": 12,
+    "domains": 822,
+    "exact_sets": 365,
+    "free_domain_queries": 365,
+    "free_result_0": 12,
+    "free_result_3": 353,
+    "good_options": 2281,
+    "graph_stage_0": 13,
+    "graph_stage_1": 13,
+    "graph_stage_2": 13,
+    "graph_stage_3": 13,
+    "graph_stage_4": 13,
+    "graphs": 234,
+    "noncritical_class2": 2,
+    "nonminimum_sets": 0,
+    "ordinary": 14,
+    "orientation_stage_0": 376,
+    "orientation_stage_1": 376,
+    "orientation_stage_2": 376,
+    "orientation_stage_3": 376,
+    "orientation_stage_4": 368,
+    "orientations": 574,
+    "packing_oracles": 353,
+    "pair_checks": 8055,
+    "set_stage_0": 365,
+    "set_stage_1": 365,
+    "set_stage_2": 365,
+    "set_stage_3": 365,
+    "set_stage_4": 353,
+    "val_graphs": 28,
+    "zero_options": 2833
+  },
+  "partial": [
+    {
+      "colorings": 29366,
+      "components": 1,
+      "covered_colorable": 1983240,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 29366,
+      "graphs": 1983240,
+      "incidence_orbits": 1,
+      "incidences": 3,
+      "independent_labeled": 29986588800,
+      "independent_ordered": 45360,
+      "labeled": 29986588800,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 0,
+      "nested_excluded": 0,
+      "ordered": 45360,
+      "selected": [
+        [
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4,
+          4,
+          6
+        ]
+      ],
+      "total_graphs": 8706744,
+      "total_incidences": 23,
+      "total_ordered": 407400
+    }
+  ],
+  "targeted": {
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        7,
+        8
+      ]
+    ],
+    "exposure_slots": [
+      10,
+      12,
+      15
+    ],
+    "k": 4,
+    "list_sizes": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "metrics": {
+      "actual_free_colors": 1,
+      "free_domain_queries": 1,
+      "good_options": 1,
+      "packing_oracles": 1,
+      "pair_checks": 236,
+      "zero_options": 15
+    },
+    "n": 13
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "abstract": {
+    "cases": 1500,
+    "feasible": 599,
+    "repair_states": 34242,
+    "single_row_possible": 781
+  },
+  "cover": {
+    "colorings": 285954,
+    "covered": 15,
+    "covered_colorable": 8235298,
+    "covered_disconnected": 0,
+    "covered_overfull": 0,
+    "graphs": 8235298,
+    "labeled": 213260084130,
+    "ordered": 2181960,
+    "partial_full_ordered": 786240,
+    "partial_graphs": 2637486,
+    "partial_incidence_masks": 7,
+    "partial_incidence_orbits": 3,
+    "partial_profile": [
+      2,
+      3,
+      3,
+      3
+    ],
+    "partial_total_graphs": 9503316,
+    "partial_total_incidence_masks": 19,
+    "required": 29,
+    "structural_exclusions": 5
+  },
+  "critical": {
+    "cases": 192,
+    "critical_preserved": 192,
+    "cut_rows": 10404,
+    "deficient_rows": 235,
+    "direct": 0,
+    "graphs": 13,
+    "obstructed": 192,
+    "pair_recoverable": 0,
+    "partition_checks": 1188,
+    "recoverable": 0,
+    "repair_states": 2050,
+    "single_row_possible": 7
+  },
+  "oracle": {
+    "cases": 1442,
+    "cut_rows": 319168,
+    "deficient_rows": 927,
+    "direct": 990,
+    "lifts": 349,
+    "obstructed": 452,
+    "pair_recoverable": 349,
+    "partition_checks": 28056,
+    "recoverable": 349,
+    "repair_states": 7036,
+    "single_row_possible": 352
+  },
+  "partial": [
+    {
+      "colorings": 6986,
+      "components": 1,
+      "covered_colorable": 1340685,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 6986,
+      "graphs": 1340685,
+      "incidence_orbits": 1,
+      "incidences": 3,
+      "independent_labeled": 6757052400,
+      "independent_ordered": 15120,
+      "labeled": 6757052400,
+      "low": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 13,
+      "negative_checks": 2,
+      "nested_excluded": 0,
+      "ordered": 15120
+    }
+  ]
+}

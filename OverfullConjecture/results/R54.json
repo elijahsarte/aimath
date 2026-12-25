@@ -1,0 +1,72 @@
+{
+  "extended": {
+    "actual_critical_cut_rows": 2144,
+    "boundary": 0,
+    "critical": 79,
+    "critical_preserved": 79,
+    "cut_pass": 475,
+    "cut_rows": 131346,
+    "independent_cut_rows": 131346,
+    "independent_partitions": 1784,
+    "multisets": 4463,
+    "ordinary": 1705,
+    "ordinary_cut": 396,
+    "ordinary_pair": 465,
+    "ordinary_parity": 442,
+    "ordinary_simultaneous": 320,
+    "pair_pass": 544,
+    "parity_pass": 521,
+    "parity_rows": 131520,
+    "simultaneous_pass": 399,
+    "verified_partitions": 1859
+  },
+  "simultaneous": {
+    "actual_critical_cut_rows": 20070,
+    "boundary": 3,
+    "critical": 447,
+    "critical_preserved": 447,
+    "cut_pass": 847,
+    "cut_rows": 88662,
+    "independent_cut_rows": 88662,
+    "independent_partitions": 5317,
+    "multisets": 1587,
+    "ordinary": 4870,
+    "ordinary_cut": 400,
+    "ordinary_pair": 460,
+    "ordinary_parity": 460,
+    "ordinary_simultaneous": 400,
+    "pair_pass": 907,
+    "parity_pass": 907,
+    "parity_rows": 88662,
+    "simultaneous_pass": 847,
+    "verified_partitions": 1167
+  },
+  "twelve": [
+    {
+      "colorings": 200020,
+      "components": 7,
+      "covered_colorable": 1083281,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 200020,
+      "graphs": 1083281,
+      "incidence_orbits": 790,
+      "incidences": 2424,
+      "independent_labeled": 2975969150,
+      "independent_ordered": 6730150,
+      "labeled": 2975969150,
+      "low": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 7,
+      "n": 12,
+      "negative_checks": 0,
+      "nested_excluded": 1,
+      "ordered": 6730150
+    }
+  ]
+}

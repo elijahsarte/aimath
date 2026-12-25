@@ -1,0 +1,678 @@
+{
+  "orders": [
+    {
+      "n": 2,
+      "graphs": 1,
+      "soft": 0,
+      "old_guarantee": 1,
+      "joint_pairs": 0,
+      "analytic_stronger": 0,
+      "analytic_guarantee": 1,
+      "conditional_queries": 0,
+      "conditional_states": 0,
+      "impossible_rows": 0,
+      "feasible_rows": 0,
+      "all_face_safe": 1,
+      "exact_stronger": 0,
+      "exact_guarantee": 1,
+      "new_only": 0,
+      "selected_safe": 1,
+      "matching_checks": 3,
+      "face_checks": 2,
+      "bad_face_checks": 0,
+      "exhaustive_graphs": 1,
+      "independent_rows": 0
+    },
+    {
+      "n": 3,
+      "graphs": 1,
+      "soft": 0,
+      "old_guarantee": 1,
+      "joint_pairs": 0,
+      "analytic_stronger": 0,
+      "analytic_guarantee": 1,
+      "conditional_queries": 0,
+      "conditional_states": 0,
+      "impossible_rows": 0,
+      "feasible_rows": 0,
+      "all_face_safe": 1,
+      "exact_stronger": 0,
+      "exact_guarantee": 1,
+      "new_only": 0,
+      "selected_safe": 1,
+      "matching_checks": 4,
+      "face_checks": 3,
+      "bad_face_checks": 0,
+      "exhaustive_graphs": 1,
+      "independent_rows": 0
+    },
+    {
+      "n": 4,
+      "graphs": 7,
+      "soft": 0,
+      "old_guarantee": 7,
+      "joint_pairs": 0,
+      "analytic_stronger": 0,
+      "analytic_guarantee": 7,
+      "conditional_queries": 0,
+      "conditional_states": 0,
+      "impossible_rows": 0,
+      "feasible_rows": 0,
+      "all_face_safe": 7,
+      "exact_stronger": 0,
+      "exact_guarantee": 7,
+      "new_only": 0,
+      "selected_safe": 7,
+      "matching_checks": 50,
+      "face_checks": 25,
+      "bad_face_checks": 0,
+      "exhaustive_graphs": 7,
+      "independent_rows": 0
+    },
+    {
+      "n": 5,
+      "graphs": 25,
+      "soft": 0,
+      "old_guarantee": 25,
+      "joint_pairs": 0,
+      "analytic_stronger": 0,
+      "analytic_guarantee": 25,
+      "conditional_queries": 0,
+      "conditional_states": 0,
+      "impossible_rows": 0,
+      "feasible_rows": 0,
+      "all_face_safe": 25,
+      "exact_stronger": 0,
+      "exact_guarantee": 25,
+      "new_only": 0,
+      "selected_safe": 25,
+      "matching_checks": 272,
+      "face_checks": 149,
+      "bad_face_checks": 0,
+      "exhaustive_graphs": 25,
+      "independent_rows": 0
+    },
+    {
+      "n": 6,
+      "graphs": 131,
+      "soft": 11,
+      "old_guarantee": 131,
+      "joint_pairs": 11,
+      "analytic_stronger": 0,
+      "analytic_guarantee": 131,
+      "conditional_queries": 11,
+      "conditional_states": 99,
+      "impossible_rows": 3,
+      "feasible_rows": 8,
+      "all_face_safe": 123,
+      "exact_stronger": 0,
+      "exact_guarantee": 131,
+      "new_only": 0,
+      "selected_safe": 131,
+      "matching_checks": 3295,
+      "face_checks": 1650,
+      "bad_face_checks": 16,
+      "exhaustive_graphs": 131,
+      "independent_rows": 11
+    },
+    {
+      "n": 7,
+      "graphs": 975,
+      "soft": 219,
+      "old_guarantee": 975,
+      "joint_pairs": 359,
+      "analytic_stronger": 38,
+      "analytic_guarantee": 975,
+      "conditional_queries": 219,
+      "conditional_states": 3498,
+      "impossible_rows": 103,
+      "feasible_rows": 116,
+      "all_face_safe": 869,
+      "exact_stronger": 0,
+      "exact_guarantee": 975,
+      "new_only": 0,
+      "selected_safe": 975,
+      "matching_checks": 51406,
+      "face_checks": 28135,
+      "bad_face_checks": 301,
+      "exhaustive_graphs": 975,
+      "independent_rows": 219
+    },
+    {
+      "n": 8,
+      "graphs": 12184,
+      "soft": 2495,
+      "old_guarantee": 12184,
+      "joint_pairs": 4093,
+      "analytic_stronger": 411,
+      "analytic_guarantee": 12184,
+      "conditional_queries": 2495,
+      "conditional_states": 59252,
+      "impossible_rows": 1297,
+      "feasible_rows": 1198,
+      "all_face_safe": 11076,
+      "exact_stronger": 1,
+      "exact_guarantee": 12184,
+      "new_only": 0,
+      "selected_safe": 12184,
+      "matching_checks": 13382,
+      "face_checks": 13382,
+      "bad_face_checks": 1198,
+      "exhaustive_graphs": 0,
+      "independent_rows": 0
+    }
+  ],
+  "boundary": {
+    "n": 9,
+    "graphs": 1,
+    "soft": 6,
+    "old_guarantee": 0,
+    "joint_pairs": 36,
+    "analytic_stronger": 0,
+    "analytic_guarantee": 0,
+    "conditional_queries": 6,
+    "conditional_states": 173,
+    "impossible_rows": 0,
+    "feasible_rows": 6,
+    "all_face_safe": 0,
+    "exact_stronger": 0,
+    "exact_guarantee": 0,
+    "new_only": 0,
+    "selected_safe": 0,
+    "matching_checks": 141,
+    "face_checks": 13,
+    "bad_face_checks": 13,
+    "exhaustive_graphs": 1,
+    "independent_rows": 6
+  },
+  "boundary_witness": {
+    "mean": "1",
+    "analytic": "1",
+    "exact": "1",
+    "guarantee": false,
+    "safe": false,
+    "soft": 6
+  },
+  "controls": [
+    {
+      "kind": "R26",
+      "metrics": {
+        "n": 11,
+        "graphs": 1,
+        "soft": 2,
+        "old_guarantee": 1,
+        "joint_pairs": 4,
+        "analytic_stronger": 1,
+        "analytic_guarantee": 1,
+        "conditional_queries": 2,
+        "conditional_states": 36,
+        "impossible_rows": 2,
+        "feasible_rows": 0,
+        "all_face_safe": 1,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 0,
+        "selected_safe": 1,
+        "matching_checks": 129,
+        "face_checks": 28,
+        "bad_face_checks": 0,
+        "exhaustive_graphs": 1,
+        "independent_rows": 2
+      },
+      "witness": {
+        "mean": "1/3",
+        "analytic": "3/2",
+        "exact": null,
+        "guarantee": true,
+        "safe": true,
+        "soft": 2
+      }
+    },
+    {
+      "kind": "R26",
+      "metrics": {
+        "n": 14,
+        "graphs": 1,
+        "soft": 3,
+        "old_guarantee": 1,
+        "joint_pairs": 9,
+        "analytic_stronger": 0,
+        "analytic_guarantee": 1,
+        "conditional_queries": 3,
+        "conditional_states": 89,
+        "impossible_rows": 2,
+        "feasible_rows": 1,
+        "all_face_safe": 0,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 0,
+        "selected_safe": 1,
+        "matching_checks": 514,
+        "face_checks": 101,
+        "bad_face_checks": 10,
+        "exhaustive_graphs": 1,
+        "independent_rows": 3
+      },
+      "witness": {
+        "mean": "1/2",
+        "analytic": "1",
+        "exact": "1",
+        "guarantee": true,
+        "safe": true,
+        "soft": 3
+      }
+    },
+    {
+      "kind": "R26",
+      "metrics": {
+        "n": 12,
+        "graphs": 1,
+        "soft": 2,
+        "old_guarantee": 1,
+        "joint_pairs": 4,
+        "analytic_stronger": 1,
+        "analytic_guarantee": 1,
+        "conditional_queries": 2,
+        "conditional_states": 42,
+        "impossible_rows": 2,
+        "feasible_rows": 0,
+        "all_face_safe": 1,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 0,
+        "selected_safe": 1,
+        "matching_checks": 321,
+        "face_checks": 28,
+        "bad_face_checks": 0,
+        "exhaustive_graphs": 1,
+        "independent_rows": 2
+      },
+      "witness": {
+        "mean": "1/3",
+        "analytic": "3/2",
+        "exact": null,
+        "guarantee": true,
+        "safe": true,
+        "soft": 2
+      }
+    },
+    {
+      "kind": "odd_overlap",
+      "metrics": {
+        "n": 13,
+        "graphs": 1,
+        "soft": 3,
+        "old_guarantee": 1,
+        "joint_pairs": 9,
+        "analytic_stronger": 0,
+        "analytic_guarantee": 1,
+        "conditional_queries": 3,
+        "conditional_states": 236,
+        "impossible_rows": 0,
+        "feasible_rows": 3,
+        "all_face_safe": 0,
+        "exact_stronger": 1,
+        "exact_guarantee": 1,
+        "new_only": 0,
+        "selected_safe": 1,
+        "matching_checks": 5857,
+        "face_checks": 2711,
+        "bad_face_checks": 80,
+        "exhaustive_graphs": 1,
+        "independent_rows": 3
+      },
+      "witness": {
+        "mean": "5/12",
+        "analytic": "1",
+        "exact": "3/2",
+        "guarantee": true,
+        "safe": true,
+        "soft": 3
+      }
+    },
+    {
+      "kind": "excess_two",
+      "metrics": {
+        "n": 6,
+        "graphs": 1,
+        "soft": 0,
+        "old_guarantee": 1,
+        "joint_pairs": 0,
+        "analytic_stronger": 0,
+        "analytic_guarantee": 1,
+        "conditional_queries": 0,
+        "conditional_states": 0,
+        "impossible_rows": 0,
+        "feasible_rows": 0,
+        "all_face_safe": 1,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 0,
+        "selected_safe": 1,
+        "matching_checks": 37,
+        "face_checks": 16,
+        "bad_face_checks": 0,
+        "exhaustive_graphs": 1,
+        "independent_rows": 0
+      },
+      "witness": {
+        "mean": "0",
+        "analytic": "1",
+        "exact": null,
+        "guarantee": true,
+        "safe": true,
+        "soft": 0
+      }
+    },
+    {
+      "kind": "double",
+      "mask": 428145,
+      "k": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          13
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          11,
+          12
+        ]
+      ],
+      "metrics": {
+        "n": 14,
+        "graphs": 1,
+        "soft": 6,
+        "old_guarantee": 0,
+        "joint_pairs": 36,
+        "analytic_stronger": 1,
+        "analytic_guarantee": 1,
+        "conditional_queries": 6,
+        "conditional_states": 205,
+        "impossible_rows": 2,
+        "feasible_rows": 4,
+        "all_face_safe": 0,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 1,
+        "selected_safe": 1,
+        "matching_checks": 1161,
+        "face_checks": 201,
+        "bad_face_checks": 56,
+        "exhaustive_graphs": 1,
+        "independent_rows": 6
+      },
+      "witness": {
+        "mean": "1",
+        "analytic": "3/2",
+        "exact": "3/2",
+        "guarantee": true,
+        "safe": true,
+        "soft": 6
+      }
+    },
+    {
+      "kind": "double",
+      "mask": 301779,
+      "k": 4,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ]
+      ],
+      "metrics": {
+        "n": 14,
+        "graphs": 1,
+        "soft": 8,
+        "old_guarantee": 0,
+        "joint_pairs": 64,
+        "analytic_stronger": 1,
+        "analytic_guarantee": 1,
+        "conditional_queries": 8,
+        "conditional_states": 214,
+        "impossible_rows": 8,
+        "feasible_rows": 0,
+        "all_face_safe": 1,
+        "exact_stronger": 0,
+        "exact_guarantee": 1,
+        "new_only": 1,
+        "selected_safe": 1,
+        "matching_checks": 1370,
+        "face_checks": 257,
+        "bad_face_checks": 0,
+        "exhaustive_graphs": 1,
+        "independent_rows": 8
+      },
+      "witness": {
+        "mean": "1",
+        "analytic": "5/2",
+        "exact": null,
+        "guarantee": true,
+        "safe": true,
+        "soft": 8
+      }
+    }
+  ],
+  "examples": [
+    {
+      "n": 7,
+      "k": 3,
+      "mask": 1448512,
+      "mean": "1/3",
+      "analytic": "3/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 3,
+      "mask": 1452105,
+      "mean": "1/3",
+      "analytic": "3/2",
+      "exact": "3/2",
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 3,
+      "mask": 428145,
+      "mean": "1/2",
+      "analytic": "3/2",
+      "exact": "3/2",
+      "guarantee": true,
+      "safe": true,
+      "soft": 3
+    },
+    {
+      "n": 7,
+      "k": 4,
+      "mask": 100957,
+      "mean": "1/4",
+      "analytic": "3/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 4,
+      "mask": 297182,
+      "mean": "1/4",
+      "analytic": "3/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 4,
+      "mask": 301270,
+      "mean": "1/4",
+      "analytic": "3/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 4,
+      "mask": 111386,
+      "mean": "1/4",
+      "analytic": "3/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 2
+    },
+    {
+      "n": 7,
+      "k": 4,
+      "mask": 301779,
+      "mean": "1/2",
+      "analytic": "5/2",
+      "exact": null,
+      "guarantee": true,
+      "safe": true,
+      "soft": 4
+    }
+  ]
+}

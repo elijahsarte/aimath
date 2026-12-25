@@ -1,0 +1,96 @@
+{
+  "abstract": {
+    "expanding": 1622,
+    "hypergraphs": 3151,
+    "mass_admissible": 535,
+    "mass_only_rejected": 70,
+    "nonminimum_profiles": 416,
+    "profiles": 1114
+  },
+  "actual": {
+    "catalog_verified": 164,
+    "closed": 164,
+    "critical": 72,
+    "critical_closed": 144,
+    "cut_rows": 968,
+    "domain_verified": 164,
+    "domains": 394,
+    "even": 18,
+    "hypergraphs": 164,
+    "nonminimum": 0,
+    "odd": 146,
+    "outer_colors": 496,
+    "outer_tight": 18,
+    "stars": 234
+  },
+  "graph": {
+    "baseline_sets": 1873,
+    "boundary": 3,
+    "bypassed_sets": 11,
+    "candidate_hypergraphs": 1847,
+    "critical": 29,
+    "critical_preserved": 29,
+    "domains": 4410,
+    "exact_sets": 1862,
+    "graph_stage_0": 37,
+    "graph_stage_1": 37,
+    "graph_stage_2": 37,
+    "graph_stage_3": 37,
+    "graphs": 1679,
+    "noncritical_class2": 7,
+    "nonminimum_sets": 30,
+    "ordinary": 29,
+    "orientation_stage_0": 1372,
+    "orientation_stage_1": 1370,
+    "orientation_stage_2": 1370,
+    "orientation_stage_3": 1370,
+    "orientations": 1694,
+    "set_stage_0": 1873,
+    "set_stage_1": 1858,
+    "set_stage_2": 1858,
+    "set_stage_3": 1856,
+    "val_graphs": 65
+  },
+  "partial": [
+    {
+      "colorings": 55218,
+      "components": 1,
+      "covered_colorable": 1267200,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 55218,
+      "graphs": 1267200,
+      "incidence_orbits": 1,
+      "incidences": 3,
+      "independent_labeled": 57480192000,
+      "independent_ordered": 136080,
+      "labeled": 57480192000,
+      "low": [
+        3,
+        3,
+        3
+      ],
+      "major": 9,
+      "n": 12,
+      "negative_checks": 2,
+      "nested_excluded": 0,
+      "ordered": 136080,
+      "selected": [
+        [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          4,
+          5,
+          6
+        ]
+      ],
+      "total_graphs": 8706744,
+      "total_incidences": 23,
+      "total_ordered": 407400
+    }
+  ]
+}

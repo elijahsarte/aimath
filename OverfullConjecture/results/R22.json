@@ -1,0 +1,21 @@
+{
+  "revision": 22,
+  "controls": {
+    "balancing_arithmetic": 4950,
+    "block_arithmetic": 5050,
+    "colorings": 4,
+    "contraction_arithmetic": 18081,
+    "eligible": 5,
+    "incidence_checks": 220,
+    "induced_counts": 403,
+    "mixed_cut_arithmetic": 10201,
+    "multigraph_formulas": 15625,
+    "overfull": 1,
+    "quadratic_arithmetic": 10201,
+    "small_graphs": 12,
+    "vertex_permutations": 54
+  },
+  "formal_candidates": 30,
+  "previous_audited": 42,
+  "pending_formal_gate": true
+}

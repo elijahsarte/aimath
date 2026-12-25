@@ -1,0 +1,104 @@
+{
+  "eleven": [
+    {
+      "colorings": 44089,
+      "components": 6,
+      "covered_colorable": 200162,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 44089,
+      "graphs": 200162,
+      "incidence_orbits": 280,
+      "incidences": 519,
+      "independent_labeled": 384532890,
+      "independent_ordered": 1049020,
+      "labeled": 384532890,
+      "low": [
+        3,
+        4,
+        4,
+        4
+      ],
+      "major": 7,
+      "n": 11,
+      "negative_checks": 0,
+      "nested_excluded": 0,
+      "ordered": 1049020
+    },
+    {
+      "colorings": 43005,
+      "components": 11,
+      "covered_colorable": 194121,
+      "covered_disconnected": 0,
+      "covered_overfull": 0,
+      "graph_orbits": 43005,
+      "graphs": 194121,
+      "incidence_orbits": 2143,
+      "incidences": 7575,
+      "independent_labeled": 103723800,
+      "independent_ordered": 4184775,
+      "labeled": 103723800,
+      "low": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "major": 6,
+      "n": 11,
+      "negative_checks": 0,
+      "nested_excluded": 0,
+      "ordered": 4184775
+    }
+  ],
+  "factor_oracle": {
+    "colorable": 276,
+    "graphs": 289,
+    "noncolorable": 13
+  },
+  "general": [
+    {
+      "excluded": 0,
+      "histograms": 0,
+      "k": 3,
+      "old": 0,
+      "remaining": 0
+    },
+    {
+      "excluded": 0,
+      "histograms": 27,
+      "k": 4,
+      "old": 11,
+      "remaining": 11
+    },
+    {
+      "excluded": 13,
+      "histograms": 832,
+      "k": 5,
+      "old": 121,
+      "remaining": 108
+    },
+    {
+      "excluded": 98,
+      "histograms": 18388,
+      "k": 6,
+      "old": 919,
+      "remaining": 821
+    },
+    {
+      "excluded": 712,
+      "histograms": 381232,
+      "k": 7,
+      "old": 5634,
+      "remaining": 4922
+    }
+  ],
+  "hall_oracle": {
+    "feasible": 27443,
+    "histograms": 125524,
+    "infeasible": 17415,
+    "profiles": 44858,
+    "subset_rows": 1887048
+  }
+}

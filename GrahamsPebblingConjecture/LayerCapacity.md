@@ -1661,8 +1661,7 @@ If g <= k and E > 2k, cap d gives O + d(E-2k) <= h. Subtracting
 (d-2)(E-2k) from both sides yields O + 2E <= h + 4k+2-d.
 For E <= 2k, prefer_hits leaves at most h - min(d-1,E) odd exits,
 so failure gives O + 2E <= h + 2k + max(0,2k-d+1).
-This proves the stated test. Translating the token route into graph
-moves remains outside this formalization.
+This proves the stated test. GraphRouting.lean translates these routes into graph moves.
 
 For mixed widths, sort increasingly and let r be the longest prefix
 whose sum fits in h. The best lower bound from all caps is the ceiling
@@ -1677,3 +1676,44 @@ Run python -B token_matching_checks.py to compare sorting against all
 caps on 5,004 profiles and check the bound against exhaustive routing
 on 2,640 instances. In 2,861 profiles the bound exceeds the one from
 capping at the smallest token width.
+
+### From exit masks to graph moves
+
+GraphRouting.lean uses boards indexed by natural vertex labels and any
+directed adjacency relation. Reach.step removes two pebbles and adds
+one along an edge. The unchanged board in this rule can include stock
+at either endpoint. The frame lemma lifts a whole execution through
+addition of arbitrary reserve stock.
+
+A Supply splits the board additively into packets. Each packet must
+be able to end with exactly one pebble at any requested exit of its
+mask, and each exit must lead to the root. The far and middle lemmas
+give packets from a far pair and a middle singleton respectively.
+Splitting into packets prevents double spending even for repeated
+masks. Permuting tokens transports their supplies along with them.
+
+Graph.realize proves the exact final board for a Route by induction.
+A miss adds the new singleton to the ledger. A hit finds a second
+pebble at the same exit and pays for a root move. Graph.quota then
+delivers the token bound above with any reserve left intact. Applying
+it to a particular product still requires exhibiting the supply.
+
+The strict inequality is sharp for every h >= d >= 2 and k >= 0 on
+directed two-layer graphs. If d <= 2k+2, put 2k+1 far pairs behind
+one common set of d exits and one singleton at each other middle
+vertex. Only the common exits can score, giving exactly k pairs.
+The mass O + 2E is h + 4k+2-d. If d >= 2k+2, put a singleton at
+every middle vertex and k far pairs behind the common exits. Each
+arrival can score at most once and distinct exits attain k. This
+gives mass h + 2k. Extra edges in an undirected product could allow
+other strategies, so these examples concern the directed model.
+
+With LEAN_PATH set to the current directory, run
+`lean -o TokenMatching.olean TokenMatching.lean` then
+`lean GraphRouting.lean`. Run `python -B graph_routing_checks.py` for
+379,080 boards with two far vertices, 2 to 4 middle vertices, all
+nonempty exit masks up to swapping far vertices, middle piles 0 to 2
+and far piles 0 to 5. Exhaustive directed moves agree with matching
+plus banked pairs throughout. For minimum width at least two, the
+quota certifies 76,028 positive residual optima and equality occurs
+2,700 times at the first unattainable residual target.

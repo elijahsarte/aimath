@@ -2709,3 +2709,42 @@ alone does not justify stopping. At m choices the full frontier fits.
 menu_limit_checks.py compares this scan with the literal recurrence
 on exhaustive donor totals, checks both sides of each threshold via
 minimum_menu, and tests saturation against first_failure.
+
+### When two choices attain the endpoint bound
+
+Write x,y for capacities after subtracting the base demands p,l.
+A pair a,b suffices for reserve n precisely in the following order
+(or with the roles exchanged).
+
+    x_a >= 0     y_a >= n     x_b >= n     y_b >= 0
+    x_a + y_b + 1 >= n
+
+Indeed a covers the left endpoint and b the right. If a cannot cover
+everything, both its first missed split x_a+1 and the final split
+must use the other choice. Conversely these conditions cover every
+integer split. The same choice can appear twice. Lean proves this
+criterion in two_choice_iff and proves saturation for all menu sizes
+at least two in bridge_saturation when one coordinate caps n globally.
+
+After stabilization at K, use signed fastest intercepts x,y after
+subtracting p,l, so every point translates by t = d*k on both axes.
+Let E = min(max x, max y). No menu can exceed E+t by the endpoint
+tests. To attain it with two choices, the left entry must have y >= E
+and the right entry x >= E. These filters are independent of k.
+Maximize x among left entries to obtain u, and y among right entries
+to obtain v. Both improvements preserve all remaining inequalities.
+Thus the exact condition for attaining a nonnegative cap is
+
+    t >= max(0, -E, -u, -v, E-u-v-1).
+
+For d positive, round up after dividing by d and take the maximum
+with K. This takes two linear scans once the stable frontier is known.
+The same two intercepts remain optimal forever. For d zero just test
+the inequality at zero. The onset concerns the stable regime only.
+
+For eight donors each with one intermediate width 5 and source size 1,
+take p=0 and l=28. Stabilization starts at k=2 with d=4. Here E=24,
+u=10 and v=4. At k=2 the best two entries leave split 19 uncovered
+at reserve 32, while three entries suffice. At k=3 two attain 36.
+Run python -B two_choice_checks.py for this example, a 101-digit
+budget and comparisons with the menu recurrence and greedy witnesses.

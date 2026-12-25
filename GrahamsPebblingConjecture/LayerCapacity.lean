@@ -3404,3 +3404,79 @@ theorem menuLimit_spec (ds : Profiles) (k p l h s n : Nat) :
       omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- The first ray covers split zero, the second covers split n, and the
+last inequality excludes an integer gap between their intervals. -/
+def Bridge (k p l n : Nat) (a b : BudgetRay) : Prop :=
+  Serves k p l n 0 a ∧ Serves k p l n n b ∧
+  p+l+n ≤ a.sent+a.step*k + (b.loss+b.step*k) + 1
+
+theorem bridge_menu {ds : Profiles} {k p l n : Nat} {a b : BudgetRay}
+    (ha : a ∈ rays ds) (hb : b ∈ rays ds) (h : Bridge k p l n a b) :
+    Menu ds k p l n 0 [a,b] := by
+  refine ⟨by simp [List.cons_subset, ha, hb], ?_⟩
+  intro i _ hi
+  unfold Bridge Serves at h
+  by_cases e : p+i ≤ a.sent+a.step*k
+  · exact ⟨a, by simp, by unfold Serves; omega⟩
+  · exact ⟨b, by simp, by unfold Serves; omega⟩
+
+theorem two_choice_iff (ds : Profiles) (k p l n : Nat) :
+    n < menuLimit ds k p l 2 0 ↔
+      ∃ a ∈ rays ds, ∃ b ∈ rays ds, Bridge k p l n a b := by
+  rw [menuLimit_spec]
+  constructor
+  · rintro ⟨xs,⟨sub,cov⟩,len⟩
+    obtain ⟨a,ha,left⟩ := cov 0 (by omega) (by omega)
+    by_cases full : p+n ≤ a.sent+a.step*k
+    · exact ⟨a,sub ha,a,sub ha,by unfold Serves at left; unfold Bridge Serves; omega⟩
+    let i := a.sent+a.step*k+1-p
+    unfold Serves at left
+    have hi : i ≤ n := by unfold i; omega
+    obtain ⟨b,hb,mid⟩ := cov i (by omega) hi
+    obtain ⟨c,hc,right⟩ := cov n (by omega) (by omega)
+    unfold Serves at mid right
+    have ab : a ≠ b := by intro e; subst b; unfold i at mid; omega
+    have ac : a ≠ c := by intro e; subst c; omega
+    have bc : b = c := by
+      obtain ⟨us,vs,rfl⟩ := List.append_of_mem ha
+      have one : (us ++ vs).length ≤ 1 := by
+        simp only [List.length_append,List.length_cons] at len ⊢
+        omega
+      have bm : b ∈ us ++ vs := by simpa [Ne.symm ab] using hb
+      have cm : c ∈ us ++ vs := by simpa [Ne.symm ac] using hc
+      generalize us ++ vs = ys at one bm cm
+      match ys with
+      | [] => simp at bm
+      | [z] => simp at bm cm; exact bm.trans cm.symm
+      | _::_::_ => simp at one
+    subst c
+    exact ⟨a,sub ha,b,sub hb,by unfold Bridge Serves; unfold i at mid; omega⟩
+  · rintro ⟨a,ha,b,hb,h⟩
+    exact ⟨[a,b],bridge_menu ha hb h,by simp⟩
+
+/-- Once a bridge reaches a global coordinate bound, every larger menu
+has the same first failure, including menus using slower rays. -/
+theorem bridge_saturation {ds : Profiles} {k p l n : Nat} {a b : BudgetRay}
+    (ha : a ∈ rays ds) (hb : b ∈ rays ds) (h : Bridge k p l n a b)
+    (cap : (∀ c ∈ rays ds, c.sent+c.step*k ≤ p+n) ∨
+           (∀ c ∈ rays ds, c.loss+c.step*k ≤ l+n))
+    (m : Nat) (hm : 2 ≤ m) : menuLimit ds k p l m 0 = n+1 := by
+  have lo := (menuLimit_spec ds k p l m 0 n).mpr
+    ⟨[a,b],bridge_menu ha hb h,by simpa using hm⟩
+  suffices ¬ n+1 < menuLimit ds k p l m 0 by omega
+  intro bad
+  obtain ⟨xs,⟨sub,cov⟩,_⟩ := (menuLimit_spec ds k p l m 0 (n+1)).mp bad
+  rcases cap with x | y
+  · obtain ⟨c,hc,e⟩ := cov (n+1) (by omega) (by omega)
+    have := x c (sub hc)
+    unfold Serves at e
+    omega
+  · obtain ⟨c,hc,e⟩ := cov 0 (by omega) (by omega)
+    have := y c (sub hc)
+    unfold Serves at e
+    omega
+
+end Pebbling.Layer

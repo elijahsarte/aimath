@@ -1804,3 +1804,47 @@ at threshold across 19 graphs. On the densest loopless graphs it
 checks all 36 proposed obstructions, allowing moves out of r.
 Adding arcs preserves successful plays, so the two extremes cover
 all intermediate arc sets for those parameters.
+
+### Cartesian products rooted at universal vertices
+
+ProductRoot.lean formalizes the product identification above. In each
+factor label the root 0, distinguish a nonroot 1, and list all remaining
+vertices without repetition in A or B. Thus m = |A|+2 and n = |B|+2.
+Code supplies any numbering of coordinate pairs with left inverses.
+The relation cart changes exactly one coordinate along a factor arc
+(allowing loops if present) and restricts both endpoints to the grid.
+
+* ProductRoot.upper requires only arcs from each nonroot to 0 in its
+  factor. Every board of mass at least mn + 4k can deliver k+1 to (0,0).
+  The masks at (i,j) off both axes are [(i,0),(0,j)]. The proof checks
+  their distinctness, the Cartesian edges, and the disjoint enumeration
+  of the grid before applying Obstruction.upperQuota.
+* ProductRoot.lower requires only that arcs leaving 1 in either factor
+  go to 0. It gives a supported board of mass mn + 4k - 1 that cannot
+  deliver k+1. Indeed (1,1) can send only to (1,0) and (0,1), so the
+  corner credit applies to the full product move relation.
+
+Together these give the exact rooted quota when both hypotheses hold.
+At k = 0 the upper bound alone proves the rooted Graham inequality
+for universal targets. Each factor has rooted number equal to its
+order by pigeonhole and the immobile placement. This argument does
+not cover arbitrary target pairs in graphs with a universal vertex.
+
+After building Placement.olean as above, run with LEAN_PATH set to dot
+
+    lean -o Obstruction.olean Obstruction.lean
+    lean ProductRoot.lean
+    python -B product_root_checks.py
+
+The search enumerates every labelled simple undirected factor with
+universal root 0, using both orientations of every product edge.
+It tests all boards at the upper bound and every pendant pair's
+concentrated obstruction one below it. The four rows count ordered
+factor pairs with quota, winning boards and losing witnesses.
+
+| orders | k | cases | wins | traps |
+| --- | --- | ---: | ---: | ---: |
+| 2 by 2 | 0–2 | 3 | 655 | 3 |
+| 2 by 3 | 0–2 | 6 | 30186 | 6 |
+| 2 by 4 | 0–1 | 16 | 454584 | 12 |
+| 3 by 3 | 0–1 | 8 | 911200 | 8 |

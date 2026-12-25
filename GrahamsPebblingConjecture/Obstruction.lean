@@ -155,26 +155,17 @@ private theorem encode (a : Board) (L : List Nat) (u : L.Nodup) :
       simp only [labels,List.count_append,List.count_replicate,e,List.mem_cons,beq_iff_eq]
       grind
 
-/-- E are the corner exits, M the remaining middle vertices and F the
-remaining far vertices. The quota counts stock already at the root. -/
-theorem exactQuota {E M F : List Nat} {mask : Nat → List Nat} {p : Nat}
+theorem upperQuota {E M F : List Nat} {mask : Nat → List Nat} {p : Nat}
     (k : Nat) (pos : 1 ≤ p) (degree : E.length = p+1)
     (u : (r::c::(E ++ (M ++ F))).Nodup)
-    (closed : ∀ x y, adj x y → x ∈ r::c::(E ++ (M ++ F)) ∧ y ∈ r::c::(E ++ (M ++ F)))
-    (out : ∀ y, adj c y → y ∈ E)
     (near : ∀ v ∈ E ++ M, adj v r)
     (paths : ∀ x ∈ c::F, ∀ v ∈ mask x, adj x v ∧ v ∈ E ++ M)
     (width : ∀ x ∈ c::F, (mask x).Nodup ∧ p+1 ≤ (mask x).length) :
     let L := r::c::(E ++ (M ++ F))
     let size := total L (fun _ n => n)
     let B := L.length - 1 + max (2*k) (4*k+2-E.length)
-    (∃ a, size a = B ∧ a r = 0 ∧ (∀ i, i ∉ L → a i = 0) ∧
-      ∀ b, Reach adj a b → b r ≤ k) ∧
-    (∀ a, B < size a → ∃ b, Reach adj a b ∧ k < b r) := by
+    ∀ a, B < size a → ∃ b, Reach adj a b ∧ k < b r := by
   intro L size B
-  constructor
-  · obtain ⟨a,z,s,w,h⟩ := sharp k u closed out
-    exact ⟨a,by unfold B size L; simp only [w,List.length_cons,List.length_append]; omega,z,s,h⟩
   intro a big
   by_cases win : k < a r
   · exact ⟨_,.refl _,win⟩
@@ -195,6 +186,28 @@ theorem exactQuota {E M F : List Nat} {mask : Nat → List Nat} {p : Nat}
     omega) keep
   rw [← eq] at h
   exact ⟨b,h,by omega⟩
+
+/-- E are the corner exits, M the remaining middle vertices and F the
+remaining far vertices. The quota counts stock already at the root. -/
+theorem exactQuota {E M F : List Nat} {mask : Nat → List Nat} {p : Nat}
+    (k : Nat) (pos : 1 ≤ p) (degree : E.length = p+1)
+    (u : (r::c::(E ++ (M ++ F))).Nodup)
+    (closed : ∀ x y, adj x y → x ∈ r::c::(E ++ (M ++ F)) ∧ y ∈ r::c::(E ++ (M ++ F)))
+    (out : ∀ y, adj c y → y ∈ E)
+    (near : ∀ v ∈ E ++ M, adj v r)
+    (paths : ∀ x ∈ c::F, ∀ v ∈ mask x, adj x v ∧ v ∈ E ++ M)
+    (width : ∀ x ∈ c::F, (mask x).Nodup ∧ p+1 ≤ (mask x).length) :
+    let L := r::c::(E ++ (M ++ F))
+    let size := total L (fun _ n => n)
+    let B := L.length - 1 + max (2*k) (4*k+2-E.length)
+    (∃ a, size a = B ∧ a r = 0 ∧ (∀ i, i ∉ L → a i = 0) ∧
+      ∀ b, Reach adj a b → b r ≤ k) ∧
+    (∀ a, B < size a → ∃ b, Reach adj a b ∧ k < b r) := by
+  intro L size B
+  constructor
+  · obtain ⟨a,z,s,w,h⟩ := sharp k u closed out
+    exact ⟨a,by unfold B size L; simp only [w,List.length_cons,List.length_append]; omega,z,s,h⟩
+  exact upperQuota k pos degree u near paths width
 
 end Obstruction
 end Pebbling.Token.Graph

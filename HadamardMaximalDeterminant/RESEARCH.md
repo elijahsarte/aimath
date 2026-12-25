@@ -2515,7 +2515,63 @@ their successors, and on all 1,456 partitions with 5 <= k <= 10 and
 1 <= X <= 12. It also checks uniqueness on these partitions and tests
 insertion through each finite boundary and through 150 for unbounded cases.
 
+## Direct feasibility for thick spiders with uniform clique bodies
+
+This removes the continuity step for all the singleton-body clique-foot
+cutoffs above. More generally let each body be a clique of size b and
+allow unrelated foot matrices B_i = 6I + A_i > 0. Write c_i = det B_i,
+f_i = c_i 1' B_i^(-1) 1. Use (p,H) = (1,1) for B itself and (4,3)
+for Q = B - J/4, so p det Q gives D or the signed score respectively.
+
+    a = 5,   L = pa + bHk,   C = aL - H(a+b)^2
+    u_i = a c_i - b f_i
+    d = product u_i,   t = sum_i f_i product_{j != i} u_j
+    p det Q = 5^((b-1)k) (Ld-Ct)/a.
+
+When C >= 0, Q is positive definite exactly when every u_i > 0
+and Ld-Ct > 0. In particular for b = 1, k >= 3 and clique feet,
+u_i = 5^(m_i-1)(25+4m_i) is automatic. Positive signed score alone
+then proves Q > 0 and hence B > 0, at any order.
+
+To derive this, let x_i and z_i be the weight sums in body and foot i,
+with totals X and Z. Body contrasts contribute 5 times their squared
+norm. Besides the original foot forms the remaining form is
+
+    sum_i (a x_i^2/b - 2 x_i z_i) + H/p (X+Z)^2 - Z^2.
+
+Put y_i = a x_i - b z_i and Y = sum y_i. Completing squares gives
+
+    - b/a sum z_i^2 - C/(aL) Z^2
+    + sum (y_i-Y/k)^2/(ab)
+    + (L Y + bH(a+b) Z)^2/(p a^2 b k L).
+
+Both squares can vanish together for any fixed feet. Thus eliminating
+the bodies gives diag(B_i - b J_i/a) minus C J/(aL). The body block
+has determinant 5^(bk-1) L/p. Each diagonal foot block has determinant
+u_i/a and, when invertible, response a f_i/u_i. The determinant lemma
+now gives the displayed formula, extending to zero pivots by polynomial
+identity (vary the foot diagonals). For C >= 0 positivity requires each
+diagonal block positive, equivalent by rank one to u_i > 0. The final
+rank-one subtraction then preserves positivity exactly at positive
+margin. No sign criterion is claimed here for C < 0.
+
+ThickSchur.lean proves the local and mean square identities after
+clearing denominators, and the variance inequality by list induction.
+For successive foot elimination divide the remaining scalar form by a.
+With V = Ld-Ct and current cost C d, the next foot contributes
+u x^2/f against penalty (C d/V)(x+y)^2 where y totals later feet.
+The foot_square and next_margin identities give the new penalty
+coefficient C d u/(uV-Cdf). prefix_pos propagates strict positivity
+backwards for C > 0. The matrix reductions are paper arguments.
+
+The exact Bareiss checks include 20 singular matrices among 461 cases.
+For b = 3 and three independent feet of sizes 11,11,1, B has positive
+determinant but is indefinite. Both large feet violate the local test.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickSchur.lean
+    python -B tests/thick_schur.py
 
     python -B tests/active_feet.py
 

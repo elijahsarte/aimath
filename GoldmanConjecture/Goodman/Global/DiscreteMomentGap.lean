@@ -994,3 +994,66 @@ theorem missing_moment_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
       simpa [fill, ne] using (spec t k hk).2⟩
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K]
+
+/-- Each recurrence window restricts an affine family by one linear equation. -/
+theorem rootValue_affine (rs : List K) (u v : Nat → K) (t : K) :
+    rootValue (fun k => u k + t * v k) rs =
+      rootValue u rs + t * rootValue v rs := by
+  induction rs generalizing u v with
+  | nil => rfl
+  | cons a rs ih =>
+    simp only [rootValue]
+    rw [← ih]
+    congr 1
+    funext k
+    grind
+
+/-- Allow a hole anywhere, including beyond the square prefix. -/
+def window (rs : List K) (m : Nat → K) (n : Nat) :=
+  rootValue (fun k => m (n+k)) rs
+
+def patchMoment (m : Nat → K) (j : Nat) (t : K) (k : Nat) :=
+  (if k = j then 0 else m k) + t * (if k = j then 1 else 0)
+
+theorem extended_missing_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
+    (len j : Nat) (full : rs.length ≤ len) (P : List (K × K) → Prop) :
+    (∃ xs : List (K × K), xs.map Prod.fst = rs ∧ P xs ∧
+      ∀ k < len, k ≠ j → m k = tower (fun _ => 1) k xs) ↔
+    ∃ t : K, P (recover rs (patchMoment m j t)) ∧
+      ∀ n, n + rs.length < len →
+        window rs (fun k => if k = j then 0 else m k) n +
+        t * window rs (fun k => if k = j then 1 else 0) n = 0 := by
+  have test (t : K) := constrained_grid_test rs hd (patchMoment m j t) len full P
+  unfold window
+  simp only [patchMoment, rootValue_affine] at test
+  constructor
+  · rintro ⟨xs, hn, hp, h⟩
+    refine ⟨_, (test (tower (fun _ => 1) j xs)).mp ⟨xs, hn, hp, ?_⟩⟩
+    intro k hk
+    by_cases e : k = j
+    · simp [e] <;> grind
+    · simp [e, h k hk e] <;> grind
+  · rintro ⟨t, ht⟩
+    obtain ⟨xs, hn, hp, h⟩ := (test t).mpr ht
+    exact ⟨xs, hn, hp, fun k hk e => by have := h k hk; grind⟩
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]
+  [IsLinearOrder R] [OrderedRing R]
+
+/-- Division-free dual obstruction. The two affine inequalities may come
+from cardinal masses or either sign of a vanishing recurrence window. -/
+theorem incompatible_bounds (a b c d : R) (hb : 0 ≤ b) (hd : d ≤ 0)
+    (cross : b*c < d*a) :
+    ¬ ∃ t : R, 0 ≤ a + t*b ∧ 0 ≤ c + t*d := by
+  rintro ⟨t, h, k⟩
+  have left := OrderedRing.mul_nonneg (show 0 ≤ -d by grind) h
+  have right := OrderedRing.mul_nonneg hb k
+  grind
+
+end Goodman.MomentGap

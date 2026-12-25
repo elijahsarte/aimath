@@ -156,36 +156,52 @@ def missing_interval(nodes, data):
     """
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
-    if data.count(None) != 1:
-        raise ValueError("expected one missing moment")
+    p, size = len(nodes), len(data)
+    if not p or size < p or data.count(None) != 1:
+        raise ValueError("expected a nonempty grid and at least p slots with one hole")
     j = data.index(None)
+    row = data[:j]+(Q(0),)+data[j+1:]
+    poly = monic_product(nodes)
 
     def solve(t):
-        return recover_weights(nodes, data[:j]+(t,)+data[j+1:])
+        return recover_weights(nodes, (row[:j]+(t,)+row[j+1:])[:p])
 
-    def cardinal(i):
+    def certificate(i):
+        if i >= p:
+            n, flip = divmod(i-p, 2)
+            return (0,)*n + tuple(-c if flip else c for c in poly) + (0,)*(size-p-n-1)
         roots = nodes[:i]+nodes[i+1:]
         scale = prod(nodes[i]-x for x in roots)
-        return tuple(Q(c)/scale for c in monic_product(roots))
+        return tuple(Q(c)/scale for c in monic_product(roots)) + (0,)*(size-p)
 
     base = solve(0)
     slope = tuple(b-a for a, b in zip(base, solve(1)))
+
+    def constraints():
+        yield from zip(base, slope)
+        # Both signs of x^n times the grid polynomial vanish on the grid.
+        for n in range(size-p):
+            a = sum(c*row[n+k] for k, c in enumerate(poly))
+            b = poly[j-n] if n <= j <= n+p else Q(0)
+            yield a, b
+            yield -a, -b
+
     lower = upper = None
-    for i, (a, b) in enumerate(zip(base, slope)):
+    for i, (a, b) in enumerate(constraints()):
         if not b:
             if a < 0:
-                return None, cardinal(i)
+                return None, certificate(i)
             continue
-        bound = (-a/b, i)
+        bound = (-a/b, i, b)
         if b > 0:
             lower = bound if lower is None else max(lower, bound)
         else:
             upper = bound if upper is None else min(upper, bound)
     if lower and upper and lower[0] > upper[0]:
-        # Cancel the unknown coefficient with positive cardinal multipliers.
-        i, h = lower[1], upper[1]
-        return None, tuple(c/slope[i]-d/slope[h]
-                           for c, d in zip(cardinal(i), cardinal(h)))
+        # Positive multipliers cancel the unknown coefficient.
+        _, i, bi = lower
+        _, h, bh = upper
+        return None, tuple(c/bi-d/bh for c, d in zip(certificate(i), certificate(h)))
 
     def endpoint(bound):
         if bound is None:
@@ -653,6 +669,45 @@ def verify_missing():
     print(f"{count} missing moment intervals or separators verified")
 
 
+def verify_extended_missing():
+    """Check primal and dual witnesses independently of recurrence evaluation."""
+    count = 0
+    for nodes in [(0,), (-1, 1), (0, 1, 4), (-2, Q(1, 2), 3, 5)]:
+        p = len(nodes)
+        for weights in product((0, 1), repeat=p):
+            for size in (p+1, 2*p+1):
+                row = [sum(w*x**k for x, w in zip(nodes, weights)) for k in range(size)]
+                for j, bad in product(range(size), repeat=2):
+                    data = row.copy()
+                    data[bad] += 1
+                    data[j] = None
+                    count += 1
+                    interval, cert = missing_interval(nodes, data)
+                    if cert is not None:
+                        assert bad != j and interval is None
+                        assert len(cert) == size and cert[j] == 0
+                        assert sum(c*(y or 0) for c, y in zip(cert, data)) < 0
+                        for x in nodes:
+                            assert sum(c*x**k for k, c in enumerate(cert)) >= 0
+                        continue
+                    lo, hi = interval
+                    assert lo is not None or hi is not None
+                    for endpoint in interval:
+                        if endpoint is None:
+                            assert j == 0 and 0 in nodes and hi is None
+                            continue
+                        t, ws = endpoint
+                        assert len(ws) == p and min(ws) >= 0
+                        for k, y in enumerate(data):
+                            assert sum(w*x**k for x, w in zip(nodes, ws)) == (
+                                t if k == j else y)
+                    if bad == j and 0 not in nodes and size > 2*p:
+                        assert lo == hi == (row[j], weights)
+    assert missing_interval((-1, 1), (1, None, 1))[0] == (
+        (-1, (1, 0)), (1, (0, 1)))
+    print(f"{count} extended missing moment cases verified")
+
+
 def verify_full_grid():
     count = 0
     for p in range(1, 7):
@@ -967,4 +1022,5 @@ if __name__ == "__main__":
     verify_recovery()
     verify_full_grid()
     verify_missing()
+    verify_extended_missing()
     verify_recurrence()

@@ -680,3 +680,40 @@ The ordered interval and separator arguments are implemented in Python.
 `verify_missing` tests every hole for signed ternary masses through five
 nodes. It verifies finite endpoint sharpness by finding a zero mass
 whose cardinal coefficient forces it negative in the outward direction.
+
+## One erased observation in a longer record
+
+Let p be the number of distinct nodes and L ≥ p the record length.
+Write G(X) = ∏(X-x_i) and set the erased entry j to zero in the
+functional F on polynomials of degree below L. Restoring it to t
+changes F(H) to F(H) + t [X^j]H. Test nonnegativity on
+
+* all p cardinal polynomials, and
+* both signs of X^n G for 0 ≤ n < L-p.
+
+This list is sufficient. The first p entries give unique signed masses
+by interpolation, and the cardinal tests make them nonnegative. The
+remaining tests force equality on every shifted G. Since G is monic,
+each equality determines the next entry from the preceding p, so the
+masses match the entire record by induction. Lean's rootValue uses
+(-1)^p G, which gives the same equations. The theorem
+extended_missing_test proves the reduction over any field with an
+arbitrary predicate on recovered weights.
+
+A window with nonzero coefficient at j forces a singleton or rejection.
+If every window misses j or has zero coefficient there, the windows
+only check consistency. For example, on (-1,1), (1,?,1) still permits
+[-1,1] since G = X²-1. Adding a fourth entry 1/3 forces t = 1/3.
+On the same grid (1,?,1,2) fails because the forced first moment
+exceeds the mass. The separator 1-X³ integrates to -1 and is
+nonnegative at both nodes.
+
+For conflicting tests a+bt and c+dt with b positive and d negative,
+multiply by -d and b respectively. The sum bc-da is negative and the
+unknown disappears. Lean's incompatible_bounds proves this obstruction
+without division. Python constructs the corresponding polynomial only
+on rejection, retaining just the active indices and slopes while
+scanning. The cost is O(pL) rational operations and O(L) space.
+verify_extended_missing checks all pairs of erased and incremented
+positions on four grids for binary input masses at two record lengths.
+Coincident positions give uncorrupted records.

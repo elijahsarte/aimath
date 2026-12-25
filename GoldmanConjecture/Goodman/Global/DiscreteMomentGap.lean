@@ -3291,4 +3291,39 @@ theorem tent_unique (q b t E u D : F) (hq : 0 < q) (hb : 0 < b)
     grind
   grind
 
+/-- Exact fixed-slope deficit in terms of length and feasibility slacks. -/
+theorem anchor_slope_deficit (a b c s r y x u v k : F)
+    (root : k*k+2*b*k = b) :
+    r*(b*r+s)*k^2 - (1+b)*(b*r*(u-a)+s*(v-c-b*r)) =
+      b*(s-k*r)^2 +
+      b*((1+b)*r-s)*(a+y-u) + b*s*(c+b*(s-y)-u) +
+      b*(1+b)*(r-s)*(s-y) + s*(b*(a+x-v)+(c+b*(r-x)-v)) := by
+  have := congrArg (fun t => r*s*t) root
+  grind
+
+/-- Retain the quadratic length penalty even at degenerate windows. -/
+theorem anchor_slope_bound (a b c s r y x u v k : F)
+    (hb : 0 ≤ b) (hs : 0 ≤ s) (hr : s ≤ r) (hy : y ≤ s)
+    (ul : u ≤ a+y) (ur : u ≤ c+b*(s-y))
+    (vl : v ≤ a+x) (vr : v ≤ c+b*(r-x))
+    (root : k*k+2*b*k = b) :
+    (1+b)*(b*r*(u-a)+s*(v-c-b*r)) + b*(s-k*r)^2 ≤ r*(b*r+s)*k^2 := by
+  have := anchor_pair_bound a b c s r y x u v hb hs hr hy ul ur vl vr
+  have := congrArg (fun t => r*s*t) root
+  grind
+
+/-- Equality in the length optimization singles out one ratio. -/
+theorem anchor_slope_tight (b s r k : F) (hb : 0 < b)
+    (root : k*k+2*b*k = b) :
+    b*s*(r-s) = r*(b*r+s)*k^2 ↔ s = k*r := by
+  have := congrArg (fun t => r*s*t) root
+  have id : r*(b*r+s)*k^2 - b*s*(r-s) = b*(s-k*r)*(s-k*r) := by grind
+  constructor
+  · intro h
+    have zero : b*(s-k*r)*(s-k*r) = 0 := by grind
+    grind
+  · intro h
+    rw [h] at id ⊢
+    grind
+
 end Goodman.MomentGap

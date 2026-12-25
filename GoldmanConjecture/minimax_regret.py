@@ -865,10 +865,35 @@ def _check_pair_bound(cuts, knots, loss):
         obstruction = (b*r*u+s*(v-B*r))/(b*r+s)
         cap = A*b*s*(r-s)/((1+b)*(b*r+s))
         assert obstruction <= cap
+        # Compare the cap to A*r*k^2/(1+b) without rounding k.
+        # k = sqrt(b*(1+b))-b, so isolate the radical before squaring.
+        residual = b+2*b*b-(1+b)*cap/(A*r)
+        assert residual > 0 and residual**2 >= 4*b**3*(1+b)
+        q = Q(s, r)
+        assert (residual**2 == 4*b**3*(1+b)) == (q*q+2*b*q == b)
         # g^5 = (5 sqrt(5)-11)/2. Compare without rounding.
         assert (2*cap+11*A)**2 <= 125*A*A
         worst = max(worst, obstruction)
     assert worst == loss
+
+
+def _verify_fixed_slopes():
+    # Parametrize the positive root to make all certificates rational.
+    for k in (Q(1, 10), Q(1, 3), Q(2, 5), Q(49, 100)):
+        b = k*k/(1-2*k)
+        for scale in (Q(1), Q(7, 3)):
+            peak = scale*k*k/(1+b)
+            for q in (k/2, k, (1+k)/2):
+                gap = scale*b*(q-k)**2/((1+b)*(b+q))
+                expected = peak-gap
+                t = 1-expected/(scale*q)
+                cuts = ((Q(-2), scale), (scale*(q+b)-2, -scale*b))
+                reflected = tuple((a+m, -m) for a, m in cuts)
+                for rows, anchor in ((cuts, t), (reflected, 1-t)):
+                    loss, span, _ = _anchor_loss(rows)
+                    assert loss == expected and span == (anchor, anchor)
+                    assert (loss == peak) == (q == k)
+                    _check_pair_bound(rows, _window_frontier(rows), loss)
 
 
 def _verify_sharp_anchor():
@@ -1162,6 +1187,7 @@ def verify_intervals():
 
 
 def verify():
+    _verify_fixed_slopes()
     _verify_sharp_anchor()
     # Nested starts min(1-h,q). Approach sqrt(2)-1 rationally.
     q = Q(1, 2)

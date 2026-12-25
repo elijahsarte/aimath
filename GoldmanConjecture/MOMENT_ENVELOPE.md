@@ -2326,3 +2326,50 @@ assembly of these results are given above. Run python -B minimax_regret.py
 to compare the pair formula against the envelope solver, check the
 algebraic constant by squaring, and approach equality from rational
 z values iterating z -> 1/(1+z) in both orientations.
+
+## Sharp loss and rigidity for a fixed ordered pair of slopes
+
+Keep the orientation above, so A belongs to the shorter unused length
+and B = Ab to the longer one. For r > 0 write q = s/r and let
+
+    k = sqrt(b(1+b)) - b,     k^2 + 2bk = b.
+
+Then 0 < k < 1/2. The pair cap has the exact expansion
+
+    Ar bq(1-q)/[(1+b)(b+q)]
+      = Ar/(1+b) [k^2 - b(q-k)^2/(b+q)].
+
+Thus the slopes alone give the sharp ordered bound A k^2/(1+b).
+For an entire finite cut family take the maximum over opposite signs
+and both orders, with zero for an empty maximum. In particular the
+equal-slope constant is (3-2 sqrt(2))/2. A loss within epsilon of
+the ordered bound forces both
+
+    1-r <= epsilon (1+b)/(A k^2),
+    (q-k)^2 <= epsilon (1+b)(b+q)/(Ar b).
+
+There is also rigidity of the cuts. In the normalized notation above,
+multiply the difference between the pair cap and the obstruction
+(both divided by A) by (1+b)(br+s). The result is
+
+    b[(1+b)r-s](a+y-u) + bs(c+b(s-y)-u)
+      + b(1+b)(r-s)(s-y) + s[b(a+x-v)+(c+b(r-x)-v)].
+
+At equality in the ordered bound r=1 and s=k. Every slack has
+positive weight, so y=s, u=a+s=c and x=(s+b)/(1+b), v=a+x.
+This pins down the active cuts up to translation and scale. Extra
+cuts preserve equality for this pair precisely when they allow
+these two witness windows at their indicated heights.
+
+For attainment take the preceding tent with independent q and b,
+using cuts p and q+b(1-p). Equating the two endpoint losses gives
+
+    E = bq(1-q)/[(1+b)(b+q)],    t = 1-E/q.
+
+Indeed (1+b)t-b = q(1+b)/(b+q) >= 0, so tent_anchor applies,
+and tent_unique gives uniqueness. Choose q=k for equality.
+Lean proves the combined identity in anchor_slope_deficit, the
+penalized inequality in anchor_slope_bound and the length equality
+criterion in anchor_slope_tight. The Python checks use b=k^2/(1-2k)
+for rational extremizers and test the radical bound by squaring
+after checking the sign.

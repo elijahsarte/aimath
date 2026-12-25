@@ -3508,3 +3508,66 @@ theorem anchor_height_transfer (w D J q v C : F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Consecutive frontier knots switch order at a translated secant slope. -/
+theorem anchor_secant_test (a b c h k v w d t : F)
+    (hk : h < k) (sec : v-w = d*(k-h)) :
+    anchorExcess a b c h v t ≤ anchorExcess a b c k w t ↔ b*t ≤ c+d := by
+  have pos : 0 < k-h := by grind
+  unfold anchorExcess
+  constructor
+  · intro le
+    by_cases bad : c+d < b*t
+    · have := OrderedRing.mul_pos pos (show 0 < b*t-(c+d) by grind)
+      grind
+    grind
+  · intro le
+    have := OrderedRing.mul_nonneg (show 0 ≤ k-h by grind)
+      (show 0 ≤ c+d-b*t by grind)
+    grind
+
+/-- Two retained supports exclude all exterior anchors. A plateau
+also needs a horizontal support to preserve its optimal value. -/
+theorem anchor_compression {I : Type} (a b : I → F) (l r y : F)
+    (hl : ∀ i, y ≤ a i+b i*l) (hr : ∀ i, y ≤ a i+b i*r)
+    (left : l = 0 ∨ ∃ i, 0 < b i ∧ a i+b i*l = y)
+    (right : r = 1 ∨ ∃ i, b i < 0 ∧ a i+b i*r = y)
+    (cap : ∀ x, l ≤ x → x ≤ r → ∃ i, a i+b i*x = y)
+    (x z : F) (hx : 0 ≤ x) (hu : x ≤ 1) (hz : y ≤ z) :
+    (∀ i, z ≤ a i+b i*x) ↔ z = y ∧ l ≤ x ∧ x ≤ r := by
+  constructor
+  · intro feasible
+    have lo : l ≤ x := by
+      rcases left with h | ⟨i, pos, eq⟩
+      · grind
+      specialize feasible i
+      by_cases bad : x < l
+      · have := OrderedRing.mul_pos pos (show 0 < l-x by grind)
+        grind
+      grind
+    have hi : x ≤ r := by
+      rcases right with h | ⟨i, neg, eq⟩
+      · grind
+      specialize feasible i
+      by_cases bad : r < x
+      · have := OrderedRing.mul_pos (show 0 < -b i by grind) (show 0 < x-r by grind)
+        grind
+      grind
+    obtain ⟨i, eq⟩ := cap x lo hi
+    specialize feasible i
+    grind
+  · rintro ⟨eq, lo, hi⟩ i
+    specialize hl i
+    specialize hr i
+    by_cases pos : 0 ≤ b i
+    · have := OrderedRing.mul_nonneg pos (show 0 ≤ x-l by grind)
+      grind
+    have := OrderedRing.mul_nonneg (show 0 ≤ -b i by grind) (show 0 ≤ r-x by grind)
+    grind
+
+end Goodman.MomentGap

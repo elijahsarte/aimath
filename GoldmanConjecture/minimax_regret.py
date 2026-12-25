@@ -448,6 +448,76 @@ def _track_starts(policy):
 
 
 def _anchor_loss(cuts):
+    """Locate both optimal endpoints by searching implicit knot switches."""
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    knots = _window_frontier(cuts)
+    drops = [(v-w)/(k-h) for (h, v), (k, w) in zip(knots, knots[1:])]
+    rows = {}
+
+    def line(a, b, i):
+        h, v = knots[i]
+        return a + min(0, b)*h - v, b*(1-h)
+
+    def locate(right):
+        # Each interval contains knot indices in increasing activation time.
+        n = len(drops)
+        ranges = [[a, b, 0, n if b else 0] for a, b in cuts]
+
+        def index(b, j):
+            return j if b >= 0 else n-j
+
+        def switch(b, j):
+            return (min(0, b) + drops[j if b > 0 else n-1-j])/b
+
+        while True:
+            mids = [(switch(b, (l+r)//2), r-l)
+                    for _, b, l, r in ranges if l < r]
+            if not mids:
+                break
+            balance = sum(weight for _, weight in mids)
+            for t, weight in sorted(mids):
+                balance -= 2*weight
+                if balance <= 0:
+                    break
+
+            # Evaluate the one-sided derivative. At a switch use the
+            # later knot on the right and the earlier knot on the left.
+            def active(b, l, r, after):
+                while l < r:
+                    j = (l+r)//2
+                    s = switch(b, j)
+                    if s < t or (after and s == t):
+                        l = j+1
+                    else:
+                        r = j
+                return l
+
+            if 0 < t < 1:
+                values = []
+                for a, b, l, r in ranges:
+                    i = index(b, active(b, l, r, right))
+                    p, m = line(a, b, i)
+                    values.append((p+m*t, m if right else -m))
+                slope = min(values)[1]
+                forward = slope >= 0 if right else slope < 0
+            else:
+                forward = t <= 0
+            for row in ranges:
+                _, b, l, r = row
+                row[2 if forward else 3] = active(b, l, r, forward)
+
+        for a, b, j, _ in ranges:
+            i = index(b, j)
+            rows[line(a, b, i)] = (*knots[i], a, b)
+
+    locate(False)
+    locate(True)
+    excess, span, proof = _peak_margin(rows)
+    return -excess, span, tuple(rows[line] for line in proof)
+
+
+def _anchor_loss_reference(cuts):
+    """Full Cartesian product oracle for regression checks."""
     cuts = tuple(cuts)
     rows = {}
     for h, v in _window_frontier(cuts):
@@ -907,6 +977,15 @@ def _pair_cap(cuts, peak):
     return cap
 
 
+def _verify_anchor_search():
+    # Tangents to a concave parabola expose many distinct frontier knots.
+    for n in (4, 9, 32, 65):
+        for center in (Q(1, 2), Q(2, 7), Q(7, 8)):
+            rows = tuple((x*x, 2*(center-x)) for x in (Q(i, n) for i in range(n+1)))
+            for family in (rows, rows + ((center**2/2, 0),)):
+                assert _anchor_loss(family)[:2] == _anchor_loss_reference(family)[:2]
+
+
 def _verify_offset_cap():
     for A, B, j in product((1, 2, 5), (1, 3, 5), range(-7, 8)):
         c = Q(j, 3)
@@ -924,7 +1003,8 @@ def _verify_offset_cap():
     grid = tuple(product(range(-1, 2), range(-2, 3)))
     for rows in combinations_with_replacement(grid, 3):
         cap = anchor_peak_cap(rows)
-        loss = _anchor_loss(rows)[0]
+        loss, span, _ = _anchor_loss(rows)
+        assert (loss, span) == _anchor_loss_reference(rows)[:2]
         witness = anchor_peak_witness(rows)
         assert (witness is not None) == (0 < cap == loss)
         if witness:
@@ -1015,6 +1095,7 @@ def _verify_sharp_anchor():
 
 def _check_anchor(cuts, knots):
     loss, span, proof = _anchor_loss(cuts)
+    assert (loss, span) == _anchor_loss_reference(cuts)[:2]
     error, anchors, bound = _tracking_bound(cuts)
     policy, _ = _window_policy(cuts)
     rows = [(1-h, x) for h, _, x in policy if h < 1]
@@ -1287,6 +1368,7 @@ def verify_intervals():
 
 
 def verify():
+    _verify_anchor_search()
     _verify_offset_cap()
     _verify_fixed_slopes()
     _verify_sharp_anchor()

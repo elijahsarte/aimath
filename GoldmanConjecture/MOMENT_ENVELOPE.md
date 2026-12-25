@@ -2518,3 +2518,66 @@ computation. A missing witness at positive cap proves strictness.
 Run python minimax_regret.py for comparisons with the exact solver
 on all 680 unordered triples with repetition from the integer grid
 of intercepts -1 through 1 and slopes -2 through 2.
+
+
+## Searching anchor switches without expanding the knot table
+
+For N cuts and K frontier knots, the anchor step now uses O(N+K)
+space and O(N log²(NK+2)) rational operations after the frontier
+sweep. The previous Cartesian product remains as a test oracle.
+
+Write the knots as (h_i,v_i) in increasing width order. The drops
+
+    d_i = (v_i - v_{i+1}) / (h_{i+1} - h_i)
+
+are nondecreasing by concavity. For a fixed cut (a,b) put c=min(0,b).
+The excess at knot i+1 minus the excess at i is
+
+    (h_{i+1} - h_i) (c + d_i - bt).
+
+Thus the minimum over knots moves forward as t increases for b>0
+and backward for b<0. In activation order, the switch times
+(c+d_i)/b are sorted in both cases. Lean's anchor_secant_test
+proves the adjacent comparison. A constant cut always uses knot zero
+because the frontier is nonincreasing.
+
+Let F be the minimum excess over all cuts and knots. Search separately
+for the leftmost and rightmost maximizers of this concave function.
+At an interior probe t, move right for the leftmost search exactly
+when the left derivative is positive. For the rightmost search move
+right when the right derivative is nonnegative. Indeed the left
+derivative is the largest slope among tight lines and the right
+derivative is the smallest. These rules preserve the outward support
+at an exact endpoint hit. Probes at or beyond a domain boundary
+always retain the side inside the domain.
+
+Each cut stores a contiguous range of surviving knots. Probe a
+weighted median of the middle switches, weighting each range by its
+number of remaining switches. Binary search within each range gives
+the active line on the desired side of the probe. After deciding
+direction discard all switches on the excluded side, including ties.
+Remaining switches lie strictly inside the new search bracket, so
+previous discards cannot affect an interior derivative query.
+At least half the weight loses at least half its switches each round.
+Hence O(log(NK+2)) rounds suffice, each using one sort of at most N
+entries and O(N log(K+1)) work for binary searches.
+
+Finally solve the ordinary lower envelope on the at most 2N surviving
+lines. At an interior left endpoint the outside slope is strictly
+positive, and at an interior right endpoint it is strictly negative.
+The retained lines therefore exclude every exterior point. For a
+singleton optimum they also pin the value there. On a nontrivial
+plateau the value must be zero since only width one or a constant
+cut can give a horizontal line, and each has nonnegative excess.
+A cut tight at width one supplies a zero line. Its minimum over knots
+is zero throughout the plateau. By monotonicity of its slopes, this
+cut retains a horizontal support at the right endpoint for b>0
+or the left endpoint for b<0 (and everywhere for b=0).
+Lean's anchor_compression proves the final level-set equivalence
+given endpoint feasibility, exterior supports and value witnesses.
+The discrete search and its running time are argued here.
+
+Run python -B minimax_regret.py to compare both the loss and the
+entire optimal interval with the product oracle. The larger fixtures
+use tangents of 2cx-x² at equally spaced nodes, varying the center c
+and adding an optional constant ceiling to create a flat prefix.

@@ -1771,5 +1771,56 @@ divisible by q (iterate the period and take the limiting average).
 Run python star_pooling_checks.py for 61,180 comparisons with a
 width-based dynamic program, including 23,043 strict gains over
 two-part splits. Separate checks cover the sharp family through
-one period for r = 2, 4, 8. The family argument is on paper.
+one period for r = 2, 4, 8. The direct row construction is on paper. The capacity and period are now formalized below.
 The Lean results concern ranked clique plans only.
+
+
+## Exact additive periods and the sharp rank bound
+
+Write r = 2^(k+1), p = peak n r. In StarPooling, pooling_bounded
+caps the denominator at min(p, 2r)+1 regardless of the clique size.
+Indeed the first gain increment is min(p, 2r), and each later one
+is at most r since truncating at p cannot increase an increment.
+Taking the minimum of supports selects one rate for the entire ray.
+
+CliquePlan.period_iff in StarPeriods gives a test
+even for an unreduced representation C(j) = floor(uj/q). A shift d
+is additive iff q divides ud. Necessity follows by repeating d
+exactly q times, giving q C(d) = C(qd) = ud. Conversely an integral
+shift commutes with flooring. Thus the least positive period is
+q/gcd(u,q). For a rejected shift, take j = (-d) mod q. The two
+fractional parts are nonzero and sum to one, witnessing a carry.
+
+When p <= 2r, low_peak reduces capacity to min(pm, floor(ps/(p+1)))
+for arbitrary row and slot budgets. In the uniform example above,
+sharp_capacity and sharp_period show that p = 2r gives least period
+2r+1. The identity p(p+2)+1 = (p+1)^2 rules out any cancellation.
+Hence the rank bound is optimal even with load one per copy.
+
+python star_pooling_checks.py also tests 7,002 shifts against the
+row dynamic program, including explicit complementary witnesses for
+all 5,598 rejected shifts. These results concern clique plans only.
+
+## First segment at arbitrary peak
+
+In StarFirstSegment.lean let g be the greatest score using one more
+slot than the score, and put q = g+1. For any peak and s <= q m,
+capacity_first gives C(1) = floor(g s/q). In particular, the peak
+can exceed twice the rank parameter r. The origin support gives the
+upper bound b = floor(g s/q). For the reverse inequality, set c = s-b
+= ceil(s/q). Then c <= m and b <= g c, so balanced_iff applies with
+zero base allowance and c extra allowances. This includes s = 0.
+
+Scaling preserves the hypothesis. By first_period_iff a shift t is
+additive exactly when q divides s t, since g = q-1. The least positive
+period is therefore q/gcd(q,s), including period one for zero slots.
+For s = q a + 1 and a < m, first_loss proves that every batch of
+j copies through q gains j-1 over separate optimization. Indeed,
+C(j) = g a j + floor((q-1)j/q) = g a j + j-1 for 1 <= j <= q.
+For uniform loads take s = n d whenever the same hypotheses hold.
+These results concern ranked clique plans.
+
+Run python star_first_segment_checks.py to reproduce 36,634 capacity
+comparisons, 17,294 candidate period tests and 1,866 sharp loss checks.
+The optimizer enumerates legal widths independently of the support
+formula. For each shift it checks every starting residue modulo q.

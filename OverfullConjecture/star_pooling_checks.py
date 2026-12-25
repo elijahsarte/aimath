@@ -32,6 +32,29 @@ def table(n, r, rows, slots):
     return dp
 
 
+def check_periods():
+    """Test every shift through two periods against unrounded DP inputs."""
+    tests = failures = 0
+    for n in range(2, 15):
+        for r in (2, 4, 8):
+            limit = min(n, 2*r + 1)
+            dp = table(n, r, 6*limit, 3*n*limit)
+            for m in (1, 2):
+                for s in range(n+1):
+                    q = rate(n, r, m, s).denominator
+                    values = [dp[m*j][s*j] for j in range(3*q)]
+                    for d in range(1, 2*q+1):
+                        defects = [values[j+d] - values[j] - values[d]
+                                   for j in range(q)]
+                        assert (not any(defects)) == (d % q == 0), (n, r, m, s, d)
+                        # Complement d to a multiple of q. Nonintegral
+                        # fractional parts must then sum to exactly one.
+                        assert defects[-d % q] == int(d % q != 0)
+                        tests += 1
+                        failures += int(any(defects))
+    print(f"{tests:,} shifts checked, {failures:,} nonperiods witnessed")
+
+
 def check():
     cases = carries = 0
     for n in range(2, 21):
@@ -40,7 +63,7 @@ def check():
             for m in range(5):
                 for s in range(2*n+1):
                     x = rate(n, r, m, s)
-                    assert x.denominator <= n
+                    assert x.denominator <= min(n, 2*r + 1)
                     scores = [dp[m*j][s*j] for j in range(7)]
                     for j, score in enumerate(scores):
                         assert score == x.numerator*j//x.denominator, (n, r, m, s, j)
@@ -61,3 +84,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_periods()

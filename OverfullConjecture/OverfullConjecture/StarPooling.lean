@@ -31,22 +31,36 @@ private theorem Rate.meet {p : Nat} {f g : Nat → Nat} (hf : Rate p f) (hg : Ra
     rw [F, G, Nat.min_eq_right (compareRate hd hq h j)]
 
 /-- One supporting line works simultaneously at every pooling factor. -/
-theorem pooling (k n m s : Nat) :
-    ∃ u q : Nat, 0 < q ∧ q ≤ peak n (2^(k+1))+1 ∧
+theorem pooling_bounded (k n m s : Nat) :
+    ∃ u q : Nat, 0 < q ∧ q ≤ min (peak n (2^(k+1))) (2^(k+1)*2)+1 ∧
       ∀ j, capacity k n (m*j) (s*j) = u*j/q := by
   let r := 2^(k+1)
   let p := peak n r
-  have seg (a : Nat) : Rate p (fun j => segment p r (m*j) (s*j) a) := by
+  have seg (a : Nat) : Rate (min p (r*2)) (fun j => segment p r (m*j) (s*j) a) := by
     let g := gain p r a
     let t := gain p r (a+1) - g
     have ht : t ≤ p := Nat.le_trans (Nat.sub_le _ _) (by simp [gain, Nat.min_le_left])
+    have slope : t ≤ r*2 := by
+      unfold t g gain
+      cases a with
+      | zero => simp [Nat.min_le_right]
+      | succ a =>
+        simp only [Nat.succ_ne_zero, ite_false, Nat.mul_succ]
+        have : 0 ≤ r := Nat.zero_le _
+        omega
     refine ⟨(g-t*a)*m+t*s,t+1,by omega,by omega,fun j => ?_⟩
     simp only [segment, t, g, Nat.add_mul, Nat.mul_assoc]
-  have base : Rate p (fun j => min (s*j) (p*(m*j))) :=
+  have base : Rate (min p (r*2)) (fun j => min (s*j) (p*(m*j))) :=
     Rate.meet (f := fun j => s*j) (g := fun j => p*(m*j))
       ⟨s,1,by omega,by omega,by simp⟩ ⟨p*m,1,by omega,by omega,by simp [Nat.mul_assoc]⟩
   simp only [capacity_short]
   exact base.meet ((seg 0).meet ((seg (min 1 p)).meet (seg (p/r-1))))
+
+theorem pooling (k n m s : Nat) :
+    ∃ u q : Nat, 0 < q ∧ q ≤ peak n (2^(k+1))+1 ∧
+      ∀ j, capacity k n (m*j) (s*j) = u*j/q := by
+  obtain ⟨u,q,hq,bq,H⟩ := pooling_bounded k n m s
+  exact ⟨u,q,hq,by omega,H⟩
 
 theorem pooling_period (k n m s : Nat) :
     ∃ q : Nat, 0 < q ∧ q ≤ peak n (2^(k+1))+1 ∧

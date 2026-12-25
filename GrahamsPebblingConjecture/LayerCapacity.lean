@@ -3203,3 +3203,117 @@ theorem reserve_sharp {ds : Profiles} {k p l m : Nat}
     exact (rays_iff ..).mpr ⟨a,ha,by omega,by omega⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- One budget ray serves a whole interval of realized splits. -/
+def Serves (k p l n i : Nat) (a : BudgetRay) : Prop :=
+  p+i ≤ a.sent+a.step*k ∧ l+(n-i) ≤ a.loss+a.step*k
+
+def Menu (ds : Profiles) (k p l n s : Nat) (xs : List BudgetRay) : Prop :=
+  xs ⊆ rays ds ∧ ∀ i, s ≤ i → i ≤ n → ∃ a ∈ xs, Serves k p l n i a
+
+def Incompatible (ds : Profiles) (k p l n i j : Nat) : Prop :=
+  ∀ a ∈ rays ds, Serves k p l n i a → ¬ Serves k p l n j a
+
+private theorem bestRay (P : BudgetRay → Prop) (f : BudgetRay → Nat)
+    (xs : List BudgetRay) (h : ∃ a ∈ xs, P a) :
+    ∃ a ∈ xs, P a ∧ ∀ b ∈ xs, P b → f b ≤ f a := by
+  induction xs with
+  | nil => simp at h
+  | cons x xs ih =>
+    by_cases t : ∃ a ∈ xs, P a
+    · obtain ⟨a,ha,pa,top⟩ := ih t
+      by_cases e : P x ∧ f a ≤ f x
+      · refine ⟨x,by simp,e.1,?_⟩
+        intro b hb pb
+        rcases List.mem_cons.mp hb with rfl|hb
+        · exact Nat.le_refl _
+        exact Nat.le_trans (top b hb pb) e.2
+      refine ⟨a,by simp [ha],pa,?_⟩
+      intro b hb pb
+      rcases List.mem_cons.mp hb with rfl|hb
+      · exact Nat.le_of_not_ge (fun u => e ⟨pb,u⟩)
+      exact top b hb pb
+    obtain ⟨a,ha,pa⟩ := h
+    rcases List.mem_cons.mp ha with rfl|ha
+    · refine ⟨a,by simp,pa,?_⟩
+      intro b hb pb
+      rcases List.mem_cons.mp hb with rfl|hb
+      · exact Nat.le_refl _
+      exact False.elim (t ⟨b,hb,pb⟩)
+    exact False.elim (t ⟨a,ha,pa⟩)
+
+/-- Greedy interval covering produces equally many mutually incompatible
+splits. The recursion skips directly past the chosen sent capacity. -/
+theorem reserve_menu {ds : Profiles} {k p l n : Nat}
+    (h : CoversReserve ds k p l n) (s : Nat) :
+    ∃ xs isplits, Menu ds k p l n s xs ∧
+      (∀ i ∈ isplits, s ≤ i ∧ i ≤ n) ∧
+      List.Pairwise (Incompatible ds k p l n) isplits ∧
+      xs.length = isplits.length := by
+  by_cases hs : s ≤ n
+  · obtain ⟨a,ha,⟨ap,al⟩,top⟩ := bestRay (Serves k p l n s)
+      (fun b => b.sent+b.step*k) (rays ds) ((rays_iff ..).mp (h s hs))
+    let t := a.sent+a.step*k+1-p
+    have st : s < t := by unfold t; omega
+    obtain ⟨xs,js,⟨sub,cov⟩,bounds,pw,len⟩ := reserve_menu h t
+    refine ⟨a::xs,s::js,⟨?_,?_⟩,?_,List.pairwise_cons.mpr ⟨?_,pw⟩,by simp [len]⟩
+    · intro b hb
+      rcases List.mem_cons.mp hb with rfl|hb
+      · exact ha
+      exact sub hb
+    · intro i lo hi
+      by_cases u : t ≤ i
+      · obtain ⟨b,hb,v⟩ := cov i u hi
+        exact ⟨b,by simp [hb],v⟩
+      exact ⟨a,by simp,by unfold Serves; unfold t at u; omega⟩
+    · intro i hi
+      rcases List.mem_cons.mp hi with rfl|hi
+      · omega
+      have := bounds i hi
+      omega
+    · intro j hj b hb bs bj
+      have u := top b hb bs
+      have v := (bounds j hj).1
+      have w := bj.1
+      unfold t at v
+      omega
+  exact ⟨[],[],⟨by simp,fun i lo hi => False.elim (hs (Nat.le_trans lo hi))⟩,
+    by simp,by simp,rfl⟩
+termination_by n+1-s
+decreasing_by omega
+
+/-- Each incompatible split consumes a distinct menu entry. -/
+theorem menu_lower_bound {ds : Profiles} {k p l n s : Nat}
+    {xs : List BudgetRay} {js : List Nat} (menu : Menu ds k p l n s xs)
+    (bounds : ∀ i ∈ js, s ≤ i ∧ i ≤ n)
+    (pw : js.Pairwise (Incompatible ds k p l n)) : js.length ≤ xs.length := by
+  suffices ∀ ys : List BudgetRay, ys ⊆ rays ds →
+      (∀ i ∈ js, ∃ a ∈ ys, Serves k p l n i a) → js.length ≤ ys.length by
+    exact this xs menu.1 (fun i hi => menu.2 i (bounds i hi).1 (bounds i hi).2)
+  clear bounds menu
+  induction js with
+  | nil => simp
+  | cons i js ih =>
+    intro ys sub cov
+    obtain ⟨a,ha,ai⟩ := cov i (by simp)
+    have ar := sub ha
+    obtain ⟨us,vs,rfl⟩ := List.append_of_mem ha
+    obtain ⟨sep,tail⟩ := List.pairwise_cons.mp pw
+    have small : us ++ vs ⊆ us ++ a::vs := by
+      intro b hb
+      simp only [List.mem_append,List.mem_cons] at hb ⊢
+      exact hb.imp_right Or.inr
+    have bound := ih tail (us ++ vs) (fun _ hb => sub (small hb)) (by
+      intro j hj
+      obtain ⟨b,hb,bj⟩ := cov j (by simp [hj])
+      have ne : b ≠ a := by
+        intro e
+        subst b
+        exact sep j hj a ar ai bj
+      exact ⟨b,by simpa [ne] using hb,bj⟩)
+    simp only [List.length_append,List.length_cons] at bound ⊢
+    omega
+
+end Pebbling.Layer

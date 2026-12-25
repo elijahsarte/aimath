@@ -2630,3 +2630,40 @@ Neither can meet increment (h,h), nor can any earlier ray.
 Hence M=h-1 and A=2h-1. Lean proves the general two-witness
 criterion reserve_sharp. The width construction is derived here
 and checked computationally through selected exponents up to 512.
+
+## The minimum number of preselected rays
+
+Fix k, p, l and a feasible reserve n. Suppose we must preselect a
+list of budget rays, then choose one entry after learning the split.
+The minimum list length equals the maximum number of splits such
+that no ray serves two of them. This counts capacity choices at the
+given budget. Different rays can use the same budget distribution.
+
+Indeed, a capacity point (x,y) serves exactly the integers in
+[0,n] satisfying p+i ≤ x and l+n-i ≤ y. At the first uncovered
+integer s, choose a serving ray maximizing x. Record s and resume
+at x+1-p. The chosen interval covers everything skipped. Every ray
+serving s ends before the next recorded integer, so the recorded
+integers are pairwise incompatible. Conversely any covering list
+needs a different entry for each such integer. Lean proves both
+directions for arbitrary suffixes in reserve_menu and
+menu_lower_bound. Taking s = 0 gives the stated equality.
+
+After Pareto pruning, scan by increasing x. At each step consume
+all remaining points satisfying the current loss requirement and
+take the last one. Earlier consumed points cannot reach the next
+split. If no newly consumed point reaches s, that split is infeasible.
+This takes linear time in frontier size after evaluation, independent
+of the number of splits under unit-cost arithmetic. menu_checks.py
+checks both certificates against exhaustive donor totals and tries
+every menu one entry smaller on small instances.
+
+There is no uniform bound on menu size even at budget zero. Take
+d ≥ 1 identical donors of source size one and single width four.
+Each contributes (1,6) or (3,4), giving exactly the frontier
+(d+2j,6d-2j) for 0 ≤ j ≤ d. Set (p,l) = (d,4d). For n = 2d-1
+the j-th point serves [2j-1,2j] intersected with [0,n]. These
+nonempty intervals partition the splits, forcing all d+1 choices.
+For n = 2d only even splits are served, so reserve_lt_failure
+excludes every larger total too. The family argument here is
+informal and the script checks it through d = 64.

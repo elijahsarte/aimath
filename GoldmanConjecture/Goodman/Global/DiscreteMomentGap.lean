@@ -3570,4 +3570,48 @@ theorem anchor_compression {I : Type} (a b : I → F) (l r y : F)
     have := OrderedRing.mul_nonneg (show 0 ≤ -b i by grind) (show 0 ≤ r-x by grind)
     grind
 
+/-- Once consecutive comparisons split at p, one floor check suffices. -/
+theorem anchor_knot_floor (v : Nat → F) (p n : Nat) (hp : p ≤ n)
+    (down : ∀ j, j < p → v (j+1) ≤ v j)
+    (up : ∀ j, p ≤ j → j < n → v j ≤ v (j+1))
+    (y : F) : y ≤ v p ↔ ∀ j, j ≤ n → y ≤ v j := by
+  constructor
+  · intro base j hj
+    suffices aux : ∀ d : Nat, ∀ k, k ≤ n → k ≤ p+d → p ≤ k+d → y ≤ v k by
+      exact aux n j hj (by omega) (by omega)
+    intro d
+    induction d with
+    | zero =>
+      intro k _ h g
+      have eq : k = p := by omega
+      exact eq.symm ▸ base
+    | succ d ih =>
+      intro k hk h g
+      by_cases lt : k < p
+      · have step := down k lt
+        have prev := ih (k+1) (by omega) (by omega) (by omega)
+        grind
+      by_cases eq : k = p
+      · exact eq.symm ▸ base
+      cases k with
+      | zero => omega
+      | succ k =>
+        have step := up k (by omega) (by omega)
+        have prev := ih k (by omega) (by omega) (by omega)
+        grind
+  · exact fun all => all p hp
+
+/-- Reduce the continuum of value witnesses to one left endpoint test. -/
+theorem anchor_span_certificate {I : Type} (a b : I → F) (l r y : F)
+    (hl : ∀ i, y ≤ a i+b i*l) (hr : ∀ i, y ≤ a i+b i*r)
+    (left : l = 0 ∨ ∃ i, 0 < b i ∧ a i+b i*l = y)
+    (right : r = 1 ∨ ∃ i, b i < 0 ∧ a i+b i*r = y)
+    (tight : ∃ i, a i+b i*l = y ∧ (l = r ∨ b i = 0))
+    (x z : F) (hx : 0 ≤ x) (hu : x ≤ 1) (hz : y ≤ z) :
+    (∀ i, z ≤ a i+b i*x) ↔ z = y ∧ l ≤ x ∧ x ≤ r := by
+  apply anchor_compression a b l r y hl hr left right _ x z hx hu hz
+  intro t lo hi
+  obtain ⟨i, eq, alt⟩ := tight
+  exact ⟨i, by grind⟩
+
 end Goodman.MomentGap

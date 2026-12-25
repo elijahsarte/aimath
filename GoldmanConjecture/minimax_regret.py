@@ -516,6 +516,49 @@ def _anchor_loss(cuts):
     return -excess, span, tuple(rows[line] for line in proof)
 
 
+def check_anchor_span(cuts, loss, span):
+    """Check a claimed optimum and its exact extent without solving for it."""
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    l, r = map(Q, span)
+    y = -Q(loss)
+    if not cuts or not 0 <= l <= r <= 1 or y > 0:
+        return False
+    knots = _window_frontier(cuts)
+
+    def tight_slopes(t):
+        slopes = []
+        for a, b in cuts:
+            def value(i):
+                h, v = knots[i]
+                return a + b*((1-h)*t + (h if b < 0 else 0)) - v
+
+            # Direct comparisons avoid computing any switch coordinates.
+            # Keep both ends of a tie block for the extreme slopes.
+            for last in (False, True):
+                lo, hi = 0, len(knots)-1
+                while lo < hi:
+                    mid = (lo+hi)//2
+                    u, v = value(mid), value(mid+1)
+                    if u > v or (last and u == v):
+                        lo = mid+1
+                    else:
+                        hi = mid
+                z = value(lo)
+                if z < y:
+                    return []
+                if z == y:
+                    slopes.append(b*(1-knots[lo][0]))
+        return slopes
+
+    left = tight_slopes(l)
+    right = left if l == r else tight_slopes(r)
+    if not left or not right:
+        return False
+    if (l > 0 and max(left) <= 0) or (r < 1 and min(right) >= 0):
+        return False
+    return l == r or 0 in left
+
+
 def _anchor_loss_reference(cuts):
     """Full Cartesian product oracle for regression checks."""
     cuts = tuple(cuts)
@@ -983,7 +1026,13 @@ def _verify_anchor_search():
         for center in (Q(1, 2), Q(2, 7), Q(7, 8)):
             rows = tuple((x*x, 2*(center-x)) for x in (Q(i, n) for i in range(n+1)))
             for family in (rows, rows + ((center**2/2, 0),)):
-                assert _anchor_loss(family)[:2] == _anchor_loss_reference(family)[:2]
+                loss, span, _ = _anchor_loss(family)
+                assert (loss, span) == _anchor_loss_reference(family)[:2]
+                assert check_anchor_span(family, loss, span)
+                assert not check_anchor_span(family, loss+Q(1, 1000), span)
+                assert not check_anchor_span(family, loss-Q(1, 1000), span)
+                for fake in ((0, 1), (span[0],)*2, (span[1],)*2):
+                    assert check_anchor_span(family, loss, fake) == (fake == span)
 
 
 def _verify_offset_cap():
@@ -1095,6 +1144,7 @@ def _verify_sharp_anchor():
 
 def _check_anchor(cuts, knots):
     loss, span, proof = _anchor_loss(cuts)
+    assert check_anchor_span(cuts, loss, span)
     assert (loss, span) == _anchor_loss_reference(cuts)[:2]
     error, anchors, bound = _tracking_bound(cuts)
     policy, _ = _window_policy(cuts)

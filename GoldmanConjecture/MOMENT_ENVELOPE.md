@@ -2581,3 +2581,38 @@ Run python -B minimax_regret.py to compare both the loss and the
 entire optimal interval with the product oracle. The larger fixtures
 use tangents of 2cx-x² at equally spaced nodes, varying the center c
 and adding an optional constant ceiling to create a flat prefix.
+
+## Checking an anchor interval without repeating the search
+
+Given a proposed loss L and interval [l,r], check_anchor_span rebuilds
+the frontier and tests the floor y = -L at each endpoint. It shares
+the frontier construction with the solver, but uses neither switch
+coordinates nor its pruned rows. For a fixed cut (a,b) and anchor t
+the sequence being minimized is
+
+    E_i = a + b t + (min(0,b) - b t) h_i - v_i.
+
+Its consecutive differences divided by the positive knot spacings
+are nondecreasing by concavity of the frontier. The raw differences
+need not be monotone on a nonuniform grid. Their signs suffice.
+The first edge with E_i <= E_(i+1) gives the first minimizer, and
+the first strict increase gives the last (default to the final knot).
+Lean's anchor_knot_floor proves the floor test once the comparison
+split holds. Since b(1-h_i) varies monotonically, the two minimizers
+capture both extreme slopes even across a long tie.
+
+At l>0 require a tight positive slope, and at r<1 a tight negative
+slope. These exclude all exterior points. They are necessary because
+otherwise every tight line stays above the floor on a short exterior
+interval, and finitely many slack lines remain slack there too.
+For l=r any tight line pins the value. For l<r require a horizontal
+tight line at l. Necessity follows by taking a line tight at the
+midpoint. Its two endpoint values average to y and neither falls
+below y, so both equal y. Lean's anchor_span_certificate proves
+sufficiency for arbitrary affine families. The binary searches and
+frontier construction remain Python code.
+
+After building K knots the check takes O(N log(K+1)) rational
+operations for N cuts. The regression tests perturb the loss in
+both directions and try the full domain and both singleton endpoints
+to distinguish optimal points from the complete optimal interval.

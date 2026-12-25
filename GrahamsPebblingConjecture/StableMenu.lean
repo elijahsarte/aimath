@@ -311,3 +311,89 @@ theorem blocked_iff (ps : List Point) (e t : Int) (h : Nat) (s : Int)
     exact Or.inl (fun b hb h => by have := f b hb h; omega)
 
 end Pebbling.Layer.Stable
+
+namespace Pebbling.Layer.Stable
+
+def price (w : Point → Nat) (xs : List Point) := (xs.map w).sum
+
+def Suffix (e t s : Int) (xs : List Point) : Prop :=
+  ∀ i : Int, s ≤ i → i ≤ e+t → ∃ a ∈ xs, i ≤ a.1+t ∧ e ≤ a.2+i
+
+/-- Remaining value decreases by at most the price of any usable point. -/
+def Potential (ps : List Point) (w : Point → Nat) (e t : Int) (v : Int → Nat) :=
+  (∀ s, e+t < s → v s = 0) ∧
+  ∀ s, s ≤ e+t → ∀ a ∈ ps, s ≤ a.1+t → e ≤ a.2+s →
+    v s ≤ w a + v (a.1+t+1)
+
+theorem Potential.bound {ps w e t v} (hv : Potential ps w e t v)
+    {xs : List Point} (sub : xs ⊆ ps) {s} (cov : Suffix e t s xs) :
+    v s ≤ price w xs := by
+  by_cases done : e+t < s
+  · rw [hv.1 s done]; exact Nat.zero_le _
+  obtain ⟨a,ha,x,y⟩ := cov s (by omega) (by omega)
+  have step := hv.2 s (by omega) a (sub ha) x y
+  obtain ⟨us,vs,rfl⟩ := List.append_of_mem ha
+  have smaller : us ++ vs ⊆ ps := by
+    intro b hb
+    apply sub
+    simp at hb ⊢
+    exact hb.imp_right Or.inr
+  have tail : Suffix e t (a.1+t+1) (us ++ vs) := by
+    intro i lo hi
+    obtain ⟨b,hb,u,z⟩ := cov i (by omega) hi
+    have ne : b ≠ a := by intro eq; subst b; omega
+    exact ⟨b,by simpa [ne] using hb,u,z⟩
+  have h := Potential.bound hv smaller tail
+  simp only [price,List.map_append,List.map_cons,List.sum_append,List.sum_cons] at h ⊢
+  omega
+termination_by xs.length
+decreasing_by simp_all only [List.length_append, List.length_cons] <;> omega
+
+private theorem cappedMin (P : Nat → Prop) (k : Nat) :
+    ∃ n, n ≤ k ∧ (n = k ∨ P n) ∧ ∀ m, P m → n ≤ m := by
+  induction k with
+  | zero => exact ⟨0,by omega,Or.inl rfl,fun _ _ => Nat.zero_le _⟩
+  | succ k ih =>
+    obtain ⟨n,le,h,low⟩ := ih
+    by_cases ok : P n
+    · exact ⟨n,by omega,Or.inr ok,low⟩
+    have := h.resolve_right ok
+    refine ⟨k+1,by omega,Or.inl rfl,?_⟩
+    intro m hm
+    have := low m hm
+    have ne : n ≠ m := by intro eq; subst m; contradiction
+    omega
+
+/-- Exact duality even for an uncovered split, by capping values at k. -/
+theorem price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat) :
+    (∀ xs ⊆ ps, Covers e t xs → k ≤ price w xs) ↔
+    ∃ v, Potential ps w e t v ∧ v 0 = k := by
+  constructor
+  · intro lower
+    let P := fun s n => ∃ xs ⊆ ps, Suffix e t s xs ∧ price w xs = n
+    have ex := fun s => cappedMin (P s) k
+    let v := fun s => Classical.choose (ex s)
+    have spec (s) : v s ≤ k ∧ (v s = k ∨ P s (v s)) ∧ ∀ m, P s m → v s ≤ m :=
+      Classical.choose_spec (ex s)
+    refine ⟨v,⟨?_,?_⟩,?_⟩
+    · intro s done
+      exact Nat.eq_zero_of_le_zero ((spec s).2.2 0
+        ⟨[],by simp,fun i lo hi => by omega,rfl⟩)
+    · intro s _ a ha x y
+      rcases (spec (a.1+t+1)).2.1 with eq | ⟨xs,sub,cov,cost⟩
+      · have := (spec s).1
+        omega
+      apply (spec s).2.2
+      refine ⟨a::xs,List.cons_subset.mpr ⟨ha,sub⟩,?_,by simp [price] at cost ⊢; omega⟩
+      intro i lo hi
+      by_cases r : i ≤ a.1+t
+      · exact ⟨a,by simp,r,by omega⟩
+      obtain ⟨b,hb,u,z⟩ := cov i (by omega) hi
+      exact ⟨b,List.mem_cons_of_mem _ hb,u,z⟩
+    · rcases (spec 0).2.1 with eq | ⟨xs,sub,cov,cost⟩
+      · exact eq
+      exact Nat.le_antisymm (spec 0).1 (cost ▸ lower xs sub cov)
+  · rintro ⟨v,hv,rfl⟩ xs sub cov
+    exact hv.bound sub (s := 0) cov
+
+end Pebbling.Layer.Stable

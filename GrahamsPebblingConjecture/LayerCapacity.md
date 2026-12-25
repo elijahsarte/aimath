@@ -2916,3 +2916,42 @@ hits per point and checks both endpoints of every claimed cover block.
 For e=3 and adjusted points (0,3),(3,1), shift zero leaves split 1
 uncovered. Shift one gives blocks [0,1] and [2,4] with marks 0 and 2.
 This lower bound concerns the menu strategy alone.
+
+## Unequal prices for reserve choices
+
+At fixed shift t, charge a natural price w(a) once for including point
+a in the menu. Keep dominated points if they are cheaper. For example,
+with e = 3 and t = 0, (3,3) covers everything for 10, while (0,3)
+and (3,2) together cost only 2 + 3. Both are dominated by (3,3).
+
+The Lean theorem Pebbling.Layer.Stable.price_duality (see
+StableMenu.lean) certifies any lower bound k. Assign
+a natural value v(s) to each remaining suffix, zero past e+t. For
+each choice (x,y) covering s require
+
+    v(s) <= w(x,y) + v(x+t+1).
+
+Then every cover costs at least v(0). Delete a choice covering the
+first split and recurse beyond its reach. Conversely take v(s) to
+be the minimum suffix price capped at k, using k for infeasible
+suffixes. Prepending a choice proves the inequality when the next
+value is below k. At the cap the inequality holds automatically.
+Thus v(0) can equal k exactly when all covers cost at least k.
+This also handles empty domains and free choices.
+
+Run python -B weighted_menu_checks.py. The solver caps at one plus
+the sum of all prices, so hitting the cap proves a gap. Sweep zero
+and the clipped exclusive ends in descending order. After evaluating
+each end, insert its intervals with key price plus that end's value.
+Discard heap minima whose left endpoints exceed the current split.
+They can never become usable again. Each transition thus sees the
+cheapest usable continuation in O(m log m) total time and O(m) space
+for m points, independent of the split count.
+
+For verification extend each stored value leftwards to just after
+the preceding event, with zero beyond the final event. This gives a
+nonincreasing function, so checking each interval at its leftmost
+split suffices. Only nonnegative starts matter for the solver.
+To extend to negative starts in the Lean definition use zero there.
+The matching menu proves optimality without trusting heap operations.
+Prices measure menu selection only and do not change pebbling costs.

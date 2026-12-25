@@ -2734,7 +2734,70 @@ The Schur reduction, entry bounds and real spectral argument remain
 on paper. The Python check uses exact fractions and enumerates the
 admissible individual weights and weight pairs for the exceptional rows.
 
+## A necessary condition on every maximal clique at order 23
+
+Let A be any simple graph adjacency matrix of order 23 and suppose
+Q = 6I + A - J/4 is positive definite. If 4 det Q >= 662671875²,
+**every maximal clique of size at least three has an outside vertex
+with at most one neighbor in the clique**. In particular this excludes
+a triangle that gives every outside vertex at least two neighbors,
+since extending it to a maximal clique preserves that property.
+
+For the contrapositive take a maximal clique of size n >= 3 with
+every outside vertex adjacent to at least two clique vertices. Its
+m = 23-n outside vertices have missing sets S_i in the clique of
+sizes 1 <= a_i <= n-2 by maximality. This includes all the preceding
+thick spiders. Missing sets may now overlap arbitrarily and **all**
+edges outside the clique are free.
+
+Write L = 20+3n and s = 5L. The clique block 5I+3J/4 has inverse
+(I-3J/L)/5 and the coupling column for i is 3u/4 minus the indicator
+of S_i. Thus its positive definite Schur complement B satisfies
+
+    4 det Q = 5^(n-1) L det B,
+    s B_ij = s (6I + A_out)_ij - R_ij,
+    R_ij = s + L |S_i intersect S_j| - 3(5+a_i)(5+a_j).
+
+The diagonal shift exceeds or equals 11(n+3) since the difference
+is (n-2-a_i)(4+3a_i). Hence s B_ii <= d = 6s-11(n+3).
+Hadamard alone suffices for n >= 6, including the empty complement.
+
+For n = 3,4,5 the possible intersection sizes give 0 <= R_ij <= U
+as tabulated below. Put H = sum a_i. Counting ordered intersections
+including the diagonal gives the sum of squares of the n incidence
+counts, at least H²/n. Consequently
+
+    sum_{i != j} R_ij >= s m² + L H²/n - 3(5m+H)² - m U >= Z.
+
+The second inequality checks integer H from 0 through m(n-2).
+For either outside adjacency bit, |s B_ij| >= min(U,s-U) R_ij/U
+off the diagonal. Cauchy on the m(m-1) entries now gives
+
+    ||s B/d - I||_F >= min(U,s-U) Z / (U d sqrt(m(m-1))) >= t.
+
+| n | U | Z | t |
+|---|---|---|---|
+| 3 | 66 | 17346 | 1 |
+| 4 | 84 | 14649 | 4/5 |
+| 5 | 102 | 13068 | 1/2 |
+
+Apply the preceding trace and logarithm argument to s B/d - I.
+Divide 5^(n-1) L (d/s)^m by 1 + 3t²/(6+4t) in these three rows.
+The largest upper bound still occurs at n = 6 with integer part
+429027177060298351, below the target.
+
+CliqueCover.lean checks the diagonal identity's inequality, intersection
+bounds, distance estimate, aggregate inequality conditional on Cauchy,
+norm threshold arithmetic and final comparison conditional on the
+determinant estimate. The matrix, counting and real analysis steps
+remain on paper. The Python test also solves the clique block equations
+over exact fractions for every pair of allowed sets in the three rows.
+
+
 ## Local checks
+
+    python -B tests/clique_cover.py
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueCover.lean
 
     python -B tests/thick_arbitrary.py
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickArbitrary.lean

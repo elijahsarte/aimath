@@ -1194,3 +1194,39 @@ budget-feasible vertex covers across 15,360 cases. The rule emptied
 7,440 first masks and narrowed 1,760 to one endpoint, all of the
 latter feasible. These counts concern abstract masks. They do not
 establish realizability by tight odd sets or completeness in general.
+
+## Separately rounded packing bounds for star extension
+
+For a block B of eligible indices, use only residual masks whose
+intersection with the pool lies in B. Count repetitions as separate
+occurrences. With positive load cap d and weight W this forces at
+least ceil(W/d) choices in B. The strict test W > q d also handles
+d = 0, when any positive weight certifies an impossible mask.
+BlockBound (in the Quota.Star namespace) removes each
+charged block from the available indices. Its soundness proof splits
+the actual choice list, so repeated choices and overlaps outside the
+pool cause no problem. The theorem blocks_prevent_extension transfers
+the sum to the star problem under the search equivalence hypotheses.
+
+For t disjoint triangles, each block forces two choices at cap two.
+Even arbitrary global weights give at most ceil(3t/2) after rounding,
+by summing loads over all vertices. This gap persists if extra edges
+connect the triangles, since internal masks alone certify the bound.
+In particular K6 gives four versus three, still short of five.
+
+Run python star_blocks_checks.py for all labelled six-vertex graphs.
+For each induced block, match arcs in the bipartite double graph.
+Forgetting orientation gives a packing of cap two. A checked cover of
+the double graph of the same size M proves optimality. Indeed, each
+original edge of weight w contributes w to each of its two arcs, so
+a cover of M copies of vertices has 2W ≤ M d at any cap d. Thus the
+best single rounded bound is ceil(M/2). The recursion tries every
+bipartition up to symmetry and discards crossing edges. A singleton
+side cannot improve the single bound by itself, and can be merged
+into another block without decreasing its packing value.
+
+Of 32,768 instances, global rounding was exact on 26,964. Block
+rounding closed 4,105 further gaps and reduced the unique gap of
+two to one. The other 1,698 gaps of one remained. Exact sizes came
+from independent cover enumeration. These are abstract edge masks,
+with no claim that arbitrary instances arise from tight odd sets.

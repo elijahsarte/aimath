@@ -264,3 +264,6 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.branch_obstruction
 #print axioms OverfullConjecture.Quota.Refutation.sound
 #print axioms OverfullConjecture.Quota.refutation_iff
+#print axioms OverfullConjecture.Quota.Star.BlockBound.sound
+#print axioms OverfullConjecture.Quota.Star.block_refutation
+#print axioms OverfullConjecture.Quota.Star.blocks_prevent_extension

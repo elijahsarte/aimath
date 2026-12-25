@@ -48,7 +48,39 @@ From the project directory with LEAN_PATH set to that directory run
     lean OverfullConjecture/ToggleThreshold.lean
     python -B toggle_threshold.py
 
-The Python test covers 791 triples with C from 2 through 8, w from
-2C through 4C+4 and b from 2C through 3C+1. It checks every row on
-the explicit weights, finds their totals in the interval solver and
-excludes all totals at the preceding j.
+The Python test covers 1797 triples with C from 2 through 8. Both
+sizes start at max(4,C), with w through 4C+4 and b through 3C+1.
+It checks every row on the explicit weights, finds their totals in
+the interval solver and excludes all totals at the preceding j.
+
+## Extension to shorter blocks
+
+For C >= 2 and w,b >= max(4,C), keep the general term and replace
+the shore term by (C+1)b - 2C + C² - L(w,C), where
+
+    L(n,k) = max(0, k + min(0,2C-n), 2k + 2C - 2n).
+
+Balance the pure minimum (C+1)n - 2C. Measured from C+1, deficits
+are zeros and 2C ones for a long block. For n < 2C there are
+2C-n twos and 2n-2C ones. The smallest deficit on k entries is
+L(n,k). Lean's realizes identifies every attainable deficit by
+counting the larger entries in this deficit list.
+
+For necessity, lowerBudget applies sorted compression at both
+baselines C and C-1. The first controls the largest C weights for
+w >= 2C and the second for w < 2C. Together with the outside
+minimum this forces the revised shore term. The full row still
+forces the general term.
+
+For sufficiency, one block contributes at most 2C deficit and the
+other at most twice its selected size, enough for the mixed lower
+bound whenever both are present. Each weight is at least two, so
+the full row maximizes the general requirement and all outside
+entries maximize the shore requirement for fixed a. The remaining
+expression is (2C+1)a - a² - C - L(w,a). Its quadratic part gains
+at least two per step before C and at most zero thereafter, while
+L gains between zero and two. Thus C is still a maximizer.
+Lean's extendedSharp proves the resulting equivalence.
+
+For example C=6, w=b=7 gives deficits five twos and two ones per
+block. The general and shore terms are 48 and 63, so j=32.

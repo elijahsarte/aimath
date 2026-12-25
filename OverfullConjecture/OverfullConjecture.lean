@@ -16,3 +16,4 @@ public import OverfullConjecture.StarSunflower
 public import OverfullConjecture.StarPacking
 public import OverfullConjecture.StarSlots
 public import OverfullConjecture.StarBranchPacking
+public import OverfullConjecture.StarBlocks

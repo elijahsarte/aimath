@@ -5,18 +5,23 @@ from itertools import combinations, pairwise, product
 from math import comb, isqrt, prod
 
 
-def pool_bands(policies, total):
-    """Minimize summed convex band losses at fixed total length.
-
-    Input nonempty exact (length, loss, start) policies from _band_policy.
-    Return cost, supporting price and nested (length, start) choices.
-    """
+def _pool_blocks(policies):
     from heapq import merge
 
     def blocks(i, policy):
         for (d, v, x), (e, w, y) in pairwise(policy):
             yield Q(w-v)/(e-d), i, e-d, Q(y-x)/(e-d)
 
+    streams = (blocks(i, p) for i, p in enumerate(policies))
+    return merge(*streams, key=lambda row: row[:2])
+
+
+def pool_bands(policies, total):
+    """Minimize summed convex band losses at fixed total length.
+
+    Input nonempty exact (length, loss, start) policies from _band_policy.
+    Return cost, supporting price and nested (length, start) choices.
+    """
     policies = tuple(policies)
     left = Q(total)
     if not policies or not 0 <= left <= len(policies):
@@ -24,8 +29,7 @@ def pool_bands(policies, total):
     loss = sum(p[0][1] for p in policies)
     lengths = [Q(0)]*len(policies)
     starts = [p[0][2] for p in policies]
-    streams = (blocks(i, p) for i, p in enumerate(policies))
-    for price, i, width, drift in merge(*streams, key=lambda row: row[:2]):
+    for price, i, width, drift in _pool_blocks(policies):
         take = min(left, width)
         loss += price*take
         lengths[i] += take
@@ -64,6 +68,67 @@ def pool_band_ranges(policies, total):
     ranges = tuple((max(lo, hi-spare), min(hi, lo+residual))
                    for lo, hi in bounds)
     return loss, price, bands, ranges
+
+
+def pool_group_profile(policies, total, group):
+    """Knots (group length, minimum total loss) for a set of band indices.
+
+    Assumes the same exact convex unit policies as pool_bands.
+    """
+    from heapq import merge
+
+    policies, total, group = tuple(policies), Q(total), frozenset(group)
+    if not policies or not 0 <= total <= len(policies) or not group <= set(range(len(policies))):
+        raise ValueError("invalid pool, total or group")
+    left = [p for i, p in enumerate(policies) if i in group]
+    right = [p for i, p in enumerate(policies) if i not in group]
+    lo, hi = max(0, total-len(right)), min(total, len(left))
+
+    def edges(pool, reflected):
+        x = total if reflected else Q(0)
+        rows = []
+        for price, _, width, _ in _pool_blocks(pool):
+            y = x-width if reflected else x+width
+            if min(x, y) < hi and lo < max(x, y):
+                rows.append((max(lo, min(x, y)), -price if reflected else price))
+            x = y
+        if reflected:
+            rows.reverse()
+        return rows
+
+    cost = (pool_bands(left, lo)[0] if left else 0) + (
+        pool_bands(right, total-lo)[0] if right else 0)
+    knots = [(lo, cost)]
+    if lo == hi:
+        return tuple(knots)
+    a, b = edges(left, False), edges(right, True)
+    # Both lists begin at lo. Apply simultaneous changes before integrating.
+    changes = ([(x, s-t) for (_, t), (x, s) in pairwise(rows)] for rows in (a, b))
+    slope = a[0][1]+b[0][1]
+    for x, delta in merge(*changes):
+        y, v = knots[-1]
+        if delta and x != y:
+            knots.append((x, v+slope*(x-y)))
+        slope += delta
+    y, v = knots[-1]
+    knots.append((hi, v+slope*(hi-y)))
+    return tuple(knots)
+
+
+def pool_group_budget(profile, budget):
+    """Sharp closed sublevel interval of a group profile, or None."""
+    budget = Q(budget)
+    if min(v for _, v in profile) > budget:
+        return None
+    lo, hi = profile[0][0], profile[-1][0]
+    for (x, v), (y, w) in pairwise(profile):
+        if v != w:
+            root = x+(budget-v)*(y-x)/(w-v)
+            if v > w:
+                lo = max(lo, root)
+            else:
+                hi = min(hi, root)
+    return lo, hi
 
 
 def moments(weights):

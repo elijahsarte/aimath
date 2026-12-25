@@ -3913,3 +3913,65 @@ theorem tie_projection (cs : List F) (h : ∀ c ∈ cs, 0 ≤ c) (cap t x : F) :
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Independent subpool price certificates give a global supporting line
+for the constrained cost. A transfer changes the two totals oppositely. -/
+theorem pool_transfer_support (x y D p q a b c e : F)
+    (left : p*(y-x) ≤ c-a) (right : q*((D-y)-(D-x)) ≤ e-b) :
+    (p-q)*(y-x) ≤ (c+e)-(a+b) ∧
+    ((p-q)*(y-x) = (c+e)-(a+b) ↔
+      p*(y-x) = c-a ∧ q*((D-y)-(D-x)) = e-b) := by
+  grind
+
+/-- At a feasible pivot, every nonhorizontal support imposes just one
+wall. A root is required only for a nonzero slope. -/
+theorem pool_budget_line (a s u B r x : F) (ok : a+s*u ≤ B)
+    (root : s ≠ 0 → a+s*r = B) :
+    a+s*x ≤ B ↔ (s < 0 → r ≤ x) ∧ (0 < s → x ≤ r) := by
+  by_cases zero : s = 0
+  · grind
+  have eq := root zero
+  constructor
+  · intro h
+    constructor
+    · intro neg
+      by_cases bad : x < r
+      · have := OrderedRing.mul_pos (show 0 < -s by grind) (show 0 < r-x by grind)
+        grind
+      grind
+    · intro pos
+      by_cases bad : r < x
+      · have := OrderedRing.mul_pos pos (show 0 < x-r by grind)
+        grind
+      grind
+  · intro h
+    by_cases neg : s < 0
+    · have := OrderedRing.mul_nonneg (show 0 ≤ -s by grind) (show 0 ≤ x-r by grind)
+      grind
+    have := OrderedRing.mul_nonneg (show 0 ≤ s by grind) (show 0 ≤ r-x by grind)
+    grind
+
+/-- Completeness of the budget test for any family of supports covering
+the graph. The domain is restricted by the caller to feasible totals. -/
+theorem pool_budget_profile {I : Type} (a s r : I → F) (u B x v : F)
+    (pivot : ∀ i, a i+s i*u ≤ B)
+    (roots : ∀ i, s i ≠ 0 → a i+s i*r i = B)
+    (lower : ∀ i, a i+s i*x ≤ v)
+    (contact : ∃ i, a i+s i*x = v) :
+    v ≤ B ↔ ∀ i, (s i < 0 → r i ≤ x) ∧ (0 < s i → x ≤ r i) := by
+  constructor
+  · intro h i
+    apply (pool_budget_line _ _ _ _ _ x (pivot i) (roots i)).mp
+    have := lower i
+    grind
+  · intro h
+    obtain ⟨i, eq⟩ := contact
+    rw [← eq]
+    exact (pool_budget_line _ _ _ _ _ x (pivot i) (roots i)).mpr (h i)
+
+end Goodman.MomentGap

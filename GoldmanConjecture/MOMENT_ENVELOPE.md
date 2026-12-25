@@ -2805,3 +2805,62 @@ must take 1/2. The Python test enumerates all 56 unordered triples
 of two-edge policies with half-unit widths and slopes from {0,1,2}.
 At quarter-unit totals each sliced box vertex has at most one
 coordinate away from a box endpoint, so it lies on the test grid.
+
+## Group totals under a loss budget
+
+Fix total length D and split the k policies into a group I and its
+complement J. Write P and R for the two pooled minimum loss functions,
+using value zero at total zero for an empty pool. The exact cost of
+requiring group length x is
+
+    C(x) = P(x) + R(D-x),    max(0,D-|J|) ≤ x ≤ min(D,|I|).
+
+Every allocation costs at least this much by restriction. Conversely,
+concatenate the two independent `pool_bands` answers at x and D-x to
+attain equality, including the start positions. Thus this projection
+retains information about simultaneous attainability lost by adding
+individual ranges.
+
+Read the sorted marginal blocks of I forwards and those of J backwards.
+Reflect J's knots at t to D-t and negate its slopes. Clip both streams
+to the displayed domain. Between successive events the slope is p-q,
+where p and q are the current prices in I and J. Both kinds of events
+increase this difference weakly. The two pool support inequalities add
+to give
+
+    C(y) ≥ C(x) + (p-q)(y-x).
+
+Lean's `pool_transfer_support` also proves equality requires both
+supports tight. Every edge line supports globally and touches throughout
+its edge, so their maximum recovers C. The singleton domain needs only
+one cost evaluation. For E input edges, `pool_group_profile` takes
+O(E log(k+1)) operations and O(E) storage, merging simultaneous events
+and dropping redundant collinear knots.
+
+For budget B below the cheapest knot the answer is empty. Otherwise
+each negative slope gives a lower bound on x at its line's intersection
+with B, each positive slope an upper bound. A horizontal line passes
+the test at the cheapest knot and hence everywhere. Intersect these
+walls with the domain to get the full closed sublevel interval in one
+scan (`pool_group_budget`). Lean's `pool_budget_line` and
+`pool_budget_profile` prove this equivalence given the supporting lines,
+their contacts and a feasible pivot. Stream construction remains a
+paper argument.
+
+There is a sharp stability consequence. Let [a,b] minimize C with
+value m. On the left, if present, let g be the magnitude of the last
+negative slope. Then C(x)-m ≥ g(a-x) for x ≤ a, with equality along
+the entire adjacent edge. The first positive slope gives the symmetric
+bound on the right. Thus each side's best linear penalty is the price
+difference for the first transfer away from the optimal interval.
+
+For example take four policies V(d) = max(0,2d-1), D = 2 and two
+bands in I. Then C(x) = 2|x-1| on [0,2]. A budget of 1/3 permits
+exactly [5/6,7/6]. Summing the two individual upper bounds would
+incorrectly allow 4/3, spending the same slack twice.
+
+Run `python minimax_regret.py` for the 56 triples above, all 13 totals
+and each two-band group. At fixed quarter-grid group length each subpool
+again has quarter-grid vertices. The test compares the profile with
+these constrained minima and intersects all chords between projected
+minima with several budgets, including an excess of 1/7.

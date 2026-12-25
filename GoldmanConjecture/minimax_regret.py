@@ -8,7 +8,7 @@ from itertools import chain, combinations, combinations_with_replacement, produc
 from moment_envelope import (
     _mode_section, _reduce_balances, _response, _section_support,
     basic_witnesses, certify_missing_grid, check_missing_grid, pool_band_ranges,
-    regret_curve,
+    pool_group_budget, pool_group_profile, regret_curve,
 )
 
 
@@ -1310,6 +1310,27 @@ def _verify_pool_ranges():
             opt = [ds for cost, ds in rows if cost == loss]
             assert tuple(d for d, _ in bands) in opt
             assert ranges == tuple((min(col), max(col)) for col in zip(*opt))
+            for i in range(3):
+                profile = pool_group_profile(policies, Q(j, 4), {0, 1, 2}-{i})
+                projected = {}
+                for cost, ds in rows:
+                    x = Q(j, 4)-ds[i]
+                    projected[x] = min(cost, projected.get(x, cost))
+                assert all(projected[x] == v for x, v in profile)
+                for (x, v), (y, w) in zip(profile, profile[1:]):
+                    assert x < y
+                    for t, c in projected.items():
+                        if x <= t <= y:
+                            assert (c-v)*(y-x) == (w-v)*(t-x)
+                assert pool_group_budget(profile, loss-1) is None
+                for budget in (loss, loss+Q(1, 7), loss+4):
+                    # Intersect every chord with the budget independently.
+                    feasible = [x for x, v in projected.items() if v <= budget]
+                    for x, v in projected.items():
+                        for y, w in projected.items():
+                            if v < budget < w:
+                                feasible.append(x+(y-x)*(budget-v)/(w-v))
+                    assert pool_group_budget(profile, budget) == (min(feasible), max(feasible))
             for cost, ds in rows:
                 assert (cost == loss) == all(
                     lo <= d <= hi for d, (lo, hi) in zip(ds, ranges))

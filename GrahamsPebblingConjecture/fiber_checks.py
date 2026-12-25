@@ -13,12 +13,36 @@ def collection_threshold(widths, source_width, fibers, quota):
     return (fibers - 1) * slack + rooted_number(widths, quota, source_width)
 
 
-def clique_threshold(widths, source_width, order):
-    """Exact two-stage threshold when the second factor is a clique."""
-    if order < 1:
-        raise ValueError("positive clique order required")
+def clique_threshold(widths, source_width, order, quota=1):
+    """Exact two-stage threshold for any universal target."""
+    if order < 1 or quota < 1:
+        raise ValueError("positive order and quota required")
+    if order == 1:
+        return rooted_number(widths, quota, source_width)
     return (rooted_number(widths, 1, source_width)
-            + (order - 1) * (rooted_number(widths, 2, source_width) - 1))
+            + (order - 2) * (rooted_number(widths, 2, source_width) - 1)
+            + rooted_number(widths, 2 * quota, source_width) - 1)
+
+
+def check_universal(widths, m, costs):
+    # Every failing vector has root < quota and other entries < 2*quota.
+    count = 0
+    for order in range(2, 6):
+        for complete in (False, True):
+            best = oracle((), reverse=True, cliques=complete, source_width=order-1)
+            for quota in range(1, len(costs)//2 + 1):
+                failure = -1
+                for leaves in product(range(2*quota), repeat=order-1):
+                    for root in range(quota):
+                        state = (*leaves, root)
+                        delivered = best(state)
+                        assert delivered == root + sum(x//2 for x in leaves)
+                        if delivered < quota:
+                            failure = max(failure, sum(costs[x] for x in state))
+                assert failure + 1 == clique_threshold(widths, m, order, quota)
+                count += 1
+            best.cache_clear()
+    return count
 
 
 def compositions(total, n):
@@ -31,7 +55,7 @@ def compositions(total, n):
 
 
 def check():
-    cases = states = 0
+    cases = states = universal = 0
     for widths, m, limit in [((), 3, 5), ((1,), 2, 4), ((5,), 1, 3),
                              ((1, 1), 1, 3), ((2,), 1, 4)]:
         best = oracle(widths, reverse=True, cliques=True, source_width=m)
@@ -58,6 +82,7 @@ def check():
                           for vector in product(range(3), repeat=order)
                           if clique(vector) == 0)
             assert failure + 1 == clique_threshold(widths, m, order)
+        universal += check_universal(widths, m, costs)
         combined = costs.copy()
         for n in range(1, 9):
             for k, failure in enumerate(combined):
@@ -76,7 +101,7 @@ def check():
         best.cache_clear()
     assert collection_threshold((5,), 1, 3, 3) == 24
     assert clique_threshold((5,), 1, 3) == 23
-    print(f"{states} single-fiber configurations, {cases} collection and 25 clique thresholds passed")
+    print(f"{states} single-fiber configurations, {cases} collection and {universal} star/clique quota checks plus 25 clique thresholds passed")
 
 
 if __name__ == "__main__":

@@ -664,3 +664,76 @@ theorem clique_collect (root : Fiber ws extra) (others : List (Fiber ws extra))
       exact ⟨g, List.mem_cons_of_mem _ m, r⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Paid deliveries can always be paired off toward a universal target. -/
+theorem pair_collect (fs : List (Fiber ws extra)) :
+    ∃ us, ParallelPlay fs us ∧
+      (fs.map Fiber.mass).sum ≤ fiberCost (1 :: ws) extra (us.map (· / 2)) := by
+  induction fs with
+  | nil => exact ⟨[], .nil, Nat.le_refl _⟩
+  | cons f tail ih =>
+    obtain ⟨us,p,b⟩ := ih
+    obtain ⟨u,q,c⟩ := f.paid
+    refine ⟨u :: us, .cons q p, Nat.add_le_add ?_ b⟩
+    have := growth ws (a := u) (b := 2*(u/2)+1) (by omega)
+    change f.mass ≤ extremal (1 :: ws) (u/2) + extra
+    rw [extremal]
+    omega
+
+theorem pair_cost (ws : List Nat) (k : Nat) :
+    extremal (1 :: ws) k = extremal ws (2*k+1) := by
+  have := growth ws (a := k) (b := 2*k+1) (by omega)
+  rw [extremal]
+  omega
+
+/-- Moving the entire root budget to an already odd pile never loses mass. -/
+theorem absorb_root (ws : List Nat) (u s : Nat) :
+    extremal ws u + extremal ws (2*s+1) ≤
+      extremal ws 0 + extremal ws (2*(u+s)+1) := by
+  have := concentrate ws u (2*s+1)
+  have := growth ws (a := u+(2*s+1)) (b := 2*(u+s)+1) (by omega)
+  omega
+
+theorem universal_collect (root : Fiber ws extra) (others : List (Fiber ws extra))
+    (k : Nat)
+    (large : extremal ws 0 + extra + others.length * (extremal ws 1 + extra) +
+      extremal ws (2*k+1) <
+      root.mass + (others.map Fiber.mass).sum + extremal ws 1) :
+    ∃ u us, root.delivers u ∧ ParallelPlay others us ∧ k < u + pairs us := by
+  obtain ⟨u,p,b⟩ := root.paid
+  obtain ⟨us,q,c⟩ := pair_collect others
+  refine ⟨u,us,p,q,?_⟩
+  have len : others.length = us.length := by
+    clear large c
+    induction q <;> simp_all
+  have eq : pairs us = (us.map (· / 2)).sum := by
+    clear large len c q
+    induction us <;> simp_all [pairs]
+  have h := fiber_bound (1 :: ws) extra (us.map (· / 2))
+  rw [List.length_map, ← len, ← eq, pair_cost, pair_cost, show 2*0+1 = 1 from rfl] at h
+  by_cases small : u + pairs us ≤ k
+  · have := absorb_root ws u (pairs us)
+    have := growth ws (a := 2*(u+pairs us)+1) (b := 2*k+1) (by omega)
+    omega
+  omega
+
+/-- One odd pile carries the whole pair budget. -/
+theorem universal_sharp (ws : List Nat) (extra n k : Nat) :
+    ∃ us : List Nat, us.length = n+1 ∧ pairs us = k ∧
+      fiberCost ws extra us = n * (extremal ws 1 + extra) +
+        (extremal ws (2*k+1) + extra) := by
+  refine ⟨(2*k+1) :: List.replicate n 1, by simp, ?_, ?_⟩
+  · have z : pairs (List.replicate n 1) = 0 := by
+      induction n <;> simp_all [List.replicate_succ, pairs]
+    rw [pairs, z]
+    omega
+  · have z : fiberCost ws extra (List.replicate n 1) =
+        n * (extremal ws 1 + extra) := by
+      induction n <;> simp_all [fiberCost, List.replicate_succ, Nat.succ_mul, Nat.add_comm]
+    unfold fiberCost at *
+    simp only [List.map_cons, List.sum_cons, z]
+    omega
+
+end Pebbling.Layer

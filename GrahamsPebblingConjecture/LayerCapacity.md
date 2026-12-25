@@ -265,3 +265,34 @@ Moves between fibers away from g remain available in the full graph.
 Run python -B fiber_checks.py for unrestricted single-fiber enumeration,
 dynamic programming over all splits of each output cap, direct replay
 of concentrated obstructions, and a separate clique move oracle.
+
+### Arbitrary quotas at a universal target
+
+Suppose h is adjacent to all n-1 other vertices, with n at least two.
+For quota q ≥ 1 the exact two-phase threshold is
+
+    A(1) + (n-2)(A(2)-1) + A(2q)-1.
+
+For n=1 use A(q). Edges among neighbors have no effect. Given root
+output u and neighbor outputs x, the maximum second-phase delivery is
+u + Σ floor(xᵢ/2). Direct moves attain this potential. A move between
+neighbors loses one pair and creates at most one, and a move out of h
+loses two units and creates at most one. This argument also bounds
+unrestricted second-phase play.
+
+Write C(j)=A(j+1)-1. A neighbor contributing j pairs costs at most
+C(2j+1) in initial mass. This is exactly the old cost function with
+a singleton layer prepended, by growth (pair_cost). Thus fiber_bound
+concentrates all s pairs onto one neighbor. The root can be emptied
+in the numerical optimization since
+
+    C(u) + C(2s+1) ≤ C(0) + C(u+2s+1) ≤ C(0) + C(2(u+s)+1).
+
+For failure u+s ≤ q-1. Equality in the resulting mass bound is
+attained with outputs zero at h, 2q-1 at one neighbor and one at
+each remaining neighbor, using independent sharp chain configurations.
+Lean proves the first-phase witnesses and pair budget in universal_collect
+and the extremizing neighbor vector in universal_sharp. The graph
+potential argument above remains informal. This threshold restricts
+when fibers can exchange pebbles and does not establish a lower
+bound for unrestricted product pebbling.

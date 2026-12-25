@@ -270,6 +270,128 @@ theorem tangent (C : Nat → Nat) (n : Nat)
     have hcv : 2*C (k+1) ≤ C k + C (k+1+1) := cv k hn
     omega
 
+/-- A route to the root, recording exactly the departure vertices. -/
+inductive Column (adj : Nat → Nat → Prop) (r : Nat) : Nat → List Nat → Prop
+  | done : Column adj r r []
+  | step {x y xs} : adj x y → Column adj r y xs → Column adj r x (x :: xs)
+
+/-- A column entered at level at most b must pay at least i-b. -/
+theorem columnCost (p : Pricing adj c r i) {x b : Nat} {xs : List Nat}
+    (path : Column adj r x xs) (entry : p.level x ≤ b) :
+    i - b ≤ p.cost xs := by
+  suffices i ≤ p.level x + p.cost xs by omega
+  clear entry
+  induction path with
+  | done => simp [p.target]
+  | @step x y xs e _ ih =>
+    have := p.edge x y e
+    simp only [cost,List.map_cons,List.sum_cons] at *
+    omega
+
+/-- Each list contains the departures in one column. The concatenation
+counts multiplicity, so applications use disjoint, simple columns. -/
+def Bundle (p : Pricing adj c r i) (b : Nat) (cols : List (List Nat)) :=
+  ∀ xs ∈ cols, ∃ x, Column adj r x xs ∧ p.level x ≤ b
+
+theorem bundleCost (p : Pricing adj c r i) {b : Nat} {cols : List (List Nat)}
+    (paths : p.Bundle b cols) :
+    cols.length * (i-b) ≤ p.cost cols.flatten := by
+  induction cols with
+  | nil => simp
+  | cons xs cols ih =>
+    obtain ⟨x,path,entry⟩ := paths xs (by simp)
+    have first := p.columnCost path entry
+    have rest := ih (fun ys h => paths ys (by simp [h]))
+    simp only [List.length_cons,Nat.succ_mul,List.flatten_cons,cost,
+      List.map_append,List.sum_append] at *
+    omega
+
+/-- Include the source in the charge and omit the root. -/
+theorem coneLower (p : Pricing adj c r i) {xs : List Nat}
+    {near far : List (List Nat)} (direct : Column adj r c xs)
+    (one : p.Bundle 1 near) (two : p.Bundle 2 far) :
+    i + near.length * (i-1) + far.length * (i-2) ≤
+      p.cost (xs ++ near.flatten ++ far.flatten) := by
+  have a := p.columnCost direct (Nat.le_of_eq p.base)
+  have b := p.bundleCost one
+  have d := p.bundleCost two
+  simp only [cost,List.map_append,List.sum_append] at *
+  omega
+
+/-- Truncated row plus column offset realizes a matching pricing. -/
+def conePricing (adj : Nat → Nat → Prop) (c r k : Nat) (height : Nat → Nat)
+    (start : height c = 0) (finish : k ≤ height r)
+    (arc : ∀ x y, adj x y → height y ≤ height x + 1) : Pricing adj c r k where
+  level x := min k (height x)
+  fee x := if height x < k then 1 else 0
+  base := by simp [start]
+  target := Nat.min_eq_left finish
+  binary := by intro x; split <;> decide
+  edge := by
+    intro x y e
+    have := arc x y e
+    split <;> omega
+
+/-- Count the charged rows in a column of given offset. -/
+theorem coneRows (h k offset : Nat) (fits : k ≤ h) :
+    (((List.range h).filter fun t => decide (t + offset < k))).length =
+      k - offset := by
+  have eq : ((List.range h).filter fun t => decide (t + offset < k)) =
+      List.range (k-offset) := by
+    have bound : k-offset ≤ h := by omega
+    clear fits
+    induction h with
+    | zero => simp [show k-offset = 0 by omega]
+    | succ h ih =>
+      rw [List.range_succ,List.filter_append]
+      by_cases hk : k-offset ≤ h
+      · rw [ih hk]
+        simp [show ¬ h + offset < k by omega]
+      have allRows : ((List.range h).filter fun t => decide (t + offset < k)) =
+          List.range h := by
+        apply List.filter_eq_self.mpr
+        intro t ht
+        simp only [List.mem_range] at ht
+        simp only [decide_eq_true_eq]
+        omega
+      rw [allRows,show k-offset = h+1 by omega,List.range_succ]
+      simp [show h + offset < k by omega]
+  rw [eq,List.length_range]
+
+theorem coneColumnCost (height row : Nat → Nat)
+    (start : height c = 0) (finish : i ≤ height r)
+    (arc : ∀ x y, adj x y → height y ≤ height x + 1)
+    (h offset : Nat) (fits : i ≤ h)
+    (coords : ∀ t < h, height (row t) = t + offset) :
+    (conePricing adj c r i height start finish arc).cost
+      ((List.range h).map row) = i - offset := by
+  rw [← coneRows h i offset fits]
+  suffices ∀ ts : List Nat, (∀ t ∈ ts, t < h) →
+      (conePricing adj c r i height start finish arc).cost (ts.map row) =
+      (ts.filter fun t => decide (t + offset < i)).length by
+    exact this _ (by simp)
+  intro ts
+  induction ts with
+  | nil => simp [cost]
+  | cons t ts ih =>
+    intro sub
+    have tail := ih (fun x hx => sub x (by simp [hx]))
+    have e := coords t (sub t (by simp))
+    simp only [cost,conePricing,List.map_cons,List.sum_cons,List.filter_cons,
+      decide_eq_true_eq,e] at *
+    rw [tail]
+    split <;> simp [Nat.add_comm]
+
+/-- Moving a far column to the near group cannot reduce the charge. -/
+theorem coneDegree (a b d k : Nat) (minimum : d ≤ a) :
+    k + d*(k-1) + (a+b-d)*(k-2) ≤ k + a*(k-1) + b*(k-2) := by
+  have mono := Nat.mul_le_mul_left (a-d) (show k-2 ≤ k-1 by omega)
+  rw [show a+b-d = (a-d)+b by omega,Nat.add_mul]
+  have eq : (a-d)*(k-1) + d*(k-1) = a*(k-1) := by
+    rw [← Nat.add_mul,Nat.sub_add_cancel minimum]
+  omega
+
+
 end Pricing
 
 end Pebbling.Token.Graph.Obstruction

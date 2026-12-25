@@ -2034,3 +2034,58 @@ the initial score 17, eliminating all remaining cuts for that source.
 The Python checks compare against subset enumeration at two quotas
 and full profiles on three widths at three quotas. The cut algorithm
 and pruning loop themselves remain outside the Lean formalization.
+
+### Paths times cones, including directed factors
+
+Let H have n ≥ 2 vertices and a vertex o joined in both directions
+to every other vertex. All other arcs are arbitrary. Let δ be the
+minimum number of distinct out-neighbors other than oneself among
+vertices s ≠ o, counting o as a neighbor. Root P_h □ H at the top
+copy of o, with h ≥ 2 rows and N = hn. For 1 ≤ k ≤ h the exact
+maximum number of free interior vertices is
+
+    F(k) = N − 1 − k − δ(k−1) − (n−1−δ) max(k−2,0).
+
+Thus only the minimum out-degree matters. The star has δ = 1.
+No larger k is feasible since every source reaches the root in at
+most h steps even without discounts.
+
+To prove the upper bound on F, count paid departures including
+the source, excluding the root. From a source in column s, enter
+each column x in the source row, then ascend to the top and, for
+x ≠ o, take the final arc to the root. The entry costs at most
+zero for s, one for its a distinct out-neighbors, and two for the
+remaining n−1−a columns via o. For s = o all other columns are
+neighbors. After entry the lists of departures are disjoint, even
+when an entry path uses a departure from another list. Only the
+suffixes are summed. Each suffix needs at least k minus its entry
+allowance in paid departures, floored at zero. This gives the
+displayed bound since a ≥ δ and replacing a two-step allowance
+by a one-step allowance can only increase the required payment.
+
+For equality choose a bottom source s attaining δ. Give column x
+offset b equal to its directed distance from s in H. In row t
+counted from zero at the bottom use height t+b, level min(k,t+b)
+and fee one exactly when t+b < k. Every arc increases height by
+at most one by the triangle inequality. The root has height h,
+and exactly max(k−b,0) rows pay in each column. This one source
+works at every threshold.
+
+For positive quota q the optimal discounted stack certificate is
+
+    max(2q + N − 2, 4q + N − 3 − δ, q 2^h + 2n − 3 − δ).
+
+Indeed F is affine from 2 through h, so adding the convex exponential
+leaves only those two endpoints and k = 1 to check. This optimizes
+the certificate family and gives a lower bound on rooted pebbling.
+
+In Discounted.lean, Pricing.coneLower sums arbitrary supplied column
+routes and coneDegree handles the minimum degree comparison.
+conePricing and coneColumnCost verify feasibility from the height
+inequality and the exact payment for a parametrized column. The
+product indexing, disjointness, entry paths and endpoint optimization
+are paper arguments. Run python -B cone_profile_checks.py for all
+64 directed cones of order four and 64 undirected cones of order
+five with fixed universal root, each at heights 2, 3 and 5. The
+checks compare every threshold with the cut solver, verify witness
+distances independently and test the endpoint formula at two quotas.

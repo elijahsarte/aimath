@@ -1,8 +1,9 @@
 """Check the generated Lean suffix or replace it with --write."""
 import argparse
+from math import isqrt
 from pathlib import Path
 from fractions import Fraction as Q
-from joint_distance import GRID, signed, offsets, error
+from joint_distance import CURVATURE, GRID, signed, offsets, error
 
 
 def literal(x):
@@ -38,19 +39,45 @@ def certificates():
         args = f"""(x y : Rat)
     (hx : {p}.low ≤ x ∧ x ≤ {p}.high)
     (hy : {q}.low ≤ y ∧ y ≤ {q}.high)"""
+        # Strict outward radius in millionths of the local parameter.
+        radius = Q(1 + isqrt((hi-lo)*10**12 // CURVATURE), 10**6)
+        assert 0 < s-radius < s+radius < 1
         yield f"""
-theorem segment{angle} {args}
+theorem quadratic{angle} {args}
     (t : Rat) (ht : 0 ≤ t) (hu : t ≤ 1) :
-    penalty {p} {q} x y t ≤ {literal(hi)} := by
-  refine Rat.le_trans (majorize _ _ _ _ _ hx hy ht hu ?_ ?_ ?_) ?_ <;> try decide +kernel
+    penalty {p} {q} x y t + {literal(CURVATURE)}*(t-{literal(s)})^2 ≤ {literal(hi)} := by
+  have h := majorize {p} {q} x y t hx hy ht hu (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+  refine Rat.le_trans (Rat.add_le_add_right.mpr h) ?_
   unfold upper
   dsimp only
   rw [envelope]
-  apply tangent _ _ _ _ {literal(s)} _ t ht hu <;> decide +kernel
+  apply tangent _ _ _ _ {literal(s)} _ _ t ht hu <;> decide +kernel
+
+theorem segment{angle} {args}
+    (t : Rat) (ht : 0 ≤ t) (hu : t ≤ 1) :
+    penalty {p} {q} x y t ≤ {literal(hi)} := by
+  have h := quadratic{angle} x y hx hy t ht hu
+  have sq := diffSq t {literal(s)}
+  grind
 
 theorem sample{angle} {args} :
     ∃ t : Rat, 0 ≤ t ∧ t ≤ 1 ∧ {literal(lo)} ≤ penalty {p} {q} x y t := by
   refine ⟨{literal(s)}, ?_, ?_, witness _ _ _ _ _ _ hx hy ?_ ?_ ?_ ?_ ?_⟩ <;> decide +kernel"""
+        yield f"""
+theorem peak{angle} {args}
+    (t : Rat) (ht : IsPeak (penalty {p} {q} x y) t) :
+    ({literal(s)}-{literal(radius)} < t ∧ t < {literal(s)}+{literal(radius)}) ∧
+    ∀ u, IsPeak (penalty {p} {q} x y) u → t = u := by
+  constructor
+  · obtain ⟨v, hv, hw, lower⟩ := sample{angle} x y hx hy
+    exact locate _ _ _ _ _ _ (quadratic{angle} x y hx hy t ht.1.1 ht.1.2)
+      (Rat.le_trans lower (ht.2 v hv hw)) (by decide +kernel) (by decide +kernel)
+  · intro u hu
+    refine uniquePeak _ ?_ t u ht hu
+    intro a b ha hb
+    exact midpoint _ _ _ _ _ _ hx.2 hy.1 ha hb
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

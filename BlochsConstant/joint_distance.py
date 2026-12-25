@@ -115,15 +115,29 @@ def power(p, t):
     return a+t*(b+t*(c+t*d))
 
 
+CURVATURE = Q(9, 10)
+
+
+def check_curvature(i):
+    """Minimum of -P''/2 over the full parameter and offset box."""
+    # c increases with x and decreases with y. The lower envelope
+    # uses precisely these extremal offsets, and d is independent of both.
+    _, _, c, d = envelope(i, False)
+    minimum = -max(c, c+3*d)
+    assert minimum >= CURVATURE
+    return minimum
+
+
 def tangent(p, s):
     _, b, c, d = p
     slope = b+2*c*s+3*d*s*s
-    assert max(c+2*d*s, c+d*(1+2*s)) <= 0
+    assert max(c+2*d*s, c+d*(1+2*s)) <= -CURVATURE
     value = power(p, s)
     return value-s*slope, value+(1-s)*slope
 
 
 def signed(i):
+    check_curvature(i)
     p = envelope(i, True)
     _, b, c, d = p
     lo, hi = Q(0), Q(1)
@@ -147,9 +161,15 @@ def check_offsets(i):
     lower, upper = envelope(i, False), envelope(i, True)
     for a in offsets(i):
         for b in offsets(i+1):
+            def value(t):
+                return (m*(1-t)*(h*t-a)**2+n*t*(h*(1-t)+b)**2)/scale
+
             for t in (Q(0), Q(1), Q(1, 2), a/h, 1+b/h):
                 if 0 <= t <= 1:
-                    actual = (m*(1-t)*(h*t-a)**2+n*t*(h*(1-t)+b)**2)/scale
+                    actual = value(t)
+                    u = Q(2, 3)
+                    surplus = 4*value((t+u)/2)-2*(actual+value(u))
+                    assert surplus >= check_curvature(i)*(t-u)**2
                     assert power(lower, t) <= actual <= power(upper, t)
 
 

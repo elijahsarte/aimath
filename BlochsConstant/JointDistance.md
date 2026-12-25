@@ -113,3 +113,47 @@ and proofs after running joint_distance.py.
 
 After changing the computation, regenerate only the marked suffix
 with `python -B certificates.py --write` and rerun both checks.
+
+## Uniqueness and location inside each segment
+
+Fix admissible offsets x,y and write P for the actual normalized penalty.
+With m,n divided by the common denominator, its quadratic and cubic
+coefficients are
+
+    c = m(h² + 2hx) − 2n(h² + hy)
+    d = (n − m)h².
+
+The largest c occurs at high(L), low(R). The coefficient d is fixed.
+Checking c and c+3d at this corner bounds P″/2 by −9/10 everywhere.
+The Lean theorem midpoint uses the equivalent algebraic identity
+with w = (t+u)/2,
+
+    4P(w) − 2P(t) − 2P(u) = −(c+3dw)(t−u)².
+
+Thus two distinct maximizers would have a strictly better midpoint.
+This argument needs the coefficients of P itself. An upper envelope
+alone would not imply uniqueness.
+
+For location, retain the quadratic remainder in the upper envelope
+tangent estimate. Its affine factor is at most −9/10 at both endpoints.
+For each previously certified pair L,M and contact s this gives
+
+    P(t) + (9/10)(t−s)² ≤ M.
+
+Every parameter reaching L therefore lies within radius r of s,
+where r is the first positive multiple of 10⁻⁶ with (9/10)r² > M−L.
+The generator computes r by integer square root and Lean checks the
+strict inequality. The seven radii in grid order, in millionths of t,
+are 11, 11, 15, 11, 11, 15, 15.
+
+For the winning segment, peak84949 uses s = 140744501193203/281474976710656.
+In particular the maximum lies in (0.50000991, 0.50003992), strictly
+to the right of center for every allowed offset pair.
+
+The Lean peak theorems are conditional on a rational maximizer, which
+need not exist. For real parameters, extend the non-strict midpoint,
+sample and quadratic inequalities by continuity as above. Compactness
+gives existence, and the same midpoint and radius arguments then give
+uniqueness and strict localization. Together with segment separation
+this gives a unique global maximizing segment and parameter for each
+fixed admissible grid in this normalized model.

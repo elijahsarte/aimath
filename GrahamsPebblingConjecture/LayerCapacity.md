@@ -1222,8 +1222,9 @@ N-1+2k and N-1+4k+2-d respectively.
 
 ExitQuota.lean proves greedy routing with explicit Boolean masks and
 the threshold arithmetic given a Packing certificate. The construction
-of the packing, its interpretation as moves and the first obstruction
-are paper arguments. CornerTrap.lean proves the second obstruction
+of this particular packing and its interpretation as moves are paper
+arguments. Obstruction.lean below proves both bounds via Graph.Reach.
+CornerTrap.lean proves the second obstruction
 for arbitrary degree in the relaxed move model. The Python test replays
 both schedules and independently maximizes over all moves, including
 moves out of the root, on small incidence graphs. It checks both the
@@ -1742,7 +1743,7 @@ singleton at every far vertex, including this one. Add the far pairs
 and middle singletons of the preceding sharpness construction there
 and on the middle layer respectively. No other far vertex can move.
 Thus the lower bound works for every fixed family of neighborhoods,
-even with arbitrary overlap. This direction is a paper proof.
+even with arbitrary overlap. The next section formalizes this direction as well.
 
 For K_m square K_n (Cartesian product, m,n >= 2), direct moves
 toward a corner. Its row and column give h = m+n-2 and each of the
@@ -1757,3 +1758,49 @@ to compare the obstruction and all placements of size B(k)+1 with
 exhaustive directed moves for k = 0, 1, 2. The search uses 2 through
 5 middle vertices and up to 3, 3, 2, 1 far vertices respectively,
 up to permutation of the far vertices.
+
+### Exact quotas with extra directed edges
+
+Obstruction.lean proves both directions in a single theorem,
+`Pebbling.Token.Graph.Obstruction.exactQuota`. Take a root r, a corner c,
+its d exits E, the other middle vertices M and the other far vertices F.
+Require d ≥ 2, arcs from every middle vertex to r, and arcs from each
+far vertex (including c) to at least d distinct middle vertices.
+Allow every additional arc on these N vertices except arcs from c to
+vertices outside E. In particular, incoming arcs to c are unrestricted.
+
+For every k ≥ 0 the least mass guaranteeing k+1 at r is
+
+    N + max(2k, 4k+2-d).
+
+Indeed, `encode` converts each layer of an arbitrary board to the list
+of pebble labels needed by `placement`. Root stock t stays in the
+reserve. When t ≤ k, replacing k by k-t reduces the required mass by
+at least t. For the converse, `sharp` gives a board one below threshold
+with no successful Reach sequence. Both branches put the extra stock
+at c. When d ≥ 2k+2, the pair count suffices. Otherwise the corner
+credit applies. Even an incoming move from outside E loses at least
+four credits at its source and earns only one at c. The local check
+in `monotone` compares both endpoints against the same residual board,
+so even a loop needs no distinct-endpoint assumption.
+
+For a product with universal roots and a pendant nonroot vertex in
+each factor, take their pair as c. Each far pair has the two coordinate
+exits. The formula gives N+4k even after adding arbitrary directed
+arcs with tail different from c. The product identification here is
+by hand. The Lean theorem takes the vertex partition and arcs as input.
+
+After building TokenMatching and GraphRouting as above, with LEAN_PATH
+set to the current directory, run
+
+    lean -o Placement.olean Placement.lean
+    lean Obstruction.lean
+    python -B obstruction_checks.py
+
+The independent move search checks k from 0 through 2, d from 2
+through 5, and zero or one vertex each in M and F, up to seven
+vertices total. On the sparse graphs it checks all 435,322 placements
+at threshold across 19 graphs. On the densest loopless graphs it
+checks all 36 proposed obstructions, allowing moves out of r.
+Adding arcs preserves successful plays, so the two extremes cover
+all intermediate arc sets for those parameters.

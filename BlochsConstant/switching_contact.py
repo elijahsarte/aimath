@@ -60,41 +60,72 @@ def _relative_trial(v, e, bits):
     return t, r
 
 
-def _lower_dyadic(m, exponent):
-    """Round a nonnegative m * 2**exponent down to 64 significant bits."""
+def _rounded(m, exponent, up):
+    """Outward dyadic rounding, with at most 64 significant bits."""
     drop = max(0, m.bit_length()-64)
-    return m >> drop, exponent+drop
+    q, r = divmod(m, 1 << drop)
+    q += int(up and r != 0)
+    if q == 1 << 64:
+        return q >> 1, exponent+drop+1
+    return q, exponent+drop
+
+
+def _repeated_depth(bits, up):
+    """Binary lifting for the first crossing by 81**n."""
+    powers = [(81, 0)]
+    while powers[-1][0].bit_length()-1+powers[-1][1] < bits:
+        m, e = powers[-1]
+        powers.append(_rounded(m*m, 2*e, up))
+    n, f, fe = 0, 1, 0
+    for i in reversed(range(len(powers))):
+        m, e = powers[i]
+        q, qe = _rounded(f*m, fe+e, up)
+        if q.bit_length()-1+qe < bits:
+            n += 1 << i
+            f, fe = q, qe
+    return n+1
+
+
+def _crossing(delta, bits, up):
+    if not delta:
+        return _repeated_depth(bits, up)
+    shift = delta.numerator.bit_length()-delta.denominator.bit_length()-64
+    scaled = delta / Q(2)**shift
+    d, de = _rounded(-(-scaled // 1) if up else scaled // 1, shift, up)
+    f, fe = 1, 0
+    n = 0
+    while (f*f).bit_length()-1+2*fe < bits:
+        # Align 3 and delta*f without shifting by an unbounded exponent.
+        m, me = _rounded(d*f, de+fe, up)
+        if me < -64:
+            drop = -64-me
+            q = m >> drop
+            m, me = q+int(up and (q << drop) != m), -64
+        if me <= 0:
+            m += 3 << -me
+        elif up:
+            m += 2 if me == 1 else 1
+        else:
+            m += int(me == 1)
+        f, fe = _rounded(f*m*m, fe+2*me, up)
+        n += 1
+    return n
+
+
+def vertex_round_bounds(M, bits):
+    """Enclose the minimum depth for A_n**2 >= 2**bits * A_0**2 (A_0 > 0)."""
+    if M < 3 or bits < 0:
+        raise ValueError("expected M >= 3 and nonnegative precision")
+    if not bits:
+        return 0, 0
+    delta = Q(M)-3
+    return _crossing(delta, bits, True), _crossing(delta, bits, False)
 
 
 def vertex_rounds(M, bits):
-    """Sufficient corrections for A_n**2 >= 2**bits * A_0**2.
+    """Sufficient corrections, using the lower multiplier bound."""
+    return vertex_round_bounds(M, bits)[1]
 
-    Track a lower bound f on the cumulative multiplier. By vertexInvariant
-    the budget at this step is at least 3+(M-3)*f. Round only downwards.
-    """
-    if M < 3 or bits < 0:
-        raise ValueError("expected M >= 3 and nonnegative precision")
-    if M == 3:
-        return (bits+5)//6
-
-    delta = Q(M)-3
-    shift = delta.numerator.bit_length()-delta.denominator.bit_length()-64
-    d, de = _lower_dyadic(delta // Q(2)**shift, shift)
-    f, fe = 1, 0
-    n = 0
-    while True:
-        # Compare f**2 * 2**(2*fe) to a power of two without expanding it.
-        if (f*f).bit_length()-1+2*fe >= bits:
-            return n
-        # Align the constant 3 with the product. Once the product's
-        # low bit exceeds 3 we can safely discard the constant.
-        m, me = _lower_dyadic(d*f, de+fe)
-        if me < -64:
-            m, me = m >> (-64-me), -64
-        if me <= 1:
-            m += 3 >> me if me >= 0 else 3 << -me
-        f, fe = _lower_dyadic(f*m*m, fe+2*me)
-        n += 1
 
 
 def _vertex_path(v, e, t, r, p, M, A, rounds):
@@ -399,8 +430,14 @@ def _check_vertex_rounds():
             thresholds.append((factor**2 // 1).bit_length()-1)
         for limit in thresholds[:-1]:
             for bits in (limit, limit+1):
-                n = vertex_rounds(M, bits)
-                assert n < len(thresholds) and thresholds[n] >= bits
+                lo, hi = vertex_round_bounds(M, bits)
+                exact = next(i for i, value in enumerate(thresholds) if value >= bits)
+                assert lo <= exact <= hi <= exact+1
+    # M**4 is just below 256, but upward rounding can reach it.
+    assert vertex_round_bounds(4-Q(1, 2**100), 8) == (1, 2)
+    assert vertex_round_bounds(4, 8) == (1, 1)
+    assert vertex_round_bounds(3, 10**6) == (157733, 157733)
+    assert vertex_round_bounds(Q(7, 2), 10**6) == (12, 12)
     assert vertex_rounds(Q(7, 2), 100) == 4
     assert vertex_rounds(Q(7, 2), 10**6) == 12
 

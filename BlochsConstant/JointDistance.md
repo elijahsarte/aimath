@@ -1515,13 +1515,33 @@ satisfies
 
     F_next = F (3 + (M₀−3) F)².
 
-This map is increasing for nonnegative F and M₀−3. The planner rounds
-both quantities and each product down to dyadics with at most 64
-significant bits. When adding 3 it drops product bits below 2^−64
-or drops 3 if the retained unit exceeds 3. Thus the stored f·2^e
-remains a lower bound by induction. The stopping test uses the bit
-length of f² plus 2e, without constructing 2^bits. At M₀ = 3 the
-planner keeps the conservative six bits per step.
+Lean's vertexMapMono proves monotonicity in both nonnegative
+arguments. With A₀ = 1, vertexBracket uses vertexInvariant to sandwich
+A_n between any two outward-rounded trajectories. This normalization
+loses no generality for positive A₀ since its recurrence is linear
+in A and the budget evolves independently.
+
+Python's vertex_round_bounds computes the two first crossing times.
+It rounds the initial excess and products outward to 64 significant
+bits. For addition of 3 the working unit is at least 2^−64. If the
+unit exceeds 3, the lower path adds zero units and the upper adds one.
+For f·2^e the test uses bit_length(f²)−1+2e ≥ bits. The upper path
+crosses first, giving a lower bound on the required depth. The lower
+path gives a sufficient depth, returned by vertex_rounds. Agreement
+certifies minimality. At M₀ = 4−2^−100 and eight bits the interval
+is [1,2] since upward rounding allows M₀⁴ = 256 while the exact value
+is smaller. Lean proves the comparison principle. The implementation
+of dyadic rounding is checked separately in Python.
+
+At M₀ = 3 the squared multiplier is 81^n. Binary lifting takes
+O(log(bits+1)) rounded products. Start with a power of two in the
+exponent whose rounded value reaches the target. Descend through its
+binary places, accepting a trial exponent only below target. With
+upward rounding the accepted exponent is certainly insufficient.
+With downward rounding the rejected endpoint is certainly sufficient.
+Each decision halves the exponent interval, so the final rejected
+endpoint is one above the accepted exponent. At one million bits both
+searches give 157733, improving the previous sufficient 166667.
 
 For M₀ = 7/2 the previous floor(log₂(M₀−2)) estimate gave only
 six bits per step. The new sufficient depths for 100 and 1,000,000

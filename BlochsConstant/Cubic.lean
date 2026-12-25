@@ -2058,6 +2058,49 @@ theorem vertexInvariant (M A : Nat → Rat) (n : Nat) (steps : ∀ i < n,
     obtain ⟨m, a⟩ := steps i (Nat.lt_succ_self i)
     grind
 
+/-- Monotonicity in both the initial excess and the running multiplier. -/
+theorem vertexMapMono (d D f F : Rat) (hd : 0 ≤ d) (hf : 0 ≤ f)
+    (ed : d ≤ D) (ef : f ≤ F) :
+    f*(3+d*f)^2 ≤ F*(3+D*F)^2 := by
+  have hD : 0 ≤ D := by grind
+  have hF : 0 ≤ F := by grind
+  have x := Rat.mul_le_mul_of_nonneg_right ed hf
+  have y := Rat.mul_le_mul_of_nonneg_left ef hD
+  have s := Rat.mul_nonneg hd hf
+  have t := Rat.mul_nonneg hD hF
+  have sq := Rat.mul_nonneg (show 0 ≤ (3+D*F)-(3+d*f) by grind)
+    (show 0 ≤ (3+D*F)+(3+d*f) by grind)
+  have a := Rat.mul_le_mul_of_nonneg_left
+    (show (3+d*f)^2 ≤ (3+D*F)^2 by grind) hf
+  have b := Rat.mul_le_mul_of_nonneg_right ef
+    (Rat.pow_nonneg (n := 2) (show 0 ≤ 3+D*F by grind))
+  grind
+
+/-- With unit starting weight, outward rounding may vary at every step. -/
+theorem vertexBracket (M A lo hi : Nat → Rat) (d D : Rat)
+    (hd : 0 ≤ d) (hl : d ≤ M 0-3) (hu : M 0-3 ≤ D)
+    (ha : A 0 = 1) (lb : lo 0 ≤ 1) (ub : 1 ≤ hi 0)
+    (n : Nat) (steps : ∀ i < n,
+      M (i+1) = 3+(M i-3)*(M i)^2 ∧ A (i+1) = A i*(M i)^2)
+    (rounding : ∀ i < n, 0 ≤ lo i ∧
+      lo (i+1) ≤ lo i*(3+d*lo i)^2 ∧
+      hi i*(3+D*hi i)^2 ≤ hi (i+1)) :
+    lo n ≤ A n ∧ A n ≤ hi n := by
+  induction n with
+  | zero => grind
+  | succ i ih =>
+    have prev := fun j (hj : j < i) => steps j (Nat.lt_succ_of_lt hj)
+    obtain ⟨l, u⟩ := ih prev (fun j hj => rounding j (Nat.lt_succ_of_lt hj))
+    obtain ⟨pos, down, up⟩ := rounding i (Nat.lt_succ_self i)
+    have inv := vertexInvariant M A i prev
+    have eq : 3+(M 0-3)*A i = M i := by grind
+    have left := vertexMapMono _ _ _ _ hd pos hl l
+    have right := vertexMapMono _ _ _ _ (by grind) (by grind) hu u
+    rw [eq] at left right
+    rw [(steps i (Nat.lt_succ_self i)).2]
+    exact ⟨Rat.le_trans down left, Rat.le_trans right up⟩
+
+
 /-- A shifted cubic minorant and the resulting accumulated multiplier. -/
 theorem vertexDepth (M A : Nat → Rat) (hm : 3 ≤ M 0) (ha : 0 ≤ A 0)
     (n : Nat) (steps : ∀ i < n,

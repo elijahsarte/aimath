@@ -804,8 +804,43 @@ cost at each sum. Equal sums have identical possible continuations.
 Discard a sum only if some required residual coordinate falls outside
 the remaining column count times its ambient interval. At step 23
 the target cost matches the certified lower bound in every case.
-Sharpness and the interpretation of the ambient tables remain Python
-checks. No optimality assumption on the direction search is needed.
+Forest.defect_attained now proves sharpness for every listed pair
+of tables. The kernel checks one run-length encoded witness per
+projection after expansion, including ambient membership, length,
+both totals and cost. The graph interpretation remains a Python check.
+
+### Counting optimal projected multisets
+
+How many ways can one attain the bound, ignoring column order and
+distinctions between sign vectors with the same projected pair?
+In the same order as above, tests/optima.py finds
+
+    forest   1 1 1 1 6 1 1 1 10 12
+    path     1 1 1 1 1 1 358 88 71 1 22 88 9 11 559 7 1 1 20
+
+For a point of charge c subtract g + (h-g)c from its score. This
+excess is nonnegative. With n columns, d exceptions and residual
+target t left to assign, the sum of all remaining excesses must be
+
+    score(t) - n g - (h-g)d.
+
+Forest.optimal_excess proves the resulting single-point cap at the
+initial state. In particular, zero slack restricts both classes to
+their respective minimum scores. For forest case six, the score
+12x + 4y at (44,108) is 960, exactly 15 times 64. All eight
+exceptions must therefore be (0,0). The only supported minimizers
+are (4,4) and (0,16). The first total forces eleven copies of (4,4),
+leaving four of (0,16), which give the required second total.
+
+For the general count, visit point types in fixed order and branch
+on the multiplicity m of the next type. Bound m by the remaining
+size of its class and, for positive excess, by the remaining slack
+divided by that excess. Subtract m copies and recurse on the suffix.
+Accept exactly when all columns, charges and both totals are exhausted.
+Each multiset has one multiplicity sequence, so summing branch counts
+counts it once. Memoize by suffix, n, d and the two residual totals.
+The enumeration and uniqueness counts are Python results. Only one
+witness per case is required for the formal attainment theorem.
 
 ## Local checks
 
@@ -824,6 +859,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/forest.py
     python -B tests/separation.py
     python -B tests/defects.py
+    python -B tests/optima.py
     python -B tests/layouts.py
     python -B tests/triples.py
     python -B tests/sunflower.py

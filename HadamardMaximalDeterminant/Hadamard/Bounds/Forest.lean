@@ -722,4 +722,136 @@ theorem defect_bound (b : Budget) (p : Plane) (hp : (b,p) ∈ budgets.zip planes
     (Int.le_sub_one_of_lt small)
   omega
 
+def witnesses : List (List (Nat × Int × Int)) := [
+  [(1, (2, 8)), (10, (2, -4)), (12, (-2, 2))],
+  [(6, (0, 0)), (6, (16, 0)), (11, (0, 4))],
+  [(7, (1, 1)), (8, (9, 1)), (8, (1, 9))],
+  [(3, (0, 1)), (11, (4, 1)), (9, (0, 9))],
+  [(1, (1, -3)), (3, (-1, -3)), (12, (1, -1)), (7, (-1, 3))],
+  [(8, (0, 0)), (11, (4, 4)), (4, (0, 16))],
+  [(2, (1, 0)), (8, (9, 0)), (13, (1, 4))],
+  [(2, (1, -1)), (11, (1, 1)), (10, (-1, -1))],
+  [(2, (8, -4)), (11, (4, 2)), (1, (0, 0)), (9, (-4, -2))],
+  [(1, (-2, -10)), (11, (2, -6)), (11, (-2, 6))],
+  [(2, (1, -1)), (11, (1, 1)), (10, (-1, -1))],
+  [(2, (-1, 0)), (13, (1, 0)), (8, (-1, 16))],
+  [(2, (-1, 1)), (11, (1, 1)), (10, (-1, -1))],
+  [(5, (2, 1)), (8, (2, 9)), (10, (-2, 1))],
+  [(2, (1, -1)), (11, (1, 1)), (10, (-1, -1))],
+  [(2, (-1, 1)), (13, (1, 1)), (8, (-1, 9))],
+  [(2, (4, -4)), (11, (4, 4)), (10, (-4, -4))],
+  [(1, (2, -6)), (10, (2, 2)), (12, (-2, -2))],
+  [(1, (3, 3)), (12, (3, -3)), (10, (-3, 3))],
+  [(3, (1, 1)), (8, (9, 1)), (12, (1, -1))],
+  [(1, (16, 8)), (2, (16, 24)), (20, (4, -4))],
+  [(1, (2, -6)), (12, (2, -2)), (10, (-2, 2))],
+  [(1, (4, -2)), (1, (4, -6)), (11, (4, 2)), (10, (0, -2))],
+  [(2, (2, -2)), (11, (2, 2)), (10, (-2, -2))],
+  [(1, (4, -9)), (3, (-4, -9)), (12, (4, -3)), (7, (-4, 9))],
+  [(2, (8, -4)), (7, (8, 4)), (2, (0, 0)), (12, (-4, -2))],
+  [(3, (16, -4)), (4, (4, 2)), (4, (16, 4)), (12, (0, 0))],
+  [(4, (0, 5)), (8, (16, 1)), (11, (0, -3))],
+  [(1, (1, 15)), (1, (-1, -1)), (10, (1, -5)), (11, (-1, 1))]]
+
+abbrev Point := Int × Int
+
+def expandRuns (runs : List (Nat × Point)) : List Point :=
+  runs.flatMap fun t => List.replicate t.1 t.2
+
+def Attains (b : Budget) (p : Plane) (zs : List Point) : Prop :=
+  zs.length = 23 ∧ (zs.map Prod.fst).sum = p.target.1 ∧
+  (zs.map Prod.snd).sum = p.target.2 ∧
+  (∀ z ∈ zs, z ∈ b.ambient) ∧ (zs.map (defect p)).sum = b.need
+
+def matchesRuns : List (Budget × Plane) → List (List (Nat × Point)) → Bool
+  | [], [] => true
+  | (b,p) :: ts, r :: rs =>
+    let zs := expandRuns r
+    (decide (zs.length = 23 ∧ (zs.map Prod.fst).sum = p.target.1 ∧
+      (zs.map Prod.snd).sum = p.target.2 ∧ (zs.map (defect p)).sum = b.need) &&
+      zs.all (fun z => decide (z ∈ b.ambient))) && matchesRuns ts rs
+  | _, _ => false
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem witnesses_checked : matchesRuns (budgets.zip planes) witnesses = true := by
+  decide +kernel
+
+private theorem extractWitness (ts : List (Budget × Plane)) (rs : List (List (Nat × Point)))
+    (ok : matchesRuns ts rs = true) (t : Budget × Plane) (mem : t ∈ ts) :
+    ∃ zs, Attains t.1 t.2 zs := by
+  induction ts generalizing rs with
+  | nil => simp at mem
+  | cons u ts ih =>
+    cases rs with
+    | nil => simp [matchesRuns] at ok
+    | cons r rs =>
+      simp only [matchesRuns, Bool.and_eq_true, decide_eq_true_eq] at ok
+      rcases List.mem_cons.mp mem with eq | tail
+      · subst t
+        obtain ⟨⟨⟨len, hx, hy, cost⟩, cover⟩, _⟩ := ok
+        exact ⟨expandRuns r, len, hx, hy,
+          fun z hz => of_decide_eq_true (List.all_eq_true.mp cover z hz), cost⟩
+      · exact ih rs ok.2 tail
+
+/-- The lower bound in defect_bound is attained in the projected problem. -/
+theorem defect_attained (b : Budget) (p : Plane) (hp : (b,p) ∈ budgets.zip planes) :
+    ∃ zs, Attains b p zs :=
+  extractWitness _ _ witnesses_checked (b,p) hp
+
+def excess (b : Budget) (p : Plane) (z : Point) : Int :=
+  b.score z - (b.good + (b.base-b.good)*defect p z)
+
+theorem optimal_excess (b : Budget) (p : Plane) (hp : (b,p) ∈ budgets.zip planes)
+    (zs : List Point) (opt : Attains b p zs) (z : Point) (hz : z ∈ zs) :
+    0 ≤ excess b p z ∧
+    excess b p z ≤ b.score p.target - (23*b.good + (b.base-b.good)*b.need) := by
+  have h := List.all_eq_true.mp budgets_checked.2 _ hp
+  change b.check p = true at h
+  simp only [Budget.check, Bool.and_eq_true] at h
+  obtain ⟨⟨_, good⟩, base⟩ := h
+  obtain ⟨len, hx, hy, cover, cost⟩ := opt
+  have pos : ∀ u ∈ zs, 0 ≤ excess b p u := by
+    intro u hu
+    unfold excess defect
+    split
+    · next mem =>
+        have lo : b.good ≤ b.score u := of_decide_eq_true (List.all_eq_true.mp good u mem)
+        simp only [Int.mul_zero]
+        omega
+    · have lo : b.base ≤ b.score u :=
+        of_decide_eq_true (List.all_eq_true.mp base u (cover u hu))
+      rw [Int.mul_one]
+      omega
+  refine ⟨pos z hz, ?_⟩
+  have total : (zs.map (excess b p)).sum =
+      b.a*(zs.map Prod.fst).sum + b.b*(zs.map Prod.snd).sum -
+      ((zs.length : Int)*b.good + (b.base-b.good)*(zs.map (defect p)).sum) := by
+    clear len hx hy cover cost pos hz
+    induction zs with
+    | nil => simp
+    | cons u us ih =>
+      simp only [List.map_cons, List.sum_cons, ih, List.length_cons, Int.natCast_add,
+        Int.natCast_one, Int.mul_add, Int.add_mul, Int.one_mul]
+      unfold excess Budget.score
+      omega
+  rw [hx, hy, len, cost] at total
+  change _ = b.score p.target - (23*b.good + (b.base-b.good)*b.need) at total
+  rw [← total]
+  clear len hx hy cover cost total
+  suffices 0 ≤ (zs.map (excess b p)).sum ∧
+      (z ∈ zs → excess b p z ≤ (zs.map (excess b p)).sum) from this.2 hz
+  clear hz
+  induction zs with
+  | nil => simp
+  | cons u us ih =>
+    have head := pos u (by simp)
+    obtain ⟨nonneg, bound⟩ := ih fun v hv => pos v (List.mem_cons_of_mem _ hv)
+    simp only [List.map_cons, List.sum_cons, List.mem_cons]
+    refine ⟨by omega, ?_⟩
+    rintro (rfl | mem)
+    · omega
+    · have := bound mem
+      omega
+
 end Hadamard.Forest

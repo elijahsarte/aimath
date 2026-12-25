@@ -15,12 +15,12 @@ private theorem rounded {r n q : Nat} (gap : q+2 ≤ n) (h : q * (r+1) < n*r) :
   omega
 
 omit [DecidableEq I] in
-private theorem lift_density (pool : List I) (a : I → Bool)
+private theorem strict_density (pool : List I) (a : I → Bool)
     (rows : List ((I → Bool) × Nat)) (r d q : Nat)
     (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
     (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
-    (gap : q+2 ≤ (pool.filter a).length) (large : q*d < (rows.map Prod.snd).sum) :
-    (q+1)*(2*r+1) ≤ (pool.filter a).length*(2*r) := by
+    (large : q*d < (rows.map Prod.snd).sum) :
+    q*(r+1) < (pool.filter a).length*r := by
   have lo : (rows.map Prod.snd).sum*(r+1) ≤
       (rows.map fun x => (pool.filter x.1).length).sum*r := by
     clear cap large
@@ -31,14 +31,13 @@ private theorem lift_density (pool : List I) (a : I → Bool)
       exact Nat.add_le_add (child x (by simp)) (ih fun y hy => child y (by simp [hy]))
   have hi : (rows.map fun x => (pool.filter x.1).length).sum ≤
       (pool.filter a).length*d := by
-    clear child lo gap
+    clear child lo
     induction pool with
     | nil => clear large cap; induction rows <;> simp_all
     | cons i xs ih =>
       rw [count_cons]
       have step := Nat.add_le_add (ih fun j hj => cap j (by simp [hj])) (cap i (by simp))
       cases h : a i <;> simpa [h, Nat.succ_mul] using step
-  apply rounded gap
   apply Nat.lt_of_not_ge
   intro bad
   have h := Nat.le_trans lo (Nat.le_trans (Nat.mul_le_mul_right r hi)
@@ -46,6 +45,15 @@ private theorem lift_density (pool : List I) (a : I → Bool)
       rw [Nat.mul_right_comm, Nat.mul_right_comm q]
       exact Nat.mul_le_mul_right d bad))
   exact Nat.not_le_of_gt (Nat.mul_lt_mul_of_pos_right large (Nat.succ_pos r)) h
+
+omit [DecidableEq I] in
+private theorem lift_density (pool : List I) (a : I → Bool)
+    (rows : List ((I → Bool) × Nat)) (r d q : Nat)
+    (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+    (gap : q+2 ≤ (pool.filter a).length) (large : q*d < (rows.map Prod.snd).sum) :
+    (q+1)*(2*r+1) ≤ (pool.filter a).length*(2*r) := by
+  exact rounded gap (strict_density pool a rows r d q child cap large)
 
 
 
@@ -154,6 +162,37 @@ theorem Ranked.threshold {pool : List I} {ms : List (List I)} {k b : Nat}
   rw [Nat.succ_mul] at u
   omega
 
+/-- The last aggregation must strictly beat the previous density times q. -/
+theorem Ranked.strict {pool : List I} {ms : List (List I)} {k q : Nat} {a : I → Bool}
+    (rob : Robust pool ms) (cert : Ranked pool ms (k+1) a (q+1)) :
+    q*(2^(k+1)+1) < (pool.filter a).length*2^(k+1) := by
+  cases cert with
+  | step _ rows d _ children cap large =>
+    exact strict_density pool a rows _ d q
+      (fun x hx => ((children x hx).bound rob).2) cap large
+
+/-- A uniform family can certify every positive target below its rounding cutoff. -/
+theorem Ranked.aggregate {pool : List I} {ms : List (List I)} {k s q : Nat}
+    (a : I → Bool) (supports : List (I → Bool))
+    (large : q*s < (s-1)*supports.length)
+    (children : ∀ u ∈ supports, Ranked pool ms k u (s-1))
+    (cap : ∀ i ∈ pool, (supports.filter fun u => u i).length ≤ if a i then s else 0) :
+    Ranked pool ms (k+1) a (q+1) := by
+  let rows := supports.map fun u => (u, s-1)
+  refine Ranked.step a rows s q ?_ ?_ ?_
+  · intro x hx
+    obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hx
+    exact children u hu
+  · simpa [rows, List.filter_map, Function.comp_def] using cap
+  · suffices (rows.map Prod.snd).sum = (s-1)*supports.length by rwa [this]
+    simp only [rows, List.map_map, Function.comp_def]
+    clear cap children large rows
+    induction supports with
+    | nil => simp
+    | cons u us ih =>
+      simp only [List.map_cons, List.sum_cons, ih, List.length_cons, Nat.mul_succ]
+      omega
+
 /-- n rows of value s-1 and load at most s certify n-1 when n < 2s.
 Cyclic intervals of width s supply such rows on a clique. -/
 theorem Ranked.uniform {pool : List I} {ms : List (List I)} {k s : Nat}
@@ -162,23 +201,10 @@ theorem Ranked.uniform {pool : List I} {ms : List (List I)} {k s : Nat}
     (children : ∀ u ∈ supports, Ranked pool ms k u (s-1))
     (cap : ∀ i ∈ pool, (supports.filter fun u => u i).length ≤ if a i then s else 0) :
     Ranked pool ms (k+1) a (supports.length-1) := by
-  let rows := supports.map fun u => (u, s-1)
-  have big : (supports.length-2)*s < (rows.map Prod.snd).sum := by
-    have total : (rows.map Prod.snd).sum = (s-1)*supports.length := by
-      simp only [rows, List.map_map, Function.comp_def]
-      clear cap children size small rows
-      induction supports with
-      | nil => simp
-      | cons u us ih => simp only [List.map_cons, List.sum_cons, ih, List.length_cons, Nat.mul_succ]; omega
-    rw [total, Nat.sub_mul, Nat.sub_mul, Nat.mul_comm s, Nat.one_mul]
-    have := Nat.mul_le_mul_right s size
-    omega
-  have c := Ranked.step (pool := pool) (ms := ms) (k := k) a rows s
-    (supports.length-2) (by
-      intro x hx
-      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hx
-      exact children u hu) (by
-        simpa [rows, List.filter_map, Function.comp_def] using cap) big
-  rwa [show supports.length-2+1 = supports.length-1 by omega] at c
+  rw [← show supports.length-2+1 = supports.length-1 by omega]
+  apply Ranked.aggregate a supports _ children cap
+  rw [Nat.sub_mul, Nat.sub_mul, Nat.mul_comm s, Nat.one_mul]
+  have := Nat.mul_le_mul_right s size
+  omega
 
 end OverfullConjecture.Quota.Star

@@ -74,7 +74,35 @@ def check_schedules():
     print(f"Top-level rows for orders 4..513: {total} -> {reduced}")
 
 
+def check_spectrum(limit=513, depth=10):
+    """Optimize over every child size independently of the closed formula."""
+    # Disjoint triangles and a final pair attain the rank-zero density bound.
+    previous = [2 * (n // 3) + int(n % 3 == 2) for n in range(limit + 1)]
+    gaps = 0
+    for k in range(1, depth + 1):
+        current = [0, 0]
+        best = 2
+        for n in range(2, limit + 1):
+            # Mixed children cannot beat the densest available child.
+            if previous[n] * best > previous[best] * n:
+                best = n
+            value = (n * previous[best] + best - 1) // best
+            current.append(value)
+            width = min(n, 1 + (1 << k))
+            assert previous[width] == width - 1
+            assert value == n - n // width
+            assert (value - 1) * width < n * previous[width] <= value * width
+            r = 1 << k
+            assert (value - 1) * (r + 1) < n * r
+            assert value == n - 1 or value * (r + 1) >= n * r
+            gaps += value < n * (2 * r) // (2 * r + 1)
+        previous = current
+    print(f"Checked {depth * (limit - 1)} positive-rank optima, "
+          f"{gaps} strictly below the density bound")
+
+
 def run():
+    check_spectrum()
     check_schedules()
     for n in range(2, 514):
         depth = max(0, (n - 2).bit_length() - 1)

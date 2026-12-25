@@ -1357,3 +1357,37 @@ star_rank_checks.py independently enumerates multisets of rows through
 order six for every eligible width. At minimum depth, taking the largest
 allowed child width for each order 4 through 513 reduces the combined
 top-level row count from 131,835 to 30,288.
+
+## Exact clique bounds at every positive rank
+
+Let the pool have n >= 2 distinct indices and contain a constraint for
+each pair in either order. Assume Robust, allowing additional rows.
+For rank k >= 1 put r = 2^k. Ranked.spectrum proves that a positive
+target b on the full pool is attainable exactly when
+
+    b <= n-1    and    (b-1)(r+1) < nr.
+
+Thus the maximum is min(n-1, ceil(nr/(r+1))). For example, at n = 9
+and rank one the earlier density bound allows seven. The new maximum
+is six. The strict inequality matters because the ratio is integral.
+
+For necessity, each child on t indices has value at most tr/(r+1)
+by Ranked.bound. Sum over children and use the per-index load cap d.
+The total is at most ndr/(r+1) and must strictly exceed (b-1)d.
+Ranked.strict proves this for arbitrary robust systems and masks.
+The cap b <= n-1 follows separately from the parent density bound.
+
+For sufficiency use all n cyclic intervals of width s = min(n,r+1).
+Each child attains s-1 by Ranked.clique and each index occurs s times.
+When s = n the resulting ratio is n-1. Otherwise it is nr/(r+1).
+Ranked.aggregate permits every positive target up to its ceiling.
+
+The independent Python recurrence starts with disjoint triangles
+and a possible pair, attaining floor(2n/3) at rank zero. At each
+subsequent rank it scans all child sizes up to n for maximum value
+per index. This density bounds every mixture by the load argument,
+and a full orbit of the maximizing size attains the rounded bound.
+Running python star_rank_checks.py checked orders 2 through 513
+at ranks 1 through 10. Of 5,120 optima, 2,809 improve the upper
+bound obtained by rounding the parent density down. These results
+concern Ranked certificates, not the underlying graph colouring claim.

@@ -2776,7 +2776,7 @@ the maximum of its cost and the predecessor's old cost, minimizing
 over predecessors. This works because a lower cost at the same point
 can only improve every continuation. Minimize over final points and
 round up as in the two-choice case. For r points the first h rows
-take O(h r²) time and O(h r) space including witness reconstruction.
+by direct relaxation take O(h r²) time and O(h r) space including witness reconstruction.
 No iteration depends on the magnitude of the budget.
 
 ### A family requiring four choices at stabilization
@@ -2805,3 +2805,38 @@ Run python -B stable_menu_checks.py for comparisons with exhaustive
 subsets and the full ray solver. The additional m=64 case checks
 rounding outside the divisible family. Its first four onset budgets
 are impossible, 19, 3 and 2 respectively.
+
+### Linear time per stable menu row
+
+On a Pareto frontier sorted by increasing x, y decreases. Let u be
+the last point with y >= e. If x_u >= e, u alone attains the least
+admissible shift max(0,-e,-x_u), since no start has a larger x.
+Otherwise let v be the first point with x >= e. Keep only [u,v].
+
+To see why this works, fix a feasible shift. Replace the prefix up
+through the last point at or left of u by u. The initial cost can only
+fall, and the next edge gets a weakly larger predecessor x. Replace
+the first point at or beyond v by v and stop. The entering edge gets
+a weakly larger destination y. The same argument applies to every
+intermediate endpoint, so at fixed row depth reachable endpoints from
+u form a prefix. Thus minimum shifts C_i are nondecreasing there, with
+unreachable points treated as infinity. Pebbling.Layer.Stable.clip proves this
+chain transformation for arbitrary edge bounds and ordered frontiers.
+
+For destination j put q = e-y_j-1. In addition to retaining C_j,
+minimize max(C_i,q-x_i) over finite i < j. Left of the first index
+with x_i+C_i >= q the maximum equals q-x_i and decreases. From that
+index onward it equals C_i and never decreases. Test just the last
+index on the left and the first on the right when present. This is
+the bracket condition of crossing_min in StableMenu.lean. As j grows,
+q never decreases and new predecessors enter only on the right.
+A cursor can therefore skip each predecessor at most once per row.
+All comparisons use the old row, including when the cursor meets an
+unreachable point. An unchanged row is a fixed point for all later sizes.
+
+After sorting and stabilization, the first h <= r rows now cost O(hr)
+time including path reconstruction and O(hr) space with parents, or
+O(r) working space for thresholds alone. Run python -B stable_menu_checks.py
+for the exhaustive donor checks and 300 seeded synthetic frontiers.
+The latter compare every suffix cost against the unrestricted quadratic
+recurrence and check the returned chains directly.

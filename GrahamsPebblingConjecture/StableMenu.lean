@@ -102,4 +102,67 @@ theorem onset_iff (ps : List Point) (e t : Int) (h : Nat) (hn : 0 ≤ e+t) :
   · rintro ⟨a,ha,y,x,z⟩
     exact ⟨a,ha,by omega,y,z⟩
 
+
+/-- Forward chains with a fixed start, at most h edges and shift bound t.
+Membership of the endpoints is supplied by the caller. -/
+inductive Reach (ps : List Point) (e t : Int) (s : Point) : Nat → Point → Prop
+  | start : Reach ps e t s 0 s
+  | keep {h a} : Reach ps e t s h a → Reach ps e t s (h+1) a
+  | step {h a b} : Reach ps e t s h a → a ∈ ps → a.1 < b.1 →
+      e - a.1 - b.2 - 1 ≤ t → Reach ps e t s (h+1) b
+
+theorem waitAt (ps : List Point) (e t : Int) (u : Point) (h : Nat) :
+    Reach ps e t u h u := by
+  induction h with
+  | zero => exact .start
+  | succ _ ih => exact .keep ih
+
+/-- Replace the initial segment by a later start u, and stop
+at v instead of overshooting it. This includes the case u = v. -/
+theorem clip {ps : List Point} {e t : Int} {s a : Point} {h : Nat}
+    (order : ∀ x ∈ ps, ∀ y ∈ ps, x.1 ≤ y.1 → y.2 ≤ x.2)
+    (chain : Reach ps e t s h a) (ha : a ∈ ps)
+    {u v : Point} (hu : u ∈ ps) (hv : v ∈ ps)
+    (lo : s.1 ≤ u.1) (mid : u.1 ≤ v.1) (hi : v.1 ≤ a.1)
+    (unique : ∀ x ∈ ps, ∀ y ∈ ps, x.1 = y.1 → x = y) :
+    Reach ps e t u h v := by
+  induction chain generalizing v with
+  | start =>
+    rw [unique v hv u hu (by omega)]
+    exact .start
+  | keep _ ih => exact .keep (ih ha hv mid hi)
+  | @step h x y prev hx inc paid ih =>
+    by_cases before : v.1 ≤ x.1
+    · exact .keep (ih hx hv mid before)
+    have better := order v hv y ha hi
+    by_cases early : x.1 ≤ u.1
+    · have idle : Reach ps e t u h u := by
+        exact waitAt ps e t u h
+      by_cases eq : u.1 = v.1
+      · rw [unique v hv u hu eq.symm]
+        exact .keep idle
+      exact .step idle hu (by omega) (by omega)
+    exact .step (ih hx hx (by omega) (by omega)) hx (by omega) (by omega)
+
+/-- A candidate stores (sent intercept, previous row cost). -/
+def extendCost (q : Int) (a : Point) := max a.2 (q-a.1)
+
+/-- The two neighbors of the crossing suffice. The disjunction for each
+competitor also permits a one-sided crossing at either boundary. -/
+theorem crossing_min (q : Int) (candidates neighbors : List Point)
+    (sub : neighbors ⊆ candidates)
+    (bracket : ∀ a ∈ candidates, ∃ b ∈ neighbors,
+      (a.1 ≤ b.1 ∧ b.1+b.2 < q) ∨ (b.2 ≤ a.2 ∧ q ≤ b.1+b.2))
+    (t : Int) :
+    (∃ a ∈ candidates, extendCost q a ≤ t) ↔
+    (∃ b ∈ neighbors, extendCost q b ≤ t) := by
+  constructor
+  · rintro ⟨a,ha,le⟩
+    obtain ⟨b,hb,h⟩ := bracket a ha
+    refine ⟨b,hb,?_⟩
+    unfold extendCost at *
+    omega
+  · rintro ⟨b,hb,le⟩
+    exact ⟨b,sub hb,le⟩
+
 end Pebbling.Layer.Stable

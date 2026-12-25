@@ -3436,3 +3436,75 @@ theorem anchor_ceiling_reduce (b q s r R u v C : F)
   grind
 
 end Goodman.MomentGap
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+private theorem anchor_product_zero (a b : F) (ha : 0 < a) (hb : 0 ≤ b) :
+    0 ≤ a*b ∧ (a*b = 0 → b = 0) := by
+  have := OrderedRing.mul_nonneg (show 0 ≤ a by grind) hb
+  by_cases h : 0 < b
+  · have := OrderedRing.mul_pos ha h
+    grind
+  grind
+
+/-- Direct peak inequality with t = br and w = 1+b. Equality forces
+both windows to use the full available height of the pair. -/
+theorem anchor_height_rigidity (w t q s u v : F)
+    (hw : 1 ≤ w) (ht : 0 < t) (hq : 0 < q) (hv : q < v)
+    (hu : u ≤ s) (short : w*u ≤ q+(w-1)*s) (long : w*v ≤ t+q) :
+    w*v*(t*u+s*(v-q-t)) ≤ (t+s)*q*(v-q) ∧
+    (w*v*(t*u+s*(v-q-t)) = (t+s)*q*(v-q) ↔
+      s = q ∧ u = s ∧ w*v = t+q) := by
+  have vp : 0 < v := by grind
+  have diff : 0 < v-q := by grind
+  have vt := OrderedRing.mul_pos vp ht
+  have qd := OrderedRing.mul_pos hq diff
+  obtain ⟨l, lz⟩ := anchor_product_zero _ _ qd (show 0 ≤ t+q-w*v by grind)
+  by_cases h : s ≤ q
+  · have := OrderedRing.mul_nonneg (show 0 ≤ w-1 by grind) (show 0 ≤ v by grind)
+    obtain ⟨a, az⟩ := anchor_product_zero _ _ (OrderedRing.mul_pos
+      (show 0 < w*v-q by grind) diff) (show 0 ≤ q-s by grind)
+    obtain ⟨c, cz⟩ := anchor_product_zero _ _ (OrderedRing.mul_pos vt
+      (show 0 < w by grind)) (show 0 ≤ s-u by grind)
+    grind
+  · have := OrderedRing.mul_nonneg (show 0 ≤ v by grind) (show 0 ≤ t+q-w*v by grind)
+    have extra := OrderedRing.mul_nonneg (show 0 ≤ w-1 by grind) (show 0 ≤ v*q from
+      OrderedRing.mul_nonneg (by grind) (by grind))
+    have a := OrderedRing.mul_pos (show 0 < v*(t+q-w*v)+(w-1)*(v*q)+q*(v-q) by grind)
+      (show 0 < s-q by grind)
+    have c := OrderedRing.mul_nonneg (show 0 ≤ v*t by grind)
+      (show 0 ≤ w*(s-u)-(s-q) by grind)
+    grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Transfer a local height estimate to the global ceiling. D is the
+positive denominator t+s and J the obstruction numerator. -/
+theorem anchor_height_transfer (w D J q v C : F)
+    (hd : 0 < D) (hq : 0 < q) (hv : q < v) (hc : v ≤ C)
+    (localBound : w*v*J ≤ D*q*(v-q)) :
+    w*C*J ≤ D*q*(C-q) ∧
+    (w*C*J = D*q*(C-q) ↔ v = C ∧ w*v*J = D*q*(v-q)) := by
+  by_cases h : v = C
+  · subst C
+    grind
+  have strict := OrderedRing.mul_pos (OrderedRing.mul_pos hd hq)
+    (OrderedRing.mul_pos hq (show 0 < C-v by grind))
+  have scaled := OrderedRing.mul_nonneg (show 0 ≤ C by grind)
+    (show 0 ≤ D*q*(v-q)-w*v*J by grind)
+  have lt : w*C*J < D*q*(C-q) := by
+    by_cases bad : D*q*(C-q) ≤ w*C*J
+    · have := OrderedRing.mul_nonneg (show 0 ≤ v by grind)
+        (show 0 ≤ w*C*J-D*q*(C-q) by grind)
+      grind
+    grind
+  grind
+
+end Goodman.MomentGap

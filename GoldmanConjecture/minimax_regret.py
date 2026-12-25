@@ -860,16 +860,44 @@ def anchor_peak_cap(cuts):
     return _pair_cap(cuts, _peak_margin(cuts)[0])
 
 
-def _pair_cap(cuts, peak):
+def anchor_peak_witness(cuts):
+    """Return two (start, end, height) windows certifying a tight positive cap.
+
+    None means the cap is zero or strictly exceeds the optimal anchor loss.
+    """
+    cuts = tuple((Q(a), Q(m)) for a, m in cuts)
+    if not cuts:
+        raise ValueError("expected at least one cut")
+    peak = _peak_margin(cuts)[0]
+    cap = _pair_cap(cuts, peak)
+    if not cap:
+        return None
+    for (a, A), (c, B), reflected in _wall_pairs(cuts):
+        if not a < c < peak or (c-a)*(peak-c) != cap*(1+B/A)*(peak-a):
+            continue
+        windows = (((c-a)/A, Q(1), c),
+                   ((peak-a)/A, 1-(peak-c)/B, peak))
+        if reflected:
+            windows = tuple((1-y, 1-x, h) for x, y, h in windows)
+        if all(d + min(m*x, m*y) >= h for x, y, h in windows for d, m in cuts):
+            return windows
+    return None
+
+
+def _wall_pairs(cuts):
     rising, falling = [], []
     for a, m in cuts:
         if m > 0:
             rising.append((a, m))
         elif m < 0:
             falling.append((a+m, -m))
-    cap = Q(0)
     for left, right in product(rising, falling):
-        (a, A), (c, B) = sorted((left, right))
+        yield (*sorted((left, right)), right < left)
+
+
+def _pair_cap(cuts, peak):
+    cap = Q(0)
+    for (a, A), (c, B), _ in _wall_pairs(cuts):
         q, b = Q(c-a, A), Q(B, A)
         if peak is not None:
             if a < c < peak:
@@ -892,6 +920,18 @@ def _verify_offset_cap():
                 if not extra[1]:
                     assert loss == anchor_peak_cap(family)
 
+    # Exhaust triples including duplicate walls, redundant rows and tied caps.
+    grid = tuple(product(range(-1, 2), range(-2, 3)))
+    for rows in combinations_with_replacement(grid, 3):
+        cap = anchor_peak_cap(rows)
+        loss = _anchor_loss(rows)[0]
+        witness = anchor_peak_witness(rows)
+        assert (witness is not None) == (0 < cap == loss)
+        if witness:
+            assert all(0 <= x <= y <= 1 for x, y, _ in witness)
+            assert all(min(a+min(m*x, m*y) for a, m in rows) == h
+                       for x, y, h in witness)
+
     # Every interior contact length, in either orientation.
     for A, B, j, k in product((1, 3), (1, 4), range(1, 6), range(1, 8)):
         q, R = Q(j, 6), Q(k, 8)
@@ -903,6 +943,7 @@ def _verify_offset_cap():
             expected = A*q*(C-q)/((1+Q(B, A))*C)
             assert _anchor_loss(family)[0] == anchor_peak_cap(family) == expected
             assert expected < anchor_pair_cap(family)
+            assert anchor_peak_witness(family) is not None
 
 
 def _check_pair_bound(cuts, knots, loss):

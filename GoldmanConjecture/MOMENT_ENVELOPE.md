@@ -2467,3 +2467,54 @@ Run `python minimax_regret.py` to compare anchor_peak_cap against the
 exact frontier solver on the earlier families and on rational
 interior contacts with reflected copies. Constant extensions are
 checked for equality and interior contacts for strict improvement.
+
+## When does a whole family attain the peak cap?
+
+There is a direct proof that also identifies every positive equality
+case. In the normalized coordinates above put t = br, w = 1+b,
+D = t+s, d = t+q-wv and J = tu+s(v-q-t). For a positive obstruction
+we already know q > 0, and J = t(u-s)+s(v-q) forces v > q.
+The pair constraints give d >= 0, u <= s and wu <= q+(w-1)s.
+
+Write E = Dq(v-q)-wvJ. For s <= q expand
+
+    E = q(v-q)d + (q-s)(wv-q)(v-q) + vtw(s-u).
+
+For s >= q regroup the last two terms to get
+
+    E = q(v-q)d + (s-q)[vd+(w-1)vq+q(v-q)]
+        + vt[w(s-u)-(s-q)].
+
+All terms are nonnegative. Since t > 0 and v > q > 0, equality
+requires and suffices for s = q, u = s and d = 0. Finally
+
+    v[Dq(C-q)-wCJ] = C E + D q^2 (C-v).
+
+Thus equality in the ceiling bound also forces v = C. The Lean
+theorems anchor_height_rigidity and anchor_height_transfer prove
+these two steps over an ordered field.
+
+In original units, take any pair maximizing the positive peak cap.
+Orient it so the lower wall is on the left. The two required windows
+and heights are
+
+    [(c-a)/A, 1]                      at c,
+    [(H-a)/A, 1-(H-c)/B]              at H.
+
+Indeed the short start must be at least u = s and cannot exceed s.
+At the long window d = 0 forces the rising and falling endpoint
+constraints to coincide. Both intervals lie in the domain since H
+is feasible. Conversely, if every cut clears these heights at both
+endpoints, affinity gives feasibility throughout. The pair itself
+limits the short height to c and the peak limits the long height to
+H. These windows therefore give the matching lower bound by the
+two-row obstruction formula. Necessity follows by taking a maximizing
+obstruction in the finite formula and applying rigidity to its pair.
+
+The function anchor_peak_witness returns such intervals in the
+original orientation. It checks all tied maximizing pairs until one
+succeeds. With k ties the cost is O(n^2 + kn) including the peak
+computation. A missing witness at positive cap proves strictness.
+Run python minimax_regret.py for comparisons with the exact solver
+on all 680 unordered triples with repetition from the integer grid
+of intercepts -1 through 1 and slopes -2 through 2.

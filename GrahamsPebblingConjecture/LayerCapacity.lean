@@ -2003,3 +2003,38 @@ theorem unbounded_hits (t : T) (K d r : Nat)
       endpoint_hit t d r k (by omega)⟩
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- A single window controls all boundaries crossed in the interval. -/
+theorem interval_hits (t : T) (d r n u j : Nat) (lo : n ≤ u)
+    (last : guarantee t u = j+1) :
+    (∀ m, n ≤ m → m ≤ u → Hits t d r m) ↔
+      Hits t d r n ∧ (cost t j < n ∨ cost t (j + (r+1)) ≤ cost t j + d) := by
+  have prev := guarantee_le t u j
+  constructor
+  · intro all
+    refine ⟨all n (by omega) lo, ?_⟩
+    by_cases h : cost t j < n
+    · exact Or.inl h
+    right
+    have win := all (cost t j + 1) (by omega) (by omega)
+    rw [hits_iff] at win
+    have a := guarantee_le t (cost t j + 1) j
+    have := mono t (x := j + (r+1)) (y := guarantee t (cost t j + 1) + r) (by omega)
+    omega
+  · rintro ⟨first, h⟩ m hn hu
+    rw [hits_iff] at first ⊢
+    have cap := (guarantee_le t u (j+1)).mp (by omega)
+    have b := (guarantee_le t m (j+1)).mpr (by omega)
+    by_cases same : guarantee t m ≤ guarantee t n
+    · have := mono t (Nat.add_le_add_right same r)
+      omega
+    · have a := guarantee_le t n j
+      obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero (show guarantee t m ≠ 0 by omega)
+      have small := guarantee_le t m i
+      have cmp := interval_compare t i j (r+1) (by omega)
+      rw [show guarantee t m + r = i + (r+1) by omega]
+      omega
+
+end Pebbling.Layer.Mixed

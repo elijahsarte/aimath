@@ -151,6 +151,34 @@ def gain_span(fibers, parents, lower, delta, target):
     return first, cost(k)
 
 
+def first_miss(fibers, parents, lower, delta, target):
+    """Least mass >= lower gaining less than target, or None if all pass."""
+    if min(lower, delta, target) < 0:
+        raise ValueError("nonnegative lower bound, increment and target required")
+    lines = _mixed_lines(fibers, parents)[0]
+    if target == 0:
+        return None
+
+    def cost(i):
+        return _best(lines, i)[0]
+
+    k = max(0, min((lower - b + a - 1) // a for a, b, _ in lines))
+    if lower + delta <= cost(k + target - 1):
+        return lower
+    hi, slope, _ = _tail_parameters(lines)
+    if target * slope <= delta:
+        return None
+    # Find the first failing boundary C(j)+1, including j=k.
+    hi = max(k, hi)
+    while k < hi:
+        mid = (k + hi) // 2
+        if cost(mid + target) <= cost(mid) + delta:
+            k = mid + 1
+        else:
+            hi = mid
+    return cost(k) + 1
+
+
 def gain_count(fibers, parents, stop, delta, target):
     """Count 0 <= m < stop with G(m+delta)-G(m) >= target."""
     if min(stop, delta, target) < 0:
@@ -335,6 +363,9 @@ def check_inverse_tail():
                     hits = [i for i, g in enumerate(gains) if g >= target]
                     repeats = any(i >= start for i in hits)
                     for lower in {0, start // 2, start}:
+                        miss = next((i for i in range(lower, len(gains))
+                                     if gains[i] < target), None)
+                        assert first_miss(fibers, parents, lower, delta, target) == miss
                         first = next((i for i in hits if i >= lower), None)
                         expected = None if first is None else (
                             first, None if repeats else hits[-1])

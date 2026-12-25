@@ -711,3 +711,24 @@ target two, exactly the endpoints of budgets 0 through H-1 win.
 The first is 2H+3 and the last is 4H+1. The regression uses
 H = 10^100. Small tests instead enumerate gains through a full
 period beyond inverse onset to distinguish finite and recurring hits.
+
+## Certifying an uninterrupted gain
+
+For n <= u and positive target q, let G(u) = j+1. Mixed.interval_hits
+proves that every mass in [n,u] gains at least q under increment d
+exactly when n qualifies and either C(j) < n or
+
+    C(j+q) - C(j) <= d.
+
+Indeed, if the interval crosses C(j), test C(j)+1 for necessity.
+For sufficiency, each earlier crossed boundary has a weakly smaller
+q-step window by convexity. Within a plateau the gain can only rise.
+If G(u) = 0 the entire interval lies on one plateau, so n alone suffices.
+
+Thus first_miss checks n, then searches for the least j >= G(n)
+whose window exceeds d. The first miss is C(j)+1. If q*S <= d
+no such boundary exists. Otherwise max(G(n), K) brackets the search
+for affine onset K, giving O(L log(K+2)) arithmetic operations after
+building the L root lines. For the wide fiber above, starting at
+2H+3 with d=2 and q=1, the first miss is 4H+4. All H preceding
+windows have length exactly two, so equality must count as success.

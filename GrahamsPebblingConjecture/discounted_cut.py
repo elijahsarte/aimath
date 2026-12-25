@@ -85,13 +85,37 @@ def profile(graph):
 def best(graph, q):
     if q < 1 or len(graph) < 2:
         raise ValueError("need positive quota and at least two vertices")
-    k, c, free = max(profile(graph), key=lambda p: q*2**p[0]+len(p[2]))
-    board = [int(x in free) for x in range(len(graph))]
-    board[c] = q*2**k-1
-    return sum(board)+1, tuple(board)
+    n = len(graph)
+    # At k=1 every interior vertex is free. Visit distant sources first.
+    value, c, free = 2*q+n-2, 1, set(range(2, n))
+    sources = sorted(((levels(graph, x, set())[0], x) for x in range(1, n)),
+                     reverse=True)
+    for d, x in sources:
+        if d < 2 or q*2**d+n-2 <= value:
+            break
+        # C(1)=0, so C(k) >= (k-1) C(2). The resulting upper
+        # bound is convex, and its left endpoint is already covered.
+        second = threshold(graph, x, 2)
+        slope = n-2-len(second)
+        for k in range(d, 1, -1):
+            if q*2**k+n-2-(k-1)*slope <= value:
+                break
+            candidate = second if k == 2 else threshold(graph, x, k)
+            score = q*2**k+len(candidate)
+            if score > value:
+                value, c, free = score, x, candidate
+    board = [int(x in free) for x in range(n)]
+    board[c] = value-len(free)-1
+    return value, tuple(board)
 
 
 def check(graph):
+    from discounted_checks import certificates
+
+    for q in (1, 3):
+        exhaustive = set(certificates(graph, q))
+        result = best(graph, q)
+        assert result in exhaustive and result[0] == max(exhaustive)[0], (graph, q, result)
     tests = 0
     for c in range(1, len(graph)):
         options = sorted(set(range(1, len(graph))) - {c})
@@ -126,3 +150,14 @@ if __name__ == '__main__':
             assert sizes == [len(grid)-2*k-(leaves-1)*max(k-2, 0)
                              for k in range(1, rows+1)], (rows, leaves, sizes)
     print("32 path-star profiles passed")
+
+    # Broad layers make the tangent test decisive even at distance four.
+    for width in (2, 5, 9):
+        layer = [0] + [i for i in range(1, 4) for _ in range(width)] + [4]
+        graph = [[y for y, j in enumerate(layer) if abs(i-j) == 1] for i in layer]
+        scores = list(profile(graph))
+        for q in (1, 2, 5):
+            bound, board = best(graph, q)
+            assert bound == max(q*2**k+len(s) for k, _, s in scores)
+            assert sum(board)+1 == bound
+    print("9 layered optimizations passed")

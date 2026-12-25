@@ -1986,3 +1986,51 @@ profile are paper proofs. Run python -B discounted_cut.py to compare
 against subset enumeration on rooted digraphs of order four and
 connected simple graphs of order five, including infeasible thresholds,
 and check profiles through nine rows.
+
+### Fixed-source convexity and skipping thresholds
+
+Fix a nonroot source c at directed distance d from the root. For
+1 ≤ k ≤ d let C(k) be the minimum number of charged interior
+vertices. Interior here excludes both endpoints. A pricing assigns
+a natural level L and binary fee f to each vertex, with L(c)=0,
+L(root)=k and L(y) ≤ L(x)+f(x) on each arc. Interior zero fees
+give the singleton set. Conversely the capped shortest-path levels
+for any feasible singleton set and its complementary fees give a
+pricing. On a duplicate-free interior list of length N−2 this makes
+the optimum free count N−2−C(k).
+
+Take two pricings and add their levels pointwise to obtain A.
+Let B be A plus the sum of their fees. For each of floor and ceiling,
+round A/2 and B/2 the same way. Use the first result as the level
+and their difference as the fee. The fee is binary since B−A ≤ 2.
+Monotonicity of rounding preserves every arc inequality, and the
+two output fees sum to the input fees at each vertex. Applying this
+to optimizers at k−1 and k+1 gives two feasible pricings at k, so
+
+    2 C(k) ≤ C(k−1) + C(k+1).
+
+In Discounted.lean, Pricing.sound, complete and count give the set
+correspondence. Pricing.conserve and convex prove the rounding
+argument, and tangent gives the first-difference bound after
+shifting the index by one. No symmetry of the graph is needed.
+
+Since C(1)=0, the score at k is at most
+
+    U(k) = q 2^k + N−2 − (k−1) C(2).
+
+The optimizer in discounted_cut.py starts with the exact k=1 score.
+For each source with d ≥ 2 it can compute C(2) with one cut.
+Scanning downwards, if U(k) is at most the incumbent, the entire
+interval [1,k] can be discarded by convexity of U. This argument
+uses a separate slope for each source. It makes no convexity
+assumption about the minimum cost across sources. Ties can return
+a different maximizing board. The worst-case cut count stays at
+most that of the full profile since the second cut is reused.
+
+For example, take complete joins between successive layers of sizes
+1,5,5,5,1. From the far endpoint C(2)=5 by five internally disjoint
+paths and a matching layer separator. At quota one U(4)=16 is below
+the initial score 17, eliminating all remaining cuts for that source.
+The Python checks compare against subset enumeration at two quotas
+and full profiles on three widths at three quotas. The cut algorithm
+and pruning loop themselves remain outside the Lean formalization.

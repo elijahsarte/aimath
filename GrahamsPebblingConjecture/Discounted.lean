@@ -156,4 +156,120 @@ theorem weightDual {adj : Nat → Nat → Prop} {S : List Nat} {c r k : Nat} :
     rw [hr] at b
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp b
 
+
+/-- A binary departure charge may be shared by every outgoing edge. -/
+structure Pricing (adj : Nat → Nat → Prop) (c r k : Nat) where
+  level : Nat → Nat
+  fee : Nat → Nat
+  base : level c = 0
+  target : level r = k
+  binary : ∀ x, fee x ≤ 1
+  edge : ∀ x y, adj x y → level y ≤ level x + fee x
+
+namespace Pricing
+
+variable {adj : Nat → Nat → Prop} {c r i j : Nat}
+
+def cost (p : Pricing adj c r i) (xs : List Nat) := (xs.map p.fee).sum
+
+/-- Round both the level and the top of its allowed outgoing interval. -/
+def blend (p : Pricing adj c r i) (q : Pricing adj c r j)
+    (b : Nat) (hb : b ≤ 1) : Pricing adj c r ((i+j+b)/2) where
+  level x := (p.level x + q.level x + b)/2
+  fee x := (p.level x + q.level x + b + p.fee x + q.fee x)/2 -
+    (p.level x + q.level x + b)/2
+  base := by rw [p.base,q.base]; omega
+  target := by rw [p.target,q.target]
+  binary x := by
+    have := p.binary x
+    have := q.binary x
+    omega
+  edge x y e := by
+    have := p.edge x y e
+    have := q.edge x y e
+    omega
+
+theorem conserve (p : Pricing adj c r i) (q : Pricing adj c r j) (xs : List Nat) :
+    (blend p q 0 (by decide)).cost xs + (blend p q 1 (by decide)).cost xs =
+      p.cost xs + q.cost xs := by
+  induction xs with
+  | nil => simp [cost]
+  | cons x xs ih =>
+    simp only [cost,List.map_cons,List.sum_cons,blend] at *
+    omega
+
+def Optimal (p : Pricing adj c r i) (xs : List Nat) :=
+  ∀ q : Pricing adj c r i, p.cost xs ≤ q.cost xs
+
+/-- The minimum charge is discretely convex for each fixed source. -/
+theorem convex (p : Pricing adj c r i) (m : Pricing adj c r (i+1))
+    (q : Pricing adj c r (i+2)) (xs : List Nat) (opt : m.Optimal xs) :
+    2*m.cost xs ≤ p.cost xs + q.cost xs := by
+  have lower : ∀ k, k = i+1 → ∀ a : Pricing adj c r k, m.cost xs ≤ a.cost xs := by
+    rintro _ rfl
+    exact opt
+  rw [← conserve p q xs]
+  have := lower _ (by omega) (blend p q 0 (by decide))
+  have := lower _ (by omega) (blend p q 1 (by decide))
+  omega
+
+def free (p : Pricing adj c r i) (xs : List Nat) := xs.filter fun x => p.fee x == 0
+
+theorem count (p : Pricing adj c r i) (xs : List Nat) :
+    p.cost xs + (p.free xs).length = xs.length := by
+  induction xs with
+  | nil => simp [cost,free]
+  | cons x xs ih =>
+    have := p.binary x
+    simp only [free,cost,List.map_cons,List.sum_cons,List.filter_cons,List.length_cons,
+      beq_iff_eq] at *
+    split <;> first | omega | rw [List.length_cons]; omega
+
+theorem sound (p : Pricing adj c r i) (xs : List Nat) :
+    ∀ d, Walk adj (p.free xs) c r d → i ≤ d := by
+  apply levelDual.mpr
+  refine ⟨fun x => min (p.level x) i, by simp [p.base], by simp [p.target],
+    fun x => Nat.min_le_right _ _, ?_⟩
+  intro x y e
+  dsimp only
+  have := p.edge x y e
+  split
+  next h =>
+    simp [free] at h
+    omega
+  next =>
+    have := p.binary x
+    omega
+
+/-- Each feasible subset of the interior list is recovered exactly. -/
+theorem complete {xs S : List Nat} (sub : ∀ x ∈ S, x ∈ xs)
+    (floor : ∀ d, Walk adj S c r d → i ≤ d) :
+    ∃ p : Pricing adj c r i, ∀ x, x ∈ p.free xs ↔ x ∈ S := by
+  obtain ⟨l,hc,hr,_,edges⟩ := levelDual.mp floor
+  refine ⟨⟨l,fun x => if x ∈ S then 0 else 1,hc,hr,by intro x; split <;> decide,edges⟩, ?_⟩
+  intro x
+  simp [free]
+  grind
+
+/-- Extrapolate the first difference on any feasible prefix. -/
+theorem tangent (C : Nat → Nat) (n : Nat)
+    (cv : ∀ t, t+2 ≤ n → 2*C (t+1) ≤ C t + C (t+2)) :
+    n*C 1 ≤ C n + n*C 0 := by
+  suffices ∀ k, k ≤ n → k*C 1 ≤ C k + k*C 0 ∧
+      (k < n → C k + C 1 ≤ C (k+1) + C 0) from (this n (by omega)).1
+  intro k
+  induction k with
+  | zero => simp [Nat.add_comm]
+  | succ k ih =>
+    intro h
+    obtain ⟨a,b⟩ := ih (by omega)
+    have := b (by omega)
+    rw [Nat.succ_mul,Nat.succ_mul]
+    refine ⟨by omega, ?_⟩
+    intro hn
+    have hcv : 2*C (k+1) ≤ C k + C (k+1+1) := cv k hn
+    omega
+
+end Pricing
+
 end Pebbling.Token.Graph.Obstruction

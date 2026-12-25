@@ -847,6 +847,47 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def _check_pair_bound(cuts, knots, loss):
+    # Reflect the domain when the falling row has less unused length.
+    # Each row is (unused length, absolute slope, deficit at its wall).
+    rising, falling = [], []
+    for h, v in knots:
+        for a, b in cuts:
+            if b:
+                (rising if b > 0 else falling).append(
+                    (1-h, abs(b), v-a-min(0, b)))
+    worst = Q(0)
+    for left, right in product(rising, falling):
+        (s, A, u), (r, B, v) = sorted((left, right))
+        if not s:
+            continue
+        b = Q(B, A)
+        obstruction = (b*r*u+s*(v-B*r))/(b*r+s)
+        cap = A*b*s*(r-s)/((1+b)*(b*r+s))
+        assert obstruction <= cap
+        # g^5 = (5 sqrt(5)-11)/2. Compare without rounding.
+        assert (2*cap+11*A)**2 <= 125*A*A
+        worst = max(worst, obstruction)
+    assert worst == loss
+
+
+def _verify_sharp_anchor():
+    # At unused length q the rising cut reaches the other wall.
+    # At length one the two cuts cross strictly inside the domain.
+    z = Q(1, 2)
+    previous = 0
+    for _ in range(12):
+        q = z*z
+        expected = q*(1-z)/(1+z)
+        t = 1-expected/q
+        cuts = ((0, 1), (q+z, -z))
+        for rows, anchor in ((cuts, t), (((1, -1), (q, z)), 1-t)):
+            loss, span, _ = _anchor_loss(rows)
+            assert previous < loss == expected and span == (anchor, anchor)
+            _check_pair_bound(rows, _window_frontier(rows), loss)
+        previous, z = expected, 1/(1+z)
+
+
 def _check_anchor(cuts, knots):
     loss, span, proof = _anchor_loss(cuts)
     error, anchors, bound = _tracking_bound(cuts)
@@ -857,6 +898,7 @@ def _check_anchor(cuts, knots):
     assert anchors == (max([Q(0)] + [(x-error)/r for r, x in rows]),
                        min([Q(1)] + [(x+error)/r for r, x in rows]))
     assert 0 <= error <= 1 and (1-error)**2 >= 4*error
+    _check_pair_bound(cuts, knots, loss)
     assert loss <= bound
     for t in anchors:
         for h, v in knots:
@@ -1120,6 +1162,7 @@ def verify_intervals():
 
 
 def verify():
+    _verify_sharp_anchor()
     # Nested starts min(1-h,q). Approach sqrt(2)-1 rationally.
     q = Q(1, 2)
     previous = 0

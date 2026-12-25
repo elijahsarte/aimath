@@ -3195,3 +3195,100 @@ theorem tracking_exists {I : Type} (r x l : I → F) (C : F) (hc : 0 ≤ C)
     intro j
     exact tracking_pivot _ _ _ _ pos eq _ _ (pair i j)
 end Goodman.MomentGap
+
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Normalize the rising slope to one. The falling cut is c+b(r-x)
+at unused length r. The two heights need only be feasible. -/
+theorem anchor_pair_bound (a b c s r y x u v : F)
+    (hb : 0 ≤ b) (hs : 0 ≤ s) (hr : s ≤ r) (hy : y ≤ s)
+    (ul : u ≤ a+y) (ur : u ≤ c+b*(s-y))
+    (vl : v ≤ a+x) (vr : v ≤ c+b*(r-x)) :
+    (1+b)*(b*r*(u-a)+s*(v-c-b*r)) ≤ b*s*(r-s) := by
+  have mul := fun {m n : F} (hm : 0 ≤ m) (hn : 0 ≤ n) =>
+    OrderedRing.mul_nonneg hm hn
+  have d : 0 ≤ r-s := by grind
+  have bs := mul hb hs
+  have br := mul hb (show 0 ≤ r by grind)
+  have k : 0 ≤ b*(r-s)+b*(b*r) := by
+    have := mul hb d
+    have := mul hb br
+    grind
+  have h₁ := mul k (show 0 ≤ a+y-u by grind)
+  have h₂ := mul bs (show 0 ≤ c+b*(s-y)-u by grind)
+  have h₃ := mul bs (show 0 ≤ a+x-v by grind)
+  have h₄ := mul hs (show 0 ≤ c+b*(r-x)-v by grind)
+  have h₅ := mul (mul (mul hb (show 0 ≤ 1+b by grind)) d) (show 0 ≤ s-y by grind)
+  grind
+
+private theorem square_nn (z : F) : 0 ≤ z*z := by
+  by_cases h : 0 ≤ z
+  · exact OrderedRing.mul_nonneg h h
+  exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos (by grind) (by grind)
+
+/-- q = z² is the ratio of unused lengths. g is the positive
+solution of g²+g=1. Equality occurs at b=z=g. -/
+theorem anchor_uniform_bound (b z g : F) (hb : 0 ≤ b) (hz : 0 ≤ z)
+    (hg : 1 ≤ 2*g) (gold : g*g+g = 1) :
+    b*z^2*(1-z^2) ≤ (1+b)*(b+z^2)*g^5 := by
+  have poly : z^2*(1-z) ≤ (1+z)*g^5 := by
+    have e : g^5 = 5*g-3 := by grind
+    rw [e]
+    have id : (z-g)*(z-g)*(z+2*g-1) = (1+z)*(5*g-3)-z^2*(1-z) := by grind
+    have := OrderedRing.mul_nonneg (square_nn (z-g)) (show 0 ≤ z+2*g-1 by grind)
+    grind
+  have pos : 0 ≤ g := by grind
+  have gg := OrderedRing.mul_nonneg pos pos
+  have p : 0 ≤ g^5 := by
+    have := OrderedRing.mul_nonneg (OrderedRing.mul_nonneg gg gg) pos
+    grind
+  have := OrderedRing.mul_nonneg (square_nn (b-z)) p
+  have := OrderedRing.mul_nonneg (OrderedRing.mul_nonneg hb (show 0 ≤ 1+z by grind))
+    (show 0 ≤ (1+z)*g^5-z^2*(1-z) by grind)
+  grind
+
+/-- For cuts x and q+b(r-x), a single anchor covers every feasible
+height up to loss E. The two equations encode ties at r=q and r=1. -/
+theorem tent_anchor (q b t E r x v : F)
+    (hb : 0 ≤ b) (hr : r ≤ 1) (hx : x ≤ r)
+    (hl : v ≤ x) (hu : v ≤ q+b*(r-x))
+    (ht : t ≤ 1) (speed : b ≤ (1+b)*t)
+    (small : E = q*(1-t))
+    (large : (1+b)*(E+q+b*(1-t)) = q+b) :
+    v-E ≤ r*t ∧ v-E ≤ q+b*(r-r*t) := by
+  have := OrderedRing.mul_nonneg hb (show 0 ≤ x-v by grind)
+  have rate : 0 ≤ (1+b)*t-b := by grind
+  constructor
+  · by_cases h : r ≤ q
+    · have := OrderedRing.mul_nonneg (show 0 ≤ q-r by grind) (show 0 ≤ 1-t by grind)
+      grind
+    have := OrderedRing.mul_nonneg rate (show 0 ≤ r-q by grind)
+    by_cases bad : r*t < v-E
+    · have := OrderedRing.mul_nonneg hb (show 0 ≤ v-E-r*t by grind)
+      have := congrArg (fun z => b*z) small
+      grind
+    grind
+  have := OrderedRing.mul_nonneg (OrderedRing.mul_nonneg hb rate) (show 0 ≤ 1-r by grind)
+  by_cases bad : q+b*(r-r*t) < v-E
+  · have := OrderedRing.mul_nonneg hb (show 0 ≤ v-E-(q+b*(r-r*t)) by grind)
+    grind
+  grind
+
+/-- The same two ties force every competing anchor with no greater
+loss to coincide with t and pay E. -/
+theorem tent_unique (q b t E u D : F) (hq : 0 < q) (hb : 0 < b)
+    (le : D ≤ E) (small : q*(1-u) ≤ D) (tight : q*(1-t) = E)
+    (large : E+b*(u-t) ≤ D) : u = t ∧ D = E := by
+  by_cases h : u < t
+  · have := OrderedRing.mul_pos hq (show 0 < t-u by grind)
+    grind
+  by_cases k : t < u
+  · have := OrderedRing.mul_pos hb (show 0 < u-t by grind)
+    grind
+  grind
+
+end Goodman.MomentGap

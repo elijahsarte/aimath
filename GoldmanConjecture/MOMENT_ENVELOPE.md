@@ -2259,3 +2259,70 @@ lines per knot, using O(K log(K+1)) rational operations and O(K) space
 after the window sweep. It returns E, the full optimal anchor interval
 for tracking, and L E. Use attack_quota_anchor for exact margin loss.
 The tests compare both solvers and check the pair formula independently.
+
+## Sharp margin loss for affine cuts
+
+For any finite nonempty family of affine cuts with absolute slopes at
+most L, the optimal constant anchor loses at most
+
+    L g^5 = L (5 sqrt(5)-11)/2,    g = (sqrt(5)-1)/2.
+
+This improves the displacement estimate for margin loss. It is sharp
+over affine families. Realizability of the extremal cuts by the
+original quota data is a separate question.
+
+Write V(r) here for the adaptive height at width 1-r. At a proposed
+loss D >= 0 every rising cut gives a lower bound on t and every
+falling cut an upper bound. Each individually meets [0,1] by adaptive
+feasibility. Flat cuts and r=0 impose no restriction. Thus it suffices
+to compare each rising bound with each falling bound at the frontier
+knots, since the signed excess interpolates between knots.
+
+Reflect the domain if necessary so the rising bound has the smaller
+unused length s <= r. Divide heights and slopes by the rising slope
+A > 0. Write the two normalized cuts at unused length r and start x
+as a+x and c+b(r-x), with b > 0. Put u=V(s)/A and v=V(r)/A.
+The two anchor constraints are compatible exactly when
+
+    D/A >= [br(u-a) + s(v-c-br)] / (br+s).
+
+The crucial extra information is that both cuts constrain both
+adaptive heights. At the shorter unused length let y be an optimal
+start. Then u <= a+y and u <= c+b(s-y), with y <= s. At the longer
+length eliminate x to get (1+b)v <= ba+c+br. Consequently
+
+    (1+b)[br(u-a)+s(v-c-br)]
+      <= b[(1+b)r-s](u-a) + bs(u-c) - b^2 rs
+      <= b(1+b)(r-s)y + b^2 s(s-r)
+      <= bs(r-s).
+
+Set z = sqrt(s/r). The required normalized loss is therefore at most
+
+    r b z^2(1-z^2)/[(1+b)(b+z^2)] <= r z^2(1-z)/(1+z) <= g^5.
+
+The first step uses (1+b)(b+z^2)-b(1+z)^2 = (b-z)^2. The second
+uses (1+z)g^5-z^2(1-z) = (z-g)^2(z+2g-1). Since A <= L, taking
+the largest obstruction over all pairs proves the claim.
+
+### Extremal family
+
+For 0 < z < 1 take q=z^2 and the two original cuts at position p
+to be p and q+z(1-p). The adaptive start is r up to r=q, then
+(q+zr)/(1+z), obtained by equating the cuts. The height equals the
+start. At r=q and r=1 the respective losses are at least
+
+    q(1-t),     (q+z)/(1+z) - q - z(1-t).
+
+These meet at t=2z/(1+z) with loss E=q(1-z)/(1+z). Both signed
+losses interpolate on each side of q and at r=0 the worst loss is
+zero. Thus this anchor attains E and the opposing slopes force
+uniqueness. Taking z=g gives equality in the universal bound.
+
+Lean proves the pair estimate in anchor_pair_bound and the polynomial
+optimization in anchor_uniform_bound. For the example, tent_anchor
+bounds every feasible height and tent_unique proves rigidity from
+the two endpoint constraints. Reflection, normalization and the
+assembly of these results are given above. Run python -B minimax_regret.py
+to compare the pair formula against the envelope solver, check the
+algebraic constant by squaring, and approach equality from rational
+z values iterating z -> 1/(1+z) in both orientations.

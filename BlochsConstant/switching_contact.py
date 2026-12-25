@@ -155,7 +155,7 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
 
 
 def _bracket_cap(v, e, t, p):
-    """Two fixed-right secants followed by vertexLeftHalley."""
+    """Return paired Halley/Newton samples and a height allowance."""
     z = 2*v*p+3*p*p-e
     assert v > 0 and 0 <= t <= p and e >= 2*v*t+3*t*t and z >= 0
     u = p-z/(2*v+3*(p+t))
@@ -172,7 +172,14 @@ def _bracket_cap(v, e, t, p):
     y = w+2*k*final/K
     tail = 9*final**3/K**2
     assert w <= y <= p and e-2*v*y-3*y*y == tail
-    return y, min(z*z/(4*(v+y+2*p)), tail**2/(4*(v+3*y)))
+    # vertexPairedCap: Newton crosses the root by at most a quadratic defect.
+    d = tail/(2*(v+3*y))
+    q = min(p, y+d)
+    defect = 2*v*q+3*q*q-e
+    assert y <= q <= p and 0 <= defect <= 3*d*d
+    # Retain the old caps for wide brackets. The caller samples p as well.
+    return y, q, min(z*z/(4*(v+y+2*p)), tail**2/(4*(v+3*y)),
+                     9*d**4/(4*(v+y+2*q)))
 
 
 def _sample_peak(l, r, rate, depth):
@@ -270,8 +277,9 @@ def _sample_peak(l, r, rate, depth):
                 corrected = probe+h*refined
                 assert C*defect == -h*slope(corrected)
                 best = max(best, corrected, key=value)
-            left_sample, allowance = _bracket_cap(v, E/C, offset, refined)
-            best = max(best, probe+h*left_sample, key=value)
+            left_sample, right_sample, allowance = _bracket_cap(v, E/C, offset, refined)
+            best = max(best, probe+h*left_sample,
+                       probe+h*right_sample, key=value)
             error = C*allowance
             assert precision*D*factor**2*error <= gain
             vertex_cap = min(vertex_cap, value(best)+error)
@@ -476,9 +484,9 @@ if __name__ == "__main__":
             return (v+y)*(e-y*y)
         for t in (Q(0), root/2, root-Q(1, 2**20), root):
             for p in (root, root+Q(1, 2**80), 2*root, 10*root):
-                u, allowance = _bracket_cap(v, e, t, p)
-                assert t <= u <= root
-                assert peak_at(root) <= max(peak_at(u), peak_at(p))+allowance
+                u, q, allowance = _bracket_cap(v, e, t, p)
+                assert t <= u <= root <= q <= p
+                assert peak_at(root) <= max(peak_at(u), peak_at(q))+allowance
                 assert allowance == 0 if t == root else allowance >= 0
                 old = (2*v*p+3*p*p-e)**2/(4*(v+2*p))
                 assert allowance < old or p == root and allowance == old == 0
@@ -494,7 +502,10 @@ if __name__ == "__main__":
                     assert allowance < double
                     if v == Q(1, 4) and t == root-Q(1, 2**20) and p == root+Q(1, 2**80):
                         assert previous > 10**47*double
-                        assert double > 10**200*allowance
+                        halley = min(z*z/(4*(v+u+2*p)),
+                                     (e-2*v*u-3*u*u)**2/(4*(v+3*u)))
+                        assert double > 10**200*halley
+                        assert halley > 10**300*allowance > 0
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

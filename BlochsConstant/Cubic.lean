@@ -1582,6 +1582,40 @@ theorem vertexBracketCap (v e x t p H : Rat)
   unfold B r at cap
   grind
 
+
+/-- Newton from the lower witness supplies an upper witness. Clipping
+to the previous right endpoint preserves both the sign and defect bound. -/
+theorem vertexPairedCap (v e y p d q x H : Rat)
+    (hv : 0 < v) (hy : 0 ≤ y) (hp : y ≤ p) (hx : 0 ≤ x)
+    (left : 0 ≤ e-2*v*y-3*y^2) (right : e ≤ 2*v*p+3*p^2)
+    (step : 2*(v+3*y)*d = e-2*v*y-3*y^2)
+    (clip : q = min p (y+d))
+    (base : (v+y)*(e-y^2) ≤ H) (trial : (v+q)*(e-q^2) ≤ H) :
+    y ≤ q ∧ q ≤ p ∧ e ≤ 2*v*q+3*q^2 ∧
+      4*(v+y+2*q)*(x*(e-(x-v)^2)-H) ≤ 9*d^4 := by
+  have hd : 0 ≤ d := by
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos (show 0 < 2*(v+3*y) by grind) (show 0 < -d by grind)
+    grind
+  have bounds : y ≤ q ∧ q ≤ p ∧ q ≤ y+d ∧ (q = p ∨ q = y+d) := by
+    rw [clip]
+    cases (Rat.le_total : p ≤ y+d ∨ y+d ≤ p) with
+    | inl h => simp [Min.min, h]; grind
+    | inr h => simp [Min.min]; split <;> grind
+  have upper : e ≤ 2*v*q+3*q^2 := by
+    have := Rat.mul_nonneg hd hd
+    rcases bounds.2.2.2 with h | h <;> rw [h] <;> grind
+  have small : 2*v*q+3*q^2-e ≤ 3*d^2 := by
+    have := Rat.mul_nonneg (show 0 ≤ y+d-q by grind)
+      (show 0 ≤ 2*v+3*(y+d+q) by grind)
+    grind
+  refine ⟨bounds.1, bounds.2.1, upper, ?_⟩
+  have cap := vertexBracketCap v e x y q H hv hx hy bounds.1 left base trial
+  have := Rat.mul_nonneg (show 0 ≤ 3*d^2-(2*v*q+3*q^2-e) by grind)
+    (show 0 ≤ 3*d^2+(2*v*q+3*q^2-e) by grind)
+  grind
+
 /-- One rational refinement of the left witness from a right deficit.
 The secant through t,p crosses zero on the left of the true root. -/
 theorem vertexSecantLeft (v e t p u : Rat)

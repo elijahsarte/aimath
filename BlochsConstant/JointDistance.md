@@ -1647,3 +1647,33 @@ H is the maximum of the samples. For fixed v > 0 the left allowance
 is O(z¹²(p−t)⁶) by the two-secant estimate and K ≥ 4v².
 On the narrow rational example above, the regression checks a further
 factor exceeding 10²⁰⁰ in the local allowance alone.
+
+### Recovering an upper witness from the Halley residual
+
+Let T = R(y) and a = v+3y. Use the same residual to form
+
+    d = T/(2a),    q = min(p,y+d).
+
+The identity R(y+h) = T−2ah−3h² gives R(y+d) = −3d².
+Since R decreases on the nonnegative axis and R(p) ≤ 0, we have
+y ≤ q ≤ p and 0 ≤ −R(q) ≤ 3d². In particular the new interval
+has width at most d, even if the old right endpoint was far away.
+For a stationary point b in this interval the overshoot satisfies
+
+    0 ≤ q−b ≤ 3d²/(2v+3(q+b)).
+
+Apply vertexBracketCap to y,q. The Lean theorem vertexPairedCap
+proves that the larger of their two sampled heights plus
+
+    9d⁴/(4(v+y+2q))
+
+bounds the height at every nonnegative argument. The code also keeps
+the two earlier allowances. Their sample requirements remain valid
+because F(v+q)−F(v+p) = (p−q)(−R(q)+(p−q)(v+2q+p)) ≥ 0.
+
+The ratio of this allowance to the Halley left allowance for T > 0 is
+9T²/(16a³(v+y+2q)), at most (3T/(4a²))². Thus for fixed v > 0
+the new allowance is O(z²⁴(p−t)¹²). Keeping the minimum matters when
+T is large compared with a². The narrow bracket regression compares
+the allowances directly and checks a further factor above 10³⁰⁰.
+This estimate applies only to the local cubic maximization.

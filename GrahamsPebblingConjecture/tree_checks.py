@@ -115,6 +115,57 @@ def gain_extrema(fibers, parents, delta):
     return minimum, (high, last_zero)
 
 
+def gain_count(fibers, parents, stop, delta, target):
+    """Count 0 <= m < stop with G(m+delta)-G(m) >= target."""
+    if min(stop, delta, target) < 0:
+        raise ValueError("nonnegative range, increment and target required")
+    lines = _mixed_lines(fibers, parents)[0]
+    if not target or not stop:
+        return stop
+    # First integer budget of each active line, including ties on the right.
+    hull = []
+    for a, b, _ in sorted(lines):
+        while hull:
+            start, c, e = hull[-1]
+            cross = (e - b + a - c - 1) // (a - c)
+            if cross > start:
+                break
+            hull.pop()
+        hull.append((cross if hull else 0, a, b))
+
+    def prefix(end):
+        """Sum C(k)+1 over k < end."""
+        total = 0
+        for start, a, b in reversed(hull):
+            if start < end:
+                total += (end-start) * (a*(start+end-1) + 2*(b+1)) // 2
+                end = start
+        return total
+
+    def inverse(m):
+        return max(0, min((m-b+a-1)//a for _, a, b in hull))
+
+    last = inverse(stop-1)
+
+    def total(r, length):
+        # Positive excess forms a prefix by discrete convexity.
+        lo, hi = 0, length
+        while lo < hi:
+            k = (lo+hi)//2
+            if min(stop, _best(lines, k)[0]+1) + delta > _best(lines, k+r)[0]+1:
+                lo = k+1
+            else:
+                hi = k
+        end = lo
+        cut = min(end, last)
+        upper = prefix(cut) + (end-cut)*stop
+        first = min(end, max(0, inverse(delta)-r))
+        lower = prefix(end+r) - prefix(first+r) - (end-first)*delta
+        return upper - lower
+
+    return total(target-1, last+1) - total(target, last)
+
+
 def mixed_certificate(fibers, parents, quota):
     """Optimize arbitrary (widths, source_width) fibers without iterating to quota."""
     if quota < 1:
@@ -244,6 +295,10 @@ def check_inverse_tail():
             assert max(failures, default=-1) + 1 == start
             for delta in range(2 * period + 1):
                 gains = [b - a for a, b in zip(table, table[delta:])]
+                for stop in (len(gains), len(gains)//2):
+                    for target in range(max(gains)+2):
+                        expected = sum(g >= target for g in gains[:stop])
+                        assert gain_count(fibers, parents, stop, delta, target) == expected
                 lower, upper = gain_extrema(fibers, parents, delta)
                 assert gains[lower[1]] == lower[0] == min(gains)
                 assert gains[upper[1]] == upper[0] == max(gains)
@@ -346,6 +401,9 @@ def check():
 
 
 if __name__ == "__main__":
+    huge = 10**100
+    # Single source of width one has G(m) = floor(m/2).
+    assert gain_count([((), 1)], (), huge, huge+1, huge//2+1) == huge//2
     check_inverse_tail()
     check_roots()
     check()

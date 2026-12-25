@@ -1836,3 +1836,81 @@ theorem gain_min_attained (t : T) (K d q : Nat)
   · exact ⟨_, (stable_gain t K d q tail lo hi).trans (by omega)⟩
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Number of starting masses below n satisfying p. -/
+noncomputable def tally (p : Nat → Prop) : Nat → Nat := by
+  classical
+  exact Nat.rec 0 (fun m a => a + if p m then 1 else 0)
+
+open Classical in
+theorem tally_succ (p : Nat → Prop) (n : Nat) :
+    tally p (n+1) = tally p n + (if p n then 1 else 0) := rfl
+
+def excess (t : T) (n d k r : Nat) :=
+  min n (cost t k + 1) - (cost t (k+r) + 1 - d)
+
+theorem excess_count (t : T) (n d k r : Nat) :
+    tally (fun m => guarantee t m ≤ k ∧ k+r < guarantee t (m+d)) n =
+      excess t n d k r := by
+  classical
+  induction n with
+  | zero => simp [excess]; rfl
+  | succ n ih =>
+    rw [tally_succ, ih]
+    unfold excess
+    have := guarantee_le t n k
+    have := guarantee_le t (n+d) (k+r)
+    split <;> omega
+
+def totalExcess (t : T) (n d r : Nat) : Nat → Nat
+  | 0 => 0
+  | k+1 => totalExcess t n d r k + excess t n d k r
+
+theorem gain_tally (t : T) (n d r K : Nat) :
+    tally (fun m => guarantee t m < K ∧
+      guarantee t m + r < guarantee t (m+d)) n +
+      totalExcess t n d (r+1) (K-1) = totalExcess t n d r K := by
+  classical
+  induction K with
+  | zero =>
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      simp only [totalExcess, Nat.zero_sub, Nat.add_zero] at *
+      rw [tally_succ, ih]
+      simp
+  | succ k ih =>
+    have step :
+        tally (fun m => guarantee t m < k+1 ∧
+          guarantee t m + r < guarantee t (m+d)) n +
+        tally (fun m => guarantee t m < k ∧ k+r < guarantee t (m+d)) n =
+        tally (fun m => guarantee t m < k ∧
+          guarantee t m + r < guarantee t (m+d)) n + excess t n d k r := by
+      rw [← excess_count]
+      clear ih
+      induction n with
+      | zero => rfl
+      | succ n h =>
+        simp only [tally_succ]
+        repeat' first | omega | split
+    rw [Nat.add_sub_cancel, totalExcess]
+    cases k with
+    | zero =>
+      have z : tally (fun m => guarantee t m < 0 ∧ 0+r < guarantee t (m+d)) n = 0 := by
+        clear ih step
+        induction n with
+        | zero => rfl
+        | succ n h =>
+          rw [tally_succ, h]
+          simp
+      simp only [totalExcess, Nat.zero_sub] at *
+      omega
+    | succ j =>
+      simp only [Nat.succ_sub_one] at ih
+      rw [totalExcess, ← excess_count t n d j (r+1)]
+      simp only [Nat.lt_succ_iff, Nat.succ_add, Nat.add_succ, Nat.add_zero] at step ih ⊢
+      omega
+
+end Pebbling.Layer.Mixed

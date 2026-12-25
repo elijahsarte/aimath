@@ -641,3 +641,42 @@ In the two-fiber example, adding eight can give zero gain from
 mass zero or two from mass 24. The tests compare both witnesses
 and bounds with forward threshold tables through two periods of
 increments, including d = 0.
+
+## Counting gains over a finite mass range
+
+For N > 0, count starting masses 0 <= m < N with gain at least
+r+1 after adding d. Put K = G(N-1)+1 and define
+
+    E(k,r) = max(0, min(N,C(k)+1) - max(0,C(k+r)+1-d)).
+    A(K,r) = sum over 0 <= k < K of E(k,r).
+
+The answer is A(K,r) - A(K-1,r+1). Mixed.excess_count identifies
+E with the number of m satisfying G(m) <= k and G(m+d) > k+r.
+Indeed the first test imposes the exclusive upper endpoint, the
+second the inclusive lower endpoint. In the kth summand remove
+those with G(m) < k by subtracting E(k-1,r+1) when k > 0.
+The shifted test on G(m+d) stays identical. Each surviving mass
+now occurs exactly once, at k = G(m). Mixed.gain_tally proves
+the identity for any K with the extra restriction G(m) < K.
+Our choice includes every m by guarantee_le and monotonicity.
+
+In tree_checks.gain_count, positive E requires precisely
+
+    C(k+r) - C(k) < d    and    C(k+r)+1 < N+d.
+
+Both left sides are nondecreasing by interval_compare and mono.
+Binary search finds the prefix satisfying both. On this prefix
+the upper endpoint saturates at N starting at G(N-1), and the
+lower endpoint becomes positive when k+r reaches G(d).
+Thus a constant number of sums of C over integer intervals suffices.
+The implementation builds the upper envelope in increasing slope
+order, popping lines whose integer interval becomes empty, then
+sums each active line by arithmetic progression. For L root lines
+after construction, this takes O(L log(L+1) + L log(K+1))
+arithmetic operations, independent of the number of masses scanned
+by a direct enumeration. Lean proves the counting identity. The
+envelope evaluation and search are tested in Python.
+
+For the two-fiber example with N = 50 and d = 8 the counts for
+targets 0 through 3 are 50, 33, 14, 0. Taking adjacent differences
+gives 17 masses with no gain, 19 with gain one and 14 with gain two.

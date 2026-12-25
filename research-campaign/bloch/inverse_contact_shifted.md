@@ -10,14 +10,14 @@ these rational upper bounds for the same functional.
 
 | Angle t | d | Upper bound P |
 |---:|---:|---:|
-| .076962 | 77 | 22.2962 |
-| .080956 | 81 | 22.1416 |
-| .084949 | 85 | 21.9839 |
-| .088941 | 89 | 21.8077 |
-| .092933 | 93 | 21.6421 |
-| .096924 | 97 | 21.5196 |
-| .100914 | 101 | 21.4067 |
-| .104904 | 105 | 21.2286 |
+| .076962 | 77 | 22.291226949401 |
+| .080956 | 81 | 22.136639620133 |
+| .084949 | 85 | 21.978963993021 |
+| .088941 | 89 | 21.802711570550 |
+| .092933 | 93 | 21.637112079031 |
+| .096924 | 97 | 21.514634207421 |
+| .100914 | 101 | 21.401740214290 |
+| .104904 | 105 | 21.223675273504 |
 
 Each row contains 42 complex supports and the four
 multipliers, at scale 10⁹. The numerical search only gave
@@ -25,11 +25,15 @@ proposals. The weighted residuals, support costs, tail,
 interpolation errors and maximum price tests use rational
 arithmetic as in inverse_contact_coupled.py.
 
+Each bound is (floor(10^12 P) + 1) / 10^12 for the rational
+result P returned by support. At .45275248 this reduces the
+coupled leaf count from 1534 to 1047.
+
 Run python3 -B inverse_contact_shifted.py for reconstruction.
 The exact eastern component on the previously validated input
 recomputed eight prices, transferred and joint prices and the
-partition at .45275247. This uses 46 ordinary, 23 midpoint, 34 earlier
-integrated, three second-arc and 732 coupled leaves. At .4527525
-a box survives near (.3899673,.9918606). The global .45275247
+partition at .45275248. This uses 46 ordinary, 21 midpoint, 34 earlier
+integrated, three second-arc and 1047 coupled leaves. At .4527525
+a depth-42 box survives near (.389829,.991857). The global .45275248
 comparison retains the assumptions and earlier western,
 interior, shifted and Hermite tests. No Lean promotion.

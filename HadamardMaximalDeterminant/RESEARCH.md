@@ -1550,6 +1550,52 @@ score could still be a square. Exhaustive comparison reproduces the
 same ordered list of 21,062 above-record descriptions and maximum
 502166381835937500. These are determinant candidates only.
 
+## Optimizing balanced counts by quotient intervals
+
+For a free partition of n > 0, let k be its balanced part count,
+q = floor(n/k), and r = n-qk. The preceding exchange argument lets us
+restrict to these partitions even when S or C is negative. Write
+F(k) = S A(k) - C B(k). With D = (q+5)(q+6) and d = q(q+1),
+
+    A(k) = 5^(n-k) (q+5)^(k-r) (q+6)^r,
+    R(k) = D B(k)/A(k) = (k-r)q(q+6) + r(q+1)(q+5) = dk + 5n.
+
+While q stays fixed, incrementing k replaces q blocks of size q+1
+by q+1 blocks of size q. Thus A grows by U/V with U = (q+5)^(q+1)
+and V = 5(q+6)^q. Bernoulli gives 6(q+6)^q <= (q+6)(q+5)^q,
+so U > V for q positive. Clearing denominators gives
+
+    VD (F(k+1)-F(k)) = A(k) (I - T k),
+    I = (U-V)(DS-5nC) - UCd,       T = (U-V)Cd.
+
+For C positive the first maximizer in the interval is ceil(I/T)
+clipped to its endpoints. Equality gives a tie with the next count
+if it lies in the interval. For C nonpositive the difference sign
+can only change from negative to positive, so test both endpoints.
+No comparison across a quotient change uses this formula. Starting
+at k = 1, end each interval at floor(n/q) and resume one count later.
+There are at most twice floor(sqrt(n)) intervals since either k or q
+is at most floor(sqrt(n)). This bounds score evaluations, ignoring
+the bit cost of large integer powers.
+
+QuotientRuns.lean proves the power bound, ratio inequality, response
+identity, scaled difference and margin drift, and the interval maximum
+from the two adjacent sign tests. The partition reduction, substitution
+of the product formulas and nonpositive-cost endpoint argument remain
+paper steps. Run inside this directory with
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/QuotientRuns.lean
+    python -B tests/quotient_runs.py
+
+The script compares scores and least maximizing counts with all partitions
+for n = 0 through 23, S = -10 through 20 and C = -3 through 3. It checks
+9,202 within-interval steps through n = 151 at the exact tie and unit
+perturbations of S. At n = 10000 and (S,C) = (4,1), 199 candidates
+suffice. Four parts win, independently checked by direct comparison
+through four and B/A >= 10000/2005 > 4 for every balanced count above
+four. This optimizes the unrestricted score only. Retain the full
+threshold scan when looking for smaller square values.
+
 ## Positive forest maxima reduce to clique partitions through order 23
 
 For each size n and exact flower count k retain the lower convex chain

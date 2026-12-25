@@ -13,6 +13,12 @@ def _stationary(b, c, d, l, r, depth):
         return j, j
     # Normalize before rounding to preserve positive scale invariance.
     D = (c*c-3*d*b)/(3*d)**2
+    # A rational root need not lie on any dyadic grid.
+    p, q = isqrt(D.numerator), isqrt(D.denominator)
+    if p*p == D.numerator and q*q == D.denominator:
+        j = -c/(3*d) + Q(-p if d > 0 else p, q)
+        assert l <= j <= r
+        return j, j
     scale = 2**depth
     n = isqrt((D*scale**2) // 1)
     step = Q(-1 if d > 0 else 1, scale)
@@ -46,6 +52,12 @@ def _sample_peak(l, r, rate, depth):
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
+            # discriminantCap certifies the whole concave piece at once.
+            if d:
+                D = c*c-3*d*b
+                H = 27*d*d*(value(best)-a)-2*c**3+9*d*b*c
+                if H >= 0 and H*H >= 4*D**3:
+                    continue
             u, v = _stationary(b, c, d, left, right, depth)
             p, q = slope(u), slope(v)
             assert p >= 0 >= q
@@ -218,8 +230,7 @@ if __name__ == "__main__":
         exact = (b-1+d/9)/3
         for depth in (0, 8, 48):
             lo, hi = _peak(Q(0), Q(1), lambda j: b-3*j+d*j*j, depth)
-            assert lo <= exact <= hi
-            assert hi-lo <= Q(3, 4**depth)
+            assert lo == exact == hi
     # Irrational peak at 1/sqrt(3), K >= 1 for depth >= 2.
     for depth in (2, 8, 24, 48):
         lo, hi = _peak(Q(0), Q(1), lambda j: 1-j*j, depth)
@@ -227,6 +238,15 @@ if __name__ == "__main__":
         assert hi-lo <= Q(3**14, 2**(30+16*depth))
     # Two stationary points, with a convex piece after the local peak.
     assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
+    # Break the tie by less than the coarse stationary enclosure can resolve.
+    eps = Q(1, 10**80)
+    for tilt in (eps, -eps):
+        lo, hi, witness = _sample_peak(
+            Q(0), Q(1), lambda j: 9+tilt-24*j+16*j*j, 0)
+        if tilt > 0:
+            assert lo == hi == 1+tilt and witness == 1
+        else:
+            assert hi >= 1+tilt/4 > 1+tilt
 
     for i, (angle, _) in enumerate(GRID[:-1]):
         _, lo, hi = switching_contact(i, refine=False)

@@ -1062,3 +1062,37 @@ therefore tests width ≤ 3¹⁴ / 2^(30+16k) and strict containment
 of the irrational maximum. The order is for fixed nondegenerate
 curvature. Rational numerator and denominator sizes grow with each
 step, so further iterations would need a separate cost assessment.
+
+## Exact peak decisions before rounding
+
+For P(t) = a+bt+ct²+dt³ with d ≠ 0, put D = c²−3db and
+z = −(c+3dt). On the concave piece z ≥ 0. For a proposed ceiling U set
+
+    H = 27d²(U−a) − 2c³ + 9dbc.
+    27d²(U−P(t)) = H − (3Dz−z³).
+
+When the descending stationary point is interior, D > 0 and z there
+equals √D. The ceiling therefore needs H ≥ 0 and H² ≥ 4D³. These
+conditions suffice over the entire concave piece. Indeed, if 3D ≤ z²
+the depressed cubic is nonpositive. Otherwise use
+
+    4D³ − (3Dz−z³)² = (D−z²)²(4D−z²) ≥ 0.
+
+The sign check on H is essential before comparing squares. The Lean
+proofs depressedCap and discriminantCap establish sufficiency over
+the rationals without adjoining √D. In _sample_peak the ceiling is
+an attained cut value, so a passing test closes the gap immediately.
+The convex piece is already covered by its endpoints.
+
+If the test fails, _stationary checks the reduced numerator and
+denominator of D/(3d)² for perfect squares before dyadic rounding.
+In the square case the descending root is −c/(3d) minus the signed
+square root of this ratio, with sign given by d. A singleton bracket
+then yields the exact peak even at depth zero.
+
+For P(t) = t(3−4t)² the peaks at 1/4 and 1 tie. Adding εt for
+ε > 0 favors 1 since every other point gains less. For ε < 0 the
+old interior witness already beats 1. The regression uses both signs
+at magnitude 10⁻⁸⁰ to exercise the comparison independently of the
+bracket resolution. These decisions concern the inner maximization
+only and leave the outer minimax error estimate unchanged.

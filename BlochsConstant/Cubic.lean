@@ -2853,3 +2853,39 @@ theorem belowWinner100914 (x y : Rat)
   grind
 
 end BlochFresh
+
+namespace BlochFresh
+
+/-- A signed square test for the depressed cubic on its concave side. -/
+theorem depressedCap (D z H : Rat) (hz : 0 ≤ z) (hh : 0 ≤ H)
+    (test : 4*D^3 ≤ H^2) : 3*D*z-z^3 ≤ H := by
+  by_cases h : 3*D-z^2 ≤ 0
+  · have := Rat.mul_nonneg hz (show 0 ≤ -(3*D-z^2) by grind)
+    grind
+  have hd : 0 ≤ 4*D-z^2 := by
+    have := diffSq z 0
+    grind
+  have gap := Rat.mul_nonneg (diffSq D (z^2)) hd
+  have sq : (3*D*z-z^3)^2 ≤ H^2 := by grind
+  apply Classical.byContradiction
+  intro bad
+  have pos := Rat.mul_pos (show 0 < (3*D*z-z^3)-H by grind)
+    (show 0 < (3*D*z-z^3)+H by grind)
+  grind
+
+/-- Compare a rational ceiling with the descending stationary value
+without constructing a square root. -/
+theorem discriminantCap (a b c d t U D H : Rat) (hd : 0 < d^2)
+    (concave : c+3*d*t ≤ 0) (disc : D = c^2-3*d*b)
+    (height : H = 27*d^2*(U-a)-2*c^3+9*d*b*c)
+    (hh : 0 ≤ H) (test : 4*D^3 ≤ H^2) :
+    power a b c d t ≤ U := by
+  have h := depressedCap D (-(c+3*d*t)) H (by grind) hh test
+  rw [disc, height] at h
+  apply Classical.byContradiction
+  intro bad
+  have := Rat.mul_pos hd (show 0 < power a b c d t - U by grind)
+  unfold power at *
+  grind
+
+end BlochFresh

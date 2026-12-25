@@ -346,18 +346,24 @@ def _upper_hull(lines):
 
 def _active_slacks(lows, highs):
     """Global necessary cuts, one per cell of the two envelopes."""
+    for a, b, c, d in _active_pairs(lows, highs):
+        yield c-a, d-b
+
+
+def _active_pairs(lows, highs):
+    """Keep both lines so the inverse sweep can recover supporting rows."""
     lower = _upper_hull(lows)
     negative = _upper_hull((-a, -b) for a, b in highs)
     _, a, b = lower[0]
     _, c, d = negative[0]
-    yield -c-a, -d-b
+    yield a, b, -c, -d
     for _, side, u, v in merge(((t, 0, u, v) for t, u, v in lower[1:]),
                                ((t, 1, u, v) for t, u, v in negative[1:])):
         if side:
             c, d = u, v
         else:
             a, b = u, v
-        yield -c-a, -d-b
+        yield a, b, -c, -d
 
 
 def _clip_unit(slacks):
@@ -404,52 +410,66 @@ def attack_quota_windows(intervals, scores, labels, start, end):
     return _window_policy(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_start_ranges(intervals, scores, labels, start, end):
+    """Interpolate (width, margin, earliest start, latest start) componentwise."""
+    return _start_ranges(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _start_ranges(cuts):
+    knots, _ = _window_policy(cuts)
+    peak = knots[0][1]
+    span = max(h for h, v, x in knots if v == peak)
+    return tuple((h, v, x, x + (span-h if v == peak else 0)) for h, v, x in knots)
+
+
 def _window_policy(cuts):
-    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
-    rows = [(a, b, min(0, b), 1) for a, b in cuts]
-    rows.extend([(0, 1, 0, 0), (1, -1, -1, 0)])
-    knots, proofs = [], []
-    for h, v in _window_frontier(cuts):
-        x = max([Q(0)] + [(v-a)/b for a, b in cuts if b > 0])
-        active = {(a, b, c, k) for a, b, c, k in rows if a+b*x+c*h == k*v}
-        if knots:
-            common = sorted(previous & active)
-            flat = next((row for row in common if not row[1]), None)
-            if flat:
-                proofs.append((flat,))
-            else:
-                proofs.append(tuple(next(row for row in common if sign*row[1] > 0)
-                                    for sign in (1, -1)))
-        knots.append((h, v, x))
-        previous = active
-    return tuple(knots), tuple(proofs)
+    # A decreasing segment pins the start by its positive row (possibly
+    # the left wall). Extend this start backwards across a flat prefix.
+    knots, proofs = _window_sweep(cuts)
+    starts = [Q(0)] * len(knots)
+    for i in reversed(range(len(proofs))):
+        if len(proofs[i]) == 1:
+            starts[i] = starts[i+1]
+        else:
+            a, b, _, k = proofs[i][0]
+            for j in (i, i+1):
+                starts[j] = (k*knots[j][1]-a)/b
+    return tuple((*knot, x) for knot, x in zip(knots, starts)), proofs
 
 
 def _window_frontier(cuts):
-    # At height v the feasible parameters form [max lows(v), min highs(v)].
-    lows, highs = [(Q(0), Q(0))], [(Q(1), Q(0))]
-    ceilings = []
+    return _window_sweep(cuts)[0]
+
+
+def _window_sweep(cuts):
+    # Map inverse lines back to their original rows, including domain walls.
+    lows = {(Q(0), Q(0)): (0, 1, 0, 0)}
+    highs = {(Q(1), Q(0)): (1, -1, -1, 0)}
+    ceilings = {}
     for a, b in cuts:
         a, b = Q(a), Q(b)
+        row = (a, b, min(0, b), 1)
         if b:
-            (lows if b > 0 else highs).append((-a/b, 1/b))
+            (lows if b > 0 else highs)[-a/b, 1/b] = row
         else:
-            ceilings.append((a, Q(0)))
-    for a, b in _active_slacks(lows, highs):
-        # width <= a+b*v. The only constant bound is width <= 1.
-        if b < 0:
-            ceilings.append((-a/b, 1/b))
+            ceilings[a, b] = (row,)
+    for a, b, c, d in _active_pairs(lows, highs):
+        if d < b:
+            # h <= c-a + (d-b)*v. Equal ceilings need only one proof.
+            ceilings[(c-a)/(b-d), -1/(b-d)] = (lows[a, b], highs[c, d])
     hull = _upper_hull((-a, -b) for a, b in ceilings)
-    knots = []
+    knots, proofs = [], []
     for h, a, b in hull:
         if h is None or h <= 0:
             knots = [(Q(0), -a)]
+            proofs = [ceilings[-a, -b]]
         elif h < 1:
             knots.append((h, -a-b*h))
+            proofs.append(ceilings[-a, -b])
         else:
             break
     knots.append((Q(1), min(a+b for a, b in ceilings)))
-    return tuple(knots)
+    return tuple(knots), tuple(proofs)
 
 
 def _peak_margin(cuts):
@@ -791,6 +811,12 @@ def _check_margin(cuts):
     knots = _window_frontier(cuts)
     policy, proofs = _window_policy(cuts)
     assert tuple((h, v) for h, v, x in policy) == knots
+    ranges = _start_ranges(cuts)
+    for left, right in zip(ranges, ranges[1:]):
+        for h, v, x, y in (left, tuple((a+b)/2 for a, b in zip(left, right)), right):
+            assert x == max([Q(0)] + [(v-a)/b for a, b in cuts if b > 0])
+            assert y == min([1-h] + [(v-a)/b-h for a, b in cuts if b < 0])
+            assert x <= y
     for h, v, x in policy:
         assert 0 <= x <= x+h <= 1
         assert all(v <= a+b*t for a, b in cuts for t in (x, x+h))
@@ -840,6 +866,11 @@ def _check_margin(cuts):
 
 
 def verify_partition():
+    # Include single walls, constant plateaus, ties and duplicate cuts.
+    lines = [(Q(a), Q(b)) for a in (-1, 0, 1) for b in (-2, 0, 2)]
+    for size in range(1, 4):
+        for subset in combinations(lines, size):
+            _check_margin(subset + subset[:1])
     # Compare the full minimum slack function, even for infeasible systems.
     lines = list(product(map(Q, (-1, 0, 1)), repeat=2))
     for size in range(1, 6):

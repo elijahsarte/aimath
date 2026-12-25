@@ -3005,3 +3005,43 @@ theorem window_pair_bound (a b c k : I → F) (i j : I)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- The full start interval at a height with known closed superlevel set. -/
+theorem window_starts_iff (ok : F → Prop) (l r x h : F) (hh : 0 ≤ h)
+    (span : ∀ t, ok t ↔ l ≤ t ∧ t ≤ r) :
+    (∀ t, x ≤ t → t ≤ x+h → ok t) ↔ l ≤ x ∧ x ≤ r-h := by
+  constructor
+  · intro f
+    have := (span x).mp (f x (by grind) (by grind))
+    have := (span (x+h)).mp (f (x+h) (by grind) (by grind))
+    grind
+  intro bounds t ht hu
+  exact (span t).mpr (by grind)
+
+/-- Opposing active rows bound displacement at any loss, including
+when one row is a wall. At zero loss the start is unique. -/
+theorem window_localization (a b c k : I → F) (i j : I)
+    (hi : 0 < b i) (hj : b j < 0) (x y h v w : F)
+    (left : k i*v = a i + b i*x + c i*h)
+    (right : k j*v = a j + b j*x + c j*h)
+    (other : windowRows a b c k y h w) :
+    b i*(x-y) ≤ k i*(v-w) ∧ (-b j)*(y-x) ≤ k j*(v-w) ∧
+      (w = v → y = x) := by
+  have := other i
+  have := other j
+  refine ⟨by grind, by grind, ?_⟩
+  intro eq
+  by_cases lt : y < x
+  · have := OrderedRing.mul_pos hi (show 0 < x-y by grind)
+    grind
+  by_cases gt : x < y
+  · have := OrderedRing.mul_pos (show 0 < -b j by grind) (show 0 < y-x by grind)
+    grind
+  grind
+
+end Goodman.MomentGap

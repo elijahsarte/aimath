@@ -2140,6 +2140,44 @@ These lemmas verify the certificate argument independently of hull
 construction. The Python regression checks row membership, weights,
 endpoint feasibility, tightness and nesting. On the five-slot path
 the first proof uses the opposing cuts and the second replaces the
-rising cut by the left wall. The optional witness routine scans N
-rows at each of M knots and sorts common rows for deterministic
-selection, taking O(M N log(N+1)) time and O(N+M) space.
+rising cut by the left wall.
+
+## Recovering all optimal starts in the frontier sweep
+
+Keep the two source rows of each inverse-envelope cell. If the
+lower line is a+bv and the upper line c+dv, then b >= 0 >= d.
+For b > d their width constraint gives the global ceiling
+
+    v <= (c-a-h)/(b-d).
+
+The remaining case consists of the two walls and gives h <= 1.
+Every pair is valid globally, including pairs encountered only at a
+simultaneous event. The sweep includes an extremizing pair at each
+height, so the minimum of these ceilings and the original flat cuts
+is exact. Equal ceilings may keep any one proof.
+
+On a descending segment the lower and upper start bounds coincide
+for the selected pair. Thus x = a+bv throughout. At a shared knot
+both proofs give the same x by feasibility. The only possible flat
+segment is a prefix. Let [L,U] be the maximizing span of the original
+cuts and H = U-L. For h <= H the optimal starts are exactly [L,U-h].
+At H the first descending segment recovers L, or L = 0 if H = 1.
+This gives both endpoints by linear interpolation, even for H = 0.
+
+A competitor of height w at the same width on a descending piece
+has start y satisfying
+
+    x - b(v-w) <= y <= x - d(v-w).
+
+Evaluate the two inverse lines at w. A wall makes the corresponding
+displacement bound zero. Lean proves the undivided bounds and
+uniqueness in window_localization, and the plateau characterization
+in window_starts_iff.
+
+For N cuts the hulls and merged cells have linear size. Sorting costs
+O(N log(N+1)) comparisons. With expected constant-time dictionary
+operations the remaining work is linear, including proof recovery
+and all start ranges. Space is O(N), ignoring rational bit lengths.
+Run python minimax_regret.py to check the solver underlying
+attack_quota_start_ranges against direct start bounds at knots and
+midpoints, including 129 small systems with duplicated rows.

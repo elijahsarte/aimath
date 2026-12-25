@@ -1930,7 +1930,10 @@ Necessity follows by summation. For sufficiency assign the forced
 caps, then fill ties independently within each group until its quota
 is met. The total mass is already one. Lean pool_totals_iff glues
 two disjoint lists of individual boxes with prescribed totals using
-box_mass_iff. Repeating this argument gives the partition construction.
+box_mass_iff. Lean
+partition_totals_iff proves the finite partition statement by induction.
+Nodup of the concatenated lists gives disjointness at each splice.
+Empty groups automatically require quota zero.
 
 Zero rates give direct tests. For positive rates the exact level
 interval is obtained by raising L to each (y_g-h_g)/s_g and lowering
@@ -1958,3 +1961,28 @@ check of two-group sections. Project all attack vertices to group
 mass and level. Every edge of this convex hull joins projected
 vertices, so intersecting all vertex pairs with a fixed mass line
 recovers both extremal levels, including degenerate sections.
+
+## Moving quotas on a maximizing face
+
+For probability vectors x and y, attack_quota_segment finds every
+u in [0,1] for which x + u(y-x) is attainable. Substitute this
+vector into the level cuts above. Each upper cut minus each lower
+cut, and each zero-rate slack, must satisfy A + B u >= 0. Positive
+B raises the left endpoint to at least -A/B. Negative B lowers the
+right endpoint to at most -A/B. A negative constant slack rules
+out the entire segment.
+
+Sufficiency follows pointwise from common_level_iff and
+partition_totals_iff once the box sums are identified with the
+affine caps. Streaming the pairs costs quadratic time and linear
+extra space in the group count after aggregation. Neither original
+endpoint needs to be attainable. For a nonempty result, obtain
+witnesses from attack_partition_slice at the surviving endpoints.
+Interpolating both levels and allocations gives witnesses throughout
+because the bounds are affine and the objective stays optimal.
+
+In the five-slot zero-score example, move from (1/2,0,1/2) to
+(1/2,1/2,0). The first quota fixes c = 3/2. The second group can
+take at most 1/4 and the third at most 1/2. Exactly [0,1/2]
+survives, or [1/2,1] in reverse. The two-group tests independently
+recover the mass extrema by scanning the maximizing vertices.

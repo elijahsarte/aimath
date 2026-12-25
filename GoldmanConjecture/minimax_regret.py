@@ -1,7 +1,7 @@
 """Exact minimax regret on a fixed-mass moment fiber, for small grids."""
 
 from fractions import Fraction as Q
-from itertools import combinations, combinations_with_replacement, product
+from itertools import chain, combinations, combinations_with_replacement, product
 
 from moment_envelope import (
     _mode_section, _reduce_balances, _response, _section_support,
@@ -300,19 +300,13 @@ def attack_group_range(intervals, scores, group):
     return peak(universe-selected), peak(selected)
 
 
-def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
-    """Return the maximizing level interval and an attack with given group masses.
-
-    labels[i] indexes totals. Choose the lowest level unless threshold is given.
-    """
+def _partition_bounds(intervals, scores, labels, totals):
     _, face = _maximizing_face(intervals, scores)
     a, width, forced, ties, _ = face
-    labels, totals = tuple(labels), tuple(map(Q, totals))
+
     if (len(labels) != len(a) or any(type(i) is not int or not 0 <= i < len(totals)
                                     for i in labels)):
         raise ValueError("invalid partition")
-    if sum(totals) != 1 or min(totals) < 0:
-        raise ValueError("expected nonnegative masses summing to one")
     (low, high), _ = _slice(*face, None)
     floor = max(a)
     base = [Q(0)]*len(totals)
@@ -321,11 +315,7 @@ def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
         g = labels[i]
         base[g] += (floor-a[i])/width[i]
         rate[g] += 1/width[i]
-    for y, f, r in zip(totals, base, rate):
-        if r:
-            high = min(high, floor+(y-f)/r)
-        elif y < f:
-            raise ValueError("forced mass exceeds quota")
+    lower = list(zip(base, rate))
     for i in ties:
         g = labels[i]
         if width[i]:
@@ -333,7 +323,59 @@ def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
             rate[g] += 1/width[i]
         else:
             base[g] += 1
-    for y, f, r in zip(totals, base, rate):
+    return face, low, high, lower, list(zip(base, rate))
+
+
+def attack_quota_segment(intervals, scores, labels, start, end):
+    """Closed parameter interval for attainable (1-t)*start+t*end, or None."""
+    labels = tuple(labels)
+    start, end = tuple(map(Q, start)), tuple(map(Q, end))
+    if len(start) != len(end) or any(sum(y) != 1 or min(y) < 0 for y in (start, end)):
+        raise ValueError("expected two probability vectors of equal length")
+    face, low, high, lower, upper = _partition_bounds(intervals, scores, labels, start)
+    floor = max(face[0])
+    # Each pair (a,b) denotes a+b*t in shifted level coordinates.
+    lows, highs = [(low-floor, Q(0))], [(high-floor, Q(0))]
+    tests = []
+    for x, y, (f, r), (h, u) in zip(start, end, lower, upper):
+        if r:
+            highs.append(((x-f)/r, (y-x)/r))
+        else:
+            tests.append((x-f, y-x))
+        if u:
+            lows.append(((x-h)/u, (y-x)/u))
+        else:
+            tests.append((h-x, x-y))
+
+    # Every upper minus every lower must be nonnegative.
+    left, right = Q(0), Q(1)
+    for a, b in chain(tests, ((c-a, d-b) for a, b in lows for c, d in highs)):
+        if b > 0:
+            left = max(left, -a/b)
+        elif b < 0:
+            right = min(right, -a/b)
+        elif a < 0:
+            return None
+    return (left, right) if left <= right else None
+
+
+def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
+    """Return the maximizing level interval and an attack with given group masses.
+
+    labels[i] indexes totals. Choose the lowest level unless threshold is given.
+    """
+    labels, totals = tuple(labels), tuple(map(Q, totals))
+    if sum(totals) != 1 or min(totals) < 0:
+        raise ValueError("expected nonnegative masses summing to one")
+    face, low, high, lower, upper = _partition_bounds(intervals, scores, labels, totals)
+    a, width, forced, ties, _ = face
+    floor = max(a)
+    for y, (f, r) in zip(totals, lower):
+        if r:
+            high = min(high, floor+(y-f)/r)
+        elif y < f:
+            raise ValueError("forced mass exceeds quota")
+    for y, (f, r) in zip(totals, upper):
         if r:
             low = max(low, floor+(y-f)/r)
         elif y > f:
@@ -629,6 +671,14 @@ def verify_partition():
     assert q == (Q(5, 18), Q(5, 18), Q(1, 3), Q(1, 9), 0)
     attack_price(case, direction, (Q(2, 5), span[0], q))
 
+    half = Q(1, 2)
+    start, end = (half, 0, half), (half, half, 0)
+    assert attack_quota_segment(case, scores, labels, start, end) == (0, half)
+    assert attack_quota_segment(case, scores, labels, end, start) == (half, 1)
+    assert attack_quota_segment(case, scores, labels, quotas, end) is None
+    assert attack_quota_segment(case, direction, labels, target, end) == (0, 0)
+    assert attack_quota_segment(case, direction, labels, target, target) == (0, 1)
+
     # A vertical section of the projected hull ends on vertex-pair segments.
     for intervals in (case, [(2, 2)]*4, [(0, 6)]*2 + [(1, 3)]*2):
         z, _, vertices = interval_attacks(intervals)
@@ -637,6 +687,8 @@ def verify_partition():
         for bits in product(range(2), repeat=n):
             points = [(dot(bits, v), dot(b, v)-z) for v in vertices]
             masses = {x for x, _ in points}
+            assert attack_quota_segment(intervals, [0]*n, bits, (1, 0), (0, 1)) == (
+                min(masses), max(masses))
             for y in masses | {(min(masses)+max(masses))/2}:
                 levels = [c for x, c in points if x == y]
                 levels.extend(c+(d-c)*(y-x)/(w-x) for x, c in points

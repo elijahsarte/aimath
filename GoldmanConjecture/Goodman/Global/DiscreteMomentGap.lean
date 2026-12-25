@@ -2735,3 +2735,53 @@ theorem common_level_iff (l : List I) (low high : I → F) (a b : F) :
     exact ⟨high i,by grind⟩
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I J : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Independent box tests suffice for a single allocation on every pool. -/
+theorem partition_totals_iff (gs : List I) (slots : I → List J)
+    (lo hi : J → F) (y : I → F)
+    (nd : (gs.flatMap slots).Nodup)
+    (bounds : ∀ i ∈ gs.flatMap slots, lo i ≤ hi i) :
+    (∃ q : J → F, (∀ g ∈ gs, rowEval q (fun _ => 1) (slots g) = y g) ∧
+      ∀ i ∈ gs.flatMap slots, lo i ≤ q i ∧ q i ≤ hi i) ↔
+    ∀ g ∈ gs, rowEval lo (fun _ => 1) (slots g) ≤ y g ∧
+      y g ≤ rowEval hi (fun _ => 1) (slots g) := by
+  classical
+  induction gs with
+  | nil => exact ⟨by simp, fun _ => ⟨lo,by simp⟩⟩
+  | cons g gs ih =>
+    rw [List.flatMap_cons] at nd bounds ⊢
+    obtain ⟨left,right,disj⟩ := List.nodup_append.mp nd
+    have head := box_mass_iff (slots g) lo hi (y g) left
+      (fun i h => bounds i (List.mem_append_left _ h))
+    have tail := ih right (fun i h => bounds i (List.mem_append_right _ h))
+    simp only [List.forall_mem_cons]
+    rw [← head, ← tail]
+    constructor
+    · rintro ⟨q,⟨h,k⟩,b⟩
+      exact ⟨⟨q,h,fun i m => b i (List.mem_append_left _ m)⟩,
+        ⟨q,k,fun i m => b i (List.mem_append_right _ m)⟩⟩
+    rintro ⟨⟨u,hu,bu⟩,⟨v,hv,bv⟩⟩
+    let q := fun i => if i ∈ slots g then u i else v i
+    have agree (s : List J) (w : J → F) (h : ∀ i ∈ s, q i = w i) :
+        rowEval q (fun _ => 1) s = rowEval w (fun _ => 1) s := by
+      induction s with
+      | nil => rfl
+      | cons i s ih =>
+        rw [rowEval, rowEval, h i (by simp), ih (by grind)]
+    refine ⟨q,⟨(agree _ u (by intro i h; simp [q,h])).trans hu,?_⟩,?_⟩
+    · intro k hk
+      refine (agree _ v ?_).trans (hv k hk)
+      intro i m
+      have hm : i ∈ gs.flatMap slots := List.mem_flatMap.mpr ⟨k,hk,m⟩
+      have hn : i ∉ slots g := fun h => disj i h i hm rfl
+      simp [q,hn]
+    · intro i m
+      unfold q
+      split <;> grind
+
+end Goodman.MomentGap

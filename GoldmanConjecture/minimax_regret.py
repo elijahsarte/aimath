@@ -386,6 +386,42 @@ def attack_quota_margin(intervals, scores, labels, start, end):
     return _peak_margin(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_frontier(intervals, scores, labels, start, end):
+    """Knots (width, best worst-case margin) for every window width in [0,1].
+
+    Interpolate linearly. The window may slide along the quota path, and
+    the attack witnessing feasibility may vary with the path parameter.
+    """
+    return _window_frontier(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _window_frontier(cuts):
+    # At height v the feasible parameters form [max lows(v), min highs(v)].
+    lows, highs = [(Q(0), Q(0))], [(Q(1), Q(0))]
+    ceilings = []
+    for a, b in cuts:
+        a, b = Q(a), Q(b)
+        if b:
+            (lows if b > 0 else highs).append((-a/b, 1/b))
+        else:
+            ceilings.append((a, Q(0)))
+    for a, b in _active_slacks(lows, highs):
+        # width <= a+b*v. The only constant bound is width <= 1.
+        if b < 0:
+            ceilings.append((-a/b, 1/b))
+    hull = _upper_hull((-a, -b) for a, b in ceilings)
+    knots = []
+    for h, a, b in hull:
+        if h is None or h <= 0:
+            knots = [(Q(0), -a)]
+        elif h < 1:
+            knots.append((h, -a-b*h))
+        else:
+            break
+    knots.append((Q(1), min(a+b for a, b in ceilings)))
+    return tuple(knots)
+
+
 def _peak_margin(cuts):
     cuts = list(cuts)
     # Negation gives the minimum envelope in decreasing slope order.
@@ -722,6 +758,20 @@ def _check_margin(cuts):
     # Independent oracle: every end of a maximizing plateau is a
     # domain endpoint or a crossing of two original lines.
     value, span, cert = _peak_margin(cuts)
+    knots = _window_frontier(cuts)
+    assert knots[0] == (0, value) and knots[-1][0] == 1
+    assert max(h for h, v in knots if v == value) == span[1]-span[0]
+    previous = None
+    for (l, u), (r, v) in zip(knots, knots[1:]):
+        assert l < r and u >= v
+        slope = (v-u)/(r-l)
+        assert previous is None or slope < previous
+        previous = slope
+        # Rescale the window start to [0,1] and minimize each line
+        # at its worse endpoint. Concavity makes three probes sufficient.
+        for h in (l, (l+r)/2, r):
+            shifted = [(a+min(0, b)*h, b*(1-h)) for a, b in cuts]
+            assert _peak_margin(shifted)[0] == u+slope*(h-l)
     points = {Q(0), Q(1)}
     for (a, b), (c, d) in combinations(cuts, 2):
         if b != d:

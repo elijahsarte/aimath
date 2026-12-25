@@ -2901,3 +2901,55 @@ theorem opposing_cuts (a b c d x w : F) (hb : 0 ≤ b) (hd : d ≤ 0)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I J : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- If a superlevel set is represented by lower and upper bounds,
+the same extremal pairs test containment of a translated closed window. -/
+theorem swept_window_iff (lower : I → F → F) (upper : J → F → F)
+    (keep : I → J → Prop) (v h : F) (hh : 0 ≤ h)
+    (ok : F → Prop)
+    (repr : ∀ t, ok t ↔ (∀ i, lower i v ≤ t) ∧ (∀ j, t ≤ upper j v))
+    (covers : ∃ i j, keep i j ∧ (∀ k, lower k v ≤ lower i v) ∧
+      (∀ k, upper j v ≤ upper k v)) :
+    (∃ x, ∀ t, x ≤ t → t ≤ x+h → ok t) ↔
+    ∀ i j, keep i j → h ≤ upper j v - lower i v := by
+  constructor
+  · rintro ⟨x,hx⟩ i j _
+    have lo := ((repr x).mp (hx x (by grind) (by grind))).1 i
+    have hi := ((repr (x+h)).mp (hx (x+h) (by grind) (by grind))).2 j
+    grind
+  intro cuts
+  obtain ⟨i,j,k,l,u⟩ := covers
+  refine ⟨lower i v, ?_⟩
+  intro t ht ht'
+  apply (repr t).mpr
+  constructor
+  · intro r
+    have := l r
+    grind
+  intro r
+  have := cuts i j k
+  have := u r
+  grind
+
+/-- Invert a decreasing width bound using a positive reciprocal.
+The zero rate domain bound is handled separately. -/
+theorem width_inverse_iff (a r s h v : F) (hr : 0 < r) (hs : 0 < s)
+    (inv : r*s = 1) :
+    h ≤ a-r*v ↔ v ≤ s*a-s*h := by
+  have hv : s*(r*v) = v := by grind
+  have ha : r*(s*a) = a := by grind
+  have hh : r*(s*h) = h := by grind
+  constructor
+  · intro e
+    have := OrderedRing.mul_nonneg (show 0 ≤ s by grind) (show 0 ≤ a-r*v-h by grind)
+    grind
+  intro e
+  have := OrderedRing.mul_nonneg (show 0 ≤ r by grind) (show 0 ≤ s*a-s*h-v by grind)
+  grind
+
+end Goodman.MomentGap

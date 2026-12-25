@@ -2054,3 +2054,50 @@ The global lower level 15/11 already gives a constant obstruction
 of 6/5 - 15/11 = -9/55, which underestimates the required relaxation.
 The regression also checks all 381 nonempty subsets of up to five
 of the nine small lines against exhaustive crossing enumeration.
+
+### Optimal margin over a sliding quota window
+
+Suppose the parameter may vary over a chosen closed interval of length
+h in [0,1]. The attack may be chosen after observing the parameter.
+Write V(h) for the largest margin guaranteed throughout such a window.
+Then V(0) is the peak margin above. The largest h with V(h) >= 0,
+when one exists, is exactly the length of the feasible quota segment.
+
+To compute the entire curve, exchange the roles of height and parameter.
+At height v a cut a+bt >= v gives a lower bound (v-a)/b for b > 0
+or an upper bound (v-a)/b for b < 0. Include 0 among lower bounds
+and 1 among upper bounds. Retain every flat cut as v <= a.
+Writing L for the largest lower bound and U for the smallest upper
+bound, the possible window starts are precisely [L(v), U(v)-h].
+In particular any one maximizing window can be recovered by taking
+its left endpoint to be L(V(h)).
+
+Sweep these two envelopes in v using the same active-pair algorithm.
+By Lean's `swept_window_iff` it suffices to impose h <= A-rv for
+each emitted difference A-rv. Each r is nonnegative. The only zero
+rate comes from the two domain boundaries and gives h <= 1.
+For positive r use `width_inverse_iff` to obtain v <= (A-h)/r.
+Taking the minimum of these lines and the flat ceilings gives V.
+Thus V is concave, continuous and nonincreasing. With N input cuts
+there are at most N+1 ceilings after the sweep, counting flat cuts,
+so the complete curve requires O(N log N) arithmetic and O(N) space.
+The Lean results assume the bound representation and sweep coverage.
+The construction of the hulls is checked computationally.
+
+`attack_quota_frontier` returns exact rational knots for linear
+interpolation. For the preceding five-slot path they are
+
+    (0, -1/5), (3/5, -2/5), (1, -4/5).
+
+Indeed at start x the two opposing cuts give -2/5+x/2 and 1/5-x-h.
+Balancing gives x = 2/5-2h/3 until h = 3/5, then x = 0 is optimal.
+The computed envelope confirms that all other cuts allow these values.
+
+The regression in `python -B minimax_regret.py` covers the 381 families
+above and quota paths. Independently set x = (1-h)y for 0 <= y <= 1.
+The worst value of each cut is a + min(0,b)h + b(1-h)y. The original
+peak solver on these lines checks both ends and the midpoint of every
+reported piece. This suffices because a concave function agreeing with
+its chord at an interior point coincides with it on the whole interval.
+The test also identifies the initial plateau length with the length of
+the original maximizing span.

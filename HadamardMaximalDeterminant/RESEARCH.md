@@ -1210,10 +1210,52 @@ Direct elimination confirms all eight. Two admit no column and six
 force a constant row product across admissible columns, impossible
 since its sum would be 23 or -23. Together with the single edge scan
 this computationally excludes every such path between disjoint cycles
-of length at least four with disjoint clique tails. Branching connectors
-remain open here. The matrix derivation and searches are outside Lean.
+of length at least four with disjoint clique tails. The next section treats one branching vertex. The matrix derivation and searches are outside Lean.
+
+## Three to five cycles around a single branching clique
+
+Take disjoint rooted rings of at least four blocks each. Extend each
+root by any path of clique blocks, possibly empty, then join all final
+roots to one central clique of size m. Allow a disjoint clique tail.
+Six arms would require at least 25 vertices.
+
+Before attaching the center, use the sum of root indicators as probe.
+For two arms in the notation above the shifted matrix divided by four
+is block diagonal. Its determinant multiplies and its three inverse
+pairings add. Thus the combined state is
+
+    (ac, bc+af, rc+as, xc+ay, zc+aw+rf+bs-2xy).
+
+The last coordinate follows by expanding the determinant of the sum
+of the two inverse pairing matrices and multiplying by ac. This avoids
+division even for repeated arms. Fold from (1,0,0,0,0) and apply the
+earlier step once for the center. If the resulting determinant before
+contrast factors is nonpositive, all larger centers fail too since
+a > 0 and 5a+m(a-r) must then have negative slope.
+
+ConnectingPaths proves associativity, commutativity, permutation
+invariance of the fold and preservation of the minor identity through
+the hub. The hub_cut theorem recovers both bridge quantities when one
+group of arms is detached at the center.
+
+tests/cycle_hubs.py orders arms by size then by ring and path tuples,
+allowing equality. A separate composition and multiset enumeration
+at order 16 matches the three-arm scan case by case, with direct
+Bareiss verification of every score. At order 23 the counts are
+
+    arms    positive shifted    above record    square above record
+       3           4,117,255         324,578                      0
+       4              30,252           1,059                      0
+       5                  46               0                      0
+
+Since det G = 4^22 times the score, this computationally excludes
+the family without column tests. The enumeration and matrix argument
+remain outside Lean. Multiple branching vertices and side branches
+ending in leaves are outside this family.
 
 ## Local checks
+
+    python -B tests/cycle_hubs.py  # requires NumPy
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
 

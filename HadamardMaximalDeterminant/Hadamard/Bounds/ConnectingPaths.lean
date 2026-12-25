@@ -69,3 +69,54 @@ theorem cut (ms : List Int) (p q : State) :
     exact slide m p _
 
 end Hadamard.ConnectingPaths
+
+-- Disjoint union, using the sum of the root indicators as the new probe.
+namespace Hadamard.ConnectingPaths
+
+def merge (p q : State) : State :=
+  ⟨p.a*q.a, p.b*q.a+p.a*q.b, p.r*q.a+p.a*q.r, p.x*q.a+p.a*q.x,
+   p.z*q.a+p.a*q.z+p.r*q.b+p.b*q.r-2*p.x*q.x⟩
+
+theorem merge_valid (p q : State) (hp : Valid p) (hq : Valid q) :
+    Valid (merge p q) := by
+  unfold Valid at *
+  simp only [merge]
+  grind
+
+theorem merge_comm (p q : State) : merge p q = merge q p := by
+  unfold merge
+  congr 1 <;> grind
+
+theorem merge_assoc (p q r : State) :
+    merge (merge p q) r = merge p (merge q r) := by
+  simp only [merge]
+  congr 1 <;> grind
+
+def bundle : List State → State
+  | [] => ⟨1, 0, 0, 0, 0⟩
+  | p :: ps => merge p (bundle ps)
+
+theorem bundle_perm {ps qs : List State} (h : ps.Perm qs) :
+    bundle ps = bundle qs := by
+  induction h with
+  | nil => rfl
+  | cons _ _ ih => simp only [bundle, ih]
+  | swap p q ps => simp only [bundle, ← merge_assoc, merge_comm q p]
+  | trans _ _ ih jh => exact ih.trans jh
+
+theorem hub_valid (m : Int) (ps : List State) (h : ∀ p ∈ ps, Valid p) :
+    Valid (step m (bundle ps)) := by
+  apply preserve
+  induction ps with
+  | nil => simp [Valid, bundle]
+  | cons p ps ih =>
+    exact merge_valid p _ (h p (by simp)) (ih fun q hq => h q (by simp [hq]))
+
+-- Cutting off one arm recovers the bridge formula, including the response.
+theorem hub_cut (m : Int) (p q : State) :
+    (step m (merge p q)).a = det (step m p) q ∧
+    (step m (merge p q)).b = response (step m p) q := by
+  simp only [step, merge, det, response, side]
+  constructor <;> grind
+
+end Hadamard.ConnectingPaths

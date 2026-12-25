@@ -7,7 +7,7 @@ from joint_distance import (GRID, error, _extreme_slopes, check_curvature, envel
 
 
 def _stationary(b, c, d, l, r, depth):
-    """Enclose the descending zero of b+2cj+3dj² on [l,r]."""
+    """Enclose the descending zero of b+2cj+3djÂ² on [l,r]."""
     if not d:
         j = -b/(2*c)
         return j, j
@@ -60,6 +60,30 @@ def _relative_trial(v, e, bits):
     return t, r
 
 
+def _vertex_path(v, e, t, r, p, M, A, rounds):
+    """Yield the initial vertexReady witness and every corrected witness."""
+    if rounds < 0:
+        raise ValueError("negative correction count")
+    assert v > 0 and 0 <= t <= p and r == e-2*v*t-3*t*t >= 0
+    z = 2*v*p+3*p*p-e
+    k = v+3*p
+    K = 4*k*k-3*z
+    for i in range(rounds+1):
+        assert M >= 3 and A >= 0 and 0 <= z and A*z <= r
+        assert K >= 3*M*z and K > 0
+        yield p, z, A
+        if i == rounds:
+            break
+        q = p-2*k*z/K
+        w = 2*v*q+3*q*q-e
+        assert t <= q <= p and K*K*w == 9*z**3 and M*M*w <= z
+        h = v+3*q
+        L = 4*h*h-3*w
+        N = 3+(M-3)*M*M
+        assert L-3*N*w == K-3*M*z+3*(M-3)*(z-M*M*w)
+        p, z, k, K, A, M = q, w, h, L, A*M*M, N
+
+
 def _sample_peak(l, r, rate, depth):
     """Bound max displacement * rate on one quadratic-rate piece."""
     w = r-l
@@ -90,7 +114,7 @@ def _sample_peak(l, r, rate, depth):
         v = h*(probe-endpoint)
         C = abs(d)
         if c+3*d*endpoint == 2*C*v and v > 0:
-            # Inward gain at v+y is (v+y)*(E-C*y²).
+            # Inward gain at v+y is (v+y)*(E-C*yÂ²).
             E = (value(probe)-value(endpoint))/v
             u = E/(2*C*v)
             t = E/(2*C*v+3*C*u)
@@ -146,33 +170,15 @@ def _sample_peak(l, r, rate, depth):
             # vertexBudget and vertexContraction at the clipped sample.
             D = precision-1
             M = (4*D+2)**2-1
-            k = v+3*refined
-            K = 4*k*k-3*defect
             travel = refined-offset
             assert 0 <= defect <= 3*travel**2
-            assert (6*D+3)*travel <= k and 3*M*defect <= K
-            assert 4*D*defect <= rnorm
+            assert (6*D+3)*travel <= v+3*refined
             best = max(best, candidate, point, key=value)
-            factor = 4*D
-            for _ in range(2):
-                # vertexRenewInside uses the original left slope throughout.
-                travel = refined-offset
-                assert defect+rnorm == 2*k*travel-3*travel**2
-                assert K > 0 and 3*M*defect <= K
-                q = refined-2*k*defect/K
-                assert offset <= q <= refined
-                corrected = probe+h*q
-                tail = -h*slope(corrected)/C
-                assert K**2*tail == 9*defect**3
-                assert 0 <= M**2*tail <= defect
-                factor *= M**2
-                assert factor*tail <= rnorm
+            for refined, defect, factor in _vertex_path(
+                    v, E/C, offset, rnorm, refined, M, 4*D, 2):
+                corrected = probe+h*refined
+                assert C*defect == -h*slope(corrected)
                 best = max(best, corrected, key=value)
-                # vertexRenew transports the budget via k²-3z.
-                refined, defect = q, tail
-                k = v+3*q
-                K = 4*k*k-3*defect
-                M = 3+(M-3)*M**2
             error = C*defect**2/(4*(v+2*refined))
             assert precision*D*factor**2*error <= gain
             vertex_cap = min(vertex_cap, value(best)+error)
@@ -245,7 +251,7 @@ def _peak(l, r, rate, depth):
 
 
 def _model(f, g, p, q, K):
-    """Minimize K*x² + max(f+p*x, g-q*x) over the entire line."""
+    """Minimize K*xÂ² + max(f+p*x, g-q*x) over the entire line."""
     crossing = (g-f)/(p+q)
     x = max(-p/(2*K), min(crossing, q/(2*K)))
     w = (q-2*K*x)/(p+q)
@@ -409,6 +415,20 @@ if __name__ == "__main__":
                 assert (hi-lo)*16*2**192*D**3*(M*N)**4 <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
+
+    # Known stationary offset 1/4. Include exact and clipped starts,
+    # and test the sharp budget (zero slack) through four renewals.
+    v, e, t = Q(1, 4), Q(5, 16), Q(1, 8)
+    r = e-2*v*t-3*t*t
+    for p in (Q(1, 4), Q(17, 64), t+r/(2*(v+3*t))):
+        z = 2*v*p+3*p*p-e
+        M = (4*(v+3*p)**2-3*z)/(3*z) if z else Q(3)
+        path = list(_vertex_path(v, e, t, r, p, M, Q(1), 4))
+        assert len(path) == 5 and path[0][0] == p
+        for q, w, A in path:
+            gap = Q(1, 8)-(v+q)*(e-q*q)
+            assert Q(1, 4) <= q <= p and 0 <= 4*(v+2*q)*gap <= w*w
+            assert A*A*4*(v+2*t)*gap <= r*r
 
     # An exact stationary point and a Newton overshoot only visible
     # within a few hundred decimal places of the clipping threshold.

@@ -1449,3 +1449,44 @@ Applying vertexCorrectedRelative with the final factor gives
 At b = 64 the multiplier has 6980 binary digits. This estimate
 concerns the local cubic cap. Other enclosures in the minimax
 calculation can still determine its final precision.
+
+### Finite trajectories and a depth estimate
+
+The Lean predicate vertexReady records the lower bracket t ≤ p, the
+signs M ≥ 3 and A ≥ 0, and the three inequalities
+
+    0 ≤ z,    Az ≤ r,    3Mz ≤ K.
+
+Given one such witness and the three update equations, vertexTrajectory
+proves readiness and t ≤ p_n ≤ p_0 at any finite depth n. The induction
+uses positivity of v and nonnegativity of t and r to justify the step
+denominator at each index. No intermediate sign or feasibility tests
+are hypotheses. In particular a clipped initial p_0 ≤ 1−v keeps every
+sample feasible. The theorem certifies supplied sequences satisfying the
+equations. It does not construct the initial Newton witness.
+
+For the normalized F(x) = x(e−(x−v)²), take H at least as large as
+F(v) and F(v+p_n). With Pr ≤ e and P ≥ 1, vertexReadyCap gives
+
+    P(P−1) A_n² (F(x)−H) ≤ F(v+t)−F(v)    for every x ≥ 0.
+
+A useful depth estimate follows on paper. Set B_i = M_i−3. Then
+B_{i+1} = B_i M_i² ≥ B_i³, so B_i ≥ B_0^(3^i). Multiplying the
+A updates and summing the geometric series gives, for B_0 > 1,
+
+    A_n ≥ A_0 B_0^(3^n−1).
+
+Thus each additional step roughly triples the guaranteed bit count
+from the power of B_0. Exact fractions also grow rapidly, so the
+production calculation retains two corrections.
+
+For an independent check, the slack S = K−3Mz obeys
+
+    S_next − S = 3(M−3)(z−M²w).
+
+This follows by writing K as 4(v²+3e)+9z. The Python iterator checks
+the identity without dividing by z. Its regression case uses v = 1/4,
+e = 5/16, where F(1/2) = 1/8 is the maximum. Four updates from each
+of three starts exercise zero deficit, clipping and full Newton travel.
+For positive deficits the test sets M = K/(3z), giving zero initial
+slack and equality in the first contraction.

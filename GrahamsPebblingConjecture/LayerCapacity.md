@@ -2595,3 +2595,38 @@ For exhaustive tests, one plus the largest absolute initial slack
 bounds all changes since nonzero relative speeds are integral.
 The test uses a conservative bound from the largest initial supplies
 and demands, then checks the infinite tail as well as finite endpoints.
+
+## A reserve split after the budget is fixed
+
+Fix budget k and baseline demands (p,l). CoversReserve asks whether
+every split (i,n-i) of n additional units can be met, allowing the
+allocation to depend on i. A fixed allocation instead has to meet
+(p+n,l+n), by considering both endpoints with the same allocation.
+
+At sent increment i, let Y be the largest loss capacity among rays
+with sent capacity at least p+i. The first failing loss increment
+is j = max(0,Y-l+1), or zero if there are no such rays. The smallest
+failing total is the minimum of i+j. Between successive removals of
+rays, j is constant, so only i=0 and i=x-p+1 for sent capacities
+x ≥ p matter. Lean proves this reduction in reserve_iff_cuts and
+the exclusion of every larger reserve in reserve_lt_failure.
+
+reserve_checks.py scans the Pareto frontier in decreasing sent order.
+Just before processing (x,y), the points already processed have sent
+capacity strictly above x, and the last processed loss is their
+maximum. Thus the scan takes linear time and constant extra space
+after frontier construction. It returns a failing split as well as
+its total. A zero total means the baseline itself fails.
+
+When the baseline is feasible, let M be the largest fixed reserve
+and A the largest adaptive one. Then M ≤ A ≤ 2M+1. The upper bound
+follows by testing the midpoint (reserve_midpoint). The odd term
+is necessary even for one donor. Take t ≥ 1, h = 2^t, source size
+one, t-1 unit widths and one width 2h+1. At budget zero the last
+two rays give (h-1,3h+1) and (2h-1,2h). All earlier rays have
+sent capacity below h. With baseline (0,h+1), the first point
+covers splits of 2h-1 with i < h and the second covers i ≥ h.
+Neither can meet increment (h,h), nor can any earlier ray.
+Hence M=h-1 and A=2h-1. Lean proves the general two-witness
+criterion reserve_sharp. The width construction is derived here
+and checked computationally through selected exponents up to 512.

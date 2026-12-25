@@ -3137,3 +3137,69 @@ theorem tracks_gap (n r : Nat) :
   <;> omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- The allocation may depend on the realized split of the reserve. -/
+def CoversReserve (ds : Profiles) (k p l n : Nat) : Prop :=
+  ∀ i ≤ n, Pool false ds k (p+i) (l+(n-i))
+
+def SentCut (ds : Profiles) (k p i : Nat) : Prop :=
+  i = 0 ∨ ∃ a ∈ rays ds, a.sent+a.step*k+1 = p+i
+
+/-- Test only the first split and the first split after each sent capacity. -/
+theorem reserve_iff_cuts (ds : Profiles) (k p l n : Nat) :
+    CoversReserve ds k p l n ↔
+      ∀ i ≤ n, SentCut ds k p i → Pool false ds k (p+i) (l+(n-i)) := by
+  constructor
+  · exact fun h i hi _ => h i hi
+  intro h i hi
+  induction i with
+  | zero => exact h 0 hi (Or.inl rfl)
+  | succ i ih =>
+    by_cases hc : SentCut ds k p (i+1)
+    · exact h _ hi hc
+    obtain ⟨a,ha,hp,hl⟩ := (rays_iff ..).mp (ih (by omega))
+    have hn : a.sent+a.step*k+1 ≠ p+(i+1) :=
+      fun e => hc (Or.inr ⟨a,ha,e⟩)
+    exact (rays_iff ..).mpr ⟨a,ha,by omega,by omega⟩
+
+/-- A cut with no feasible ray gives a sharp upper bound for all reserves. -/
+theorem reserve_lt_failure {ds : Profiles} {k p l n i j : Nat}
+    (h : CoversReserve ds k p l n)
+    (bad : ¬ Pool false ds k (p+i) (l+j)) : n < i+j := by
+  apply Nat.lt_of_not_ge
+  intro hn
+  obtain ⟨a,ha,hp,hl⟩ := (rays_iff ..).mp (h i (by omega))
+  exact bad ((rays_iff ..).mpr ⟨a,ha,hp,by omega⟩)
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A fixed allocation can always protect half the adaptive reserve. -/
+theorem reserve_midpoint {ds : Profiles} {k p l n : Nat}
+    (h : CoversReserve ds k p l n) :
+    Pool false ds k (p+n/2) (l+n/2) := by
+  obtain ⟨a,ha,hp,hl⟩ := (rays_iff ..).mp (h (n/2) (by omega))
+  exact (rays_iff ..).mpr ⟨a,ha,hp,by omega⟩
+
+/-- Two overlapping rectangles attain the odd upper bound whenever
+the next diagonal point is absent. -/
+theorem reserve_sharp {ds : Profiles} {k p l m : Nat}
+    (left : Pool false ds k (p+m) (l+(2*m+1)))
+    (right : Pool false ds k (p+(2*m+1)) (l+m))
+    (gap : ¬ Pool false ds k (p+(m+1)) (l+(m+1))) (n : Nat) :
+    CoversReserve ds k p l n ↔ n ≤ 2*m+1 := by
+  constructor
+  · intro h
+    have := reserve_lt_failure h gap
+    omega
+  intro hn i hi
+  by_cases e : i ≤ m
+  · obtain ⟨a,ha,hp,hl⟩ := (rays_iff ..).mp left
+    exact (rays_iff ..).mpr ⟨a,ha,by omega,by omega⟩
+  · obtain ⟨a,ha,hp,hl⟩ := (rays_iff ..).mp right
+    exact (rays_iff ..).mpr ⟨a,ha,by omega,by omega⟩
+
+end Pebbling.Layer

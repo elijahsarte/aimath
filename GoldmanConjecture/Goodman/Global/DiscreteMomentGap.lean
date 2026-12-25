@@ -3805,3 +3805,111 @@ theorem band_pair_nested (x y d e v w p q : F) (hp : 0 ≤ p) (hq : 0 ≤ q)
   grind
 
 end Goodman.MomentGap
+
+/- Pooling independent bands (moment_envelope.pool_bands).
+
+Minimize the sum of convex polygonal losses V_i(d_i) at fixed sum D.
+Each edge is a block of capacity equal to its horizontal length and
+unit cost equal to its slope. Each band consumes its blocks in order.
+A stable merge by slope then band index respects this order by convexity.
+Consume D units from the merged stream, splitting the last block if needed.
+Its price p (first price at zero) leaves all cheaper blocks full and all
+dearer ones empty. The theorem below even allows competitors that ignore
+the prefix condition. Summing reduced costs gives a supporting line at D.
+At fixed D all optima agree outside the price tie, and every redistribution
+within the tie respecting capacities and prefixes is optimal.
+
+Increasing D only extends prefixes. Integrating each local start slope
+therefore preserves nesting by the single-band policy. With k policies
+and E edges the merge takes O(E log(k+1)) time and O(k) extra space.
+-/
+namespace Goodman.MomentGap
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Each entry records marginal loss, capacity, chosen and competing lengths. -/
+structure BandAllocation (F : Type) where
+  slope : F
+  cap : F
+  used : F
+  alt : F
+
+def BandAllocation.supports (p : F) (r : BandAllocation F) : Prop :=
+  0 ≤ r.alt ∧ r.alt ≤ r.cap ∧
+  (r.slope < p → r.used = r.cap) ∧ (p < r.slope → r.used = 0)
+
+/-- Reduced cost is strict precisely when a non-marginal block changes. -/
+theorem band_block_cost (p : F) (r : BandAllocation F) (h : r.supports p) :
+    0 ≤ (r.slope-p)*(r.alt-r.used) ∧
+    ((r.slope-p)*(r.alt-r.used) = 0 ↔ r.slope = p ∨ r.alt = r.used) := by
+  unfold BandAllocation.supports at h
+  by_cases a : r.slope = p
+  · grind
+  by_cases b : r.alt = r.used
+  · grind
+  by_cases c : p < r.slope
+  · have := OrderedRing.mul_pos (show 0 < r.slope-p by grind)
+      (show 0 < r.alt-r.used by grind)
+    grind
+  · have := OrderedRing.mul_pos (show 0 < p-r.slope by grind)
+      (show 0 < r.used-r.alt by grind)
+    grind
+
+/-- A common marginal price supports the aggregate curve at every total.
+At equal totals only blocks tied at the price may be reallocated. -/
+theorem band_pool_support (p : F) (rs : List (BandAllocation F))
+    (h : ∀ r ∈ rs, r.supports p) :
+    let cost := (rs.map fun r => r.slope*(r.alt-r.used)).sum
+    let change := (rs.map fun r => r.alt-r.used).sum
+    p*change ≤ cost ∧
+      (cost = p*change ↔ ∀ r ∈ rs, r.slope = p ∨ r.alt = r.used) := by
+  induction rs with
+  | nil => simp; grind
+  | cons r rs ih =>
+    have head := band_block_cost p r (h r (by simp))
+    have tail := ih (by intro s hs; exact h s (by simp [hs]))
+    simp only [List.map_cons, List.sum_cons, List.forall_mem_cons]
+    dsimp only at tail
+    grind
+
+/-- A residual total distributed among the blocks tied at the price. -/
+def tieFill : List F → F → Prop
+  | [], t => t = 0
+  | c :: cs, t => ∃ x, 0 ≤ x ∧ x ≤ c ∧ tieFill cs (t-x)
+
+/-- There are no holes in the set of attainable residual totals. -/
+theorem tieFill_range (cs : List F) (h : ∀ c ∈ cs, 0 ≤ c) (t : F) :
+    tieFill cs t ↔ 0 ≤ t ∧ t ≤ cs.sum := by
+  induction cs generalizing t with
+  | nil => simp [tieFill]; grind
+  | cons c cs ih =>
+    have hc := h c (by simp)
+    have ht : ∀ b ∈ cs, 0 ≤ b := by grind
+    have hs : 0 ≤ cs.sum := by
+      clear ih h
+      induction cs with
+      | nil => simp
+      | cons b bs step =>
+        have hb := ht b (by simp)
+        have rest := step (by intro a ha; exact ht a (by simp [ha]))
+        simp only [List.sum_cons]
+        grind
+    rw [tieFill, List.sum_cons]
+    constructor
+    · rintro ⟨x, hx, hy, hz⟩
+      have := (ih ht _).mp hz
+      grind
+    · intro bounds
+      by_cases e : t ≤ c
+      · exact ⟨t, bounds.1, e, (ih ht _).mpr (by grind)⟩
+      · exact ⟨c, hc, by grind, (ih ht _).mpr (by grind)⟩
+
+/-- Fixing one band's tied increment leaves exactly these four bounds.
+The reverse implication supplies simultaneous feasibility for all other bands. -/
+theorem tie_projection (cs : List F) (h : ∀ c ∈ cs, 0 ≤ c) (cap t x : F) :
+    (0 ≤ x ∧ x ≤ cap ∧ tieFill cs (t-x)) ↔
+      0 ≤ x ∧ t-cs.sum ≤ x ∧ x ≤ cap ∧ x ≤ t := by
+  rw [tieFill_range cs h]
+  grind
+
+end Goodman.MomentGap

@@ -2762,3 +2762,46 @@ constant row proves a flat edge. Otherwise the checker requires
 a common tight row on each side, allowing a domain wall. Both
 domain walls cannot persist together over distinct lengths.
 This rejects even feasible chords that skip a genuine corner.
+
+## Pooling bands and detecting unique length allocations
+
+For convex policies V_i on [0,1], minimize the sum of losses subject
+to sum d_i = D. Each edge offers its width at its slope per unit.
+`pool_bands` merges the sorted edge streams, breaking ties by band
+index. Taking the first D units respects each policy's edge order.
+The last slope taken (first slope at zero) gives a supporting price p.
+For k policies and E edges this takes O(E log(k+1)) time and O(k)
+extra space. As D grows each local length increases weakly, so the
+canonical placements remain nested.
+
+At any feasible allocation, the loss is at least
+
+    p D + sum_i min_d (V_i(d) - p d).
+
+The merge achieves equality. Lean's `band_pool_support` proves the
+blockwise equality criterion by summing nonnegative reduced costs.
+Changing a block strictly above or below p incurs a positive penalty.
+Within a band, the minimizing lengths form an interval [a_i,b_i]
+whose endpoints are the first and last minimizing knots, even with
+several consecutive equal slopes. Thus all optimal length vectors
+form the intersection of this box with the total constraint.
+
+`pool_band_ranges` projects that intersection in one additional scan.
+Write R = D - sum a_i and S = sum b_i - D. Band i can attain exactly
+
+    [max(a_i, b_i - S), min(b_i, a_i + R)].
+
+Indeed after choosing x = d_i - a_i the other bands must absorb R-x
+within their combined capacity. Lean's `tieFill_range` proves this
+is sufficient by filling one capacity at a time. `tie_projection`
+gives the four inequalities above. All intervals collapse precisely
+when the length vector is unique. This leaves open any freedom in
+placing a band at its chosen length.
+
+For example take two identical policies V(d) = max(0, 2d-1).
+At D = 5/4 each band ranges from 1/2 to 3/4 at total loss 1/2.
+Both cannot take their upper endpoint together. At D = 1 both
+must take 1/2. The Python test enumerates all 56 unordered triples
+of two-edge policies with half-unit widths and slopes from {0,1,2}.
+At quarter-unit totals each sliced box vertex has at most one
+coordinate away from a box endpoint, so it lies on the test grid.

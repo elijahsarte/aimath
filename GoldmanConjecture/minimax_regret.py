@@ -7,7 +7,8 @@ from itertools import chain, combinations, combinations_with_replacement, produc
 
 from moment_envelope import (
     _mode_section, _reduce_balances, _response, _section_support,
-    basic_witnesses, certify_missing_grid, check_missing_grid, regret_curve,
+    basic_witnesses, certify_missing_grid, check_missing_grid, pool_band_ranges,
+    regret_curve,
 )
 
 
@@ -1289,12 +1290,53 @@ def _verify_sharp_anchor():
         previous, z = expected, 1/(1+z)
 
 
+def _verify_pool_ranges():
+    # Half-unit edges and quarter-unit totals give quarter-grid vertices
+    # of every box sliced by the total. Enumerate independently of prices.
+    grid = [Q(j, 4) for j in range(5)]
+    curves = []
+    for a, b in combinations_with_replacement(range(3), 2):
+        values = [a*min(d, Q(1, 2)) + b*max(0, d-Q(1, 2)) for d in grid]
+        curves.append(([(grid[j], values[j], 0) for j in (0, 2, 4)], values))
+    for triple in combinations_with_replacement(curves, 3):
+        policies, values = zip(*triple)
+        groups = [[] for _ in range(13)]
+        for js in product(range(5), repeat=3):
+            cost = sum(v[j] for v, j in zip(values, js))
+            groups[sum(js)].append((cost, tuple(grid[j] for j in js)))
+        for j, rows in enumerate(groups):
+            loss, _, bands, ranges = pool_band_ranges(policies, Q(j, 4))
+            assert loss == min(rows)[0]
+            opt = [ds for cost, ds in rows if cost == loss]
+            assert tuple(d for d, _ in bands) in opt
+            assert ranges == tuple((min(col), max(col)) for col in zip(*opt))
+            for cost, ds in rows:
+                assert (cost == loss) == all(
+                    lo <= d <= hi for d, (lo, hi) in zip(ds, ranges))
+
+
 def _verify_band_frontier():
+    _verify_pool_ranges()
     cuts = [(1, 9), (4, -8), (2, -5)]
     assert _band_frontier(cuts) == (
         (0, Q(18, 91)), (Q(9, 56), Q(9, 14)), (Q(5, 14), Q(10, 7)),
         (Q(2, 3), Q(125, 42)), (1, Q(79, 14)))
     policy = _band_policy(cuts)
+    policies = [policy, policy, _band_policy([(2, 0)])]
+    previous = None
+    for j in range(85):
+        total = Q(j, 28)
+        loss, price, bands, ranges = pool_band_ranges(policies, total)
+        assert ranges[0] == ranges[1]
+        assert all(lo <= d <= hi for (d, _), (lo, hi) in zip(bands, ranges))
+        assert sum(d for d, _ in bands) == total
+        assert loss == price*total + sum(
+            min(v-price*d for d, v, _ in p) for p in policies)
+        if previous:
+            assert all(x <= y and y+e <= x+d
+                       for (d, x), (e, y) in zip(bands, previous))
+        previous = bands
+
     # Deleting a genuine corner leaves feasible but suboptimal chords.
     for i in range(1, len(policy)-1):
         assert not check_band_policy(cuts, policy[:i]+policy[i+1:])

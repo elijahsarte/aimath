@@ -1,8 +1,69 @@
 """Exact feasible interval for the Goodman squared-index moment determinant."""
 
 from fractions import Fraction as Q
-from itertools import combinations, product
+from itertools import combinations, pairwise, product
 from math import comb, isqrt, prod
+
+
+def pool_bands(policies, total):
+    """Minimize summed convex band losses at fixed total length.
+
+    Input nonempty exact (length, loss, start) policies from _band_policy.
+    Return cost, supporting price and nested (length, start) choices.
+    """
+    from heapq import merge
+
+    def blocks(i, policy):
+        for (d, v, x), (e, w, y) in pairwise(policy):
+            yield Q(w-v)/(e-d), i, e-d, Q(y-x)/(e-d)
+
+    policies = tuple(policies)
+    left = Q(total)
+    if not policies or not 0 <= left <= len(policies):
+        raise ValueError("need nonempty policies and feasible total length")
+    loss = sum(p[0][1] for p in policies)
+    lengths = [Q(0)]*len(policies)
+    starts = [p[0][2] for p in policies]
+    streams = (blocks(i, p) for i, p in enumerate(policies))
+    for price, i, width, drift in merge(*streams, key=lambda row: row[:2]):
+        take = min(left, width)
+        loss += price*take
+        lengths[i] += take
+        starts[i] += drift*take
+        left -= take
+        if not left:
+            return loss, price, tuple(zip(lengths, starts))
+    raise ValueError("incomplete policies")
+
+
+def pool_band_ranges(policies, total):
+    """Return pool_bands output plus sharp optimal length intervals.
+
+    As in pool_bands, assume convex policies spanning [0, 1].
+    A vector in the intervals is optimal iff its entries sum to total.
+    """
+    policies = tuple(policies)
+    total = Q(total)
+    loss, price, bands = pool_bands(policies, total)
+
+    def contacts(policy):
+        # The minimizers of V(d) - price*d form a closed interval.
+        best = policy[0][1]
+        lo = hi = Q(0)
+        for d, v, _ in policy:
+            reduced = v - price*d
+            if reduced < best:
+                best, lo = reduced, d
+            if reduced == best:
+                hi = d
+        return lo, hi
+
+    bounds = tuple(map(contacts, policies))
+    spare = sum(hi for _, hi in bounds) - total
+    residual = total - sum(lo for lo, _ in bounds)
+    ranges = tuple((max(lo, hi-spare), min(hi, lo+residual))
+                   for lo, hi in bounds)
+    return loss, price, bands, ranges
 
 
 def moments(weights):

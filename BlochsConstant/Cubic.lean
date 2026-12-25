@@ -1051,6 +1051,53 @@ theorem commonContactLower (F G : Rat → Rat) (l r s v w e : Rat)
   · have := right t ht.1 (by grind)
     exact ⟨w, hw.1, hw.2, Or.inr (by grind)⟩
 
+/-- Difference of two slopes with the same cubic term is affine. -/
+theorem affineOrder (b c B C d l r u : Rat)
+    (hl : slope b c d l ≤ slope B C d l)
+    (hr : slope b c d r ≤ slope B C d r)
+    (hu : l ≤ u ∧ u ≤ r) : slope b c d u ≤ slope B C d u := by
+  by_cases h : l = r
+  · have : u = l := by grind
+    grind
+  have a := Rat.mul_le_mul_of_nonneg_left hl (show 0 ≤ r-u by grind)
+  have z := Rat.mul_le_mul_of_nonneg_left hr (show 0 ≤ u-l by grind)
+  have w : (r-l)*slope b c d u ≤ (r-l)*slope B C d u := by
+    unfold slope at *
+    grind
+  by_cases hn : slope b c d u ≤ slope B C d u
+  · exact hn
+  have := Rat.mul_pos (show 0 < r-l by grind) (show 0 < slope b c d u - slope B C d u by grind)
+  grind
+
+/-- The trapezoid rule is exact for the slope difference. -/
+theorem orderedGain (a b c A B C d l r s t : Rat)
+    (hl : slope b c d l ≤ slope B C d l)
+    (hr : slope b c d r ≤ slope B C d r)
+    (hs : l ≤ s) (hst : s ≤ t) (ht : t ≤ r) :
+    power a b c d t - power a b c d s ≤ power A B C d t - power A B C d s := by
+  have h := show 0 ≤ t-s by grind
+  have p := Rat.mul_le_mul_of_nonneg_left
+    (affineOrder b c B C d l r s hl hr (by grind)) h
+  have q := Rat.mul_le_mul_of_nonneg_left
+    (affineOrder b c B C d l r t hl hr (by grind)) h
+  unfold power
+  unfold slope at p q
+  grind
+
+/-- Endpoint slope tests reduce the whole family to two peak certificates. -/
+theorem twoPeakCap (a b c A B C X Y Z d l r s t E : Rat)
+    (hl : slope A B d l ≤ slope b c d l ∧ slope b c d l ≤ slope X Y d l)
+    (hr : slope A B d r ≤ slope b c d r ∧ slope b c d r ≤ slope X Y d r)
+    (hs : l ≤ s ∧ s ≤ r) (ht : l ≤ t ∧ t ≤ r)
+    (left : power C A B d t - power C A B d s ≤ E)
+    (right : power Z X Y d t - power Z X Y d s ≤ E) :
+    power a b c d t - power a b c d s ≤ E := by
+  by_cases h : s ≤ t
+  · exact Rat.le_trans (orderedGain a b c Z X Y d l r s t hl.2 hr.2 hs.1 h ht.2) right
+  · have := orderedGain C A B a b c d l r t s hl.1 hr.1 ht.1 (by grind) hs.2
+    grind
+
+
 /-- Transfer both directional caps to every objective in the slope interval. -/
 theorem commonContactUpper (g a b c s t E : Rat)
     (hg : a ≤ g ∧ g ≤ b)

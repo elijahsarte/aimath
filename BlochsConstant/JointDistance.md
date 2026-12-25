@@ -728,3 +728,59 @@ Lean proves the clipped quadratic comparison, directional upper bound
 and two-witness obstruction in clippedGain, commonContactUpper and
 commonContactLower. The hull construction, numerical instantiations
 and real-variable argument remain external.
+
+## Exact reduction to two offset pairs
+
+For the seven full unpriced boxes, two_peak_contact verifies that the
+same pair of offsets minimizes the slope at L and R, and likewise for
+the maximum. Write F and G for these two fixed objectives. The two
+pairs need not be equal to each other. For every admissible H,
+
+    F' ≤ H' ≤ G'   on [L,R].
+
+Indeed all three priced cubics have the same leading coefficient
+k(n-m)h²/D, so each slope difference interpolates linearly between
+its endpoint values. This argument even permits ties. The implementation
+requires identical selected witnesses at both ends. If the test fails,
+common_contact remains available.
+
+For s in the hull, the worst loss is exactly
+
+    max(max F - F(s), max G - G(s)).
+
+For t ≥ s, H(t)-H(s) ≤ G(t)-G(s) by the slope order. For t ≤ s
+use F instead. This suffices since each H has its maximum inside the
+hull, and both bounding objectives belong to the family. Lean proves
+the interpolation and gain comparisons in affineOrder, orderedGain
+and twoPeakCap. The gain proof uses the exact trapezoid identity for
+an affine difference, so it needs no integration.
+
+The extreme optimizer brackets [L,U] and [V,R] belong to F and G
+respectively. For example at the earliest optimizer the minimum
+slope is zero in the interior (or has the appropriate boundary sign),
+and F attains it. Strict concavity gives the claim. Between these
+peaks the first loss increases and the second decreases, so their
+crossing minimizes the maximum. Outside the peaks, moving toward
+them improves both objectives.
+
+For a peak in [u,v] use its value at u with one-sided error at most
+
+    max(0, H'(u)) (v-u).
+
+Bisect the difference of the two sampled losses, which is monotone
+even with these constant peak errors. At the returned s, add each
+error before taking the maximum for the upper bound. If U ≤ s ≤ V,
+the smaller sampled loss obstructs every alternative contact by
+commonContactLower. Otherwise use zero. Thus validity does not rely
+on resolving the crossing. The hull, tangent estimates and numerical
+substitutions here are checked externally to Lean.
+
+With 128 bisections per search, python -B common_contact.py checks
+relative enclosure widths below 2 × 10⁻³⁸ for all seven full boxes.
+For segment 84949 at unit scale and zero price it verifies
+
+    2.5583642108121718804609656 × 10⁻³⁰ < E
+      < 2.5583642108121718804609657 × 10⁻³⁰.
+
+This measures the cost of sharing a contact in the offset model.
+It does not give a new bound on Bloch's constant itself.

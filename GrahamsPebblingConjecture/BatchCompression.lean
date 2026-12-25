@@ -461,3 +461,82 @@ theorem pool_of_components {xs b} (h : Components xs b)
   (parity_pool_iff xs n ne).mpr (Nat.le_trans h.bound budget)
 
 end Pebbling.Batch
+
+namespace Pebbling.Batch
+
+/-- Join disjoint blocks before routing a group that touches both.
+The group may also be internal to a previously joined block. -/
+def mergeCap (width bound tokens mass : Nat) :=
+  parityCap (min width (bound + tokens)) (mass + tokens)
+
+theorem merge_bound (xs a : List Nat) (b : Nat) (h : singles xs ≤ b)
+    (l : xs.length = a.length) :
+    singles (List.zipWith Nat.add xs a) ≤ mergeCap xs.length b a.sum xs.sum := by
+  have total : (List.zipWith Nat.add xs a).sum = xs.sum + a.sum := by
+    clear h
+    induction xs generalizing a with
+    | nil => cases a <;> simp_all
+    | cons x xs ih =>
+      cases a with
+      | nil => simp at l
+      | cons y ys =>
+        specialize ih ys (by simpa using l)
+        simp only [List.zipWith, List.sum_cons, ih, Nat.add_eq]
+        omega
+  have width := singles_length (List.zipWith Nat.add xs a)
+  simp only [List.length_zipWith, ← l, Nat.min_self] at width
+  have := stock_split (List.zipWith Nat.add xs a)
+  have := arrival_bound xs a l
+  unfold mergeCap parityCap
+  omega
+
+/-- A routing certificate in merge order. Each arrival vector is local
+to its current block. Joining blocks itself spends no tokens. -/
+inductive Hierarchy : List Nat → Nat → Prop
+  | start (xs) : Hierarchy xs (singles xs)
+  | join {xs ys b c} (left : Hierarchy xs b) (right : Hierarchy ys c) :
+      Hierarchy (xs ++ ys) (b+c)
+  | route {xs b} (prev : Hierarchy xs b) (a : List Nat)
+      (l : xs.length = a.length) :
+      Hierarchy (List.zipWith Nat.add xs a) (mergeCap xs.length b a.sum xs.sum)
+
+theorem Hierarchy.bound {xs b} (h : Hierarchy xs b) : singles xs ≤ b := by
+  induction h with
+  | start => exact Nat.le_refl _
+  | join _ _ ih jh => rw [singles_append]; exact Nat.add_le_add ih jh
+  | route _ a l ih => exact merge_bound _ a _ ih l
+
+/-- Take both certificates on the same stocks before charging optional
+arrivals. A charge can pay for the tokens or saturate the block. -/
+theorem hierarchical_charge {xs b c} (tree : Hierarchy xs b)
+    (other : singles xs ≤ c) (a : List Nat) (l : xs.length = a.length)
+    (charge : Nat) (paid : a.sum ≤ charge ∨ xs.length ≤ min b c + charge) :
+    singles (List.zipWith Nat.add xs a) ≤ min b c + charge := by
+  rcases paid with small | full
+  · exact Nat.le_trans (arrival_bound xs a l)
+      (Nat.add_le_add (Nat.le_min.mpr ⟨tree.bound, other⟩) small)
+  · apply Nat.le_trans (singles_length _)
+    simpa [← l] using full
+
+end Pebbling.Batch
+
+namespace Pebbling.Batch
+
+/-- Assemble independently certified blocks, including mixed choices
+of cover and hierarchy bounds, into one pooling decision. -/
+theorem pool_of_blocks (blocks : List (List Nat × Nat))
+    (valid : ∀ p ∈ blocks, singles p.1 ≤ p.2)
+    (n : Nat) (ne : (blocks.map Prod.fst).flatten ≠ [])
+    (budget : (blocks.map Prod.snd).sum ≤ n+1) :
+    let xs := (blocks.map Prod.fst).flatten
+    Attains xs.length n ((xs.sum + n)/2) xs := by
+  apply (parity_pool_iff _ n ne).mpr
+  apply Nat.le_trans _ budget
+  clear ne budget
+  induction blocks with
+  | nil => simp [singles]
+  | cons p ps ih =>
+    simp only [List.map_cons, List.flatten_cons, singles_append, List.sum_cons]
+    exact Nat.add_le_add (valid p (by simp)) (ih (fun q h => valid q (by simp [h])))
+
+end Pebbling.Batch

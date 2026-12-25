@@ -60,16 +60,26 @@ def component_bound(mask, stock, outside):
             v = parent[v]
         return v
 
-    forced, optional = [], []
-    for other, k in outside:
-        if other <= mask:
-            forced.append((other, k))
-            it = iter(other)
-            first = next(it)
-            for v in it:
-                parent[root(v)] = root(first)
-        elif not mask.isdisjoint(other):
-            optional.append((mask.intersection(other), k))
+    forced = [(m, k) for m, k in outside if m <= mask]
+    optional = [(mask.intersection(m), k) for m, k in outside
+                if not m <= mask and not mask.isdisjoint(m)]
+
+    # Preserve parity losses before larger masks connect the blocks.
+    # Each root stores width, total stock and a cap on odd exits.
+    stats = {v: (1, stock[v], stock[v] % 2) for v in mask}
+    for m, k in sorted(forced, key=lambda row: len(row[0])):
+        roots = {root(v) for v in m}
+        first = min(roots)
+        width = mass = bound = 0
+        for r in roots:
+            w, t, b = stats.pop(r)
+            width += w
+            mass += t
+            bound += b
+            parent[r] = first
+        mass += k
+        bound = min(width, bound + k)
+        stats[first] = width, mass, bound - (bound + mass) % 2
 
     blocks = defaultdict(set)
     rows = defaultdict(list)
@@ -85,6 +95,7 @@ def component_bound(mask, stock, outside):
         caps = [k for _, k in rows[r]]
         bound = initial + cover_cost([even.intersection(m) for m, _ in rows[r]], caps)
         bound -= (bound + initial + sum(caps)) % 2
+        bound = min(bound, stats[r][2])
         base += bound
         slots[r] = range(len(block) - bound)
 
@@ -246,8 +257,33 @@ def check_bounds():
     print(tested, "outside bounds,", improved, "strict improvements")
 
 
+def check_bridges():
+    """Three singleton groups followed by a common bridge on a proper subset."""
+    mask = frozenset(range(4))
+    edges = [{0}, {1}, {2}, {0, 1, 2}]
+    tested = improved = decisions = 0
+    for counts in product(range(1, 4), repeat=4):
+        outcomes = {0}
+        for m, k in zip(edges, counts):
+            for _ in range(k):
+                outcomes = {x ^ (1 << v) for x in outcomes for v in m}
+        for stock in product(range(2), repeat=4):
+            x = sum(b << i for i, b in enumerate(stock))
+            exact = max((x ^ y).bit_count() for y in outcomes)
+            # The singletons cover every initially even bridge exit.
+            old = 3 - (3 + sum(stock[:3]) + sum(counts)) % 2 + stock[3]
+            bound = component_bound(mask, stock, list(zip(edges, counts)))
+            assert bound == exact <= old
+            tested += 1
+            improved += bound < old
+            decisions += bound <= 2 < old
+    assert decisions > 0
+    print(tested, "bridge cases,", improved, "tighter,", decisions, "new one-token pools")
+
+
 if __name__ == "__main__":
     check_bounds()
+    check_bridges()
     # Two independent forced flips, then optional groups sharing one slot.
     assert check([1]*3, [1, 1], [(0, 1, 2), (0, 1)]) == [3, 1, 1]
     assert component_bound(frozenset(range(4)), [1]*4,

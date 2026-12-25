@@ -1511,3 +1511,40 @@ tokens per group and binary initial stocks. The combined bound
 strictly improves the original cover in 1,365 cases. This counts
 bound improvements, including ones that do not change a pooling
 decision. The independent oracle enumerates every reachable parity.
+
+## Exact worst parity for laminar forced groups
+
+Process forced masks in increasing size. Join the blocks hit by each
+mask, adding their widths W, masses T and odd-count bounds B. For k
+tokens replace the bound by
+
+    U = min(W, B + k)
+    B' = U - ((U + T + k) mod 2).
+
+Each token flips one parity and the resulting odd count has parity
+T + k. This works in any order because arrivals commute. Take the
+minimum with the component cover before constructing optional slots.
+Reducing a bound by d adds d slots, which can always be bought for d,
+so the combined certificate cannot worsen.
+
+For laminar masks (every pair nested or disjoint), the recurrence
+alone is exact before optional arrivals. Each new mask contains every
+block it touches, so independent maximizing child routes can be
+combined. Starting from B odds, flip distinct even exits until tokens
+run out or all W exits are odd. In the latter case send the surplus
+to one exit, losing exactly its parity. This attains B' and proves
+the induction from singleton stocks. Crossing masks can deny access
+to an even exit in a joined block, so only the upper bound is used.
+
+For example, start with four odd exits. Give each of the first three
+one forced token, then send one token anywhere among those three.
+Exactly two exits remain odd including the fourth. The former
+component test permits four. One further full-access token therefore
+passes the new pooling test. The bridge test enumerates 1,296 binary
+stock and token-count cases, matching the exact maximum in all and
+certifying 54 additional one-token pools.
+
+BatchCompression.lean proves the upper bound (Hierarchy.bound),
+optional charging (hierarchical_charge) and aggregation (pool_of_blocks).
+The laminar attainment argument above is informal. Python constructs
+the merge order and covers.

@@ -44,6 +44,20 @@ def _endpoint_probe(b, c, d):
     return e, e+h*x
 
 
+def _relative_trial(v, e, bits):
+    """Underestimate the stationary offset with relative slope <= 2^-bits."""
+    D = v*v+3*e
+    exponent = (D.numerator.bit_length()-D.denominator.bit_length())//2
+    unit = Q(2)**(exponent-bits-2)
+    n = isqrt((D/unit**2) // 1)
+    U = (n+1)*unit
+    t = e/(v+U)
+    r = e-2*v*t-3*t*t
+    assert 0 <= (U*U-D)*2**bits <= U*U
+    assert 0 <= r*2**bits <= e
+    return t, r
+
+
 def _sample_peak(l, r, rate, depth):
     """Bound max displacement * rate on one quadratic-rate piece."""
     w = r-l
@@ -111,6 +125,16 @@ def _sample_peak(l, r, rate, depth):
             best = max(best, point, key=value)
             vertex_cap = min(vertex_cap, max(value(probe), value(point))
                              + tail**2/(4*C*(v+2*q)))
+            # Avoid loss of relative precision as v tends to zero.
+            bits = max(64, depth)
+            offset, rnorm = _relative_trial(v, E/C, bits)
+            candidate = probe+h*offset
+            assert 0 < offset < 1-v
+            gain = value(candidate)-value(probe)
+            error = C*rnorm**2/(4*(v+2*offset))
+            assert error*2**bits*(2**bits-1) <= gain
+            best = max(best, candidate, key=value)
+            vertex_cap = min(vertex_cap, value(candidate)+error)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -328,6 +352,19 @@ if __name__ == "__main__":
                 assert lo == j*(32+tilt-77*j+49*j*j)
             else:
                 assert lo == hi == 4+tilt and move == sign
+
+    # Even at depth zero resolve the gain above a nearly collapsed vertex.
+    for v in (Q(1, 10**40), Q(1, 10**100)):
+        for E in (v, 7*v*v, v**3):
+            for sign in (-1, 1):
+                l, r = sorted((Q(0), Q(sign)))
+                lo, hi, move = _sample_peak(
+                    l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
+                j = sign*move
+                assert v < j < 1 and lo == j*(E-(j-v)**2)
+                assert (hi-lo)*2**64*(2**64-1) <= lo-v*E
+                H = 27*hi-16*v**3-18*v*(E-v*v)
+                assert H > 0 and H**2 >= 4*(v*v+3*E)**3
 
     # Check the cap independently against the depressed cubic height.
     for v in (Q(1, 9), Q(2, 3), Q(99, 100)):

@@ -1233,3 +1233,42 @@ The uniform factor 1/9 for slope contraction does not depend on v,
 although the height estimate still loses precision as v tends to zero.
 For the reflected 2/7 tie at tilt −10⁻⁸⁰, the depth-zero regression
 now requires a rational enclosure narrower than 10⁻²⁸⁸⁰.
+
+### Uniform relative error as the quotient vertex collapses
+
+Suppose 0 < v < 1 and 0 < e = E/C < (1−v)(3−v). Divide the
+inward gain by C and write F(x) = x(e−(x−v)²). The following
+bound measures the error against the small improvement over F(v),
+even when v and e both tend to zero at unrelated rates.
+
+Set D = v²+3e and choose U > 0 with 0 ≤ U²−D ≤ aU², 0 ≤ a < 1.
+Rationalizing the stationary offset gives a feasible trial
+
+    t = e/(v+U) ≤ e/(v+√D) = (√D−v)/3 < 1−v.
+
+For r = e−2vt−3t² the identity (v+U)r = (U²−D)t gives
+0 ≤ r ≤ ae (vertexRadicalSlope). The key cancellation is that
+G = F(v+t)−F(v) satisfies 2G−te = t(r+t²). Hence G > 0 and
+
+    4(v+2t)G ≥ (2v+4t)te ≥ (e−r)e ≥ (1−a)e².
+
+This is the scale estimate in vertexGainScale. Combining it with
+vertexNewtonCap at C = 1 gives, for every x ≥ 0,
+
+    F(x)−F(v+t) ≤ r²/(4(v+2t)) ≤ a² G/(1−a).
+
+Lean proves the outer inequality after clearing 1−a in
+vertexRelativeCap. The solver uses the middle expression times C
+and keeps the best of all feasible samples and the least upper cap.
+These choices can only decrease the gap and increase the measured
+improvement over the vertex.
+
+The rounding argument is separate from Lean. For b = max(64, depth),
+let m be the numerator bit length of D minus its denominator bit
+length, and set h = 2^(floor(m/2)−b−2). Since D > 2^(m−1),
+√D/h > 2^(b+1). Taking U = h(1+floor(√D/h)) by integer square
+root gives (U²−D)/U² ≤ 2h/U < 2^(−b). Thus the gap divided by
+the sampled improvement is at most 1/(2^b(2^b−1)), independently
+of v. The depth-zero tests use v = 10⁻⁴⁰ and 10⁻¹⁰⁰ with e equal
+to v, 7v² and v³ in both orientations. They also check the signed
+discriminant inequality for the returned upper height.

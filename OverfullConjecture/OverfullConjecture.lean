@@ -27,3 +27,4 @@ public import OverfullConjecture.StarSaturation
 public import OverfullConjecture.StarPooling
 public import OverfullConjecture.StarPeriods
 public import OverfullConjecture.StarFirstSegment
+public import OverfullConjecture.StarBatches

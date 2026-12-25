@@ -106,6 +106,31 @@ def component_bound(mask, stock, outside):
     return base + cover_cost(adj, [k for _, k in optional])
 
 
+def exact_odds(mask, stock, outside):
+    """Maximum local odds after all outside batches, including optional arrivals."""
+    vertices = sorted(mask)
+    index = {v: i for i, v in enumerate(vertices)}
+    width = len(vertices)
+    initial = [stock[v] % 2 for v in vertices]
+    mass = sum(initial)
+    far, edges = [], []
+    for other, k in outside:
+        inside = mask.intersection(other)
+        if not inside or not k:
+            continue
+        mass += k
+        for offset in (0, width):
+            edge = {offset + index[v] for v in inside}
+            if not other <= mask:
+                edge.add(2 * width)
+            edges.append(edge)
+            far.append(2 * k)
+    # One extra pebble per real exit turns odd totals into a pair reward.
+    score, _ = compressed_route([x + 1 for x in initial] * 2 + [0], far, edges)
+    return score - mass
+
+
+
 def odd_bound(mask, stock, groups, tokens, limit=None):
     """Bound final odds. With a limit, stop early on a cheap certificate."""
     even = {v for v in mask if stock[v] % 2 == 0}
@@ -129,7 +154,10 @@ def odd_bound(mask, stock, groups, tokens, limit=None):
     old = initial + cover_cost(neighbors, capacities)
     if (limit is not None and old <= limit) or not any(m < mask for m, _ in outside):
         return old
-    return min(old, component_bound(mask, stock, outside))
+    bound = min(old, component_bound(mask, stock, outside))
+    if limit is not None and bound <= limit:
+        return bound
+    return exact_odds(mask, stock, outside)
 
 
 def pooled_route(mid, far, exits):
@@ -251,7 +279,7 @@ def check_bounds():
                 old = x.bit_count() + cover_cost([even & m for m in edges], tokens)
                 exact = max(((x ^ y) & 7).bit_count() for y in outcomes)
                 bound = odd_bound(mask, stock, groups, tokens)
-                assert exact <= bound <= old
+                assert exact == bound <= old
                 improved += bound < old
                 tested += 1
     print(tested, "outside bounds,", improved, "strict improvements")
@@ -281,7 +309,33 @@ def check_bridges():
     print(tested, "bridge cases,", improved, "tighter,", decisions, "new one-token pools")
 
 
+def check_mirrored():
+    mask = frozenset(range(4))
+    stock = [1, 1, 0, 0]
+    rows = [({0}, 1), ({1, 4}, 1), ({0, 1, 2}, 1)]
+    assert component_bound(mask, stock, rows) == 3
+    groups = {frozenset(m): [i] for i, (m, _) in enumerate(rows)}
+    assert odd_bound(mask, stock, groups, [1]*3, 2) == 2
+    assert exact_odds(mask, stock, [rows[0], ({1, 4}, 10**100), rows[2]]) == 2
+
+    edges = [{0, 1}, {1, 2}, {0, 3, 4}, {2, 4}]
+    tested = 0
+    for counts in product(range(4), repeat=4):
+        rows = list(zip(edges, counts))
+        outcomes = {0}
+        for m, k in rows:
+            for _ in range(k):
+                outcomes = {x ^ (1 << v) for x in outcomes for v in m}
+        for x in range(16):
+            stock = [6 + ((x >> v) & 1) for v in range(4)]
+            exact = max(((x ^ y) & 15).bit_count() for y in outcomes)
+            assert exact_odds(mask, stock, rows) == exact
+            tested += 1
+    print(tested, "crossing and optional batch comparisons")
+
+
 if __name__ == "__main__":
+    check_mirrored()
     check_bounds()
     check_bridges()
     # Two independent forced flips, then optional groups sharing one slot.

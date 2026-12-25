@@ -632,4 +632,67 @@ theorem Runs.maximum {p xs} (run : Runs p xs) :
   obtain ⟨ys, hy, sharp⟩ := run.sharp
   exact ⟨ys, hy, fun zs hz => (sharp zs hz).2.2.bound⟩
 
+/-! Two independent local routings share one escape exit. Each real
+exit gets one extra pebble, so pairs reward odd original totals. -/
+def mirrored (x y : List Nat) (a b : Nat) :=
+  x.map Nat.succ ++ y.map Nat.succ ++ [a+b]
+
+private theorem complement (x : List Nat) :
+    2 * basePairs (x.map Nat.succ) = x.sum + singles x := by
+  induction x <;> simp only [List.map_nil, List.map_cons, basePairs,
+    List.sum_nil, List.sum_cons, singles] <;> omega
+
+private theorem pairs_append (x y : List Nat) :
+    basePairs (x ++ y) = basePairs x + basePairs y := by
+  induction x with
+  | nil => simp [basePairs]
+  | cons a x ih => simp [basePairs, ih, Nat.add_assoc]
+
+theorem mirrored_identity {x y : List Nat} {a b mass : Nat}
+    (hx : x.sum + a = mass) (hy : y.sum + b = mass) :
+    2 * basePairs (mirrored x y a b) + (a+b)%2 =
+      2 * mass + singles x + singles y := by
+  simp only [mirrored, pairs_append, basePairs]
+  have := complement x
+  have := complement y
+  omega
+
+/-- R records final local piles and escaped token count. The equivalence
+also holds for empty feasible sets and arbitrary crossing masks. -/
+theorem mirrored_threshold (R : List Nat → Nat → Prop) (mass q : Nat)
+    (fixed : ∀ x a, R x a → x.sum + a = mass) :
+    (∃ x a, R x a ∧ q ≤ singles x) ↔
+    ∃ x y a b, R x a ∧ R y b ∧ mass + q ≤ basePairs (mirrored x y a b) := by
+  constructor
+  · rintro ⟨x,a,h,t⟩
+    refine ⟨x,x,a,a,h,h,?_⟩
+    have := mirrored_identity (fixed x a h) (fixed x a h)
+    omega
+  · rintro ⟨x,y,a,b,h,g,t⟩
+    have := mirrored_identity (fixed x a h) (fixed y b g)
+    by_cases e : q ≤ singles x
+    · exact ⟨x,a,h,e⟩
+    exact ⟨y,b,g,by omega⟩
+
+/-- Every optimal doubled certificate gives two optimal projections. -/
+theorem mirrored_project (R : List Nat → Nat → Prop) (mass : Nat)
+    (fixed : ∀ x a, R x a → x.sum + a = mass)
+    {x y a b} (h : R x a) (g : R y b)
+    (best : ∀ z c, R z c →
+      basePairs (mirrored z z c c) ≤ basePairs (mirrored x y a b)) :
+    singles x = singles y ∧ (a+b)%2 = 0 ∧
+    ∀ z c, R z c → singles z ≤ singles x := by
+  have t := mirrored_identity (fixed x a h) (fixed y b g)
+  have bound : ∀ z c, R z c → 2 * singles z + (a+b)%2 ≤ singles x + singles y := by
+    intro z c r
+    have := mirrored_identity (fixed z c r) (fixed z c r)
+    have := best z c r
+    omega
+  have := bound x a h
+  have := bound y b g
+  refine ⟨by omega, by omega, ?_⟩
+  intro z c r
+  have := bound z c r
+  omega
+
 end Pebbling.Batch

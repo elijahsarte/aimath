@@ -1569,3 +1569,49 @@ with component_bound and exhaustive parity search. The 79,920
 comparisons cover all families of three distinct laminar masks on
 four exits, binary stocks and one to three tokens per mask. The
 oracle processes larger masks first to check order independence.
+
+## Exact local parity with optional arrivals
+
+Fix a candidate block and omit its own batch. Ignore disjoint batches.
+Each remaining token chooses an allowed local exit or, if its mask
+extends outside the block, may escape. Outside destinations have no
+capacity constraints, so forgetting their identities preserves exactly
+the possible local outcomes. Let M be local initial mass plus the
+number of retained tokens. A run ends with piles x and a escapes,
+where sum(x) + a = M. Write O(x) for the number of odd piles.
+
+Make two copies of the local problem. Add one pebble to each real
+exit in each copy and use **one shared empty exit** for all escapes.
+For independent outcomes (x,a) and (y,b), the total pair count P obeys
+
+    2P = 2M + O(x) + O(y) - ((a+b) mod 2).
+
+Indeed twice the pairs at a real exit with original total t equal
+t + (t mod 2). The shared exit contributes a+b rounded down to even.
+Thus P is at most M plus the maximum local odd count. Copying any
+maximizer twice attains equality. Both projections of every optimum
+maximize local odds and their escape counts have the same parity.
+Separate escape exits could lose a pair for two odd escape counts.
+
+BatchCompression.lean proves mirrored_identity, mirrored_threshold
+and mirrored_project for any fixed-mass outcome relation. The Python
+construction of the doubled instance and its matching solver remain
+outside that proof. In pooling_checks.py, exact_odds first discards
+initial pairs and adjusts M accordingly. It uses compressed_route
+with twice each token count as the far stock. Compression retains at
+most the augmented mask size per batch per copy. With a decision
+limit, odd_bound tries inexpensive sufficient bounds first. With only
+optional batches the cover already gives equality since each matched
+even exit can receive one token and all others can escape.
+
+For example, on stock (1,1,0,0) give one token each to {0}, {1,4}
+and {0,1,2}, where 4 is external. The component bound allows three
+odds. The singleton turns exit 0 even, the optional token can only
+preserve or spoil exit 1, and the last token can add at most one odd.
+Two are attainable by escaping and restoring exit 0. This certifies
+pooling a one-token full block. The same argument works for any
+number of optional tokens.
+
+Run python -B pooling_checks.py for this regression and 4,096 direct
+comparisons with exhaustive parity search on two crossing forced
+masks and two optional masks, including zero counts.

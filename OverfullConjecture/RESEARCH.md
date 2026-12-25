@@ -1852,3 +1852,33 @@ budgets and does not assume uniform per-vertex loads.
 
 Run python star_recovery_checks.py for 28,308 DP score checks,
 59,536 ordered profile comparisons and 59 sharpness checks.
+
+## One late observation and the last possible tie
+
+For two plans take p+1 to bound both horizons. StarRecovery.lean
+(late_dominance) proves that comparing their scores at any single
+t > p² decides pointwise dominance over all batches. This complements
+the short prefix test when only a large pooled instance is available.
+
+Suppose u/q > v/d but floor(ut/q) ≤ floor(vt/d). Put R = ut mod q.
+Multiplying through gives
+
+    t ≤ (ud - vq)t ≤ dR ≤ d(q - 1).
+
+For d ≤ p this is at most p². If d = p+1 and q differs from d,
+the bound improves to (p+1)(p-1). For equal denominators, cancel
+q first to get t ≤ (u-v)t ≤ R ≤ p.
+
+The endpoint is attained by actual plans. For 1 ≤ p ≤ 2r, one row
+and one slot per copy on sizes p+1 and p give rates p/(p+1) and
+(p-1)/p. At p² the larger plan loses exactly p/(p+1) to rounding
+and both score p(p-1). At p+1 the scores already differ (late_sharp).
+Thus p²+1 is the earliest threshold valid for every later sample.
+This leaves open the choice of an isolated earlier sample.
+
+Given score x at t > p², try u = ceil(qx/t) for each q through p+1
+and retain the first with ut < q(x+1). This tests membership in
+[x/t, (x+1)/t) using integers. The bound above ensures uniqueness
+of the rate, and increasing q returns its reduced denominator first.
+Run python star_late_checks.py for 181,675 rational decodings and
+21,474 independent row-DP score comparisons.

@@ -119,7 +119,6 @@ private theorem collision_bound {u v q d j p : Nat}
   have T := Nat.mul_le_mul_right q L
   rw [Nat.mul_right_comm] at T
   have E := congrArg (fun x => x*d) (Nat.div_add_mod (u*j) q)
-  dsimp only at E
   rw [Nat.add_mul, Nat.mul_comm q] at E
   have R := Nat.mul_le_mul_right d (show u*j%q ≤ q-1 by omega)
   omega
@@ -148,5 +147,27 @@ theorem late_dominance (k n m s l N M S p t : Nat)
     _ = u*d*j := by ac_rfl
     _ ≤ v*q*j := Nat.mul_le_mul_right j rate
     _ = _ := by ac_rfl
+
+/-- With one slot per row, adjacent cliques tie at the square despite
+a strict advantage for the larger clique at batch p+1. -/
+theorem late_sharp (k p : Nat) (hp : 0 < p) (bound : p ≤ 2^(k+1)*2) :
+    capacity k (p+1) (p*p) (p*p) = capacity k p (p*p) (p*p) ∧
+    capacity k p (p+1) (p+1) < capacity k (p+1) (p+1) (p+1) := by
+  have unit (n j : Nat) : capacity k n j j = firstGain k n*j/(firstGain k n+1) :=
+    capacity_first (by rw [Nat.succ_mul]; omega)
+  have b := small_gain k (p-1) (by omega)
+  rw [Nat.sub_add_cancel hp] at b
+  simp only [unit, small_gain k p bound, b, Nat.sub_add_cancel hp]
+  have e : p*p = 1+(p-1)*(p+1) := by
+    rw [Nat.mul_succ, Nat.sub_mul, Nat.one_mul]
+    have := Nat.le_mul_self p
+    omega
+  constructor
+  · rw [← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_div_cancel _ hp, e,
+      Nat.add_mul, Nat.one_mul, Nat.mul_right_comm (p-1),
+      Nat.add_mul_div_right _ _ (Nat.succ_pos _), Nat.div_eq_of_lt (Nat.lt_succ_self _),
+      Nat.zero_add]
+  · rw [Nat.mul_div_cancel _ (Nat.succ_pos _), Nat.div_lt_iff_lt_mul hp]
+    omega
 
 end OverfullConjecture.Quota.Star.CliquePlan

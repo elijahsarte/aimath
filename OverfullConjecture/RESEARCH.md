@@ -922,3 +922,49 @@ With seed 87, 790 of 1000 order-seven draws and 995 of 1000 order-eight
 draws passed the degree and subset screens. Separation already attained
 every minimum in this sample. Draws can repeat. Whether separation can
 fail for the graph-derived quotas remains open here.
+
+## Complete refutations and a sharp depth obstruction
+
+In `Refutation.lean`, `refutation_iff` characterizes the failure of
+`Extend` for arbitrary retained rows and budgets. At an internal node
+choose any undetected bad packing. Every possible extension must add
+some row it misses. Refute each such choice with one fewer slot.
+At a leaf, a list of more than k c residual witnesses with load at most
+c per row rules out k slots. Completeness follows by induction on k.
+At zero a single undetected packing suffices with c = 1. Duplicating
+it also works with c = 2. This is a classical existence proof.
+
+Run `python -B refutation_checks.py` for the finite experiment.
+Failure masks are nonempty sets of missed rows. Retain only minimal
+masks, since hitting them hits every failure. For each antichain on
+five labeled rows compute the minimum hitting size t by brute force.
+The empty family has t = 0. For the other families the minimum depth
+to refute t − 1 slots with capacity-two leaves is distributed as follows.
+
+| Splits on longest path | Families |
+|---:|---:|
+| 0 | 6851 |
+| 1 | 726 |
+| 2 | 2 |
+
+The search minimizes over pivots and maximizes over their children.
+Replay checks every pivot, branch and leaf load independently of the
+optimizer. Only the families of all pairs and all triples need depth two.
+
+**General depth formula (informal).** Take all r-subsets of n rows,
+2 ≤ r ≤ n. The minimum hitting size is n − r + 1 by complementation.
+After each choice the remaining masks are all r-subsets on one fewer
+row. With m rows left the remaining budget is m − r. Any capacity-two
+leaf has at most floor(2m/r) witnesses by counting incidences. For
+r ≥ 3 and m ≥ r + 1, (r − 1)(m − r) ≥ 2(r − 1) ≥ r,
+so 2m/r < 2(m − r) + 1. No leaf works until m = r, when one
+witness suffices. Thus depth is exactly n − r. For pairs the bound
+is m, insufficient for m ≥ 4. At m = 3 the triangle works, giving
+depth max(0, n − 3). These depths hold for every pivot strategy.
+
+These abstract families occur even with a feasible matching for
+arbitrary credits. Use a star with one edge per r-subset and one
+additional edge. Each row demands one and credits every edge except
+those indexed by sets containing that row. The additional edge satisfies
+all rows, and the empty matching misses all of them. This construction
+does not establish a depth lower bound for induced-subgraph quotas.

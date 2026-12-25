@@ -262,3 +262,5 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.Restore.correct
 #print axioms OverfullConjecture.Quota.overlap_bound
 #print axioms OverfullConjecture.Quota.branch_obstruction
+#print axioms OverfullConjecture.Quota.Refutation.sound
+#print axioms OverfullConjecture.Quota.refutation_iff

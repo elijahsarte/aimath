@@ -3006,3 +3006,61 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
 
 In row_compression.py the first three numerical columns after T describe independent row bounds.
 The final column gives the largest t passing the shifted test.
+
+## Two free pendant partitions by a monotone search
+
+Consider a positive definite three-coordinate border as in TwoRoots.lean.
+Let S be its score, L and R its two pendant costs, E the coefficient
+of uv in TwoRoots.both. Restoring the two pendant determinant factors
+for pairs (u,v) and (x,y) gives
+
+    (S u - L v) x - (R u - E v) y = B x - P y.
+
+Here the rank-one subtraction sizes are v/u and y/x. A positive
+definite completion requires B > 0. Conversely a rank-one subtraction
+from a positive definite matrix preserves positivity exactly when the
+new determinant is positive (conjugate by the inverse square root).
+Thus test B first and then the final score. If the original border
+fails positivity no subtraction can repair it.
+
+TwoRoots.correlation proves LR - SE is a square. In particular
+S P = R B + (LR - SE) v, so P > 0 on feasible rows. For a later
+left pair (w,z) with uz >= vw, writing D,Q for its base and price,
+
+    B Q - D P = (LR - SE)(uz - vw) >= 0.
+
+Consequently the ratio B/P decreases weakly. Infeasible rows form a
+suffix since L > 0. The lower convex chains from pendant_exchange.py
+suffice on both axes. Indeed, fixing either side of a positive solution
+leaves a positive definite border before attaching the other side.
+Its cost is positive by cost_pos, so a chord endpoint scores at least
+as well and preserves positivity. Replace one side and then the other.
+
+Start at the rightmost column and move left while the last edge
+has B delta_x <= P delta_y. Increasing chord slopes imply every
+edge to its right also fails to improve the score. The ratio inequality
+keeps these edges rejected in all later rows. This finds the leftmost
+row maximum, ties included, with at most rows + columns - 1 edge
+comparisons in total. The integer steps are price_pos, ordered,
+reject and next_edge. The chain certificates, matrix interpretation
+and traversal are outside Lean.
+
+For adjacent roots of sizes k,m and fixed tail pair (a,b), put
+t = 4a-b. Use border diagonals 1+5/k, 1+5/m, t/a and all three
+off-diagonals 1. Multiply its coefficients by k m a, leaving the
+common factor 5^(k+m-2) outside. The leading two coordinates are
+positive definite, so S > 0 tests the initial border. The scaled
+square is (25a + km(a-t))^2 by TwoRoots.adjacent.
+
+At order 23, tests/staircase.py agrees with direct shifted determinant
+and response enumeration on all 54,344 groups. Fix k <= m, both
+positive pendant totals (ordered when k=m), and a tail partition.
+Count ordered pendant pairs even when both sizes and totals tie,
+including four-block paths. Of 1,656,846 pairs, 1,406,109 lie in
+groups whose maxima cannot beat the record. The search used 136,202
+edge comparisons and the largest normalized score was
+499234185791015625. This bounds groups only. Passing groups still
+need individual square and realizability tests.
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/TwoRoots.lean
+    python -B tests/staircase.py

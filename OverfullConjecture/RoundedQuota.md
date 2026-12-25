@@ -22,7 +22,7 @@ recurrence implements it on duplicate-free subsets of the input graph.
 
 On vertices 0 through 5 take edges 01, 04, 05, 13, 15, 23, 24.
 Let A, B, T omit respectively vertex 4, 3, 2 from the full set.
-All three have four internal edges and demand one at maximum degree
+All three have five internal edges and demand one at maximum degree
 three. For any nonnegative integer source weights x,y the unscaled
 bound requires P(V) < x+y. Edge 23 alone forces y positive and 24
 alone forces x positive. To see why larger weights cannot help,

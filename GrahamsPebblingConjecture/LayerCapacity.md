@@ -2181,3 +2181,45 @@ Run python -B inward_checks.py for the min-cut comparisons above,
 quota sweeps through at least one past the uniform cutoff, and
 direct enumeration on the sharp family for 2 <= n <= 32 and
 2 <= h <= 12.
+
+### Exact loss for every donor profile
+
+For m positive source vertices and internal widths ws, the maximum
+sweep loss subject to delivery at most k is exactly m + H_ws(k),
+even allowing initial target stock. LayerCapacity.lean proves this in
+sweep_bound_iff. For graph applications take all widths positive.
+At k = 2q - 1, half_odd gives equality in the donor charge A(q)
+for every profile. Improving that charge in a product proof therefore
+requires more information than the single donor's delivery bound.
+
+The new direction is attainment. Work backwards from an empty target.
+If the width branch wins at budget b, then
+
+    w >= H_tail(2b+1) - H_tail(b) >= b+1.
+
+A row of w ones thus passes exactly b arrivals through and contributes
+w to loss. Otherwise use zeros and request 2b+1 arrivals, which emit
+exactly b. At the source put 2b+1 on one vertex and one on each other
+vertex for the final budget b. This proves sweep_witness, including
+ties. Positive target stock cannot improve the result since each unit
+reduces the remaining budget by one and H grows at least that fast.
+
+For a fast construction let s_j sum the j smallest widths. Expanding
+the recurrence, j zero rows change the source budget to 2^j(k+1)-1.
+The remaining rows contribute their widths, so maximize
+
+    m + sum(ws) - s_j + 2^j(k+1) - 1
+
+over j including zero. Every maximizing choice follows winning branches
+of the recurrence, since replacing a suboptimal tail would increase
+the score. Sort indices to select the zeros and retain physical row
+order. For example ws = (13,1,5), m = 2 and k = 2 select the two
+narrowest rows. Source (23,1) emits 11, then the rows emit 5, 2, 2
+and the total loss is 26.
+
+Run python -B sweep_checks.py to compare the sorted construction
+against exhaustive dynamic programming. Every pair count and odd count
+in the search can coexist by placing all pairs on one vertex and
+choosing odd vertices independently. Incoming flow above 2k+1 already
+forces excess delivery even on a zero row. The search also enumerates
+target stock and checks the output of each constructed configuration.

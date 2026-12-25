@@ -2117,3 +2117,80 @@ theorem double_or_sweep (r : Rows) (valid : [] ∉ r) (xs : List Nat) (t k : Nat
   omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Stock lost when every pile sends all its pairs across matching edges. -/
+def sweepLoss (xs : List Nat) := pairs xs + odds xs
+
+private theorem constant_row (w v : Nat) (hv : v ≤ 1) :
+    pairs (List.replicate w v) = 0 ∧ odds (List.replicate w v) = w*v := by
+  have e : v = 0 ∨ v = 1 := by omega
+  rcases e with rfl | rfl <;> induction w <;> simp_all [List.replicate_succ, pairs, odds, Nat.add_comm]
+
+private theorem loss_append (a b : List Nat) :
+    sweepLoss (a ++ b) = sweepLoss a + sweepLoss b := by
+  unfold sweepLoss
+  induction a <;> simp only [List.nil_append, List.cons_append, pairs, odds] <;> omega
+
+/-- Every output budget is attained exactly by a single heavy source pile,
+odd source padding, and internal rows of zeros or ones. -/
+theorem sweep_witness (ws : List Nat) (extra k : Nat) :
+    ∃ (r : Rows) (xs : List Nat), r.map List.length = ws ∧ xs.length = extra+1 ∧
+      flow r (2*pairs xs) = k ∧
+      sweepLoss (r.flatten ++ xs) = halfCost ws k + (extra+1) := by
+  induction ws generalizing k with
+  | nil =>
+    refine ⟨[], (2*k+1) :: List.replicate extra 1, rfl, by simp, ?_, ?_⟩
+    all_goals
+      obtain ⟨p,o⟩ := constant_row extra 1 (by decide)
+      simp only [flow, List.flatten_nil, List.nil_append, sweepLoss, pairs, odds,
+        p, o, Nat.mul_one, halfCost]
+      omega
+  | cons w ws ih =>
+    rcases Nat.le_total (halfCost ws (2*k+1)) (w + halfCost ws k) with h | h
+    · have growth := half_growth ws (a := k) (b := 2*k+1) (by omega)
+      obtain ⟨r,xs,l,m,f,s⟩ := ih k
+      refine ⟨List.replicate w 1 :: r,xs,by simp [l],m,?_,?_⟩
+      all_goals
+        obtain ⟨p,o⟩ := constant_row w 1 (by decide)
+        simp only [flow, f, capacity, List.flatten_cons, List.append_assoc,
+          loss_append, s, halfCost, Nat.max_eq_left h]
+        unfold sweepLoss at *
+        simp only [p,o,Nat.mul_one] at *
+        omega
+    · obtain ⟨r,xs,l,m,f,s⟩ := ih (2*k+1)
+      refine ⟨List.replicate w 0 :: r,xs,by simp [l],m,?_,?_⟩
+      all_goals
+        obtain ⟨p,o⟩ := constant_row w 0 (by decide)
+        simp only [flow, f, capacity, List.flatten_cons, List.append_assoc,
+          loss_append, s, halfCost, Nat.max_eq_right h]
+        unfold sweepLoss at *
+        simp only [p,o,Nat.mul_zero] at *
+        omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Characterize all uniform sweep bounds, including stock on the target. -/
+theorem sweep_bound_iff (ws : List Nat) (extra k limit : Nat) :
+    (∀ (r : Rows) (xs : List Nat) (t : Nat), r.map List.length = ws →
+      xs.length = extra+1 → t + flow r (2*pairs xs) ≤ k →
+      sweepLoss (t :: (r.flatten ++ xs)) ≤ limit) ↔
+    halfCost ws k + (extra+1) ≤ limit := by
+  constructor
+  · intro h
+    obtain ⟨r,xs,l,m,f,s⟩ := sweep_witness ws extra k
+    have b := h r xs 0 l m (by omega)
+    unfold sweepLoss at b s
+    simp only [pairs, odds] at b
+    omega
+  · intro h r xs t l m f
+    have b := half_bound r xs _ (Nat.le_refl _)
+    rw [l,m] at b
+    have g := half_growth ws (a := flow r (2*pairs xs)) (b := k) (by omega)
+    simp only [sweepLoss, pairs, odds]
+    omega
+
+end Pebbling.Layer

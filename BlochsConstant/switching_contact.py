@@ -29,6 +29,21 @@ def _stationary(b, c, d, l, r, depth):
     return u, v
 
 
+def _endpoint_probe(b, c, d):
+    """Return endpoint e and a point beating e iff any point beats e."""
+    e = Q(1 if d > 0 else 0)
+    h = 1-2*e
+    # P(e+h*x)-P(e) = x*(A+B*x-C*x*x), C positive.
+    A, B, C = h*(b+2*c*e+3*d*e*e), c+3*d*e, abs(d)
+    if B > 0:
+        x = min(Q(1), B/(2*C))
+    elif A > 0:
+        x = A/(A-B+C)
+    else:
+        x = Q(0)
+    return e, e+h*x
+
+
 def _sample_peak(l, r, rate, depth):
     """Bound max displacement * rate on one quadratic-rate piece."""
     w = r-l
@@ -49,6 +64,11 @@ def _sample_peak(l, r, rate, depth):
     if d and 0 < -c/(3*d) < 1:
         cuts.insert(1, -c/(3*d))
     best = max(cuts, key=value)
+    if d:
+        endpoint, probe = _endpoint_probe(b, c, d)
+        if value(probe) <= value(endpoint):
+            return value(endpoint), value(endpoint), l+w*endpoint
+        best = max(best, probe, key=value)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -247,6 +267,19 @@ if __name__ == "__main__":
             assert lo == hi == 1+tilt and witness == 1
         else:
             assert hi >= 1+tilt/4 > 1+tilt
+
+    # The endpoint ties a non-dyadic peak at 2/7 before tilting.
+    # Reflect the displacement interval to exercise both signs of d.
+    for sign in (-1, 1):
+        l, r = sorted((Q(0), Q(sign)))
+        for tilt in (-eps, Q(0), eps):
+            lo, hi, move = _sample_peak(
+                l, r, lambda j: sign*(32+tilt-77*sign*j+49*j*j), 0)
+            if tilt < 0:
+                assert hi >= lo >= 4+2*tilt/7 > 4+tilt
+                assert sign*move == Q(2, 7)
+            else:
+                assert lo == hi == 4+tilt and move == sign
 
     for i, (angle, _) in enumerate(GRID[:-1]):
         _, lo, hi = switching_contact(i, refine=False)

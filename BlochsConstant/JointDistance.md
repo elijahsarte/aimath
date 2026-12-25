@@ -1081,7 +1081,7 @@ the depressed cubic is nonpositive. Otherwise use
 The sign check on H is essential before comparing squares. The Lean
 proofs depressedCap and discriminantCap establish sufficiency over
 the rationals without adjoining √D. In _sample_peak the ceiling is
-an attained cut value, so a passing test closes the gap immediately.
+an attained sample, so a passing test closes the gap immediately.
 The convex piece is already covered by its endpoints.
 
 If the test fails, _stationary checks the reduced numerator and
@@ -1096,3 +1096,36 @@ old interior witness already beats 1. The regression uses both signs
 at magnitude 10⁻⁸⁰ to exercise the comparison independently of the
 bracket resolution. These decisions concern the inner maximization
 only and leave the outer minimax error estimate unchanged.
+
+
+## An attained witness for a losing endpoint
+
+The signed square test compares heights but does not supply a point
+when the ceiling fails. For d ≠ 0 choose e = 1 for d positive and
+e = 0 otherwise. Write h = 1−2e, so x runs from 0 to 1 inward.
+The identity inwardFactor gives
+
+    P(e+hx) − P(e) = x Q(x),    Q(x) = A + Bx − Cx²,
+    A = h P′(e),    B = c+3de,    C = |d| > 0.
+
+This choice makes the quotient concave for either orientation.
+If B > 0 take v = min(1,B/(2C)). Otherwise take v = 0.
+For all x in the interval, (B−2Cv)(x−v) ≤ 0 by projection.
+Subtracting C(x−v)² from this product gives Q(x)−Q(v).
+Thus Q(v) ≤ 0 certifies the endpoint (quotientCap). When Q(v) > 0
+and v > 0 the probe itself strictly improves on the endpoint.
+
+The exceptional case v = 0, A > 0 needs a positive displacement.
+Take x = A/(A−B+C) in (0,1). Then Q(x) = Ax + Cx(1−x) > 0
+(inwardWitness). These cases prove that _endpoint_probe returns
+a strict improvement exactly when one exists. The Lean lemmas
+verify the factorization and inequalities, with projection and
+the choice of step supplied by the rational algorithm.
+
+For P(j) = 4+(j−1)(7j−2)²+εj, the quotient is
+−ε−(5−7x)². At negative ε the probe j = 2/7 beats the endpoint
+by exactly −5ε/7, independently of rounding depth. At nonnegative
+ε the endpoint wins. The depth-zero regression checks both signs,
+equality and reflection onto [−1,0]. The probe only guarantees an
+improvement, so the stationary enclosure still bounds the remaining
+gap when the endpoint loses.

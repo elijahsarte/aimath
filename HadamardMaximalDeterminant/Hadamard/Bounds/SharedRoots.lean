@@ -112,3 +112,59 @@ theorem join_improves (q k m a f u v x y c w A B loss : Int)
     omega
 
 end Hadamard.SharedRoots
+
+namespace Hadamard.SharedRoots
+
+-- Quotient pair after removing the within-clique contrasts.
+def pathDet (a b c d : Int) :=
+  25*(5+a+b)*(5+c+d)-b*c*(5+a)*(5+d)
+
+def pathResponse (a b c d : Int) :=
+  25*((a+b)*(5+c+d)+(c+d)*(5+a+b))-b*c*(a*(5+d)+d*(5+a)+50)
+
+-- Specialize the ModulePath.extend recurrence to four clique blocks.
+theorem path_expansion (a b c d : Int) :
+    let step := fun (p : Int × Int × Int × Int × Int) (z : Int) =>
+      let (h,e,r,t,w) := p
+      (h*(5+z)-r*z, e*(5+z)+(h-2*t-w)*z, h*z, (h-t)*z, e*z)
+    let p := step (step (step (5+a,a,a,a,0) b) c) d
+    p.1 = pathDet a b c d ∧ p.2.1 = pathResponse a b c d := by
+  dsimp [pathDet, pathResponse]
+  constructor <;> grind
+
+theorem path_prefix (a b c d : Int) (hab : 0 < 5+a+b)
+    (hc : 0 < c) (hd : 0 < d) (hp : 0 < pathDet a b c d) :
+    0 < 25*(5+a+b)+c*(25+5*a-a*b) := by
+  have he : pathDet a b c d =
+      (5+d)*(25*(5+a+b)+c*(25+5*a-a*b))-5*(d*c*(5+a+b)) := by
+    unfold pathDet
+    grind
+  have ht := Int.mul_pos (Int.mul_pos hd hc) hab
+  apply Classical.byContradiction
+  intro hn
+  have := Int.mul_nonpos_of_nonneg_of_nonpos (by omega : 0 ≤ 5+d) (Int.not_lt.mp hn)
+  omega
+
+-- Swapping the internal cliques has the same direction as joining a hub.
+theorem path_swap (a b c d H A B : Int) :
+    let C := fun i j => H*pathDet a i j d*A
+    let W := fun i j => C i j-H*(pathResponse a i j d*A+pathDet a i j d*B)
+    let loss := 25*H*(b-c)*(d-a)
+    C c b = C b c-loss*A ∧ W c b = W b c+loss*(A+B) := by
+  dsimp [pathDet, pathResponse]
+  constructor <;> grind
+
+theorem path_swap_improves (a b c d H A B q k m t f u v x y : Int)
+    (hh : 0 < H) (hbc : c < b) (had : a < d) :
+    let C := fun i j => H*pathDet a i j d*A
+    let W := fun i j => C i j-H*(pathResponse a i j d*A+pathDet a i j d*B)
+    let F := score q k m t f u v x y
+    F (C b c) (W b c) < F (C c b) (W c b) ↔ 0 < F (-A) (A+B) := by
+  have hl : 0 < 25*H*(b-c)*(d-a) :=
+    Int.mul_pos (Int.mul_pos (Int.mul_pos (by decide) hh) (by omega)) (by omega)
+  obtain ⟨he, hw⟩ := path_swap a b c d H A B
+  dsimp only at he hw |-
+  rw [hw, he]
+  exact join_improves _ _ _ _ _ _ _ _ _ _ _ _ _ _ hl
+
+end Hadamard.SharedRoots

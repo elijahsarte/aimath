@@ -3201,3 +3201,52 @@ with no claim of uniqueness up to graph isomorphism.
 One adjacent case lacks a profile. Interval bounds exclude the
 other seven square cases. Thus this extension gives no improvement
 at order 23. The enumeration and exclusions remain computational.
+
+
+## A shared four-clique path at order 23
+
+Keep both private families nonempty. In the shared family replace
+four cliques of sizes a,b,c,d by their path, joining consecutive
+cliques completely. Other shared cliques remain disjoint from this
+path. Reversal gives the same graph, so retain the lexicographically
+smaller orientation, including ties.
+
+Write H = 5^(a+b+c+d-4). After dividing out H the path pair is
+
+    h = 25(5+a+b)(5+c+d) - bc(5+a)(5+d)
+    e = 25((a+b)(5+c+d)+(c+d)(5+a+b)) - bc(50+5a+5d+2ad).
+
+SharedRoots.path_expansion proves these polynomials from the four
+clique steps of the path recurrence. The first two quotient minors
+are 5+a and 5(5+a+b). For the third minor T one has
+
+    T = 25(5+a+b) + c(25+5a-ab)
+    h = (5+d)T - 5dc(5+a+b).
+
+Thus h > 0 forces T > 0 (path_prefix). The quotient is similar by
+positive diagonal scaling to the symmetric restriction to block
+constants. All remaining contrast eigenvalues equal 5. This explains
+why a single sign test suffices for the path before adding the roots.
+A nonpositive path cannot be repaired by subtracting the all-ones
+term in the Gram matrix.
+
+Swapping b,c decreases Hh by L = 25H(b-c)(d-a) and He by 2L,
+where both differences are signed. With residual shared pair (A,B)
+the change in (C,W) is L(-A,A+B). In particular when a < d and
+b > c the very same test F(-A,A+B) > 0 that favors joining a hub
+favors this swap (path_swap and path_swap_improves). A tie of either
+size pair makes the score invariant. Both orders are still searched
+because the comparison alone cannot preserve square candidacy.
+
+Run python -B shared_path.py from tests/. For every retained module
+through size 19 the script checks both entries by independent quotient
+determinants with and without a size-weighted border. The shared_roots
+audit also checks each staircase maximum against direct leading minors.
+
+    root edge     groups      pairs     skipped    above  squares       peak
+    present      1724542   10629333    10626103     1704     0    472100483056640625
+    absent       1554011   10203596    10201490     1050     0    468685716064453125
+
+These are computational counts of descriptions. None of the 2754
+above-record scores is square, excluding improvement in this family
+without any row-profile tests.

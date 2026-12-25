@@ -3113,3 +3113,45 @@ realizability tests remain outside Lean.
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/SharedRoots.lean
     python -B tests/shared_roots.py
+
+### Removing the root edge
+
+Keep the same nonempty private and shared families. Set q=1 for
+nonadjacent roots and q=0 to recover the previous case. Only the
+two symmetric root cross entries change in the shifted border,
+from w/c to p/c where p=w-qc. Expanding the leading minors gives
+
+    D = 25c + 5(k+m)w + kmq(2w-qc)
+    S = Df + (25-kmq^2)wa.
+
+Again require D,S positive. When w is negative the correction to
+D is nonpositive, so the earlier pivot argument still works.
+The private update directions are unchanged. In the same bilinear
+score replace the costs and mixed coefficient by
+
+    B = 5c+mw
+    L = B(5a+kf) - kmq^2 ca
+    R = L with k,m exchanged
+    E = 5(k+m)ca + km(cf+(w-2qc)a).
+
+The subtraction in L makes its sign less immediate. Two identities
+give both strict positivity and the monotonicity needed for the
+staircase search.
+
+    D L = k B S + a(5B+kmqp)^2
+    L R - S E = (25ca-kmp(f-qa))^2.
+
+SharedRoots.lean proves the expansion and both identities over
+integers, with q nonnegative for the pivot and cost arguments.
+The first identity also applies to R by symmetry.
+
+At order 23 with q=1, 605,375 groups pass the initial tests.
+The staircase discards 8,213,440 of 8,614,630 descriptions.
+Direct leading-minor enumeration agrees on every group maximum.
+The peak normalized score is 496967926025390625. Among 148,004
+above-record descriptions, 122 have square scores. Rebuilding the
+Gram matrices confirms each determinant. Missing profiles exclude
+17, interval tests exclude 86 and modular inconsistency excludes
+19. Thus neither choice of root adjacency allows an improvement
+within this family. The enumeration and exclusions are computational
+checks outside Lean. The commands above now cover both cases.

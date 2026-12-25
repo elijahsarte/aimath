@@ -1,4 +1,4 @@
-"""Adjacent clique roots with private, shared and isolated clique families."""
+"""Clique roots with private, shared and isolated clique families."""
 from math import isqrt
 
 from forest import tails
@@ -9,11 +9,11 @@ from staircase import staircase
 from windmill import pair
 
 
-def matrix(k, m, left, right, shared, tail):
+def matrix(k, m, left, right, shared, tail, gap):
     sizes = tail + (k, m) + left + right + shared
     i = len(tail)
     j = i+2+len(left)
-    edges = {(i, i+1)}
+    edges = set() if gap else {(i, i+1)}
     edges.update((i, h) for h in range(i+2, j))
     edges.update((i+1, h) for h in range(j, len(sizes)))
     edges.update((i, h) for h in range(j+len(right), len(sizes)))
@@ -23,37 +23,39 @@ def matrix(k, m, left, right, shared, tail):
     return g, sizes
 
 
-def groups(n):
+def groups(n, gap):
     for k in range(1, (n-3)//2+1):
         for m in range(k, n-k-2):
             spare = n-k-m
             for h in range(1, spare-1):
                 for shared, c, d in tails(h):
                     w = c-d
-                    minor = 25*c+5*(k+m)*w
+                    minor = 25*c+5*(k+m)*w+k*m*gap*(2*w-gap*c)
                     if minor <= 0:
                         continue
                     for t in range(spare-h-1):
                         for tail, a, b in tails(t):
                             f = 3*a-b
-                            s = minor*f+25*w*a
+                            s = minor*f+(25-k*m*gap**2)*w*a
                             if s <= 0:
                                 continue
-                            l = (5*c+m*w)*(5*a+k*f)
-                            r = (5*c+k*w)*(5*a+m*f)
-                            e = 5*(k+m)*c*a+k*m*(c*f+w*a)
-                            assert l*r-s*e == (25*c*a-k*m*w*f)**2
+                            loss = k*m*gap**2*c*a
+                            l = (5*c+m*w)*(5*a+k*f)-loss
+                            r = (5*c+k*w)*(5*a+m*f)-loss
+                            e = 5*(k+m)*c*a+k*m*(c*f+(w-2*gap*c)*a)
+                            assert l*r-s*e == (25*c*a-k*m*(w-gap*c)*(f-gap*a))**2
                             total = spare-h-t
                             for i in range(1, (total//2 if k == m else total-1)+1):
                                 yield k, m, shared, tail, i, total-i, (s, l, r, e)
 
 
-def direct(k, m, shared, tail, i, j):
+def direct(k, m, shared, tail, i, j, gap):
     # Leading minors of the full bordered Schur complement, cleared by
     # positive denominators. Avoid the bilinear coefficients and envelope.
     c, d = pair(shared)
     a, b = pair(tail)
     w = c-d
+    off = w-gap*c
     best = 0
     for _, u, v in tails(i):
         z = w*u-c*v
@@ -63,11 +65,11 @@ def direct(k, m, shared, tail, i, j):
         for _, x, y in tails(j):
             r = w*x-c*y
             g = 5*c*x+m*r
-            minor = h*g-k*m*w*w*u*x
+            minor = h*g-k*m*off*off*u*x
             if minor <= 0:
                 continue
             t = (3*a-b)*c*u*x+a*(z*x-c*y*u)
-            det = minor*t-a*(m*h*r*r*u+k*g*z*z*x-2*k*m*w*z*r*u*x)
+            det = minor*t-a*(m*h*r*r*u+k*g*z*z*x-2*k*m*off*z*r*u*x)
             if det > 0:
                 value, rem = divmod(det, c*c*u*x)
                 assert not rem
@@ -75,7 +77,9 @@ def direct(k, m, shared, tail, i, j):
     return best
 
 
-def audit():
+def audit(gap=0):
+    """gap is the missing root edge indicator."""
+    assert gap in (0, 1)
     for i in range(1, 20):
         certificates(i)
         chain = envelope(i)
@@ -83,11 +87,11 @@ def audit():
     limit = (RECORD >> 22)**2
     count = skipped = pairs = above = peak = 0
     exclusions = [0]*3
-    for k, m, shared, tail, i, j, coeff in groups(23):
+    for k, m, shared, tail, i, j, coeff in groups(23, gap):
         count += 1
         factor = 5**(k+m-2)
         best, _ = staircase(envelope(i), envelope(j), *coeff)
-        assert best == direct(k, m, shared, tail, i, j)
+        assert best == direct(k, m, shared, tail, i, j, gap)
         peak = max(peak, factor*best)
         pairs += len(tails(i))*len(tails(j))
         if factor*best <= limit:
@@ -106,7 +110,7 @@ def audit():
                 if score > limit:
                     above += 1
                     if isqrt(score)**2 == score:
-                        g, sizes = matrix(k, m, left, right, shared, tail)
+                        g, sizes = matrix(k, m, left, right, shared, tail, gap)
                         exclusions[audit_blocks(g, sizes, tail, score)] += 1
         assert actual == best
     return count, pairs, skipped, above, exclusions, peak
@@ -116,3 +120,6 @@ if __name__ == "__main__":
     result = audit()
     assert result == (644744, 8757946, 8525431, 79331, [10, 38, 3], 494666367187500000)
     print(result)
+    separated = audit(1)
+    assert separated == (605375, 8614630, 8213440, 148004, [17, 86, 19], 496967926025390625)
+    print(separated)

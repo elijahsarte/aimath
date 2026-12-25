@@ -1417,3 +1417,35 @@ to the earlier denominator tends to 256/81. The Lean results are
 conditional on the local inequalities, including the Newton slope
 estimate and feasibility. Python checks their instantiation with
 exact rationals, including the normalized slope at the corrected point.
+
+### Repeating the correction with a renewed budget
+
+Use the same left sample t throughout. At any right sample p let
+d = p−t, k = v+3p and z = 2vp+3p²−e. The left slope r gives
+z+r = 2kd−3d². In particular k²−3z = (k−3d)²+3r ≥ 0,
+so K = 4k²−3z ≥ 3k² > 0. For the step Ks = 2kz,
+
+    K(d−s) = 2kr + 3d(2kd−z) ≥ 0.
+
+Thus q = p−s stays in [t,p] even without a fresh quadratic bound
+on z in terms of d. This is vertexRenewInside.
+
+Write w = z−2ks+3s² for the new deficit. The crucial invariant is
+
+    (k−3s)²−3w = k²−3z = v²+3e.
+
+If 3Mz ≤ K and M ≥ 3, then 3(M−3)z ≤ 4(k²−3z).
+Since 0 ≤ M²w ≤ z, the same inequality holds at q with
+N = 3+(M−3)M² in place of M. Also Az ≤ r implies AM²w ≤ r.
+Lean proves both updates in vertexRenew. They remain valid at
+zero deficit and can be iterated without dividing by a slope.
+
+The relative branch in switching_contact.py takes two steps from
+the clipped Newton point, starting at A = 4D and M = (4D+2)²−1.
+Applying vertexCorrectedRelative with the final factor gives
+
+    16 P D³ (M N)⁴ (upper−lower) ≤ lower−F(v).
+
+At b = 64 the multiplier has 6980 binary digits. This estimate
+concerns the local cubic cap. Other enclosures in the minimax
+calculation can still determine its final precision.

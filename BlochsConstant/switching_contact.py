@@ -152,15 +152,29 @@ def _sample_peak(l, r, rate, depth):
             assert 0 <= defect <= 3*travel**2
             assert (6*D+3)*travel <= k and 3*M*defect <= K
             assert 4*D*defect <= rnorm
-            q = refined-2*k*defect/K
-            assert offset <= q <= refined
-            corrected = probe+h*q
-            tail = -h*slope(corrected)/C
-            assert K**2*tail == 9*defect**3
-            assert 0 <= M**2*tail <= defect
-            error = C*tail**2/(4*(v+2*q))
-            assert 16*precision*D**3*M**4*error <= gain
-            best = max(best, candidate, point, corrected, key=value)
+            best = max(best, candidate, point, key=value)
+            factor = 4*D
+            for _ in range(2):
+                # vertexRenewInside uses the original left slope throughout.
+                travel = refined-offset
+                assert defect+rnorm == 2*k*travel-3*travel**2
+                assert K > 0 and 3*M*defect <= K
+                q = refined-2*k*defect/K
+                assert offset <= q <= refined
+                corrected = probe+h*q
+                tail = -h*slope(corrected)/C
+                assert K**2*tail == 9*defect**3
+                assert 0 <= M**2*tail <= defect
+                factor *= M**2
+                assert factor*tail <= rnorm
+                best = max(best, corrected, key=value)
+                # vertexRenew transports the budget via k²-3z.
+                refined, defect = q, tail
+                k = v+3*q
+                K = 4*k*k-3*defect
+                M = 3+(M-3)*M**2
+            error = C*defect**2/(4*(v+2*refined))
+            assert precision*D*factor**2*error <= gain
             vertex_cap = min(vertex_cap, value(best)+error)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
@@ -390,7 +404,9 @@ if __name__ == "__main__":
                 j = sign*move
                 assert v < j < 1 and lo == j*(E-(j-v)**2)
                 D = 2**192-1
-                assert (hi-lo)*16*2**192*D**3*((4*D+2)**2-1)**4 <= lo-v*E
+                M = (4*D+2)**2-1
+                N = 3+(M-3)*M**2
+                assert (hi-lo)*16*2**192*D**3*(M*N)**4 <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
 

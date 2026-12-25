@@ -69,7 +69,7 @@ def profiles(g, sizes, k, det):
         yield from visit(t, value)
 
 
-def audit(p, t, score):
+def audit(p, t, score, *, capture=None):
     sizes = t+p
     labels = [i for i, m in enumerate(sizes) for _ in range(m)]
     g = [[23 if i == j else 3 if a == b or
@@ -93,6 +93,8 @@ def audit(p, t, score):
                 return 1
             equations.append(vals+[target])
     certify(equations)
+    if capture is not None:
+        capture(equations)
     return 2
 
 

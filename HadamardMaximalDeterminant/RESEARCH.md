@@ -637,6 +637,43 @@ decomposition and column identity. Forest.interval proves the range
 test. The matrix identities, enumeration and concrete witnesses remain
 outside Lean.
 
+## Exact separation by pairs of moments
+
+The 15 forest and 22 path candidates reaching modular elimination
+also admit a geometric test. For each pair of mixed moments (including
+squares), project each admissible column to its two products z and
+let T be the pair of forced Gram totals. A factor would give 23 such
+points summing to T. Thus a linear functional positive on every
+23z - T excludes even nonnegative real profile weights of mass 23.
+
+The search in tests/separation.py is complete for this two-coordinate
+test. Neither coordinate alone separates, by the preceding interval
+checks. Normalize the first coefficient to a = 1 or -1. A gap (x,y)
+requires b > -ax/y for y positive, b < -ax/y for y negative, and
+ax > 0 for y zero. The extremal bounds are compared by integer cross
+products. When the open interval is nonempty, take the mediant of
+its reduced endpoints and clear denominators. Equality of endpoints
+fails the strict test, including when the target lies on a hull edge.
+
+| Family | After single moments | Strict pair cut | No pair cut |
+| --- | ---: | ---: | ---: |
+| Forest | 15 | 10 | 5 |
+| Path | 22 | 19 | 3 |
+
+The eight remaining targets lie in every tested planar convex hull by
+finite-dimensional separation. This does not imply a common set of
+weights across projections. The original modular checks still run on
+all 37 cases.
+
+Forest.planes_checked verifies all 29 cuts on the supplied supports.
+Plane.exclude derives the contradiction from support membership,
+length and the two moment totals, which gram_valid supplies for row
+groups. Comments index the lower triangle in scan order starting at
+one. Python regenerates the table from the full scans and checks it
+against Lean. Completeness of the profile lists, the correspondence
+of the projected data to each Gram matrix and the negative search
+results remain computational.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -652,6 +689,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
     python -B tests/path_blocks.py
     python -B tests/forest.py
+    python -B tests/separation.py
     python -B tests/sunflower.py
     python -B tests/windmill.py
     python -B tests/overlap.py

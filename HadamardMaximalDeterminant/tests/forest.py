@@ -101,7 +101,7 @@ def roots(fs, t, score, g):
     yield from visit(0, -3*scale, 0, ())
 
 
-def audit(fs, t, score):
+def audit(fs, t, score, *, capture=None):
     g = gram(fs, t)
     assert determinant(g) == score*4**22
     rows = list(roots(fs, t, score, g))
@@ -127,6 +127,8 @@ def audit(fs, t, score):
             if 23*min(vals) > target or 23*max(vals) < target:
                 return 1
     certify(equations)
+    if capture is not None:
+        capture(equations)
     return 2
 
 

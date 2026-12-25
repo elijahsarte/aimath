@@ -2794,7 +2794,73 @@ remain on paper. The Python test also solves the clique block equations
 over exact fractions for every pair of allowed sets in the three rows.
 
 
+## Clique number at most 13 and restrictions on outside degrees
+
+Keep the order 23 hypotheses above, including positive definiteness
+and the determinant threshold. For any maximal clique of size n let
+z, o, p count the outside vertices with zero, one, and at least two
+neighbors in it. Then **n <= 13**, with these simultaneous lower bounds.
+
+| n | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|----|----|----|----|
+| z+o | 1 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| z | 0 | 0 | 0 | 1 | 3 | 5 | 6 | 8 |
+
+In particular a 13-clique has at most 13 edges to its complement.
+These are necessary conditions only.
+
+Use the same L, s, B and R as above. Put r = 5(n+5), D = 6s-r.
+For clique neighbor counts k,l and common count h, expansion gives
+
+    R_ij = r - 5(k+l) - 3kl + Lh.
+
+On the diagonal this is (5+n-k)(5+3k). For k >= j with j in
+{0,1,2}, concavity puts the minimum at j or n-1 by maximality.
+For n >= 6 the value at j is no larger. Thus the product of the
+diagonals of sB is at most
+
+    P = D^z (6s-8(n+4))^o (6s-11(n+3))^p.
+
+For n >= 15 even replacing P by D^(23-n) gives
+5^(n-1) L P / s^(23-n) below target by Hadamard's inequality.
+
+For 6 <= n <= 14 normalize B by diagonal congruence to unit diagonal
+and subtract I to obtain X. Write F for its Frobenius norm. Each
+off-diagonal magnitude is at least |s B_ij|/D. For pairs of types
+00, 01, 11, 0p the distances of R_ij to either 0 or s are at least
+r, r-5, r-13, 30 respectively. In the last case k=0 and l <= n-1.
+Ignoring all other pairs gives
+
+    D² F² >= E = z(z-1)r² + 2zo(r-5)² + o(o-1)(r-13)² + 1800zp.
+
+The normalization matters in the closest case. X has trace zero,
+so for any eigenvalue x, Cauchy on the other m-1 eigenvalues gives
+x² <= (m-1)(F²-x²), where m = 23-n. Thus x <= cF with c = 19/20
+for n >= 13 and c = 1 otherwise. Integrating u/(1+ux) from 0 to 1
+and applying Jensen with density 2u gives
+
+    x - log(1+x) >= x²/(2+4x/3) >= x²/(2+4cF/3).
+
+Set t = floor(10000 sqrt(E)/D)/10000 and y = 3t²/(6+4ct).
+Summing and using monotonicity in F gives det(I+X) <= exp(-y).
+Keeping the quadratic term in the exponential now yields
+
+    4 det Q <= 5^(n-1) L P / (s^m (1+y+y²/2)).
+
+Checking all z,o with z+o <= m gives the table. At n=14 the largest
+ratio to target is about 0.9994421, rounded up, at z=9. Every clique
+extends to a maximal one, so the size exclusion holds for all cliques.
+
+CliqueProfile.lean proves the local scalar bounds, rounded norm
+inequality and integer comparisons conditional on the displayed
+determinant estimates. The matrix and logarithm arguments remain
+on paper. clique_profile.py independently checks the unexpanded
+shifts and computes the profile minima by exact rational arithmetic.
+
 ## Local checks
+
+    python -B tests/clique_profile.py
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueProfile.lean
 
     python -B tests/clique_cover.py
     lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueCover.lean

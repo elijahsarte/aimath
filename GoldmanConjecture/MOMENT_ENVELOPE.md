@@ -1259,3 +1259,41 @@ first ties the minimum at s = -3 and the maximum 10+s at s = 4.
 The sharp radii are therefore 3 and 2. `verify_intervals` checks
 both ties, an infinite radius and 3750 support problems against
 independent enumeration in the nonnegative slacks t-l and h-t.
+
+## Coupled measurement bands
+
+Use `mode_radius(..., bands=[(a, lo, hi), ...])` to impose
+r lo <= a.e <= r hi in addition to the coordinate bounds and balances.
+The unit intervals must contain zero so the regions grow with r.
+For each measurement introduce y = a.e with the stated bounds and
+a zero payoff mode. Projection onto e is bijective at every radius,
+including zero. Consequently all support values, ties and sharp radii
+survive projection. Each new row has its own pivot in the y columns.
+With n modes, q independent balances and k bands the basis search
+has at most binomial(n+k, q+k) candidates.
+
+For a direct certificate, stack coordinate rows, balance rows with
+interval [0,0], and measurement rows into A. Write the oriented
+response Bd = A^T c. Suppose a feasible unit vector t attains the
+lower endpoint on every positive multiplier and the upper endpoint
+on every negative multiplier. For any admissible e,
+
+    (Bd).e - r c.(At) = sum_i c_i ((Ae)_i - r (At)_i) >= 0.
+
+Equality holds at e = r t. Lean's `band_mode_iff` proves that the
+perturbed gap is nonnegative for every e exactly when
+f.d + r c.(At) >= 0. This is a per-direction theorem conditional
+on the supplied certificate. To obtain such multipliers on paper,
+write the lifted minimizing response as (Bd,0) = (E^T b + M^T g,-g)
++ (z,w), where E gives the original balances, M the measurements
+and (z,w) the box residual. Then w = g, so (z,b,g) are precisely
+the required multipliers. Balance rows automatically saturate.
+
+For mass one on (1,4) with payoffs (0,5+x), take unit bounds
+[-2,1] and [-1,3] on x and y. Impose -1 <= x+y <= 2 and
+0 <= 2x-y <= 1 at unit radius. Adding the lower bounds gives
+3x >= -1, attained at (-1/3,-2/3). Both measurement multipliers
+are 1/3. The first tie occurs at radius 15 with error (-5,-10).
+Without the bands the radius is 5/2. `verify_bands` intersects
+boundary lines in the original plane and checks 200 cases across
+both orientations, including redundant rows and collapsed regions.

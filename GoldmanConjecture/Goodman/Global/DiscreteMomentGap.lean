@@ -1792,4 +1792,71 @@ theorem balanced_mode_iff (l : List I) (m : List J) (B : J → I → K)
   simpa using constrained_mode_iff [()] (fun _ => a) (fun _ => c) l m B f d σ x t r hr hn hs
     (by intro j; rw [resp]; simp [rowEval]; grind) ht (fun _ => hb) sat
 
+/-- Coupled bounds on linear measurements of the error. Coordinate bounds
+and exact balances can both be included as rows. The signed multipliers
+represent the response and select the attained endpoints. -/
+theorem band_mode_iff {H : Type} (rows : List H) (A : H → J → K) (c : H → K)
+    (l : List I) (m : List J) (B : J → I → K)
+    (f d : I → K) (lo hi : H → K) (t : J → K) (r : K) (hr : 0 ≤ r)
+    (resp : ∀ j, rowEval (B j) d l = rowEval c (fun h => A h j) rows)
+    (ht : ∀ h, lo h ≤ rowEval (A h) t m ∧ rowEval (A h) t m ≤ hi h)
+    (sat : ∀ h, (0 ≤ c h ∧ rowEval (A h) t m = lo h) ∨
+      (c h ≤ 0 ∧ rowEval (A h) t m = hi h) ∨ c h = 0) :
+    (∀ e : J → K, (∀ h, r * lo h ≤ rowEval (A h) e m ∧ rowEval (A h) e m ≤ r * hi h) →
+      0 ≤ rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l) ↔
+    0 ≤ rowEval f d l + r * rowEval c (fun h => rowEval (A h) t m) rows := by
+  have pair (e : J → K) :
+      rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l =
+      rowEval f d l + rowEval c (fun h => rowEval (A h) e m) rows := by
+    have swap (s : List J) : rowEval e (fun j => rowEval (B j) d l) s =
+        rowEval (fun j => 0 + rowEval c (fun h => A h j) rows) e s := by
+      induction s with
+      | nil => rfl
+      | cons j s ih => simp only [rowEval, resp]; grind
+    have zero (s : List J) : rowEval (fun _ => 0) e s = 0 := by
+      induction s with
+      | nil => rfl
+      | cons j s ih => simp only [rowEval, ih]; grind
+    rw [mode_pairing, swap, mode_pairing, zero]
+    grind
+  constructor
+  · intro h
+    have scale (a : J → K) (s : List J) :
+        rowEval a (fun j => r * t j) s = r * rowEval a t s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons j s ih => simp only [rowEval, ih]; grind
+    specialize h (fun j => r * t j) (by
+      intro i
+      rw [scale]
+      have hi' := ht i
+      have := OrderedRing.mul_nonneg hr (show 0 ≤ rowEval (A i) t m - lo i by grind)
+      have := OrderedRing.mul_nonneg hr (show 0 ≤ hi i - rowEval (A i) t m by grind)
+      grind)
+    have total (s : List H) :
+        rowEval c (fun i => rowEval (A i) (fun j => r * t j) m) s =
+        r * rowEval c (fun i => rowEval (A i) t m) s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons i s ih => simp only [rowEval, scale]; grind
+    rw [pair, total] at h
+    exact h
+  · intro bound e he
+    have term (i : H) : 0 ≤ c i * (rowEval (A i) e m - r * rowEval (A i) t m) := by
+      have := he i
+      rcases sat i with h | h | h
+      · exact OrderedRing.mul_nonneg h.1 (by grind)
+      · have := OrderedRing.mul_nonneg (show 0 ≤ -c i by grind)
+          (show 0 ≤ r * rowEval (A i) t m - rowEval (A i) e m by grind)
+        grind
+      · grind
+    have total (s : List H) : r * rowEval c (fun i => rowEval (A i) t m) s ≤
+        rowEval c (fun i => rowEval (A i) e m) s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons i s ih => simp only [rowEval]; have := term i; grind
+    rw [pair]
+    have := total rows
+    grind
+
 end Goodman.MomentGap

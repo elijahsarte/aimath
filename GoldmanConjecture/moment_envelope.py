@@ -1691,12 +1691,13 @@ def payoff_radius(nodes, data, payoff, result, *, upper=False):
 
 
 def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None,
-                balances=(), bounds=None):
+                balances=(), bounds=None, bands=()):
     """Sharp coefficient radius, boundary coefficients and tying competitor.
 
     Optional bounds give unit (lo, hi) intervals containing zero,
     scaled by the radius. Defaults to [-1, 1] in each coordinate.
     Each row in balances and the optional balance must annihilate e.
+    Each (row, lo, hi) in bands requires r*lo <= row.e <= r*hi.
     Row j adds e[j]*modes[j] to the payoff. None triples mean every
     coefficient vector preserves optimality, possibly with persistent ties.
     """
@@ -1709,6 +1710,19 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
         rows.append(tuple(map(Q, balance)))
     if any(len(row) != len(modes) for row in rows):
         raise ValueError("need one balance coefficient per mode")
+    n = len(modes)
+    bands = tuple((tuple(map(Q, row)), Q(lo), Q(hi)) for row, lo, hi in bands)
+    if bands:
+        # Append one zero-payoff mode per measurement, fixed by a balance.
+        k = len(bands)
+        rows = [row + (Q(0),)*k for row in rows]
+        for i, (row, lo, hi) in enumerate(bands):
+            if len(row) != n or not lo <= 0 <= hi:
+                raise ValueError("need a band per measurement containing zero and a row of mode width")
+            rows.append(row + tuple(Q(-1 if i == j else 0) for j in range(k)))
+        modes += ((Q(0),)*len(nodes),)*k
+        bounds = ((-1, 1),)*n if bounds is None else tuple(bounds)
+        bounds += tuple((lo, hi) for _, lo, hi in bands)
     rows = _reduce_balances(rows, range(len(modes)))
     if bounds is not None:
         bounds = tuple((Q(lo), Q(hi)) for lo, hi in bounds)
@@ -1725,7 +1739,7 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
     r = Q(0) if C is None else 1/C
     scale = r if upper else -r
     _, signs = _section_support(response, rows, bounds)
-    return r, tuple(scale*t for t in signs), w
+    return r, tuple(scale*t for t in signs[:n]), w
 
 
 def _slice_vertices(balance):
@@ -1740,6 +1754,39 @@ def _slice_vertices(balance):
                 c[i] = -Q(sum(x*y for x, y in zip(c, balance)), a)
                 if abs(c[i]) <= 1:
                     yield tuple(c)
+
+
+def verify_bands():
+    # Intersect boundary lines directly in the original coefficient plane.
+    nodes, data, payoff = (1, 4), (1, None), (0, 5)
+    result = certify_missing_grid(nodes, data, payoff=payoff)
+    bounds = ((-2, 1), (-1, 3))
+    box = (((1, 0), -2, 1), ((0, 1), -1, 3))
+    for bands in (
+            (((1, 1), -1, 2), ((2, -1), 0, 1)),
+            (((1, -1), 0, 0), ((2, -2), 0, 0)),
+            (((1, 1), 0, 0), ((1, -1), 0, 0)),
+            (((2, 3), -1, 0), ((0, 0), 0, 1))):
+        constraints = box + bands
+        lines = [(a, b, z) for (a, b), lo, hi in constraints for z in (lo, hi)]
+        vertices = set()
+        for (a, b, u), (c, d, v) in combinations(lines, 2):
+            det = a*d-b*c
+            if det:
+                x, y = Q(u*d-b*v, det), Q(a*v-u*c, det)
+                if all(lo <= i*x+j*y <= hi for (i, j), lo, hi in constraints):
+                    vertices.add((x, y))
+        for i, j in product(range(-2, 3), repeat=2):
+            loss = max(-i*x-j*y for x, y in vertices)
+            for upper in (False, True):
+                r, e, w = mode_radius(nodes, data, payoff, result, ((0, i), (0, j)),
+                                      upper=upper, bounds=bounds, bands=bands)
+                if not loss:
+                    assert (r, e, w) == (None, None, None)
+                else:
+                    assert r == 5/loss and tuple(z/r for z in e) in vertices
+                    assert 5+i*e[0]+j*e[1] == 0
+                    assert w == ((1, 0) if upper else (0, 1))
 
 
 def verify_intervals():
@@ -1981,6 +2028,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_bands()
     verify_intervals()
     verify_sections()
     verify_modes()

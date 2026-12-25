@@ -469,11 +469,7 @@ The group may also be internal to a previously joined block. -/
 def mergeCap (width bound tokens mass : Nat) :=
   parityCap (min width (bound + tokens)) (mass + tokens)
 
-theorem merge_bound (xs a : List Nat) (b : Nat) (h : singles xs ≤ b)
-    (l : xs.length = a.length) :
-    singles (List.zipWith Nat.add xs a) ≤ mergeCap xs.length b a.sum xs.sum := by
-  have total : (List.zipWith Nat.add xs a).sum = xs.sum + a.sum := by
-    clear h
+theorem routed_sum (xs a : List Nat) (l : xs.length = a.length) : (List.zipWith Nat.add xs a).sum = xs.sum + a.sum := by
     induction xs generalizing a with
     | nil => cases a <;> simp_all
     | cons x xs ih =>
@@ -483,6 +479,11 @@ theorem merge_bound (xs a : List Nat) (b : Nat) (h : singles xs ≤ b)
         specialize ih ys (by simpa using l)
         simp only [List.zipWith, List.sum_cons, ih, Nat.add_eq]
         omega
+
+theorem merge_bound (xs a : List Nat) (b : Nat) (h : singles xs ≤ b)
+    (l : xs.length = a.length) :
+    singles (List.zipWith Nat.add xs a) ≤ mergeCap xs.length b a.sum xs.sum := by
+  have total := routed_sum xs a l
   have width := singles_length (List.zipWith Nat.add xs a)
   simp only [List.length_zipWith, ← l, Nat.min_self] at width
   have := stock_split (List.zipWith Nat.add xs a)
@@ -538,5 +539,97 @@ theorem pool_of_blocks (blocks : List (List Nat × Nat))
   | cons p ps ih =>
     simp only [List.map_cons, List.flatten_cons, singles_append, List.sum_cons]
     exact Nat.add_le_add (valid p (by simp)) (ih (fun q h => valid q (by simp [h])))
+
+/-- Realize the cap by filling even entries first, leaving any surplus
+at the last entry. No search over weak compositions is needed. -/
+theorem fill_even (xs : List Nat) (k : Nat) (ok : xs = [] → k = 0) :
+    ∃ a : List Nat, xs.length = a.length ∧ a.sum = k ∧
+      (List.zipWith Nat.add xs a).sum = xs.sum + k ∧
+      singles (List.zipWith Nat.add xs a) = mergeCap xs.length (singles xs) k xs.sum := by
+  induction xs generalizing k with
+  | nil =>
+    specialize ok rfl
+    subst k
+    exact ⟨[], rfl, rfl, rfl, rfl⟩
+  | cons x xs ih =>
+    by_cases h : xs = []
+    · subst xs
+      refine ⟨[k], rfl, ?_⟩
+      simp only [List.sum_cons, List.sum_nil, List.zipWith, Nat.add_eq, singles,
+        List.length_cons, List.length_nil, mergeCap, parityCap]
+      omega
+    let d := min k (1 - x%2)
+    obtain ⟨a,l,t,m,b⟩ := ih (k-d) (fun e => (h e).elim)
+    rw [l] at b
+    refine ⟨d::a, ?_⟩
+    simp only [List.length_cons, List.sum_cons, List.zipWith, Nat.add_eq, singles, t, m, b, l]
+    have w := singles_length xs
+    rw [l] at w
+    have p := stock_split xs
+    unfold mergeCap parityCap
+    dsimp [d]
+    have pos : 0 < a.length := l ▸ List.length_pos_iff.mpr h
+    refine ⟨trivial, ?_⟩
+    simp only [Nat.min_def]
+    repeat' split <;> try omega
+
+/-- A laminar routing plan. Each internal batch can use its entire subtree. -/
+inductive Plan where
+  | stock (xs : List Nat)
+  | join (left right : Plan)
+  | batch (child : Plan) (k : Nat)
+
+inductive Runs : Plan → List Nat → Prop
+  | stock (xs) : Runs (.stock xs) xs
+  | join {p q xs ys} : Runs p xs → Runs q ys → Runs (.join p q) (xs ++ ys)
+  | batch {p xs k} (prev : Runs p xs) (a : List Nat) (l : xs.length = a.length)
+      (spent : a.sum = k) :
+      Runs (.batch p k) (List.zipWith Nat.add xs a)
+
+/-- One outcome simultaneously witnesses the common width, mass and
+sharp hierarchy bound for every routing of this plan. -/
+theorem Runs.sharp {p xs} (run : Runs p xs) :
+    ∃ ys, Runs p ys ∧ ∀ zs, Runs p zs →
+      zs.length = ys.length ∧ zs.sum = ys.sum ∧ Hierarchy zs (singles ys) := by
+  induction run with
+  | stock xs =>
+    refine ⟨xs, .stock _, ?_⟩
+    intro zs hz
+    cases hz
+    exact ⟨rfl, rfl, .start _⟩
+  | join _ _ ih jh =>
+    obtain ⟨x,hx,u⟩ := ih
+    obtain ⟨y,hy,v⟩ := jh
+    refine ⟨_, .join hx hy, ?_⟩
+    intro zs hz
+    cases hz with
+    | join left right =>
+      obtain ⟨l,m,b⟩ := u _ left
+      obtain ⟨r,n,c⟩ := v _ right
+      simp only [List.length_append, List.sum_append, singles_append, l, r, m, n]
+      exact ⟨trivial, trivial, .join b c⟩
+  | batch prev a l spent ih =>
+    subst_vars
+    obtain ⟨y,hy,u⟩ := ih
+    have len := (u _ prev).1
+    obtain ⟨d,w,t,m,b⟩ := fill_even y a.sum (by
+      intro e
+      have : a.length = 0 := by rw [← l, len, e]; rfl
+      rw [List.length_eq_zero_iff.mp this]; rfl)
+    refine ⟨List.zipWith Nat.add y d, Runs.batch hy d w t, ?_⟩
+    intro zs hz
+    cases hz with
+    | batch prior arr size cost =>
+      obtain ⟨r,n,c⟩ := u _ prior
+      have cert := Hierarchy.route c arr size
+      rw [r,n,cost] at cert
+      rw [b, m, routed_sum _ _ size]
+      simp only [List.length_zipWith, ← size, ← w, r, n, cost, Nat.min_self]
+      exact ⟨trivial, trivial, cert⟩
+
+theorem Runs.maximum {p xs} (run : Runs p xs) :
+    ∃ ys, Runs p ys ∧ ∀ zs, Runs p zs → singles zs ≤ singles ys := by
+  obtain ⟨ys, hy, sharp⟩ := run.sharp
+  exact ⟨ys, hy, fun zs hz => (sharp zs hz).2.2.bound⟩
 
 end Pebbling.Batch

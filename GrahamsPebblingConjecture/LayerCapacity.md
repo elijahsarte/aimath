@@ -1546,5 +1546,26 @@ certifying 54 additional one-token pools.
 
 BatchCompression.lean proves the upper bound (Hierarchy.bound),
 optional charging (hierarchical_charge) and aggregation (pool_of_blocks).
-The laminar attainment argument above is informal. Python constructs
-the merge order and covers.
+
+Runs.sharp proves attainment for a fixed laminar plan. A stock
+leaf fixes initial piles, a join concatenates disjoint blocks,
+and a batch distributes its budget over its child. Given any
+legal run, the theorem constructs another run whose odd count is a
+Hierarchy bound for every run of that plan. Runs.maximum extracts
+the inequality. Equal total mass makes this witness a minimizer
+of available pairs by stock_split.
+
+The construction in fill_even gives one token to each even pile
+while possible and leaves all surplus at the last pile. Children
+can be optimized independently before their parent batch.
+Conversion from masks to a tree remains outside Lean. Nest each
+mask under its smallest strict superset, adding singleton leaves for
+uncovered exits and stacking repeated batches on the same block.
+Crossing masks can lose information when merged because a batch
+may then see exits it could never reach.
+
+Run python -B laminar_checks.py to replay deliveries and compare
+with component_bound and exhaustive parity search. The 79,920
+comparisons cover all families of three distinct laminar masks on
+four exits, binary stocks and one to three tokens per mask. The
+oracle processes larger masks first to check order independence.

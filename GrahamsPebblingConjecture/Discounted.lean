@@ -95,4 +95,65 @@ theorem levelCost {S : List Nat} (level : Nat → Nat) (x y : Nat)
   rw [Nat.pow_add]
   split <;> simp
 
+/-- Either the cap is reached or a walk witnesses the minimum. -/
+private theorem minimumOrCap (P : Nat → Prop) (k : Nat) :
+    ∃ m, m ≤ k ∧ (m = k ∨ P m) ∧ ∀ n, P n → m ≤ n := by
+  induction k with
+  | zero => exact ⟨0, by simp⟩
+  | succ k ih =>
+    obtain ⟨m,h,e,b⟩ := ih
+    by_cases p : P m
+    · exact ⟨m, by omega, .inr p, b⟩
+    · have := e.resolve_right p
+      refine ⟨k+1, Nat.le_refl _, .inl rfl, ?_⟩
+      intro n pn
+      have := b n pn
+      have : m ≠ n := by intro eq; exact p (eq.symm ▸ pn)
+      omega
+
+/-- A walk cost floor is equivalent to feasible levels, even with zero cycles. -/
+theorem levelDual {adj : Nat → Nat → Prop} {S : List Nat} {c r k : Nat} :
+    (∀ d, Walk adj S c r d → k ≤ d) ↔
+    ∃ l : Nat → Nat, l c = 0 ∧ l r = k ∧ (∀ x, l x ≤ k) ∧
+      ∀ x y, adj x y → l y ≤ l x + if x ∈ S then 0 else 1 := by
+  constructor
+  · intro floor
+    have ex := fun x => minimumOrCap (Walk adj S c x) k
+    let l := fun x => Classical.choose (ex x)
+    have spec : ∀ x, l x ≤ k ∧ (l x = k ∨ Walk adj S c x (l x)) ∧
+        ∀ n, Walk adj S c x n → l x ≤ n := fun x => Classical.choose_spec (ex x)
+    refine ⟨l, Nat.eq_zero_of_le_zero ((spec c).2.2 0 (.start c)), ?_,
+      fun x => (spec x).1, ?_⟩
+    · rcases (spec r).2.1 with h|p
+      · exact h
+      · exact Nat.le_antisymm (spec r).1 (floor _ p)
+    · intro x y e
+      rcases (spec x).2.1 with h|p
+      · have := (spec y).1
+        omega
+      · exact (spec y).2.2 _ (.step p e)
+  · rintro ⟨l,hc,hr,_,edges⟩ d p
+    suffices ∀ x n, Walk adj S c x n → l x ≤ n by
+      rw [← hr]
+      exact this r d p
+    intro x n walk
+    induction walk with
+    | start => exact Nat.le_of_eq hc
+    | step _ e ih => exact Nat.le_trans (edges _ _ e) (Nat.add_le_add_right ih _)
+
+/-- Exact threshold test for the entire discounted weight family. -/
+theorem weightDual {adj : Nat → Nat → Prop} {S : List Nat} {c r k : Nat} :
+    (∀ d, Walk adj S c r d → k ≤ d) ↔
+    ∃ w : Nat → Nat, w c = 1 ∧ w r = 2^k ∧
+      ∀ x y, adj x y → w y ≤ w x * (if x ∈ S then 1 else 2) := by
+  constructor
+  · intro h
+    obtain ⟨l,hc,hr,_,edges⟩ := levelDual.mp h
+    exact ⟨fun x => 2 ^ l x, by simp [hc], by simp [hr],
+      fun x y e => levelCost l x y (edges x y e)⟩
+  · rintro ⟨w,hc,hr,edges⟩ d p
+    have b := walkBound w hc edges p
+    rw [hr] at b
+    exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp b
+
 end Pebbling.Token.Graph.Obstruction

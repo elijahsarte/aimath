@@ -1918,5 +1918,71 @@ move recursion on all 32 loopless labelled digraphs of order three
 where every vertex reaches zero, and all 38 connected labelled simple
 graphs of order four (256 and 912 witnesses respectively, counting
 multiplicity). It also checks the formula by subset optimization for
-one through four leaves at both quotas. The product calculation and
-the shortest-path existence argument above are on paper.
+one through four leaves at both quotas. The product calculation is proved on paper below.
+
+### Optimizing all singleton sets by minimum cut
+
+Discounted.lean now proves levelDual and weightDual. For fixed c,S
+and threshold k, every walk to r costs at least k iff there are levels
+in [0,k] with l(c)=0, l(r)=k and the departure inequalities above,
+iff admissible weights attain 2^k at r. Taking the minimum walk cost
+capped at k avoids any reachability assumption in these equivalences.
+
+For n vertices fix c and k and minimize the number of charged vertices
+outside {c,r}. Use source-side membership of node X(x,i) to encode
+l(x) ≥ i for 1 ≤ i ≤ k. Hard arcs of capacity n force X(r,k) in,
+X(c,1) out and X(x,i) ⇒ X(x,i−1) for i > 1. For each x,i add a gate G(x,i).
+
+* Each arc x → y forces X(y,i) ⇒ G(x,i).
+* For i > 1 force G(x,i) ⇒ X(x,i−1).
+* For x outside {c,r} add a unit arc G(x,i) → X(x,i).
+
+In a cut respecting hard arcs, every successor level is at most
+l(x)+1. Whenever some successor is higher, the gate at l(x)+1
+forces payment of one unit for x. All other eligible vertices may
+be free. Conversely given feasible levels, put a gate in exactly
+when a successor meets its threshold. This pays once per rising
+tail outside {c,r}, at most n−2 in total. Thus a cut of cost ≥ n
+means infeasibility and otherwise the optimum free count is n−2
+minus the cut value. Sharing the gate prevents charging per edge.
+
+With m arcs the network has O(nk) nodes and O((m+n)k) arcs.
+For feasible thresholds the integral flow takes at most n−2
+augmentations. When all vertices reach r, ordinary distance bounds
+k by n−1. Maximizing over sources and thresholds gives a polynomial
+algorithm for the whole family at every positive quota. A returned
+set may exceed the requested distance, which only improves its bound.
+
+### Exact profile for P_h times a star
+
+Take h ≥ 2 rows and ℓ ≥ 1 leaves, root at the top center, N=h(ℓ+1).
+For 1 ≤ k ≤ h the maximum free count over all sources is
+
+    F(k) = N − 2k − (ℓ−1) max(k−2,0).
+
+For a leaf source, two paths go up its own column then across,
+or across then up the center. Their disjoint interiors each need
+k−1 charged vertices. For each other leaf, switch via the center
+in the source row, ascend that leaf and return to the root. At most
+two departures outside this leaf contribute, forcing another
+max(k−2,0) charges in its column. For a center source, the direct
+path and one detour through each leaf have disjoint interiors,
+forcing (ℓ+1)(k−1) charges besides the endpoints, which suffices.
+
+For equality start at a bottom leaf. Number rows t from zero at
+the bottom. Assign levels min(k,t), min(k,t+1), min(k,t+2) in
+the source column, center and other leaves respectively. Adjacent
+levels differ by at most one. Charge precisely the vertices with
+a higher neighbor and exclude the root from the free set. These
+tails number k (including the source), k−1 and max(k−2,0) per
+remaining column respectively, giving F(k).
+
+Since q 2^k + F(k) is convex on [2,h], the best certified bound is
+
+    max(2q + N − 2, 4q + N − 4, q 2^h + 2(ℓ−1)).
+
+This generalizes the three-row calculation. The cut reduction and
+profile are paper proofs. Run python -B discounted_cut.py to compare
+against subset enumeration on rooted digraphs of order four and
+connected simple graphs of order five, including infeasible thresholds,
+and check profiles through nine rows.

@@ -1717,3 +1717,43 @@ and far piles 0 to 5. Exhaustive directed moves agree with matching
 plus banked pairs throughout. For minimum width at least two, the
 quota certifies 76,028 positive residual optima and equality occurs
 2,700 times at the first unattainable residual target.
+
+### Exact threshold for each directed two-layer graph
+
+Fix h middle vertices pointing to the root and f > 0 far vertices
+pointing only to middle vertices. Let d >= 2 be the minimum far
+outdegree. For k >= 0 the largest size failing to deliver k+1 is
+
+    B(k) = f + h + max(2k, 4k+2-d).
+
+Placement.lean proves sufficiency above B(k) using Graph.placement.
+Each list contains one label per pebble. split_pairs decomposes it
+pointwise, with no ordering assumption. Bank b middle pairs by legal
+moves and leave at most f far singletons untouched. For b <= k the
+remaining token mass exceeds the quota for k-b because
+
+    B(k) - 2b >= B(k-b).
+
+The frame preserves the bank and all other reserves. If the root
+already holds a <= k pebbles, use B(k)-a >= B(k-a) on the rest.
+
+For necessity, choose just one far vertex of degree d and place a
+singleton at every far vertex, including this one. Add the far pairs
+and middle singletons of the preceding sharpness construction there
+and on the middle layer respectively. No other far vertex can move.
+Thus the lower bound works for every fixed family of neighborhoods,
+even with arbitrary overlap. This direction is a paper proof.
+
+For K_m square K_n (Cartesian product, m,n >= 2), direct moves
+toward a corner. Its row and column give h = m+n-2 and each of the
+(m-1)(n-1) far vertices has two exits. Hence mn + 4k suffices for
+k+1 even using only distance-decreasing moves. At k=0 this proves
+the product bound since one pebble per nonroot vertex is immobile.
+For larger k the directed lower bound need not survive extra edges.
+
+After building GraphRouting.olean, run lean Placement.lean with
+LEAN_PATH set to the current directory. Run python -B placement_checks.py
+to compare the obstruction and all placements of size B(k)+1 with
+exhaustive directed moves for k = 0, 1, 2. The search uses 2 through
+5 middle vertices and up to 3, 3, 2, 1 far vertices respectively,
+up to permutation of the far vertices.

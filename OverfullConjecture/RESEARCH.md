@@ -1046,3 +1046,30 @@ Running star_checks.py enumerates actual matchings and checks all
 32 retained subsets for each of 7,579 nonempty five-row antichains.
 Keeping the empty-matching pivot gives 6,851, 726 and 2 instances at
 depths zero, one and two respectively for capacity two.
+
+### Exact extension budgets on odd stars
+
+StarBudget.lean proves that arbitrary finite hitting-set extensions occur
+in the induced unit-demand model. Take a nonempty family of masks, each
+meeting the candidate pool. Make two leaves per mask and two more for
+the empty mask. Index i keeps the centre and every leaf whose mask omits
+i. Thus its induced order is three plus twice the number of original
+masks omitting i (odd_order). With distinct mask lists the enumeration
+has no repeated vertices (simple_twins). Either universal leaf gives a
+one-edge packing satisfying every row.
+
+For any previously retained indices, budget_iff identifies the least
+additional row budget with the transversal number of the still unhit
+masks restricted to the pool. The backward translation from rows to
+indices chooses a pool preimage separately for each occurrence. This
+preserves length even when rows coincide. The nonempty family assumption
+matters because the empty packing misses every row even when no leaf
+excludes any index.
+
+Run python star_budget_checks.py to compare matching enumeration after
+merging equal induced sets with direct index optimization. Across all
+127 nonempty families of nonempty masks on three indices, all covering
+pools and all retained subsets, the minimum extra budgets 0 through 3
+occur 1255, 1291, 326 and 16 times. This reduction concerns arbitrary
+induced unit quotas. It does not show that the rows arise as tight
+odd sets in an overfull-conjecture instance.

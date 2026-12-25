@@ -1049,3 +1049,96 @@ theorem maximum (t : T) (k : Nat) :
   ⟨sharp t k, fun _ _ p h => Nat.le_trans (upper p) (mono t h)⟩
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- A global slope bound, attained forever from budget f 0 onward. -/
+structure Tail (f : Nat → Nat) (s : Nat) : Prop where
+  lower : ∀ k, s*k ≤ f k
+  step : ∀ k, f (k+1) ≤ f k + s
+  stable : ∀ k, f 0 ≤ k → f (k+1) = f k + s
+
+namespace Tail
+variable {f g : Nat → Nat} {s r : Nat}
+
+theorem bound (h : Tail f s) (k : Nat) : f k ≤ s*k + f 0 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.mul_succ]
+    have := h.step k
+    omega
+
+theorem shift (h : Tail f s) (c : Nat) : Tail (fun k => f k + c) s := by
+  constructor
+  · intro k; exact Nat.le_trans (h.lower k) (Nat.le_add_right _ _)
+  · intro k; have := h.step k; omega
+  · intro k hk; rw [h.stable k (by omega)]; omega
+
+theorem odd (h : Tail f s) (hmono : f 0 ≤ f 1) : Tail (fun k => f (2*k+1)) (2*s) := by
+  constructor
+  · intro k
+    have a := h.lower (2*k+1)
+    rw [Nat.mul_succ, Nat.mul_left_comm s 2] at a
+    rw [Nat.mul_assoc]
+    omega
+  · intro k
+    rw [show 2*(k+1)+1 = 2*k+1+1+1 by omega]
+    have := h.step (2*k+1)
+    have := h.step (2*k+1+1)
+    omega
+  · intro k hk
+    change f 1 ≤ k at hk
+    rw [show 2*(k+1)+1 = 2*k+1+1+1 by omega,
+        h.stable (2*k+1+1) (by omega), h.stable (2*k+1) (by omega)]
+    omega
+
+private theorem wins (a : Tail f s) (b : Tail g r) (lt : r < s)
+    (k : Nat) (hk : g 0 ≤ k) : g k ≤ f k := by
+  have u := Nat.mul_le_mul_right k lt
+  rw [Nat.succ_mul] at u
+  have := a.lower k
+  have := b.bound k
+  omega
+
+theorem join (a : Tail f s) (b : Tail g r) :
+    Tail (fun k => max (f k) (g k)) (max s r) := by
+  constructor
+  · intro k
+    have := a.lower k
+    have := b.lower k
+    rcases Nat.le_total s r with e | e
+    · rw [Nat.max_eq_right e]; omega
+    · rw [Nat.max_eq_left e]; omega
+  · intro k; have := a.step k; have := b.step k; omega
+  · intro k hk
+    rw [a.stable k (by omega), b.stable k (by omega)]
+    by_cases e : r < s
+    · have := wins a b e k (by omega); omega
+    by_cases d : s < r
+    · have := wins b a d k (by omega); omega
+    omega
+end Tail
+
+def slope : T → Nat
+  | .single ws _ => 2^ws.length * 2
+  | .graft a b => max (slope a) (2 * slope b)
+
+private theorem localTail (ws : List Nat) : Tail (extremal ws) (2^ws.length * 2) := by
+  induction ws with
+  | nil =>
+    constructor <;> intros <;> simp [extremal] <;> omega
+  | cons w ws ih =>
+    have h := (ih.shift w).join (ih.odd (by have := growth ws (Nat.zero_le 1); omega))
+    rw [Nat.max_eq_right (by omega : 2^ws.length * 2 ≤ 2*(2^ws.length * 2))] at h
+    simpa only [List.length_cons, Nat.pow_succ, Nat.mul_assoc,
+      Nat.mul_left_comm 2 (2^ws.length), Nat.add_comm w, extremal] using h
+
+theorem costTail (t : T) : Tail (cost t) (slope t) := by
+  induction t with
+  | single ws e => exact (localTail ws).shift e
+  | graft a b ia ib =>
+    have h := (ia.shift (cost b 1)).join ((ib.odd (mono b (Nat.zero_le 1))).shift (cost a 0))
+    simpa only [cost, slope, Nat.add_comm (cost a 0)] using h
+
+end Pebbling.Layer.Mixed

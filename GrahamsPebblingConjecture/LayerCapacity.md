@@ -424,3 +424,35 @@ integer split enumeration for quotas 1 through 40 on three branching
 trees with four rotations of the fiber types. The check recomputes
 both delivered output and mass from the returned caps. The theorem
 concerns the two-phase model only.
+
+## When the quota dependence becomes linear
+
+Write F(k) = cost t k and H(q) = F(q-1)+1 for the two-phase threshold.
+Mixed.costTail proves that H(q+1)-H(q) equals S for every q >= H(1).
+Here S is the largest 2^(depth(v)+1+len(widths_v)) over vertices.
+In particular the eventual increment ignores the sizes of the layers,
+although those sizes can delay the transition.
+
+The induction maintains S*k <= F(k) and an upper bound S on every
+increment. Summing gives F(k) <= S*k+F(0). For a maximum of two
+branches with slopes S > R, the slower branch G satisfies
+
+    G(k) <= R*k + G(0) <= (R+1)*k <= S*k <= F(k)
+
+as soon as k >= G(0). At the maximum's zero-budget value both branches
+have stabilized by induction, so the faster branch wins thereafter.
+Equal slopes allow either branch. Taking odd arguments doubles the
+slope and preserves the bound on the transition since F(0) <= F(1).
+Adding a nonnegative side cost only increases the allowed delay.
+
+For the exact first quota, mixed_tail uses the steepest root line S*k+B
+after equal slopes have been merged. Every other line a*k+b requires
+k >= ceil((b-B)/(S-a)). The largest of these bounds and zero gives
+the first winning budget, including ties. Before it the threshold is
+strictly above the extrapolated line, so stabilization cannot start
+earlier. In quota coordinates the line is S*q + B + 1 - S.
+
+The (10,10) example above gives H(q) = 8*q+3 from q=5, well before
+the uniform guarantee q=25. At q=4 the actual 37 exceeds the predicted
+35. The split tests compare line equality with the onset predicate
+at quotas 1 through 40 and also evaluate certificates at 10^50.

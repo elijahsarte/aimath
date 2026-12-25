@@ -40,11 +40,15 @@ def tree_certificate(widths, source_width, parents, quota):
     return failure + 1, tuple(caps)
 
 
-def mixed_certificate(fibers, parents, quota):
-    """Optimize arbitrary (widths, source_width) fibers without iterating to quota."""
+def _best(lines, k):
+    return max((a*k + b, r) for a, b, r in lines)
+
+
+def _mixed_lines(fibers, parents):
+    """Build the cost envelope at every vertex."""
     n = len(fibers)
-    if quota < 1 or n != len(parents) + 1:
-        raise ValueError("need positive quota and one fiber per vertex")
+    if n != len(parents) + 1:
+        raise ValueError("need one fiber per vertex")
     children = [[] for _ in fibers]
     for i, p in enumerate(parents, 1):
         if not 0 <= p < i:
@@ -55,13 +59,10 @@ def mixed_certificate(fibers, parents, quota):
     # The recipient is the local vertex or the child taking all surplus.
     lines = [[] for _ in fibers]
 
-    def optimum(i, k):
-        return max((a*k + b, r) for a, b, r in lines[i])
-
     for i in reversed(range(n)):
         widths, m = fibers[i]
         local = rooted_number(widths, 1, m) - 1
-        side = {c: optimum(c, 1)[0] for c in children[i]}
+        side = {c: _best(lines[c], 1)[0] for c in children[i]}
         baseline = local + sum(side.values())
         slope = 1 << (len(widths) + 1)
         intercept = baseline - local + m - 2
@@ -79,13 +80,32 @@ def mixed_certificate(fibers, parents, quota):
             best[a] = max(best.get(a, (b, r)), (b, r))
         lines[i] = [(a, b, r) for a, (b, r) in best.items()]
 
+    return lines
+
+
+def mixed_tail(fibers, parents):
+    """Return first quota Q, slope S and offset B with threshold(q)=S*q+B for q>=Q."""
+    root = _mixed_lines(fibers, parents)[0]
+    slope, intercept, _ = max(root)
+    # At budget k=q-1 the steepest line must dominate every competitor.
+    start = max([0] + [(b - intercept + slope - a - 1) // (slope - a)
+                       for a, b, _ in root if a < slope])
+    return start + 1, slope, intercept + 1 - slope
+
+
+def mixed_certificate(fibers, parents, quota):
+    """Optimize arbitrary (widths, source_width) fibers without iterating to quota."""
+    if quota < 1:
+        raise ValueError("need positive quota")
+    lines = _mixed_lines(fibers, parents)
+    n = len(lines)
     caps = [quota - 1] + [1] * (n - 1)
     for i in range(n):
-        _, recipient = optimum(i, caps[i])
+        _, recipient = _best(lines[i], caps[i])
         if recipient != i:
             caps[recipient] += 2 * caps[i]
             caps[i] = 0
-    return optimum(0, quota - 1)[0] + 1, tuple(caps)
+    return _best(lines[0], quota - 1)[0] + 1, tuple(caps)
 
 
 def unrestricted(parents):
@@ -127,9 +147,16 @@ def check_splits():
                            + optimum(c, len(children[c]), 2*j + 1)
                            for j in range(k + 1))
 
+            start, slope, offset = mixed_tail(fibers, parents)
+            assert start <= optimum(0, len(children[0]), 0) + 1
+            for q in {start, start + 1, 10**50}:
+                assert mixed_certificate(fibers, parents, q)[0] == slope*q + offset
+            if start > 1:
+                assert optimum(0, len(children[0]), start - 2) + 1 > slope*(start - 1) + offset
             for q in range(1, 41):
                 threshold, caps = mixed_certificate(fibers, parents, q)
                 assert threshold == optimum(0, len(children[0]), q - 1) + 1
+                assert (threshold == slope*q + offset) == (q >= start)
                 outputs = list(caps)
                 for i in reversed(range(1, len(outputs))):
                     outputs[parents[i - 1]] += outputs[i] // 2
@@ -144,6 +171,7 @@ def check_splits():
 
 def check():
     switch = [((10, 10), 1), ((), 1)]
+    assert mixed_tail(switch, (0,)) == (5, 8, 3)
     assert mixed_certificate(switch, (0,), 4) == (37, (0, 7))
     assert mixed_certificate(switch, (0,), 5) == (43, (4, 1))
     checks = states = 0

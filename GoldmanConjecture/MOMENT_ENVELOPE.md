@@ -371,3 +371,49 @@ because a dependent positive support allows a two-sided perturbation.
 Intersecting all projected vertex pairs with the requested line
 includes every boundary crossing. The test compares both extrema,
 checks the returned original weights, and rejects out-of-range inputs.
+
+### Several reciprocal constraints, including repeated poles
+
+Fix F_0 through F_(d-1), d ≥ 1. For poles H_i > p² let
+D_i(x) = ∏_{j=1}^i (H_j-x), D_0 = 1. Prescribe the prefix masses
+Z_i = ∑ w_x/D_i(x) for 1 ≤ i ≤ r. Equal poles give successive
+inverse powers. For distinct poles these data are equivalent to
+ordinary reciprocal observations at those poles by triangular partial
+fractions. The coefficient of 1/(H_i-x) in 1/D_i is 1/D_(i-1)(H_i),
+which never vanishes in the distinct case.
+
+Start with L^(0) = F. At stage i compute
+
+    L^(i)_0 = Z_i
+    L^(i)_(k+1) = H_i L^(i)_k - L^(i-1)_k    (0 ≤ k < d+i-1).
+
+This characterizes feasibility exactly. The final row is the moment
+vector of u_x = w_x/D_r(x). Conversely any nonnegative realization
+of that row gives w_x = D_r(x) u_x. Multiplying back one factor at a
+time recovers every earlier row, including its prescribed mass.
+Positivity of the factors preserves support in both directions.
+
+For two feasible solutions write Δ for their difference. Applying
+the same recurrence at the first free index at each stage gives
+
+    ΔF_d = (-1)^r ΔL^(r)_(d+r).
+
+Thus the signed facet witnesses of the final row bound F_d sharply,
+in reversed order for odd r. Their mixtures fill the interval.
+Once d+r ≥ p the first p entries determine u by Vandermonde
+inversion. Check every excess entry against this unique candidate
+since an inconsistent extra observation can leave the first p
+entries feasible.
+
+Lean's prefix_matching and prefix_difference use the reversed pole
+list and f = 1/D_r on the support. They prove the matching and
+difference identities over a commutative ring for arbitrary f.
+The positive rescaling and facet existence arguments remain on paper.
+
+The prefix_envelope routine takes (pole, Z_i) pairs in forward order.
+verify_prefixes solves the original rational equations independently
+on each basis for p = 3 through 7 with dense and sparse inputs.
+All square bases through d+r ≤ p are invertible. Multiplying each
+column by D_r gives evaluation of D_r/D_i for i ≥ 1 and x^k D_r
+for 0 ≤ k < d, one polynomial of each degree from 0 to d+r-1.
+The same argument applies to leading minors during elimination.

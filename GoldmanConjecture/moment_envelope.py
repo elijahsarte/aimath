@@ -271,6 +271,98 @@ def verify_chain(w, data, pair):
         assert flat[0][0] == flat[1][0] == sum(adjusted(w, poles[1:]))
 
 
+def prefix_envelope(p, data, constraints):
+    """Bound the next ordinary power with successive reciprocal masses.
+
+    Each (pole, mass) specifies the total after dividing the previous
+    weights by pole-x. Repeating a pole prescribes higher inverse powers.
+    """
+    lifted = list(map(Q, data))
+    d = len(lifted)
+    if not 1 <= d <= p:
+        raise ValueError("require 1 <= moment count <= grid size")
+    poles = []
+    for pole, mass in constraints:
+        h = Q(pole)
+        if h <= p*p:
+            raise ValueError("pole must exceed the grid")
+        poles.append(h)
+        row = [Q(mass)]
+        for value in lifted:
+            row.append(h*row[-1]-value)
+        lifted = row
+    pair = power_witnesses(p, lifted[:p])
+    if len(poles) % 2:
+        pair = reversed(pair)
+    answers = []
+    for _, u in pair:
+        if any(power(u, k) != lifted[k] for k in range(p, len(lifted))):
+            raise ValueError("inconsistent excess constraints")
+        w = adjusted(u, poles)
+        answers.append((power(w, d), w))
+    return tuple(answers)
+
+
+def basic_witnesses(p, matrix, data):
+    """Independent exact vertex oracle for systems with nonsingular bases."""
+    d = len(data)
+    vertices = []
+    for support in combinations(range(p), d):
+        rows = [[row[j] for j in support]+[rhs] for row, rhs in zip(matrix, data)]
+        for i in range(d):
+            pivot = [v/rows[i][i] for v in rows[i]]
+            for k, row in enumerate(rows):
+                if k != i:
+                    rows[k] = [v-row[i]*u for v, u in zip(row, pivot)]
+            rows[i] = pivot
+        w = [Q(0)]*p
+        for j, row in zip(support, rows):
+            w[j] = row[-1]
+        if min(w) >= 0:
+            vertices.append(w)
+    return vertices
+
+
+def verify_prefixes():
+    count = 0
+    for p in range(3, 8):
+        grid = range(1, p+1)
+        h = Q(2*p*p+1, 2)
+        for source in (tuple(Q(j, 3) for j in grid),
+                       tuple(Q(j % 2) for j in grid)):
+            for d in range(1, p):
+                data = tuple(power(source, k) for k in range(d))
+                matrix = [[Q(j**(2*k)) for j in grid] for k in range(d)]
+                constraints = []
+                row = [Q(1)]*p
+                for r in range(1, p-d+2):
+                    pole = h+(r-1)//2
+                    row = [v/(pole-j*j) for j, v in zip(grid, row)]
+                    matrix.append(row)
+                    mass = sum(a*b for a, b in zip(source, row))
+                    constraints.append((pole, mass))
+                    bounds = prefix_envelope(p, data, constraints)
+                    rhs = data+tuple(m for _, m in constraints)
+                    if d+r <= p:
+                        vertices = basic_witnesses(p, matrix, rhs)
+                        values = [power(w, d) for w in vertices]
+                        assert tuple(y for y, _ in bounds) == (min(values), max(values))
+                    else:
+                        assert all(w == source for _, w in bounds)
+                        try:
+                            prefix_envelope(p, data, constraints[:-1]+[(pole, mass+1)])
+                        except ValueError:
+                            pass
+                        else:
+                            raise AssertionError("accepted inconsistent mass")
+                    for y, w in bounds:
+                        assert min(w) >= 0 and power(w, d) == y
+                        assert tuple(sum(a*b for a, b in zip(w, line))
+                                     for line in matrix) == rhs
+                    count += 1
+    print(f"{count} exact reciprocal prefix systems verified")
+
+
 def verify_slices():
     """Intersect the projected vertex hull with lines in both directions."""
     count = 0
@@ -279,22 +371,8 @@ def verify_slices():
         h = Q(2*p*p+5, 2)
         for d in range(2, p+1):
             data = tuple(power(source, k) for k in range(d))
-            # Independent vertex enumeration by rational row reduction.
-            vertices = []
-            for support in combinations(range(p), d):
-                rows = [[Q((j+1)**(2*k)) for j in support]+[data[k]]
-                        for k in range(d)]
-                for i in range(d):
-                    pivot = [v/rows[i][i] for v in rows[i]]
-                    for k, row in enumerate(rows):
-                        if k != i:
-                            rows[k] = [v-row[i]*u for v, u in zip(row, pivot)]
-                    rows[i] = pivot
-                w = [Q(0)]*p
-                for j, row in zip(support, rows):
-                    w[j] = row[-1]
-                if min(w) >= 0:
-                    vertices.append(w)
+            matrix = [[Q(j**(2*k)) for j in range(1, p+1)] for k in range(d)]
+            vertices = basic_witnesses(p, matrix, data)
 
             for poles in {(n,)*(d-2) for n in (h-1, h, h+1)}:
                 def project(w):
@@ -462,3 +540,4 @@ if __name__ == "__main__":
     verify()
     verify_powers()
     verify_slices()
+    verify_prefixes()

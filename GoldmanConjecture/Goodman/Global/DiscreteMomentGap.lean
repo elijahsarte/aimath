@@ -469,5 +469,52 @@ theorem determinant_slice (xs ys : List (R × R)) (ps : List R) (g : R → R) (H
     lift_step xs g H (2+ps.length) ix, lift_step ys g H (2+ps.length) iy, same]
   grind
 
+
+/-- Starting with the fully lifted density, remove denominator factors in
+reverse order. Record the mass before each removal. -/
+def prefixMasses (xs ys : List (R × R)) (f : R → R) : List R → Prop
+  | [] => True
+  | H :: ps => tower f 0 xs = tower f 0 ys ∧
+      prefixMasses xs ys (fun x => f x * (H-x)) ps
+
+/-- Each prescribed mass buys exactly one more lifted moment. No
+distinctness of the poles or division in the coefficient ring is needed. -/
+theorem prefix_matching (xs ys : List (R × R)) (ps : List R) (f : R → R) (d : Nat) :
+    (prefixMasses xs ys f ps ∧
+      ∀ k < d, tower (tilted f ps) k xs = tower (tilted f ps) k ys) ↔
+    ∀ k < d + ps.length, tower f k xs = tower f k ys := by
+  induction ps generalizing f with
+  | nil => simp [prefixMasses, tilted, tower]
+  | cons H ps ih =>
+    let g := fun x => f x * (H-x)
+    rw [prefixMasses, and_assoc, List.length_cons]
+    change (_ ∧ prefixMasses xs ys g ps ∧
+      ∀ k < d, tower (tilted g ps) k xs = tower (tilted g ps) k ys) ↔ _
+    rw [ih g]
+    constructor
+    · rintro ⟨base, agree⟩ k hk
+      induction k with
+      | zero => exact base
+      | succ k step =>
+        have h := agree k (by omega)
+        unfold g at h
+        rw [tilt_step, tilt_step, step (by omega)] at h
+        grind
+    · intro agree
+      refine ⟨agree 0 (by omega), ?_⟩
+      intro k hk
+      unfold g
+      rw [tilt_step, tilt_step, agree k (by omega), agree (k+1) (by omega)]
+
+/-- Transport the first free ordinary power through all the constraints. -/
+theorem prefix_difference (xs ys : List (R × R)) (ps : List R) (f : R → R) (d : Nat)
+    (masses : prefixMasses xs ys f ps)
+    (agree : ∀ k < d, tower (tilted f ps) k xs = tower (tilted f ps) k ys) :
+    tower (tilted f ps) d xs - tower (tilted f ps) d ys =
+      orientation ps * (tower f (d+ps.length) xs - tower f (d+ps.length) ys) := by
+  apply tilt_difference
+  intro k hk
+  exact (prefix_matching xs ys ps f d).mp ⟨masses, agree⟩ (d+k) (by omega)
+
 end
 end Goodman.MomentGap

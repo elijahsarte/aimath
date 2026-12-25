@@ -50,3 +50,47 @@ d = 1 then d = 2. Check each scaled gain independently by recurrence.
 All 360 gains satisfy the shared vertex criterion. These counts concern
 individual implications, not simultaneous row deletion. Completeness
 at larger orders and existence of a feasible matching remain open here.
+
+## Minimum simultaneous bases
+
+For each matching M form F(M), the set of positive rows it misses.
+A subfamily B preserves precisely the feasible matchings iff it meets
+every nonempty F(M). Indeed, any missed failure set witnesses a false
+positive for B, and every false positive supplies such a set. This works
+for arbitrary natural row credits and demands.
+
+In Basis.lean, detects_iff formalizes this equivalence. For a partial
+selection, take any bad matching still passing the selection. By
+extend_branch a completion with at most k+1 further rows exists iff
+some row failed by that matching leaves a completion within k after
+selection. The forward proof removes one occurrence from a successful
+completion. The reverse proof appends it. extend_zero handles the base
+case. forced_row gives a mandatory row for each singleton failure set.
+Conversely, without that singleton, deleting just that row is safe since
+every nonempty failure set still intersects the remaining family.
+
+For example, take edges 02,03,12,13 and isolated vertex 4. At degree
+two, the four triples on the cycle have demand one. The cycle vertex
+set and the full set each have demand two. Either demand-two row forces
+a perfect matching on the cycle, which hits all four triples. Every
+row can therefore be deleted individually, yet deleting all six admits
+the empty matching. The minimum basis has size one.
+
+Run python basis_checks.py for all labeled simple graphs of maximum
+degree k with 3k > n and no subset exceeding k times its half-size
+rounded down. Rows have demand |E(S)| minus (k-1) floor(|S|/2) when
+positive. The solver discards supersets of smaller failure sets and
+memoizes the branching recurrence. An independent optimization check
+enumerates all row subsets using the same matching data. The insufficient
+subsets are exactly the downward closure of complements of nonempty
+failure sets. The replay checks feasibility of the full system, both
+retained families and optimality of the computed minimum.
+
+| n | graphs | rows | retained by quota_checks.reduce_rows | minimum total | graphs improved | largest minimum | largest saving | unsafe parallel deletions (graphs) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 925 | 1795 | 1170 | 1005 | 140 | 2 | 4 | 80 |
+| 6 | 30304 | 52982 | 31038 | 28706 | 1436 | 4 | 7 | 296 |
+
+The last column counts graphs where keeping only mandatory rows fails.
+The Lean results justify the abstract recurrence. The census is computational
+and gives no general bound on basis size or residual edge colorability.

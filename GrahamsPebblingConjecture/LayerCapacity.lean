@@ -2194,3 +2194,88 @@ theorem sweep_bound_iff (ws : List Nat) (extra k limit : Nat) :
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Canonical (pairs sent, sweep loss) points at delivery budget k.
+The source has m piles. Each internal row is all ones or all zeros. -/
+inductive Trade (m : Nat) : List Nat → Nat → Nat → Nat → Prop
+  | source (k) : Trade m [] k k (k+m)
+  | ones {ws k p l} (w) : Trade m ws k p l → Trade m (w::ws) k p (w+l)
+  | zeros {ws k p l} (w) : Trade m ws (2*k+1) p l → Trade m (w::ws) k p l
+
+private theorem pair_append (a b : List Nat) :
+    pairs (a ++ b) = pairs a + pairs b := by
+  induction a <;> simp_all [pairs, Nat.add_assoc]
+
+/-- Unspent delivery budget can be credited to both coordinates. -/
+theorem trade_cover (r : Rows) (xs : List Nat) (k : Nat)
+    (h : flow r (2*pairs xs) ≤ k) :
+    ∃ p l, Trade xs.length (r.map List.length) k p l ∧
+      pairs (r.flatten ++ xs) + k ≤ p + flow r (2*pairs xs) ∧
+      sweepLoss (r.flatten ++ xs) + k ≤ l + flow r (2*pairs xs) := by
+  induction r generalizing k with
+  | nil =>
+    refine ⟨_,_,.source k,?_⟩
+    have := parity_stats xs
+    simp only [flow, List.flatten_nil, List.nil_append, sweepLoss] at *
+    omega
+  | cons x r ih =>
+    have := parity_stats x
+    simp only [flow, capacity] at h ⊢
+    simp only [List.flatten_cons, List.append_assoc, pair_append x, loss_append x]
+    by_cases e : flow r (2*pairs xs) ≤ odds x
+    · obtain ⟨p,l,t,a,b⟩ := ih k (by omega)
+      exact ⟨_,_,.ones x.length t, by unfold sweepLoss at *; omega⟩
+    · obtain ⟨p,l,t,a,b⟩ := ih (2*k+1) (by omega)
+      exact ⟨_,_,.zeros x.length t, by unfold sweepLoss at *; omega⟩
+
+theorem Trade.realize {extra ws k p l} (t : Trade (extra+1) ws k p l) :
+    ∃ (r : Rows) (xs : List Nat), r.map List.length = ws ∧ xs.length = extra+1 ∧
+      flow r (2*pairs xs) ≤ k ∧ pairs (r.flatten ++ xs) = p ∧
+      sweepLoss (r.flatten ++ xs) = l := by
+  induction t with
+  | source k =>
+    refine ⟨[], (2*k+1)::List.replicate extra 1, rfl, by simp, ?_⟩
+    obtain ⟨a,b⟩ := constant_row extra 1 (by decide)
+    simp only [flow, List.flatten_nil, List.nil_append, sweepLoss, pairs, odds,
+      a,b,Nat.mul_one]
+    omega
+  | ones w _ ih =>
+    obtain ⟨r,xs,u,v,f,a,b⟩ := ih
+    refine ⟨List.replicate w 1 :: r,xs,by simp [u],v,?_⟩
+    obtain ⟨z,o⟩ := constant_row w 1 (by decide)
+    simp only [flow,capacity,List.flatten_cons,List.append_assoc,pair_append,
+      loss_append,a,b,z,o,Nat.mul_one]
+    unfold sweepLoss
+    omega
+  | zeros w _ ih =>
+    obtain ⟨r,xs,u,v,f,a,b⟩ := ih
+    refine ⟨List.replicate w 0 :: r,xs,by simp [u],v,?_⟩
+    obtain ⟨z,o⟩ := constant_row w 0 (by decide)
+    simp only [flow,capacity,List.flatten_cons,List.append_assoc,pair_append,
+      loss_append,a,b,z,o,Nat.mul_zero]
+    unfold sweepLoss
+    omega
+
+/-- Exact simultaneous lower thresholds, including arbitrary target stock. -/
+theorem trade_iff (ws : List Nat) (extra k sent loss : Nat) :
+    (∃ (r : Rows) (xs : List Nat) (t : Nat), r.map List.length = ws ∧
+      xs.length = extra+1 ∧ t + flow r (2*pairs xs) ≤ k ∧
+      sent ≤ pairs (t :: (r.flatten ++ xs)) ∧
+      loss ≤ sweepLoss (t :: (r.flatten ++ xs))) ↔
+    ∃ p l, Trade (extra+1) ws k p l ∧ sent ≤ p ∧ loss ≤ l := by
+  constructor
+  · rintro ⟨r,xs,t,u,v,f,a,b⟩
+    obtain ⟨p,l,c,d,e⟩ := trade_cover r xs k (by omega)
+    rw [u,v] at c
+    refine ⟨p,l,c,?_⟩
+    simp only [sweepLoss,pairs,odds] at *
+    omega
+  · rintro ⟨p,l,c,d,e⟩
+    obtain ⟨r,xs,u,v,f,a,b⟩ := c.realize
+    refine ⟨r,xs,0,u,v,by omega,?_⟩
+    simp only [sweepLoss,pairs,odds] at *
+    omega
+
+end Pebbling.Layer

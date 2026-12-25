@@ -2223,3 +2223,49 @@ in the search can coexist by placing all pairs on one vertex and
 choosing odd vertices independently. Incoming flow above 2k+1 already
 forces excess delivery even on a zero row. The search also enumerates
 target stock and checks the output of each constructed configuration.
+
+### Joint bounds for matching transfers
+
+Let P count pairs sent in a full matching sweep and L count pebbles
+lost, including the target pile in both counts. The starting mass is
+P + L. Under a local delivery cap k, trade_iff characterizes exactly
+which simultaneous lower bounds P >= a and L >= b are possible.
+This concerns two alternative uses of the same starting configuration.
+
+Write n for the number of internal rows and s_j for the sum of the
+j smallest widths. With m positive source vertices, test j = 0,...,n:
+
+    P_j = 2^j (k+1) - 1
+    L_j = P_j + m + sum(ws) - s_j
+
+The answer is yes iff some point meets both bounds. Thus the sharp
+loss allowance for a donor required to send at least a pairs is the
+largest L_j with P_j >= a. An empty set rules out the donor entirely.
+
+The Lean proof first allows arbitrary choices of zero rows. Its key
+estimate (trade_cover) credits each unit of unused delivery budget to
+both coordinates simultaneously. For a row with p pairs, o odd piles
+and incoming flow b, let y be the row output.
+
+* When b <= o, y = p+b. Keeping the upstream cap k frees k-b units
+  of credit, enough for p plus the remaining slack k-y. An all-ones
+  row covers the o additional units of loss.
+* When b > o, y = p+floor((b+o)/2). Raising the upstream cap to
+  2k+1 frees at least p+o+(k-y) units. A zero row suffices.
+
+Target stock consumes at least as much slack as it adds to either
+coordinate. Conversely Trade.realize constructs each canonical point
+with delivery at most k. For fixed j the source pair count depends
+only on j, so zeroing the j narrowest rows maximizes loss. This last
+sorting step is the algorithm in trade_checks.py. Scan j downwards
+and retain strict records in loss to get the Pareto frontier.
+Every retained point delivers exactly k, since positive slack would
+give a point strictly better in both coordinates by trade_cover.
+
+For widths (13,1,5), m = 2 and k = 2 the frontier is (23,25) and
+(11,26). Requiring 12 sent pairs cuts the loss allowance to 25.
+Adding the separate maxima gives 49, while the true mass cap is 48.
+
+Run python -B trade_checks.py for an independent dynamic program
+indexed by exact output and exact sent pairs. It enumerates row
+parities and target stocks, then replays each retained witness.

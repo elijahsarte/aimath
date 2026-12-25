@@ -927,3 +927,50 @@ A returned competitor certifies sharpness by equality. With only the
 first d observations and strictly positive contact weights this always
 works if there is an exterior node. Extra observations or zero contact
 weights can obstruct the step, in which case C remains an upper bound.
+
+## Exact stability with arbitrary observed powers
+
+Run `python moment_envelope.py` for the full checks. The function
+`sharp_payoff_stability` accepts the same endpoint certificate as
+`payoff_stability`. It measures distance to the particular returned
+optimizer u. It works even without mass normalization.
+
+Let A contain just the observed power rows. A circuit is a nonzero
+kernel vector with inclusion-minimal support, unique on that support
+up to scaling (otherwise eliminate one coordinate). Its support has
+size at most rank(A)+1. Enumerate both signs, retaining directions c
+with c_i >= 0 wherever u_i = 0. These are precisely the circuits
+admitting a positive step from u. Take the smallest u_i/(-c_i) over
+negative coordinates, or one if there are none. Write g for the payoff
+at a lower endpoint and its negative at an upper endpoint. Optimality
+implies g.c >= 0 by testing that step.
+
+The least nonnegative constant is
+
+    max_c ||c||_1 / (g.c).
+
+An empty maximum gives zero. A zero denominator gives infinity, encoded
+as None with a distinct optimal witness. Each term is necessary by
+the positive step, which also realizes the maximum when finite and
+nonempty.
+
+For sufficiency let v = w-u for any feasible w. If nonzero, choose a
+nonzero kernel vector c of smallest support among vectors supported
+inside supp(v) and agreeing in sign with v on their own support.
+Such a vector exists since v qualifies. It is a circuit. Indeed, for
+a kernel vector on a strictly smaller subset of supp(c), choose its
+sign so at least one entry agrees with c. Subtract the largest multiple
+preserving all weak signs. This kills an entry and leaves a nonzero
+vector, contradicting minimality. Now subtract from v the largest
+sign-preserving multiple of c and repeat on the residual. Support
+shrinks each time. All selected circuits pass the zero-coordinate
+test at u and there is no cancellation, so lengths and costs both
+add with the same positive coefficients. Applying the maximum bound
+termwise proves the claim, including for unbounded feasible sets.
+
+Lean proves the weighted summation and sharpness implications in
+`direction_bound` and `sharp_step`. Circuit decomposition and the
+enumeration argument above remain on paper. Enumeration is exponential.
+For small normalized grids the tests independently maximize over
+vertices. This comparison works because the norm is convex and the
+oriented gap is affine, so a bound on vertices extends to their hull.

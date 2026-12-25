@@ -1304,3 +1304,42 @@ theorem optimizer_stability (xs ys : List (K × K)) (f g a p : K → K) (C : K)
   exact payoff_stability xs f g a p C hw he
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Each entry gives a nonnegative coefficient, a direction length and
+an oriented payoff cost. Lengths add for a sign-compatible decomposition. -/
+def directionSum (f : K × K → K) : List (K × (K × K)) → K
+  | [] => 0
+  | (t,d) :: ds => t * f d + directionSum f ds
+
+theorem direction_bound (ds : List (K × (K × K))) (C : K)
+    (ht : ∀ z ∈ ds, 0 ≤ z.1)
+    (hc : ∀ z ∈ ds, z.2.1 ≤ C * z.2.2) :
+    directionSum Prod.fst ds ≤ C * directionSum Prod.snd ds := by
+  induction ds with
+  | nil => simp [directionSum] <;> grind
+  | cons z zs ih =>
+    have tail := ih (by grind) (by grind)
+    have pos := ht z (by simp)
+    have bound := hc z (by simp)
+    have head : z.1 * z.2.1 ≤ z.1 * (C * z.2.2) := by
+      by_cases h : 0 < z.1
+      · exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left h).mpr bound
+      · have : z.1 = 0 := by grind
+        grind
+    simp only [directionSum]
+    grind
+
+/-- A realized positive step along a tight direction forces every
+admissible competitor constant to dominate the candidate. -/
+theorem sharp_step {t len cost C B : K} (ht : 0 < t) (hp : 0 < cost)
+    (tight : len = C * cost) (valid : t * len ≤ B * (t * cost)) :
+    C ≤ B := by
+  have h : C * cost ≤ B * cost :=
+    (Field.IsOrdered.mul_le_mul_iff_of_pos_left ht).mp (by grind)
+  exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left hp).mp (by grind)
+
+end Goodman.MomentGap

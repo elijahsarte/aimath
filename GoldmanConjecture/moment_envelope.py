@@ -1409,6 +1409,105 @@ def payoff_stability(nodes, data, payoff, result, *, upper=False):
     return best, witness
 
 
+def moment_circuits(nodes, powers):
+    """Yield one orientation of each minimal dependent set of columns."""
+    matrix = [[Q(x)**k for x in nodes] for k in powers]
+    n = len(nodes)
+    for size in range(1, min(n, len(matrix)+1)+1):
+        for cols in combinations(range(n), size):
+            # A circuit has independent initial columns, and the last
+            # column depends on all of them. Solve with last entry -1.
+            rows = [[row[j] for j in cols] for row in matrix]
+            for i in range(size-1):
+                pivot = next((k for k in range(i, len(rows)) if rows[k][i]), None)
+                if pivot is None:
+                    break
+                rows[i], rows[pivot] = rows[pivot], rows[i]
+                basis = rows[i] = [v/rows[i][i] for v in rows[i]]
+                for k, row in enumerate(rows):
+                    if k != i and row[i]:
+                        rows[k] = [v-row[i]*b for v, b in zip(row, basis)]
+            else:
+                if any(row[-1] for row in rows[size-1:]):
+                    continue
+                coeff = [row[-1] for row in rows[:size-1]] + [Q(-1)]
+                if all(coeff):
+                    direction = [Q(0)]*n
+                    for j, c in zip(cols, coeff):
+                        direction[j] = c
+                    yield tuple(direction)
+
+
+def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
+    """Least L1 constant relative to the certified optimizer and a witness.
+
+    None as constant denotes a distinct optimizer (returned as witness).
+    A singleton feasible set returns (0, None). Exponential in grid size.
+    """
+    nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
+    data = tuple(None if v is None else Q(v) for v in data)
+    if not check_missing_grid(nodes, data, result, payoff=payoff):
+        raise ValueError("invalid payoff certificate")
+    ends = result[0]
+    if ends is None or ends[int(upper)] is None:
+        raise ValueError("need an attained endpoint")
+    u = tuple(map(Q, ends[int(upper)][-1]))
+    powers = [k for k, v in enumerate(data) if v is not None]
+    best, witness = Q(0), None
+    for c in moment_circuits(nodes, powers):
+        for direction in (c, tuple(-v for v in c)):
+            step = min((-w/v for w, v in zip(u, direction) if v < 0),
+                       default=Q(1))
+            if not step:
+                continue
+            cost = sum(v*f for v, f in zip(direction, payoff))
+            if upper:
+                cost = -cost
+            assert cost >= 0
+            length = sum(map(abs, direction))
+            if length > best*cost:
+                witness = tuple(w+step*v for w, v in zip(u, direction))
+                if not cost:
+                    return None, witness
+                best = length/cost
+    return best, witness
+
+
+def verify_sharp_stability():
+    nodes = tuple(map(Q, (1, 4, 9, 16, 25)))
+    for d in range(1, 5):
+        matrix = [[x**k for x in nodes] for k in range(d)]
+        for i in (0, 2):
+            observed = tuple((row[i]+row[4])/2 for row in matrix)
+            vertices = basic_witnesses(5, matrix, observed)
+            data = observed + (None,)*(5-d)
+            for f in ((1, -2, 3, 0, 1), (0, 0, 0, 1, 1)):
+                result = certify_missing_grid(nodes, data, payoff=f)
+                for upper in (False, True):
+                    u = result[0][upper][-1]
+
+                    def ratio(w):
+                        diff = [a-b for a, b in zip(w, u)]
+                        gap = abs(sum(v*y for v, y in zip(diff, f)))
+                        return sum(map(abs, diff))/gap if gap else None
+
+                    ratios = [ratio(w) for w in vertices if tuple(w) != tuple(u)]
+                    expected = None if None in ratios else max(ratios, default=0)
+                    C, w = sharp_payoff_stability(nodes, data, f, result, upper=upper)
+                    assert C == expected
+                    if C != 0:
+                        assert min(w) >= 0 and tuple(u) != w and ratio(w) == C
+                        assert all(sum(a*b for a, b in zip(row, w)) == v
+                                   for row, v in zip(matrix, observed))
+    # Singular even-power columns, and a one-sided unbounded feasible ray.
+    for grid, data, f, expected in (
+            ((-1, 1), (1, None, 1), (0, 1), 2),
+            ((0, 1), (None, 1), (3, 0), Q(1, 3)),
+            ((0, 1), (None, 1), (0, 1), None)):
+        result = certify_missing_grid(grid, data, payoff=f)
+        assert sharp_payoff_stability(grid, data, f, result)[0] == expected
+
+
 def verify_stability():
     nodes = (1, 4, 9, 16)
     data = (1, 6, 54, None)
@@ -1431,6 +1530,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_sharp_stability()
     verify_stability()
     verify()
     verify_powers()

@@ -330,4 +330,40 @@ theorem four_value (x y : Int) :
 theorem four_exception : pairScore (context [1,2]) 2 2 = 4325508 := by
   decide +kernel
 
+-- Removing a leg at fixed order restores a factor of 25.
+theorem three_over_four (x y : Int) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    pairScore (context [1,1]) (1+x) (1+y) < 25 * score 2 (2+x) (1+y) := by
+  have h : 25 * score 2 (2+x) (1+y) - pairScore (context [1,1]) (1+x) (1+y) =
+      157584+44919*x+66719*y+15304*(x*y) := by
+    rw [four_value, expansion]
+    grind
+  rw [← Int.sub_pos, h]
+  have := Int.mul_nonneg hx hy
+  omega
+
+theorem three_over_exception :
+    pairScore (context [1,2]) 2 2 < 25 * score 2 3 3 := by decide +kernel
+
+def margin (k : Nat) (m : Int) := 25 * ray k (m+2) - ray (k+1) m
+
+set_option maxHeartbeats 4000000 in
+theorem margin_data : ∀ i : Fin 6,
+    0 < margin (4+i.val) 1 ∧ margin (4+i.val) 1 < margin (4+i.val) 2 := by
+  decide +kernel
+
+theorem fewer_legs (k : Nat) (m : Int) (hk : 4 ≤ k) (hu : k ≤ 9) (hm : 1 ≤ m) :
+    ray (k+1) m < 25 * ray k (m+2) := by
+  have h := margin_data ⟨k-4, by omega⟩
+  simp only [show 4+(k-4) = k by omega] at h
+  have e : margin k m = margin k 1 + (m-1)*(margin k 2-margin k 1) := by
+    unfold margin
+    rw [affine_ray k (m+2), affine_ray (k+1) m, affine_ray k (1+2),
+      affine_ray k (2+2)]
+    grind
+  have hp := Int.mul_nonneg (show 0 ≤ m-1 by omega)
+    (show 0 ≤ margin k 2-margin k 1 by omega)
+  rw [← Int.sub_pos]
+  change 0 < margin k m
+  omega
+
 end Hadamard.Spider.Thick

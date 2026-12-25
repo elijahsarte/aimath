@@ -1,4 +1,6 @@
 """Positive thick-spider maxima for singleton bodies and clique feet."""
+from functools import cache
+
 from spiders import direct
 
 
@@ -26,6 +28,20 @@ def candidates(total, k):
         yield (1,)*(k-active)+(1+q,)*(active-r)+(2+q,)*r
 
 
+@cache
+def ray_coefficients(k):
+    """Interpolate the signed reduced score from two full matrices."""
+    def sample(m):
+        feet = (1,)*(k-1)+(m,)
+        d, e = direct([((1,), (size,)) for size in feet], thick=True)
+        value, remainder = divmod(4*d-e, 5**(m-1))
+        assert remainder == 0
+        return value
+
+    base = sample(1)
+    return base, sample(2)-base
+
+
 def optimum(n, k):
     """Unique sorted positive maximizer and score, or (None, 0)."""
     assert k >= 3 and n >= 2*k
@@ -44,10 +60,7 @@ def optimum(n, k):
             feet, score = (1, 2, 2, 2), 4325508
     elif k <= 10:
         feet = (1,)*(k-1)+(1+extra,)
-        # Recover the affine ray from two small positive-definite B tests.
-        # At k=10 the second score is clipped, so use the signed slope.
-        base = evaluate((1,)*k)
-        slope = evaluate((1,)*(k-1)+(2,))//5-base if k < 10 else -343169039291246
+        base, slope = ray_coefficients(k)
         score = base+extra*slope
     else:
         return None, 0
@@ -63,7 +76,24 @@ def partitions(total, k, lo=1):
             yield (m,)+rest
 
 
+def verify_ranking():
+    for k in range(4, 10):
+        a, b = ray_coefficients(k)
+        c, d = ray_coefficients(k+1)
+        assert 25*(a+2*b) > c and 25*b > d
+    for n in range(6, 501):
+        previous = None
+        for k in range(3, min(10, n//2)+1):
+            feet, value = optimum(n, k)
+            if feet:
+                assert evaluate(feet) == value
+            if previous is not None:
+                assert previous > value or previous == value == 0, (n, k)
+            previous = value
+
+
 def verify():
+    verify_ranking()
     checked = 0
     last = {}
     for n in range(6, 101):

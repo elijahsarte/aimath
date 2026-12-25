@@ -2287,6 +2287,50 @@ The function optimum in thick_exchange.py compares the formula with
 the previous candidate search through order 100 and checks uniqueness
 against all partitions in the earlier order-32 audit.
 
+## Strict ordering across thick leg counts
+
+For singleton bodies and clique feet, let M(n,k) be the best positive
+thick score at order n with k legs, or zero if none exists. For n >= 6
+and 3 <= k < floor(n/2),
+
+    M(n,k+1) > 0  implies  M(n,k) > M(n,k+1).
+
+Thus the unique global maximizing multiset has three feet of sizes as
+equal as possible summing to n-3. At order 23 these are 6,7,7 with
+score 308646392822265625. This argument does not rank arbitrary body
+or foot substitutions.
+
+To prove the comparison, work in units of 5^(n-2(k+1)). Losing one
+leg at fixed order multiplies the reduced score by 25 in these units.
+Write R(k,m) for the reduced signed score with one foot of size m
+and the rest singletons. For 4 <= k <= 9 the larger leg count has its
+positive optimum on this ray, with m = n-2(k+1)+1. The difference
+
+    25 R(k,m+2) - R(k+1,m)
+
+is affine in m. Both its value at one and its first difference are
+strictly positive for each of the six k (Lean margin_data and
+fewer_legs). The fixed-k formulas therefore give the comparison
+directly for k >= 5. At k = 4 the optimal reduced score dominates
+the ray by the nonnegative product term, with the exceptional value
+4325508 also exceeding R(4,4) = 4309284. The representative obstruction
+handles k+1 >= 11.
+
+For the four-foot optimum (1,1,1+x,1+y), compare the three feet
+(2,2+x,1+y) at the same order. The gain in the same units is
+
+    157584 + 44919 x + 66719 y + 15304 xy.
+
+It is positive even before balancing the three feet. For the exceptional
+(1,2,2,2) use (2,3,3) instead. Lean three_over_four and
+three_over_exception verify these inequalities. The deduction uses
+the preceding paper proof of the fixed-k classification and feasibility.
+
+The ranking audit in thick_exchange.py interpolates the signed rays
+from full determinants, retaining the negative second sample for ten
+legs. It checks the affine comparisons and tests the ranking through
+order 500, reevaluating each positive winner by the insertion recurrence.
+
 ## Local checks
 
     python -B tests/thick_exchange.py

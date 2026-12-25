@@ -1,7 +1,7 @@
 """Replay clique-product certificates on complete-layer graphs."""
 
 from collections import Counter
-from itertools import accumulate
+from itertools import accumulate, product
 from random import Random
 
 from fiber_checks import compositions
@@ -94,6 +94,8 @@ def replay(sizes, board, quota=None):
     state = [list(row) for row in board]
     for (a, x), (b, y) in moves:
         assert (a != b and x == y) or (a == b and abs(levels[x]-levels[y]) == 1)
+        if quota is not None and a != b:
+            assert b == 0  # Only inward matching edges are available.
         assert state[a][x] >= 2
         state[a][x] -= 2
         state[b][y] += 1
@@ -101,7 +103,32 @@ def replay(sizes, board, quota=None):
     return kind
 
 
+def check_narrow():
+    # Integer potential scaled so that the far corner has weight one.
+    count = 0
+    for depth in range(6):
+        for widths in product((1, 2), repeat=depth):
+            sizes = (1, *widths, 1)
+            v = sum(sizes)
+            levels = [i for i, w in enumerate(sizes) for _ in range(w)]
+            weights = [[2**(i+1-copy) for i in levels] for copy in range(2)]
+            for a, row in enumerate(weights):
+                for x, weight in enumerate(row):
+                    assert weights[1-a][x] <= 2*weight
+                    for y in range(v):
+                        if abs(levels[x]-levels[y]) == 1:
+                            assert row[y] <= 2*weight
+            for q in (1, 2, 5):
+                total = 2*rooted_number(widths, q, 1)
+                assert (total-1)*weights[1][0] < q*weights[0][-1] == total
+                board = [[0]*v, [total] + [0]*(v-1)]
+                assert replay(sizes, board, q) == "double"
+                count += 1
+    print("Sharp two-copy narrow cases:", count)
+
+
 def check():
+    check_narrow()
     counts = Counter()
     for sizes, n in [((1, 1), 2), ((1, 1), 3), ((1, 1, 1), 2),
                      ((1, 1, 1), 3), ((2, 1), 3), ((1, 2, 1), 2)]:

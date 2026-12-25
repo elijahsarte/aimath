@@ -828,11 +828,54 @@ Apply wide_quota_play there. No edges between donors are used.
 LayerCapacity.lean proves the local alternative in double_or_sweep.
 Its flat order is target, intermediate rows nearest first, then source.
 CliqueProduct.lean proves quota_product for any local alternative of
-this form. Translating the flat copies to graph vertices and composing
-the last local play with product edges remain informal. This result
+this form. StarQuota.lean now composes these certificates. The interpretation
+of certificates as graph moves remains informal. This result
 requires the specified rooted structure in G.
 
 The quota replay in clique_product_checks.py exhausts 30,919 boards
 at the product budget with target stock below the goal. It checks
 21,060 double deliveries and 9,859 gathers for quotas one through
 three, including a nonsingleton source.
+
+## Composing the certificates and an exact two-copy family
+
+In StarQuota.lean, Fiber.unpack splits any list of the correct length
+at the row boundaries of a template. The proof preserves nonempty
+rows and the flat list itself, so a Gather result can be used directly
+as the input of a local Play. Fiber.flat_sum relates the two mass
+conventions. Consequently star_quota needs only a target fiber,
+equal-length donor lists and the total budget. Its StarWin witness
+contains either a donor play ending with at least twice the quota,
+or a Gather followed by a target play reaching quota. Each matching
+transfer in Gather spends a distinct pair at its original donor.
+In the first case the final stock permits q matching transfers.
+These interpretations still need a formal graph move relation.
+
+Suppose both end rows are singletons, and each of the d intermediate
+rows has width one or two. By growth, raising the output allowance
+from k to 2k+1 increases the extremal mass by at least 2(k+1).
+This covers either width, so the second branch always attains the
+maximum. Induction gives A(q) = 2^(d+1) q (narrow_cost).
+For two copies joined by a matching, narrow_two therefore gives
+the upper bound 2^(d+2) q.
+
+This is exact for the graph with complete consecutive joins and
+no edges skipping levels. Number levels i from source zero to target
+d+1. Give each pebble weight 2^(i+1) in the target copy and 2^i in
+the other. Along either direction of every edge the destination weight
+is at most twice the origin weight, so moves cannot increase the sum.
+One fewer pebble than the bound, all at the other source, has less
+weight than q target pebbles. This lower bound is a paper argument.
+check_narrow checks both edge directions and replays the upper bound
+on that corner with one pebble restored for all width strings through
+length five and q in {1,2,5}. Python numbers levels from the source,
+whereas Lean flattens from the target. Reversing the row order in
+every copy preserves the matching.
+
+To check the composition from this directory in PowerShell, run
+
+    $env:LEAN_PATH = (Get-Location).Path
+    lean -o LayerCapacity.olean LayerCapacity.lean
+    lean -o CliqueProduct.olean CliqueProduct.lean
+    lean StarQuota.lean
+    python -B clique_product_checks.py

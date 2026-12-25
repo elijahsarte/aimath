@@ -549,5 +549,49 @@ theorem prefix_resolvent_error (xs ys : List (R × R)) (ps qs roots : List R)
   rw [inverse_transport xs ys qs f g H ix iy (fun k hk => matched k (by omega))]
   grind
 
+/-- A fresh reciprocal measurement is equivalent to one extra lifted
+moment. The unit hypothesis also works over rings with zero divisors. -/
+theorem condition_inverse (xs ys : List (R × R)) (qs : List R)
+    (f g : R → R) (H u : R) (n : Nat)
+    (ix : ∀ z ∈ xs, (H-z.1)*g z.1 = 1)
+    (iy : ∀ z ∈ ys, (H-z.1)*g z.1 = 1)
+    (unit : u * tilted (fun _ => 1) qs H = 1)
+    (degree : qs.length ≤ n)
+    (agree : ∀ k < n, tower f k xs = tower f k ys) :
+    (moment (fun x => tilted f qs x * g x) xs =
+      moment (fun x => tilted f qs x * g x) ys) ↔
+    ∀ k < n+1, tower (fun x => f x * g x) k xs =
+      tower (fun x => f x * g x) k ys := by
+  have transport := inverse_transport xs ys qs f g H ix iy
+    (fun k hk => agree k (by omega))
+  have cancel (zs : List (R × R)) (inv : ∀ z ∈ zs, (H-z.1)*g z.1 = 1) (k : Nat) :
+      tower (tilted (fun x => f x * g x) [H]) k zs = tower f k zs := by
+    induction zs with
+    | nil => rfl
+    | cons z zs ih =>
+      obtain ⟨x,w⟩ := z
+      have h : (H-x)*g x = 1 := inv (x,w) (by simp)
+      have eq : f x * g x * (H-x) = f x := by grind
+      specialize ih (fun z hz => inv z (by simp [hz]))
+      simp only [tower, tilted, List.foldl, moment, eq] at ih ⊢
+      rw [ih]
+  rw [← show [H].length = 1 from rfl, ← prefix_matching xs ys [H] _ n]
+  have old : ∀ k < n, tower (tilted (fun x => f x * g x) [H]) k xs =
+      tower (tilted (fun x => f x * g x) [H]) k ys := by
+    intro k hk
+    rw [cancel xs ix, cancel ys iy, agree k hk]
+  rw [and_iff_left old, prefixMasses, prefixMasses, and_true]
+  have base : (fun x : R => f x * g x * x^0) = (fun x => f x * g x) := by
+    funext x
+    grind
+  unfold tower
+  rw [base]
+  constructor
+  · intro h
+    have scaled := congrArg (fun a : R => u * a) transport
+    grind
+  · intro h
+    grind
+
 end
 end Goodman.MomentGap

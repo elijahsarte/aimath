@@ -454,3 +454,47 @@ with no claim of independent choices across different queries.
 The batch routine prefix_resolvents takes (H, k) pairs. The prefix
 tests compare direct evaluations on all feasible bases with both
 reported endpoints for fresh poles and every supported repeated order.
+
+### Conditioning on raw reciprocal measurements
+
+The marginal bounds give a sequential test for joint feasibility.
+At each step take any feasible reference weights v for the current
+constraints. Suppose H has multiplicity m in D and the new observation
+is C_{m+1}(H) = t. Write B(x) = D(x)/(H-x)^m and
+
+    Z(w) = sum w_x / (D(x)(H-x)).
+
+Then the next prefix mass is determined exactly by
+
+    Z(w) = Z(v) + (t - C_{m+1}(H; v)) / B(H).
+
+Indeed the difference C_{m+1} - B(H) Z integrates the polynomial
+(B(x)-B(H))/(H-x) against w/D. Its degree is below d+r, so this
+difference is constant on the current feasible set. All factors at H
+were removed, hence B(H) is nonzero even for repeated observations.
+The conversion is independent of v and reversible. Lean's
+`condition_inverse` proves the equivalence of matching the new observable
+and matching the first n+1 powers after division, assuming the first n
+lifted powers agree. Use n = d+r and qs the factors of B.
+
+Call `condition_prefix(p, data, constraints, observations)` with triples
+(H, order, t), then pass its output as constraints to `prefix_resolvents`.
+Processing each pole in consecutive orders makes the conversion triangular.
+Previously fixed orders only require a consistency check. A skipped order
+is unsupported. Each successful step preserves exactly the original
+feasible set intersected with the new equation, so any interleaving
+respecting these orders gives identical final bounds. After d+r reaches p
+all further measurements are consistency checks.
+
+For example, fix unit mass and mean 4 on 1,4,9. At H = 10 the minimum
+reciprocal is 1/6, attained only by unit mass at 4 by strict convexity.
+This forces the reciprocal at 12 to be 1/8. The marginal maximum at 12
+is 2/11, attained by masses 5/8 and 3/8 at 1 and 9. Thus these two
+marginal endpoints cannot occur together.
+
+`verify_conditioning` checks interleaved poles and repeated orders on
+grids of size 4 through 8. The independent elimination uses raw reciprocal
+rows. Its leading minors are nonsingular because each initial segment
+contains complete lower orders at every included pole. Clearing denominators
+gives polynomials of degree below the row count, independent by uniqueness
+of partial fractions, hence a basis on any equally sized node set.

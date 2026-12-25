@@ -331,6 +331,35 @@ def prefix_resolvents(p, data, constraints, queries):
     return tuple(intervals)
 
 
+def condition_prefix(p, data, constraints, observations):
+    """Append raw (H, order, value) measurements as reciprocal prefixes.
+
+    Orders at each pole must be consecutive, counting prior prefix factors.
+    Already determined orders are checked without adding redundant rows.
+    """
+    data = tuple(data)
+    rows = [(Q(a), Q(z)) for a, z in constraints]
+    pair = prefix_envelope(p, data, rows)
+    for pole, order, value in observations:
+        h, target = Q(pole), Q(value)
+        poles = [a for a, _ in rows]
+        m = poles.count(h)
+        if h <= p*p or type(order) is not int or not 1 <= order <= m+1:
+            raise ValueError("require right exterior pole and no missing lower orders")
+        w = pair[0][1]
+        actual = sum(v/(h-j*j)**order for j, v in enumerate(w, 1))
+        if order <= m:
+            if target != actual:
+                raise ValueError("inconsistent fixed reciprocal")
+            continue
+        slope = prod(a-h for a in poles if a != h)
+        baseline = sum(v/((h-j*j)*prod(a-j*j for a in poles))
+                       for j, v in enumerate(w, 1))
+        rows.append((h, baseline+(target-actual)/slope))
+        pair = prefix_envelope(p, data, rows)
+    return tuple(rows)
+
+
 def basic_witnesses(p, matrix, data):
     """Independent exact vertex oracle for systems with nonsingular bases."""
     d = len(data)
@@ -349,6 +378,43 @@ def basic_witnesses(p, matrix, data):
         if min(w) >= 0:
             vertices.append(w)
     return vertices
+
+
+def verify_conditioning():
+    count = 0
+    for p in range(4, 9):
+        grid = [j*j for j in range(1, p+1)]
+        h = Q(2*p*p+1, 2)
+        for source in (tuple(Q(j, 5) for j in grid),
+                       tuple(Q(j % 2) for j in grid)):
+            data = (power(source, 0), power(source, 1))
+            matrix = [[Q(1)]*p, list(map(Q, grid))]
+            rhs = list(data)
+            observations = []
+            for a, k in [(h+2, 1), (h, 1), (h+2, 2), (h+1, 1), (h, 2)]:
+                line = [1/(a-x)**k for x in grid]
+                target = sum(v*t for v, t in zip(source, line))
+                observations.append((a, k, target))
+                rows = condition_prefix(p, data, (), observations)
+                assert condition_prefix(p, data, rows, observations) == rows
+                matrix.append(line)
+                rhs.append(target)
+                vertices = basic_witnesses(p, matrix, rhs) if len(rhs) <= p else [source]
+                queries = [(h+Q(1, 2), 1), (a, k+1)]
+                for (b, r), interval in zip(queries, prefix_resolvents(
+                        p, data, rows, queries), strict=True):
+                    vals = [sum(v/(b-x)**r for v, x in zip(w, grid)) for w in vertices]
+                    assert tuple(y for y, _ in interval) == (min(vals), max(vals))
+                    for _, w in interval:
+                        assert [sum(v*t for v, t in zip(w, row)) for row in matrix] == rhs
+                    count += 1
+            for bad in [(h, 2, target+1), (h, 4, target), (h, 3, -1)]:
+                try:
+                    condition_prefix(p, data, rows, [bad])
+                except ValueError:
+                    continue
+                raise AssertionError(bad)
+    print(f"{count} conditional reciprocal intervals verified")
 
 
 def verify_prefixes():
@@ -581,3 +647,4 @@ if __name__ == "__main__":
     verify_powers()
     verify_slices()
     verify_prefixes()
+    verify_conditioning()

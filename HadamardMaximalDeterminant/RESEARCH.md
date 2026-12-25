@@ -1253,6 +1253,47 @@ the family without column tests. The enumeration and matrix argument
 remain outside Lean. Multiple branching vertices and side branches
 ending in leaves are outside this family.
 
+## Trees with cycles at every leaf
+
+Take a tree with L leaves and h vertices of degree at least three.
+Replace each leaf by a cycle of length at least four attached at one
+root. Blow up each vertex to a nonempty clique and allow a disjoint
+clique tail. Counting degrees gives L = 2 + sum(deg(v)-2) over the
+branching vertices, so n >= 4L+h >= 5h+8. This bounds the number
+of branching vertices by three at order 23.
+
+For h = 2 the unique path between hubs leaves at least two arms on
+each side. Enumerate each end by its total size, unordered arm list
+and hub size. Order the ends by this key. Only equal ends require
+a reversal test on the interior size sequence. The empty sequence
+gives adjacent hubs. These conventions count descriptions up to
+tree symmetries, without claiming distinct Gram isomorphism classes.
+
+After extending the smaller end through the interior, use the bridge
+determinant H and response V. With tail pair (d,e) the score is
+(4H-V)d-He. ConnectingPaths.score_reverse proves the reversal rule
+for the unscaled states. The omitted contrast factors have the same
+product in either direction. close_score identifies this evaluation
+with merging both sides at the last spine vertex, and close_valid
+preserves the minor identity. stop_step justifies stopping after a
+failed pivot. A nonpositive shifted principal determinant excludes
+positive definiteness regardless of subsequent attachments.
+
+tests/double_hubs.py checks every emitted score by Bareiss elimination.
+For orders 18 through 23 the positive shifted counts are respectively
+1, 8, 76, 559, 3672 and 21191. At order 23 exactly 2129 exceed the
+record threshold and none is square.
+
+For h = 3 every inequality is tight. The three hubs form a path
+with two, one and two attached four-cycles respectively. All blocks
+are singletons. Direct elimination confirms the score
+436023647438635008, below the threshold 439134013916015625.
+Together with the earlier bridge, path and single hub scans this
+covers the stated tree family with at least two leaves at order 23.
+The enumeration and its completeness argument remain outside Lean.
+Ordinary pendant leaves and cycles with multiple attachment roots
+are still outside this reduction.
+
 ## Local checks
 
     python -B tests/cycle_hubs.py  # requires NumPy
@@ -1275,6 +1316,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MultiCycles.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Bridge.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ConnectingPaths.lean
+    python -B tests/double_hubs.py  # requires NumPy
+    python -B tests/cycle_hubs.py  # requires NumPy
     python -B tests/connecting_paths.py  # requires NumPy
     python -B tests/bridge.py  # requires NumPy
     python -B tests/multi_cycles.py  # requires NumPy

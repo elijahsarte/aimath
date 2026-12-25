@@ -120,3 +120,52 @@ theorem hub_cut (m : Int) (p q : State) :
   constructor <;> grind
 
 end Hadamard.ConnectingPaths
+
+namespace Hadamard.ConnectingPaths
+
+-- Attach the right rooted component to the last vertex of a nonempty spine.
+def close (p q : State) (ms : List Int) (m : Int) : State :=
+  step m (merge (chain p ms) q)
+
+theorem chain_valid (ms : List Int) (p : State) (hp : Valid p) :
+    Valid (chain p ms) := by
+  induction ms generalizing p with
+  | nil => exact hp
+  | cons m ms ih => exact ih _ (preserve m p hp)
+
+theorem close_valid (p q : State) (ms : List Int) (m : Int)
+    (hp : Valid p) (hq : Valid q) : Valid (close p q ms m) :=
+  preserve _ _ (merge_valid _ _ (chain_valid ms p hp) hq)
+
+def score (d e : Int) (p q : State) (ms : List Int) : Int :=
+  (4 * det (chain p ms) q - response (chain p ms) q) * d -
+    det (chain p ms) q * e
+
+theorem close_score (d e : Int) (p q : State) (ms : List Int) (m : Int) :
+    (4 * (close p q ms m).a - (close p q ms m).b) * d -
+      (close p q ms m).a * e = score d e p q (ms ++ [m]) := by
+  obtain ⟨ha, hb⟩ := hub_cut m (chain p ms) q
+  unfold close score
+  rw [ha, hb]
+  simp only [chain, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+theorem score_reverse (d e : Int) (p q : State) (ms : List Int) :
+    score d e p q ms = score d e q p ms.reverse := by
+  obtain ⟨ha, hb⟩ := cut ms p q
+  unfold score
+  rw [ha, hb]
+  simp only [det, response, Int.mul_comm, Int.mul_assoc, Int.add_comm]
+
+-- A failed leading pivot cannot be rescued by a larger clique.
+theorem stop_step (p : State) (m k : Int) (ha : 0 < p.a) (hm : 0 < m)
+    (hk : m ≤ k) (h : (step m p).a ≤ 0) : (step k p).a ≤ 0 := by
+  simp only [step] at h ⊢
+  have hs : p.a < p.r := by
+    apply Classical.byContradiction
+    intro hn
+    have := Int.mul_nonneg (Int.le_of_lt hm) (Int.sub_nonneg_of_le (Int.not_lt.mp hn))
+    grind
+  have := Int.mul_nonneg (Int.sub_nonneg_of_le hk) (Int.sub_nonneg_of_le (Int.le_of_lt hs))
+  grind
+
+end Hadamard.ConnectingPaths

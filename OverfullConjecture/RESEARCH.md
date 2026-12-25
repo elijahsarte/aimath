@@ -1824,3 +1824,31 @@ Run python star_first_segment_checks.py to reproduce 36,634 capacity
 comparisons, 17,294 candidate period tests and 1,866 sharp loss checks.
 The optimizer enumerates legal widths independently of the support
 formula. For each shift it checks every starting residue modulo q.
+
+## Finite recovery and one-sided comparison of ranked clique plans
+
+Write C(j) for the capacity with j copies of both budgets. Set
+r = 2^(k+1) and H = min(peak n r, 2r) + 1. In StarRecovery.lean,
+recover_iff gives a procedure using just C(1), ..., C(H). Pick any
+index t maximizing C(t)/t. Then C(j) = floor(j C(t)/t) for every j.
+Indeed pooling_bounded gives a rate u/q with q <= H. No sample
+exceeds that rate, and sample q attains it. The earliest maximizer
+is the reduced denominator, since equality requires q to divide u t.
+This also handles zero capacity with earliest maximizer 1.
+
+To certify C <= D for another plan, finite_dominance needs only
+pointwise comparisons through H, even if D has much larger rank.
+At q the inequality implies u <= D(q), so the rate of D is at
+least u/q. Taking floors preserves this ordering. In particular,
+every failure has a witness bounded by the left plan alone.
+
+The uniform horizon 2r+1 is sharp for capacity samples. Put p = 2r
+and use one row and p slots per copy on clique sizes p+1 and p.
+Their first gains are p and p-1. The smaller plan scores (p-1)j,
+while the larger gains exactly floor(j/(p+1)) more by the identity
+p^2 = (p-1)(p+1)+1. Thus even identical budgets and rank can hide
+a strict advantage through sample p. This example concerns slot
+budgets and does not assume uniform per-vertex loads.
+
+Run python star_recovery_checks.py for 28,308 DP score checks,
+59,536 ordered profile comparisons and 59 sharpness checks.

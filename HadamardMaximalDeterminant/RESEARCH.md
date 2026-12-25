@@ -511,6 +511,78 @@ finite check. It still assumes normalized profiles satisfying the reduced
 equation and matching the hub and four-clique row sums. The reduction
 from the matrix and the general scan remain outside Lean.
 
+## Several disjoint sunflower components
+
+For order 23 the exact scan excludes every record improvement where
+the graph of 3 entries is a disjoint union of cliques and at least two
+sunflowers, with all other off-diagonal entries equal to -1. Here each
+sunflower has a nonempty clique hub joined to at least two nonempty
+mutually disconnected petal cliques. This includes two-petal overlaps
+and singleton hubs in any combination. The hub is recovered as the
+universal vertices in its component. Removing it recovers the petal
+partition. Sorting components by size and then by these data gives one
+representative per graph. Each uses at least three rows, so seven hubs
+suffice. The remaining rows have an arbitrary clique partition.
+
+For each block of B = (G+J)/4 keep the pair (a,b) of determinant and
+all-ones adjugate sum. Direct sum multiplies pairs by
+
+    (a,b)(c,d) = (ac, bc+ad).
+
+This follows by adding the inverse quadratic forms b/a and d/c.
+Starting with the petal pair (A,b), the hub calculation above gives
+
+    a' = 5^(k-1) [5A + k(A-b)]
+    b' = 5^(k-1) [kA + (5-k)b].
+
+Indeed b'/a' = P + kr^2/h with P=b/A. Skip h <= 0 since B must be
+positive definite. For the combined pair (a,b), S = 4a-b equals
+det(G)/4^22. Test S against the record squared after scaling and
+require a perfect square.
+
+For a column, accumulate two numbers from each component using the
+single-hub notation, treating the clique tail as k=z=0.
+
+    X = sum (q + 2zv - kv^2 + rW^2/h)
+    Y = sum (v + rW/h)
+
+Then 5 s' B^-1 s = 23-X and one' B^-1 s = Y. Applying the rank-one
+inverse formula to G gives the necessary column equation
+
+    S (X-3) = 5a Y^2.
+
+The script clears denominators before enumerating products. Negating
+the whole column allows a nonnegative first hub sum. Sort equal-sized
+petal sums within each component independently, and likewise within
+the tail. This preserves X, Y and every statistic used below.
+
+Group rows by hub and by petal size separately in each component,
+and by clique size in the tail. For groups U,V let f be the product
+of their column sums. Its total is the sum of G over U times V.
+First check whether this total lies between 23 min f and 23 max f
+on the roots. For survivors form one equation per group pair plus
+the constant statistic 1 with total 23. Columns of this system index
+root profiles and unknowns are multiplicities. Elimination modulo 101
+produces a linear combination vanishing on every profile with nonzero
+required total. Recomputing that combination on the original equations
+checks the witness independently of the elimination steps.
+
+    hubs    scanned    above    no roots    interval    mod 101
+       2     991529   113700          18          73          8
+       3    1018586   205039          20          46          6
+       4     238301   117261           4           8          1
+       5      18703    13075           1           0          0
+       6        746      520           0           0          0
+       7         18        9           0           0          0
+
+The last three columns partition the 185 above-record squares.
+tests/forest.py checks all 185 determinants directly and checks a
+bordered determinant for every root and the first profile per matrix.
+Forest.gram_valid proves the mixed totals from row dot products.
+Forest.obstruction proves the modular certificate implication for
+arbitrary valid statistics. The graph enumeration, inverse reduction
+and individual certificate checks remain outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -523,6 +595,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/OverlapColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Windmill.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Sunflower.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
+    python -B tests/forest.py
     python -B tests/sunflower.py
     python -B tests/windmill.py
     python -B tests/overlap.py

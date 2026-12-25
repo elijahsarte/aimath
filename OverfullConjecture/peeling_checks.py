@@ -4,13 +4,6 @@ from basis_checks import minimal_masks, minimum_basis, separated
 from overlap_checks import graph_failures
 
 
-def bits(mask):
-    while mask:
-        bit = mask & -mask
-        yield bit
-        mask ^= bit
-
-
 def pivots(family):
     for pivot in family:
         common = pivot
@@ -76,4 +69,8 @@ if __name__ == '__main__':
         assert minimum_basis(family).bit_count() == min(
             b.bit_count() for b in range(32) if all(b & m for m in family))
     print(stats)
-    print(atlas())
+    assert (stats['cases'], stats['core'], stats['core_gap']) == (7580, 4752, 3132)
+    census = atlas()
+    print(census)
+    assert (census['graphs'], census['cases'], census['core']) == (1044, 975, 0)
+    assert (census['peeled'], census['nonunit']) == (746, 15)

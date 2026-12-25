@@ -968,3 +968,33 @@ additional edge. Each row demands one and credits every edge except
 those indexed by sets containing that row. The additional edge satisfies
 all rows, and the empty matching misses all of them. This construction
 does not establish a depth lower bound for induced-subgraph quotas.
+
+## Eliminating a pivot without branching
+
+Keep one packing per inclusion-minimal nonempty set of missed rows.
+For a pivot set P, intersect all retained sets meeting P, including P.
+If the intersection contains r, select r and delete the sets containing r.
+Any cover must choose some s in P. Replacing s by r preserves coverage
+of every representative, hence of every failure by inclusion. Every
+surviving failure still contains a surviving representative. These are
+peel_iff and Catalog.dropHits in Peeling.lean.
+
+Every deleted set contains r, so a disjoint family loses at most one
+member. Conversely every surviving set avoids P, so P extends any
+residual disjoint family (peel_separated). Thus both optima drop by
+exactly one. If the process empties the family, the selected rows and
+the pivot packings certify each other's optimality. A stalled search
+alone gives no evidence of a gap. For example the four edges of a
+four-cycle admit no step and both optima equal two.
+
+Run python peeling_checks.py with NetworkX (tested with 3.7). Among
+7,580 antichains of nonempty subsets of five rows, 4,752 leave a
+nonempty remainder and 3,132 have a strict separation gap. The script
+checks both recurrences and compares basis size with all 32 choices.
+
+Of the 1,044 seven-vertex classes in graph_atlas_g, 975 satisfy
+3 Delta > 7 and the induced subset bounds. All 975 reduce completely
+using the maximum-degree removal quotas, with 746 steps total and
+15 classes using a nonsingleton pivot. This includes empty families.
+The census is computational. It leaves open whether larger eligible
+graphs always admit complete elimination.

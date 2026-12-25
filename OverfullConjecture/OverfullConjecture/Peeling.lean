@@ -40,4 +40,26 @@ theorem peel_iff {ms : List (List (V × V))}
     exact ⟨r, by simp, lift r hr (dom s hs bad t ht miss)⟩
   exact (clear a mem (lift a (inside a mem) miss)).elim
 
+/-- After choosing r, delete its hits. No new representatives are needed. -/
+theorem Catalog.dropHits {ms : List (List (V × V))}
+    (cat : Catalog E vs rows kept ms) (hr : r ∈ rows) :
+    Catalog E vs rows (r :: kept)
+      (ms.filter fun t => decide (r.demand ≤ total r.credit t)) := by
+  intro m pack bad clear
+  obtain ⟨t, ht, broken, lift⟩ := cat m pack bad
+    (fun s hs => clear s (List.mem_cons_of_mem _ hs))
+  refine ⟨t, List.mem_filter.mpr ⟨ht, decide_eq_true ?_⟩, broken, lift⟩
+  exact Nat.le_of_not_lt fun miss => clear r (by simp) (lift r hr miss)
+
+/-- Lift a residual packing certificate through the same elimination. -/
+theorem peel_separated {ms tail : List (List (V × V))}
+    (pack : Packing E vs es) (hr : r ∈ rows) (fail : Miss r es)
+    (dom : ∀ s ∈ rows, Miss s es → ∀ t ∈ ms, Miss s t → Miss r t)
+    (sub : ∀ t ∈ tail, t ∈ ms.filter fun m => decide (r.demand ≤ total r.credit m))
+    (sep : Separated E vs rows tail) : Separated E vs rows (es :: tail) := by
+  refine .cons pack ⟨r, hr, fail⟩ ?_ sep
+  intro s hs miss t ht bad
+  obtain ⟨mem, ok⟩ := List.mem_filter.mp (sub t ht)
+  exact Nat.not_lt_of_ge (of_decide_eq_true ok) (dom s hs miss t mem bad)
+
 end OverfullConjecture.Quota

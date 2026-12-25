@@ -1638,3 +1638,42 @@ Run python -B pooling_checks.py for this regression and 4,096 direct
 comparisons with exhaustive parity search on two crossing forced
 masks and two optional masks, including zero counts.
 Each comparison also tests limits one below and equal to the optimum.
+
+### A certificate-free quota in the token model
+
+TokenMatching.lean now proves exit_quota independently of the Packing
+assumption in ExitQuota.lean. Bank every middle pair and all root stock.
+Let O be the number of odd middle piles, represented by distinct singleton
+tokens, and E the number of far pairs, each with at least d >= 2 exits.
+For h middle vertices and a remaining target of k+1, it suffices that
+
+    O + 2E > h + max(2k, 4k+2-d).
+
+In fact, saturate builds a maximal matching by inserting one mask at a
+time. Its unmatched masks are disjoint. If the token widths are w_i,
+capped gives a single route scoring g pairs such that for every cap c,
+
+    sum_i min(c,w_i) <= h + 2cg.
+
+Indeed the unmatched masks use at most h exits and every matched pair
+costs at most 2c. Matching.realize delivers at least the matching size.
+If g <= k and E > 2k, cap d gives O + d(E-2k) <= h. Subtracting
+(d-2)(E-2k) from both sides yields O + 2E <= h + 4k+2-d.
+For E <= 2k, prefer_hits leaves at most h - min(d-1,E) odd exits,
+so failure gives O + 2E <= h + 2k + max(0,2k-d+1).
+This proves the stated test. Translating the token route into graph
+moves remains outside this formalization.
+
+For mixed widths, sort increasingly and let r be the longest prefix
+whose sum fits in h. The best lower bound from all caps is the ceiling
+of (number of tokens minus r)/2. The prefix contributes at most h and
+each remaining token at most c, proving one direction. If a next width
+exists, cap at that width. The first r+1 terms already exceed h and
+every later term equals the cap, proving the reverse after rounding.
+For h=4 and widths (1,4,4,4), this forces two pairs even though cap one
+alone forces none. The bound can be loose when narrow masks overlap.
+
+Run python -B token_matching_checks.py to compare sorting against all
+caps on 5,004 profiles and check the bound against exhaustive routing
+on 2,640 instances. In 2,861 profiles the bound exceeds the one from
+capping at the smallest token width.

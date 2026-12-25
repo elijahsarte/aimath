@@ -182,6 +182,33 @@ def check_matching():
         assert sum(i < j for i, j in enumerate(mate)) == brute(set(range(6)))
 
 
+def width_bound(h, widths):
+    """Minimum pairs forced by the capped inequalities, including singletons."""
+    space = h
+    for i, width in enumerate(sorted(widths)):
+        if width > space:
+            return (len(widths) - i + 1) // 2
+        space -= width
+    return 0
+
+
+def check_widths():
+    # Three full masks and one singleton force two pairs even with four exits.
+    assert width_bound(4, [1, 4, 4, 4]) == 2
+    tested = improved = 0
+    for h in range(1, 7):
+        for n in range(9):
+            for widths in combinations_with_replacement(range(1, h+1), n):
+                bound = width_bound(h, widths)
+                caps = [(sum(min(d, w) for w in widths) - h + 2*d - 1) // (2*d)
+                        for d in range(1, h+1)]
+                assert bound == max(0, *caps)
+                if widths:
+                    improved += bound > max(0, caps[widths[0]-1])
+                tested += 1
+    print(tested, "width profiles,", improved, "strict gains over minimum cap")
+
+
 def check_routes():
     masks = [e for d in range(1, 4) for e in combinations(range(3), d)]
     tested = gaps = 0
@@ -192,6 +219,11 @@ def check_routes():
                 score, path = optimal_route(mid, far, edges)
                 assert replay(mid, far, edges, path) == score
                 assert score == max(replay(mid, far, edges, p) for p in product(*edges))
+                widths = [1]*sum(mid) + list(map(len, edges))
+                assert width_bound(len(mid), widths) <= score
+                if edges and min(map(len, edges)) >= 2:
+                    d = min(map(len, edges))
+                    assert sum(mid) + 2*n <= len(mid) + max(2*score, 4*score+2-d)
                 approx = max(replay(mid, far, edges, p) for p in route(mid, far, edges))
                 gaps += approx < score
                 tested += 1
@@ -200,6 +232,7 @@ def check_routes():
 
 
 if __name__ == "__main__":
+    check_widths()
     check_matching()
     check_routes()
     check_batches()

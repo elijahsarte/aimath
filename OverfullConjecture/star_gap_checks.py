@@ -1,57 +1,47 @@
-"""Exact permanent leads for two pooled budgets, checked against legal rows."""
+"""Count representations of j-q and compare with exact pooled score gaps."""
 
-from itertools import combinations, product
+from math import gcd
 
-from star_pooling_checks import rate, table
+from star_pooling_checks import table
 
 
-def last_miss(u, q, v, d, lead):
-    """Largest j >= 0 with floor(uj/q) - floor(vj/d) < lead."""
-    delta = u*d - v*q
-    if min(q, d, lead, delta) <= 0 or min(u, v) < 0:
-        raise ValueError("need nonnegative rates in strictly descending order and positive lead")
-    last = 0
-    for i in range(q):
-        cap = d*(u*i % q + q*(lead-1)) // delta
-        if cap >= i:
-            last = max(last, cap - (cap-i) % q)
-    return last
+def gaps(q, d, end):
+    """Each representation j = q + a*d + b*q contributes one point."""
+    counts = [0]*(end+1)
+    for start in range(q, end+1, q):
+        for j in range(start, end+1, d):
+            counts[j] += 1
+    return counts
 
 
 def check():
-    arithmetic = budgets = 0
-    for q, d, u, v in product(range(1, 10), range(1, 10), range(13), range(10)):
-        delta = u*d - v*q
-        if delta <= 0:
-            continue
-        for lead in (1, 2, 5):
-            # Independent stopping bound: the unrounded difference reaches lead.
-            end = (lead*q*d + delta-1)//delta
-            expected = max(j for j in range(end) if u*j//q - v*j//d < lead)
-            assert last_miss(u, q, v, d, lead) == expected, (u, q, v, d, lead)
-            if delta == 1:
-                assert expected == d*(q*lead-1)
-            arithmetic += 1
-
-    for n, r in product(range(3, 10), (2, 4)):
-        size = 60
-        dp = table(n, r, 2*size, n*size)
-        cases = sorted((rate(n, r, m, s), m, s)
-                       for m, s in product((1, 2), range(n+1)))
-        for (low, a, b), (high, m, s) in combinations(cases, 2):
-            if high == low:
+    rational = optimized = 0
+    for q in range(1, 25):
+        for d in range(1, 25):
+            if gcd(q, d) != 1:
                 continue
-            u, q = high.as_integer_ratio()
-            v, d = low.as_integer_ratio()
-            gaps = [dp[m*j][s*j] - dp[a*j][b*j] for j in range(size+1)]
-            for lead in (1, 2):
-                last = last_miss(u, q, v, d, lead)
-                assert last + q <= size, (n, r, high, low, last)
-                assert max(j for j, gap in enumerate(gaps) if gap < lead) == last
-                budgets += 1
-    print(f"{arithmetic:,} arithmetic and {budgets:,} legal-row thresholds passed")
+            # Choose positive numerators even when q = 1.
+            u = pow(d, -1, q) + q
+            v = (u*d-1)//q
+            end = 6*q*d + q
+            counts = gaps(q, d, end)
+            assert counts == [u*j//q - v*j//d for j in range(end+1)]
+            for t in range(5):
+                assert counts.index(t+1) == q + q*d*t
+                last = (q-1)*d + q*d*t
+                assert counts[last] == t and min(counts[last+1:]) > t
+            rational += len(counts)
+
+    for r in (2, 4):
+        for d in range(2, 2*r+1):
+            q = d+1
+            end = 3*q*d + q
+            small = table(d, r, end, end)
+            large = table(q, r, end, end)
+            assert gaps(q, d, end) == [large[j][j] - small[j][j] for j in range(end+1)]
+            optimized += end+1
+    print(f"{rational:,} rational gaps, {optimized:,} row-DP gaps")
 
 
 if __name__ == "__main__":
     check()
-

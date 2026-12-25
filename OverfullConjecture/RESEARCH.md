@@ -1905,3 +1905,31 @@ Run python star_gap_checks.py to compare representation counts with
 323,601 rational gaps and 892 independently optimized clique gaps.
 The tests include denominator one and check the first occurrence
 and last failure for each lead from one through five.
+
+## Permanent leads for arbitrary pooled rates
+
+Let D = ud - vq be positive and L = t+1. The Lean theorem gap_residue
+tests G(j) >= L by the strict inequality
+
+    D j > d ((uj mod q) + qt).
+
+Indeed, writing A = floor(uj/q), success means vj < d(A-t).
+Multiply by q and use qA = uj - (uj mod q). Equality in the test
+is a miss. Along each residue class modulo q the right side is fixed,
+so success persists on that class. Thus gap_window reduces a claim for
+every j >= N to the q tests starting at N, even for unreduced rates.
+
+For each i from 0 through q-1 put B = floor(d ((ui mod q) + qt) / D).
+Skip B < i. Otherwise the last miss on this class is B - ((B-i) mod q).
+The maximum over classes exists since batch zero misses every positive
+target. This takes q iterations independent of the size of the target.
+For example 8/5 versus 4/3 has D = 4. For a lead of two the class
+maxima are 0, 6, 2, 3, 4. Batch 5 succeeds but 6 fails, and every
+batch from 7 onward succeeds. The uniform residue bound alone would
+also certify 7 here. For a lead of three the last miss is 9, while the
+uniform bound only certifies batches from 11 onward.
+
+Run python star_tail_checks.py for exhaustive small numerator and
+denominator tests and a separate comparison against legal-row DP.
+The arithmetic scan stops once the real-valued gap reaches L, which
+guarantees the rounded lead without using the residue criterion.

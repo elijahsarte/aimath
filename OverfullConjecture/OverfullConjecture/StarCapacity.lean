@@ -168,3 +168,135 @@ theorem Ranked.clique_capacity_iff {I : Type} [DecidableEq I]
     (CliquePlan.balanced_iff hc budget)
 
 end OverfullConjecture.Quota.Star
+namespace OverfullConjecture.Quota.Star.CliquePlan
+
+/-- Score bound from the segment joining allowances a and a+1. -/
+def segment (p r m s a : Nat) :=
+  let g := gain p r a
+  let t := gain p r (a+1) - g
+  ((g-t*a)*m + t*s)/(t+1)
+
+def envelope (p r m s : Nat) : Nat → Nat
+  | 0 => min s (p*m)
+  | a+1 => min (envelope p r m s a) (segment p r m s a)
+
+private theorem le_envelope {p r m s b l : Nat} :
+    b ≤ envelope p r m s l ↔
+    b ≤ s ∧ b ≤ p*m ∧ ∀ a < l, b ≤ segment p r m s a := by
+  induction l with
+  | zero => simp [envelope, Nat.le_min]
+  | succ l ih =>
+    rw [envelope, Nat.le_min, ih]
+    constructor
+    · rintro ⟨⟨hs,hp,h⟩,hl⟩
+      refine ⟨hs,hp,fun a ha => ?_⟩
+      by_cases e : a = l
+      · exact e ▸ hl
+      exact h a (by omega)
+    · rintro ⟨hs,hp,h⟩
+      exact ⟨⟨hs,hp,fun a ha => h a (by omega)⟩,h l (by omega)⟩
+
+variable {k n m b s : Nat}
+
+/-- Exact score with a fixed slot budget, including zero rows. -/
+def capacity (k n m s : Nat) :=
+  let r := 2^(k+1)
+  let p := peak n r
+  envelope p r m s (p+1)
+
+theorem capacity_iff :
+    (∃ l ≤ m, ∃ w ≤ s, CliquePlan k n l b w) ↔ b ≤ capacity k n m s := by
+  let r := 2^(k+1)
+  let p := peak n r
+  change _ ↔ b ≤ envelope p r m s (p+1)
+  rw [le_envelope]
+  constructor
+  · rintro ⟨l,hl,w,hw,plan⟩
+    have h := upper (a := 0) (t := 0) (g := p) (by
+      intro e
+      change gain p r e + _ ≤ _
+      unfold gain
+      split <;> omega) plan
+    simp only [Nat.zero_mul, Nat.add_zero] at h
+    refine ⟨by omega, Nat.le_trans h.2 (Nat.mul_le_mul_left p hl), fun a _ => ?_⟩
+    obtain ⟨t,eq,line⟩ := support p r a
+    let g := gain p r a
+    have ta : t*a ≤ g := by
+      have := line 0
+      rw [Nat.mul_zero] at this
+      unfold g
+      omega
+    have bound := (upper line plan).2
+    change b+t*a*l ≤ g*l+t*(w-b) at bound
+    have pad := Nat.mul_le_mul_left (g-t*a) hl
+    rw [Nat.sub_mul] at pad
+    have := Nat.mul_le_mul_right l ta
+    have slack := Nat.mul_le_mul_left t hw
+    have := Nat.mul_le_mul_left t (show b ≤ w from h.1)
+    rw [Nat.mul_sub] at bound
+    simp only [segment]
+    rw [eq, Nat.add_sub_cancel_left, Nat.le_div_iff_mul_le (by omega),
+      Nat.mul_succ, Nat.mul_comm b t]
+    unfold g at *
+    omega
+  · rintro ⟨hs,hp,h⟩
+    by_cases hm : m = 0
+    · subst m
+      simp at hp
+      subst b
+      exact ⟨0,by omega,0,by omega,.nil⟩
+    let a := (s-b)/m
+    let c := (s-b)%m
+    have hc : c ≤ m := Nat.le_of_lt (Nat.mod_lt _ (by omega))
+    have budget : s = b+(a*m+c) := by
+      rw [Nat.mul_comm a]
+      have := Nat.div_add_mod (s-b) m
+      unfold a c
+      omega
+    apply (balanced_iff hc budget).mpr
+    change b ≤ gain p r a*(m-c)+gain p r (a+1)*c
+    by_cases ha : a < p+1
+    · obtain ⟨t,eq,line⟩ := support p r a
+      let g := gain p r a
+      have ta : t*a ≤ g := by
+        have := line 0
+        rw [Nat.mul_zero] at this
+        unfold g
+        omega
+      have u := h a ha
+      simp only [segment] at u
+      rw [eq, Nat.add_sub_cancel_left, Nat.le_div_iff_mul_le (by omega),
+        Nat.mul_succ, Nat.mul_comm b t, Nat.sub_mul, budget,
+        Nat.mul_add, Nat.mul_add, ← Nat.mul_assoc] at u
+      rw [eq, Nat.add_mul, Nat.mul_sub]
+      have := Nat.mul_le_mul_right m ta
+      have := Nat.mul_le_mul_left g hc
+      unfold g at *
+      omega
+    · have sat : ∀ e ≥ a, gain p r e = p := by
+        intro e he
+        have hr : 1 ≤ r := Nat.pow_pos (by decide)
+        have := Nat.mul_le_mul_right (e+1) hr
+        rw [Nat.one_mul] at this
+        unfold gain
+        split <;> omega
+      rw [sat a (by omega), sat (a+1) (by omega), ← Nat.mul_add, Nat.sub_add_cancel hc]
+      exact hp
+
+end OverfullConjecture.Quota.Star.CliquePlan
+
+namespace OverfullConjecture.Quota.Star
+
+/-- Every integer up to the computed maximum is realized on the clique. -/
+theorem Ranked.clique_max_iff {I : Type} [DecidableEq I]
+    {pool : List I} {ms : List (List I)} (k m d b : Nat)
+    (nd : pool.Nodup) (lo : 2 ≤ pool.length) (rob : Robust pool ms)
+    (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms) :
+    (∃ rows : List ((I → Bool) × Nat), rows.length ≤ m ∧
+      (rows.map Prod.snd).sum = b ∧
+      (∀ x ∈ rows, Ranked pool ms (k+1) x.1 x.2) ∧
+      ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ d) ↔
+    b ≤ CliquePlan.capacity k pool.length m (pool.length*d) :=
+  (Ranked.clique_plan_iff k m d b nd lo rob pairs).trans CliquePlan.capacity_iff
+
+end OverfullConjecture.Quota.Star

@@ -1601,3 +1601,68 @@ floor((S+hm)/2), attained unless the row maximum binds first.
 star_base_clique_checks.py checks 3,510 schedules against an independent
 width knapsack for n = 2..40, m = 0..9, d = 0..8. In particular
 (n,m,d) = (4,3,2) needs two triangles and a spare edge for value five.
+
+## Positive-rank clique maximum from supporting lines
+
+For rank k+1 put r = 2^(k+1), p = min(n-1, floor((nr+r)/(r+1))),
+g(0) = 0 and g(e) = min(p,r(e+1)) for e positive. Here e counts
+support slots beyond the score. With m rows and S slots, define
+
+    t_a = g(a+1) - g(a)
+    B_a = floor(((g(a)-a t_a)m + t_a S)/(1+t_a)).
+
+CliquePlan.capacity_iff in StarCapacity proves that the attainable
+scores are exactly the integers from zero through
+
+    min(S, pm, B_0, ..., B_p).
+
+Ranked.clique_max_iff transfers this to a robust clique with all pairs
+available, n >= 2 and S = nd for a per-vertex load limit d. This is a
+local result under the clique hypotheses. It leaves the general
+edge-coloring conjecture open.
+
+The slopes of g decrease weakly. The line at a dominates every row
+and has nonnegative intercept, so padding to m rows preserves the
+bound. A score b uses at most S-b overhead slots. Summing the line
+gives b <= (g(a)-a t_a)m + t_a(S-b), yielding B_a. Conversely, for
+m positive write S-b = am+c with 0 <= c < m. If a <= p, the bound
+at this particular a rearranges to b <= (m-c)g(a)+c g(a+1).
+If a > p both gains equal p and the peak bound suffices. In either
+case balanced_iff constructs a plan. For m zero the peak bound forces
+zero score. Thus the formula computes the maximum without searching
+over candidate scores.
+
+The Python implementation reduces the minimum to at most three
+segments. Let L = max(1, ceil(p/r)-1), the first positive allowance
+at saturation. Keep a = 0, 1, L-1. Every segment with 1 <= a < L-1
+has slope r and intercept r, while every a >= L gives the peak bound.
+The definition CliquePlan.capacity itself takes the full minimum.
+Running python star_capacity_checks.py compares both versions with
+a dynamic program enumerating legal row values at each width for
+ranks 1 through 6, orders 2 through 41, 0 through 6 rows and all
+slot budgets from 0 through 6n+2 (221,760 cases).
+
+### Inverting ranked clique capacity
+
+StarSegments.lean proves envelope_short and capacity_short. The three
+indices used in Lean are 0, min(1,p), and max(0,floor(p/r)-1). When r
+divides p the last index may already be saturated. The final rising
+segment in that case is linear with slope r if it starts at a positive
+allowance, so index 1 already covers it. Otherwise index 0 covers it.
+
+For a target b with m rows, reject b > pm. At each retained index a,
+write g = gain(a), t = gain(a+1)-g and h = g-ta. A positive slope
+requires at least ceil(((t+1)b-hm)/t) slots. A zero slope costs nothing
+extra because g = p. Taking the maximum of b and these lower bounds
+gives the exact minimum S, by CliquePlan.minimumSlots_iff. Combining
+with Ranked.clique_plan_iff gives minimum uniform vertex load ceil(S/n)
+on a robust clique of order n >= 2. This concerns the ranked row model.
+
+Run python star_minimum_plan_checks.py to reproduce 96,708 comparisons
+with a minimum-cost dynamic program indexed by score. The solver divides
+S-b among m rows as evenly as possible, using larger allowances first.
+It fills scores greedily and assigns consecutive vertices cyclically.
+For example n = 10, r = 2, m = 3, b = 19 gives peak 7 and S = 26.
+Allowances 3, 2, 2 yield scores 7, 6, 6 and widths 10, 8, 8.
+The maximum load is three. The check includes zero rows and tests the
+first impossible score for each row count.

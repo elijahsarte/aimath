@@ -2560,3 +2560,88 @@ theorem finite_pool_iff (ds : Profiles) (k p l : Nat) :
       exact ⟨s,t,x,y,u,v,hk,by simp,hx,ih _ _ _ hy,hp,hl⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Sent and loss intercepts, followed by their common increment. -/
+structure BudgetRay where
+  sent : Nat
+  loss : Nat
+  step : Nat
+
+def BudgetRay.join (a b : BudgetRay) : BudgetRay :=
+  ⟨a.sent+b.sent, a.loss+b.loss, max a.step b.step⟩
+
+def localRay (ws : List Nat) (e j : Nat) : BudgetRay :=
+  ⟨sentAt 1 j, sentAt 1 j + paddingAt ws e j, 2^j*2⟩
+
+def rays : Profiles → List BudgetRay
+  | [] => [⟨0,0,0⟩]
+  | (ws,e) :: ds =>
+    (List.range (ws.length+1)).flatMap fun j =>
+      (rays ds).map (localRay ws e j).join
+
+theorem rays_iff (ds : Profiles) (k p l : Nat) :
+    Pool false ds k p l ↔ ∃ a ∈ rays ds,
+      p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k := by
+  induction ds generalizing k p l with
+  | nil => simp [Pool, rays]
+  | cons head ds ih =>
+    obtain ⟨ws,e⟩ := head
+    simp only [Pool, rays, List.mem_flatMap, List.mem_range, List.mem_map]
+    constructor
+    · rintro ⟨s,t,x,y,u,v,hk,_,hx,hy,hp,hl⟩
+      obtain ⟨j,hj,hx,hu⟩ := (donor_iff ..).mp hx
+      rw [sent_affine] at hx hu
+      obtain ⟨b,hb,hy,hv⟩ := (ih ..).mp hy
+      refine ⟨_,⟨j,by omega,b,hb,rfl⟩,?_⟩
+      let d := max (2^j*2) b.step
+      have h₁ := Nat.mul_le_mul_right s (Nat.le_max_left (2^j*2) b.step)
+      have h₂ := Nat.mul_le_mul_right t (Nat.le_max_right (2^j*2) b.step)
+      have h₃ := Nat.mul_le_mul_left d hk
+      rw [Nat.mul_add] at h₃
+      simp only [BudgetRay.join, localRay]
+      unfold d at h₃
+      omega
+    · rintro ⟨_,⟨j,hj,b,hb,rfl⟩,hp,hl⟩
+      simp only [BudgetRay.join, localRay] at hp hl
+      have A (r : Nat) : DonorBudget ws e r (sentAt (2*r+1) j)
+          (sentAt (2*r+1) j + paddingAt ws e j) :=
+        (donor_iff ..).mpr ⟨j,by omega,Nat.le_refl _,Nat.le_refl _⟩
+      have B (r : Nat) := (ih r (b.sent+b.step*r) (b.loss+b.step*r)).mpr
+        ⟨b,hb,Nat.le_refl _,Nat.le_refl _⟩
+      rcases Nat.le_total b.step (2^j*2) with h | h
+      · rw [Nat.max_eq_left h] at hp hl
+        refine ⟨k,0,_,_,_,_,by omega,by simp,A k,B 0,?_⟩
+        rw [sent_affine]
+        omega
+      · rw [Nat.max_eq_right h] at hp hl
+        refine ⟨0,k,_,_,_,_,by omega,by simp,A 0,B k,?_⟩
+        simp only [Nat.mul_zero, Nat.zero_add]
+        omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A finite dominance check at K certifies every later budget, including
+queries whose coordinates lie below the translation amount. -/
+theorem pool_translation (ds : Profiles) (K D : Nat)
+    (bound : ∀ a ∈ rays ds, a.step ≤ D)
+    (cover : ∀ a ∈ rays ds, ∃ b ∈ rays ds, b.step = D ∧
+      a.sent+a.step*K ≤ b.sent+D*K ∧ a.loss+a.step*K ≤ b.loss+D*K)
+    (r p l : Nat) :
+    Pool false ds (K+r) p l ↔ Pool false ds K (p-D*r) (l-D*r) := by
+  rw [rays_iff, rays_iff]
+  constructor
+  · rintro ⟨a,ha,hp,hl⟩
+    have h := Nat.mul_le_mul_right r (bound a ha)
+    rw [Nat.mul_add] at hp hl
+    exact ⟨a,ha,by omega,by omega⟩
+  · rintro ⟨a,ha,hp,hl⟩
+    obtain ⟨b,hb,he,hx,hy⟩ := cover a ha
+    refine ⟨b,hb,?_⟩
+    rw [he, Nat.mul_add]
+    omega
+
+end Pebbling.Layer

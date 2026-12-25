@@ -2369,3 +2369,40 @@ has higher loss than (3,4). At budget 2 their continuations are
 (5,11) and (11,12), reversing the loss order. The inverse scan tests
 all row counts for the funded donor. Its work depends on frontier
 sizes and integer bit lengths without iterating up to the answer.
+
+## Exact onset of translation
+
+For a fixed pool, let F(k) be the maximal feasible (sent, loss) pairs.
+The Lean theorem rays_iff represents its downward closure by a finite
+list independent of k. Choosing j empty rows at a donor gives slope
+d = 2^(j+1) and intercept (d-1, d-1 + paddingAt). Add intercepts
+across donors and take the maximum slope. The upper bound follows by
+pricing every budget unit at that maximum. Equality for the chosen
+intercepts follows by spending everything on a maximizing donor.
+The empty list contributes the constant origin.
+
+Write D for the largest resulting slope. For each slower ray (p,l,d),
+its first budget dominated by some slope-D ray is
+
+    min over (q,v,D) of ceil(max(0,p-q,l-v) / (D-d)).
+
+Take K to be the maximum of these costs, or zero for no slower rays.
+Each comparison stays true forever once attained. In particular
+F(K+r) = F(K) + (Dr,Dr). Lean's pool_translation proves the
+corresponding threshold equivalence given the finite bounds and
+coverage at K. It uses saturating subtraction in both coordinates.
+
+Minimality also follows directly. At any k below K choose an uncovered
+slow point and extend it to a maximal point x at k. No fastest ray
+covers x. A slower ray covering x+(D,D) at k+1 would strictly exceed
+x in both coordinates at k, contradicting maximality. A fastest ray
+would already cover x at k. Thus even a single full translation step
+is impossible before K. This minimality argument is on paper.
+
+Run python -B ray_checks.py for the implementation and exhaustive
+tests. Within a slope, pruning dominated intercepts after each join
+is safe because all future joins add the same intercept and take the
+same maximum for both points. Frontier sizes can still grow with the
+pool. The algorithm never scans up to K. For one row of width 2N+3
+and source size one, the rays start at (1,2N+5) and (3,4) with slopes
+2 and 4. Their loss gap forces K = N+1, tested with N = 10^100.

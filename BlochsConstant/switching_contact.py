@@ -60,6 +60,24 @@ def _relative_trial(v, e, bits):
     return t, r
 
 
+def vertex_rounds(M, bits):
+    """Sufficient steps for bits of additional squared-factor precision.
+
+    Use vertexDepth with a dyadic lower bound on M-2. Independently,
+    each update multiplies A by at least nine, giving six bits per step.
+    """
+    if M < 3 or bits < 0:
+        raise ValueError("expected M >= 3 and nonnegative precision")
+    shift = ((M-2)//1).bit_length()-1
+    if not shift:
+        return (bits+5)//6
+    n, exponent = 0, 0
+    while max(6*n, 2*shift*exponent) < bits:
+        n += 1
+        exponent = 3*exponent+2
+    return n
+
+
 def _vertex_path(v, e, t, r, p, M, A, rounds):
     """Yield the initial vertexReady witness and every corrected witness."""
     if rounds < 0:
@@ -68,7 +86,9 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
     z = 2*v*p+3*p*p-e
     k = v+3*p
     K = 4*k*k-3*z
+    initial_M, initial_A = M, A
     for i in range(rounds+1):
+        assert (M-3)*initial_A == (initial_M-3)*A
         assert M >= 3 and A >= 0 and 0 <= z and A*z <= r
         assert K >= 3*M*z and K > 0
         yield p, z, A
@@ -429,6 +449,21 @@ if __name__ == "__main__":
             gap = Q(1, 8)-(v+q)*(e-q*q)
             assert Q(1, 4) <= q <= p and 0 <= 4*(v+2*q)*gap <= w*w
             assert A*A*4*(v+2*t)*gap <= r*r
+
+        for n, (_, _, factor) in enumerate(path):
+            assert factor >= max(9**n, (M-2)**(3**n-1))
+        for bits in (0, 1, 6, 7, 18, 24):
+            n = vertex_rounds(M, bits)
+            assert path[n][2]**2 >= 1 << bits
+
+    # Check the predicted depth against actual deficits, including a
+    # nonstationary trajectory with the weakest admissible M.
+    for budget in (Q(3), Q(7, 2), Q(4), Q(10)):
+        n = vertex_rounds(budget, 24)
+        p = Q(17, 64)
+        path = list(_vertex_path(v, e, t, r, p, budget, Q(2), n))
+        assert path[-1][1]**2 * (1 << 24) <= path[0][1]**2
+        assert path[-1][2]**2 >= 4 << 24
 
     # An exact stationary point and a Newton overshoot only visible
     # within a few hundred decimal places of the clipping threshold.

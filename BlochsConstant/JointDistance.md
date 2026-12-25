@@ -1470,15 +1470,39 @@ F(v) and F(v+p_n). With Pr ≤ e and P ≥ 1, vertexReadyCap gives
 
     P(P−1) A_n² (F(x)−H) ≤ F(v+t)−F(v)    for every x ≥ 0.
 
-A useful depth estimate follows on paper. Set B_i = M_i−3. Then
-B_{i+1} = B_i M_i² ≥ B_i³, so B_i ≥ B_0^(3^i). Multiplying the
-A updates and summing the geometric series gives, for B_0 > 1,
+### A stronger depth bound
 
-    A_n ≥ A_0 B_0^(3^n−1).
+The Lean theorem vertexDepth uses the same M and A updates as
+vertexTrajectory. It needs only M₀ ≥ 3 and A₀ ≥ 0. The key shift is
+U = M−2, since
 
-Thus each additional step roughly triples the guaranteed bit count
-from the power of B_0. Exact fractions also grow rapidly, so the
-production calculation retains two corrections.
+    U_next − U³ = 3(M−3)(M−1) ≥ 0.
+
+Consequently U_n ≥ U₀^(3^n). Multiplying the A updates gives
+
+    A_n ≥ A₀ U₀^(3^n−1).
+
+Indeed the exponent starts at zero and the next step adds 2·3^n.
+This improves the earlier base M₀−3 and gives cubic growth even
+for 3 < M₀ ≤ 4. The same theorem proves the conserved relation
+
+    (M_n−3) A₀ = (M₀−3) A_n.
+
+Both sides acquire the factor M_i² at step i. This check requires
+no division and remains valid at zero initial multiplier. At M₀ = 3
+the budget stays fixed and A_n = 9^n A₀ exactly.
+
+For positive A₀ and P > 1, vertex_rounds estimates how many steps
+reduce the allowance G/(P(P−1)A²) by a factor of at least 2^bits.
+With d = floor(log₂(M₀−2)), it takes the first n satisfying
+
+    max(6n, 2d(3^n−1)) ≥ bits.
+
+The linear term uses 9² ≥ 2⁶. The planner uses integer arithmetic
+and never builds the large rational iterates. For M₀ = 10 it gives
+two steps for 24 bits and three for 100 bits. These are sufficient
+depths for this local allowance only. Other enclosures may dominate
+the final result. The production calculation retains two corrections.
 
 For an independent check, the slack S = K−3Mz obeys
 

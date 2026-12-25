@@ -254,8 +254,7 @@ def attack_price(intervals, scores, result):
     return price
 
 
-def maximizing_attack_slice(intervals, scores, threshold=None):
-    """Return maximum score, all maximizing levels and one witness at a level."""
+def _maximizing_face(intervals, scores):
     intervals, s = tuple(intervals), tuple(map(Q, scores))
     result = best_attack(intervals, s)
     price = attack_price(intervals, s, result)
@@ -264,8 +263,36 @@ def maximizing_attack_slice(intervals, scores, threshold=None):
     forced.extend(i for i in free if s[i] > price)
     ties = [i for i in free if s[i] == price]
     slope = sum((s[i]-price)/width[i] for i in forced)
-    span, q = _slice(a, width, forced, ties, fixed or slope < 0, threshold)
-    return result[0], span, q
+    return result[0], (a, width, forced, ties, fixed or slope < 0)
+
+
+def maximizing_attack_slice(intervals, scores, threshold=None):
+    """Return maximum score, all maximizing levels and one witness at a level."""
+    reward, face = _maximizing_face(intervals, scores)
+    span, q = _slice(*face, threshold)
+    return reward, span, q
+
+
+def attack_geometry(intervals, scores):
+    """Return affine dimension, relative-interior level and maximizing attack."""
+    _, face = _maximizing_face(intervals, scores)
+    a, width, forced, ties, _ = face
+    (low, high), _ = _slice(*face, None)
+    c = (low+high)/2
+    q = [Q(0)]*len(a)
+    for i in forced:
+        q[i] = (c-a[i])/width[i]
+    spare = 1-sum(q)
+    # Unit mass gives an implicit cap even for unbounded slots.
+    caps = {i: (c-a[i])/width[i] if width[i] else Q(1) for i in ties}
+    total = sum(caps.values())
+    dimension = int(low < high)
+    if spare:
+        for i, cap in caps.items():
+            q[i] = spare*cap/total
+        if spare < total:
+            dimension += sum(cap > 0 for cap in caps.values())-1
+    return dimension, c, tuple(q)
 
 
 def interval_attacks(intervals):
@@ -454,6 +481,18 @@ def _check_attacks(intervals, z, independent):
         assert attack in vertices and level == dot(b, attack)-z
         optimal = [c for c, v in zip(levels, vertices) if dot(direction, v) == score]
         lo, hi = min(optimal), max(optimal)
+        dim, mid, interior = attack_geometry(intervals, direction)
+        attack_price(intervals, direction, (score, mid, interior))
+        winners = [v for v in vertices if dot(direction, v) == score]
+        rows = [tuple(x-y for x, y in zip(v, interior)) for v in winners]
+        assert dim == len(_reduce_balances(rows, range(len(a))))
+        assert mid == (lo+hi)/2
+        # An active inequality at an interior point binds at every vertex.
+        for i, (l, h) in enumerate(intervals):
+            if not interior[i]:
+                assert all(not v[i] for v in winners)
+            if l+(h-l)*interior[i] == mid:
+                assert all(l+(h-l)*v[i] == dot(b, v)-z for v in winners)
         for c in {lo, hi, (lo+hi)/2}:
             reward, projected, witness = maximizing_attack_slice(intervals, direction, c)
             assert (reward, projected) == (score, (lo, hi))

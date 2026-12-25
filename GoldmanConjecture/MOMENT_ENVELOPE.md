@@ -1828,3 +1828,46 @@ is 3/5. The first three caps must bind and the last slot stays empty.
 The fourth mass (9-5c)/6 lies between zero and (c-1)/2 precisely for
 3/2 <= c <= 9/5. The score stays 2/5 throughout. Both 7/5 and 2
 are feasible levels before scoring and excluded afterwards.
+
+## Dimension and relative interior of maximizing attacks
+
+After the price reduction, take the midpoint c of the maximizing level
+interval [L,H]. Fill all forced caps and let R be the remaining mass.
+For each tied slot use capacity u_i = (c-a_i)/(b_i-a_i) for positive
+width and 1 for zero width. The latter bound follows from unit mass.
+Write U = sum u_i and k = number of positive capacities. Assign each
+tie R u_i/U if U > 0 and zero otherwise. Then the affine dimension is
+
+    [L < H] + (k-1 if 0 < R < U else 0).
+
+In particular this tests uniqueness even when the threshold is fixed.
+To prove it, first consider the midpoint slice. At R = 0 or R = U all
+ties are determined. Otherwise the proposed assignment is strictly
+between both bounds on each positive slot. Transfers between each
+such slot and a common reference slot span k-1 independent directions.
+
+Now vary the level. Each capacity, R and U-R is affine and nonnegative
+throughout the interval. Any of them vanishing at its midpoint vanishes
+identically, including for a singleton interval. Thus every inequality
+tight at the proposed assignment holds with equality on the whole face.
+This proves relative interior since the finitely many remaining strict
+inequalities persist in a neighborhood within the affine hull. It also
+shows that the level kernel in the direction space is exactly the space
+of midpoint slice directions. Projection onto the level adds one
+dimension precisely when L < H. Dropping the level preserves dimension
+because c = b.q minus the game value.
+
+Lean's slack_extension_iff formalizes the finite inequality criterion
+over ordered fields. For slacks s here and v at any other maximizer,
+one can move past this point away from the other by a common positive
+step e exactly when every zero of s is a zero of v. The proof shortens
+the step to s_i/(v_i-s_i) whenever the next constraint would fail.
+The dimension calculation above remains a paper proof.
+
+Python attack_geometry takes linear work after the price reduction.
+For two [0,6] and three [1,3] with all scores zero, the level ranges
+from 15/11 to 3. There are three positive ties at the midpoint and
+the dimension is three. The earlier nonconstant scores reduce it to
+one. Run python minimax_regret.py to compare with exact ranks of
+maximizing vertex differences and check tight inequalities against
+all maximizing vertices.

@@ -2525,3 +2525,69 @@ theorem attack_price_optimal (l : List I) (q v s slope : I → F) (price d : F)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- A feasible point can be extended away from a competitor precisely
+when every affine inequality tight here is also tight there. The two
+vectors record the slacks at the point and the competitor respectively. -/
+theorem slack_extension_iff (l : List I) (s v : I → F)
+    (hs : ∀ i ∈ l, 0 ≤ s i) (hv : ∀ i ∈ l, 0 ≤ v i) :
+    (∃ e : F, 0 < e ∧ ∀ i ∈ l, 0 ≤ s i + e*(s i-v i)) ↔
+      ∀ i ∈ l, s i = 0 → v i = 0 := by
+  constructor
+  · rintro ⟨e,he,h⟩ i hi hz
+    specialize h i hi
+    rw [hz] at h
+    specialize hv i hi
+    by_cases z : v i = 0
+    · exact z
+    have := OrderedRing.mul_pos he (show 0 < v i by grind)
+    grind
+  intro tight
+  induction l with
+  | nil => exact ⟨1, by grind, by simp⟩
+  | cons i l ih =>
+    simp only [List.forall_mem_cons] at hs hv tight
+    obtain ⟨e,he,h⟩ := ih hs.2 hv.2 tight.2
+    by_cases ok : 0 ≤ s i + e*(s i-v i)
+    · exact ⟨e,he,List.forall_mem_cons.mpr ⟨ok,h⟩⟩
+    have si : 0 < s i := by
+      by_cases z : s i = 0
+      · have := tight.1 z; grind
+      grind
+    have diff : 0 < v i - s i := by
+      by_cases k : 0 ≤ s i-v i
+      · have := OrderedRing.mul_nonneg (show 0 ≤ e by grind) k
+        grind
+      grind
+    let r := (v i-s i)⁻¹ * s i
+    have eq : r*(v i-s i) = s i := by
+      have := Field.inv_mul_cancel (show v i-s i ≠ 0 by grind)
+      unfold r
+      grind
+    have hr : 0 < r := by
+      by_cases k : 0 ≤ -r
+      · have := OrderedRing.mul_nonneg k (show 0 ≤ v i-s i by grind)
+        grind
+      grind
+    have le : r ≤ e := by
+      by_cases k : 0 ≤ r-e
+      · have := OrderedRing.mul_nonneg k (show 0 ≤ v i-s i by grind)
+        grind
+      grind
+    refine ⟨r,hr,List.forall_mem_cons.mpr ⟨by grind,?_⟩⟩
+    intro j hj
+    specialize h j hj
+    have := hs.2 j hj
+    by_cases k : 0 ≤ s j-v j
+    · have := OrderedRing.mul_nonneg (show 0 ≤ r by grind) k
+      grind
+    have := OrderedRing.mul_nonneg (show 0 ≤ e-r by grind)
+      (show 0 ≤ v j-s j by grind)
+    grind
+
+end Goodman.MomentGap

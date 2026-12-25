@@ -89,4 +89,64 @@ theorem recovery_sharp (k j : Nat) :
   rw [← Nat.mul_assoc, e, Nat.add_mul, Nat.one_mul, Nat.mul_right_comm (p-1),
       Nat.add_mul_div_right _ _ (Nat.succ_pos _), Nat.add_comm]
 
+/-- A reversed comparison forces the sample into the initial square. -/
+private theorem collision_bound {u v q d j p : Nat}
+    (hq : 0 < q) (hd : 0 < d) (bq : q ≤ p+1) (bd : d ≤ p+1)
+    (rate : v*q < u*d) (sample : u*j/q ≤ v*j/d) : j ≤ p*p := by
+  have low := Nat.mul_le_mul_right d sample
+  have L := Nat.le_trans low (Nat.div_mul_le_self (v*j) d)
+  have rem := Nat.mod_lt (u*j) hq
+  by_cases e : q = d
+  · subst d
+    have uv := Nat.lt_of_mul_lt_mul_right rate
+    have h := Nat.mul_le_mul_right j uv
+    rw [Nat.succ_mul] at h
+    have := Nat.div_add_mod (u*j) q
+    rw [Nat.mul_comm q] at this
+    have jp : j ≤ p := by omega
+    exact Nat.le_trans jp (Nat.le_mul_self _)
+  have B : (q-1)*d ≤ p*p := by
+    by_cases a : d ≤ p
+    · exact Nat.mul_le_mul (by omega) a
+    have s : q ≤ p := by omega
+    have t := Nat.mul_le_mul (Nat.sub_le_sub_right s 1) bd
+    apply Nat.le_trans t
+    rw [Nat.mul_succ, Nat.sub_mul, Nat.one_mul]
+    have := Nat.le_mul_self p
+    omega
+  have A := Nat.mul_le_mul_right j rate
+  rw [Nat.succ_mul, Nat.mul_right_comm v, Nat.mul_right_comm u] at A
+  have T := Nat.mul_le_mul_right q L
+  rw [Nat.mul_right_comm] at T
+  have E := congrArg (fun x => x*d) (Nat.div_add_mod (u*j) q)
+  dsimp only at E
+  rw [Nat.add_mul, Nat.mul_comm q] at E
+  have R := Nat.mul_le_mul_right d (show u*j%q ≤ q-1 by omega)
+  omega
+
+/-- A single late comparison decides dominance for all batch sizes. -/
+theorem late_dominance (k n m s l N M S p t : Nat)
+    (left : horizon k n ≤ p+1) (right : horizon l N ≤ p+1) (late : p*p < t) :
+    let C := fun j => capacity k n (m*j) (s*j)
+    let D := fun j => capacity l N (M*j) (S*j)
+    (∀ j, C j ≤ D j) ↔ C t ≤ D t := by
+  obtain ⟨u,q,hq,bq,F⟩ := pooling_bounded k n m s
+  obtain ⟨v,d,hd,bd,G⟩ := pooling_bounded l N M S
+  dsimp only
+  refine ⟨fun h => h t, fun h j => ?_⟩
+  rw [F, G] at h
+  have rate : u*d ≤ v*q := by
+    apply Nat.le_of_not_lt
+    intro bad
+    exact Nat.not_le_of_lt late (collision_bound hq hd (Nat.le_trans bq left)
+      (Nat.le_trans bd right) bad h)
+  rw [F, G, Nat.le_div_iff_mul_le hd]
+  apply Nat.le_of_mul_le_mul_right _ hq
+  calc
+    _ = (u*j/q*q)*d := by ac_rfl
+    _ ≤ u*j*d := Nat.mul_le_mul_right d (Nat.div_mul_le_self _ _)
+    _ = u*d*j := by ac_rfl
+    _ ≤ v*q*j := Nat.mul_le_mul_right j rate
+    _ = _ := by ac_rfl
+
 end OverfullConjecture.Quota.Star.CliquePlan

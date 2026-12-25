@@ -1423,3 +1423,52 @@ Run `python -B minimax_regret.py` for 108 rational checks against
 explicit error corners and decision vertices, plus the three-node
 uniform example. The solver enumerates bases and targets small grids.
 This extension concerns the relaxed moment fiber only.
+
+### Effective rank and a sharp diameter bound
+
+For a restricted game A let d be the rank of the matrix with entries
+
+    A_ij - A_i0 - A_0j + A_00.
+
+The equalizer block of size k requires k-1 independent row differences
+modulo constants. Restriction to selected columns cannot increase
+this dimension, and changing the reference row preserves the span of
+differences. Thus k <= d+1. In particular the solver can recompute d
+on each restricted game, even before it has found all active attacks.
+The centered entries pair error differences with differences of mode
+evaluations, up to sign. Hence d is bounded by both the affine dimension
+of the errors and that of the feasible mode evaluations. Constant modes
+and directions eliminated by moment constraints disappear automatically.
+
+Let q be the final dual mixture, with actual errors e_i and rivals v_i.
+Write g(i,j) for the loss of decision v_i under attack j. Every rival
+is feasible, so sum_j q_j g(i,j) >= z for the minimax value z. Also
+g(i,i)=0. With sign s as in the solver and mode matrix B, put
+
+    D = max_{i,j} [g(i,j)+g(j,i)]
+      = max_{i,j} s (e_i-e_j) dot B(v_i-v_j).
+
+The nominal payoff cancels. Average the dual inequalities with q and
+exchange the two indices in a second copy. The diagonal has probability
+sum q_i^2 and contributes zero. Consequently
+
+    2z <= D (1 - sum q_i^2) <= D (k-1)/k <= D d/(d+1).
+
+Here k counts positive attacks and d is the final restricted rank.
+The middle step follows by expanding sum (q_i-1/k)^2 >= 0.
+Lean's minimax_collision proves the first inequality for any finite
+table satisfying the displayed hypotheses. The rank argument and
+specialization to mode errors are mathematical arguments above.
+For an a priori version take D over all admissible errors and rivals
+and replace d by either affine dimension bound. The Python function
+collision_bound uses only the returned dual and assumes its validity.
+
+All factors are sharp. On the unit simplex with k >= 2 nodes, zero
+nominal payoff, identity modes and box radius r > 0, each decision w
+has worst loss 2r(1-min_i w_i). Indeed a rival at i can put the signed
+payoff at +r there and -r elsewhere. The unique center is uniform.
+Mixing these k attacks uniformly equalizes every decision, each pair
+of distinct attacks gives 4r, and the centered rank is k-1 since the
+loss matrix is 2r off the diagonal and zero on it. The minimax script
+checks both signs through k=5 and checks the inequalities on all 108
+earlier cases.

@@ -24,10 +24,31 @@ def equalizer(rows):
         return tuple(row[-1] for row in reduced)
 
 
+def interaction_rank(matrix):
+    """Rank after removing all row and column offsets."""
+    base = matrix[0]
+    rows = [tuple(Q(x-y) - (row[0]-base[0])
+                  for x, y in zip(row[1:], base[1:], strict=True))
+            for row in matrix[1:]]
+    return len(_reduce_balances(rows, range(len(base)-1)))
+
+
+def collision_bound(modes, dual, *, upper=False):
+    """Pair diameter and regret cap for an optimal attack mixture."""
+    sign = 1 if upper else -1
+    diameter = Q(0)
+    for (_, e, v), (_, f, w) in combinations(dual, 2):
+        response = _response(modes, tuple(x-y for x, y in zip(v, w, strict=True)))
+        delta = tuple(x-y for x, y in zip(e, f, strict=True))
+        diameter = max(diameter, sign*dot(delta, response))
+    return diameter, diameter*(1-sum(q*q for q, _, _ in dual))/2
+
+
 def saddle(matrix, mode_count):
     """Rows maximize, columns minimize. Allow zero basic probabilities."""
     m, n = len(matrix), len(matrix[0])
-    for k in range(1, min(m, n, mode_count+1)+1):
+    limit = min(m, n, mode_count+1, interaction_rank(matrix)+1)
+    for k in range(1, limit+1):
         for ii in combinations(range(m), k):
             for jj in combinations(range(n), k):
                 block = [tuple(matrix[i][j] for j in jj) for i in ii]
@@ -114,6 +135,10 @@ def verify():
                 errors = [(r*a, r*b) for a, b in corners]
                 assert max(loss(u, e, v) for e in errors for v in vertices) == value
                 assert sum(q for q, _, _ in dual) == 1
+                diameter, cap = collision_bound(modes, dual, upper=upper)
+                assert value <= cap <= diameter*Q(len(dual)-1, 2*len(dual))
+                table = [[loss(w, e, v) for w in vertices] for _, e, v in dual]
+                assert len(dual) <= interaction_rank(table)+1
                 for q, e, v in dual:
                     assert q > 0 and v in vertices and loss(u, e, v) == value
                     a, b = e
@@ -131,7 +156,21 @@ def verify():
     identity = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
     value, u, dual = minimax_regret(nodes, data, f, cert, identity, 1)
     assert value == Q(4, 3) and u == (Q(1, 3),)*3 and len(dual) == 3
-    print("108 minimax certificates and three-way equilibrium verified")
+    assert collision_bound(identity, dual) == (4, value)
+    assert interaction_rank([[1, 4, 2], [3, 6, 4]]) == 0
+    for size in range(2, 6):
+        grid = tuple(range(size))
+        zero = (0,)*size
+        obs = (1,) + (None,)*(size-1)
+        basis = tuple(tuple(int(i == j) for j in grid) for i in grid)
+        cert = certify_missing_grid(grid, obs, payoff=zero)
+        for upper in (False, True):
+            value, center, dual = minimax_regret(
+                grid, obs, zero, cert, basis, Q(3, 2), upper=upper)
+            assert center == (Q(1, size),)*size and len(dual) == size
+            assert value == 3*Q(size-1, size)
+            assert collision_bound(basis, dual, upper=upper) == (6, value)
+    print("108 minimax certificates and sharp collision bounds through size 5 verified")
 
 
 if __name__ == "__main__":

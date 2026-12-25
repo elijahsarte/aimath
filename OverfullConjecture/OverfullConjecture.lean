@@ -23,3 +23,5 @@ public import OverfullConjecture.StarClique
 public import OverfullConjecture.StarCapacity
 public import OverfullConjecture.StarSegments
 public import OverfullConjecture.StarRows
+public import OverfullConjecture.StarSaturation
+public import OverfullConjecture.StarPooling

@@ -1698,3 +1698,78 @@ Run python star_minimum_rows_checks.py for 379,840 comparisons against
 an unbounded knapsack recurrence over legal (score,width) pairs for
 orders 2 through 25. At multiples of n the check also constructs
 23,023 plans with the predicted length and verifies each vertex load.
+
+### Sharp saturation rank for clique plans
+
+Write q = k+1 for the positive rank and r = 2^q. For order n >= 2,
+the first rank at which every budget attains its unrestricted-rank
+optimum is the least positive q with n-1 <= 2r. At and above this
+threshold a score b fits m rows and s slots exactly when
+
+    b <= (n-1) min(m, s-b).
+
+Here subtraction truncates at zero. With a uniform vertex cap d on a
+robust clique, substitute s = nd (Ranked.saturated_iff). Equivalently
+the maximum score is min((n-1)m, floor((n-1)s/n)).
+
+CliquePlan.positive_count proves necessity at every rank. Each positive
+row spends at least one spare slot and scores at most n-1. Conversely,
+at saturation even one spare slot per row allows the full peak n-1.
+Use c = min(m, s-b) such rows and discard any remaining slots. The
+balanced allowance theorem realizes every score up to (n-1)c.
+For sharpness take m = d = 1 and b = n-1. The one available spare
+slot caps the score at 2r, so every smaller positive rank fails.
+CliquePlan.saturation_threshold formalizes both directions.
+
+For individual budgets, CliquePlan.liftRank preserves each numerical
+plan as rank increases. Indeed the row inequality rearranges to
+v-1 < (w-v+1)r for positive score v and width w. Thus after the
+impossibility test above, binary search on positive ranks through
+saturation needs only O(log log n) balanced allowance tests for large n.
+For n = 10, m = 1 and s = 10, scores 7, 8 and 9 first fit at ranks
+1, 2 and 3 respectively.
+
+Run python star_minimum_rank_checks.py for 422,100 comparisons with
+an independent bitset recurrence over legal rows for n = 2 through 37.
+The checks include zero budgets, nested reachable sets, the sharp
+one-row obstruction and one rank beyond saturation. These conclusions
+concern ranked clique families only. The general conjecture remains open.
+
+## Pooling ranked clique budgets
+
+Fix the rank k+1, order n, row limit m and total slot limit s. Write
+C(j) for capacity with limits jm and js. In StarPooling.lean,
+CliquePlan.pooling gives a single fraction u/q with
+
+    C(j) = floor(ju/q),     1 <= q <= peak(n,2^(k+1)) + 1.
+
+The key is to compare the five supports of shortBound before rounding.
+Every numerator scales by j. Cross multiplication picks the same
+minimizer for every positive j, and at zero all supports vanish.
+Each segment denominator is one plus a gain increment, at most peak+1.
+Ranked.pooling_iff specializes s to nd on robust cliques of order at
+least two. With jm rows and load jd per vertex, score b is attainable
+exactly when bq <= ju.
+
+CliquePlan.pooling_period gives C(j+q) = C(j) + C(q).
+CliquePlan.pooling_carry shows C(i+j) - C(i) - C(j) is zero or one.
+Thus splitting j copies into separate jobs loses at most j-1 units.
+A pooled solution may rearrange all rows across copies.
+
+The loss bound is sharp even with uniform loads. Set r = 2^(k+1),
+q = 2r+1, n = q+1, m = 2 and d = 1. The support at zero gives
+C(j) <= floor(j n (q-1)/q) = jq - ceil(j/q). For 1 <= j <= q,
+take j rows of width q scoring q-1 each. If j > 1, add one row of
+width j scoring j-1. These rows are legal since a width w scoring
+w-1 requires w < 2(r+1), and they use at most jn slots and 2j rows.
+The clique realization theorem balances the loads. Hence C(j) = jq-1
+on this interval, gaining j-1 over j separate jobs. Repeating the
+q-copy plan and using the remainder proves equality for all j.
+The reduced rate is (q^2-1)/q, so any additive period must be
+divisible by q (iterate the period and take the limiting average).
+
+Run python star_pooling_checks.py for 61,180 comparisons with a
+width-based dynamic program, including 23,043 strict gains over
+two-part splits. Separate checks cover the sharp family through
+one period for r = 2, 4, 8. The family argument is on paper.
+The Lean results concern ranked clique plans only.

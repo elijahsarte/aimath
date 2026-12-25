@@ -1604,6 +1604,37 @@ theorem vertexSecantLeft (v e t p u : Rat)
   have := Rat.mul_nonneg (show 0 ≤ p-u by grind) (show 0 ≤ u-t by grind)
   grind
 
+/-- A second secant with the same right endpoint. The exact residual
+ratio gives a scaled global cap without dividing by either residual. -/
+theorem vertexDoubleSecant (v e t p u w x H : Rat)
+    (hv : 0 < v) (ht : 0 ≤ t) (hp : t ≤ p) (hx : 0 ≤ x)
+    (left : 0 ≤ e-2*v*t-3*t^2) (right : e ≤ 2*v*p+3*p^2)
+    (first : (2*v+3*(p+t))*(p-u) = 2*v*p+3*p^2-e)
+    (second : (2*v+3*(p+u))*(p-w) = 2*v*p+3*p^2-e)
+    (base : (v+w)*(e-w^2) ≤ H) :
+    t ≤ u ∧ u ≤ w ∧ w ≤ p ∧ 0 ≤ e-2*v*w-3*w^2 ∧
+    (2*v+3*(p+u))*(e-2*v*w-3*w^2) = 3*(p-w)*(e-2*v*u-3*u^2) ∧
+    (2*v+3*(p+u))^2 * (4*(v+3*w)*(x*(e-(x-v)^2)-H)) ≤
+      (3*(p-w)*(e-2*v*u-3*u^2))^2 := by
+  obtain ⟨tu, up, _, ru⟩ := vertexSecantLeft v e t p u hv ht hp left right first
+  have hu : 0 ≤ u := by grind
+  obtain ⟨uw, wp, eq, rw'⟩ := vertexSecantLeft v e u p w hv hu up ru right second
+  have travel : (2*v+3*(p+u))*(w-u) = e-2*v*u-3*u^2 := by grind
+  have ratio : (2*v+3*(p+u))*(e-2*v*w-3*w^2) =
+      3*(p-w)*(e-2*v*u-3*u^2) := by
+    rw [eq, ← travel]
+    grind
+  refine ⟨tu, uw, wp, rw', ratio, ?_⟩
+  have cap := vertexBracketCap v e x w w H hv hx (by grind) (by grind) rw' base base
+  rw [← ratio, show v+3*w = v+w+2*w by grind,
+      show ((2*v+3*(p+u))*(e-2*v*w-3*w^2))^2 =
+        (2*v+3*(p+u))^2*(e-2*v*w-3*w^2)^2 by grind]
+  have pos : 0 ≤ 2*v+3*(p+u) := by grind
+  apply Rat.mul_le_mul_of_nonneg_left cap
+  rw [show (2*v+3*(p+u))^2 = (2*v+3*(p+u))*(2*v+3*(p+u)) by grind]
+  exact Rat.mul_nonneg pos pos
+
+
 /-- In units of C, z is the slope deficit at p. Halley's denominator
 is positive and the backward step stays strictly inside (0,p). -/
 theorem vertexHalleyInside (v p e z k K s : Rat)

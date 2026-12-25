@@ -155,14 +155,18 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
 
 
 def _bracket_cap(v, e, t, p):
-    """Secant left sample and normalized vertexBracketCap allowance."""
+    """Two secants against the fixed right endpoint (vertexDoubleSecant)."""
     z = 2*v*p+3*p*p-e
     assert v > 0 and 0 <= t <= p and e >= 2*v*t+3*t*t and z >= 0
     u = p-z/(2*v+3*(p+t))
     residual = 3*(p-u)*(u-t)
     assert t <= u <= p and e-2*v*u-3*u*u == residual
-    # Apply vertexBracketCap at (u,p) and again at (u,u).
-    return u, min(z*z/(4*(v+u+2*p)), residual**2/(4*(v+3*u)))
+    denominator = 2*v+3*(p+u)
+    w = u+residual/denominator
+    final = 3*(p-w)*(w-u)
+    assert u <= w <= p and e-2*v*w-3*w*w == final
+    assert denominator*final == 3*(p-w)*residual
+    return w, min(z*z/(4*(v+w+2*p)), final**2/(4*(v+3*w)))
 
 
 def _sample_peak(l, r, rate, depth):
@@ -464,7 +468,7 @@ if __name__ == "__main__":
         e = 2*v*root+3*root**2
         def peak_at(y):
             return (v+y)*(e-y*y)
-        for t in (Q(0), root/2, root):
+        for t in (Q(0), root/2, root-Q(1, 2**20), root):
             for p in (root, root+Q(1, 2**80), 2*root, 10*root):
                 u, allowance = _bracket_cap(v, e, t, p)
                 assert t <= u <= root
@@ -472,6 +476,15 @@ if __name__ == "__main__":
                 assert allowance == 0 if t == root else allowance >= 0
                 old = (2*v*p+3*p*p-e)**2/(4*(v+2*p))
                 assert allowance < old or p == root and allowance == old == 0
+                z = 2*v*p+3*p*p-e
+                first = p-z/(2*v+3*(p+t))
+                previous = min(z*z/(4*(v+first+2*p)),
+                               (e-2*v*first-3*first**2)**2/(4*(v+3*first)))
+                assert first <= u and allowance <= previous
+                if t < root < p:
+                    assert allowance < previous
+                    if v == Q(1, 4) and t == root-Q(1, 2**20) and p == root+Q(1, 2**80):
+                        assert previous > 10**47*allowance
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

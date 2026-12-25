@@ -1588,3 +1588,33 @@ closes. For v = 1/4, e = 1/2, t = 1/3−2⁻²⁰ and p = 1/3+2⁻⁸⁰,
 the old right allowance divided by the new minimum is about 1.0412×10¹².
 This ratio measures the local allowance only. The sampled lower bound
 can also change, and other pieces can determine the final enclosure.
+
+### A second secant with fixed right endpoint
+
+Keep p fixed and set D = 2v+3(p+u). The next zero of the secant is
+
+    w = u + R(u)/D = p − z/D.
+
+The first formula is used in Python. The second lets Lean apply
+vertexSecantLeft again. Since D > 0 these agree even when p = u.
+The theorem vertexDoubleSecant gives u ≤ w ≤ p, R(w) ≥ 0 and
+
+    D R(w) = 3(p−w) R(u).
+
+It also bounds 4D²(v+3w)(F(x)−H) by [3(p−w)R(u)]² for every
+x ≥ 0 and H ≥ F(v+w). Thus the left allowance is multiplied by
+
+    [3z/D²]² · (v+3u)/(v+3w).
+
+This identity holds even for zero initial allowance. The multiplier
+is strictly below one since D−3(p−w) = 2v+3(u+w) > 0. The right
+allowance also decreases when w > u, by replacing u with w in its
+denominator. Sampling w alone suffices on the left since R is
+nonnegative throughout [u,w]. Python keeps p as the other sample.
+
+For fixed v > 0 the new left allowance is O(z⁴(p−t)²), using
+D ≥ 2v and the preceding estimate. On the narrow bracket above,
+the exact rational regression checks a reduction by a factor greater
+than 10⁴⁷ relative to the **one-secant minimum**. This comparison
+concerns only the additive allowance. It gives no corresponding
+factor for the width of the full contact interval.

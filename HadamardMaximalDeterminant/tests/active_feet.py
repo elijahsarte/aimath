@@ -1,8 +1,18 @@
 """Exact signed maxima by number of enlarged thick-spider feet."""
 from functools import cache
-from math import inf
+from math import inf, prod
 
 from thick_exchange import evaluate, partitions, signed_direct
+
+
+def compact_score(feet):
+    """Evaluate the reduced score using only d and t from compact_score in Lean."""
+    k = len(feet)
+    d = prod(25 + 4*m for m in feet)
+    t = sum(m * (d // (25 + 4*m)) for m in feet)
+    score, remainder = divmod((20 + 3*k)*d + (8 - 15*k)*t, 5)
+    assert remainder == 0
+    return score
 
 
 def winner(k, r, x):
@@ -12,8 +22,8 @@ def winner(k, r, x):
 
 @cache
 def coefficients(k, r):
-    base = signed_direct(winner(k, r, r))
-    return base, signed_direct(winner(k, r, r+1)) - base
+    base = compact_score(winner(k, r, r))
+    return base, compact_score(winner(k, r, r+1)) - base
 
 
 def maximum(k, r, x):
@@ -44,6 +54,12 @@ def verify():
         for r, limit in enumerate(limits, 1):
             assert cutoff(k, r) == limit
             end = 150 if limit == inf else max(r, limit+1)
+            # Check both sides of finite boundaries with full matrices.
+            samples = {r, r+1}
+            if 0 < limit < inf:
+                samples.update((limit, limit+1))
+            for x in samples:
+                assert signed_direct(winner(k, r, x)) == maximum(k, r, x)
             for x in range(r, end+1):
                 score = maximum(k, r, x)
                 assert (score > 0) == (x <= limit)
@@ -54,6 +70,7 @@ def verify():
             for feet in partitions(k+x, k):
                 r = k-feet.count(1)
                 raw = signed_direct(feet)
+                assert raw == compact_score(feet)
                 best = maximum(k, r, x)
                 assert raw <= best
                 assert (raw == best) == (feet == winner(k, r, x))

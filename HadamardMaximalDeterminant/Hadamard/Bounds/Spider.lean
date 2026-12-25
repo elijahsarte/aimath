@@ -675,4 +675,81 @@ theorem fixed_active (xs tail : List Int) (j : Int)
         (Int.mul_pos (show 0 < j-2 by omega) (show 0 < -slope (context (xs ++ tail)) by omega))
       exact ⟨by omega, iff_of_false (by omega) (fun e => he e.1)⟩
 
+theorem collapse (xs : List Int) :
+    let p := context xs
+    let k : Int := xs.length
+    5*p.e = k*p.d+p.t ∧ p.r = 5*p.t ∧ p.w = k*p.t := by
+  induction xs with
+  | nil => decide
+  | cons m xs ih =>
+    have front : context (m::xs) = merge (reduced m) (context xs) := rfl
+    dsimp only at ih
+    obtain ⟨he,hr,hw⟩ := ih
+    simp only [front, List.length_cons, Int.natCast_add, Int.natCast_one,
+      merge, reduced, block]
+    constructor
+    · grind
+    constructor <;> grind
+
+theorem compact_score (xs : List Int) :
+    let p := context xs
+    let k : Int := xs.length
+    5*signed xs = (20+3*k)*p.d + (8-15*k)*p.t := by
+  obtain ⟨he,hr,hw⟩ := collapse xs
+  simp only [signed, D, N]
+  grind
+
+def carrier (xs : List Int) (y : Int) := signed ((2+y)::xs)
+
+theorem carrier_affine (xs : List Int) (y : Int) :
+    carrier xs y = carrier xs 0 + y*(carrier xs 1 - carrier xs 0) := by
+  have front (m : Int) : context (m::xs) = merge (reduced m) (context xs) := rfl
+  simp only [carrier, signed, front, D, N, merge, reduced, block]
+  grind
+
+def activeTail (k r : Nat) :=
+  List.replicate (r-1) (2:Int) ++ List.replicate (k-r) 1
+
+-- Entries start at r = 1. Negative means unbounded, zero means empty.
+def limits : List (Nat × List Int) :=
+  [(5, [-1,-1,-1,-1,-1]), (6, [-1,-1,133,37,21,15]),
+   (7, [38,19,12,9,8,7,0]), (8, [8,6,5,4,0,0,0,0]),
+   (9, [2,2,0,0,0,0,0,0,0]), (10, [0,0,0,0,0,0,0,0,0,0])]
+
+def checkLimit (k r : Nat) (c : Int) : Bool :=
+  let xs := activeTail k r
+  let a := carrier xs 0
+  let b := carrier xs 1 - a
+  let t := c - r
+  decide ((c < 0 ∧ 0 < a ∧ 0 ≤ b) ∨ (c = 0 ∧ a ≤ 0 ∧ b ≤ 0) ∨
+    (0 ≤ t ∧ b < 0 ∧ 0 < a+t*b ∧ a+(t+1)*b ≤ 0))
+
+set_option maxHeartbeats 4000000 in
+theorem checked_limits : limits.all (fun (k, row) =>
+    row.zipIdx.all (fun (c, i) => checkLimit k (i+1) c)) = true := by
+  decide +kernel
+
+theorem active_cutoff (k i : Nat) (row : List Int) (c x : Int)
+    (hr : (k,row) ∈ limits) (hc : (c,i) ∈ row.zipIdx) (hx : (i:Int)+1 ≤ x) :
+    0 < carrier (activeTail k (i+1)) (x-((i:Int)+1)) ↔ c < 0 ∨ x ≤ c := by
+  have h := List.all_eq_true.mp (List.all_eq_true.mp checked_limits _ hr) _ hc
+  change checkLimit k (i+1) c = true at h
+  simp only [checkLimit, decide_eq_true_eq, Int.natCast_add, Int.natCast_one] at h
+  rw [carrier_affine]
+  generalize carrier (activeTail k (i+1)) 0 = a at *
+  generalize carrier (activeTail k (i+1)) 1 = d at *
+  rcases h with ⟨_,_,hb⟩ | ⟨_,_,hb⟩ | ⟨_,hb,_,_⟩
+  · have := Int.mul_nonneg (show 0 ≤ x-(i+1:Int) by omega) hb
+    omega
+  · have := Int.mul_le_mul_of_nonneg_left hb (show 0 ≤ x-(i+1:Int) by omega)
+    simp only [Int.mul_zero] at this
+    omega
+  · by_cases he : x ≤ c
+    · have := Int.mul_le_mul_of_nonpos_right
+        (show x-(i+1:Int) ≤ c-(i+1:Int) by omega) (Int.le_of_lt hb)
+      omega
+    · have := Int.mul_le_mul_of_nonpos_right
+        (show c-(i+1:Int)+1 ≤ x-(i+1:Int) by omega) (Int.le_of_lt hb)
+      omega
+
 end Hadamard.Spider.Thick

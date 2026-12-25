@@ -2484,12 +2484,36 @@ Positive endpoints are feasible by induction from the winning ray.
 On the move from class r-1 to r, the continuous loss at distance t
 is C_r t(X-r+2-t), increasing on [0,1]. Positivity therefore persists
 along the entire move, so the continuity argument above applies at
-each stage. This feasibility step and the table are outside Lean.
+each stage. The continuity argument remains outside Lean.
 
-The active_feet.py check computes both affine samples by exact matrix
-determinants, tests insertion through each finite boundary and through
-150 for unbounded cases, and checks equality on all 1,456 partitions
-with 5 <= k <= 10 and 1 <= X <= 12.
+### A scalar test for the sign
+
+For feet m_i put a_i = 25 + 4 m_i, d = product a_i and
+t = sum_i m_i product_{j != i} a_j. These are the d and t fields
+by the merge recurrence. In Spider.lean, collapse proves by induction
+that 5e = kd + t, r = 5t and w = kt (here r denotes the state field).
+Substitution in 4D - N gives compact_score,
+
+    5 signed = (20 + 3k)d - (15k - 8)t.
+
+For positive feet the sign therefore depends only on whether
+sum_i m_i / (25 + 4 m_i) lies below, at or above (20 + 3k)/(15k - 8).
+In particular, increasing any foot strictly decreases signed/d.
+Once a multiset has nonpositive score, every coordinatewise enlargement
+also has nonpositive score, even if the number of active feet changes.
+
+For the table, carrier_affine proves exact interpolation in y = X-r.
+checked_limits verifies all 45 entries by kernel reduction. For a finite
+positive cutoff it checks the slope and the signs at the cutoff and its
+successor. For an empty or unbounded range it checks the initial value
+and slope. active_cutoff extends these checks to every integer X >= r
+using the zero-based column index i = r-1.
+
+The active_feet.py check compares the scalar formula with full matrix
+determinants on both affine samples, at finite positive boundaries and
+their successors, and on all 1,456 partitions with 5 <= k <= 10 and
+1 <= X <= 12. It also checks uniqueness on these partitions and tests
+insertion through each finite boundary and through 150 for unbounded cases.
 
 ## Local checks
 

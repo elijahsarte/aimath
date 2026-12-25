@@ -1573,7 +1573,28 @@ def _response(modes, direction):
     return tuple(sum(a*b for a, b in zip(row, direction)) for row in modes)
 
 
-def _sharp_response(nodes, data, payoff, result, upper, modes):
+def _balanced_support(response, balance):
+    """Support value and maximizing unit error for a hyperplane slice."""
+    ratios = sorted((v/a, abs(a)) for v, a in zip(response, balance) if a)
+    total = sum(w for _, w in ratios)
+    cumulative = center = Q(0)
+    for center, weight in ratios:
+        cumulative += weight
+        if 2*cumulative >= total:
+            break
+    residual = tuple(v-center*a for v, a in zip(response, balance))
+    signs = [(v > 0)-(v < 0) for v in residual]
+    debt = -sum(a*t for a, t in zip(balance, signs))
+    free = sum(abs(a) for a, v in zip(balance, residual) if not v)
+    assert abs(debt) <= free
+    if free:
+        for i, a in enumerate(balance):
+            if not residual[i]:
+                signs[i] = debt/free*((a > 0)-(a < 0))
+    return sum(map(abs, residual)), tuple(signs)
+
+
+def _sharp_response(nodes, data, payoff, result, upper, modes, balance=None):
     """Maximize response norm per unit loss, ignoring invisible directions."""
     nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
     data = tuple(None if v is None else Q(v) for v in data)
@@ -1593,7 +1614,9 @@ def _sharp_response(nodes, data, payoff, result, upper, modes):
         if upper:
             cost = -cost
         assert cost >= 0
-        length = sum(map(abs, _response(modes, direction)))
+        response = _response(modes, direction)
+        length = (sum(map(abs, response)) if balance is None
+                  else _balanced_support(response, balance)[0])
         if length > best*cost:
             witness = tuple(w+step*v for w, v in zip(u, direction))
             if not cost:
@@ -1616,9 +1639,10 @@ def payoff_radius(nodes, data, payoff, result, *, upper=False):
     return r, tuple(scale*((a > b)-(a < b)) for a, b in zip(w, u)), w
 
 
-def mode_radius(nodes, data, payoff, result, modes, *, upper=False):
+def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None):
     """Sharp coefficient radius, boundary coefficients and tying competitor.
 
+    Optional balance requires dot(balance, e) = 0.
     Row j adds e[j]*modes[j] to the payoff. None triples mean every
     coefficient vector preserves optimality, possibly with persistent ties.
     """
@@ -1626,14 +1650,35 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False):
     modes = tuple(tuple(map(Q, row)) for row in modes)
     if any(len(row) != len(nodes) for row in modes):
         raise ValueError("each mode must have one entry per node")
-    C, w = _sharp_response(nodes, data, payoff, result, upper, modes)
+    if balance is not None:
+        balance = tuple(map(Q, balance))
+        if len(balance) != len(modes):
+            raise ValueError("need one balance coefficient per mode")
+    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, balance)
     if C == 0:
         return None, None, None
     u = result[0][int(upper)][-1]
     response = _response(modes, tuple(a-b for a, b in zip(w, u)))
     r = Q(0) if C is None else 1/C
     scale = r if upper else -r
+    if balance is not None:
+        _, signs = _balanced_support(response, balance)
+        return r, tuple(scale*t for t in signs), w
     return r, tuple(scale*((v > 0)-(v < 0)) for v in response), w
+
+
+def _slice_vertices(balance):
+    if not any(balance):
+        yield from product((-1, 1), repeat=len(balance))
+        return
+    for i, a in enumerate(balance):
+        if a:
+            for corner in product((-1, 1), repeat=len(balance)-1):
+                c = list(corner)
+                c.insert(i, 0)
+                c[i] = -Q(sum(x*y for x, y in zip(c, balance)), a)
+                if abs(c[i]) <= 1:
+                    yield tuple(c)
 
 
 def verify_modes():
@@ -1675,6 +1720,31 @@ def verify_modes():
                 if r is not None:
                     assert max(map(abs, e)) == r and loss(w, e) == 0
                     assert min(loss(w, tuple((r+1)*a for a in c)) for c in corners) < 0
+
+                # A slice vertex fixes all but at most one coordinate.
+                for balance in ((1, 1), (2, -3), (0, 1), (0, 0)):
+                    section = list(_slice_vertices(balance))
+                    limits = []
+                    for v in vertices:
+                        base = loss(v, ())
+                        drop = base - min(loss(v, c) for c in section)
+                        if drop:
+                            limits.append(base/drop)
+                    r, e, w = mode_radius(nodes, data, f, result, modes,
+                                          upper=upper, balance=balance)
+                    assert r == min(limits, default=None)
+                    if r is not None:
+                        assert max(map(abs, e)) == r and loss(w, e) == 0
+                        assert sum(a*t for a, t in zip(balance, e)) == 0
+
+    for a in product((-2, 0, 1), repeat=3):
+        section = list(_slice_vertices(a))
+        for v in product(range(-2, 3), repeat=3):
+            value, t = _balanced_support(v, tuple(map(Q, a)))
+            assert max(map(abs, t)) <= 1
+            assert sum(x*y for x, y in zip(a, t)) == 0
+            assert sum(x*y for x, y in zip(v, t)) == value
+            assert value == max(sum(x*y for x, y in zip(v, c)) for c in section)
 
     # A tied face invisible to the mode still has a finite positive radius.
     grid, data, f = (1, 2, 3), (1, None, None), (0, 0, 3)

@@ -1120,3 +1120,44 @@ mode_radius against all vertex and box-corner pairs on normalized
 signed grids, checks identity modes against payoff_radius, and tests
 invisible modes, persistent ties and a recession direction. The vertex
 oracle assumes full row rank and skips singular column selections.
+
+## Conserved mode errors
+
+Use `mode_radius(..., balance=a)` to require a.e = 0 in addition to
+|e_j| <= r. Signed, zero and redundant coefficients are allowed.
+For a direction d let v_j = B_j.d. The exact unit support is
+
+    H_a(v) = min_c sum_j |v_j - c a_j|.
+
+Indeed, subtracting c a leaves the pairing with every balanced error
+unchanged. For a_j nonzero take c to be a weighted median of v_j/a_j
+with weights |a_j|. If all a_j vanish take c = 0. Set t_j equal to
+the sign of the residual wherever it is nonzero. Write D for the
+negative balance of these fixed entries and W for the total absolute
+weight of the remaining entries. The fixed balance equals the weight
+strictly above the median minus the weight strictly below it. Each
+side has at most half the weight, hence |D| <= W. On free entries
+take t_j = sign(a_j) D/W, or zero if W vanishes. This gives a.t = 0
+and saturates every residual term, proving both attainment and
+minimality. Sorting costs O(m log m) for m modes.
+
+Lean's balanced_mode_iff proves the exact single-direction test given
+the centered signed magnitudes and this unit witness. The median
+construction above supplies the hypotheses. The same tangent generator
+argument applies since each fixed balanced error still gives a linear
+gap. Ignore zero support, including every response parallel to a.
+Use -r t for minimization and r t for maximization at the critical
+radius. At radius zero use any positive scale to exhibit failure.
+
+For example, on nodes (1,4) fix mass one and minimize (0,3) with
+modes (0,1) and (0,2). Independent errors give radius 1. Requiring
+e_1 + 2 e_2 = 0 gives infinite radius. Requiring 2 e_1 + e_2 = 0
+gives radius 2, with a tie at (1,-2). The fractional unit coordinate
+shows why testing only balanced box corners can miss the obstruction.
+
+The Python tests enumerate section vertices by fixing all but one
+coordinate at box endpoints and solving the balance equation. Two
+interior coordinates would admit a nonzero balanced displacement in
+both directions. This oracle checks 3375 three-mode support problems
+and, combined with moment vertices, both orientations of the radius
+on the signed grids in verify_modes.

@@ -1670,4 +1670,53 @@ theorem mode_robust_iff (l : List I) (m : List J) (B : J → I → K)
     rw [mode_pairing, funext resp]
     grind
 
+/-- Certificate for a box intersected with one conservation equation. -/
+theorem balanced_mode_iff (l : List I) (m : List J) (B : J → I → K)
+    (f d : I → K) (a σ x t : J → K) (r c : K) (hr : 0 ≤ r)
+    (hn : ∀ j, 0 ≤ x j) (hs : ∀ j, σ j = 1 ∨ σ j = -1)
+    (resp : ∀ j, rowEval (B j) d l = c * a j + σ j * x j)
+    (ht : ∀ j, -1 ≤ t j ∧ t j ≤ 1) (hb : rowEval t a m = 0)
+    (sat : ∀ j, t j * (σ j * x j) = x j) :
+    (∀ e : J → K, (∀ j, -r ≤ e j ∧ e j ≤ r) → rowEval e a m = 0 →
+      0 ≤ rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l) ↔
+    r * rowEval (fun _ => 1) x m ≤ rowEval f d l := by
+  have center (e : J → K) (s : List J) :
+      rowEval e (fun j => rowEval (B j) d l) s =
+        c * rowEval e a s + rowEval e (fun j => σ j * x j) s := by
+    rw [funext resp]
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons j s ih => simp only [rowEval, ih]; grind
+  constructor
+  · intro h
+    have scale (v : J → K) (s : List J) :
+        rowEval (fun j => -r * t j) v s = -r * rowEval t v s := by
+      induction s with
+      | nil => simp [rowEval]; grind
+      | cons j s ih => simp only [rowEval, ih]; grind
+    have hit (s : List J) : rowEval t (fun j => σ j * x j) s =
+        rowEval (fun _ => 1) x s := by
+      induction s with
+      | nil => rfl
+      | cons j s ih => simp only [rowEval, ih, sat]; grind
+    have bal : rowEval (fun j => -r * t j) a m = 0 := by rw [scale, hb]; grind
+    specialize h (fun j => -r * t j) (by
+      intro j
+      have hj := ht j
+      have h₁ := OrderedRing.mul_nonneg hr (show 0 ≤ 1 - t j by grind)
+      have h₂ := OrderedRing.mul_nonneg hr (show 0 ≤ 1 + t j by grind)
+      grind) bal
+    rw [mode_pairing, center, bal, scale, hit] at h
+    grind
+  · intro bound e he bal
+    rw [mode_pairing, center, bal]
+    have h := box_loss m σ x (fun _ => 0) e r hn hs he
+    have hz (s : List J) : rowEval (fun _ => (0 : K)) (fun j => σ j * x j) s = 0 := by
+      induction s with
+      | nil => rfl
+      | cons j s ih => simp [rowEval, ih]; grind
+    rw [hz] at h
+    simp only [show ∀ z : K, 0 + z = z by grind] at h
+    grind
+
 end Goodman.MomentGap

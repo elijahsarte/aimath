@@ -2525,3 +2525,40 @@ total number of failures across budgets is also the sum of finite
 interval lengths, counting a point separately at each budget.
 The tests check counts directly against exhaustive allocations at
 jump lengths one and three, including budgets beyond the cutoff.
+
+## How long can an interior threshold keep up?
+
+Fix a budget k and demand (p,l). At budget k+r increase both demands
+by D r, where D is the peak slope. For a ray (d,x,y) let
+
+    s = min(x + d k - p, y + d k - l).
+
+The translated demand fits this ray exactly when (D-d) r ≤ s.
+Discard negative s before taking natural-number differences. A surviving
+ray of slope D gives unlimited duration. Otherwise the last feasible
+integer r is the maximum of floor(s/(D-d)) over the remaining rays,
+with empty maximum -1. In particular one ray witnesses the entire
+feasible prefix, even if its endpoint ceases to be Pareto optimal.
+Keeping only the owners at k could discard a faster future witness.
+
+Lean's survives_iff proves the ray test and survives_prefix gives
+downward closure in r. There is also a test using just one pooled
+feasibility query. Put t = max(0, cutoff - k). At k+t every owner
+has slope D. If the translated demand fits, take a covering owner
+there and cancel D t in both inequalities. That same ray already
+covers the original demand and will cover every translation
+(survives_forever). Thus any finite nonnegative horizon is below t.
+
+For example, take one donor of source size 1 with width 6N, N ≥ 1.
+At k=N the two endpoints are (2N+1,8N+2) and (4N+3,4N+4).
+For N ≥ 2 the demand (1,6N+2) misses the fast ray and has slack
+2N on the slow ray. Its last successful jump is N, although the
+slow frontier point fails immediately.
+
+In horizon_checks.py each slope group is sorted by decreasing sent
+and increasing loss. The loss slack is smaller until y-x reaches
+l-p, then the sent slack is smaller. Binary search and inspection of
+the two neighbors therefore maximize s in O(log(1+m)) time for a
+group of m points, with constant auxiliary space. The exhaustive
+check compares every demand in a bounding box extended by one on
+each axis with direct allocations through and beyond stabilization.

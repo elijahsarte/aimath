@@ -2998,3 +2998,54 @@ theorem cutoff_iff_owners (ds : Profiles) (k : Nat) :
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A fixed demand translated at the largest available rate. -/
+def Survives (ds : Profiles) (k p l r : Nat) : Prop :=
+  Pool false ds (k+r) (p+(peak ds).step*r) (l+(peak ds).step*r)
+
+/-- A ray pays the rate shortfall out of its smaller initial slack.
+The two initial inequalities prevent truncated subtraction from admitting
+an infeasible demand at time zero. -/
+theorem survives_iff (ds : Profiles) (k p l r : Nat) :
+    Survives ds k p l r ↔ ∃ a ∈ rays ds,
+      p ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k ∧
+      (a.step = (peak ds).step ∨
+       r ≤ min (a.sent+a.step*k-p) (a.loss+a.step*k-l) /
+         ((peak ds).step-a.step)) := by
+  unfold Survives
+  rw [rays_iff]
+  apply exists_congr
+  intro a
+  apply and_congr_right
+  intro ha
+  have bound := (peak_spec ds).2 a ha
+  rw [Nat.mul_add a.step k]
+  by_cases e : a.step = (peak ds).step
+  · rw [e]
+    omega
+  · have pos : 0 < (peak ds).step-a.step := by omega
+    rw [Nat.le_div_iff_mul_le pos, Nat.mul_comm r, Nat.sub_mul]
+    have := Nat.mul_le_mul_right r bound
+    omega
+
+theorem survives_prefix {ds : Profiles} {k p l r s : Nat}
+    (h : Survives ds k p l r) (le : s ≤ r) : Survives ds k p l s := by
+  obtain ⟨a,ha,hp,hl,horizon⟩ := (survives_iff ..).mp h
+  exact (survives_iff ..).mpr ⟨a,ha,hp,hl,horizon.imp_right (Nat.le_trans le)⟩
+
+/-- One test at the remaining cutoff distance certifies all jump lengths. -/
+theorem survives_forever (ds : Profiles) (k p l : Nat) :
+    (∀ r, Survives ds k p l r) ↔ Survives ds k p l (cutoff ds-k) := by
+  constructor
+  · exact fun h => h _
+  · intro h r
+    unfold Survives at h
+    obtain ⟨a,ha,hp,hl⟩ := (pool_iff_owner ..).mp h
+    have e := (cutoff_iff_owners ds (k+(cutoff ds-k))).mp (by omega) a ha
+    rw [e, Nat.mul_add] at hp hl
+    apply (survives_iff ..).mpr
+    refine ⟨a,ha.1,?_,?_,Or.inl e⟩ <;> rw [e] <;> omega
+
+end Pebbling.Layer

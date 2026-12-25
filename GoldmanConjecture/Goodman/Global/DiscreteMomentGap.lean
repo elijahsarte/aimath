@@ -1171,3 +1171,62 @@ theorem project_normalized (pos neg flat : List R) :
       · exact ⟨-a, by grind, by grind, hz⟩
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Fourier–Motzkin elimination without slope normalization. A row (a,b)
+means a + t*b ≥ 0. The pair tests contain no divisions. -/
+theorem project_rows (rows : List (K × K)) :
+    (∃ t : K, ∀ r ∈ rows, 0 ≤ r.1 + t*r.2) ↔
+    (∀ r ∈ rows, r.2 = 0 → 0 ≤ r.1) ∧
+    (∀ r ∈ rows, ∀ q ∈ rows, 0 < r.2 → q.2 < 0 →
+      0 ≤ r.2*q.1 - q.2*r.1) := by
+  constructor
+  · rintro ⟨t, ht⟩
+    constructor
+    · intro r hr h
+      have := ht r hr; grind
+    · intro r hr q hq hp hn
+      have u := OrderedRing.mul_nonneg (show 0 ≤ r.2 by grind) (ht q hq)
+      have v := OrderedRing.mul_nonneg (show 0 ≤ -q.2 by grind) (ht r hr)
+      grind
+  · rintro ⟨hz, hp⟩
+    induction rows with
+    | nil => exact ⟨0, by simp⟩
+    | cons r rs ih =>
+      obtain ⟨t, ht⟩ := ih (by grind) (by grind)
+      by_cases ok : 0 ≤ r.1 + t*r.2
+      · exact ⟨t, by grind⟩
+      have nz : r.2 ≠ 0 := by grind
+      let s := -r.1 / r.2
+      have eq : r.1 + s*r.2 = 0 := by unfold s; grind
+      refine ⟨s, ?_⟩
+      intro q hq
+      rcases List.mem_cons.mp hq with h | h
+      · subst q; grind
+      have old := ht q h
+      have cross : r.2*(q.1 + s*q.2) = r.2*q.1 - q.2*r.1 := by grind
+      by_cases pos : 0 < r.2
+      · by_cases neg : q.2 < 0
+        · have pair := hp r (by simp) q (by simp [h]) pos neg
+          apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left pos).mp
+          grind
+        · have st : t ≤ s := by
+            apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left pos).mp
+            grind
+          have := OrderedRing.mul_nonneg (show 0 ≤ s-t by grind) (show 0 ≤ q.2 by grind)
+          grind
+      · have neg : 0 < -r.2 := by grind
+        by_cases qp : 0 < q.2
+        · have pair := hp q (by simp [h]) r (by simp) qp (by grind)
+          apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left neg).mp
+          grind
+        · have st : s ≤ t := by
+            apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left neg).mp
+            grind
+          have := OrderedRing.mul_nonneg (show 0 ≤ t-s by grind) (show 0 ≤ -q.2 by grind)
+          grind
+
+end Goodman.MomentGap

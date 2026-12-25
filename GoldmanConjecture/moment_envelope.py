@@ -223,17 +223,27 @@ def two_missing_interval(nodes, data):
 
 
 def certify_two_missing(nodes, data):
-    """Return (interval, endpoint proofs) or (None, separator).
+    data = tuple(data)
+    if data.count(None) != 2:
+        raise ValueError("need two holes")
+    return certify_missing_grid(nodes, data)
 
-    A finite endpoint carries a tight polynomial. An infinite endpoint
-    carries a nonnegative weight vector giving unit motion along a ray.
+
+def certify_missing_grid(nodes, data, target=None):
+    """Project onto one missing moment (default first), with exact proofs.
+
+    Finite endpoints list the missing values in index order, then weights.
+    Infinite ends carry unit rays, plus a zero-target witness for a full line. Failure carries a separating polynomial.
     """
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
     p, size = len(nodes), len(data)
-    if not p or len(set(nodes)) != p or size < p or data.count(None) != 2:
-        raise ValueError("need distinct nonempty grid and at least p slots with two holes")
-    i, j = (k for k, v in enumerate(data) if v is None)
+    holes = [k for k, v in enumerate(data) if v is None]
+    if not p or len(set(nodes)) != p or size < p or not holes:
+        raise ValueError("need distinct nonempty grid, at least p slots and a hole")
+    i = holes[0] if target is None else target
+    if i not in holes:
+        raise ValueError("target must be missing")
 
     def scale(poly, factor):
         return tuple(c*factor for c in poly)
@@ -242,35 +252,43 @@ def certify_two_missing(nodes, data):
         return tuple(a+b for a, b in zip(left, right))
 
     grid = monic_product(nodes)
-    pivot = None
+    equations = [(Q(0),)*n + tuple(grid) + (Q(0),)*(size-p-n-1)
+                 for n in range(size-p)]
     tests = []
-    for n in range(size-p):
-        h = (Q(0),)*n + tuple(grid) + (Q(0),)*(size-p-n-1)
-        if pivot is None and h[j]:
-            pivot = scale(h, Q(1)/h[j])
-        else:
-            tests.extend((h, scale(h, -1)))
     for k, x in enumerate(nodes):
         roots = nodes[:k]+nodes[k+1:]
         h = tuple(monic_product(roots)) + (Q(0),)*(size-p)
         tests.append(scale(h, Q(1)/prod(x-y for y in roots)))
 
-    def project():
-        if pivot is not None:
-            for h in tests:
-                yield add(h, scale(pivot, -h[j]))
-            return
-        lower, upper = [], []
-        for h in tests:
-            if not h[j]:
-                yield h
-            else:
-                (lower if h[j] > 0 else upper).append(scale(h, Q(1)/abs(h[j])))
-        for a, b in product(lower, upper):
-            yield add(a, b)
+    def cancel(h, pivot, j):
+        return add(h, scale(pivot, -h[j]))
 
+    history = []
+    for j in reversed(holes):
+        if j == i:
+            continue
+        pivot = next((h for h in equations if h[j]), None)
+        if pivot is not None:
+            equations.remove(pivot)
+            pivot = scale(pivot, Q(1)/pivot[j])
+            history.append((j, pivot, (), ()))
+            equations = [cancel(h, pivot, j) for h in equations]
+            tests = [cancel(h, pivot, j) for h in tests]
+            continue
+        lower, upper, flat = [], [], []
+        for h in tests:
+            if h[j]:
+                (lower if h[j] > 0 else upper).append(scale(h, Q(1)/abs(h[j])))
+            else:
+                flat.append(h)
+        history.append((j, None, lower, upper))
+        flat.extend(add(a, b) for a, b in product(lower, upper))
+        tests = list(dict.fromkeys(flat))
+
+    for h in equations:
+        tests.extend((h, scale(h, -1)))
     lo = hi = None
-    for h in project():
+    for h in tests:
         value = sum(c*v for c, v in zip(h, data) if v is not None)
         if not h[i]:
             if value < 0:
@@ -286,31 +304,54 @@ def certify_two_missing(nodes, data):
 
     def lift(bound, direction):
         # Homogenize the observations to lift a recession direction.
-        row = list(data) if bound else [Q(0)]*size
-        row[j] = None
-        s = row[i] = bound[0] if bound else Q(direction)
-        interval, cert = missing_interval(nodes, row)
-        assert cert is None
-        t, weights = interval[0] or interval[1]
-        return ((s, t, weights), bound[1]) if bound else (None, weights)
+        row = [v or Q(0) for v in data] if bound else [Q(0)]*size
+        row[i] = bound[0] if bound else Q(direction)
+
+        def pair(h):
+            return sum(c*v for c, v in zip(h, row))
+
+        for j, pivot, lower, upper in reversed(history):
+            # Unassigned slots are zero, so pair gives the constant term.
+            if pivot is not None:
+                row[j] = -pair(pivot)
+            elif lower:
+                row[j] = max(-pair(h) for h in lower)
+            elif upper:
+                row[j] = min(pair(h) for h in upper)
+        weights = recover_weights(nodes, row[:p])
+        endpoint = tuple(row[k] for k in holes) + (weights,)
+        return (endpoint, bound[1]) if bound else (None, weights)
 
     left, lower = lift(lo, -1)
     right, upper = lift(hi, 1)
+    if lo is None and hi is None:
+        # Two rays alone cannot prove feasibility of the observed record.
+        anchor, _ = lift((Q(0), None), 0)
+        return (None, None), (lower, upper, anchor[-1])
     return (left, right), (lower, upper)
 
 
 def check_two_missing(nodes, data, result):
+    data = tuple(data)
+    return data.count(None) == 2 and check_missing_grid(nodes, data, result)
+
+
+def check_missing_grid(nodes, data, result, target=None):
     """Check exact projection by direct evaluation, without elimination."""
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
     size = len(data)
-    if not nodes or len(set(nodes)) != len(nodes) or size < len(nodes) or data.count(None) != 2:
+    holes = [k for k, v in enumerate(data) if v is None]
+    if not nodes or len(set(nodes)) != len(nodes) or size < len(nodes) or not holes:
         return False
-    i, j = (k for k, v in enumerate(data) if v is None)
+    i = holes[0] if target is None else target
+    if i not in holes:
+        return False
     interval, proof = result
 
     def polynomial(h, slope):
-        return (len(h) == size and h[i] == slope and h[j] == 0 and
+        return (len(h) == size and h[i] == slope and
+                all(h[k] == 0 for k in holes if k != i) and
                 all(sum(c*x**k for k, c in enumerate(h)) >= 0 for x in nodes))
 
     def realizes(ws, row):
@@ -321,26 +362,83 @@ def check_two_missing(nodes, data, result):
     if interval is None:
         proof = tuple(map(Q, proof))
         return polynomial(proof, 0) and sum(c*(v or 0) for c, v in zip(proof, data)) < 0
-    if len(interval) != 2 or len(proof) != 2 or all(e is None for e in interval):
+    if len(interval) != 2:
+        return False
+    if all(e is None for e in interval):
+        row = list(data)
+        row[i] = 0
+        if len(proof) != 3 or not realizes(tuple(map(Q, proof[2])), row):
+            return False
+        proof = proof[:2]
+    if len(proof) != 2:
         return False
     for slope, endpoint, h in zip((1, -1), interval, proof):
         h = tuple(map(Q, h))
         if endpoint is None:
-            row = [0]*size
-            row[i], row[j] = -slope, None
+            row = [None if v is None else 0 for v in data]
+            row[i] = -slope
             if not realizes(h, row):
                 return False
         else:
-            s, t, ws = endpoint
-            if s is None or t is None:
+            *values, ws = endpoint
+            if len(values) != len(holes) or None in values:
                 return False
             row = list(data)
-            row[i], row[j] = Q(s), Q(t)
+            for k, value in zip(holes, values):
+                row[k] = Q(value)
             if not realizes(tuple(map(Q, ws)), row) or not polynomial(h, slope):
                 return False
             if sum(c*v for c, v in zip(h, row)) != 0:
                 return False
     return True
+
+
+def verify_missing_grid():
+    nodes = tuple(map(Q, (1, 4, 9, 16)))
+    powers = [tuple(x**k for x in nodes) for k in range(6)]
+    count = 0
+    for d in range(1, len(nodes)+1):
+        for known in combinations(range(len(powers)), d):
+            matrix = [powers[k] for k in known]
+            for weights in [(1, 0, 2, 3), (2, -3, 0, 1)]:
+                rhs = [sum(w*v for w, v in zip(weights, row)) for row in matrix]
+                vertices = basic_witnesses(len(nodes), matrix, rhs)
+                data = [None]*len(powers)
+                for k, value in zip(known, rhs):
+                    data[k] = value
+                holes = [k for k, v in enumerate(data) if v is None]
+                for index, target in enumerate(holes):
+                    result = certify_missing_grid(nodes, data, target)
+                    assert check_missing_grid(nodes, data, result, target)
+                    interval, _ = result
+                    assert (interval is None) == (not vertices)
+                    if vertices:
+                        values = [sum(w*v for w, v in zip(ws, powers[target]))
+                                  for ws in vertices]
+                        assert tuple(e[index] for e in interval) == (min(values), max(values))
+                    count += 1
+
+    nodes = (-1, 0, 1)
+    for data in [(None,)*5, (None, 0, None, None, None),
+                 (None, 2, None, None, None), (None, None, -1, None, None)]:
+        for target, v in enumerate(data):
+            if v is not None:
+                continue
+            result = certify_missing_grid(nodes, data, target)
+            assert check_missing_grid(nodes, data, result, target)
+            if all(y is None for y in data) and target % 2:
+                interval, rays = result
+                assert interval == (None, None)
+                assert not check_missing_grid(nodes, data, (interval, (rays[1], rays[0], rays[2])), target)
+            count += 1
+    nodes, data = (-2, -1, 1, 2), (None, 2, None, None)
+    result = certify_missing_grid(nodes, data, 3)
+    assert check_missing_grid(nodes, data, result, 3)
+    interval, (left, right, anchor) = result
+    assert interval == (None, None)
+    bad = (left, right, (0,)*4)
+    assert not check_missing_grid(nodes, data, (interval, bad), 3)
+    print("General grid projections checked", count+1)
 
 
 def verify_two_missing():
@@ -1209,5 +1307,6 @@ if __name__ == "__main__":
     verify_full_grid()
     verify_missing()
     verify_extended_missing()
+    verify_missing_grid()
     verify_two_missing()
     verify_recurrence()

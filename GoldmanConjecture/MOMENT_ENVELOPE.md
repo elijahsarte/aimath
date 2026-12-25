@@ -802,3 +802,56 @@ operations to check by successive powers (the script evaluates powers
 directly). For example, on (-1,1) with both entries erased, the
 constant polynomial 1 certifies the lower endpoint zero and weights
 (1,0) give a ray with moments (1,-1).
+
+## Projecting an arbitrary set of erasures
+
+For a record of length L ≥ p on p distinct nodes, use
+`certify_missing_grid(nodes, data, target)` with any erased index as
+target (defaulting to the first). Its finite endpoints contain all
+erased values in increasing index order, followed by weights in node
+order. The two-erasure API retains its original format.
+
+Start with the shifted grid equations and Lagrange weight inequalities
+above. Keep equations separate. Eliminate each non-target hole j in
+descending order. If an equation has nonzero j coefficient, normalize
+it to one and subtract multiples from every remaining row. This
+preserves evaluations on the grid since the equation vanishes there.
+Otherwise fix the surviving variables temporarily. Write two rows as
+a + bt ≥ 0 and c + dt ≥ 0 with b > 0 > d. Compatibility is exactly
+
+    bc - da ≥ 0.
+
+Lean's `project_rows` proves sufficiency and necessity for a finite
+list over an ordered field, including zero slopes and empty lists.
+For sufficiency, insert a row into a feasible system. If the old point
+violates it, move to its root. Rows of like sign improve and the pair
+tests protect every opposite slope. Python divides each pair test by
+-bd, so it can add the normalized polynomials directly. Each remains
+nonnegative on the grid. Pair counts can grow quadratically per step,
+so this method is intended for modest numbers of holes.
+
+Reverse the saved steps to lift an endpoint. An equation fixes the
+slot uniquely. Otherwise take the greatest lower bound, or the least
+upper bound when only upper bounds exist, or zero if unconstrained.
+Square inversion now recovers the weights. Homogenizing the known
+entries gives the same construction for unit rays.
+
+The full line requires extra care. On (-1, 1) with all slots
+erased, the first moment is unrestricted. More generally, both rays may coexist with nonzero
+observations. For example on (-2, -1, 1, 2), fixing the first moment
+at 2 permits arbitrary third moment. The weights (0, 0, 2, 0) give
+third moment 2. Adding (1, 0, 2, 0) or (0, 2, 0, 1) preserves the
+first moment and changes the third by -6 or 6. Two rays alone would
+also pass homogeneous tests for inconsistent observations. Thus
+`check_missing_grid` requires an additional weight vector realizing
+the observations at target zero for a full line. Adding a scaled ray
+to that anchor realizes every requested value.
+
+For the independent vertex check on positive nodes, any d observed
+powers on d nodes form an invertible matrix. A nonzero combination
+of d monomials has at most d-1 distinct positive roots by Descartes'
+rule of signs. The first d' ≤ d columns likewise have full rank
+using any d' rows. Thus Gaussian elimination needs no row exchanges,
+and enumerating d-element bases includes degenerate vertices. One
+observed power bounds every weight on a positive grid, so both extrema
+are attained at vertices whenever the system is feasible.

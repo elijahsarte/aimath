@@ -1380,3 +1380,160 @@ theorem two_phase_maximum (t : T) (ok : Valid t) (k : Nat) :
     exact ⟨u,v,a,r,g⟩
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Keep residual rows available after every tree transfer. -/
+inductive Position where
+  | pile (rows : Rows) (target : Nat)
+  | graft (a b : Position)
+
+def start : {t : T} → {m : Nat} → Input t m → Position
+  | _, _, .single r xs z _ _ _ => .pile (xs :: r.reverse) z
+  | _, _, .graft x y => .graft (start x) (start y)
+
+namespace Position
+
+def root : Position → Nat
+  | .pile _ z => z
+  | .graft a _ => a.root
+
+def put : Position → Nat → Position
+  | .pile r _, z => .pile r z
+  | .graft a b, z => .graft (a.put z) b
+
+def value : Position → Nat
+  | .pile r z => potential (r ++ [[z]]) 0
+  | .graft a b => a.value + b.value / 2
+
+private theorem offset (r : Rows) (z b : Nat) :
+    potential (r ++ [[z]]) b = potential (r ++ [[0]]) b + z := by
+  induction r generalizing b with
+  | nil => simp [potential, Nat.add_comm]
+  | cons x xs ih =>
+    cases xs <;> simp only [List.cons_append, List.nil_append, potential, List.sum_cons, List.sum_nil] at *
+    · omega
+    · exact ih _
+
+theorem root_le (a : Position) : a.root ≤ a.value := by
+  induction a with
+  | pile r z => rw [root, value, offset]; omega
+  | graft => simp only [root, value]; omega
+
+@[simp] theorem root_put (a : Position) (z) : (a.put z).root = z := by
+  induction a <;> simp_all [root, put]
+
+theorem value_put (a : Position) (z) :
+    (a.put z).value + a.root = a.value + z := by
+  induction a with
+  | pile r x => rw [put, value, value, root, offset r z, offset r x]; omega
+  | graft => simp only [put, value, root]; omega
+
+inductive Run : Position → Position → Prop where
+  | inside {r s : Rows} {x y : Nat} :
+      Play (r ++ [[x]]) (s ++ [[y]]) → Run (.pile r x) (.pile s y)
+  | left {a c} (b) : Run a c → Run (.graft a b) (.graft c b)
+  | right (a) {b c} : Run b c → Run (.graft a b) (.graft a c)
+  | up (a b : Position) : 2 ≤ b.root →
+      Run (.graft a b) (.graft (a.put (a.root+1)) (b.put (b.root-2)))
+  | down (a b : Position) : 2 ≤ a.root →
+      Run (.graft a b) (.graft (a.put (a.root-2)) (b.put (b.root+1)))
+  | trans {a b c} : Run a b → Run b c → Run a c
+
+theorem Run.bound {a b} (p : Run a b) : b.value ≤ a.value := by
+  induction p with
+  | inside h => exact play_bound h 0
+  | left | right => simp only [value]; omega
+  | up a b _ =>
+    rw [value, value]
+    have := a.value_put (a.root+1)
+    have := b.value_put (b.root-2)
+    omega
+  | down a b _ =>
+    rw [value, value]
+    have := a.value_put (a.root-2)
+    have := b.value_put (b.root+1)
+    omega
+  | trans => omega
+
+private theorem drain (n : Nat) (a b : Position) (h : 2*n ≤ b.root) :
+    ∃ c, Run (.graft a b) c ∧ c.root = a.root + n := by
+  induction n generalizing a b with
+  | zero =>
+    have refl (x : Position) : Run x x := by
+      induction x with
+      | pile => exact .inside (.stop _)
+      | graft a b l _ => exact .left b l
+    exact ⟨_, refl _, rfl⟩
+  | succ n ih =>
+    obtain ⟨c,p,e⟩ := ih (a.put (a.root+1)) (b.put (b.root-2)) (by simp; omega)
+    exact ⟨c,.trans (.up a b (by omega)) p,by rw [root_put] at e; omega⟩
+
+end Position
+
+theorem optimal {t m} (x : Input t m) :
+    (∃ u, Harvest x u ∧ (start x).value ≤ u.delivery) ∧
+    (∃ y, Position.Run (start x) y ∧ (start x).value ≤ y.root) := by
+  induction x with
+  | single r xs z e len valid =>
+    let q := potential ((xs :: r.reverse) ++ [[z]]) 0
+    have h : required r.reverse (q-z) ≤ pairs xs := by
+      rw [← potential_threshold]
+      unfold q
+      cases r.reverse <;> simp [potential, capacity]
+    obtain ⟨s,u,p,g⟩ := (play_threshold r.reverse (by simpa using valid) xs z q).mpr h
+    exact ⟨⟨_,⟨s,u,p,rfl⟩,g⟩,⟨_,.inside p,g⟩⟩
+  | graft x y l r =>
+    obtain ⟨⟨a,p,h⟩,⟨c,s,i⟩⟩ := l
+    obtain ⟨⟨b,q,g⟩,⟨d,w,j⟩⟩ := r
+    obtain ⟨v,f,k⟩ := Position.drain (d.root/2) c d (by omega)
+    refine ⟨⟨_,⟨a,b,p,q,rfl⟩,?_⟩,⟨v,.trans (.left _ s) (.trans (.right _ w) f),?_⟩⟩
+    · simp only [start, Position.value, Board.delivery]; omega
+    · simp only [start, Position.value]; omega
+
+end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+theorem harvest_le {t m} (x : Input t m) (u : Board) (h : Harvest x u) :
+    u.delivery ≤ (start x).value := by
+  induction x generalizing u with
+  | single r xs z e len valid =>
+    obtain ⟨s,v,p,rfl⟩ := h
+    exact Nat.le_trans (Position.root_le (.pile s v)) (play_bound p 0)
+  | graft x y l r =>
+    obtain ⟨a,b,p,q,rfl⟩ := h
+    have := l a p
+    have := r b q
+    simp only [Board.delivery, start, Position.value]
+    omega
+
+def Interleaved {t m} (x : Input t m) (q : Nat) : Prop :=
+  ∃ y, Position.Run (start x) y ∧ q ≤ y.root
+
+theorem interleaved_iff {t m} (x : Input t m) (q : Nat) :
+    Interleaved x q ↔ q ≤ (start x).value := by
+  constructor
+  · rintro ⟨y,p,h⟩
+    exact Nat.le_trans h (Nat.le_trans y.root_le p.bound)
+  · intro h
+    obtain ⟨y,p,g⟩ := (optimal x).2
+    exact ⟨y,p,Nat.le_trans h g⟩
+
+theorem normalize {t m} (x : Input t m) (q : Nat) :
+    Interleaved x q ↔ Wins x q := by
+  rw [interleaved_iff]
+  constructor
+  · intro h
+    obtain ⟨u,p,g⟩ := (optimal x).1
+    obtain ⟨v,r,k⟩ := (Board.reachable u q).mpr (Nat.le_trans h g)
+    exact ⟨u,v,p,r,k⟩
+  · rintro ⟨u,v,p,r,k⟩
+    exact Nat.le_trans ((Board.reachable u q).mp ⟨v,r,k⟩) (harvest_le x u p)
+
+theorem interleaved_maximum (t : T) (ok : Valid t) (k : Nat) :
+    (∃ x : Input t (cost t k), ¬ Interleaved x (k+1)) ∧
+    (∀ m, cost t k < m → ∀ x : Input t m, Interleaved x (k+1)) := by
+  simpa only [normalize] using two_phase_maximum t ok k
+
+end Pebbling.Layer.Mixed

@@ -46,10 +46,14 @@ def check_case(fibers, parents, quota):
     tree = {(targets[i], targets[p]) for i, p in enumerate(parents, 1)}
     tree |= {(b, a) for a, b in tree}
 
+    unrestricted = local | tree
+
     @cache
     def best(state, switched):
-        result = state[targets[0]] if switched else best(state, True)
-        for a, b in tree if switched else local:
+        # None permits either kind of move at every step.
+        result = state[targets[0]] if switched is not False else best(state, True)
+        edges = unrestricted if switched is None else (tree if switched else local)
+        for a, b in edges:
             if state[a] >= 2:
                 nxt = list(state)
                 nxt[a] -= 2
@@ -69,7 +73,7 @@ def check_case(fibers, parents, quota):
             assert (a, b) in (tree if switched else local) and piles[a] >= 2
             piles[a] -= 2
             piles[b] += 1
-        assert piles[targets[0]] == best(state, False)
+        assert piles[targets[0]] == best(state, False) == best(state, None)
 
     losing = tuple(witness[i][j][k] for i, j, k in addresses)
     assert sum(losing) == threshold - 1 and best(losing, False) == quota - 1
@@ -92,4 +96,4 @@ if __name__ == "__main__":
     total += check_case(types[:2], (0,), 2)
     for parents in ((0, 0), (0, 1)):
         total += check_case([types[0]]*3, parents, 1)
-    print(f"12 sharp obstructions and {total} threshold configurations passed")
+    print(f"12 sharp obstructions and {total} threshold configurations passed with and without interleaving")

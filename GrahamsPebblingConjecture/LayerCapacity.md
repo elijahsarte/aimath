@@ -529,6 +529,32 @@ switching and both tree directions afterwards. The tests cover 12 losing
 witnesses and 52,188 configurations at their respective thresholds.
 
 For identical fibers embedded in a Cartesian product, the upper bound
-gives a sufficient strategy for the specified target. The losing witnesses
-only obstruct this two-phase strategy. Product moves between fibers away
-from the target layer, or a return to fiber play, could defeat them.
+gives a sufficient strategy for the specified target.
+
+## Arbitrary interleaving at the singleton targets
+
+Mixed.normalize proves quota equivalence for every input. Position.Run
+retains the residual piles during tree transfers and allows a return to
+any fiber at any time. Mixed.interleaved_maximum therefore gives the
+same largest losing mass, cost t k, for quota k+1.
+
+Assign each fiber its forward potential including target stock. Combine
+subtree values A and B as A + floor(B/2) when attaching B below A.
+Changing the root stock by one changes the subtree value by exactly
+one because the root contribution never passes through a floor.
+Thus an upward move gains one in A and loses exactly one after halving
+B. A downward move costs two in A and gains at most one after halving
+B. Local play cannot raise the fiber potential. Monotonicity carries
+all three bounds through every enclosing graft.
+
+The value bounds the actual root stock and is attainable by collecting
+each subtree and draining its root pairs. The separate harvest witness
+in Mixed.optimal lets all local moves finish first. The Python oracle
+also searches the union of both edge sets at every step and compares
+both optima with the replayed schedule on all cases above.
+
+The restriction on cross edges matters even on a square. Take two
+single-edge fibers with one pebble at the root fiber's source, two
+at the other source and both targets empty. The value is zero.
+The extra Cartesian edge between sources lets the second source
+supply the missing pebble to the first, which then reaches the root.

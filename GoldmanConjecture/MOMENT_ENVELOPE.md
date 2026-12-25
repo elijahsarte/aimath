@@ -259,6 +259,110 @@ weighted by j/3 for p through seven and every d <= p. It compares
 orders three and four with the specialized solvers and checks the
 error formula and equality criterion through degree d+6.
 
+## Joint power errors and their exact radial extent
+
+The separate error bounds above leave open which ratios can occur
+together and how large the first error can be at those ratios.
+Fix a signed facet witness v on d roots A with d < p. Write σ for
+the sign of Q off A, m = p-d, and E_k = σ(F_k(w)-F_k(v)).
+For w distinct from v, t = E_d is positive. Consider the profile
+
+    e = (1, E_(d+1)/t, ..., E_(p-1)/t).
+
+For each a in A replace the entire row simultaneously by
+
+    (e_0, e_1-a e_0, ..., e_(m-1)-a e_(m-2)),
+
+leaving a one-entry row unchanged. The result consists of moments
+of orders 0 through m-1 of a probability law on the m outside nodes,
+
+    λ_x = |Q(x)| w_x / t.
+
+Indeed the full sequence starts with d zeros. Each shift maps
+u_k to u_(k+1)-a u_k, multiplying the signed measure by x-a and
+removing one leading zero. After d shifts the witness disappears.
+The first stored entry remains one. Lean proves this transformation
+and nonnegativity in `stripErrors_tower` and `stripErrors_positive`.
+
+Conversely invert the outside Vandermonde system and reject any
+negative λ. Set h_x = λ_x/|Q(x)| off A. Solve the d root equations
+
+    sum over a in A of h_a a^k = -sum outside A of h_x x^k,  0 ≤ k < d.
+
+Then σ times the moment sequence of h has the required initial zeros
+and the same filtered row. Lean's `stripErrors_injective` gives the
+original profile back. Both inversions are unique. All candidates
+therefore have the form w = v+t h, with exact closed scale interval
+
+    0 ≤ t ≤ min over h_a < 0 of v_a / (-h_a).
+
+There is a negative root entry since the outside mass of h is positive
+and the total is zero. Lean's `error_ray_limit` certifies the interval
+given a tight decreasing coordinate. At zero scale the profile itself
+is undefined. A zero upper limit rules out that direction entirely.
+
+Thus for strictly positive root weights the profiles form an
+(m-1)-simplex, the invertible linear image of the probability simplex.
+Its vertices are the single-outside-node profiles from the homogeneous
+series above. For zero root weights intersect it with h_a ≥ 0 at
+each such root. At prescribed positive scale t the exact additional
+cuts are h_a ≥ -v_a/t at every root. All subsequent normalized errors
+are determined by the same h. The inversion and simplex argument
+here are on paper.
+
+For example on 1,4,9,16 take v = (1,1,0,0) and profile (1,14).
+The filtered mean is 14-1-4 = 9, forcing all outside probability
+onto 9. This gives h = (1/24,-1/15,1/40,0) and maximum scale 15.
+Changing v to (1,0,0,0) blocks the same direction.
+
+Run `python -B error_rays.py` for both orientations through p = 7.
+The sweep compares the two smaller inversions with direct full-grid
+inversion, reconstructs the source, checks a binding coordinate and
+tests a step beyond the limit. It also checks blocked vertices at
+zero mass and rejects malformed and infeasible profiles.
+
+### Sharp common scale given one more error
+
+Suppose at least two nodes lie outside A. Fix only the ratio
+r = E_(d+1)/E_d. What largest t works simultaneously for every
+normalized simplex profile with that ratio? Include blocked directions
+in this question, so the answer can be zero. The filtered law has mean
+mu = r - sum(A), which must lie between the extreme outside nodes.
+
+Write Q for the monic root polynomial and sigma for its common sign
+outside A. Applying the vanishing lower moments of h to the cardinal
+polynomial Q(X)/((X-a)Q'(a)) gives the exact depletion at root a,
+
+    -h_a = sum_x lambda_x c_a(x),
+    c_a(x) = sigma / ((x-a) Q'(a)).
+
+For each root take the upper hull of the points (x,c_a(x)). A hull
+edge spanning mu gives an affine majorant b_a + s_a x. Its value
+M_a at mu bounds expected depletion and is attained by mixing the
+edge endpoints to mean mu. This also works at either domain endpoint.
+The sharp common scale is therefore
+
+    L = min over M_a > 0 of v_a / M_a.
+
+Some M_a is positive because every law adds positive outside mass.
+The contact law for any minimizing root violates that root constraint
+at every t > L. The maximizing laws for different roots need never
+be realized together. Lean proves the expectation bound and both
+directions of this certificate in depletion_line and uniform_error_scale.
+The cardinal polynomial derivation and hull construction remain on paper.
+
+For roots 1,4 and v = (1,1,0,0,0), take r = 21. Concentrating at
+16 gives scale 36. Mixing 9 and 25 with probabilities 9/16 and 7/16
+has the same mean 16 but exhausts root 4 at just 45/2, the sharp
+guarantee. Thus testing only adjacent outside nodes can overestimate L.
+
+The sorted hull scan removes the middle of each triple with
+nondecreasing slopes. Each point is pushed and popped at most once.
+Including root products, conditional_scale.py uses O(dp) arithmetic
+operations and O(p) auxiliary space. Run python -B conditional_scale.py
+to check every knot and intervening midpoint for selected facets through
+p = 8 against all bracketing pairs via the full inverse moment solver.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

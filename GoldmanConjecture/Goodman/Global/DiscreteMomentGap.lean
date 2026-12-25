@@ -3975,3 +3975,156 @@ theorem pool_budget_profile {I : Type} (a s r : I → F) (u B x v : F)
     exact (pool_budget_line _ _ _ _ _ x (pivot i) (roots i)).mpr (h i)
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+
+variable {R : Type} [CommRing R]
+
+/-- Strip one linear factor at a time from a power-error sequence. -/
+def stripErrors : List R → (Nat → R) → Nat → R
+  | [], e => e
+  | a :: roots, e => stripErrors roots (fun n => e (n+1) - a * e n)
+
+/-- Filtering the difference is equivalent to multiplying the two
+measures by the nodal polynomial, even without moment matching. -/
+theorem stripErrors_tower (xs ys : List (R × R)) (roots : List R) (f : R → R) :
+    stripErrors roots (fun n => tower f n xs - tower f n ys) =
+      fun n => tower (nodal f roots) n xs - tower (nodal f roots) n ys := by
+  induction roots generalizing f with
+  | nil => rfl
+  | cons a roots ih =>
+    rw [stripErrors]
+    have eq : (fun n => tower f (n+1) xs - tower f (n+1) ys -
+        a * (tower f n xs - tower f n ys)) =
+        (fun n => tower (fun x => f x * (x-a)) n xs -
+          tower (fun x => f x * (x-a)) n ys) := by
+      funext n
+      rw [tower_step xs f a, tower_step ys f a]
+      grind
+    rw [eq, ih]
+    rfl
+
+/-- Finite triangular inversion. Knowing m filtered entries and the
+initial matching segment recovers exactly m further errors. -/
+theorem stripErrors_injective (roots : List R) (e g : Nat → R) (m : Nat)
+    (initial : ∀ n < roots.length, e n = g n)
+    (filtered : ∀ n < m, stripErrors roots e n = stripErrors roots g n) :
+    ∀ n < roots.length + m, e n = g n := by
+  induction roots generalizing e g with
+  | nil => simpa [stripErrors] using filtered
+  | cons a roots ih =>
+    simp only [List.length_cons] at initial ⊢
+    have step := ih (fun n => e (n+1) - a * e n) (fun n => g (n+1) - a * g n)
+      (by intro n hn; rw [initial n (by omega), initial (n+1) (by omega)]) filtered
+    intro n
+    induction n with
+    | zero => exact fun _ => initial 0 (by omega)
+    | succ n prev =>
+      intro hn
+      have := step n (by omega)
+      have := prev (by omega)
+      grind
+
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- The witness disappears on filtering. Choose the constant f to orient
+the facet so the surviving moments are nonnegative. -/
+theorem stripErrors_positive (xs ys : List (R × R)) (roots : List R) (f : R → R)
+    (pos : ∀ z ∈ xs, 0 ≤ z.2 ∧ 0 ≤ z.1 ∧ 0 ≤ nodal f roots z.1)
+    (zero : ∀ z ∈ ys, nodal f roots z.1 = 0) (n : Nat) :
+    let t := stripErrors roots (fun k => tower f k xs - tower f k ys) n
+    t = tower (nodal f roots) n xs ∧ 0 ≤ t := by
+  have van : tower (nodal f roots) n ys = 0 := by
+    unfold tower
+    induction ys with
+    | nil => rfl
+    | cons z zs ih =>
+      obtain ⟨x,w⟩ := z
+      simp only [List.forall_mem_cons] at zero
+      simp only [moment, zero.1, ih zero.2]
+      grind
+  have := tower_sign xs (nodal f roots) n pos
+  dsimp only
+  rw [stripErrors_tower]
+  grind
+
+/-- A tight decreasing coordinate certifies the entire feasible ray. -/
+theorem error_ray_limit {I : Type} (v h : I → R) (i : I) (limit t : R)
+    (base : ∀ j, 0 ≤ v j) (endpt : ∀ j, 0 ≤ v j + limit * h j)
+    (tight : v i + limit * h i = 0) (dec : h i < 0) (ht : 0 ≤ t) :
+    (∀ j, 0 ≤ v j + t * h j) ↔ t ≤ limit := by
+  constructor
+  · intro ok
+    specialize ok i
+    by_cases bad : limit < t
+    · have := OrderedRing.mul_pos (show 0 < t-limit by grind) (show 0 < -h i by grind)
+      grind
+    grind
+  · intro bound j
+    by_cases pos : 0 ≤ h j
+    · have := OrderedRing.mul_nonneg ht pos
+      specialize base j
+      grind
+    have := OrderedRing.mul_nonneg (show 0 ≤ limit-t by grind) (show 0 ≤ -h j by grind)
+    specialize endpt j
+    grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+
+variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]
+  [IsLinearOrder R] [OrderedRing R]
+
+/-- A supporting line bounds expected depletion at a prescribed mean. -/
+theorem depletion_line (xs : List (R × R)) (f : R → R) (b s : R)
+    (ok : ∀ z ∈ xs, 0 ≤ z.2 ∧ f z.1 ≤ b + s*z.1) :
+    moment f xs ≤ b * moment (fun _ => 1) xs + s * moment id xs := by
+  induction xs with
+  | nil => simp only [moment]; grind
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at ok
+    specialize ih ok.2
+    have h := OrderedRing.mul_nonneg ok.1.1
+      (show 0 ≤ b + s*x - f x by have := ok.1.2; grind)
+    simp only [moment, id_eq]
+    grind
+
+/-- Each root may have its own supporting line. Only the limiting
+root needs a contact law, which can be supported on two points. -/
+theorem uniform_error_scale {I : Type} (grid : R → Prop) (μ : R)
+    (v b s : I → R) (cost : I → R → R) (i : I) (L t : R)
+    (major : ∀ j x, grid x → cost j x ≤ b j + s j*x)
+    (base : ∀ j, 0 ≤ v j)
+    (safe : ∀ j, L * (b j + s j*μ) ≤ v j)
+    (tight : L * (b i + s i*μ) = v i)
+    (pos : 0 < b i + s i*μ) (ht : 0 ≤ t)
+    (contact : List (R × R))
+    (valid : ∀ z ∈ contact, 0 ≤ z.2 ∧ grid z.1)
+    (mass : moment (fun _ => 1) contact = 1)
+    (mean : moment id contact = μ)
+    (attain : moment (cost i) contact = b i + s i*μ) :
+    (∀ xs : List (R × R), (∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1) →
+      moment (fun _ => 1) xs = 1 → moment id xs = μ →
+      ∀ j, t * moment (cost j) xs ≤ v j) ↔ t ≤ L := by
+  constructor
+  · intro all
+    have h := all contact valid mass mean i
+    rw [attain] at h
+    by_cases bad : L < t
+    · have := OrderedRing.mul_pos (show 0 < t-L by grind) pos
+      grind
+    grind
+  · intro bound xs ok one avg j
+    have h := depletion_line xs (cost j) (b j) (s j) (by
+      intro z hz
+      exact ⟨(ok z hz).1, major j _ (ok z hz).2⟩)
+    rw [one, avg] at h
+    have upper := (error_ray_limit v (fun k => -(b k + s k*μ)) i L t base
+      (by intro k; specialize safe k; grind) (by grind) (by grind) ht).mpr bound j
+    have := OrderedRing.mul_nonneg ht
+      (show 0 ≤ b j + s j*μ - moment (cost j) xs by grind)
+    grind
+
+end Goodman.MomentGap

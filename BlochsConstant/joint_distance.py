@@ -370,6 +370,24 @@ def weighted_radius(i, tolerance=NEAR_TOL):
     return a+b, b/(a+b)
 
 
+def optimizer_window(i, low, high, scale, quotes):
+    """Enclose the exact optimizer using (contact, target minus old price) pairs."""
+    k = Q(scale)
+    if k <= 0 or low > high:
+        raise ValueError("expected positive scale and ordered interval")
+    radius, _ = weighted_radius(i, 0)
+    lo, hi = low, high
+    for contact, delta in quotes:
+        if not low <= contact <= high:
+            raise ValueError("contact outside box")
+        shift = Q(delta)/(2*k*CURVATURE)
+        lo = max(lo, contact-radius+min(0, shift))
+        hi = min(hi, contact+radius+max(0, shift))
+        if lo > hi:
+            raise ValueError("inconsistent contact windows")
+    return lo, hi
+
+
 def check_contact(i, l, r, A, B, k, s):
     """Bracket the true optimum by differentiating the squared distances."""
     budget = contact_regret(i, k)
@@ -412,6 +430,9 @@ def check_contact(i, l, r, A, B, k, s):
             assert 0 <= gain <= budget
 
             for delta, cap in changes.items():
+                lo, hi = optimizer_window(i, l, r, k, [(s, delta)])
+                assert lo == l or B-A+delta+k*derivative(lo) >= 0
+                assert hi == r or B-A+delta+k*derivative(hi) <= 0
                 slope = g+delta
                 move = min(r-s, max(l-s, slope/(2*k*CURVATURE)))
                 assert move*(slope-k*CURVATURE*move) <= cap

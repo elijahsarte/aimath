@@ -506,3 +506,32 @@ For ε = 10⁻²⁵ the segment radii in grid order, in units of 10⁻¹²,
 are approximately 29.9337, 45.5985, 70.6398, 104.3691, 151.6096,
 224.1380 and 317.9703. These improve localization of near optimizers
 within the model and leave the absolute objective bounds unchanged.
+
+## Transporting optimizer bounds between prices
+
+For an exact optimizer s and competitor t put D = K(t−s)² and
+G = F(s)−F(t), where K is the weighted concavity coefficient.
+Comparing s to (1−j)s+jt gives j(1−j)D ≤ jG. If D > G ≥ 0,
+choose j = (D−G)/(2D). Then (1−j)D−G = (D−G)/2 > 0,
+a contradiction. Lean's exactGrowth thus handles zero shortfall
+with one rational witness. It assumes the comparison inequalities,
+without asserting that a rational maximizer exists.
+
+Apply this twice to f(z)+az and f(z)+bz at their respective maximizers
+s and t on the same interval. Adding cancels f and gives priceMotion
+
+    2K(t−s)² ≤ (b−a)(t−s).
+
+For K > 0 the displacement lies between zero and (b−a)/(2K), in
+either order. The quadratic f(z) = −Kz² attains the latter endpoint
+when both stationary points are feasible. The argument also works
+over the reals, where continuity on the closed box gives existence.
+
+In optimizer_window use the same segment, box, positive scale k and
+fixed true offsets throughout. For each old price a supply the contact
+from priced_box(i, low, high, 0, a, k)[2] paired with b−a. Here prices
+are endpoint differences. Enlarge the contact by weighted_radius(i, 0)
+using its first component, add the displacement interval with K = kC,
+and intersect all results with the box. The derivative checks exercise
+both directions at offset corners. The window bounds the true optimizer,
+not the next rounded search contact.

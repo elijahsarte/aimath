@@ -755,6 +755,52 @@ theorem weightedRadius (f : Rat → Rat) (s t j K R E : Rat)
   have := Rat.mul_le_mul_of_nonneg_left regret hj.1
   grind
 
+-- A finite rational witness replaces the limit at weight zero.
+theorem exactGrowth (D G : Rat) (hg : 0 ≤ G)
+    (test : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 → j*(1-j)*D ≤ j*G) :
+    D ≤ G := by
+  by_cases h : D ≤ G
+  · exact h
+  let j := (D-G)/(2*D)
+  have eq : j*(2*D) = D-G := Rat.div_mul_cancel (by grind)
+  have pos : 0 < j := by
+    by_cases a : 0 < j
+    · exact a
+    have := Rat.mul_le_mul_of_nonneg_left (show j ≤ 0 by grind) (show 0 ≤ D by grind)
+    grind
+  have small : j ≤ 1 := by
+    by_cases a : j ≤ 1
+    · exact a
+    have := Rat.mul_pos (show 0 < j-1 by grind) (show 0 < D by grind)
+    grind
+  have := test j ⟨by grind, small⟩
+  have gap := Rat.mul_pos pos (show 0 < (1-j)*D-G by grind)
+  grind
+
+theorem priceMotion (f : Rat → Rat) (K a b s t : Rat)
+    (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      (1-j)*f s+j*f t+K*j*(1-j)*(t-s)^2 ≤ f ((1-j)*s+j*t))
+    (left : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      f ((1-j)*s+j*t)+a*((1-j)*s+j*t) ≤ f s+a*s)
+    (right : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      f ((1-j)*s+j*t)+b*((1-j)*s+j*t) ≤ f t+b*t) :
+    2*K*(t-s)^2 ≤ (b-a)*(t-s) := by
+  have L := left 1 (by decide +kernel)
+  have R := right 0 (by decide +kernel)
+  have h1 : K*(t-s)^2 ≤ f s+a*s-(f t+a*t) := by
+    apply exactGrowth _ _ (by grind)
+    intro j hj
+    have := mix j hj
+    have := left j hj
+    grind
+  have h2 : K*(t-s)^2 ≤ f t+b*t-(f s+b*s) := by
+    apply exactGrowth _ _ (by grind)
+    intro j hj
+    have := mix (1-j) (by grind)
+    have := right (1-j) (by grind)
+    grind
+  grind
+
 theorem sharpRadius (f : Rat → Rat) (l r t s k : Rat)
     (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)
     (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →

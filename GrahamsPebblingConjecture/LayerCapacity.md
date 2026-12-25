@@ -2392,12 +2392,28 @@ F(K+r) = F(K) + (Dr,Dr). Lean's pool_translation proves the
 corresponding threshold equivalence given the finite bounds and
 coverage at K. It uses saturating subtraction in both coordinates.
 
-Minimality also follows directly. At any k below K choose an uncovered
-slow point and extend it to a maximal point x at k. No fastest ray
-covers x. A slower ray covering x+(D,D) at k+1 would strictly exceed
-x in both coordinates at k, contradicting maximality. A fastest ray
-would already cover x at k. Thus even a single full translation step
-is impossible before K. This minimality argument is on paper.
+Lean now proves minimality for any positive jump h. Suppose every
+feasible threshold at k remains feasible after adding Dh to both
+coordinates at k+h. Apply this to the endpoint of any ray a. If the
+witness b at k+h has slope d below D, then at k it beats a by at
+least (D-d)h in both coordinates. Repeat from b. The maximum sent
+coordinate at k minus the current sent coordinate strictly decreases,
+so this process finds a fastest covering ray. This is cover_of_jump.
+Together with pool_translation, jump_iff_tail shows that even a single
+successful jump implies the full tail equivalence. Thus below K every
+positive jump fails for some threshold. The numerical ceiling formula
+and the pruning algorithm remain outside the formal proof.
+
+The implementation computes the inner minimum by a monotone scan.
+In prune order q decreases and v increases, so p-q increases while
+l-v decreases. Only the first index with p-q >= l-v and its predecessor
+can be needed, using the sole adjacent endpoint for an exterior crossing.
+Clipping the minimum to zero preserves optimality. The crossing tests
+q-v <= p-l, and p-l decreases along the slow frontier, so the index
+never retreats. For m slow and n fastest points this takes O(m+n)
+integer operations and constant extra space per slope comparison.
+The test compares all 251 squared ordered pairs of nonempty antichains
+on the five-by-five grid against direct minimization.
 
 Run python -B ray_checks.py for the implementation and exhaustive
 tests. Within a slope, pruning dominated intercepts after each join

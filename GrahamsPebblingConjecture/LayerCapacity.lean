@@ -2645,3 +2645,62 @@ theorem pool_translation (ds : Profiles) (K D : Nat)
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+private def sentBound (k : Nat) : List BudgetRay → Nat
+  | [] => 0
+  | a :: as => max (a.sent + a.step*k) (sentBound k as)
+
+private theorem sent_le_bound (k : Nat) (as : List BudgetRay)
+    (a : BudgetRay) (ha : a ∈ as) : a.sent + a.step*k ≤ sentBound k as := by
+  induction as with
+  | nil => simp at ha
+  | cons b bs ih =>
+    rw [sentBound]
+    rcases List.mem_cons.mp ha with h | h
+    · subst a
+      exact Nat.le_max_left ..
+    · exact Nat.le_trans (ih h) (Nat.le_max_right ..)
+
+/-- Even one successful positive jump forces fastest-ray coverage.
+A slower witness at the later budget gives a strictly better starting
+point, so the search terminates by the finite sent bound. -/
+theorem cover_of_jump (ds : Profiles) (k D r : Nat)
+    (bound : ∀ a ∈ rays ds, a.step ≤ D)
+    (jump : ∀ p l, Pool false ds k p l →
+      Pool false ds (k+(r+1)) (p+D*(r+1)) (l+D*(r+1)))
+    (a : BudgetRay) (ha : a ∈ rays ds) :
+    ∃ b ∈ rays ds, b.step = D ∧
+      a.sent+a.step*k ≤ b.sent+D*k ∧ a.loss+a.step*k ≤ b.loss+D*k := by
+  have start := (rays_iff ds k (a.sent+a.step*k) (a.loss+a.step*k)).mpr
+    ⟨a,ha,Nat.le_refl _,Nat.le_refl _⟩
+  obtain ⟨b,hb,hp,hl⟩ := (rays_iff ..).mp (jump _ _ start)
+  rw [Nat.mul_add b.step k] at hp hl
+  by_cases eq : b.step = D
+  · rw [eq] at hp hl
+    exact ⟨b,hb,eq,by omega,by omega⟩
+  have lt : b.step < D := Nat.lt_of_le_of_ne (bound b hb) eq
+  have gain : b.step*(r+1) < D*(r+1) := Nat.mul_lt_mul_of_pos_right lt (Nat.succ_pos r)
+  have progress : a.sent+a.step*k < b.sent+b.step*k := by omega
+  obtain ⟨c,hc,he,hu,hv⟩ := cover_of_jump ds k D r bound jump b hb
+  exact ⟨c,hc,he,by omega,by omega⟩
+termination_by sentBound k (rays ds) - (a.sent+a.step*k)
+decreasing_by
+  have := sent_le_bound k (rays ds) b hb
+  omega
+
+/-- Testing a single jump of any positive length detects the whole tail. -/
+theorem jump_iff_tail (ds : Profiles) (k D r : Nat)
+    (bound : ∀ a ∈ rays ds, a.step ≤ D) :
+    (∀ p l, Pool false ds k p l →
+      Pool false ds (k+(r+1)) (p+D*(r+1)) (l+D*(r+1))) ↔
+    ∀ t p l, Pool false ds (k+t) p l ↔ Pool false ds k (p-D*t) (l-D*t) := by
+  constructor
+  · intro h
+    exact pool_translation ds k D bound (cover_of_jump ds k D r bound h)
+  · intro h p l hp
+    rw [h]
+    simpa using hp
+
+end Pebbling.Layer

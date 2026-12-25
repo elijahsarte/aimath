@@ -33,6 +33,21 @@ def evaluate(groups, k):
                        for d, points in groups.items() for p, l in points))
 
 
+def deficits(points, fastest):
+    """Minimum diagonal shifts for two frontiers in prune order."""
+    i = 0
+    for p, loss in points:
+        # p-q increases along fastest, loss-v decreases. The crossing
+        # moves only to the right as p-loss decreases along points.
+        while i < len(fastest):
+            q, v = fastest[i]
+            if p - q >= loss - v:
+                break
+            i += 1
+        yield min(max(0, p - q, loss - v)
+                  for q, v in fastest[max(0, i-1):i+1])
+
+
 def stabilization(groups):
     """Return (least stable budget, increment, stable frontier at onset)."""
     top = max(groups)
@@ -41,9 +56,8 @@ def stabilization(groups):
         if d == top:
             continue
         gap = top - d
-        for p, l in points:
-            deficit = min(max(0, p - q, l - v) for q, v in groups[top])
-            onset = max(onset, (deficit + gap - 1) // gap)
+        worst = max(deficits(points, groups[top]))
+        onset = max(onset, (worst + gap - 1) // gap)
     return onset, top, shift(groups[top], top * onset)
 
 
@@ -52,6 +66,17 @@ def shift(points, delta):
 
 
 if __name__ == "__main__":
+    from itertools import combinations
+
+    chains = [tuple(zip(reversed(xs), ys))
+              for n in range(1, 6)
+              for xs in combinations(range(5), n)
+              for ys in combinations(range(5), n)]
+    for points, fastest in product(chains, repeat=2):
+        assert list(deficits(points, fastest)) == [
+            min(max(0, p-q, loss-v) for q, v in fastest)
+            for p, loss in points]
+
     profiles = [((), 1), ((5,), 2), ((1, 9), 1), ((13, 2), 3)]
     count = 0
     for size in range(5):

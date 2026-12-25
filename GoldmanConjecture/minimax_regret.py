@@ -112,8 +112,7 @@ def interval_centers(intervals):
     return value, (lo, hi), tuple(vertices)
 
 
-def interval_attacks(intervals):
-    """Return value, dual threshold range and extreme optimal rival mixtures."""
+def _attack_face(intervals):
     pairs = [(Q(a), Q(b)) for a, b in intervals]
     value, x, _, t, _ = interval_simplex(pairs)
     a, b = zip(*pairs)
@@ -131,6 +130,40 @@ def interval_attacks(intervals):
             else:
                 free.append(i)
 
+    return value, a, width, forced, free, fixed
+
+
+def interval_attack_slice(intervals, threshold=None):
+    """Return value, full threshold range and one attack at threshold (default low)."""
+    value, a, width, forced, free, fixed = _attack_face(intervals)
+    floor = max(a)
+
+    def crossing(indices):
+        # Threshold where these capacities alone sum to one.
+        rate = sum(1/width[i] for i in indices)
+        return floor + (1-sum((floor-a[i])/width[i] for i in indices))/rate
+
+    high = floor if fixed else crossing(forced)
+    low = (floor if any(not width[i] for i in free)
+           else max(floor, crossing(forced+free)))
+    c = low if threshold is None else Q(threshold)
+    if not low <= c <= high:
+        raise ValueError("threshold outside the optimal attack range")
+    q = [Q(0)]*len(a)
+    for i in forced:
+        q[i] = (c-a[i])/width[i]
+    spare = 1-sum(q)
+    for i in free:
+        q[i] = min(spare, (c-a[i])/width[i]) if width[i] else spare
+        spare -= q[i]
+    assert spare == 0
+    return value, (low, high), tuple(q)
+
+
+def interval_attacks(intervals):
+    """Return value, dual threshold range and extreme optimal rival mixtures."""
+    value, a, width, forced, free, fixed = _attack_face(intervals)
+    floor = max(a)
     vertices = {}
     # A free coordinate is either zero or at capacity, except for
     # one possible residual coordinate on the bottom slice.
@@ -304,6 +337,11 @@ def _check_attacks(intervals, z, independent):
         assert dot(b, q)-c == z == value
         levels.append(c)
     assert span == (min(levels), max(levels))
+    for c in {span[0], span[1], sum(span)/2}:
+        cost, projected, q = interval_attack_slice(intervals, c)
+        assert (cost, projected) == (z, span)
+        assert min(q) >= 0 and sum(q) == 1 and dot(b, q)-c == z
+        assert max(l+(h-l)*p for (l, h), p in zip(intervals, q)) == c
     if independent:
         # Negate and transpose the rival game to reuse the cap oracle.
         table = [tuple(Q(l if j != i else h)-k for j, k in enumerate(b))

@@ -2303,3 +2303,116 @@ theorem interval_center_unique (l : List I) (a b x y q : I → F) (t r c : F)
     exact (compareCenters y x r my mx hy hx ty (by grind) ey i hi).symm
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+private theorem mass_mono (l : List I) (u v : I → F)
+    (h : ∀ i ∈ l, u i ≤ v i) :
+    rowEval u (fun _ => 1) l ≤ rowEval v (fun _ => 1) l := by
+  induction l with
+  | nil => simp [rowEval]
+  | cons i l ih =>
+    have := h i (by simp)
+    specialize ih (by grind)
+    simp only [rowEval]
+    grind
+
+/-- A box meets a mass hyperplane exactly when its endpoint masses bracket it. -/
+theorem box_mass_iff (l : List I) (lo hi : I → F) (m : F)
+    (nd : l.Nodup) (bounds : ∀ i ∈ l, lo i ≤ hi i) :
+    (∃ q : I → F, rowEval q (fun _ => 1) l = m ∧
+      ∀ i ∈ l, lo i ≤ q i ∧ q i ≤ hi i) ↔
+    rowEval lo (fun _ => 1) l ≤ m ∧ m ≤ rowEval hi (fun _ => 1) l := by
+  constructor
+  · rintro ⟨q, rfl, h⟩
+    exact ⟨mass_mono l lo q (fun i hi => (h i hi).1),
+      mass_mono l q _ (fun i hi => (h i hi).2)⟩
+  classical
+  induction l generalizing m with
+  | nil =>
+    simp only [rowEval]
+    intro h
+    exact ⟨lo, by grind, by simp⟩
+  | cons i l ih =>
+    obtain ⟨fresh, tail⟩ := List.nodup_cons.mp nd
+    have sub : ∀ j ∈ l, lo j ≤ hi j := by grind
+    have := mass_mono l lo hi sub
+    have := bounds i (by simp)
+    simp only [rowEval]
+    intro h
+    let p := if m - rowEval lo (fun _ => 1) l ≤ hi i then
+      m - rowEval lo (fun _ => 1) l else hi i
+    have hp : lo i ≤ p ∧ p ≤ hi i ∧ rowEval lo (fun _ => 1) l ≤ m-p ∧
+        m-p ≤ rowEval hi (fun _ => 1) l := by unfold p; split <;> grind
+    obtain ⟨q, mass, ok⟩ := ih (m-p) tail sub hp.2.2
+    let v := fun j => if j = i then p else q j
+    have eq (k : List I) (hk : i ∉ k) :
+        rowEval v (fun _ => 1) k = rowEval q (fun _ => 1) k := by
+      induction k with
+      | nil => rfl
+      | cons j k recHyp =>
+        have ne : j ≠ i := by grind
+        rw [rowEval, rowEval, recHyp (by grind)]
+        simp [v, ne]
+    refine ⟨v, ?_, ?_⟩
+    · rw [eq l fresh, mass]
+      simp only [v, ite_true]
+      grind
+    · intro j hj
+      unfold v
+      split <;> grind
+
+/-- Local attack bounds encode dual feasibility and both slackness conditions.
+A non-tight rival has the singleton box {0}. -/
+def attackAllowed (a b x t c q : F) : Prop :=
+  0 ≤ q ∧ a + (b-a)*q ≤ c ∧ (q = 0 ∨ b - (b-a)*x = t) ∧
+    (x = 0 ∨ a + (b-a)*q = c)
+
+/-- At a tight rival of positive width the cap is mandatory on the
+center support and optional elsewhere. No division is needed. -/
+theorem tight_attack_box [DecidableEq F] (a b x t c u q : F) (w : a < b)
+    (tight : b - (b-a)*x = t) (cap : a + (b-a)*u = c) (hu : 0 ≤ u) :
+    attackAllowed a b x t c q ↔ (if x = 0 then 0 else u) ≤ q ∧ q ≤ u := by
+  have lt (r s : F) (h : r < s) : a + (b-a)*r < a + (b-a)*s := by
+    have := OrderedRing.mul_pos (show 0 < b-a by grind) (show 0 < s-r by grind)
+    grind
+  have le : q ≤ u ↔ a + (b-a)*q ≤ c := by
+    by_cases h : q < u
+    · have := lt q u h; grind
+    by_cases k : u < q
+    · have := lt u q k; grind
+    grind
+  have eq : a + (b-a)*q = c ↔ q = u := by
+    by_cases h : q < u
+    · have := lt q u h; grind
+    grind
+  unfold attackAllowed
+  split <;> grind
+
+/-- Exact threshold projection for any certified local attack boxes. -/
+theorem attack_threshold_iff (l : List I) (a b x lo hi : I → F) (t c : F)
+    (nd : l.Nodup) (mx : rowEval x (fun _ => 1) l = 1)
+    (hx : ∀ i ∈ l, 0 ≤ x i) (tx : ∀ i ∈ l, b i - (b i-a i)*x i ≤ t)
+    (bounds : ∀ i ∈ l, lo i ≤ hi i)
+    (box : ∀ i ∈ l, ∀ p, attackAllowed (a i) (b i) (x i) t c p ↔
+      lo i ≤ p ∧ p ≤ hi i) :
+    (∃ q : I → F, rowEval q (fun _ => 1) l = 1 ∧
+      (∀ i ∈ l, 0 ≤ q i) ∧ (∀ i ∈ l, a i + (b i-a i)*q i ≤ c) ∧
+      t - rowEval x a l = rowEval q b l - c) ↔
+    rowEval lo (fun _ => 1) l ≤ 1 ∧ 1 ≤ rowEval hi (fun _ => 1) l := by
+  rw [← box_mass_iff l lo hi 1 nd bounds]
+  constructor
+  · rintro ⟨q,mq,hq,d,e⟩
+    obtain ⟨r,s⟩ := (interval_saddle_iff l a b x q t c mx mq hx hq tx d).mp e
+    exact ⟨q,mq,fun i h => (box i h _).mp ⟨hq i h,d i h,r i h,s i h⟩⟩
+  · rintro ⟨q,mq,h⟩
+    have ok (i) (hi : i ∈ l) := (box i hi _).mpr (h i hi)
+    have hq := fun i hi => (ok i hi).1
+    have d := fun i hi => (ok i hi).2.1
+    exact ⟨q,mq,hq,d,(interval_saddle_iff l a b x q t c mx mq hx hq tx d).mpr
+      ⟨fun i hi => (ok i hi).2.2.1, fun i hi => (ok i hi).2.2.2⟩⟩
+
+end Goodman.MomentGap

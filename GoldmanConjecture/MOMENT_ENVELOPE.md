@@ -1675,3 +1675,35 @@ objective in the 9330 cases, the test intersects active constraints
 of the negated transposed rival game through length three and for
 all 715 unordered lists of four intervals on {0,1,2,3}. The latter
 also check uniqueness whenever the largest optimal c exceeds A.
+
+
+## Projecting the optimal attack face without enumerating vertices
+
+Fix an optimal center and let F be the forced indices above, T all
+tight rivals. For a nonempty positive-width set S write
+
+    C(S) = A + (1 - sum_S (A-a_i)/w_i) / sum_S (1/w_i).
+
+This is where the strictly increasing sum of capacities reaches one.
+The largest optimal threshold is C(F), unless a support coordinate
+fixes c=A. In the unrestricted case F contains the entire nonempty
+center support. The smallest threshold is max(A,C(T)), or A if T
+contains a zero-width rival that can absorb arbitrary spare mass.
+Existence of the original saddle guarantees the bounds are consistent.
+
+Indeed the forced mass must be at most one and the total capacity
+at least one. These conditions suffice throughout the closed interval.
+Assign forced masses first, then fill free coordinates in order up
+to their capacities or the remaining mass. After each step the
+unused capacities still cover the remainder. This gives a witness
+even at an interior threshold that no vertex realizes.
+
+Lean proves the finite box criterion (box_mass_iff), the positive
+width rule (tight_attack_box), and its connection to the saddle
+identity given finite local boxes (attack_threshold_iff). The
+unbounded zero-width case and affine inversion above are handled
+in Python. interval_attack_slice uses linear work after the sorted
+center solve, counting rational operations. For two [0,6] and k
+copies of [1,3], k positive, the range is [1+4/(3k+2),3].
+There are 2^k distinct vertices since every free subset gives
+positive filled capacities and a distinct support.

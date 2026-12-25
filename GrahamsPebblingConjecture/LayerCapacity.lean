@@ -1675,3 +1675,70 @@ theorem worst_delivery (t : T) (ok : Valid t) (m : Nat) :
   exact ⟨y,by omega⟩
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Exact onset criterion, including the initial plateau at delivery zero. -/
+theorem inverse_tail_iff (t : T) (m : Nat) :
+    (∀ n, m ≤ n → guarantee t (n + slope t) = guarantee t n + 1) ↔
+    cost t 0 < m + slope t ∧
+      ∀ k, m ≤ cost t k → cost t (k+1) = cost t k + slope t := by
+  constructor
+  · intro h
+    constructor
+    · have := h m (Nat.le_refl _)
+      have := guarantee_le t (m + slope t) 0
+      omega
+    · intro k hk
+      have a := h (cost t k) hk
+      have b := (guarantee_le t (cost t k) k).mpr (Nat.le_refl _)
+      have c := (guarantee_le t (cost t k + slope t) (k+1)).mp (by omega)
+      have := (costTail t).step k
+      omega
+  · rintro ⟨base, stable⟩ n hn
+    have test (k : Nat) :
+        guarantee t (n + slope t) ≤ k+1 ↔ guarantee t n ≤ k := by
+      rw [guarantee_le, guarantee_le]
+      have := (costTail t).step k
+      by_cases hk : m ≤ cost t k
+      · rw [stable k hk]; omega
+      · omega
+    have upper := (test (guarantee t n)).mpr (Nat.le_refl _)
+    have pos := guarantee_le t (n + slope t) 0
+    have lower := (test (guarantee t (n + slope t) - 1)).mp (by omega)
+    omega
+
+/-- K is the first budget from which every increment is maximal. -/
+def onset (t : T) : Nat → Nat
+  | 0 => cost t 0 + 1 - slope t
+  | k+1 => cost t k + 1
+
+theorem onset_exact (t : T) (K : Nat)
+    (tail : ∀ k, K ≤ k → cost t (k+1) = cost t k + slope t)
+    (first : ∀ j, K = j+1 → cost t (j+1) < cost t j + slope t)
+    (m : Nat) :
+    (∀ n, m ≤ n → guarantee t (n + slope t) = guarantee t n + 1) ↔
+      onset t K ≤ m := by
+  rw [inverse_tail_iff]
+  cases K with
+  | zero =>
+    simp only [onset]
+    exact ⟨fun h => by omega, fun h => ⟨by omega, fun k _ => tail k (Nat.zero_le _)⟩⟩
+  | succ j =>
+    simp only [onset]
+    constructor
+    · rintro ⟨_, h⟩
+      have := first j rfl
+      by_cases e : m ≤ cost t j
+      · have := h j e; omega
+      · omega
+    · intro h
+      constructor
+      · have := mono t (Nat.zero_le j); omega
+      · intro k hk
+        apply tail
+        by_cases e : k ≤ j
+        · have := mono t e; omega
+        · omega
+
+end Pebbling.Layer.Mixed

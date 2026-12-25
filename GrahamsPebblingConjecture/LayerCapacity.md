@@ -591,3 +591,24 @@ For the two fibers [((10, 10), 1), ((), 1)] with parents (0,), masses
 probe both sides of the threshold for quota 10**100. In phase_checks.py,
 worst_board returns the guarantee and a trimmed configuration attaining it.
 All conclusions here retain the singleton cross-edge restriction.
+
+## First mass with a permanent delivery increment
+
+Write S for the eventual slope of C and K for the least budget from
+which every step of C has size S. Mixed.onset_exact gives the least M
+such that G(n+S) = G(n)+1 for all n >= M.
+
+    K = 0    M = max(0, C(0)+1-S)
+    K > 0    M = C(K-1)+1
+
+Indeed a short step at k forces failure at n = C(k), since n+S
+exceeds C(k+1). Conversely, once all such masses are behind us,
+n+S <= C(k+1) iff n <= C(k) for every k. The forward implication
+uses the global step bound. The reverse uses equality whenever
+C(k) >= n. These tests determine the shifted guarantee provided
+n+S exceeds C(0), explaining the correction when K is zero.
+
+In tree_checks.py, inverse_tail takes K from the first quota K+1
+where the steepest line dominates. In the two-fiber example above,
+K = 4 and M = 37. Adding eight pebbles at mass 36 raises delivery
+from three to five. From 37 onward it always adds exactly one.

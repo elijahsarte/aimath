@@ -93,6 +93,14 @@ def mixed_tail(fibers, parents):
     return start + 1, slope, intercept + 1 - slope
 
 
+def inverse_tail(fibers, parents):
+    """Least M and period S with G(m+S)=G(m)+1 for every m >= M."""
+    start, slope, offset = mixed_tail(fibers, parents)
+    if start == 1:
+        return max(0, offset), slope
+    return mixed_certificate(fibers, parents, start - 1)[0], slope
+
+
 def mixed_certificate(fibers, parents, quota):
     """Optimize arbitrary (widths, source_width) fibers without iterating to quota."""
     if quota < 1:
@@ -202,6 +210,30 @@ def check_roots():
     print(f"{cases} rooted move replays matched unrestricted search")
 
 
+def check_inverse_tail():
+    """Compare the last failure with the full inverse table on small trees."""
+    types = [((), 1), ((), 8), ((13,), 1), ((9, 17), 2)]
+    cases = 0
+    for parents in [(), (0,), (0, 0), (0, 1)]:
+        for fibers in product(types, repeat=len(parents) + 1):
+            start, period = inverse_tail(fibers, parents)
+            # Tabulate G from successive forward thresholds, independently
+            # of both the line intersection and the inverse rounding rule.
+            table = []
+            k = 0
+            while len(table) <= start + 3 * period:
+                threshold = mixed_certificate(fibers, parents, k + 1)[0]
+                table.extend([k] * (threshold - len(table)))
+                k += 1
+            failures = [m for m in range(len(table) - period)
+                        if table[m + period] != table[m] + 1]
+            assert max(failures, default=-1) + 1 == start
+            mass = start + period * 10**100
+            assert mixed_inverse(fibers, parents, mass)[0] == table[start] + 10**100
+            cases += 1
+    print(f"{cases} inverse periodicity boundaries passed")
+
+
 def check_splits():
     """Full integer convolution oracle, including non-endpoint splits."""
     cases = 0
@@ -295,6 +327,7 @@ def check():
 
 
 if __name__ == "__main__":
+    check_inverse_tail()
     check_roots()
     check()
     check_splits()

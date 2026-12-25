@@ -165,3 +165,18 @@ the standard axioms. The graph reduction and parity routing
 proof remain informal.
 This extends the special family and leaves the unrestricted
 Graham conjecture open.
+
+## Clique-free closure of `C_7*` (spanning 128 order-16 factors)
+
+`c_star_higher_orders.py` (exact Python, exit `0`, not Lean-certified)
+verifies the clique-free member `C_7*` (`n = 16`, `56` edges, `7`-regular,
+`{FLIP, CYC}`-transitive, `min_cod = 2`, all `7` cyclic 4-vertex true
+`CrossCore`s at both hubs, spanning `2^7 = 128` `FLIP`-symmetric supergraphs
+inside the double-clique `CrossCycle` graph):
+
+- `C_7* - {0}` is `6`-vertex-connected (`min_deg = 6`).
+- `corner_sixteen.py` makes **0** `fiber_gain` calls and uses **0**
+  within-layer edges (`349` cyclic credit profiles, `6` residuals:
+  `(7,12,40..43)` and `(7,13,42..43)`, max `e = 13`, all `pairs_off >= 8`).
+- Universal Rules `1+2+3` alone give `min_sv = 14 >= 13`, closing all `6`
+  residuals without any clique hypothesis.

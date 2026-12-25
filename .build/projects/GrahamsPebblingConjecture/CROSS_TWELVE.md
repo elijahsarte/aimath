@@ -235,3 +235,86 @@ passed with warnings fatal and only the standard axioms.
 The standard `python3 -X utf8 .build/projects/GrahamsPebblingConjecture/verify_python.py`
 gate exited successfully using the existing toolchain on PATH.
 The supplemental Cross audit is a separate check.
+
+## Clique-free sparse extension: `C_5*` (`pentagram_30`, 30 edges, 5-regular)
+
+`c5_star_twelve_certificate.py` drops the clique hypotheses on both layers
+of `base_12` (40 edges) by deleting the cyclic 5-cycles `(1,2),(2,3),(3,4),
+(4,5),(5,1)` and their `FLIP12` images `(6,10),(10,9),(9,8),(8,7),(7,6)`,
+leaving the 30-edge, 5-regular, `{FLIP12, CYC12}`-transitive graph `C_5*`
+(each layer is a pentagram `K_5 \ C_5`).
+
+- **Exact census (`1,024` `FLIP12`-symmetric within-layer deletions of
+  `base_12`)**: `182` satisfy internal nonend codegree `>= 2`; exactly
+  **`32`** retain all `5` cyclic 4-vertex true `CrossCore`s (Lean
+  `TwoWays` definition), and `C_5*` is a spanning subgraph of **all `32/32`**
+  (including `base_12`). Thus by spanning-subgraph monotonicity, `C_5*`
+  covers all `32` simultaneously (`Peb(H) = 12` by `CrossFamily.sufficient`).
+- **Structure**: `CrossLayers` (no universal vertex in `B`) at both hubs,
+  internal nonend codegree `>= 2`, all `5` cyclic 4-vertex true
+  `CrossCore`s at both hubs, `min_deg(C_5* - {0}) = 4`, and
+  `4`-vertex-connectivity of `C_5* - {0}`.
+- **Pair-free lemma**: Exhaustively verified all `8,250` `root = 0, mass <=
+  11, L ∈ {9, 10, 11}` stocks containing a pair (`0` unsolvable), so every
+  unsolvable `L ∈ {9, 10, 11}` fiber is `0/1`-valued with exact missing-site
+  count `|M_X| = 11 - L(X)`.
+- **Clique-free `fiber_gain` audit**: All `5` exclusion routes in
+  `CROSS_TWELVE.md` (covering the `140` classic profiles) use zero
+  within-layer edges. Replacing `fiber_gain(width=5)` with exact
+  clique-free `cfg5` leaves exactly **`30`** extra profiles (all at
+  `pile ∈ {0, 1, 3}`):
+  - `k = 5, e ∈ {7, 8}` (`15` profiles, `pairs_off >= 5, res1 >= 4`):
+    closed by Rules `1 + 2 + 3` (`min_sv = 9 >= 8`).
+  - `k = 7, e ∈ {11, 12}` (`15` profiles, `pairs_off >= 8, res1 >= 6,
+    res2 >= 5`): closed by **`PairOnFullNear`** (for any adjacent
+    zero-credit far `B` and near `A` with `L(B), L(A) ∈ {9, 10, 11}`,
+    `L(B) + L(A) <= 18` via pigeonhole on `M_B ∪ M_A` and
+    `4`-vertex-connectivity of `C_5* - {0}`), giving `min_sv = 15 >= 12`
+    (with `cap = min(cap, max(8, 18 - L[j]))`).
+
+This gives an informal candidate proof of `Peb(H □ H) = 144` for all `32`
+`|c4| = 5` `FLIP12`-symmetric factors with no Lean certification of the
+supplemental Python replay.
+
+## Complete clique-free closure of all `182/182` `FLIP12`-symmetric order-12 factors
+
+`order_twelve_all_182_certificate.py` (exact Python, exit `0`, ~13s, not
+Lean-certified) extends the `C_5*` closure to **all `182/182`**
+`FLIP12`-symmetric within-layer edge-deletion subgraphs of `base_12` with
+internal nonend codegree `>= 2` (out of all `2^10 = 1,024` deletions):
+
+- **Minimal basis**: There are exactly **`24`** inclusion-minimal patterns
+  (`8` at `30` edges spanning `32` factors each, including `C_5*`, and `16`
+  at `32` edges spanning `16` factors each) covering all `182/182` by
+  spanning-subgraph monotonicity.
+- **Universal structural properties across all `24/24` minimal patterns**:
+  - `FLIP12` involution, `CrossFamily` (`RootCodegree 2` at `1..10`,
+    `CrossLayers` at both hubs), and `Peb(H) = 12`.
+  - `min_deg(H - {0}) >= 3`, **`3`-vertex-connectivity of `H - {0}`**,
+    and `min_deg_B >= 1`.
+  - Every pattern has at least one cyclic `(2,1)` 4-vertex true
+    `CrossCore`, all minimal 5-vertex true `CrossCore`s have shape `(3,1)`
+    (omitting all 4 other `B` vertices), and `B_1`-coverage is `5/5`.
+- **Two savings tables**: Across all `24` minimal patterns, the exact
+  `pair_savings_om` table collapses to just two tables — `C_5*` (`1` pattern)
+  and the common table shared by all `23` other minimal patterns.
+- **Exact clique-free `cfg5` frontier (0 uncovered profiles)**:
+  - `k = 3, e = 4, pile = 1` (`3` profiles, `re=1, fe=0, ne ∈ {0..2},
+    fp=5+ne`): `support = 1` closed on all `24/24` minimal patterns via a
+    `B-B` edge transfer (`min_deg_B >= 1`); `support >= 2` delivers `>= 4 > 3`.
+  - `k ∈ {4, 5}, e <= 8` (`25` profiles, `min_res1 >= 4`): closed by
+    Universal Rules `1 + 2 + 3` (`min_sv = 8 >= 8`).
+  - `k ∈ {6, 7}, e <= 10` (`65` profiles): `k >= 6` forces all `L(B_j) <= 11`
+    and `L(A_i) <= 10`, giving `min_sv = 10 >= 10` on any `(2,1)` 4-core.
+  - `k = 7, e ∈ {11, 12}, pile <= 3` (`14` profiles, `min_res2 >= 6 >= 4,
+    min_pairs_off >= 11 >= 2`): closed by `PairOnFullNear` on a `(2,1)`
+    4-core (`3*3 + 4*1 = 13 >= 12`), using `3`-vertex-connectivity of
+    `H - {0}` and `min_deg(H - {0}) >= 3` (including the 2-empty-site
+    `L = 10, mass = 11` case).
+  - `k ∈ {6, 7}, 40 <= pile < 48, e <= 18`: `C(0,a)=C(0,b)=0` +
+    `pair_corner_block` + `replay_far_route()` on a `(2,1)` 4-core gives
+    exact min **`18 >= 18`**.
+  - `k ∈ {4, 5}, pile >= 48` (max `e = 17`) and `k ∈ {6, 7}, pile >= 48,
+    e <= 24`: on any `(2,1)` 4-core, `corner_block` + `replay_far_route()`
+    gives `3*4 + 2*3 + 2*1 = 20 >= 17` (`k = 4, 5`) and `3*4 + 4*3 = 24 >= 24`
+    (`k = 6, 7`).

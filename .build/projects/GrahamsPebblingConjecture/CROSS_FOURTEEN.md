@@ -64,3 +64,23 @@ in every one of the last 16 profiles.
 This closes the balanced order-14 cyclic case with the stated
 clique hypotheses. The Python replay verifies the finite
 arithmetic. The counting and routing reductions are informal.
+
+## Clique-free closure of `C_6*` (spanning 64 order-14 factors)
+
+`c_star_higher_orders.py` (exact Python, exit `0`, not Lean-certified)
+verifies the clique-free member `C_6*` of the infinite `b`-regular family
+`C_b*` (`n = 2b+2`, `|E| = b(b+1)`, `K_1 ∨ (K_b \\ C_b)` on each layer plus
+`2b` cyclic interface edges; `C_6*` has `n = 14`, `42` edges, `6`-regular,
+`{FLIP, CYC}`-transitive, `min_cod = 2`, all `6` cyclic 4-vertex true
+`CrossCore`s at both hubs, and spans `2^6 = 64` `FLIP`-symmetric supergraphs
+inside the double-clique `CrossCycle` graph):
+
+- `C_6* - {0}` is `5`-vertex-connected (`min_deg = 5`), closing the
+  `L = 12, mass <= 13, root = 0` pair-free consequence.
+- Auditing `corner_fourteen.py` with the exact clique-free odd-fiber lower
+  bound `cfg6` (zero within-layer edges in `A` or `B`) yields **20** extra
+  profiles (all `pile ∈ {0,1,3}`, `k >= 5`, `pairs_off >= 7`).
+- Universal Rules `1+2+3` (using `res1 >= 4, axis >= 1`) give `min_sv = 11`,
+  closing `17/20` extra profiles; `PairOnFullNear` forbidding
+  `(zero_far=12, near=12)` at `k = 7, e = 12` (`pairs_off >= 10, res2 >= 5`)
+  gives `min_sv = 15 >= 12`, closing the remaining `3/20` profiles.

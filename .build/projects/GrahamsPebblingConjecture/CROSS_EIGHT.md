@@ -187,3 +187,47 @@ scalar alternatives. All five theorems passed pinned Lean with
 warnings fatal and the standard axioms.
 `CrossSplitStock.lean` formally verifies the separate four-pebble
 delivery and the combined eight-pebble route under the same gate.
+
+## Clique-free closure of `C_b*` for all `b >= 8` (and all `b >= 4`)
+
+None of `CrossLayers`, `CrossLayers.centered`, `CrossCore.fuel`,
+`CrossRotate`, `corner_far_mass`, `pair_corner_block`, `corner_square_stock`,
+or `corner_two_triplets` uses within-layer edges in `A` or `B`. The only
+place the clique assumption entered `CrossCycleKeep.lean` was `star` to
+prove `CrossCore.reach` for the retained core `keep = {t, A_i, A_{i+1}, B_i}`.
+
+In the `b`-regular `{FLIP, CYC}`-transitive graph `C_b*` (`n = 2b+2`,
+`|E| = b(b+1)`, `K_1 ∨ (K_b \\ C_b)` on each layer plus `2b` cyclic
+interface edges), `B_{i-1}` reaches `A_i`, `B_{i+1}` reaches `A_{i+1}`, and
+every other `B_j` reaches `B_i`. Thus `C_b*` is the **unique**
+inclusion-minimal `FLIP`-symmetric spanning subgraph of the double-clique
+`CrossCycle` graph having all `b` cyclic 4-vertex true `CrossCore`s at both
+hubs, and spans `2^b` `FLIP`-symmetric supergraphs by monotonicity.
+
+`c_star_infinite_check.py` (exact Python, exit `0`, not Lean-certified)
+verifies the entire clique-free regime `b >= 8`:
+
+- **`b = 8` (`C_8*`, `n = 18`, `72` edges, spans `256` factors):**
+  `650` rotation patterns and all `1,222` mass profiles closed by
+  `CrossRotate` + `TwoTriplets` (`Z >= 8`, `6 * 3 = 18`) + `corner_block`
+  (`Z >= 48`, `k >= 6`, `6 * 5 = 30 >= 22`).
+- **`b = 9` (`C_9*`, `n = 20`, `90` edges, spans `512` factors):**
+  `1,460` rotation patterns and all `1,082` mass profiles closed; the `9`
+  post-rotation cases all have `Z >= 41 >= 8`, closed by `TwoTriplets`
+  (`7 * 3 = 21 >= 21`).
+- **`b = 10` (`C_10*`, `n = 22`, `110` edges, spans `1,024` factors):**
+  `3,281` rotation patterns and all `962` mass profiles closed; only `3`
+  post-rotation cases survive (`k = 7, e ∈ {18, 19, 20}`), all with
+  `Z >= 53 >= 48`, closed by `corner_block` (`8 * 5 + 8 = 48 >= 20`).
+- **`b >= 11` (`C_b*`, `n >= 24`, spans `2^b` factors):**
+  `CrossRotate` **alone** closes every `(k, e, M)`: for all `k ∈ {2..7}`,
+  `upper(k) = max(2k - 1, 4k - b + 2)` is non-increasing in `b`,
+  `rot_savings(b, k)` is non-decreasing in `b`, and base `b = 11` passes all
+  six cases (`3<=9, 5<=9, 7<=15, 11<=15, 15<=19, 19<=19`), verified for
+  `b = 11..100`.
+
+Combined with `diag2_twenty_certificate.py` (`b = 4`),
+`c5_star_twelve_certificate.py` (`b = 5`), and `c_star_higher_orders.py`
+(`b = 6, 7`), this closes the informal candidate product proof of
+`Peb(H □ H) = (2b+2)^2` for every `C_b*` (`b >= 4`) and all `2^b` of its
+`FLIP`-symmetric supergraphs without any clique hypothesis.

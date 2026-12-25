@@ -1272,3 +1272,40 @@ the sampled improvement is at most 1/(2^b(2^b−1)), independently
 of v. The depth-zero tests use v = 10⁻⁴⁰ and 10⁻¹⁰⁰ with e equal
 to v, 7v² and v³ in both orientations. They also check the signed
 discriminant inequality for the returned upper height.
+
+### Cubing the radical defect before sampling
+
+Keep the same dyadic U and b as above, but apply one rational Halley
+step to the square root before forming the trial. Write
+
+    W = U(U²+3D)/(3U²+D).
+
+Expanding the difference of squares gives the exact identity
+
+    (W²−D)(3U²+D)² = (U²−D)³.
+
+In particular W is positive and still rounds upward. Dividing by
+W²(3U²+D)² = U²(U²+3D)² ≥ U⁶ bounds the new relative squared
+defect by a³ whenever the old one was at most a. This is
+radicalHalley in Cubic.lean. It requires no lower bound on D
+beyond nonnegativity and never subtracts nearby roots in the solver.
+
+Now set t = e/(v+W). The residual satisfies 0 ≤ r ≤ a³e.
+If t ≥ 1−v, then
+
+    2vt+3t²−(1−v)(3−v) = (t−(1−v))(2v+3(t+1−v)) ≥ 0,
+
+contradicting e < (1−v)(3−v). Thus the trial stays strictly inside
+the interval. The theorem vertexHalleyRelative combines this with
+the gain estimate to prove for every rational x ≥ 0
+
+    (1−a³)(F(x)−F(v+t)) ≤ a⁶(F(v+t)−F(v)).
+
+The same bound holds for the computed residual cap by substituting
+a³ for a in the preceding scale argument. With a = 2^(−b), the
+relative gap is at most 1/(2^(3b)(2^(3b)−1)). At depth zero this
+uses 192 in place of 64 in both factors without increasing the
+integer square root precision. The tradeoff is larger rational
+operands after refinement. The dyadic construction remains outside
+Lean. The Python regressions check the strengthened gap on the
+collapsed examples above as well as the independent height test.

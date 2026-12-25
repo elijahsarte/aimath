@@ -45,16 +45,18 @@ def _endpoint_probe(b, c, d):
 
 
 def _relative_trial(v, e, bits):
-    """Underestimate the stationary offset with relative slope <= 2^-bits."""
+    """Underestimate the stationary offset with relative slope <= 2^(-3*bits)."""
     D = v*v+3*e
     exponent = (D.numerator.bit_length()-D.denominator.bit_length())//2
     unit = Q(2)**(exponent-bits-2)
     n = isqrt((D/unit**2) // 1)
     U = (n+1)*unit
-    t = e/(v+U)
+    # Halley preserves the upper bracket even for a vanishing radical.
+    W = U*(U*U+3*D)/(3*U*U+D)
+    t = e/(v+W)
     r = e-2*v*t-3*t*t
     assert 0 <= (U*U-D)*2**bits <= U*U
-    assert 0 <= r*2**bits <= e
+    assert 0 <= r*2**(3*bits) <= e
     return t, r
 
 
@@ -132,7 +134,8 @@ def _sample_peak(l, r, rate, depth):
             assert 0 < offset < 1-v
             gain = value(candidate)-value(probe)
             error = C*rnorm**2/(4*(v+2*offset))
-            assert error*2**bits*(2**bits-1) <= gain
+            precision = 1 << (3*bits)
+            assert error*precision*(precision-1) <= gain
             best = max(best, candidate, key=value)
             vertex_cap = min(vertex_cap, value(candidate)+error)
     upper = value(best)
@@ -362,7 +365,7 @@ if __name__ == "__main__":
                     l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
                 j = sign*move
                 assert v < j < 1 and lo == j*(E-(j-v)**2)
-                assert (hi-lo)*2**64*(2**64-1) <= lo-v*E
+                assert (hi-lo)*2**192*(2**192-1) <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
 

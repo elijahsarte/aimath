@@ -281,3 +281,39 @@ side is strictly negative. The Python check differentiates the
 original squared distances at all four offset corners and checks
 the derivative signs at each feasible radius boundary for positive
 scales. Lean covers the entire offset intervals.
+
+## Gain from reoptimizing at fixed offsets
+
+For the same 48-step contact s, the seven Lean theorems named
+`regret` followed by the left angle prove, for every feasible t,
+
+    V(t) ≤ V(s) + k · 9.10116 × 10⁻²⁰.
+
+The offsets x and y must be the same on both sides. This answers
+how much one could gain by learning the offsets and then changing
+the decision. The earlier 1.43 × 10⁻¹⁰ bound still serves to enclose
+the absolute value when the offsets are unknown. The new estimate
+also covers k = 0, when the affine price is optimized exactly.
+
+The common lemma `contactProfile` keeps the full distance dependence
+from the cancellation argument above. For E = 4G + 2⁻⁴⁷ and C = 9/10,
+
+    V(t) − V(s) ≤ kD(E − CD)
+                = k[E²/(4C) − C(D − E/(2C))²].
+
+Thus `contact_regret(i, scale)` can use kE²/(4C) separately for each
+segment. At unit scale these bounds range from about 7.886 × 10⁻²²
+on the first segment to 9.0804 × 10⁻²⁰ on the last. For a common
+rational certificate, `regretSquare` first replaces E by CR with
+R = 636/10¹² and then completes the square at R/2. This yields
+kCR²/4 exactly. No existence assumption about a rational optimizer
+is needed.
+
+For an independent check, `check_contact` evaluates half the true
+second derivative at both endpoints of [0,1] for each offset corner.
+It is affine in t and bounded above by −C before scaling. With
+g = V′(s), the gain for a step u is therefore at most gu − kCu².
+For k > 0 the script clips g/(2kC) to [l−s,r−s] and checks that
+even this quadratic maximum fits the segment budget. Clipping matters
+at a boundary where an outward derivative can be arbitrarily large.
+The checks use exact fractions. Lean handles all admissible offsets.

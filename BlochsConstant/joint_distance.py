@@ -155,6 +155,8 @@ def signed(i):
 
 WIDTH_LIMIT = Q(143, 10**12)
 CONTACT_RADIUS = Q(636, 10**12)
+REGRET_LIMIT = CURVATURE*(CONTACT_RADIUS/2)**2
+assert REGRET_LIMIT == Q(910116, 10**25)
 
 
 def gap_bound(i):
@@ -216,9 +218,21 @@ def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
     return lower, upper, s
 
 
+def contact_regret(i, scale=1):
+    """Maximum possible gain over the contact for any fixed admissible offsets."""
+    k = Q(scale)
+    if k < 0:
+        raise ValueError("need nonnegative scale")
+    error_slope = 4*gap_bound(i)+Q(1, 2**47)
+    return k*error_slope**2/(4*CURVATURE)
+
+
 def check_contact(i, l, r, A, B, k, s):
     """Bracket the true optimum by differentiating the squared distances."""
+    budget = contact_regret(i, k)
+    assert 0 <= budget <= k*REGRET_LIMIT
     if not k:
+        assert A+(B-A)*s == max(A+(B-A)*l, A+(B-A)*r)
         return
     (left, m), (right, n) = GRID[i:i+2]
     h = Q(right-left, 10**6)
@@ -229,6 +243,17 @@ def check_contact(i, l, r, A, B, k, s):
             def derivative(t):
                 u, v = h*t-x, h*(1-t)+y
                 return (m*u*(2*h*(1-t)-u)+n*v*(v-2*h*t))/scale
+
+            # Half the second derivative is affine. Bound it directly
+            # from the original squares, independently of the envelope.
+            for t in (0, 1):
+                u, v = h*t-x, h*(1-t)+y
+                half = (m*h*(h*(1-t)-2*u)+n*h*(h*t-2*v))/scale
+                assert half <= -CURVATURE
+            g = B-A+k*derivative(s)
+            step = min(r-s, max(l-s, g/(2*k*CURVATURE)))
+            gain = g*step-k*CURVATURE*step**2
+            assert 0 <= gain <= budget
 
             # The derivative discrepancy is affine, so endpoints suffice.
             for t in (0, 1):
@@ -246,7 +271,7 @@ def check_boxes(i):
     tol = Q(1, 10**13)
     for l, r in [(0, 1), (Q(1, 5), Q(2, 3)), (Q(3, 4), Q(3, 4))]:
         for A, B, k in [(1, -2, 1), (-2, 1, 1), (0, 1, 5), (2, 2, 0),
-                        (0, 0, 1), (-3, -2, 0)]:
+                        (0, 0, 1), (-3, -2, 0), (Q(1, 7), Q(1, 6), Q(3, 11))]:
             lo, hi, s = priced_box(i, l, r, A, B, k)
             check_contact(i, l, r, A, B, k, s)
             coeff = restricted(tuple(k*x for x in row), l, r, A, B)

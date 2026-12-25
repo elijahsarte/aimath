@@ -483,19 +483,19 @@ theorem defectChange (p q : Node) (x y s t D : Rat)
     have := Rat.mul_le_mul_of_nonneg_left hd.1 hG
     grind
 
-theorem sharpContact (p q : Node) (x y a b c d l r A B k t : Rat)
+theorem contactProfile (p q : Node) (x y a b c d l r A B k t : Rat)
     (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
-    (hk : 0 < k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
+    (hk : 0 ≤ k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
     (hh : 0 ≤ width p q) (hm : 0 ≤ p.weight / denom p q)
     (hn : 0 ≤ q.weight / denom p q)
     (he : ∀ z, upper p q z = power a b c d z)
-    (hc : -2 ≤ c ∧ -2 ≤ c+3*d) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10))
-    (hg : 4*gapBound p q + 1/2^47 < (9/10)*(636/10^12)) :
+    (hc : -2 ≤ c ∧ -2 ≤ c+3*d) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10)) :
     let g := fun z => B-A+k*slope b c d z
     let s := search 48 g l r
-    A+(B-A)*s+k*penalty p q x y s ≤ A+(B-A)*t+k*penalty p q x y t →
-      s-636/10^12 < t ∧ t < s+636/10^12 := by
-  intro g s hw
+    let D := max (s-t) (t-s)
+    A+(B-A)*t+k*penalty p q x y t + k*D*((9/10)*D-(4*gapBound p q+1/2^47)) ≤
+      A+(B-A)*s+k*penalty p q x y s := by
+  intro g s D
   have hk0 : 0 ≤ k := by grind
   have drop : ∀ u v, 0 ≤ u → v ≤ 1 → u ≤ v → g u-g v ≤ k*(4*(v-u)) := by
     intro u v h₁ h₂ h
@@ -511,7 +511,6 @@ theorem sharpContact (p q : Node) (x y a b c d l r A B k t : Rat)
   clear drop
   have hsu : 0 ≤ s ∧ s ≤ 1 := by grind
   have htu : 0 ≤ t ∧ t ≤ 1 := by grind
-  let D := max (s-t) (t-s)
   have hd : t-s ≤ D ∧ s-t ≤ D := by unfold D; grind
   have line : g s*(t-s) ≤ k*(1/2^47)*D := by
     have pos : 0 ≤ k*(1/2^47) := by grind
@@ -540,9 +539,56 @@ theorem sharpContact (p q : Node) (x y a b c d l r A B k t : Rat)
   dsimp only at tan
   unfold g at line
   have sq : D^2 = (t-s)^2 := by unfold D; grind
+  rw [← sq] at tan
+  grind
+
+theorem regretSquare (D E k : Rat) (hd : 0 ≤ D) (hk : 0 ≤ k)
+    (he : E < (9/10)*(636/10^12)) :
+    -(k*(910116/10^25)) ≤ k*D*((9/10)*D-E) := by
+  have := Rat.mul_le_mul_of_nonneg_left (Rat.le_of_lt he) (Rat.mul_nonneg hk hd)
+  have := Rat.mul_nonneg hk (diffSq D (318/10^12))
+  grind
+
+theorem contactRegret (p q : Node) (x y a b c d l r A B k t : Rat)
+    (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
+    (hk : 0 ≤ k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
+    (hh : 0 ≤ width p q) (hm : 0 ≤ p.weight / denom p q)
+    (hn : 0 ≤ q.weight / denom p q)
+    (he : ∀ z, upper p q z = power a b c d z)
+    (hc : -2 ≤ c ∧ -2 ≤ c+3*d) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10))
+    (hg : 4*gapBound p q + 1/2^47 < (9/10)*(636/10^12)) :
+    let g := fun z => B-A+k*slope b c d z
+    let s := search 48 g l r
+    A+(B-A)*t+k*penalty p q x y t ≤ A+(B-A)*s+k*penalty p q x y s+k*(910116/10^25) := by
+  intro g s
+  let D := max (s-t) (t-s)
+  have prof := contactProfile p q x y a b c d l r A B k t hx hy hk hl hr ht hh hm hn he hc hu
+  have h := regretSquare D _ k (by unfold D; grind) hk hg
+  have hp : A+(B-A)*t+k*penalty p q x y t + k*D*((9/10)*D-(4*gapBound p q+1/2^47)) ≤
+      A+(B-A)*s+k*penalty p q x y s := prof
+  grind
+
+theorem sharpContact (p q : Node) (x y a b c d l r A B k t : Rat)
+    (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
+    (hk : 0 < k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
+    (hh : 0 ≤ width p q) (hm : 0 ≤ p.weight / denom p q)
+    (hn : 0 ≤ q.weight / denom p q)
+    (he : ∀ z, upper p q z = power a b c d z)
+    (hc : -2 ≤ c ∧ -2 ≤ c+3*d) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10))
+    (hg : 4*gapBound p q + 1/2^47 < (9/10)*(636/10^12)) :
+    let g := fun z => B-A+k*slope b c d z
+    let s := search 48 g l r
+    A+(B-A)*s+k*penalty p q x y s ≤ A+(B-A)*t+k*penalty p q x y t →
+      s-636/10^12 < t ∧ t < s+636/10^12 := by
+  intro g s hw
+  have hk0 : 0 ≤ k := by grind
+  let D := max (s-t) (t-s)
+  have prof := contactProfile p q x y a b c d l r A B k t hx hy hk0 hl hr ht hh hm hn he hc hu
   have loss : k*D*((9/10)*D-(4*gapBound p q+1/2^47)) ≤ 0 := by
-    rw [← sq] at tan
+    have hp : A+(B-A)*t+k*penalty p q x y t + k*D*((9/10)*D-(4*gapBound p q+1/2^47)) ≤
+        A+(B-A)*s+k*penalty p q x y s := prof
     grind
+  have hd : t-s ≤ D ∧ s-t ≤ D := by unfold D; grind
   by_cases h : D < 636/10^12
   · grind
   · have := Rat.mul_pos (Rat.mul_pos hk (show 0 < D by grind))
@@ -666,6 +712,20 @@ theorem sharp76962 (x y : Rat)
       (width node76962 node80956) (-node76962.low) node80956.high (node76962.err^2) (node80956.err^2) z)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+theorem regret76962 (x y : Rat)
+    (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
+    (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node76962 node80956 z) l r
+    A+(B-A)*t+k*penalty node76962 node80956 x y t ≤
+      A+(B-A)*s+k*penalty node76962 node80956 x y s+k*(910116/10^25) := by
+  exact contactRegret node76962 node80956 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node76962.weight / denom node76962 node80956) (node80956.weight / denom node76962 node80956)
+      (width node76962 node80956) (-node76962.low) node80956.high (node76962.err^2) (node80956.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner76962 (x y : Rat)
     (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
     (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
@@ -774,6 +834,20 @@ theorem sharp80956 (x y : Rat)
     A+(B-A)*s+k*penalty node80956 node84949 x y s ≤ A+(B-A)*t+k*penalty node80956 node84949 x y t →
       s-636/10^12 < t ∧ t < s+636/10^12 := by
   exact sharpContact node80956 node84949 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node80956.weight / denom node80956 node84949) (node84949.weight / denom node80956 node84949)
+      (width node80956 node84949) (-node80956.low) node84949.high (node80956.err^2) (node84949.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+theorem regret80956 (x y : Rat)
+    (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
+    (hy : node84949.low ≤ y ∧ y ≤ node84949.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node80956 node84949 z) l r
+    A+(B-A)*t+k*penalty node80956 node84949 x y t ≤
+      A+(B-A)*s+k*penalty node80956 node84949 x y s+k*(910116/10^25) := by
+  exact contactRegret node80956 node84949 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (fun z => envelope (node80956.weight / denom node80956 node84949) (node84949.weight / denom node80956 node84949)
       (width node80956 node84949) (-node80956.low) node84949.high (node80956.err^2) (node84949.err^2) z)
@@ -892,6 +966,20 @@ theorem sharp84949 (x y : Rat)
       (width node84949 node88941) (-node84949.low) node88941.high (node84949.err^2) (node88941.err^2) z)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+theorem regret84949 (x y : Rat)
+    (hx : node84949.low ≤ x ∧ x ≤ node84949.high)
+    (hy : node88941.low ≤ y ∧ y ≤ node88941.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node84949 node88941 z) l r
+    A+(B-A)*t+k*penalty node84949 node88941 x y t ≤
+      A+(B-A)*s+k*penalty node84949 node88941 x y s+k*(910116/10^25) := by
+  exact contactRegret node84949 node88941 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node84949.weight / denom node84949 node88941) (node88941.weight / denom node84949 node88941)
+      (width node84949 node88941) (-node84949.low) node88941.high (node84949.err^2) (node88941.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem quadratic88941 (x y : Rat)
     (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
     (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
@@ -991,6 +1079,20 @@ theorem sharp88941 (x y : Rat)
     A+(B-A)*s+k*penalty node88941 node92933 x y s ≤ A+(B-A)*t+k*penalty node88941 node92933 x y t →
       s-636/10^12 < t ∧ t < s+636/10^12 := by
   exact sharpContact node88941 node92933 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node88941.weight / denom node88941 node92933) (node92933.weight / denom node88941 node92933)
+      (width node88941 node92933) (-node88941.low) node92933.high (node88941.err^2) (node92933.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+theorem regret88941 (x y : Rat)
+    (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
+    (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node88941 node92933 z) l r
+    A+(B-A)*t+k*penalty node88941 node92933 x y t ≤
+      A+(B-A)*s+k*penalty node88941 node92933 x y s+k*(910116/10^25) := by
+  exact contactRegret node88941 node92933 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (fun z => envelope (node88941.weight / denom node88941 node92933) (node92933.weight / denom node88941 node92933)
       (width node88941 node92933) (-node88941.low) node92933.high (node88941.err^2) (node92933.err^2) z)
@@ -1109,6 +1211,20 @@ theorem sharp92933 (x y : Rat)
       (width node92933 node96924) (-node92933.low) node96924.high (node92933.err^2) (node96924.err^2) z)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+theorem regret92933 (x y : Rat)
+    (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
+    (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node92933 node96924 z) l r
+    A+(B-A)*t+k*penalty node92933 node96924 x y t ≤
+      A+(B-A)*s+k*penalty node92933 node96924 x y s+k*(910116/10^25) := by
+  exact contactRegret node92933 node96924 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node92933.weight / denom node92933 node96924) (node96924.weight / denom node92933 node96924)
+      (width node92933 node96924) (-node92933.low) node96924.high (node92933.err^2) (node96924.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner92933 (x y : Rat)
     (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
     (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
@@ -1222,6 +1338,20 @@ theorem sharp96924 (x y : Rat)
       (width node96924 node100914) (-node96924.low) node100914.high (node96924.err^2) (node100914.err^2) z)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+theorem regret96924 (x y : Rat)
+    (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
+    (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node96924 node100914 z) l r
+    A+(B-A)*t+k*penalty node96924 node100914 x y t ≤
+      A+(B-A)*s+k*penalty node96924 node100914 x y s+k*(910116/10^25) := by
+  exact contactRegret node96924 node100914 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node96924.weight / denom node96924 node100914) (node100914.weight / denom node96924 node100914)
+      (width node96924 node100914) (-node96924.low) node100914.high (node96924.err^2) (node100914.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem belowWinner96924 (x y : Rat)
     (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
     (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
@@ -1330,6 +1460,20 @@ theorem sharp100914 (x y : Rat)
     A+(B-A)*s+k*penalty node100914 node104904 x y s ≤ A+(B-A)*t+k*penalty node100914 node104904 x y t →
       s-636/10^12 < t ∧ t < s+636/10^12 := by
   exact sharpContact node100914 node104904 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun z => envelope (node100914.weight / denom node100914 node104904) (node104904.weight / denom node100914 node104904)
+      (width node100914 node104904) (-node100914.low) node104904.high (node100914.err^2) (node104904.err^2) z)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+theorem regret100914 (x y : Rat)
+    (hx : node100914.low ≤ x ∧ x ≤ node100914.high)
+    (hy : node104904.low ≤ y ∧ y ≤ node104904.high)
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node100914 node104904 z) l r
+    A+(B-A)*t+k*penalty node100914 node104904 x y t ≤
+      A+(B-A)*s+k*penalty node100914 node104904 x y s+k*(910116/10^25) := by
+  exact contactRegret node100914 node104904 x y _ _ _ _ l r A B k t hx hy hk hl hr ht
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (fun z => envelope (node100914.weight / denom node100914 node104904) (node104904.weight / denom node100914 node104904)
       (width node100914 node104904) (-node100914.low) node104904.high (node100914.err^2) (node104904.err^2) z)

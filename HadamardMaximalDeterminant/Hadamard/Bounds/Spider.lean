@@ -243,10 +243,6 @@ theorem ray_signs (m : Int) (hm : 1 ≤ m) :
   rw [h7.2, h7.1] at a7
   omega
 
-end Hadamard.Spider.Thick
-
-namespace Hadamard.Spider.Thick
-
 def context (xs : List Int) := run (xs.map reduced)
 
 -- Keep the two lower bounds homogeneous in the product d.
@@ -451,5 +447,102 @@ theorem unbalanced_over_four (x y : Int) (hx : 0 ≤ x) (hy : 0 ≤ y) :
 
 theorem second_at_eight :
     pairScore (context [1,1]) 1 1 < 25 * score 1 1 3 := by decide +kernel
+
+def signed (xs : List Int) := 4*D (context xs) - N (context xs)
+
+theorem pair_front (i j : Int) (xs : List Int) :
+    signed (i::j::xs) = pairScore (context xs) i j := by
+  have e : context (i::j::xs) = merge (context xs) (merge (reduced i) (reduced j)) := by
+    rw [merge_comm (context xs), merge_assoc]
+    rfl
+  unfold signed pairScore
+  rw [e]
+
+-- n already processed feet are singletons. j carries their surplus.
+def loss (n : Nat) (j : Int) : List Int → Int
+  | [] => 0
+  | i::xs => (i-1)*(j-1)*(-slope (context (xs ++ List.replicate n 1))) +
+      loss (n+1) (j+i-1) xs
+
+def surplus (xs : List Int) := xs.sum - (xs.length : Int)
+
+theorem telescope (xs : List Int) (n : Nat) (j : Int) :
+    signed (j :: (xs ++ List.replicate n 1)) + loss n j xs =
+      signed ((j + surplus xs) :: List.replicate (n + xs.length) 1) := by
+  induction xs generalizing n j with
+  | nil => simp [loss, surplus]
+  | cons i xs ih =>
+    let ys := xs ++ List.replicate n (1:Int)
+    have step := transfer (context ys) j i (i-1)
+    rw [show j+(i-1) = j+i-1 by omega, show i-(i-1) = 1 by omega,
+      show i-j-(i-1) = -(j-1) by omega] at step
+    have perm : signed ((j+i-1)::1::ys) =
+        signed ((j+i-1)::(xs ++ List.replicate (n+1) 1)) := by
+      have p : (1::ys).Perm (xs ++ List.replicate (n+1) 1) := by
+        rw [List.replicate_succ]
+        exact List.perm_middle.symm
+      unfold signed context
+      rw [reorder ((p.cons (j+i-1)).map reduced)]
+    have recStep := ih (n+1) (j+i-1)
+    rw [← perm, pair_front] at recStep
+    rw [List.cons_append, pair_front, loss, List.length_cons,
+      show n + (xs.length+1) = n+1+xs.length by omega,
+      show j + surplus (i::xs) = j+i-1 + surplus xs by
+        simp [surplus]; omega]
+    change pairScore (context ys) j i + ((i-1)*(j-1)*(-slope (context ys)) + _) = _
+    grind
+
+def active (xs : List Int) := (xs.filter (fun m => 1 < m)).length
+
+theorem loss_sign (xs : List Int) (n : Nat) (j : Int)
+    (h : ∀ m ∈ xs, 1 ≤ m) (hj : 1 ≤ j) (hk : 4 ≤ n + xs.length) :
+    0 ≤ loss n j xs ∧ (loss n j xs = 0 ↔ active (j::xs) ≤ 1) := by
+  induction xs generalizing n j with
+  | nil => simp [loss, active, List.filter_cons]; split <;> simp
+  | cons i xs ih =>
+    have hi := h i (by simp)
+    have ht : ∀ m ∈ xs, 1 ≤ m := by grind
+    simp only [List.length_cons] at hk
+    obtain ⟨hp, he⟩ := ih (n+1) (j+i-1) ht (by omega) (by omega)
+    have hs := negative_slope (xs ++ List.replicate n 1)
+      (by simp [List.mem_append, List.mem_replicate]; grind)
+      (by simp; omega)
+    rw [loss]
+    simp only [active, List.filter_cons, decide_eq_true_eq] at he ⊢
+    by_cases a : i = 1
+    · subst i
+      simp at he hp ⊢
+      exact ⟨hp, he⟩
+    by_cases b : j = 1
+    · subst j
+      rw [show (1:Int)+i-1 = i by omega] at hp he ⊢
+      simp
+      exact ⟨hp, he⟩
+    have pos := Int.mul_pos (Int.mul_pos (show 0 < i-1 by omega)
+      (show 0 < j-1 by omega)) (show 0 < -slope (context (xs ++ List.replicate n 1)) by omega)
+    simp [show 1 < i by omega, show 1 < j by omega]
+    omega
+
+theorem global_ray (j : Int) (xs : List Int) (hj : 1 ≤ j)
+    (h : ∀ m ∈ xs, 1 ≤ m) (hk : 4 ≤ xs.length) :
+    signed (j::xs) ≤ ray (xs.length+1) (j+surplus xs) ∧
+    (signed (j::xs) = ray (xs.length+1) (j+surplus xs) ↔ active (j::xs) ≤ 1) := by
+  have ones (n : Nat) : context (List.replicate n 1) = singletons n := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [List.replicate_succ, singletons, ← ih, merge_comm]
+      rfl
+  have e := telescope xs 0 j
+  simp only [List.replicate_zero, List.append_nil, Nat.zero_add] at e
+  have eq (m : Int) : signed (m :: List.replicate xs.length 1) = ray (xs.length+1) m := by
+    have len : xs.length = (xs.length-1)+1 := by omega
+    conv => lhs; arg 1; arg 2; rw [len, List.replicate_succ]
+    rw [pair_front, ones, ray, show xs.length+1-2 = xs.length-1 by omega]
+    unfold pairScore
+    rw [merge_comm (reduced m)]
+  rw [eq] at e
+  obtain ⟨hp, he⟩ := loss_sign xs 0 j h hj (by omega)
+  omega
 
 end Hadamard.Spider.Thick

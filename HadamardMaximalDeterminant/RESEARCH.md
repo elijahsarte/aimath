@@ -2370,6 +2370,31 @@ classification and matrix feasibility arguments. The Python audit
 checks both strict gaps around second place through order 32 and
 reevaluates the second score against the four-leg bound through 500.
 
+## Exact concentration loss for five or more legs
+
+Let F be the signed reduced thick score with singleton bodies and clique
+feet. Write X = sum(m_i - 1). For any ordering of k >= 5 positive feet,
+start with carrier j = m_1. At step i replace (j,m_i) by (j+m_i-1,1).
+The context C_i consists of i-2 singletons and the untouched suffix.
+The transfer identity telescopes to
+
+    ray(k,1+X) - F(m) = sum_i (j_before_i-1)(m_i-1)(-slope(C_i)).
+
+Each context has k-2 >= 3 entries, so every weight is strictly positive.
+The first time a second nonsingleton appears, both factors are positive.
+Thus the unique maximizing multiset has all surplus on one foot, even
+when the best signed score is negative. Clipping at zero can lose this
+uniqueness. For exactly two nonsingletons with excesses u,v the loss is
+precisely -uv times the slope of k-2 singletons.
+
+Spider.lean proves the identity, sign and equality criterion in telescope,
+loss_sign and global_ray. The proof allows any number of already processed
+singletons and uses permutation invariance to move each new singleton to
+the end. It does not require feasibility along the path. The separate
+matrix feasibility argument remains on paper. In thick_exchange.py,
+verify_loss compares three orderings against full signed matrix values
+for 525 partitions with k from 5 through 12 and X from 0 through 8.
+
 ## Local checks
 
     python -B tests/thick_exchange.py

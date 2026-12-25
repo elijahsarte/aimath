@@ -4,6 +4,12 @@ from functools import cache
 from spiders import direct
 
 
+def insert(d, e, r, t, w, m):
+    a, b = 25+4*m, 5+m
+    return (d*a, e*a+d*b, r*a+5*d*m, t*a+d*m,
+            w*a+d*m+5*e*m+r*b-2*t*m)
+
+
 def evaluate(parts):
     """Return the positive score or zero. Test B by foot/body insertion."""
     d, e, r, t, w = 1, 0, 0, 0, 0
@@ -11,9 +17,7 @@ def evaluate(parts):
     for m in parts:
         if det*(5+m) <= e*m:
             return 0
-        a, b = 25+4*m, 5+m
-        d, e, r, t, w = (d*a, e*a+d*b, r*a+5*d*m, t*a+d*m,
-                         w*a+d*m+5*e*m+r*b-2*t*m)
+        d, e, r, t, w = insert(d, e, r, t, w, m)
         det = d+e+2*t-w
         if det <= 0:
             return 0
@@ -28,15 +32,19 @@ def candidates(total, k):
         yield (1,)*(k-active)+(1+q,)*(active-r)+(2+q,)*r
 
 
+def signed_direct(parts):
+    """Remove the clique factor without clipping negative scores."""
+    d, e = direct([((1,), (m,)) for m in parts], thick=True)
+    value, remainder = divmod(4*d-e, 5**(sum(parts)-len(parts)))
+    assert remainder == 0
+    return value
+
+
 @cache
 def ray_coefficients(k):
     """Interpolate the signed reduced score from two full matrices."""
     def sample(m):
-        feet = (1,)*(k-1)+(m,)
-        d, e = direct([((1,), (size,)) for size in feet], thick=True)
-        value, remainder = divmod(4*d-e, 5**(m-1))
-        assert remainder == 0
-        return value
+        return signed_direct((1,)*(k-1)+(m,))
 
     base = sample(1)
     return base, sample(2)-base
@@ -104,7 +112,38 @@ def verify_ranking():
             previous = value
 
 
+def concentration_loss(parts):
+    """Accumulate exact signed-score gains as the first foot absorbs excess."""
+    j, *tail = parts
+    loss = 0
+    for n, i in enumerate(tail):
+        if i > 1 and j > 1:
+            d, e, r, t, w = 1, 0, 0, 0, 0
+            for m in tail[n+1:] + [1]*n:
+                d, e, r, t, w = insert(d, e, r, t, w, m)
+            cost = 72*e+40*r+48*w-48*d-144*t
+            assert cost > 0
+            loss += (i-1)*(j-1)*cost
+        j += i-1
+    return loss
+
+
+def verify_loss():
+    checks = 0
+    for k in range(5, 13):
+        base, slope = ray_coefficients(k)
+        for extra in range(9):
+            for p in partitions(k+extra, k):
+                gap = base+extra*slope-signed_direct(p)
+                assert (gap == 0) == (p[-2] == 1)
+                for order in (p, p[::-1], p[::2]+p[1::2]):
+                    assert concentration_loss(order) == gap, order
+                checks += 1
+    print("signed matrix comparisons", checks)
+
+
 def verify():
+    verify_loss()
     verify_ranking()
     checked = 0
     last = {}

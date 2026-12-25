@@ -75,6 +75,11 @@ def audit(p, t, score, *, capture=None):
     g = [[23 if i == j else 3 if a == b or
           (min(a, b) >= len(t) and abs(a-b) == 1) else -1
           for j, b in enumerate(labels)] for i, a in enumerate(labels)]
+    return audit_blocks(g, sizes, t, score, capture=capture)
+
+
+def audit_blocks(g, sizes, t, score, *, capture=None):
+    labels = [i for i, m in enumerate(sizes) for _ in range(m)]
     det = determinant(g)
     assert det == score << 44
     rows = list(profiles(g, sizes, len(t), det))

@@ -943,6 +943,47 @@ locates the bound in the half-open interval (need-1, need]. As with
 the integer costs, these conclusions use only two projected moments.
 
 
+## Double stars of cliques
+
+At zero penalty, exclude a component formed from two adjacent hub
+cliques of sizes k,l, each joined completely to its own nonempty
+family of disjoint leaf cliques. Allow arbitrary disjoint clique
+components elsewhere. With just one leaf per side this is a four-block
+path, already covered. Together with stars and paths this covers a
+single tree of cliques of diameter at most three with clique tails.
+
+For B = 6I + K, let a be the determinant of the left leaf blocks and
+b their adjugate sum. Write c,d for the analogous right quantities.
+Eliminating leaves leaves a diagonal 5 on hub contrasts. In the
+orthonormal basis of constant hub vectors the remaining matrix is
+
+    [ h/a       sqrt(kl) ]     h = 5a + k(a-b)
+    [ sqrt(kl)  j/c      ]     j = 5c + l(c-d).
+
+Thus positivity requires h,j and M = hj - klac positive. The component
+determinant is F M with F = 5^(k+l-2). The all-ones right hand side
+reduces to (sqrt(k)(1-b/a), sqrt(l)(1-d/c)). Add b/a + d/c to its
+inverse quadratic form to get W/M, where
+
+    W = (5b+k(a-b))j + (5d+l(c-d))h - kl(bc+da+2(a-b)(c-d)).
+
+For tail determinant r and adjugate sum s the determinant lemma gives
+det G / 4^22 = F ((4M-W)r-Ms). DoubleStar.schur and DoubleStar.score
+verify the cleared polynomial identity and cancellation after the
+two-dimensional reduction.
+
+tests/double_star.py orders sides by total size and breaks ties by
+hub size and leaf partition. Every split occurs once up to swapping
+sides. Of 1,569,201 positive shifted cases, 69,298 beat the squared
+record and 45 of these are squares. For all 45 the shared path audit
+recomputes the full Gram determinant. It finds 11 empty column supports,
+30 impossible individual moment intervals and four inconsistent systems
+modulo 101. Python verifies the row combinations on the original
+equations. DoubleStar.obstruction proves the resulting contradiction
+for an arbitrary list of columns. The enumeration, matrix reduction
+and individual certificates remain outside Lean.
+
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -957,6 +998,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Sunflower.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Boundary.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/DoubleStar.lean
+    python -B tests/double_star.py
     python -B tests/boundary.py
     python -B tests/path_blocks.py
     python -B tests/forest.py

@@ -229,3 +229,118 @@ theorem forward_dominates {layers finalRows : Rows} {source t u : Nat}
   exact ⟨n, hn, by omega⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-! Order rows from the target outwards, with an implicit singleton
+source beyond the last row. The target starts empty. -/
+def flow : Rows → Nat → Nat
+  | [], source => source / 2
+  | x :: r, source => capacity x (flow r source)
+
+def stock : Rows → Nat → Nat
+  | [], source => source
+  | x :: r, source => x.sum + stock r source
+
+def extremal : List Nat → Nat → Nat
+  | [], k => 2 * k + 1
+  | w :: ws, k => max (w + extremal ws k) (extremal ws (2 * k + 1))
+
+theorem growth (ws : List Nat) {a b : Nat} (h : a ≤ b) :
+    extremal ws a + 2 * (b - a) ≤ extremal ws b := by
+  induction ws generalizing a b with
+  | nil => simp only [extremal]; omega
+  | cons w ws ih =>
+    have p := ih h
+    have q := ih (a := 2*a+1) (b := 2*b+1) (by omega)
+    simp only [extremal]
+    omega
+
+theorem stock_bound (r : Rows) (source k : Nat) (h : flow r source ≤ k) :
+    stock r source ≤ extremal (r.map List.length) k := by
+  induction r generalizing k with
+  | nil => simp only [flow, stock, List.map_nil, extremal] at *; omega
+  | cons x r ih =>
+    have stats : x.sum = 2 * pairs x + odds x ∧ odds x ≤ x.length := by
+      clear h
+      induction x <;> simp only [List.sum_cons, List.sum_nil, List.length_cons,
+        List.length_nil, pairs, odds] <;> omega
+    simp only [flow, capacity] at h
+    simp only [stock, List.map_cons, extremal]
+    specialize ih _ (Nat.le_refl _)
+    by_cases enough : flow r source ≤ odds x
+    · have p := growth (r.map List.length) (a := flow r source) (b := k) (by omega)
+      omega
+    · have p := growth (r.map List.length) (a := flow r source)
+        (b := 2*k+1) (by omega)
+      omega
+
+theorem stock_sharp (ws : List Nat) (k : Nat) :
+    ∃ r source, r.map List.length = ws ∧ flow r source = k ∧
+      stock r source = extremal ws k := by
+  induction ws generalizing k with
+  | nil => exact ⟨[], 2*k+1, rfl, by simp only [flow]; omega, rfl⟩
+  | cons w ws ih =>
+    rw [extremal]
+    rcases Nat.le_total (extremal ws (2*k+1)) (w + extremal ws k) with h | h
+    · rw [Nat.max_eq_left h]
+      obtain ⟨r,s,l,f,t⟩ := ih k
+      have ones : (List.replicate w 1).sum = w ∧ pairs (List.replicate w 1) = 0 ∧
+          odds (List.replicate w 1) = w := by
+        clear h; induction w <;> simp only [List.replicate_succ, List.replicate_zero,
+          List.sum_cons, List.sum_nil, pairs, odds] <;> first | decide | omega
+      -- All singles preserve k arrivals only when w ≥ k.
+      have g := growth ws (a := k) (b := 2*k+1) (by omega)
+      refine ⟨List.replicate w 1 :: r,s,by simp [l], ?_, ?_⟩
+      · simp only [flow, f, capacity]; omega
+      · simp only [stock, t]; omega
+    · rw [Nat.max_eq_right h]
+      obtain ⟨r,s,l,f,t⟩ := ih (2*k+1)
+      have zeros : (List.replicate w 0).sum = 0 ∧ pairs (List.replicate w 0) = 0 ∧
+          odds (List.replicate w 0) = 0 := by
+        clear h; induction w <;> simp only [List.replicate_succ, List.replicate_zero,
+          List.sum_cons, List.sum_nil, pairs, odds] <;> first | decide | omega
+      refine ⟨List.replicate w 0 :: r,s,by simp [l], ?_, ?_⟩
+      · simp only [flow, f, capacity]; omega
+      · simp only [stock, t]; omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+theorem flow_threshold (r : Rows) (source goal : Nat) :
+    goal ≤ flow r source ↔ required r.reverse goal ≤ source / 2 := by
+  have append (l : Rows) (x : List Nat) (n : Nat) :
+      required (l ++ [x]) n = required l (need x n) := by
+    induction l <;> simp_all [required]
+  induction r generalizing goal with
+  | nil => simp [flow, required]
+  | cons x r ih =>
+    rw [flow, inverse, List.reverse_cons, append]
+    exact ih (need x goal)
+
+theorem quota_guarantee {r : Rows} (valid : [] ∉ r) (source target k : Nat)
+    (large : extremal (r.map List.length) k < stock r source + target) :
+    ∃ n, Through r.reverse (source / 2) n ∧ k < target + n := by
+  have enough : k + 1 - target ≤ flow r source := by
+    apply Classical.byContradiction; intro fail
+    have p := stock_bound r source (k - target) (by omega)
+    have q := growth (r.map List.length) (a := k - target) (b := k) (by omega)
+    omega
+  obtain ⟨n,t,h⟩ := (exact_threshold r.reverse (by simpa using valid) _ _).mpr
+    ((flow_threshold r source _).mp enough)
+  exact ⟨n,t,by omega⟩
+
+theorem quota_obstruction (ws : List Nat) (k : Nat) :
+    ∃ r source, r.map List.length = ws ∧ stock r source = extremal ws k ∧
+      ∀ finalRows u, Play ([source] :: (r.reverse ++ [[0]]))
+        (finalRows ++ [[u]]) → u ≤ k := by
+  obtain ⟨r,s,l,f,t⟩ := stock_sharp ws k
+  refine ⟨r,s,l,t,?_⟩
+  intro finalRows u h
+  have b := necessary (layers := [s] :: r.reverse) (b := 0) h
+  rw [required, ← inverse] at b
+  simp only [Nat.sub_zero, capacity, pairs, Nat.zero_add, Nat.add_zero, Nat.zero_min] at b
+  exact f ▸ (flow_threshold r s u).mpr b
+
+end Pebbling.Layer

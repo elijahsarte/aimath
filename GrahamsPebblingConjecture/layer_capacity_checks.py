@@ -108,6 +108,53 @@ def check_cliques():
     print(f"{cases} clique configurations and forward witnesses passed")
 
 
+def rooted_number(widths, quota):
+    """Least total guaranteeing quota at the singleton target."""
+    if quota < 1 or any(w < 1 for w in widths):
+        raise ValueError("positive quota and widths required")
+    best = prefix = 0
+    for remaining, width in enumerate(sorted(widths, reverse=True)):
+        best = max(best, prefix + (quota << (len(widths) + 1 - remaining)))
+        prefix += width
+    return max(best, prefix + 2 * quota)
+
+
+def check_extremal():
+    @cache
+    def bound(widths, k):
+        if not widths:
+            return 2 * k + 1
+        tail = widths[:-1]
+        return max(widths[-1] + bound(tail, k), bound(tail, 2 * k + 1))
+
+    for depth in range(6):
+        for widths in product((1, 3, 8, 19), repeat=depth):
+            for quota in (1, 2, 5):
+                assert rooted_number(widths, quota) == bound(widths, quota - 1) + 1
+
+    def compositions(total, count):
+        if count == 1:
+            yield (total,)
+            return
+        for head in range(total + 1):
+            for tail in compositions(total - head, count - 1):
+                yield (head, *tail)
+
+    cases = 0
+    for widths, quota in [((), 3), ((5,), 1), ((2,), 2), ((1, 2), 1), ((2, 1), 1)]:
+        best = oracle(widths, reverse=True, cliques=True)
+        threshold = rooted_number(widths, quota)
+        for total in (threshold - 1, threshold):
+            minimum = quota
+            for state in compositions(total, sum(widths) + 2):
+                minimum = min(minimum, best(state))
+                cases += 1
+            assert minimum == quota - (total < threshold), (widths, quota, total)
+        best.cache_clear()
+    print(f"{cases} boundary configurations and 4095 recurrence checks passed")
+
+
 if __name__ == "__main__":
     check()
     check_cliques()
+    check_extremal()

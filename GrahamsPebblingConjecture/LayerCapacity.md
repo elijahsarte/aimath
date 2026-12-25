@@ -82,3 +82,58 @@ at 0, put two pebbles at -2 and one at 1. Completion predicts one
 delivery, but the only legal move leaves singles at -1 and 1. Thus a
 product proof using these rows still has to control which arrivals
 can reach which odd piles.
+
+## Exact rooted quota for a complete chain
+
+Take singleton endpoints, d nonempty intermediate rows and quota q ≥ 1
+at the target. Let W_j be the sum of the j largest intermediate widths,
+with W_0 = 0. The least total guaranteeing q pebbles is
+
+    max over 0 ≤ j ≤ d of  W_j + q * 2^(d+1-j).
+
+In particular the order of widths has no effect on this worst case,
+although it matters for individual configurations. For widths 9 and 1
+the three candidates for one pebble are 8, 13 and 12. A failing stock
+puts three on the source, one on each vertex of the wide row and zero
+elsewhere. For quota three the maximum shifts to 24.
+
+### Recurrence proved in Lean
+
+Read intermediate rows from the target outward in flow and extremal.
+Let F(k) denote the largest stock with empty target and output at most k.
+A bare source allows 2k+1. Adding a width w next to the target gives
+
+    F_new(k) = max(w + F(k), F(2k+1)).
+
+Induction gives F(b) ≥ F(a) + 2(b-a) for b ≥ a. Suppose the old
+chain emits b and the new row has p pairs and o odd piles. If b ≤ o,
+then p+b ≤ k, so row stock is at most w+2(k-b). Growth absorbs the
+second term. If b > o, then 2p+o+b ≤ 2k+1, so growth up to 2k+1
+absorbs the entire row. For equality the second branch uses an empty
+row. When the first branch wins, growth forces w ≥ 2(k+1), so a row
+of singles transmits all k arrivals.
+
+quota_guarantee uses growth again to include initial target stock and
+produces a Through allocation. quota_obstruction rules out every Play
+above k for a matching witness. These results formalize the recurrence.
+For the displayed closed form, expand the recurrence with k=q-1.
+Each first branch contributes its width and each second branch doubles
+the current quota. For j first branches the source term is therefore
+q * 2^(d+1-j) - 1. Choosing the j largest widths and adding one for
+the guarantee proves the formula used by rooted_number in Python.
+
+### Product lower bound
+
+For a product root with a unique farthest vertex, the distance completion
+has precisely these endpoints. Its failing witness also fails in the
+original product. Obtain widths by convolving the two factor distance
+counts and dropping both endpoints. For instance, take two copies of
+the graph with singleton ends and five common middle neighbors, rooted
+at an end. The product counts are (1,10,27,10,1). For quota one the
+candidates are 16, 35, 41 and 49. Thus the rooted number is at least
+49, equal to the vertex count as a lower bound. Completion alone gives
+no corresponding upper bound for Graham's conjecture.
+
+The Python suite compares the sorted formula with the recurrence on
+4,095 inputs and enumerates all configurations at both boundary totals
+for five small cases using the unrestricted move oracle.

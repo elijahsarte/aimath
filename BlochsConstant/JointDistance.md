@@ -678,3 +678,53 @@ coefficient. The real continuity argument and the numerical bisection
 are external. Python uses exact fractions, with final bracket widths
 at most (high−low)/2^bits, and cross-checks slopes by differentiating
 the original cubic via four samples.
+
+## One contact chosen before learning the offsets
+
+Let F range over priced and scaled objectives with independent offsets
+in the rectangle. For a fixed box I the minimax loss is
+
+    E = inf_{s in I} sup_F [max_{t in I} F(t) - F(s)].
+
+On segment 84949 with unit scale, zero price and the full unit box,
+exact rational comparisons give
+
+    2.5583642107 × 10⁻³⁰ < E < 2.5583642110 × 10⁻³⁰.
+
+Run `python -B common_contact.py` for all seven segments. The columns
+give the left angle, trial contact, lower and upper bounds, and gap
+divided by the upper bound. Only the display uses floating point.
+Use the returned fraction for the contact since rounding it to a
+machine float can change the loss appreciably at this scale.
+
+Take [L,R] from the outer ends of optimizer_hull. Every maximum
+can be tested inside this smaller interval. If c,d are the quadratic
+and cubic coefficients from envelope(i, False), then
+
+    C = -k max(c+3dL, c+3dR)
+
+bounds -F''/2 from below there. Indeed c is largest at the largest
+left and smallest right offset, while d is offset independent.
+At s let a,b be the attained minimum and maximum priced slopes.
+With H(g,w) the maximum of gu-Cu² on [0,w], the two loss caps are
+
+    H(-a,s-L) and H(b,R-s).
+
+Taylor's formula gives these bounds for every F. The first cap
+increases weakly and the second decreases weakly by slope monotonicity
+and interval inclusion. Bisect their crossing to select s. The larger
+cap works at any trial point, even when bisection stops early.
+
+For the converse, evaluate each slope witness at s and at its own
+quadratic trial point, clipping the step to the available width.
+Take the smaller of the two actual gains, allowing a zero step.
+If this is positive, a < 0 < b. Every proposed common contact to
+the right of s has value at most F(s) for the minimum-slope witness
+by concavity on the original box. The left side uses the maximum-slope
+witness. Thus the smaller gain obstructs every common contact,
+including those outside [L,R]. A zero lower bound holds trivially.
+
+Lean proves the clipped quadratic comparison, directional upper bound
+and two-witness obstruction in clippedGain, commonContactUpper and
+commonContactLower. The hull construction, numerical instantiations
+and real-variable argument remain external.

@@ -89,10 +89,15 @@ if __name__ == "__main__":
             assert totals == brute(*args), args
             cases += 1
     print(f"Matched all feasible total pairs in {cases} labelled searches.")
-    for j in range(8, 21):
-        for w in range(4, j-3):
-            b = j-w
-            old, new = cap(j, w, b), additive_cap(j, w, b)
-            if new < old:
-                print(j, w, b, old, new)
-                break
+    for m in range(7, 51):
+        assert cap(2*m, m, m) >= 3
+        assert additive_cap(2*m, m, m) == 2
+        assert any(x == 3*m-4 and lo <= x <= hi
+                   for x, lo, hi in intervals(2*m, 2, m, m))
+    print("Verified the sharp cap and construction for 7 <= m <= 50.")
+
+    # Constant rational assignment 32/7 on both sides.
+    assert all(7*l <= 32*(a+d) <= 7*u
+               for a, d, l, u in rows(25, 5, 7, 7))
+    assert additive_cap(25, 7, 7) == 4
+    print("Verified fractional feasibility and integer failure at C = 5.")

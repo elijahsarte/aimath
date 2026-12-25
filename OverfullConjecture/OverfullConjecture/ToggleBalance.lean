@@ -75,6 +75,84 @@ theorem project (xs ys : List Int) (L U ceilL floorU : Int)
     omega)
   omega
 
+/-- The two pure rows and the row with the largest three inside entries
+    and all outside entries exclude every C at least three. -/
+theorem balancedCap (rest top : List Int) (m C outside : Int)
+    (hm : 7 ≤ m) (size : (rest.length : Int) = m-3) (triple : top.length = 3)
+    (ord : ∀ x ∈ rest, ∀ y ∈ top, x ≤ y)
+    (insideLower : (m-2)*C+m ≤ rest.sum + top.sum)
+    (outsideLower : (m-2)*C+m ≤ outside)
+    (mixed : top.sum + outside ≤ 4*m-2*C+9) : C ≤ 2 := by
+  apply Classical.byContradiction
+  intro bad
+  have prod := Int.mul_le_mul_of_nonneg_left (by omega : 3 ≤ C)
+    (by omega : 0 ≤ m-2)
+  have h := (project rest top rest.sum 9 0 3 ord (by omega) (by omega)
+    (by rw [size]; omega) (by rw [triple]; decide)).2
+  rw [size] at h
+  omega
+
+/-- A balanced block with four twos and m-4 threes on each side.
+    Here x,y count selected twos. -/
+theorem attainTwo (m a d x y : Int) (hm : 7 ≤ m)
+    (ha : 0 ≤ a) (hd : 0 ≤ d) (hw : a ≤ m) (hb : d ≤ m)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (xu : x ≤ 4) (yu : y ≤ 4)
+    (xa : x ≤ a) (yd : y ≤ d) :
+    let D := 3*(a+d)-x-y
+    2*(a+d-2)+a+d-2*a*d ≤ D ∧
+    D ≤ 2*(a+d)+4*m-2 ∧ D ≤ 4*m-2*(a-1)+a*a := by
+  rw [Int.mul_assoc 2 a d]
+  have cross : x+y ≤ 4+2*(a*d) := by
+    by_cases h : a = 0
+    · simp [h]; omega
+    have := Int.mul_le_mul_of_nonneg_right (by omega : 1 ≤ a) hd
+    omega
+  have gap : 0 ≤ (a-2)*(a-3) := by
+    by_cases h : a ≤ 2
+    · exact Int.mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+    exact Int.mul_nonneg (by omega) (by omega)
+  have eq : (a-2)*(a-3) = a*a-5*a+6 := by grind
+  dsimp
+  omega
+
 end ToggleBalance
 #print axioms ToggleBalance.compress
 
+/-- Independent scalar comparisons still admit three. -/
+theorem ToggleBalance.scalarThree (m a d : Int) (hm : 7 ≤ m)
+    (ha : 0 ≤ a) (hd : 0 ≤ d) (hw : a ≤ m) (hb : d ≤ m) :
+    let L := 3*(a+d-2)+a+d-2*a*d
+    L ≤ 2*(a+d)+4*m-2 ∧ L ≤ 4*m-3*(a-1)+a*a := by
+  have prod := Int.mul_nonneg ha hd
+  have sq := Int.mul_nonneg ha ha
+  have bound : 7*a+4*d ≤ 4*m+a*a+2*(a*d)+9 := by
+    by_cases small : d ≤ 3
+    · have gap : 0 ≤ (a-3)*(a-4) := by
+        by_cases h : a ≤ 3
+        · exact Int.mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+        exact Int.mul_nonneg (by omega) (by omega)
+      have eq : (a-3)*(a-4) = a*a-7*a+12 := by grind
+      omega
+    have := Int.mul_le_mul_of_nonneg_left (by omega : 4 ≤ d) ha
+    omega
+  dsimp
+  rw [Int.mul_assoc 2 a d]
+  omega
+
+#print axioms ToggleBalance.balancedCap
+#print axioms ToggleBalance.attainTwo
+#print axioms ToggleBalance.scalarThree
+
+/-- j = 25, C = 5, seven toggles per block. -/
+theorem ToggleBalance.integerGap (rest top : List Int) (outside : Int)
+    (size : rest.length = 3) (four : top.length = 4)
+    (ord : ∀ x ∈ rest, ∀ y ∈ top, x ≤ y)
+    (insideLower : 32 ≤ rest.sum + top.sum)
+    (outsideLower : 32 ≤ outside)
+    (mixed : top.sum + outside ≤ 51) : False := by
+  have h := (project rest top rest.sum 19 0 4 ord (by omega) (by omega)
+    (by rw [size]; simp; omega) (by rw [four]; decide)).2
+  rw [size] at h
+  omega
+
+#print axioms ToggleBalance.integerGap

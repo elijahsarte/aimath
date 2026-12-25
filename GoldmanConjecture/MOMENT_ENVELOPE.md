@@ -96,3 +96,65 @@ ordered rings in cubic_identity and cubic_bounds. The fan construction
 and ratio corollary are proved here. The Python check additionally
 verifies both sparse witnesses, uniqueness at equality, adjusted
 moments, and rejection of infeasible second moments.
+
+## Fourth moment and two adjustments
+
+Fix feasible M,S,T,R and put F4 = sum w_j x_j^4. For p <= 4 the
+Vandermonde system already determines all weights. For p >= 4 the
+following search gives sharp bounds, including on boundary data.
+
+* For the minimum try all pairs of disjoint adjacent pairs of nodes.
+* For the maximum try both endpoints and an adjacent pair of interior nodes.
+
+For each candidate and each of its nodes x, call the other three a,b,c.
+The required mass at x is
+
+    [R - (a+b+c)T + (ab+ac+bc)S - abcM] / [(x-a)(x-b)(x-c)].
+
+This evaluates the moment functional on a cubic Lagrange basis, so all
+four input moments match automatically. Accept the first candidate with
+nonnegative masses. To certify it, let Q be the monic quartic with the
+four candidate roots. On the grid Q >= 0 for the minimum and Q <= 0 for
+the maximum. Since x^4 - Q has degree at most three, the difference
+between any feasible F4 and the candidate value is exactly sum w_j Q(x_j).
+Equality forces support on the roots, hence uniqueness by interpolation.
+Mixtures of the two witnesses fill the interval.
+
+### Why the search always succeeds
+
+For p >= 5 and M > 0 normalize by M. The feasible normalized vectors
+are the convex hull of (x,x^2,x^3,x^4) on the grid. Any five vertices
+are affinely independent by Vandermonde, so this hull has dimension
+four and every facet contains exactly four vertices. Intersect it with
+the vertical line fixing the first three coordinates. At the lower end
+at least one incident facet blocks downward motion, since all inactive
+inequalities have slack and there are finitely many. This works even
+for a singleton intersection. Similarly a facet blocks upward motion
+at the upper end. Divide the facet equation by its fourth-coordinate
+coefficient to obtain a monic quartic on the curve. Its roots are the
+four facet nodes, and its sign is respectively nonnegative or nonpositive
+on all nodes. In increasing root order the two negative intervals must
+be empty of grid nodes for the lower facet. For the upper facet both
+exterior intervals and the middle interval must be empty. These are
+precisely the two candidate lists. Each endpoint lies in its facet's
+simplex, so the recovered masses are nonnegative. Zero mass is trivial.
+
+### Consequence for the ratio gap
+
+With N,P > p^2 multiply weights by (N-x)(P-x). The resulting moments are
+
+    A = NP M - (N+P) S + T
+    B = NP S - (N+P) T + R
+    C = NP T - (N+P) R + F4.
+
+Thus the determinant AC-B^2 has interval width A times the fourth
+moment width. For M > 0 a further adjustment by H-x with H > p^2
+gives gap (AC-B^2)/(A(HA-B)), with fixed positive denominator.
+Its sharp endpoints follow by inserting the two computed values of F4.
+
+Lean proves the expansion and signs in quartic_identity and
+quartic_bounds and the formula for C in twice_adjusted. The facet
+existence argument above is on paper. Running python moment_envelope.py
+checks both reconstructions, equality cases and double adjustments on
+all 3279 test vectors, plus infeasible inputs on either side of the
+unique third moment for unit masses at 1 and 4.

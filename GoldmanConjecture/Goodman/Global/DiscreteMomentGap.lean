@@ -81,17 +81,17 @@ theorem cubic_identity (xs : List (R × R)) (e a b : R) :
     unfold residual
     grind
 
+private theorem quad (x u v : R) (hu : u ≤ v) (hx : x ≤ u ∨ v ≤ x) :
+      0 ≤ (x-u)*(x-v) := by
+    cases hx
+    · exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos (by grind) (by grind)
+    · exact OrderedRing.mul_nonneg (by grind) (by grind)
 /-- Both facet inequalities, allowing different empty gaps at the two ends. -/
 theorem cubic_bounds (xs : List (R × R)) (l h a b c d : R)
     (hab : a ≤ b) (hcd : c ≤ d)
     (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ l ≤ z.1 ∧ z.1 ≤ h ∧
       (z.1 ≤ a ∨ b ≤ z.1) ∧ (z.1 ≤ c ∨ d ≤ z.1)) :
     0 ≤ moment (residual l a b) xs ∧ moment (residual h c d) xs ≤ 0 := by
-  have quad (x u v : R) (hu : u ≤ v) (hx : x ≤ u ∨ v ≤ x) :
-      0 ≤ (x-u)*(x-v) := by
-    cases hx
-    · exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos (by grind) (by grind)
-    · exact OrderedRing.mul_nonneg (by grind) (by grind)
   induction xs with
   | nil => simp [moment]
   | cons z xs ih =>
@@ -106,5 +106,58 @@ theorem cubic_bounds (xs : List (R × R)) (l h a b c d : R)
     simp only [moment]
     unfold residual at low high ⊢
     constructor <;> grind
+
+/-- The two empty gaps give a lower certificate. Replacing one gap by
+the enclosing interval gives an upper certificate. -/
+def quartic (a b c d x : R) := ((x-a)*(x-b))*((x-c)*(x-d))
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem quartic_identity (xs : List (R × R)) (a b c d : R) :
+    moment (quartic a b c d) xs =
+      moment (fun x => x*x*x*x) xs - (a+b+c+d)*moment (fun x => x*x*x) xs +
+      (a*b+(a+b)*(c+d)+c*d)*moment (fun x => x*x) xs -
+      (a*b*(c+d)+(a+b)*c*d)*moment id xs +
+      a*b*c*d*moment (fun _ => 1) xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, id_eq, ih]
+    unfold quartic
+    grind
+
+theorem quartic_bounds (xs : List (R × R)) (l h a b c d u v : R)
+    (hab : a ≤ b) (hcd : c ≤ d) (huv : u ≤ v)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ l ≤ z.1 ∧ z.1 ≤ h ∧
+      (z.1 ≤ a ∨ b ≤ z.1) ∧ (z.1 ≤ c ∨ d ≤ z.1) ∧ (z.1 ≤ u ∨ v ≤ z.1)) :
+    0 ≤ moment (quartic a b c d) xs ∧ moment (quartic l h u v) xs ≤ 0 := by
+  induction xs with
+  | nil => simp [moment]
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hs
+    obtain ⟨hw,hl,hh,ha,hc,hu⟩ := hs.1
+    obtain ⟨low,high⟩ := ih hs.2
+    have pos := OrderedRing.mul_nonneg hw
+      (OrderedRing.mul_nonneg (quad x a b hab ha) (quad x c d hcd hc))
+    have neg := OrderedRing.mul_nonneg hw
+      (OrderedRing.mul_nonneg (OrderedRing.mul_nonneg
+        (show 0 ≤ x-l by grind) (show 0 ≤ h-x by grind)) (quad x u v huv hu))
+    simp only [moment]
+    unfold quartic at low high ⊢
+    constructor <;> grind
+
+/- Two adjustments introduce the fourth moment with coefficient one. -/
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem twice_adjusted (xs : List (R × R)) (N P : R) :
+    moment (fun x => x*x*(N-x)*(P-x)) xs =
+      N*P*moment (fun x => x*x) xs - (N+P)*moment (fun x => x*x*x) xs +
+      moment (fun x => x*x*x*x) xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, ih]
+    grind
 
 end Goodman.MomentGap

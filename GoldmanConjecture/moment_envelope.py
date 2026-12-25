@@ -58,7 +58,47 @@ def cubic_envelope(p, m, s, t):
     return fan(1, 1), fan(p, -1)
 
 
+def fourth(weights):
+    return sum(w*j**8 for j, w in enumerate(weights, 1))
+
+
+def quartic_envelope(p, m, s, t, r):
+    """Sharp fourth moments and sparse witnesses for prescribed moments 0..3."""
+    (lo, left), (hi, _) = cubic_envelope(p, m, s, t)
+    if not lo <= r <= hi:
+        raise ValueError("infeasible third moment")
+    if p <= 3 or not m:
+        point = fourth(left), left
+        return point, point
+
+    def recover(candidates):
+        for indices in candidates:
+            nodes = [i*i for i in indices]
+            w = [0]*p
+            for i, x in zip(indices, nodes):
+                # Integrate the Lagrange basis polynomial at x.
+                a, b, c = (y for y in nodes if y != x)
+                numerator = r-(a+b+c)*t+(a*b+a*c+b*c)*s-a*b*c*m
+                w[i-1] = Q(numerator, (x-a)*(x-b)*(x-c))
+                if w[i-1] < 0:
+                    break
+            else:
+                return fourth(w), tuple(w)
+        raise AssertionError("no supporting quartic for feasible moments")
+
+    lower = ((i, i+1, j, j+1) for i in range(1, p-2)
+             for j in range(i+2, p))
+    upper = ((1, i, i+1, p) for i in range(2, p-1))
+    return recover(lower), recover(upper)
+
+
 def verify():
+    for r in (64, 66):
+        try:
+            quartic_envelope(5, 2, 5, 17, r)
+        except ValueError:
+            continue
+        raise AssertionError(r)
     for args in [(3, 0, 0, 1), (3, 1, 2, 5), (3, 1, 2, 12)]:
         try:
             cubic_envelope(*args)
@@ -93,6 +133,19 @@ def verify():
                 assert (bound == r) == (weights == witness)
                 tilted = [w*(n*n-j*j) for j, w in enumerate(witness, 1)]
                 assert moments(tilted) == (u, v, n*n*t-bound)
+            minimum, maximum = quartic_envelope(p, m, s, t, r)
+            f = fourth(weights)
+            assert minimum[0] <= f <= maximum[0]
+            N, P = n*n, (n+1)**2
+            for bound, witness in (minimum, maximum):
+                assert min(witness) >= 0 and sum(map(bool, witness)) <= 4
+                assert moments(witness) == (m, s, t) and third(witness) == r
+                assert fourth(witness) == bound
+                assert (bound == f) == (weights == witness)
+                twice = [w*(N-j*j)*(P-j*j) for j, w in enumerate(witness, 1)]
+                assert moments(twice) == (N*P*m-(N+P)*s+t,
+                                          N*P*s-(N+P)*t+r,
+                                          N*P*t-(N+P)*r+bound)
             if m and p >= 3:
                 k = min(p-1, isqrt(s // m))
                 a, b = k*k, (k+1)**2

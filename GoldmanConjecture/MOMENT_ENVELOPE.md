@@ -533,3 +533,24 @@ facet result above and remains on paper.
 `verify_separation` compares against exact elimination through p = 5,
 checks rejection of reversed signs and tests both directions of a late
 inconsistency after two redundant moments.
+
+## Checking minimality without enumerating facets
+
+`certify_moments` returns a certificate and a vector of nonnegative
+weights. With no separator the weights realize every entry, by mixing
+the final two endpoint distributions (either one suffices at zero width).
+For a degree d separator the violated endpoint itself realizes entries
+0 through d-1. This includes the empty prefix for negative mass.
+
+`check_moment_result` recomputes those entries and checks the separator
+directly. Every polynomial of degree below d integrates exactly against
+the supplied weights, so none that is nonnegative on the grid can have
+negative claimed integral. For (1,2,4,8), both (1-x)(4-x) and its product
+with x separate. Only the quadratic admits the required prefix witness.
+
+Lean's `rootValue_difference` proves that agreement below degree d
+leaves precisely (-1)^d times the discrepancy at d for any d roots.
+`minimum_root_separator` applies this to an annihilating witness and
+excludes every shorter signed root product. Grid nonnegativity of the
+chosen product is checked separately, as required by `root_separator`.
+Existence of the facet witnesses remains outside the formal proof.

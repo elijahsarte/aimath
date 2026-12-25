@@ -649,3 +649,50 @@ theorem root_separator (xs : List (R × R)) (f : R → R) (m : Nat → R)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+
+variable {R : Type} [CommRing R]
+
+/-- Once lower moments agree, only the leading coefficient survives. -/
+theorem rootValue_difference (m n : Nat → R) (roots : List R)
+    (agree : ∀ k < roots.length, m k = n k) :
+    rootValue m roots - rootValue n roots =
+      (-1 : R)^roots.length * (m roots.length - n roots.length) := by
+  induction roots generalizing m n with
+  | nil => simp [rootValue, Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.one_mul]
+  | cons a rest ih =>
+    simp only [rootValue, List.length_cons] at *
+    rw [ih _ _ (by
+      intro k hk
+      rw [agree k (by omega), agree (k+1) (by omega)]),
+      agree rest.length (by omega), Lean.Grind.Semiring.pow_succ]
+    grind
+
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- A prefix witness annihilating the proposed product both computes its
+signed residual and rules out every shorter separator on the same grid.
+For minimality it suffices to test competing signs on the witness support. -/
+theorem minimum_root_separator (xs : List (R × R)) (f : R → R) (m : Nat → R)
+    (roots : List R) (s : R)
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (agree : ∀ k < roots.length, m k = tower f k xs)
+    (vanish : moment (tilted f roots) xs = 0)
+    (bad : s * ((-1 : R)^roots.length *
+      (m roots.length - tower f roots.length xs)) < 0) :
+    s * rootValue m roots < 0 ∧
+    ∀ (other : List R) (t : R), other.length < roots.length →
+      (∀ z ∈ xs, 0 ≤ t * tilted f other z.1) →
+      0 ≤ t * rootValue m other := by
+  constructor
+  · have h := rootValue_difference m (fun k => tower f k xs) roots agree
+    rw [rootValue_eq xs f (fun k => tower f k xs) roots (by intros; rfl), vanish] at h
+    grind
+  · intro other t shorter hs
+    by_cases neg : t * rootValue m other < 0
+    case neg => grind
+    exfalso
+    exact root_separator xs f m other t hw hs neg (fun k hk => agree k (by omega))
+
+end Goodman.MomentGap

@@ -178,19 +178,46 @@ def check_separator(p, data, certificate):
 
 def separate_moments(p, data):
     """Return a separator of minimum degree, or None for feasible data."""
+    return certify_moments(p, data)[0]
+
+
+def check_moment_result(p, data, result):
+    """Verify feasibility or minimum separating degree without facet search."""
+    certificate, weights = result
+    if p < 1 or not data or len(weights) != p:
+        return False
+    weights = tuple(map(Q, weights))
+    if min(weights) < 0:
+        return False
+    length = len(data)
+    if certificate is not None:
+        if not check_separator(p, data, certificate):
+            return False
+        length = len(certificate[1])
+    return all(power(weights, k) == Q(data[k]) for k in range(length))
+
+
+def certify_moments(p, data):
+    """Pair the separator with weights realizing the longest feasible prefix."""
     data = tuple(map(Q, data))
     if p < 1 or not data:
         raise ValueError("require a nonempty grid and mass")
     if data[0] < 0:
-        return 1, ()
+        return (1, ()), (Q(0),)*p
+    witness = (data[0],) + (Q(0),)*(p-1)
     for d in range(1, len(data)):
         if d <= p:
             pair = power_witnesses(p, data[:d])
         for side, (indices, w) in zip((1, -1), pair):
             if side*(data[d]-power(w, d)) < 0:
                 roots = tuple(i*i for i in indices) + (0,)*(d-len(indices))
-                return side*(-1)**d, roots
-    return None
+                return (side*(-1)**d, roots), w
+        if d == len(data)-1:
+            (_, left), (_, right) = pair
+            lo, hi = power(left, d), power(right, d)
+            t = (data[d]-lo)/(hi-lo) if hi > lo else Q(0)
+            witness = tuple(x+t*(y-x) for x, y in zip(left, right))
+    return None, witness
 
 
 def adjusted(weights, poles):
@@ -412,6 +439,13 @@ def basic_witnesses(p, matrix, data):
 
 
 def verify_separation():
+    # Multiplying by x preserves separation here but loses minimality.
+    sample = (1, 2, 4, 8)
+    cubic = (-1, (1, 4, 0))
+    assert check_separator(3, sample, cubic)
+    quadratic, weights = certify_moments(3, sample)
+    assert len(quadratic[1]) == 2
+    assert not check_moment_result(3, sample, (cubic, weights))
     count = 0
     for p in range(1, 6):
         matrix = [[Q(j**(2*k)) for j in range(1, p+1)] for k in range(p+2)]
@@ -421,7 +455,12 @@ def verify_separation():
                 vertices = basic_witnesses(p, matrix, data[:p])
                 feasible = any(all(power(w, k) == data[k] for k in range(p, d))
                                for w in vertices)
-                cert = separate_moments(p, data)
+                result = certify_moments(p, data)
+                assert check_moment_result(p, data, result)
+                cert, witness = result
+                if data[0] >= 0:
+                    wrong = (witness[0]+1,) + witness[1:]
+                    assert not check_moment_result(p, data, (cert, wrong))
                 assert (cert is None) == feasible
                 if cert:
                     assert check_separator(p, data, cert)
@@ -431,7 +470,10 @@ def verify_separation():
                 count += 1
         w = tuple(Q(j, 7) for j in range(1, p+1))
         data = tuple(power(w, k) for k in range(p+3))
-        assert separate_moments(p, data) is None
+        assert certify_moments(p, data) == (None, w)
+        for length in range(1, len(data)+1):
+            prefix = data[:length]
+            assert check_moment_result(p, prefix, certify_moments(p, prefix))
         for delta in (-1, 1):
             bad = data[:-1] + (data[-1]+delta,)
             cert = separate_moments(p, bad)

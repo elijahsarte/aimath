@@ -1559,3 +1559,32 @@ e = 5/16, where F(1/2) = 1/8 is the maximum. Four updates from each
 of three starts exercise zero deficit, clipping and full Newton travel.
 For positive deficits the test sets M = K/(3z), giving zero initial
 slack and equality in the first contraction.
+
+### Using both sides of the final stationary bracket
+
+Write F(x) = x(e−(x−v)²) and R(y) = F′(v+y) = e−2vy−3y².
+Given 0 ≤ t ≤ p with R(t) ≥ 0 ≥ R(p), put z = −R(p) and
+
+    u = p − z/(2v+3(p+t)).
+
+Lean's vertexSecantLeft gives t ≤ u ≤ p and R(u) = 3(p−u)(u−t).
+Thus the secant supplies a new left sample even if the initial right
+sample came from clipping. No division by the bracket width is needed.
+
+For any s ≥ u, vertexBracketCap bounds F on the entire half-line x ≥ 0
+by H + R(s)²/(4(v+u+2s)), provided H dominates F(v+u) and F(v+s).
+Indeed, replace (x,v,e) by (x+2u,v+3u,R(u)). The new cubic differs
+from F by a constant, and its argument stays nonnegative. This lets
+vertexNewtonCap cover points to the left of the bracket as well.
+
+After the two Halley steps, Python samples v+u and uses the smaller
+allowance from s = p and s = u. The first improves the old denominator
+by 4u. The second exploits the exact identity
+
+    R(u) = z · 3(u−t)/(2v+3(p+t)).
+
+At fixed v > 0 the second allowance is O(z²(p−t)²) as the bracket
+closes. For v = 1/4, e = 1/2, t = 1/3−2⁻²⁰ and p = 1/3+2⁻⁸⁰,
+the old right allowance divided by the new minimum is about 1.0412×10¹².
+This ratio measures the local allowance only. The sampled lower bound
+can also change, and other pieces can determine the final enclosure.

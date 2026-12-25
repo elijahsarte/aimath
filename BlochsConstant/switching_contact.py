@@ -154,6 +154,17 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
         p, z, k, K, A, M = q, w, h, L, A*M*M, N
 
 
+def _bracket_cap(v, e, t, p):
+    """Secant left sample and normalized vertexBracketCap allowance."""
+    z = 2*v*p+3*p*p-e
+    assert v > 0 and 0 <= t <= p and e >= 2*v*t+3*t*t and z >= 0
+    u = p-z/(2*v+3*(p+t))
+    residual = 3*(p-u)*(u-t)
+    assert t <= u <= p and e-2*v*u-3*u*u == residual
+    # Apply vertexBracketCap at (u,p) and again at (u,u).
+    return u, min(z*z/(4*(v+u+2*p)), residual**2/(4*(v+3*u)))
+
+
 def _sample_peak(l, r, rate, depth):
     """Bound max displacement * rate on one quadratic-rate piece."""
     w = r-l
@@ -249,7 +260,9 @@ def _sample_peak(l, r, rate, depth):
                 corrected = probe+h*refined
                 assert C*defect == -h*slope(corrected)
                 best = max(best, corrected, key=value)
-            error = C*defect**2/(4*(v+2*refined))
+            left_sample, allowance = _bracket_cap(v, E/C, offset, refined)
+            best = max(best, probe+h*left_sample, key=value)
+            error = C*allowance
             assert precision*D*factor**2*error <= gain
             vertex_cap = min(vertex_cap, value(best)+error)
     upper = value(best)
@@ -444,6 +457,21 @@ def _check_vertex_rounds():
 
 if __name__ == "__main__":
     _check_vertex_rounds()
+    # Prescribe the stationary point so the exact maximum is independent
+    # of both the secant and the right-hand residual calculation.
+    for v in (Q(1, 2**32), Q(1, 4), Q(5)):
+        root = Q(1, 3)
+        e = 2*v*root+3*root**2
+        def peak_at(y):
+            return (v+y)*(e-y*y)
+        for t in (Q(0), root/2, root):
+            for p in (root, root+Q(1, 2**80), 2*root, 10*root):
+                u, allowance = _bracket_cap(v, e, t, p)
+                assert t <= u <= root
+                assert peak_at(root) <= max(peak_at(u), peak_at(p))+allowance
+                assert allowance == 0 if t == root else allowance >= 0
+                old = (2*v*p+3*p*p-e)**2/(4*(v+2*p))
+                assert allowance < old or p == root and allowance == old == 0
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

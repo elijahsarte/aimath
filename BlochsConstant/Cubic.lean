@@ -1566,6 +1566,44 @@ theorem vertexNewtonCap (C v E x p H : Rat) (hc : 0 < C) (hv : 0 < v)
     grind
 
 
+
+/-- Recenter the cubic at any left witness with nonnegative derivative.
+The translated coordinate is x+2*t, so the original half-line is covered. -/
+theorem vertexBracketCap (v e x t p H : Rat)
+    (hv : 0 < v) (hx : 0 ≤ x) (ht : 0 ≤ t) (hp : t ≤ p)
+    (left : 0 ≤ e-2*v*t-3*t^2)
+    (base : (v+t)*(e-t^2) ≤ H) (trial : (v+p)*(e-p^2) ≤ H) :
+    4*(v+t+2*p)*(x*(e-(x-v)^2)-H) ≤ (e-2*v*p-3*p^2)^2 := by
+  let r := e-2*v*t-3*t^2
+  let B := H-(v+t)*(e-t^2)+(v+3*t)*r
+  have cap := vertexNewtonCap 1 (v+3*t) r (x+2*t) (p-t) B
+    (by decide) (by grind) left (by grind) (by grind)
+    (by unfold B; grind) (by unfold B r; grind)
+  unfold B r at cap
+  grind
+
+/-- One rational refinement of the left witness from a right deficit.
+The secant through t,p crosses zero on the left of the true root. -/
+theorem vertexSecantLeft (v e t p u : Rat)
+    (hv : 0 < v) (ht : 0 ≤ t) (hp : t ≤ p)
+    (left : 0 ≤ e-2*v*t-3*t^2) (right : e ≤ 2*v*p+3*p^2)
+    (step : (2*v+3*(p+t))*(p-u) = 2*v*p+3*p^2-e) :
+    t ≤ u ∧ u ≤ p ∧ e-2*v*u-3*u^2 = 3*(p-u)*(u-t) ∧
+    0 ≤ e-2*v*u-3*u^2 := by
+  have pos : 0 < 2*v+3*(p+t) := by grind
+  have lo : t ≤ u := by
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos pos (show 0 < t-u by grind)
+    grind
+  have hi : u ≤ p := by
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos pos (show 0 < u-p by grind)
+    grind
+  have := Rat.mul_nonneg (show 0 ≤ p-u by grind) (show 0 ≤ u-t by grind)
+  grind
+
 /-- In units of C, z is the slope deficit at p. Halley's denominator
 is positive and the backward step stays strictly inside (0,p). -/
 theorem vertexHalleyInside (v p e z k K s : Rat)

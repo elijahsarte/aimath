@@ -525,6 +525,39 @@ theorem defectChange (p q : Node) (x y s t D : Rat)
     have := Rat.mul_le_mul_of_nonneg_left hd.1 hG
     grind
 
+/-- Removing the exact gradient allows any feasible trial point. -/
+theorem trialProfile (p q : Node) (x y a b c d l r A B k s t : Rat)
+    (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
+    (hk : 0 ≤ k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
+    (hh : 0 ≤ width p q) (hm : 0 ≤ p.weight / denom p q)
+    (hn : 0 ≤ q.weight / denom p q)
+    (he : ∀ z, upper p q z = power a b c d z)
+    (hs : l ≤ s ∧ s ≤ r) (hu : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10)) :
+    let g := B-A+k*slope b c d s
+    let D := max (s-t) (t-s)
+    A+(B-A)*t+k*penalty p q x y t - g*t + D*(k*(9/10)*D-k*(4*gapBound p q)) ≤
+      A+(B-A)*s+k*penalty p q x y s - g*s := by
+  intro g D
+  have hk0 := hk
+  have hsu : 0 ≤ s ∧ s ≤ 1 := by grind
+  have htu : 0 ≤ t ∧ t ≤ 1 := by grind
+  have hd : t-s ≤ D ∧ s-t ≤ D := by unfold D; grind
+  have changeBound := defectChange p q x y s t D hsu htu hd (by
+    intro z hz hz'
+    exact ⟨by unfold defect; have := majorize p q x y z hx hy hz hz' hh hm hn; grind,
+      verticalGap p q x y z hx hy ⟨hz,hz'⟩ hh hm hn⟩)
+  have err := Rat.mul_le_mul_of_nonneg_left changeBound hk0
+  unfold defect at err
+  rw [he s, he t] at err
+  have tan := pricedLine a b c d (power a b c d t) t s A B k
+    (by grind) hk0 htu hsu hu
+  dsimp only at tan
+  unfold g
+  have sq : D^2 = (t-s)^2 := by unfold D; grind
+  rw [← sq] at tan
+  grind
+
+-- A vertex or a supporting endpoint certifies the whole one-sided gain.
 theorem contactProfile (p q : Node) (x y a b c d l r A B k t : Rat)
     (hx : p.low ≤ x ∧ x ≤ p.high) (hy : q.low ≤ y ∧ y ≤ q.high)
     (hk : 0 ≤ k) (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r)
@@ -622,6 +655,25 @@ theorem reprice (V W s t l r K E δ lo hi u v M : Rat)
     have := Rat.mul_nonneg hk (diffSq (t-s) v)
     have := Rat.mul_nonneg (show 0 ≤ hi-δ by grind) (show 0 ≤ t-s by grind)
     grind
+
+
+/-- Exact gradient residual after a projected or unprojected displacement. -/
+theorem trialStep (b c d k price s z : Rat) :
+    price+k*slope b c d (s+z) =
+      price+k*slope b c d s + k*z*(2*c+6*d*s+3*d*z) := by
+  unfold slope
+  grind
+
+/-- Restore the subtracted gradient in trialProfile using clipped gains. -/
+theorem trialCap (V W s t l r K E g u v M : Rat)
+    (hk : 0 ≤ K) (ht : l ≤ t ∧ t ≤ r)
+    (profile : V-g*t + max (s-t) (t-s)*(K*max (s-t) (t-s)-E) ≤ W-g*s)
+    (left : SupportsGain (E-g) K (s-l) u)
+    (right : SupportsGain (E+g) K (r-s) v)
+    (hu : u*(E-g-K*u) ≤ M) (hv : v*(E+g-K*v) ≤ M) :
+    V ≤ W + M := by
+  have := reprice _ _ s t l r K E g g g u v M hk ht (by grind) profile left right hu hv
+  grind
 
 theorem regretSquare (D E k : Rat) (hd : 0 ≤ D) (hk : 0 ≤ k)
     (he : E < (9/10)*(636/10^12)) :

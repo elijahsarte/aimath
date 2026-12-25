@@ -242,13 +242,18 @@ def reprice_regret(i, low, high, contact, scale, delta_low, delta_high):
     error = k*(4*gap_bound(i)+Q(1, 2**47))
     curvature = k*CURVATURE
 
+    return _gain_cap(l, r, s, curvature, error-lo, error+hi)
+
+
+def _gain_cap(l, r, s, curvature, left, right):
+    """Maximum of the two one-sided quadratic bounds."""
     def gain(a, width):
         if a <= 0:
             return Q(0)
         z = width if a >= 2*curvature*width else a/(2*curvature)
         return z*(a-curvature*z)
 
-    return max(gain(error-lo, s-l), gain(error+hi, r-s))
+    return max(gain(left, s-l), gain(right, r-s))
 
 
 def price_interval(i, low, high, start, stop, scale=1):
@@ -260,17 +265,31 @@ def price_interval(i, low, high, start, stop, scale=1):
     u = priced_box(i, l, r, 0, b, k)[2]
     budget = contact_regret(i, k)
     d = u-s
+    _, linear, c, cubic = envelope(i, True)
+    error = 4*k*gap_bound(i)
     correction = d*(b-a-k*CURVATURE*d)
 
     def query(slope):
         price = Q(slope)
         if not a <= price <= b:
             raise ValueError("slope outside cached interval")
+        if not k:
+            return (l if price <= 0 else r), Q(0)
         j = (price-a)/(b-a) if a != b else Q(0)
         mixed = (s+j*d, budget+j*(1-j)*correction)
         left = (s, reprice_regret(i, l, r, s, k, price-a, price-a))
         right = (u, reprice_regret(i, l, r, u, k, price-b, price-b))
-        return min((mixed, left, right), key=lambda pair: pair[1])
+        candidates = [mixed, left, right]
+        # One Newton step for the upper cubic. Certify the actual
+        # residual even when the step crosses a box boundary.
+        t = mixed[0]
+        g = price+k*(linear+t*(2*c+3*cubic*t))
+        z = min(r-t, max(l-t, -g/(k*(2*c+6*cubic*t))))
+        v = t+z
+        residual = g+k*z*(2*c+6*cubic*t+3*cubic*z)
+        cap = _gain_cap(l, r, v, k*CURVATURE, error-residual, error+residual)
+        candidates.append((v, cap))
+        return min(candidates, key=lambda pair: pair[1])
 
     return query
 
@@ -288,6 +307,10 @@ def check_price_interval(i):
             price = a+(b-a)*Q(step, 8)
             v, cap = query(price)
             assert l <= v <= r and cap >= 0
+            if (l, r, a, b, k, step) == (0, 1, -tiny, tiny, 1, 4):
+                assert cap < Q(1, 10**18)
+            if k == 0:
+                assert cap == 0
             for x in offsets(i):
                 for y in offsets(i+1):
                     def value(t):

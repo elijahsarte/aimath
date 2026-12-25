@@ -439,10 +439,37 @@ boxes of zero width. Add the cap to an upper bound on the objective
 at that contact, including A when computing absolute values.
 
 On segment index 2 with the full box, k = 1, a = −10⁻⁶ and b = 10⁻⁶,
-the query at zero returns v ≈ 0.500024914605 and a cap of about
+the uncorrected blend at zero gives v ≈ 0.500024914605 and a cap of about
 2.75002·10⁻¹³. Either endpoint alone gives about 2.77848·10⁻¹³.
 The comparison measures the certified loss. The check_price_interval
 test covers nine weights per case at all offset corners. It differentiates
 the original squares with a four-point formula exact for cubics and
 bounds an interior maximum by the tangent from the left end of a
 40-step derivative bracket.
+
+## Certifying a Newton correction
+
+At any feasible v let g be the derivative of the priced upper cubic,
+E = 4k·gapBound and K = 0.9k. For the actual priced objective F,
+trialProfile combines the upper tangent with the defect change to give
+
+    F(t) − F(v) ≤ g(t−v) + E|t−v| − K(t−v)².
+
+The exact derivative removes the bisection allowance. By trialCap take
+the larger maximum of z(a−Kz) over [0,w] for (a,w) = (E−g,v−l)
+and (E+g,r−v). A large outward derivative at an endpoint can therefore
+certify zero regret.
+
+From the blend s with upper derivative G, clip the Newton displacement
+−G/[k(2c+6ds)] to [l−s,r−s], using the upper quadratic and cubic
+coefficients c,d. Curvature makes the denominator negative for k > 0.
+For the clipped displacement z, trialStep gives the derivative at s+z
+as G+kz(2c+6ds+3dz). Without clipping this reduces to 3kdz², hence
+the loss is at most (E+3k|d|z²)²/(4K). With clipping use the full
+identity. At k = 0 the price alone selects an exact endpoint.
+
+The corrected candidate competes with all three earlier bounds.
+In the segment 2 example above the returned cap is about 4.4482·10⁻²¹.
+The regression requires a midpoint cap below 10⁻¹⁸ on every segment
+for this interval. This bounds optimization loss at fixed offsets,
+leaving uncertainty in the objective value unchanged.

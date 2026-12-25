@@ -813,3 +813,52 @@ For segment 84949 at unit scale and zero price it verifies
 
 This measures the cost of sharing a contact in the offset model.
 It does not give a new bound on Bloch's constant itself.
+
+## Removing the fixed-witness condition
+
+For a priced objective H with cubic coefficient d, put Δ = t-s.
+Expansion about the midpoint gives the exact identity
+
+    H(t)-H(s) = Δ [H'(s+Δ/2) + d Δ²/4].
+
+Since d is independent of both offsets, the largest gain uses the
+minimum slope for negative moves and maximum slope for positive moves,
+evaluated only at the midpoint. The chosen pair is feasible for the
+whole move even when it would cease to optimize the slope elsewhere.
+
+For midpoint u, each offset contributes a signed square of its
+distance to z = h(2u-1). On an offset interval [a,b] the nearest
+point changes formula at a and b. The farthest endpoint switches at
+(a+b)/2. Pulling these three thresholds per node back via t = 2u-s
+gives at most seven pieces per direction. Ties preserve the value.
+On each piece the gain divided by Δ extends to a quadratic, since the
+selected offset is constant or equal to z. Sample this quadratic at
+the ends and center, then multiply by Δ to obtain a cubic in the
+normalized coordinate j. This avoids dividing by tiny displacements.
+
+Split each cubic where its second derivative changes sign. Endpoints
+suffice on convex pieces and on monotone pieces. Otherwise bracket
+the positive-to-negative derivative crossing by [u,v] in j coordinates.
+For cubic P the sampled values give a lower bound and the tangent
+P(u)+(v-u)P'(u) caps the peak. Lean proves the algebraic comparisons
+in midpointGain, pieceGain and piecePeak. Python handles the partition,
+selection of extremizers, curvature classification and rational search.
+
+Let A(s), B(s) be the largest gains for left and right moves.
+Searching the optimizer hull suffices for s in the hull, as every
+objective peaks there. For each objective the full-box left gain is
+zero up to its peak and then increases by concavity. The right gain
+is nonincreasing by the same argument. Taking maxima preserves both
+orders. Thus min(A(s),B(s)) bounds the global minimax loss from below
+even for competitors outside the hull. The maximum is attained as the
+worst loss at s. Bisect toward the larger side only if the certified
+intervals are disjoint. Overlap permits an early return with the
+same enclosure guarantee, without assuming a unique crossing.
+
+Run python -B switching_contact.py to check all seven unpriced cases
+against the fixed-witness certificates. The script also sets the price
+to cancel the mean of the two extreme slopes at the left node's
+farthest-endpoint tie. On all seven such boxes the fixed-witness test
+fails. The 64-step enclosures have relative widths below 10⁻¹⁷ and
+contain the 88-step enclosures. For segment 84949 the resulting
+minimax loss is approximately 4.48391775575932 × 10⁻³⁰.

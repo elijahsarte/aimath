@@ -1848,3 +1848,75 @@ factor pairs with quota, winning boards and losing witnesses.
 | 2 by 3 | 0–2 | 6 | 30186 | 6 |
 | 2 by 4 | 0–1 | 16 | 454584 | 12 |
 | 3 by 3 | 0–1 | 8 | 911200 | 8 |
+
+### Discounted singletons at arbitrary distance
+
+Fix root r, stack vertex c distinct from r and a set S avoiding both.
+Give a pebble at x integer weight w(x), with w(c) = 1, but charge
+only for pebbles after the first at vertices of S. On an arc x → y
+require w(y) ≤ 2w(x), strengthened to w(y) ≤ w(x) when x belongs
+to S. Removing two pebbles then pays for every possible arrival,
+even if it consumes the uncharged singleton. Discounted.lean proves
+this local inequality and applies Obstruction.monotone to arbitrary
+plays. With q positive and w(r) positive, place q w(r) − 1 at c
+and one on each vertex of S. The rooted q-pebbling number is at least
+
+    q w(r) + |S|.
+
+For fixed c and S charge a walk one per departure outside S and
+zero per departure inside S. The theorem walkBound gives
+w(r) ≤ 2^d for every walk of cost d from c to r. Conversely take
+the shortest costs from c as levels, assigning unreachable vertices
+the graph order. Appending one edge proves the level inequality
+for reachable tails. For unreachable tails it follows from the cap
+since a shortest simple path costs at most the order minus one.
+By levelCost, powers of two of these levels attain the upper limit
+whenever r is reachable. Thus the 0-1 BFS in discounted_checks.py
+optimizes over all admissible weights for each subset. The subset
+enumeration itself is exponential.
+
+#### Exact optimum within this certificate family on P₃ × K₁,ₗ
+
+Index rows by 0,1,2 along the path and columns by the center and
+ℓ ≥ 1 leaves. Root at the center of row 0. Write N = 3(ℓ+1).
+The best lower bound above is
+
+    max(2q + N − 2, 4q + N − 4, 8q + 2(ℓ − 1)).
+
+Here is a proof by shortest cost d. Every source pays for its first
+departure and ordinary distance is at most three.
+
+* For d = 1 take all N − 2 available singletons.
+* For d = 2 the source cannot be adjacent to the root. At least two vertices besides c and r must be charged. There
+  are two internally disjoint paths to the root. From a leaf
+  column use the routes switching to the center at the initial
+  and final rows. From the bottom center use the center column
+  and a detour up any leaf column. Each path needs a charged
+  interior vertex. Equality follows from a bottom leaf source
+  with exactly its two neighbors excluded from the available set.
+* For d = 3 only a bottom leaf source works. Every interior
+  vertex of the rectangle on its column and the center column
+  lies on a three-edge shortest path, hence must be charged.
+  In each other column at most two vertices can be free, since
+  going via the bottom center and up that column would otherwise
+  cost only two. Take the top two in every other column free.
+  In top-to-bottom order assign levels (2,1,0) to the source
+  column, (3,2,1) to the center, and (3,3,2) elsewhere.
+  Along each edge the increase is at most one and from any
+  free vertex it is at most zero. This realizes the third term.
+
+This optimizes the stated inequalities only. Matching upper bounds
+for unrestricted pebbling would require a separate routing argument.
+
+With Obstruction.olean built and LEAN_PATH set to dot, run
+
+    lean Discounted.lean
+    python -B discounted_checks.py
+
+For q = 1,2 the script checks every generated witness by unrestricted
+move recursion on all 32 loopless labelled digraphs of order three
+where every vertex reaches zero, and all 38 connected labelled simple
+graphs of order four (256 and 912 witnesses respectively, counting
+multiplicity). It also checks the formula by subset optimization for
+one through four leaves at both quotas. The product calculation and
+the shortest-path existence argument above are on paper.

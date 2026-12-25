@@ -1129,3 +1129,36 @@ by exactly −5ε/7, independently of rounding depth. At nonnegative
 equality and reflection onto [−1,0]. The probe only guarantees an
 improvement, so the stationary enclosure still bounds the remaining
 gap when the endpoint loses.
+
+## A sixth-order bound near an endpoint tie
+
+Suppose B = 2Cv with 0 < v ≤ 1 and E = Q(v) > 0. Inward gain
+at x = v+y is exactly F(y) = (v+y)(E−Cy²). For x in [0,v],
+x Q(x) ≤ vE. On y ≥ 0 the derivative E−2Cvy−3Cy² decreases.
+Two rational substitutions into its fixed point equation give
+
+    u = E/(2Cv),    t = E/(2Cv+3Cu).
+
+We have 0 < t < u and vertexResidual gives
+
+    u−t = 3ut/(2v),    F′(t) = 3Ct(u−t) > 0.
+
+Thus if t ≥ 1−v, the far endpoint wins exactly. Otherwise F(t)
+beats F(0). The Taylor coefficient of (y−t)² in the exact expansion
+is −C(v+y+2t) ≤ −Cv for y ≥ 0. Completing the square and including
+the discarded side x ≤ v gives the global bound vertexPeakCap
+
+    max F − F(t) ≤ F′(t)²/(4Cv) ≤ 81 C u⁶/(16 v³).
+
+This is sixth order in E for fixed C and v. The estimate deteriorates
+as v approaches zero, so the algorithm keeps the smaller of this cap
+and the stationary enclosure. The Lean statements assume the two
+step equations and the trial gain inequality respectively. The
+derivative argument for clipping is supplied here.
+
+For the reflected 2/7 example above, C = 49, v = 5/7 and E = −ε.
+At ε = −10⁻⁸⁰ the new witness moves strictly less than E/70 from
+2/7 toward zero in the original coordinate. The certified height
+gap is below 10⁻⁴⁸⁰ even at depth zero. A separate regression checks
+the returned upper bounds for x(E−(x−v)²) against the signed square
+test when the maximum is interior and the exact value otherwise.

@@ -64,11 +64,29 @@ def _sample_peak(l, r, rate, depth):
     if d and 0 < -c/(3*d) < 1:
         cuts.insert(1, -c/(3*d))
     best = max(cuts, key=value)
+    vertex_cap = None
     if d:
         endpoint, probe = _endpoint_probe(b, c, d)
         if value(probe) <= value(endpoint):
             return value(endpoint), value(endpoint), l+w*endpoint
         best = max(best, probe, key=value)
+        h = 1-2*endpoint
+        v = h*(probe-endpoint)
+        C = abs(d)
+        if c+3*d*endpoint == 2*C*v and v > 0:
+            # Inward gain at v+y is (v+y)*(E-C*y²).
+            E = (value(probe)-value(endpoint))/v
+            u = E/(2*C*v)
+            t = E/(2*C*v+3*C*u)
+            assert 0 < t < u and 2*C*v*(u-t) == 3*C*u*t
+            if t >= 1-v:
+                # Positive derivative up to t, hence up to the far end.
+                return value(1-endpoint), value(1-endpoint), l+w*(1-endpoint)
+            trial = probe+h*t
+            residual = 3*C*t*(u-t)
+            assert h*slope(trial) == residual and value(trial) > value(probe)
+            vertex_cap = value(trial)+residual**2/(4*C*v)
+            best = max(best, trial, key=value)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -127,6 +145,9 @@ def _sample_peak(l, r, rate, depth):
                 assert value(best) <= max(upper, cap)
             best = max(best, u, v, key=value)
             upper = max(upper, cap)
+    if vertex_cap is not None:
+        upper = min(upper, vertex_cap)
+        assert value(best) <= upper
     return value(best), upper, l+w*best
 
 
@@ -277,9 +298,28 @@ if __name__ == "__main__":
                 l, r, lambda j: sign*(32+tilt-77*sign*j+49*j*j), 0)
             if tilt < 0:
                 assert hi >= lo >= 4+2*tilt/7 > 4+tilt
-                assert sign*move == Q(2, 7)
+                assert 0 < Q(2, 7)-sign*move < eps/70
+                assert hi-lo < eps**6
+                j = sign*move
+                assert lo == j*(32+tilt-77*j+49*j*j)
             else:
                 assert lo == hi == 4+tilt and move == sign
+
+    # Check the cap independently against the depressed cubic height.
+    for v in (Q(1, 9), Q(2, 3), Q(99, 100)):
+        for E in (Q(1, 10**20), Q(1, 10), Q(1), Q(100)):
+            for sign in (-1, 1):
+                l, r = sorted((Q(0), Q(sign)))
+                lo, hi, move = _sample_peak(
+                    l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
+                j = sign*move
+                assert 0 <= j <= 1 and lo == j*(E-(j-v)**2)
+                if E >= (1-v)*(3-v):
+                    assert lo == hi == E-(1-v)**2
+                else:
+                    D = v*v+3*E
+                    H = 27*hi-16*v**3-18*v*(E-v*v)
+                    assert H > 0 and H**2 >= 4*D**3
 
     for i, (angle, _) in enumerate(GRID[:-1]):
         _, lo, hi = switching_contact(i, refine=False)

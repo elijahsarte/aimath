@@ -1680,7 +1680,68 @@ checks both H and K for every feasible representative through order 10
 and for a maximizer at each order. Domination alone still leaves the
 square and sign-factor questions open.
 
+## Five-vertex paths and cycles through order 23
+
+The same positive-score induction now allows P5 and C5 nodes alongside
+union, complete join and P4. Every child has a nonempty exterior probe.
+After reducing a child to a clique partition, maximize its pulled-back
+linear score on the lower chain at its order. This is legitimate because
+the coefficient of minus b is positive and the replacement argument
+preserves definiteness. Repeat with the new exterior for each child.
+The following finite tests thus suffice for the enlarged recursive class.
+
+For P5, start each outer child with (d,e,r,t,w) = (a,b,b,b,0).
+Attaching its neighbour (a',b') gives H,K as above. With the probe
+moved to the neighbour the new data are
+
+    (H,K,d b',(d-t)b',e b').
+
+Indeed the inverse on the new block is the inverse of its Schur
+complement, giving probe response d b'/H. The mixed response has
+the additional forcing factor 1-t/d. The cleared response identity
+then gives the last coordinate. For disjoint arms concatenate the
+probes. Determinants multiply and each of e/d,r/d,t/d adds by block
+diagonality. Expanding the minor gives
+
+    w12 = w1 d2 + d1 w2 + e1 r2 + r1 e2 - 2 t1 t2.
+
+This works for arbitrary rooted tree branches. ForestEnvelope.Exterior
+checks the minor under both operations and evaluates the P5 witness.
+tests/path_five.py attaches the middle child last, identifying arm
+reversal. At 23, among pairs of positive definite arms, 1443701
+centers fail positivity. The below, equal and chord counts are 383765,
+12 and 304500. The maximum 389099121093750000 occurs with two disjoint
+K5s at each end and three singleton children.
+
+For C5 eliminate each child's internal directions orthogonal to its
+ones vector. Equivalently the determinant lemma gives H as the
+determinant with diagonal a_i and neighbour entries b_i in row i.
+The leading minors have the same reduction on prefixes, so testing
+their signs suffices given positive children. Subtracting J gives
+H-K by the rank-one identity. Its reduced diagonal is a_i-b_i and
+its off-diagonal entries are -b_i along the complementary pentagon.
+Pentagon.lean checks a cofactor column and the balanced two-clique
+formula. The finite search also covers nonclique children after reduction.
+
+tests/cycle_modules.py minimizes the tuple among traversals starting
+at a largest child. This agrees with requiring the second size to be
+at most the last. Maximizing instead had omitted unequal neighbours
+of a unique largest child. Burnside counts independently check the
+number of representatives at every order. At 23 there are 52294 below,
+3 equal, 6960 chord and 411070 infeasible cases. The maximum is
+278949737548828125 for two nonadjacent K10s and three singletons.
+
+Both top-level bounds are strictly below 662671875^2. The enlarged
+class retains the overall order-23 maximum 505570220947265625.
+Both scripts check direct determinants including the bordered response
+through order 10 and for each winning witness. The matrix reductions,
+enumerations and recursive argument remain outside Lean.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Pentagon.lean
+    python -B tests/cycle_modules.py
+    python -B tests/path_five.py
 
     python -B tests/path_modules.py
 

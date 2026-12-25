@@ -259,6 +259,55 @@ theorem halfMinor (p q : Point) :
   unfold complete
   grind
 
+-- Disjoint union with the probes concatenated. The cross terms in the
+-- second minor let us stay over the integers at every stage.
+def parallelArms (m n : Exterior) : Exterior where
+  d := m.d*n.d
+  e := m.e*n.d+m.d*n.e
+  r := m.r*n.d+m.d*n.r
+  t := m.t*n.d+m.d*n.t
+  w := m.w*n.d+m.d*n.w+m.e*n.r+m.r*n.e-2*m.t*n.t
+  detPos := Int.mul_pos m.detPos n.detPos
+  probePos := Int.add_pos (Int.mul_pos m.probePos n.detPos)
+    (Int.mul_pos m.detPos n.probePos)
+  minor := by
+    have h := congrArg (fun z : Int => z*n.d*n.d) m.minor
+    have k := congrArg (fun z : Int => z*m.d*m.d) n.minor
+    grind
+
+theorem response (m : Exterior) (p : Point) :
+    m.d*(m.attach p).b = m.e*(m.attach p).a + p.b*(m.d-m.t)^2 := by
+  have h := congrArg (fun z : Int => z*p.b) m.minor
+  unfold attach
+  grind
+
+-- Move the probe to the newly attached module for the next tree step.
+def extendArm (m : Exterior) (p : Point) (hb : 0 < p.b)
+    (hd : 0 < (m.attach p).a) : Exterior where
+  d := (m.attach p).a
+  e := (m.attach p).b
+  r := m.d*p.b
+  t := (m.d-m.t)*p.b
+  w := m.e*p.b
+  detPos := hd
+  probePos := Int.mul_pos m.detPos hb
+  minor := by
+    have h := congrArg (fun z : Int => z*p.b) (m.response p)
+    grind
+
+def leaf (p : Point) (ha : 0 < p.a) (hb : 0 < p.b) : Exterior :=
+  ⟨p.a, p.b, p.b, p.b, 0, ha, hb, by grind⟩
+
+-- Two disjoint K5s at each end, three singletons in between.
+theorem pathFiveWitness :
+    let clique : Point := ⟨10*5^4, 5*5^4⟩
+    let tip := join clique clique
+    let arm := (leaf tip (by decide +revert) (by decide +revert)).extendArm
+      ⟨6, 1⟩ (by decide) (by decide +revert)
+    let result := (arm.parallelArms arm).attach ⟨6, 1⟩
+    0 < result.a ∧ score 4 1 result = 389099121093750000 := by
+  decide
+
 end Exterior
 
 end Hadamard.ForestEnvelope

@@ -26,10 +26,20 @@ def representatives(n):
                     sizes = (i, j, k, l, m)
                     for row in product(*map(vertices, sizes)):
                         key = tuple(zip(sizes, row))
-                        if any(key < seq[t:]+seq[:t] for seq in (key, key[::-1])
+                        if any(key > seq[t:]+seq[:t] for seq in (key, key[::-1])
                                for t in range(5) if seq[t][0] == i):
                             continue
                         yield row
+
+
+@cache
+def fixed(n, cycles):
+    """Count labeled tuples fixed by a permutation with these cycle lengths."""
+    if not cycles:
+        return int(n == 0)
+    length, *rest = cycles
+    return sum(len(vertices(i))*fixed(n-length*i, tuple(rest))
+               for i in range(1, (n-sum(rest))//length+1))
 
 
 def cycle(a, b, c, d, e, x, y, z, u, v, sign):
@@ -66,6 +76,9 @@ def check(n):
         assert k > 0
         counts[certify(chain, h, k)] += 1
         best = max(best, (4*h-k, row, h, k))
+    # Burnside: identity, four nontrivial rotations and five reflections.
+    assert 10*sum(counts) == (fixed(n, (1,)*5) + 4*fixed(n, (5,))
+                              + 5*fixed(n, (1, 2, 2)))
     score, row, h, k = best
     parts = tuple(t[2] for t in row)
     assert direct(parts) == (h, k)

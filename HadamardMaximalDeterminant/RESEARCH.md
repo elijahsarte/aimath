@@ -2681,7 +2681,63 @@ single-clique feet of orders 6,7,7 attain the overall maximum, below
 This computational exclusion is specific to the stated foot family
 and remains outside Lean.
 
+## Order 23 exclusion with arbitrary graphs inside the feet
+
+The preceding maximum needs a foot catalogue. The determinant exclusion
+itself extends to **every simple graph within each nonempty foot**.
+Keep the clique body, complete adjacency to other bodies, missing own
+body and no edges between feet. Assume Q positive definite, p = 4.
+Let n count body vertices, k legs, m = 23-n and L = 20+3n.
+
+Stop the unequal-body minimization before minimizing within each foot.
+With z the vector of foot sums, the Schur complement B has quadratic form
+
+    sum_i v_i' (6I + A_i) v_i - sum_i b_i z_i²/5
+        - (sum_i z_i)² + 3(w'z)²/(5L).
+
+Thus 4 det Q = 5^(n-1) L det B. Within foot i the shift subtracted
+from every entry is r(w) = w(L-3w)/(5L), w = 5+b_i. By concavity
+the smallest possible shift occurs at 6 or 6+n-k. Write d for 6 minus
+this minimum. Hadamard gives det B <= d^m. This alone suffices except
+when k = 3 and n is 3, 4 or 5.
+
+For those cases let F be the Frobenius norm of X = B/d - I.
+Within a foot the off-diagonal magnitudes of B are at least
+min(r,1-r). Across feet they are |1-3wv/(5L)|, with w+v <= n+9
+because the third body is nonempty. Substitution gives these lower
+bounds in hundredths. The count s of ordered within-foot pairs is
+minimized by balanced sizes, since moving one vertex from a larger
+size to a smaller one decreases the count whenever they differ by two
+or more.
+
+| n | minimum s | within i | across j | lower bound t on F |
+|---|---|---|---|---|
+| 3 | 114 | 45 | 25 | 1 |
+| 4 | 102 | 47 | 21 | 1 |
+| 5 | 96 | 41 | 16 | 3/4 |
+
+Indeed 10000 d² F² >= s i² + (m(m-1)-s) j² >= 10000 d² t².
+Every eigenvalue x of X lies in (-1,F] and their sum is nonpositive.
+The integral inequality in Shifted determinant therefore gives
+
+    log(det B / d^m) <= -F²/(2+4F/3) <= -t²/(2+4t/3).
+
+The last fraction increases in magnitude by differentiation.
+Using exp(y) >= 1+y divides the diagonal bound by 13/10 or 19/16.
+Over all 90 pairs the largest resulting upper bound has integer part
+429027177060298351 at (n,k) = (6,3), strictly below 662671875².
+This bounds the whole family without determining its exact optimizer.
+
+ThickArbitrary.exceptional checks the three energy comparisons and
+exclude proves the threshold implication given the scaled upper bound.
+The Schur reduction, entry bounds and real spectral argument remain
+on paper. The Python check uses exact fractions and enumerates the
+admissible individual weights and weight pairs for the exceptional rows.
+
 ## Local checks
+
+    python -B tests/thick_arbitrary.py
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickArbitrary.lean
 
     python -B tests/thick_partitions.py
 

@@ -274,6 +274,79 @@ entry counts without sorting or normalizing signs, then proves the
 contradiction for any list of valid columns. The matrix identities
 are paper arguments and the partition and moment sieve is Python.
 
+## One pair of overlapping cliques
+
+At t = 0 we can also exclude a component consisting of two cliques
+with nonempty intersection and nonempty exclusive parts, provided all
+other components are cliques. In particular a record improvement needs
+at least two induced three-vertex paths. If there were exactly one,
+any outside vertex adjacent to the centre would either extend a path
+through a missing leaf or form another path with both leaves. A vertex
+adjacent to a leaf alone or to both leaves but missing the centre also
+creates another path. Thus the unique path would be an entire component.
+
+Write a <= b for the exclusive sizes, c for the intersection size and
+tail for the remaining clique partition. Set M = H/4 and let p consist
+of a,b followed by tail. Use A,B from the previous section on p alone.
+Eliminating p from M leaves the Schur complement 5I + (r/d)J on c, where
+
+    d = (5+a)(5+b),    r = 25-ab,    h = 5d+cr.
+
+Indeed the two exclusive blocks subtract a/(5+a) + b/(5+b) from
+the coefficient of J. Positive definiteness requires h > 0. For the
+all-ones vector the residual after elimination is constant r/d, so
+
+    det M = A 5^(c-1) h/d,
+    D = 4 - u'M^(-1)u = 4 - B/A - c r^2/(dh),
+    det G / 2^44 = D det M.
+
+Enumerating positive sizes and all tails in tests/overlap.py gives
+35 squares above the record threshold. For a sign column y let x_i
+denote the sums on p and z the intersection sum. Write
+
+    U = sum x_i/(5+p_i),    Q = sum x_i^2/(5+p_i),
+    V = x_1/(5+a) + x_2/(5+b),    W = z-cV.
+
+The residual on the intersection is y restricted there minus V times
+the ones vector. Applying the inverse Schur complement gives
+
+    u'M^(-1)y = U + rW/h,
+    5 y'M^(-1)y = 23 - Q - 2zV + cV^2 - rW^2/h.
+
+Thus the column test is
+
+    D (Q - 3 + 2zV - cV^2 + rW^2/h) = 5 (U + rW/h)^2.
+
+The script scales U,Q,V,W by L = lcm(5+p_i) and D by hL.
+Only equal-sized tail blocks can be freely sorted in this enumeration.
+For each square candidate it also constructs G directly and checks
+its determinant and the vanishing determinant of G bordered by y
+and a corner 1 for each accepted profile.
+
+Group tail blocks by size, keeping each exceptional part separate.
+Check the range of each product of group sums, including squares,
+alongside the earlier tail moments. For a group of m rows in blocks
+of size j the square total is 20m + 4mj - m^2. Distinct groups of
+sizes m,n have product total -mn except between the intersection
+and either exclusive part, where it is 3mn. Two cases survive.
+
+* (1,1,1) with four tail blocks of size 5 has nine profiles.
+  When the leaves agree, flip both to +1 by negating the entire column
+  if necessary. Let z be the centre sign and S,F the sum and sum of
+  squares of the four tail sums. Substitution gives
+
+      900(108-24z) + (100+40z+34S)^2 = 3672F.
+
+  PathColumns.lean checks the relaxed ranges S even in [-20,20]
+  and F congruent to 4 mod 8 in [4,100], proving F >= 92.
+  Hence F >= 46(1 + leaf product) even for disagreeing leaves.
+  Lean sums this inequality to obtain 700 >= 46(23-1), impossible.
+  The translation from the matrix to these scalar hypotheses is on paper.
+* (1,5,4) with tail (5,5,2,1) has thirteen profiles. Writing the
+  tail sums as u,v,t,w, each satisfies (u+v)(t+2w) >= 0.
+  Summing over columns gives -10(2+2) = -40, a contradiction.
+  This finite check and the preceding sieves are in Python.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -282,6 +355,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MomentLoss.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/SpectralBudget.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueColumns.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/PathColumns.lean
+    python -B tests/overlap.py
     python -B tests/cliques.py
     python -B tests/spectral_budget.py
     python -B tests/row_compression.py

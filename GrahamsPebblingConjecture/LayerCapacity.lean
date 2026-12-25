@@ -1142,3 +1142,150 @@ theorem costTail (t : T) : Tail (cost t) (slope t) := by
     simpa only [cost, slope, Nat.add_comm (cost a 0)] using h
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Second-phase board. The left subtree retains the root of a graft. -/
+inductive Board where
+  | single (ws : List Nat) (extra count : Nat)
+  | graft (left right : Board)
+
+namespace Board
+
+def root : Board → Nat
+  | .single _ _ x => x
+  | .graft a _ => a.root
+
+def delivery : Board → Nat
+  | .single _ _ x => x
+  | .graft a b => a.delivery + b.delivery / 2
+
+def put : Board → Nat → Board
+  | .single ws e _, x => .single ws e x
+  | .graft a b, x => .graft (a.put x) b
+
+theorem root_le (a : Board) : a.root ≤ a.delivery := by
+  induction a with
+  | single => exact Nat.le_refl _
+  | graft a b ha _ => exact Nat.le_trans ha (Nat.le_add_right _ _)
+
+@[simp] theorem root_put (a : Board) (x) : (a.put x).root = x := by
+  induction a <;> simp_all [put, root]
+
+theorem delivery_put (a : Board) (x) :
+    (a.put x).delivery + a.root = a.delivery + x := by
+  induction a <;> simp only [put, delivery, root] <;> omega
+
+inductive Step : Board → Board → Prop where
+  | left {a a'} (b) : Step a a' → Step (.graft a b) (.graft a' b)
+  | right (a) {b b'} : Step b b' → Step (.graft a b) (.graft a b')
+  | up (a b : Board) : 2 ≤ b.root →
+      Step (.graft a b) (.graft (a.put (a.root+1)) (b.put (b.root-2)))
+  | down (a b : Board) : 2 ≤ a.root →
+      Step (.graft a b) (.graft (a.put (a.root-2)) (b.put (b.root+1)))
+
+theorem Step.bound {a b} (h : Step a b) : b.delivery ≤ a.delivery := by
+  induction h with
+  | left | right => simp only [delivery]; omega
+  | up a b _ =>
+    simp only [delivery]
+    have := a.delivery_put (a.root+1)
+    have := b.delivery_put (b.root-2)
+    omega
+  | down a b _ =>
+    simp only [delivery]
+    have := a.delivery_put (a.root-2)
+    have := b.delivery_put (b.root+1)
+    omega
+
+inductive Run : Board → Board → Prop where
+  | refl (a) : Run a a
+  | step {a b} : Step a b → Run a b
+  | trans {a b c} : Run a b → Run b c → Run a c
+
+theorem Run.bound {a b} (h : Run a b) : b.delivery ≤ a.delivery := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step s => exact s.bound
+  | trans _ _ l r => exact Nat.le_trans r l
+
+theorem Run.left {a a'} (h : Run a a') (b) : Run (.graft a b) (.graft a' b) := by
+  induction h with
+  | refl => exact .refl _
+  | step s => exact .step (.left b s)
+  | trans _ _ l r => exact .trans l r
+
+theorem Run.right {b b'} (h : Run b b') (a) : Run (.graft a b) (.graft a b') := by
+  induction h with
+  | refl => exact .refl _
+  | step s => exact .step (.right a s)
+  | trans _ _ l r => exact .trans l r
+
+private theorem drain (n : Nat) (a b : Board) (h : 2*n ≤ b.root) :
+    ∃ c, Run (.graft a b) c ∧ c.root = a.root + n := by
+  induction n generalizing a b with
+  | zero => exact ⟨_, .refl _, rfl⟩
+  | succ n ih =>
+    obtain ⟨c, p, e⟩ := ih (a.put (a.root+1)) (b.put (b.root-2)) (by simp; omega)
+    refine ⟨c, .trans (.step (.up a b (by omega))) p, ?_⟩
+    rw [root_put] at e
+    omega
+
+theorem attain (a : Board) : ∃ c, Run a c ∧ c.root = a.delivery := by
+  induction a with
+  | single => exact ⟨_, .refl _, rfl⟩
+  | graft a b ha hb =>
+    obtain ⟨u, p, hu⟩ := ha
+    obtain ⟨v, q, hv⟩ := hb
+    obtain ⟨c, r, hc⟩ := drain (b.delivery / 2) u v (by omega)
+    exact ⟨c, (p.left b).trans ((q.right u).trans r), by rw [hc, hu, delivery]⟩
+
+theorem reachable (a : Board) (q : Nat) :
+    (∃ c, Run a c ∧ q ≤ c.root) ↔ q ≤ a.delivery := by
+  constructor
+  · rintro ⟨c, p, h⟩
+    exact Nat.le_trans h (Nat.le_trans c.root_le p.bound)
+  · intro h
+    obtain ⟨c, p, e⟩ := a.attain
+    exact ⟨c, p, e ▸ h⟩
+
+end Board
+end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Charge each vertex the sharp fiber mass for its initial output. -/
+inductive Priced : T → Board → Nat → Prop where
+  | single (ws e x) : Priced (.single ws e) (.single ws e x) (extremal ws x + e)
+  | graft {a b u v m n} : Priced a u m → Priced b v n →
+      Priced (.graft a b) (.graft u v) (m+n)
+
+theorem Priced.plan {t u m} (p : Priced t u m) : Plan t m u.delivery := by
+  induction p with
+  | single => exact .single _ _ _
+  | graft _ _ l r => exact .graft l r
+
+theorem Plan.board {t m d} (p : Plan t m d) :
+    ∃ u, Priced t u m ∧ u.delivery = d := by
+  induction p with
+  | single => exact ⟨_, .single _ _ _, rfl⟩
+  | graft _ _ l r =>
+    obtain ⟨u, pu, hu⟩ := l
+    obtain ⟨v, pv, hv⟩ := r
+    exact ⟨_, .graft pu pv, by rw [Board.delivery, hu, hv]⟩
+
+/-- Exact greatest charge among boards losing quota k+1 under arbitrary moves. -/
+theorem losing_maximum (t : T) (k : Nat) :
+    (∃ u, Priced t u (cost t k) ∧ ∀ v, Board.Run u v → v.root ≤ k) ∧
+    (∀ u m, Priced t u m → cost t k < m →
+      ∃ v, Board.Run u v ∧ k+1 ≤ v.root) := by
+  constructor
+  · obtain ⟨u, p, h⟩ := (sharp t k).board
+    exact ⟨u, p, fun v r => Nat.le_trans v.root_le (Nat.le_trans r.bound (by omega))⟩
+  · intro u m p h
+    apply (u.reachable _).mpr
+    by_cases e : u.delivery ≤ k
+    · exact False.elim (Nat.not_lt_of_ge (Nat.le_trans (upper p.plan) (mono t e)) h)
+    · omega
+
+end Pebbling.Layer.Mixed

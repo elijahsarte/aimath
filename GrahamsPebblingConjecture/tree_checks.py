@@ -108,13 +108,52 @@ def mixed_certificate(fibers, parents, quota):
     return _best(lines[0], quota - 1)[0] + 1, tuple(caps)
 
 
-def unrestricted(parents):
+def _validate_tree(parents, stocks):
+    if len(stocks) != len(parents) + 1 or any(x < 0 for x in stocks):
+        raise ValueError("need one nonnegative stock per vertex")
+    if any(not 0 <= p < i for i, p in enumerate(parents, 1)):
+        raise ValueError("parents must precede children")
+
+
+def deliveries(parents, stocks):
+    """Compute the separate optimum for every root in two tree passes."""
+    _validate_tree(parents, stocks)
+    totals = list(stocks)
+    for i in range(len(parents), 0, -1):
+        totals[parents[i-1]] += totals[i] // 2
+    for i, p in enumerate(parents, 1):
+        # Remove i's message before sending back across the same edge.
+        totals[i] += (totals[p] - totals[i] // 2) // 2
+    return tuple(totals)
+
+
+def collect_moves(parents, stocks, root):
+    """Yield individual moves in postorder for one chosen target."""
+    _validate_tree(parents, stocks)
+    if not 0 <= root < len(stocks):
+        raise ValueError("invalid root")
+    edges = [[] for _ in stocks]
+    for i, p in enumerate(parents, 1):
+        edges[p].append(i)
+        edges[i].append(p)
+    order = [(root, None)]
+    for i, prev in order:
+        order.extend((j, i) for j in edges[i] if j != prev)
+    piles = list(stocks)
+    for i, p in reversed(order[1:]):
+        for _ in range(piles[i] // 2):
+            piles[i] -= 2
+            piles[p] += 1
+            yield i, p
+
+
+def unrestricted(parents, root=0):
     edges = [(i, p) for i, p in enumerate(parents, 1)]
     edges += [(p, i) for i, p in edges]
 
     @cache
     def best(state):
-        result = state[0]
+        result = state[root]
         for i, j in edges:
             if state[i] >= 2:
                 nxt = list(state)
@@ -124,6 +163,28 @@ def unrestricted(parents):
         return result
 
     return best
+
+
+def check_roots():
+    cases = 0
+    for n in range(1, 6):
+        for parents in product(*(range(i) for i in range(1, n))):
+            edges = {(i, p) for i, p in enumerate(parents, 1)}
+            oracles = [unrestricted(parents, r) for r in range(n)]
+            for stocks in product(range(4), repeat=n):
+                for r, goal in enumerate(deliveries(parents, stocks)):
+                    piles = list(stocks)
+                    for i, j in collect_moves(parents, stocks, r):
+                        assert (i, j) in edges or (j, i) in edges
+                        assert piles[i] >= 2
+                        piles[i] -= 2
+                        piles[j] += 1
+                        assert deliveries(parents, piles)[r] == goal
+                    assert piles[r] == goal == oracles[r](stocks)
+                    cases += 1
+            for oracle in oracles:
+                oracle.cache_clear()
+    print(f"{cases} rooted move replays matched unrestricted search")
 
 
 def check_splits():
@@ -213,5 +274,6 @@ def check():
 
 
 if __name__ == "__main__":
+    check_roots()
     check()
     check_splits()

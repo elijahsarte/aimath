@@ -345,8 +345,7 @@ attained by giving it all k units. Expanding the constant part proves
 the formula. Tree.upper and Tree.sharp formalize the optimization over cap
 assignments in Lean. Tree.graft adds one child to an existing root,
 so induction covers arbitrary finite branching. Tree.scale stores
-2^h - 1. The bridge from postorder delivery to arbitrary tree moves
-above remains informal.
+2^h - 1. The mixed-tree move proof below also covers uniform fibers.
 
 To realize failure, start the root with budget q-1. Each internal
 vertex of budget k keeps zero, passes budget 2k+1 to one tallest
@@ -456,3 +455,45 @@ The (10,10) example above gives H(q) = 8*q+3 from q=5, well before
 the uniform guarantee q=25. At q=4 the actual 37 exceeds the predicted
 35. The split tests compare line equality with the onset predicate
 at quotas 1 through 40 and also evaluate certificates at 10^50.
+
+
+## From mixed caps to individual moves
+
+Mixed.Board stores stock and fiber parameters at each vertex. A graft
+keeps the left root and adds an edge to the right root. Step permits
+moves within either component or across that edge in either direction.
+
+Replacing root stock changes delivery by exactly the stock difference
+(delivery_put). An upward move thus gains one on the left and loses
+exactly one after halving on the right. A downward move costs two and
+recovers at most one. Run.bound propagates these inequalities through
+any sequence. For attain, optimize each component independently, lift
+both runs into the graft and drain all pairs from the right root.
+Board.reachable therefore characterizes success under arbitrary moves.
+
+Priced charges each initial stock x its maximum local mass C_v(x).
+Priced.plan and Plan.board translate between boards and numerical plans.
+Mixed.losing_maximum gives a board of charge cost t k losing quota k+1
+and a winning run for every board of larger charge. Instantiating all
+vertices with first-phase configurations still uses the separate fiber
+results informally. Exchanges during phase one remain outside the model.
+
+### All targets in two passes
+
+Let d be the postorder delivery at child i. Once the full optimum D
+at its parent is known, cutting this edge leaves D - floor(d/2) on
+the parent side. Thus the full optimum at i is
+
+    d + floor((D - floor(d/2))/2).
+
+Subtract before halving to avoid counting stock twice. Adjacent piles
+of sizes one and two yield optima two and two. Sending half the first
+optimum back without subtraction would predict three at the second.
+Each optimum describes a separate run.
+
+In tree_checks.py, deliveries computes all optima in linear time under
+unit-cost arithmetic. collect_moves reroots for one postorder run.
+check_roots compares 129,444 tree, stock and target combinations with
+bidirectional search, covering all parent-before-child arrays through
+five vertices and stocks zero through three. It checks legality and
+preservation of the chosen optimum after each move.

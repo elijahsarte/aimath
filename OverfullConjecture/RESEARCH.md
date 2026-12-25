@@ -1073,3 +1073,29 @@ pools and all retained subsets, the minimum extra budgets 0 through 3
 occur 1255, 1291, 326 and 16 times. This reduction concerns arbitrary
 induced unit quotas. It does not show that the rows arise as tight
 odd sets in an overfull-conjecture instance.
+
+## Budgeted search on arbitrary stars
+
+In StarSearch.lean, OverfullConjecture.Quota.Star.search_extend_iff decides Extend for a star with its centre
+absent from the leaf list, all rows containing the centre, and at least
+one leaf excluded by a pool row. The last hypothesis matters. If no
+pool row excludes a leaf, the empty packing can still miss a nonempty
+pool while the list of leaf constraints is empty.
+
+For each leaf excluded by some pool row, list the excluding indices
+from both the pool and the retained list. Drop constraints already met
+by retained indices. Branch on a pool index in the first remaining
+constraint and delete every constraint containing it. Completeness
+follows by erasing one occurrence of that index from a feasible list.
+Every surviving constraint still has its witness. Neither duplicate
+indices nor equal induced rows require a uniqueness assumption.
+
+With at most d eligible entries per constraint, the search has at most
+d^j nodes at depth j <= k, apart from the cost of list operations.
+Thus bounded exclusion width and budget together control the search.
+This result does not establish a width bound for tight odd sets.
+
+Run python star_budget_checks.py. In addition to the 2,888 covering
+cases above, 4,032 cases have both active and inactive masks. Their
+minimum budgets 0, 1 and 2 occur 2,208, 1,668 and 156 times. All four
+budgets per case agree with direct matching enumeration (27,680 tests).

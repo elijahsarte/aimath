@@ -11,3 +11,5 @@ public import OverfullConjecture.Refutation
 public import OverfullConjecture.Peeling
 public import OverfullConjecture.Star
 public import OverfullConjecture.StarBudget
+public import OverfullConjecture.StarSearch
+public import OverfullConjecture.StarSunflower

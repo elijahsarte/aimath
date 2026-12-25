@@ -30,7 +30,7 @@ theorem simple_twins {ms : List (List I)} (h : ms.Nodup) :
     obtain ⟨fresh, tail⟩ := List.nodup_cons.mp h
     simp [twins, mem_twins, fresh, ih tail]
 
-private theorem lift_rows {A B : Type} (f : A → B) (xs : List A) (ys : List B)
+theorem lift_rows {A B : Type} (f : A → B) (xs : List A) (ys : List B)
     (h : ∀ y ∈ ys, y ∈ xs.map f) :
     ∃ zs : List A, (∀ z ∈ zs, z ∈ xs) ∧ zs.map f = ys := by
   induction ys with

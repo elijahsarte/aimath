@@ -2748,3 +2748,60 @@ u=10 and v=4. At k=2 the best two entries leave split 19 uncovered
 at reserve 32, while three entries suffice. At k=3 two attain 36.
 Run python -B two_choice_checks.py for this example, a 101-digit
 budget and comparisons with the menu recurrence and greedy witnesses.
+
+### Arbitrary menu sizes on a translating frontier
+
+Fix a signed target intercept e, usually E minus a chosen slack. Write
+(x,y) for a fastest intercept after subtracting the demands. At common
+shift t the target is n=e+t. Each point covers the integer interval
+[e-y,x+t] intersected with [0,n]. For n nonnegative a menu succeeds
+exactly when it contains a chain with
+
+* first y at least e and first x at least -t,
+* strictly increasing x, with t >= e-x_i-y_(i+1)-1 at each step,
+* final x at least e.
+
+Indeed, select a point covering the first outstanding integer, remove
+it and continue just beyond its right endpoint. All later splits
+remain covered by the remaining points. Conversely the inequalities
+ensure that no integer is skipped. StableMenu.lean proves this reduction
+(path_spec) and separates the shift from the maximum edge cost
+(cost_spec and onset_iff). These lemmas use arbitrary signed points.
+The application to donors assumes the previously established stable
+frontier. Replacing dominated entries cannot increase menu size.
+
+Initialize each eligible start with cost max(0,-e,-x). For each extra
+choice retain old costs and relax every increasing edge by taking
+the maximum of its cost and the predecessor's old cost, minimizing
+over predecessors. This works because a lower cost at the same point
+can only improve every continuation. Minimize over final points and
+round up as in the two-choice case. For r points the first h rows
+take O(h r²) time and O(h r) space including witness reconstruction.
+No iteration depends on the magnitude of the budget.
+
+### A family requiring four choices at stabilization
+
+Take m identical width-5 donors with source size 1, p=0 and loss
+demand 7m/2, for m a positive multiple of 6. Choosing the higher
+step in j donors gives fastest signed points
+
+    x_j = m+2j,   y_j = 7m/2-3j,   1 <= j <= m.
+
+At k=2 the j=1 point dominates the sole slower point (j=0, step 2).
+Here e=3m, so the largest initial index is m/6 and the last must be m.
+At shift t=8 the largest next index is
+
+    min(m, floor(m/2 + 2j/3 + 3)).
+
+Monotonicity makes this greedy choice optimal. The second index is
+at most 11m/18+3 and the third at most 49m/54+5, strictly below m
+for m>54. Conversely, dropping the positive rounding allowance gives
+successive lower bounds 11m/18, 49m/54 and finally m after clipping.
+Thus four choices are necessary and sufficient for every such m>54.
+The two-choice threshold grows without bound since reaching m on
+the second step requires t >= 7m/6-1.
+
+Run python -B stable_menu_checks.py for comparisons with exhaustive
+subsets and the full ray solver. The additional m=64 case checks
+rounding outside the divisible family. Its first four onset budgets
+are impossible, 19, 3 and 2 respectively.

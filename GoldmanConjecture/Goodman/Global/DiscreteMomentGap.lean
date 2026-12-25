@@ -2953,3 +2953,55 @@ theorem width_inverse_iff (a r s h v : F) (hr : 0 < r) (hs : 0 < s)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Rows encode both domain walls and the worse endpoint of each cut. -/
+def windowRows (a b c k : I → F) (x h v : F) : Prop :=
+  ∀ i, k i * v ≤ a i + b i * x + c i * h
+
+/-- A common supporting row combination and two feasible triples certify
+every interpolated triple, even against competitors with unrelated starts. -/
+theorem window_segment_optimal (a b c k : I → F)
+    (x y l r u v t A C K : F) (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (left : windowRows a b c k x l u) (right : windowRows a b c k y r v)
+    (pos : 0 < K)
+    (dual : ∀ z h w, windowRows a b c k z h w → K*w ≤ A+C*h)
+    (tightL : K*u = A+C*l) (tightR : K*v = A+C*r) :
+    windowRows a b c k ((1-t)*x+t*y) ((1-t)*l+t*r) ((1-t)*u+t*v) ∧
+    ∀ z w, windowRows a b c k z ((1-t)*l+t*r) w → w ≤ (1-t)*u+t*v := by
+  constructor
+  · intro i
+    have hl := left i
+    have hr := right i
+    have := OrderedRing.mul_nonneg (show 0 ≤ 1-t by grind)
+      (show 0 ≤ a i + b i*x + c i*l - k i*u by grind)
+    have := OrderedRing.mul_nonneg ht (show 0 ≤ a i + b i*y + c i*r - k i*v by grind)
+    grind
+  intro z w hw
+  have bound := dual z _ w hw
+  have eq : K*((1-t)*u+t*v) = A+C*((1-t)*l+t*r) := by
+    have := congrArg (fun s => t*s) tightL
+    have := congrArg (fun s => t*s) tightR
+    grind
+  by_cases good : w ≤ (1-t)*u+t*v
+  · exact good
+  have := OrderedRing.mul_pos pos (show 0 < w-((1-t)*u+t*v) by grind)
+  grind
+
+/-- Eliminate the start without division, allowing either row to be a wall. -/
+theorem window_pair_bound (a b c k : I → F) (i j : I)
+    (hi : 0 ≤ b i) (hj : b j ≤ 0) (x h v : F)
+    (ok : windowRows a b c k x h v) :
+    (b i*k j-b j*k i)*v ≤ b i*a j-b j*a i+(b i*c j-b j*c i)*h := by
+  have li := ok i
+  have lj := ok j
+  have := OrderedRing.mul_nonneg hi (show 0 ≤ a j+b j*x+c j*h-k j*v by grind)
+  have := OrderedRing.mul_nonneg (show 0 ≤ -b j by grind)
+    (show 0 ≤ a i+b i*x+c i*h-k i*v by grind)
+  grind
+
+end Goodman.MomentGap

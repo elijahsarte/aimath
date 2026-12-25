@@ -2101,3 +2101,45 @@ reported piece. This suffices because a concave function agreeing with
 its chord at an interior point coincides with it on the whole interval.
 The test also identifies the initial plateau length with the length of
 the original maximizing span.
+
+## Nested optimal windows with segment certificates
+
+`attack_quota_windows` returns triples (h,V(h),x) and one proof per
+adjacent pair. Interpolate both value and start. The resulting optimal
+windows [x,x+h] grow by inclusion, so increasing the required width
+never discards a previously covered parameter.
+
+At each knot take x = L(V(h)). This decreases weakly as h grows.
+While V stays at its peak, x is constant. Below the peak we have
+U(V(h))-L(V(h)) = h. Indeed all flat ceilings are at least the peak,
+so strict slack would let us raise the height by continuity. Thus the
+right endpoint increases weakly below the peak. At the last peak
+width it already equals U(peak), since that width is the entire
+maximizing span. Linear interpolation preserves both endpoint orders.
+
+Write a row as (a,b,c,k), meaning k v <= a + b x + c h. A cut gives
+c = min(0,b), k = 1 by testing its worse endpoint. Add the walls
+(0,1,0,0) and (1,-1,-1,0). Feasible triples form a convex set.
+Hence joining the two knot witnesses attains their chord, which is
+the computed frontier on this piece.
+
+Why must a short proof exist? At the midpoint of that chord every
+tight row is tight at both ends, since its slack is affine and
+nonnegative. A tight flat cut alone proves optimality. Otherwise
+the tight rows must have both signs of b. With only one sign we
+could move x slightly to make all rows strict, then increase v.
+Finiteness preserves the other strict inequalities. The two walls
+cannot both bind at an interior width. Thus any opposing pair i,j
+with b_i > 0 > b_j has positive combined height coefficient K when
+weighted by -b_j and b_i. Its start coefficient vanishes.
+
+Lean's `window_pair_bound` gives the resulting inequality K v <= A+C h.
+`window_segment_optimal` proves that endpoint feasibility and equality
+in such a bound certify the entire chord against arbitrary starts.
+These lemmas verify the certificate argument independently of hull
+construction. The Python regression checks row membership, weights,
+endpoint feasibility, tightness and nesting. On the five-slot path
+the first proof uses the opposing cuts and the second replaces the
+rising cut by the left wall. The optional witness routine scans N
+rows at each of M knots and sorts common rows for deterministic
+selection, taking O(M N log(N+1)) time and O(N+M) space.

@@ -395,6 +395,36 @@ def attack_quota_frontier(intervals, scores, labels, start, end):
     return _window_frontier(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_windows(intervals, scores, labels, start, end):
+    """Return nested optimal (width, margin, start) knots and segment proofs.
+
+    Interpolate both margin and start linearly. Each proof lists the
+    common tight rows (a,b,c,k) for k*margin <= a+b*start+c*width.
+    """
+    return _window_policy(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _window_policy(cuts):
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    rows = [(a, b, min(0, b), 1) for a, b in cuts]
+    rows.extend([(0, 1, 0, 0), (1, -1, -1, 0)])
+    knots, proofs = [], []
+    for h, v in _window_frontier(cuts):
+        x = max([Q(0)] + [(v-a)/b for a, b in cuts if b > 0])
+        active = {(a, b, c, k) for a, b, c, k in rows if a+b*x+c*h == k*v}
+        if knots:
+            common = sorted(previous & active)
+            flat = next((row for row in common if not row[1]), None)
+            if flat:
+                proofs.append((flat,))
+            else:
+                proofs.append(tuple(next(row for row in common if sign*row[1] > 0)
+                                    for sign in (1, -1)))
+        knots.append((h, v, x))
+        previous = active
+    return tuple(knots), tuple(proofs)
+
+
 def _window_frontier(cuts):
     # At height v the feasible parameters form [max lows(v), min highs(v)].
     lows, highs = [(Q(0), Q(0))], [(Q(1), Q(0))]
@@ -759,6 +789,23 @@ def _check_margin(cuts):
     # domain endpoint or a crossing of two original lines.
     value, span, cert = _peak_margin(cuts)
     knots = _window_frontier(cuts)
+    policy, proofs = _window_policy(cuts)
+    assert tuple((h, v) for h, v, x in policy) == knots
+    for h, v, x in policy:
+        assert 0 <= x <= x+h <= 1
+        assert all(v <= a+b*t for a, b in cuts for t in (x, x+h))
+    for left, right, proof in zip(policy[:-1], policy[1:], proofs, strict=True):
+        l, u, x = left
+        r, v, y = right
+        assert y <= x and x+l <= y+r
+        for a, b, c, k in proof:
+            assert ((a, b, c, k) in ((0, 1, 0, 0), (1, -1, -1, 0))
+                    or (k == 1 and (a, b) in cuts and c == min(0, b)))
+        weights = (1,) if len(proof) == 1 else (-proof[1][1], proof[0][1])
+        assert min(weights) > 0
+        A, B, C, K = (dot(weights, col) for col in zip(*proof))
+        assert B == 0 and K > 0
+        assert K*u == A+C*l and K*v == A+C*r
     assert knots[0] == (0, value) and knots[-1][0] == 1
     assert max(h for h, v in knots if v == value) == span[1]-span[0]
     previous = None
@@ -837,6 +884,10 @@ def verify_partition():
     x, y = (Q(2, 5), 0, Q(3, 5)), (Q(2, 5), half, Q(1, 10))
     assert attack_quota_margin(case, scores, labels, x, y) == (
         -Q(1, 5), (Q(2, 5), Q(2, 5)), ((-Q(2, 5), half), (Q(1, 5), -1)))
+    policy, proofs = attack_quota_windows(case, scores, labels, x, y)
+    assert policy == ((0, -Q(1, 5), Q(2, 5)), (Q(3, 5), -Q(2, 5), 0),
+                      (1, -Q(4, 5), 0))
+    assert proofs[1][0] == (0, 1, 0, 0)
     for x, y in ((quotas, end), (start, end), (end, start), (start, start)):
         cuts = list(_quota_cuts(case, scores, labels, x, y))
         _check_margin(cuts)

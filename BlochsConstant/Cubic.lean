@@ -2047,6 +2047,17 @@ private theorem vertexPowAdd (x : Rat) (a b : Nat) :
     rw [← Nat.add_assoc, Rat.pow_succ, ih, Rat.pow_succ x b]
     grind
 
+theorem vertexInvariant (M A : Nat → Rat) (n : Nat) (steps : ∀ i < n,
+    M (i+1) = 3+(M i-3)*(M i)^2 ∧ A (i+1) = A i*(M i)^2) :
+    (M n-3)*A 0 = (M 0-3)*A n := by
+  induction n with
+  | zero => rfl
+  | succ i ih =>
+    have h := ih (fun j hj => steps j (Nat.lt_succ_of_lt hj))
+    have eq := congrArg (fun t : Rat => t*(M i)^2) h
+    obtain ⟨m, a⟩ := steps i (Nat.lt_succ_self i)
+    grind
+
 /-- A shifted cubic minorant and the resulting accumulated multiplier. -/
 theorem vertexDepth (M A : Nat → Rat) (hm : 3 ≤ M 0) (ha : 0 ≤ A 0)
     (n : Nat) (steps : ∀ i < n,
@@ -2057,7 +2068,7 @@ theorem vertexDepth (M A : Nat → Rat) (hm : 3 ≤ M 0) (ha : 0 ≤ A 0)
   induction n with
   | zero => simp [hm]
   | succ i ih =>
-    obtain ⟨h, low, acc, inv⟩ := ih (fun j hj => steps j (Nat.lt_succ_of_lt hj))
+    obtain ⟨h, low, acc, _⟩ := ih (fun j hj => steps j (Nat.lt_succ_of_lt hj))
     obtain ⟨m, a⟩ := steps i (Nat.lt_succ_self i)
     let x := M 0-2
     let u := x^(3^i)
@@ -2087,8 +2098,34 @@ theorem vertexDepth (M A : Nat → Rat) (hm : 3 ≤ M 0) (ha : 0 ≤ A 0)
         vertexPowAdd, vertexPowAdd]
       change A 0*(x^(3^i-1)*(u*u)) ≤ _
       grind
-    · have eq := congrArg (fun y : Rat => y*(M i)^2) inv
-      grind
+    · exact vertexInvariant M A (i+1) steps
+
+/-- Reciprocal parameters turn the budget update into simultaneous cubing.
+    The multiplier identity also holds at the double root x = y = 1. -/
+theorem vertexTrace (M A : Nat → Rat) (x y : Rat)
+    (hxy : x*y = 1) (hm : M 0 = 1+x+y)
+    (n : Nat) (steps : ∀ i < n,
+      M (i+1) = 3+(M i-3)*(M i)^2 ∧ A (i+1) = A i*(M i)^2) :
+    M n = 1+x^(3^n)+y^(3^n) ∧
+    (x+y-2)*A n = (x^(3^n)+y^(3^n)-2)*A 0 := by
+  have trace : M n = 1+x^(3^n)+y^(3^n) ∧ x^(3^n)*y^(3^n) = 1 := by
+    induction n with
+    | zero => simp [hm, hxy]
+    | succ i ih =>
+      obtain ⟨ht, hp⟩ := ih (fun j hj => steps j (Nat.lt_succ_of_lt hj))
+      have cubing (a b : Rat) (h : a*b = 1) :
+          3+(1+a+b-3)*(1+a+b)^2 = 1+a*a*a+b*b*b ∧
+          a*a*a*(b*b*b) = 1 := by
+        have h1 := congrArg (fun t : Rat => t*(a+b)) h
+        have h2 := congrArg (fun t : Rat => t^3) h
+        grind
+      rw [(steps i (Nat.lt_succ_self i)).1, ht,
+        show 3^(i+1) = 3^i+3^i+3^i by rw [Nat.pow_succ]; omega,
+        vertexPowAdd, vertexPowAdd, vertexPowAdd, vertexPowAdd]
+      exact cubing _ _ hp
+  refine ⟨trace.1, ?_⟩
+  have inv := vertexInvariant M A n steps
+  grind
 
 end BlochFresh
 

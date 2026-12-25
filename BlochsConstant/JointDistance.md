@@ -1494,14 +1494,39 @@ the budget stays fixed and A_n = 9^n A₀ exactly.
 
 For positive A₀ and P > 1, vertex_rounds estimates how many steps
 reduce the allowance G/(P(P−1)A²) by a factor of at least 2^bits.
-With d = floor(log₂(M₀−2)), it takes the first n satisfying
 
-    max(6n, 2d(3^n−1)) ≥ bits.
+### Exact budget dynamics and depth planning
 
-The linear term uses 9² ≥ 2⁶. The planner uses integer arithmetic
-and never builds the large rational iterates. For M₀ = 10 it gives
-two steps for 24 bits and three for 100 bits. These are sufficient
-depths for this local allowance only. Other enclosures may dominate
+Writing T = M−1 gives T_next = T³−3T. If xy = 1 and T₀ = x+y,
+the mixed terms cancel, so Lean’s vertexTrace gives
+
+    M_n = 1 + x^(3^n) + y^(3^n)
+    (x+y−2) A_n = (x^(3^n) + y^(3^n) − 2) A₀.
+
+The theorem uses rational reciprocal pairs. For arbitrary real M₀ > 3,
+the same algebra works with x = (T₀ + sqrt(T₀²−4))/2 and y = 1/x.
+At x = 1 the second equation degenerates and the direct 9^n formula
+above applies. The Python tests use rational pairs to check precision
+targets immediately on either side of the attained bit counts.
+
+To avoid extracting roots or expanding powers, use vertexInvariant
+with unit initial multiplier. The exact multiplier F starts at 1 and
+satisfies
+
+    F_next = F (3 + (M₀−3) F)².
+
+This map is increasing for nonnegative F and M₀−3. The planner rounds
+both quantities and each product down to dyadics with at most 64
+significant bits. When adding 3 it drops product bits below 2^−64
+or drops 3 if the retained unit exceeds 3. Thus the stored f·2^e
+remains a lower bound by induction. The stopping test uses the bit
+length of f² plus 2e, without constructing 2^bits. At M₀ = 3 the
+planner keeps the conservative six bits per step.
+
+For M₀ = 7/2 the previous floor(log₂(M₀−2)) estimate gave only
+six bits per step. The new sufficient depths for 100 and 1,000,000
+bits are 4 and 12 respectively, down from 17 and 166,667. These
+bounds concern the local allowance only. Other enclosures may dominate
 the final result. The production calculation retains two corrections.
 
 For an independent check, the slack S = K−3Mz obeys

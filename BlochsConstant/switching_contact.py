@@ -60,22 +60,41 @@ def _relative_trial(v, e, bits):
     return t, r
 
 
-def vertex_rounds(M, bits):
-    """Sufficient steps for bits of additional squared-factor precision.
+def _lower_dyadic(m, exponent):
+    """Round a nonnegative m * 2**exponent down to 64 significant bits."""
+    drop = max(0, m.bit_length()-64)
+    return m >> drop, exponent+drop
 
-    Use vertexDepth with a dyadic lower bound on M-2. Independently,
-    each update multiplies A by at least nine, giving six bits per step.
+
+def vertex_rounds(M, bits):
+    """Sufficient corrections for A_n**2 >= 2**bits * A_0**2.
+
+    Track a lower bound f on the cumulative multiplier. By vertexInvariant
+    the budget at this step is at least 3+(M-3)*f. Round only downwards.
     """
     if M < 3 or bits < 0:
         raise ValueError("expected M >= 3 and nonnegative precision")
-    shift = ((M-2)//1).bit_length()-1
-    if not shift:
+    if M == 3:
         return (bits+5)//6
-    n, exponent = 0, 0
-    while max(6*n, 2*shift*exponent) < bits:
+
+    delta = Q(M)-3
+    shift = delta.numerator.bit_length()-delta.denominator.bit_length()-64
+    d, de = _lower_dyadic(delta // Q(2)**shift, shift)
+    f, fe = 1, 0
+    n = 0
+    while True:
+        # Compare f**2 * 2**(2*fe) to a power of two without expanding it.
+        if (f*f).bit_length()-1+2*fe >= bits:
+            return n
+        # Align the constant 3 with the product. Once the product's
+        # low bit exceeds 3 we can safely discard the constant.
+        m, me = _lower_dyadic(d*f, de+fe)
+        if me < -64:
+            m, me = m >> (-64-me), -64
+        if me <= 1:
+            m += 3 >> me if me >= 0 else 3 << -me
+        f, fe = _lower_dyadic(f*m*m, fe+2*me)
         n += 1
-        exponent = 3*exponent+2
-    return n
 
 
 def _vertex_path(v, e, t, r, p, M, A, rounds):
@@ -368,7 +387,26 @@ def switching_contact(*args, **kwargs):
     return contact_interval(*args, **kwargs)[:3]
 
 
+def _check_vertex_rounds():
+    # Independent oracle from vertexTrace. Probe both sides of every
+    # integer bit threshold, including the repeated root and tiny excess.
+    for x in (Q(1), Q(3, 2), Q(2), 1+Q(1, 2**40), Q(2**100+1, 7)):
+        M = 1+x+1/x
+        thresholds = []
+        for n in range(6):
+            z = x**(3**n)
+            factor = (z+1/z-2)/(M-3) if x != 1 else Q(9**n)
+            thresholds.append((factor**2 // 1).bit_length()-1)
+        for limit in thresholds[:-1]:
+            for bits in (limit, limit+1):
+                n = vertex_rounds(M, bits)
+                assert n < len(thresholds) and thresholds[n] >= bits
+    assert vertex_rounds(Q(7, 2), 100) == 4
+    assert vertex_rounds(Q(7, 2), 10**6) == 12
+
+
 if __name__ == "__main__":
+    _check_vertex_rounds()
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

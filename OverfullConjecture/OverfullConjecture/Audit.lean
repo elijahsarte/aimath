@@ -278,3 +278,4 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.Star.Ranked.clique
 #print axioms OverfullConjecture.Quota.Star.Ranked.clique_iff
 #print axioms OverfullConjecture.Quota.Star.Ranked.clique_max_iff
+#print axioms OverfullConjecture.Quota.Star.Ranked.minimumRows_iff

@@ -22,3 +22,4 @@ public import OverfullConjecture.StarRank
 public import OverfullConjecture.StarClique
 public import OverfullConjecture.StarCapacity
 public import OverfullConjecture.StarSegments
+public import OverfullConjecture.StarRows

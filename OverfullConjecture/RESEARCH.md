@@ -1666,3 +1666,35 @@ For example n = 10, r = 2, m = 3, b = 19 gives peak 7 and S = 26.
 Allowances 3, 2, 2 yield scores 7, 6, 6 and widths 10, 8, 8.
 The maximum load is three. The check includes zero rows and tests the
 first impossible score for each row count.
+### Minimum rows under a load cap
+
+StarRows.lean solves the other inverse problem. Fix score b and slots s.
+Reject b > s. The peak forces at least ceil(b/p) rows when p > 0.
+At each of the same three indices, rearrange the supporting inequality
+to obtain
+
+    h m >= b - t(s-b).
+
+A nonpositive right side costs zero rows. A positive right side with
+h = 0 rules out every finite plan. Otherwise round the quotient up.
+The same convention handles the peak constraint pm >= b at p = 0.
+Taking the maximum is sufficient by capacity_short. In particular,
+at a = 0 the intercept vanishes and t = min(p,2r), so extra rows
+cannot compensate for fewer than ceil(b/min(p,2r)) spare slots
+when p,r > 0.
+
+Ranked.minimumRows_iff substitutes s = n*d on a robust clique of
+order n >= 2 with r = 2^(k+1). A finite answer c is attained exactly:
+apply the equivalence with m = c, then with m equal to the witness
+length to see that this length is at least c. The result concerns
+ranked rows and does not settle the unrestricted conjecture.
+
+For n = 10, r = 2 and b = 19, s <= 23 is impossible. The positive
+allowance supports give 2m >= 19 - 2(s-19) and 4m >= 19 - (s-19).
+Together with the peak 7 these give minima 5, 4, 3 at s = 24, 25, 26.
+Three rows remain optimal thereafter.
+
+Run python star_minimum_rows_checks.py for 379,840 comparisons against
+an unbounded knapsack recurrence over legal (score,width) pairs for
+orders 2 through 25. At multiples of n the check also constructs
+23,023 plans with the predicted length and verifies each vertex load.

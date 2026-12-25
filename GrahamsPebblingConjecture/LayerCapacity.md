@@ -2089,3 +2089,54 @@ are paper arguments. Run python -B cone_profile_checks.py for all
 five with fixed universal root, each at heights 2, 3 and 5. The
 checks compare every threshold with the cut solver, verify witness
 distances independently and test the endpoint formula at two quotas.
+
+### One-way access to the root
+
+Keep h,n at least two and require only the arcs x -> o for x distinct
+from o. For each source column s let d(x) be distance from s in H,
+ignoring unreachable x in sums. Put L = h if s differs from o and
+L = h-1 otherwise. For 1 <= k <= L the maximum free count over
+sources in that column is exactly
+
+    hn - 1 - C_s(k),    C_s(k) = sum_x max(k - d(x), 0).
+
+Take the maximum over eligible s for the full profile. The ordinary
+distance from the bottom to the root is L and no higher row can
+improve it. For any source row enter each reachable column along
+a shortest horizontal path. Its entry level is at most d(x).
+Ascend that column and take the final arc to o if needed. These
+suffixes have disjoint departure sets, so their charges sum to at
+least C_s(k). Unreachable columns require no lower bound.
+
+For attainment start at the bottom and replace infinite distances
+by h, truncating all larger distances there too. Height t+d(x)
+in row t from the bottom increases by at most one on every arc.
+Charge precisely the vertices below height k. The root is excluded
+and the source included. Each column contributes the stated term.
+In particular an isolated outgoing neighborhood of o can make the
+bottom copy of o attractive even though it loses one threshold.
+
+For fixed s maximize q 2^k - C_s(k) before adding hn-1. The forward
+difference is q 2^k minus the size of the outgoing ball of radius k.
+At an interior first maximum the previous difference is positive
+and the next is nonpositive. Thus the ball must grow at that radius.
+It suffices to test 1, L and finite distances strictly between them.
+After one BFS per source, sorting and prefix sums evaluate these
+candidates in O(n log n) arithmetic operations per source independent
+of h, excluding integer bit costs and explicit witness construction.
+
+For example take h=4, q=1 and eleven columns. Let o point only to a,
+let a point to all other vertices and let nine leaves point only to o.
+A leaf has distance multiplicities 1,1,1,8. Its scores before adding
+43 are 1,1,2,-1. Neither o nor a beats 1. Thus threshold three is
+essential, yielding 45 within the discounted certificate family.
+
+Discounted.lean proves the variable entry bound (directedLower),
+the difference identity (chargeStep) and the interior criterion
+(shellPeak). Product routing and attainment use the paper argument
+above and the existing conePricing and coneColumnCost lemmas.
+Run python -B inward_checks.py to compare every bottom source and
+feasible threshold against min-cut on all loopless inward graphs
+of order three at heights two and five and order four at height
+three, plus a longer directed chain with return arcs and the
+eleven-column example. Three quotas check the reduced search.

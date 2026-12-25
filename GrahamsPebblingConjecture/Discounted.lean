@@ -392,6 +392,61 @@ theorem coneDegree (a b d k : Nat) (minimum : d ≤ a) :
   omega
 
 
+/-- Directed entry distances, capped at the threshold for missing routes. -/
+def charge (k : Nat) (ds : List Nat) := (ds.map fun d => k-d).sum
+
+theorem directedLower (p : Pricing adj c r i) (cols : List (Nat × List Nat))
+    (routes : ∀ z ∈ cols, i ≤ z.1 ∨
+      ∃ x, Column adj r x z.2 ∧ p.level x ≤ z.1) :
+    charge i (cols.map Prod.fst) ≤ p.cost (cols.flatMap Prod.snd) := by
+  induction cols with
+  | nil => simp [charge,cost]
+  | cons z zs ih =>
+    have first : i-z.1 ≤ p.cost z.2 := by
+      rcases routes z (by simp) with far | ⟨x,path,h⟩
+      · omega
+      · exact p.columnCost path h
+    have tail := ih (fun y hy => routes y (by simp [hy]))
+    simp only [charge,cost,List.flatMap_cons,List.map_cons,List.sum_cons,
+      List.map_append,List.sum_append] at *
+    omega
+
+def ball (k : Nat) (ds : List Nat) :=
+  (ds.filter fun d => decide (d ≤ k)).length
+
+theorem chargeStep (k : Nat) (ds : List Nat) :
+    charge (k+1) ds = charge k ds + ball k ds := by
+  induction ds with
+  | nil => simp [charge,ball]
+  | cons d ds ih =>
+    simp only [charge,ball,List.map_cons,List.sum_cons,List.filter_cons,
+      decide_eq_true_eq] at *
+    split <;> (try simp only [List.length_cons]) <;> omega
+
+/-- An interior first maximizer must encounter a new distance shell. -/
+theorem shellPeak (k q : Nat) (ds : List Nat)
+    (rise : q*2^k + charge (k+1) ds < q*2^(k+1) + charge k ds)
+    (stop : q*2^(k+2) + charge (k+1) ds ≤ q*2^(k+1) + charge (k+2) ds) :
+    k+1 ∈ ds := by
+  by_cases h : k+1 ∈ ds
+  · exact h
+  have same : ball (k+1) ds = ball k ds := by
+    clear rise stop
+    unfold ball
+    congr 1
+    induction ds with
+    | nil => rfl
+    | cons d ds ih =>
+      simp only [List.mem_cons,not_or] at h
+      simp only [List.filter_cons,decide_eq_true_eq,ih h.2]
+      have := h.1
+      split <;> split <;> first | rfl | omega
+  rw [chargeStep (k+1),same] at stop
+  rw [chargeStep k] at rise stop
+  simp only [Nat.pow_succ,← Nat.mul_assoc] at rise stop
+  omega
+
+
 end Pricing
 
 end Pebbling.Token.Graph.Obstruction

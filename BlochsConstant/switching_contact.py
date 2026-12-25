@@ -80,6 +80,18 @@ def _sample_peak(l, r, rate, depth):
                         <= 729*d**6*(v-u)**8)
                 best = max(best, n, key=value)
                 cap = min(cap, value(n)+error_new)
+                # The residual now has the sign of d (repeatInterior).
+                Bn = -(c+3*d*n)
+                assert Bn > 0 and d*slope(n) >= 0
+                m = n+slope(n)/(2*Bn)
+                assert u < m < v and slope(m) == 3*d*(m-n)**2
+                Km = -max(c+d*(t+2*m) for t in (left, right))
+                assert Km > 0
+                tail = slope(m)**2/(4*Km)
+                assert (2**30*Km*Bn**4*A**8*tail
+                        <= 3**14*d**14*(v-u)**16)
+                best = max(best, m, key=value)
+                cap = min(cap, value(m)+tail)
                 assert value(best) <= max(upper, cap)
             best = max(best, u, v, key=value)
             upper = max(upper, cap)
@@ -212,7 +224,7 @@ if __name__ == "__main__":
     for depth in (2, 8, 24, 48):
         lo, hi = _peak(Q(0), Q(1), lambda j: 1-j*j, depth)
         assert lo**2 < Q(4, 27) < hi**2
-        assert hi-lo <= Q(729, 16384*256**depth)
+        assert hi-lo <= Q(3**14, 2**(30+16*depth))
     # Two stationary points, with a convex piece after the local peak.
     assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
 

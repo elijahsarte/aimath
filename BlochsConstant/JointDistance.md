@@ -1026,3 +1026,39 @@ rounded bracket has u ≥ 1/2, hence A ≥ 3/2 and K ≥ 1. The regression
 checks containment by squaring and width ≤ 729/(16384·256^m)
 at depths 2, 8, 24 and 48. This bound applies to the inner peak
 calculation. The outer minimax search has its own contact error.
+
+## Repeated Newton refinement and a sixteenth-order peak enclosure
+
+The first step needs the secant geometry. Subsequent steps have a
+simpler invariant. Write R = P′ and B = A(n). Since n is interior,
+B > 0. The residual formula gives d R(n) ≥ 0. Set m = n+R(n)/(2B).
+For either endpoint t the exact quadratic expansion gives
+
+    2B(m−t) = R(t) − 3d(t−n)².
+
+If m ≤ u then R(n) < 0, hence d ≤ 0. At t = u the right side
+is strictly positive, a contradiction. If m ≥ v then R(n) > 0,
+hence d ≥ 0 and the right side at v is strictly negative.
+This proves strict containment (repeatInterior in Cubic.lean).
+Since R(m) = 3d(m−n)², the sign invariant is restored. Thus one
+can repeat the step even with zero curvature at a bracket endpoint.
+
+The implementation takes two Newton steps in total. Substituting
+the first residual into the second (twiceResidual) yields
+
+    4B²(4A²)² R(m) = 3d [3d (3d(s−u)(s−v))²]²,
+
+where A = A(s). Put H = min_t (A(t)+2A(m))/3 over the original
+concave piece. As before H > 0. Applying newtonPeakCap at m and
+bounding the secant product by (v−u)²/4 gives
+
+    P(t) − P(m) ≤ R(m)²/(4H)
+                ≤ 3¹⁴ d¹⁴ (v−u)¹⁶ / (2³⁰ H B⁴ A⁸).
+
+Lean checks the exact residual identity and the bracket argument.
+Python checks the final inequality directly with rational arithmetic.
+For j−j³, A,B ≥ 3/2 and H ≥ 1 at depth k ≥ 2. The regression
+therefore tests width ≤ 3¹⁴ / 2^(30+16k) and strict containment
+of the irrational maximum. The order is for fixed nondegenerate
+curvature. Rational numerator and denominator sizes grow with each
+step, so further iterations would need a separate cost assessment.

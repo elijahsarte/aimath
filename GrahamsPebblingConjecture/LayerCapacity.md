@@ -1336,3 +1336,54 @@ on three exits for every starting parity pattern.
     lean BatchCompression.lean
     lean TokenMatching.lean
     python -B token_matching_checks.py
+
+### Exact pooling of overlapping exit sets
+
+Work in the inward routing model above. Count a far pair as one token.
+For a nonempty set S of d live exits, collect the piles whose current
+mask is exactly S. Let n be their total token count. If n is at least
+d-1, replace S by one exit holding n plus the sum of its stocks, delete
+the collected piles, and project all remaining masks onto the new exits.
+This preserves the optimal number of root deliveries.
+
+To see why, fix all outside choices first. Write b for the resulting
+stock vector on S, including outside arrivals. The pooled contribution
+floor((sum b + n)/2) bounds every split by conservation. Choose a final
+exit, give one token to each other odd exit and send the balance to the
+final exit. This makes every other stock even, attaining the bound.
+The split is feasible across piles because every collected token can
+reach every member of S. Conversely every projected outside choice lifts
+by choosing any legal representative in its block. The argument works
+for every such lift, so maximizing over outside choices preserves equality.
+
+BatchCompression.lean proves output_bound, pool_witness and pool_iff for
+one aggregate batch. universal_pool proves necessity for a guarantee
+uniform over backgrounds. With one pebble on each exit, each token
+adds at most one delivery, whereas the pooled prediction exceeds n
+when d >= n+2. The graph projection and lifting argument is on paper.
+
+Repeat until no group qualifies. Each step consumes at least one active
+pile, even for a singleton mask. Every remaining group on d exits has
+between 1 and d-2 tokens, so all remaining masks have size at least three.
+In particular, a connected system of active two-exit piles collapses
+to a single exit. Larger masks can also disappear through projection.
+For example, give one token each to {0,1}, {0,2,3}, {1,2,3}. After
+merging {0,1} the last two masks agree and together pay for the final
+three-way merge. With just one of those last two piles the same argument
+would fail.
+
+pooling_checks.py records a legal original destination per live choice.
+It solves the residual instance by matching and expands merges in reverse
+order. At expansion time a child's saved stock already includes its own
+earlier merges. Only arrivals from the residual solver and later merges
+need to be added. This order prevents double counting. Token counts stay
+compact even during expansion. Repeated scans of live masks can be costly
+when few exits merge. The routine is a separate solver for comparison.
+
+The tests replay counters against the original masks and compare with
+the parity DP on all unordered triples of nonempty masks on four exits,
+all 16 stock parities and four ordered token profiles. They also check
+the cascade above and a partial contraction with a 101-digit batch.
+
+    lean BatchCompression.lean
+    python -B pooling_checks.py

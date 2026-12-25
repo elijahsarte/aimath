@@ -186,3 +186,76 @@ theorem compress_all (es : List Nat) (nd : es.Nodup) (ps : List Pile)
     simp only [ih (fun p e => valid p (by simp [e]))]
 
 end Pebbling.Batch
+
+/- A batch can be replaced by a single pooled exit, even after arbitrary
+outside arrivals have been included in bg. -/
+namespace Pebbling.Batch
+
+theorem output_bound (xs bg : List Nat) :
+    2 * output xs bg ≤ xs.sum + bg.sum := by
+  induction xs generalizing bg with
+  | nil => simp [output]
+  | cons x xs ih =>
+    specialize ih bg.tail
+    cases bg <;> simp [output] at * <;> omega
+
+theorem pool_witness (bg : List Nat) (n : Nat)
+    (ne : bg ≠ []) (cap : bg.length ≤ n+1) :
+    ∃ xs : List Nat, xs.length = bg.length ∧ xs.sum = n ∧
+      output xs bg = (n + bg.sum)/2 := by
+  induction bg generalizing n with
+  | nil => contradiction
+  | cons x bg ih =>
+    by_cases h : bg = []
+    · subst bg
+      exact ⟨[n], by simp, by simp, by simp [output]⟩
+    simp only [List.length_cons] at cap
+    have pos := List.length_pos_iff.mpr h
+    obtain ⟨xs,l,s,v⟩ := ih (n - x%2) h (by omega)
+    refine ⟨x%2 :: xs, by simp [l], by simp [s]; omega, ?_⟩
+    simp only [output,List.headD_cons,List.tail_cons,List.sum_cons,v]
+    omega
+
+theorem pool_iff (bg : List Nat) (n q : Nat)
+    (ne : bg ≠ []) (cap : bg.length ≤ n+1) :
+    Attains bg.length n q bg ↔ 2*q ≤ n + bg.sum := by
+  constructor
+  · rintro ⟨xs,_,s,b⟩
+    have := output_bound xs bg
+    omega
+  · intro h
+    obtain ⟨xs,l,s,v⟩ := pool_witness bg n ne cap
+    exact ⟨xs,l,s,by omega⟩
+
+private theorem ones_bound (xs : List Nat) (d : Nat) :
+    output xs (List.replicate d 1) ≤ xs.sum := by
+  induction xs generalizing d with
+  | nil => simp [output]
+  | cons x xs ih =>
+    cases d with
+    | zero =>
+      have := ih 0
+      simp [output] at *
+      omega
+    | succ d =>
+      have := ih d
+      simp [List.replicate_succ, output] at *
+      omega
+
+theorem universal_pool (d n : Nat) (pos : 0 < d) :
+    (∀ bg : List Nat, bg.length = d →
+      Attains d n ((n + bg.sum)/2) bg) ↔ d ≤ n+1 := by
+  constructor
+  · intro h
+    obtain ⟨xs,_,s,b⟩ := h (List.replicate d 1) (by simp)
+    have := ones_bound xs d
+    have ones (k : Nat) : (List.replicate k 1).sum = k := by
+      induction k <;> simp_all only [List.replicate_zero,List.replicate_succ,
+        List.sum_nil,List.sum_cons] <;> omega
+    rw [ones] at b
+    omega
+  · intro cap bg l
+    subst d
+    exact (pool_iff bg n _ (by intro e; simp [e] at pos) cap).mpr (by omega)
+
+end Pebbling.Batch

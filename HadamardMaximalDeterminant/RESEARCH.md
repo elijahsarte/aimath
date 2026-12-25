@@ -1536,7 +1536,64 @@ swapped children and include joins of single cliques. Enumeration,
 the matrix interpretation and cotree induction remain outside Lean.
 
 
+## Substitution into an induced four-vertex path
+
+Through order 23 the same positive-score domination holds for graphs
+built recursively by union, complete join and substitution into P4.
+In the last operation replace each vertex by a nonempty child and put
+all edges between consecutive children only. This includes induced P4s.
+Consequently the order-23 maximum remains 505570220947265625.
+
+To replace one child (a,b), let C be the exterior shifted matrix,
+v the indicator of its neighbours outside the child and u all ones.
+Write d = det C and e,r,t for the products of adj(C) against (u,u),
+(v,v),(u,v) respectively. Then r > 0 since v is nonzero. Set
+w = (er-t^2)/d, integral by taking the determinant of C bordered
+by the two probes with a zero 2 by 2 corner. Eliminating the exterior
+subtracts (r/d)J from the child and scales its forcing by 1-t/d.
+Thus positivity is equivalent to H > 0 given positive definite blocks,
+and the combined response numerator K satisfies
+
+    H = da-rb,    dK = eH+b(d-t)^2,    K = ea+(d-2t-w)b.
+
+For F = sH-cK the coefficient of -b is L = sr+c(d-2t-w).
+Then LH = rF+ca(d-t)^2. As in the complete join argument this gives
+L > 0 and preserves H > 0 under improvement. ForestEnvelope.Exterior
+proves the arithmetic in pull, bound and replaceModule. Recompute the
+exterior after each replacement. All four children can therefore be
+reduced to clique partitions before testing the path node.
+
+Split at the middle edge. For outer and inner partitions (a,b),(j,l)
+the half has probes on its inner module and data
+
+    (d,e,r,t,w) = (aj-bl, bj+al-2bl, al, (a-b)l, bl).
+
+These follow by eliminating the outer block. For two halves indexed
+1,2 the bridge has determinant H and response numerator K given by
+
+    H = d1 d2 - r1 r2,
+    K = e1 d2 + d1 e2 - w1 r2 - w2 r1 - 2 t1 t2.
+
+Indeed eliminating half 1 leaves a rank-one subtraction with coefficient
+r1/d1 and forcing u2-(t1/d1)v2. Rank-one inversion gives the cleared
+response identity in bridgeResponse, which together with halfMinor
+checks the simplification in Lean. The matrix derivation, recursive
+induction and finite comparisons are outside Lean.
+
+tests/path_modules.py rejects nonpositive halves, identifies reversal,
+and applies the cograph chain certificates at orders 4 through 23.
+At 23 the bridge fails positivity 2067726 times. The below, equal and
+chord cases count 372811, 18 and 419375. The largest reduced path score
+is 389862060546875000 at ((5,5),(1,),(1,),(6,5)). This bounds the
+top-level P4 case even with recursive children. Since this is below
+662671875^2, a top-level P4 cannot beat the record. Bareiss elimination
+checks both H and K for every feasible representative through order 10
+and for a maximizer at each order. Domination alone still leaves the
+square and sign-factor questions open.
+
 ## Local checks
+
+    python -B tests/path_modules.py
 
     python -B tests/cographs.py
 

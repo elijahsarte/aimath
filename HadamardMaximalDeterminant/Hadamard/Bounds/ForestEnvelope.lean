@@ -177,4 +177,88 @@ theorem unionClosure {p q : Point} {f g : Family}
   exact ⟨join x y, ⟨x, y, fx, gy, rfl⟩, Int.mul_pos xa ya,
     Int.add_pos (Int.mul_pos xb ya) (Int.mul_pos xa yb), Int.le_trans ex ey⟩
 
+-- The exterior has determinant d and response numerators e (all ones),
+-- r (neighbour indicator) and t (mixed). d*w = e*r - t^2.
+structure Exterior where
+  d : Int
+  e : Int
+  r : Int
+  t : Int
+  w : Int
+  detPos : 0 < d
+  probePos : 0 < r
+  minor : d*w = e*r-t*t
+
+namespace Exterior
+
+def attach (m : Exterior) (p : Point) : Point :=
+  ⟨m.d*p.a-m.r*p.b, m.e*p.a+(m.d-2*m.t-m.w)*p.b⟩
+
+def cost (m : Exterior) (s c : Int) :=
+  s*m.r+c*(m.d-2*m.t-m.w)
+
+theorem pull (m : Exterior) (p : Point) (s c : Int) :
+    score s c (m.attach p) = score (s*m.d-c*m.e) (m.cost s c) p := by
+  unfold score attach cost
+  grind
+
+theorem bound (m : Exterior) (p : Point) (s c : Int)
+    (ha : 0 < p.a) (hc : 0 ≤ c) (hs : 0 < score s c (m.attach p)) :
+    0 < m.cost s c * (m.attach p).a := by
+  have id : m.cost s c * (m.attach p).a =
+      m.r * score s c (m.attach p) + c*p.a*((m.d-m.t)*(m.d-m.t)) := by
+    have h := congrArg (fun z : Int => c*p.a*z) m.minor
+    unfold cost score attach
+    grind
+  rw [id]
+  exact Int.add_pos_of_pos_of_nonneg (Int.mul_pos m.probePos hs)
+    (Int.mul_nonneg (Int.mul_nonneg hc (Int.le_of_lt ha)) (by
+      by_cases h : 0 ≤ m.d-m.t
+      · exact Int.mul_nonneg h h
+      · have hn : m.d-m.t ≤ 0 := by omega
+        exact Int.mul_nonneg_of_nonpos_of_nonpos hn hn))
+
+theorem replaceModule (m : Exterior) {p : Point} {f : Family}
+    (hp : improves p f) (ha : 0 < p.a) (hd : 0 < (m.attach p).a)
+    (s c : Int) (hc : 0 ≤ c) (hs : 0 < score s c (m.attach p)) :
+    ∃ x, f x ∧ 0 < x.a ∧ 0 < x.b ∧ 0 < (m.attach x).a ∧
+      score s c (m.attach p) ≤ score s c (m.attach x) := by
+  have hl : 0 < m.cost s c := by
+    have h := m.bound p s c ha hc hs
+    apply Classical.byContradiction
+    intro hn
+    have := Int.mul_nonpos_of_nonpos_of_nonneg (Int.not_lt.mp hn) (Int.le_of_lt hd)
+    omega
+  have h := hs
+  rw [pull] at h
+  obtain ⟨x, fx, xa, xb, ex⟩ := hp _ _ (Int.le_of_lt hl) h
+  rw [← pull, ← pull] at ex
+  refine ⟨x, fx, xa, xb, ?_, ex⟩
+  have hx := m.bound x s c xa hc (Int.lt_of_lt_of_le hs ex)
+  apply Classical.byContradiction
+  intro hn
+  have := Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hl) (Int.not_lt.mp hn)
+  omega
+
+-- Two exteriors coupled along their probes.
+def bridgePair (m n : Exterior) : Point :=
+  ⟨m.d*n.d-m.r*n.r, m.e*n.d+m.d*n.e-m.w*n.r-n.w*m.r-2*m.t*n.t⟩
+
+theorem bridgeResponse (m n : Exterior) :
+    (m.bridgePair n).b * (m.d*n.d) =
+      (m.e*n.d+m.d*n.e)*(m.bridgePair n).a +
+      m.t*m.t*n.r*n.d + n.t*n.t*m.r*m.d - 2*m.t*n.t*m.d*n.d := by
+  have h := congrArg (fun z : Int => z*n.r*n.d) m.minor
+  have k := congrArg (fun z : Int => z*m.r*m.d) n.minor
+  unfold bridgePair
+  grind
+
+theorem halfMinor (p q : Point) :
+    (complete p q).a * (p.b*q.b) =
+      (complete p q).b * (p.a*q.b) - ((p.a-p.b)*q.b)*((p.a-p.b)*q.b) := by
+  unfold complete
+  grind
+
+end Exterior
+
 end Hadamard.ForestEnvelope

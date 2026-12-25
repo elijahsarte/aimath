@@ -1073,3 +1073,87 @@ With LEAN_PATH set to the current directory run
     lean -o CliqueProduct.olean CliqueProduct.lean
     lean RadiusTwo.lean
     python -B radius_two_checks.py
+
+## Exact inward routing and a family closed under one star extension
+
+Let G have root r, h neighbors and f remaining vertices, each adjacent
+to at least two different neighbors of r. Set N = 1+h+f. Fix two such
+exits for each far vertex. For every k ≥ 0 we obtain
+
+    π_{k+1}(G,r) ≤ N + 4k
+    π_{k+1}(G □ K_{1,d}, (r,center)) ≤ (d+1)N + 8k.
+
+This includes arbitrary incidence patterns, with no rectangular grid
+assumption. For example the middle vertices may be the vertices of an
+arbitrary multigraph without loops, with one far vertex per edge.
+Both one-pebble bounds are exact by the all-singletons-except-root
+configuration. The second inequality also holds if the star is replaced
+by any graph on d+1 vertices with a universal target.
+
+### The component formula
+
+Use only moves far to chosen exit and middle to root. Make an edge
+between the chosen exits for each far pile containing a pair. Include
+isolated middle vertices. In each connected component write s for its
+order, M for initial middle mass and E for the sum of pair counts on
+its edges. The exact output of these restricted moves is
+
+    u = t + Σ floor((M+E)/2),
+
+where t is the root stock. No component can contribute more since
+each root arrival costs two units of middle mass. Reserve one pair
+per spanning tree edge, assigning every other pair arbitrarily.
+Peel leaves, sending the reserved pair to the leaf if its pile is odd
+and to the parent otherwise. Only the last vertex can end odd.
+Equivalently start with all assignments made and flip one assignment
+on the parent edge of each odd leaf. This takes linear time in the
+number of vertices and far piles, counting integer operations.
+
+For instance two disjoint active edges each with one pair and zero
+middle stock give zero, though pooling across components predicts one.
+Additional graph edges or unrestricted moves could improve the result.
+
+### Two estimates from one routing
+
+Write v = floor((M+E)/2). For s ≥ 2,
+
+    M + 2E ≤ 2(M+E) ≤ 4v + 2 ≤ 4v + s.
+
+A singleton has E = 0 and M ≤ 2v+1. Summing and allowing one odd
+pebble per far pile bounds total mass by N-1+4u. Thus the ordinary
+quota follows directly. This threshold is sharp for the restricted
+moves when f > 0. Place 4k+3 on one far vertex, one on every other
+far vertex and one on each middle vertex except its two exits.
+The mass is N-1+4k and the component formula gives k.
+
+For rounded charge C, a component with s ≥ 2 satisfies
+
+    C(middle) + E + min(1,v) ≤ M + E + 1 ≤ 2v + s.
+
+For a singleton use ceil(M/2) ≤ v+1 and min(1,v) ≤ v.
+Far charge is at most f + Σ E. Put V = Σ v. The savings sum to
+at least min(1,V), giving
+
+    C(board) ≤ N-1 + ceil(t/2) + 2V - min(1,V)
+             ≤ N + 4 floor((t+V)/2).
+
+Apply third_star from RadiusTwo.lean with this u. Either the donor
+outputs send k+1 across the matching edges, or the sweep loses at
+most dN+4k and leaves at least N+4k at home. The same component
+algorithm then finishes. No assumption on the other roots of G is
+needed.
+
+### Verification scope
+
+ExitForest.lean uses only Init. Route.upper and optimal prove the
+leaf recursion bound and attainment. The parent selector can use a
+fixed tree in leaf removal order. Block records the mass balance
+after reserving tree pairs. Theorems quota and donor prove the two
+estimates given these blocks and the far rounding inequalities.
+Constructing components from graph adjacency, interpreting moves,
+and instantiating third_star with a vertex ordering remain on paper.
+The Python implementation constructs the forest, replays its splits
+and compares against every pair split on small multigraphs.
+
+    lean ExitForest.lean
+    python -B exit_forest_checks.py

@@ -739,6 +739,38 @@ totals are assumed. This works for arbitrary integer entries whenever
 the support condition holds. The correspondence of the stored graphs
 to the search and the completeness of the supports remain Python checks.
 
+### Rational mixtures and quantitative separation
+
+For each residual cut with weights w and target t, define
+g(z) = 23 w.z - w.t. In residual order the exact extrema are
+
+    case    min g    max g
+       1       92    54924
+       2     8556   325128
+       3    22218   479274
+       4      184   211784
+       5   127600   127600
+       6     1058    79074
+       7     1248     1248
+       8   932312   932312
+
+For rational masses m_i/d with d positive, the equations force
+sum m_i = 23d and sum m_i z_i = d t. Hence sum m_i g(z_i) = 0.
+Nonnegative numerators give a lower bound of 23d times the minimum.
+In cases 5, 7 and 8 this is an equality even for signed numerators.
+Forest.exclude_mixture proves the contradiction for any finite list
+of supported points, with repetitions allowed. Forest.ranges_checked
+certifies the bounds and tests/triples.py checks attainment.
+
+The gaps also quantify sensitivity to errors in the target. If a
+nonnegative mixture of mass 23 realizes t + e, summing the gaps
+with those masses gives 23 w.e, so w.e must be at least min g.
+For the three constant cases w.e must equal min g even with signed
+masses. Compare errors using the stored weights, since rescaling
+a cut also rescales its gap. This perturbation argument and the
+extension to real masses are on paper. All conclusions assume the
+same projected support, which may change if the Gram graph changes.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.

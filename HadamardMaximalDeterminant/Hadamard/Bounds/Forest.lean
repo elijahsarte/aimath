@@ -553,4 +553,78 @@ theorem exclude_gram (l : Layout) (p : Cut) (hp : (l, p) ∈ layouts.zip residua
   rw [eq] at totals
   exact exclude_residual p (List.of_mem_zip hp).2 cs len _ totals cover
 
+/-- The minimum and maximum centered score on each projected support. -/
+def ranges : List (Int × Int) :=
+  [(92, 54924), (8556, 325128), (22218, 479274), (184, 211784),
+   (127600, 127600), (1058, 79074), (1248, 1248), (932312, 932312)]
+
+def Cut.gap (p : Cut) (z : List Int) : Int :=
+  23 * weighted p.weights z - weighted p.weights p.target
+
+def boundedGap (x : Cut × (Int × Int)) : Bool :=
+  x.1.weights.length == x.1.target.length &&
+    x.1.support.all fun z => decide (x.2.1 ≤ x.1.gap z ∧ x.1.gap z ≤ x.2.2)
+
+set_option maxHeartbeats 8000000 in
+theorem ranges_checked : ranges.length = residual.length ∧
+    (residual.zip ranges).all boundedGap = true := by
+  decide +kernel
+
+def scale (a : Int) (v : List Int) := v.map (fun x => a * x)
+
+theorem weighted_scale (w v : List Int) (a : Int) :
+    weighted w (scale a v) = a * weighted w v := by
+  induction w generalizing v with
+  | nil => simp [weighted]
+  | cons b w ih =>
+    cases v with
+    | nil => simp [scale, weighted]
+    | cons x xs =>
+      change b * (a * x) + weighted w (scale a xs) = a * (b * x + weighted w xs)
+      rw [ih]
+      grind
+
+theorem gap_sum (p : Cut) (cs : List α) (f : α → List Int) (m : α → Int) :
+    (cs.map fun c => m c * p.gap (f c)).sum =
+      23 * (cs.map fun c => weighted p.weights (scale (m c) (f c))).sum -
+      (cs.map m).sum * weighted p.weights p.target := by
+  induction cs with
+  | nil => simp
+  | cons c cs ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    simp only [weighted_scale, Cut.gap]
+    grind
+
+/-- Clear a common denominator d. Equal endpoints allow arbitrary signed masses. -/
+theorem exclude_mixture (p : Cut) (lo hi : Int)
+    (hp : (p, lo, hi) ∈ residual.zip ranges) (positive : 0 < lo)
+    (cs : List α) (f : α → List Int) (m : α → Int) (d : Int) (hd : 0 < d)
+    (mass : (cs.map m).sum = 23 * d)
+    (moments : Totals cs (fun c => scale (m c) (f c)) (scale d p.target))
+    (cover : ∀ c ∈ cs, f c ∈ p.support)
+    (sign : lo = hi ∨ ∀ c ∈ cs, 0 ≤ m c) : False := by
+  obtain ⟨size, bounds⟩ := Bool.and_eq_true_iff.mp
+    (List.all_eq_true.mp ranges_checked.2 _ hp)
+  have total := weighted_total cs _ p.weights _ moments
+    (by simpa [scale] using (show p.weights.length = p.target.length from eq_of_beq size))
+  have zero := gap_sum p cs f m
+  rw [total, weighted_scale, mass] at zero
+  have lower : (cs.map m).sum * lo ≤ (cs.map fun c => m c * p.gap (f c)).sum := by
+    clear mass moments total zero
+    induction cs with
+    | nil => simp
+    | cons c cs ih =>
+      have h : lo ≤ p.gap (f c) ∧ p.gap (f c) ≤ hi :=
+        of_decide_eq_true (List.all_eq_true.mp bounds _ (cover c (by simp)))
+      simp only [List.mem_cons, forall_eq_or_imp] at cover sign
+      simp only [List.map_cons, List.sum_cons, Int.add_mul]
+      apply Int.add_le_add
+      · rcases sign with eq | nn
+        · simp only [show p.gap (f c) = lo by omega, Int.le_refl]
+        · exact Int.mul_le_mul_of_nonneg_left h.1 nn.1
+      · exact ih cover.2 (sign.imp_right And.right)
+  rw [mass, zero, ← Int.mul_assoc] at lower
+  have := Int.mul_pos (Int.mul_pos (by decide : (0 : Int) < 23) hd) positive
+  omega
+
 end Hadamard.Forest

@@ -77,6 +77,7 @@ def relation(equations):
 def table(data):
     lines = []
     sizes = []
+    ranges = []
     for name, case, equations in data:
         if separation.separator(equations):
             continue
@@ -89,15 +90,16 @@ def table(data):
         def dot(row):
             return sum(a*x for a, x in zip(weights, row, strict=True))
 
-        assert 23*min(map(dot, support)) > dot(target)
-        if not cut:
-            assert len(set(map(dot, support))) == 1
+        gaps = [23*dot(row) - dot(target) for row in support]
+        assert min(gaps) > 0
+        assert (min(gaps) == max(gaps)) == (cut is None)
+        ranges.append((min(gaps), max(gaps)))
         sizes.append(len(ids))
         points = ",\n     ".join(str(list(row)) for row in support)
         lines.append(f"  -- {name} {case}, moments {ids}\n"
                      f"  ⟨{list(weights)},\n   {list(target)},\n   [{points}]⟩")
     assert sizes == [3, 3, 3, 3, 20, 3, 17, 32]
-    return "def residual : List Cut := [\n" + ",\n".join(lines) + "]"
+    return ranges, "def residual : List Cut := [\n" + ",\n".join(lines) + "]"
 
 
 if __name__ == "__main__":
@@ -107,5 +109,10 @@ if __name__ == "__main__":
             for case, eq in separation.collect(module)]
     assert len(data) == 37
     source = Path(__file__).resolve().parents[1] / "Hadamard/Bounds/Forest.lean"
-    assert table(data) in source.read_text(encoding="utf-8")
+    ranges, certificates = table(data)
+    lean = source.read_text(encoding="utf-8")
+    assert certificates in lean
+    import ast
+    block = lean.split("def ranges : List (Int × Int) :=", 1)[1]
+    assert ast.literal_eval(block.split("def Cut.gap", 1)[0].strip()) == ranges
     print("Verified five triple cuts and three affine obstructions against Lean")

@@ -158,3 +158,48 @@ existence argument above is on paper. Running python moment_envelope.py
 checks both reconstructions, equality cases and double adjustments on
 all 3279 test vectors, plus infeasible inputs on either side of the
 unique third moment for unit masses at 1 and 4.
+
+## Simultaneous sharp bounds for exterior poles
+
+Fix M,S,T,R and write Z(H) = sum w_j/(H-x_j), with H > p^2.
+The same lower and upper witnesses for F4 minimize and maximize Z(H)
+simultaneously for every such H. In particular optimizing at one pole
+also solves every positive finite mixture of these observables.
+
+For either facet polynomial Q define L(x) = (Q(H)-Q(x))/(H-x).
+This is a monic cubic. With e_i the elementary symmetric functions of
+the four roots, its coefficients in descending order are 1, E, F, G,
+where E = H-e_1, F = HE+e_2 and G = HF-e_3. Then
+
+    Q(H) Z(H) - (R + ET + FS + GM) = sum w_j Q(x_j)/(H-x_j).
+
+Q(H) is positive. The right side has the facet sign and vanishes
+exactly for support on the roots. The earlier interpolation argument
+therefore gives uniqueness, including when some facet weights vanish.
+For fewer than four nodes the input moments already determine all
+weights. Lean's resolvent_bound proves the signed inequality given the
+pointwise sign and inverse equations. Facet selection and uniqueness
+remain paper arguments.
+
+For a tilt N > p^2 the new observable is M + (N-H) Z(H). Its width
+is |N-H| times the original width. The two witnesses exchange roles
+when N < H, and every feasible measure attains the common value at
+N = H. For M > 0 normalization divides both endpoints by NM-S.
+The Python sweep evaluates the tilted sums directly at a half-integral
+pole and checks all three regimes against resolvent_envelope.
+
+### The same pair controls all higher powers
+
+Set t = 1/H. Divide the displayed residual identity by Q(H) and
+subtract the equality for the corresponding facet witness w*. Comparing
+coefficients of t^(k+1) for k >= 4 gives
+
+    F_k(w) - F_k(w*) = sum w_j Q(x_j) h_(k-4)(x_j,a,b,c,d),
+
+where h_n is the sum of all monomials of degree n in its five formal
+arguments, each counted once before evaluation. Indeed the generating
+factor for each node is t^5 divided by the product of (1-yt) over
+those five arguments, including multiplicities. All arguments are
+positive, so each coefficient has the required sign term by term.
+This coefficient argument matters because pointwise ordering of two
+generating functions alone would not imply coefficientwise ordering.

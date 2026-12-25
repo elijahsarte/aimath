@@ -92,6 +92,31 @@ def quartic_envelope(p, m, s, t, r):
     return recover(lower), recover(upper)
 
 
+def resolvent(weights, pole):
+    """Sum w/(pole-x) on the square grid, for a rational pole above it."""
+    if pole <= len(weights)**2:
+        raise ValueError("pole must exceed the grid maximum")
+    return sum(Q(w, pole-j*j) for j, w in enumerate(weights, 1))
+
+
+def resolvent_envelope(p, m, s, t, r, pole, tilt=None):
+    """Sharp bounds with witnesses in the original, untilted coordinates.
+
+    Optional tilt multiplies each summand by tilt-x without normalization.
+    """
+    if tilt is not None and tilt <= p*p:
+        raise ValueError("tilt must exceed the grid maximum")
+    endpoints = quartic_envelope(p, m, s, t, r)
+    if tilt is not None and tilt < pole:
+        endpoints = reversed(endpoints)
+
+    def evaluate(w):
+        value = resolvent(w, pole)
+        return value if tilt is None else m + (tilt-pole)*value
+
+    return tuple((evaluate(w), w) for _, w in endpoints)
+
+
 def verify():
     for r in (64, 66):
         try:
@@ -146,6 +171,24 @@ def verify():
                 assert moments(twice) == (N*P*m-(N+P)*s+t,
                                           N*P*s-(N+P)*t+r,
                                           N*P*t-(N+P)*r+bound)
+            # A nonintegral pole puts the two tilts on opposite sides.
+            pole = Q(N+P, 2)
+            value = resolvent(weights, pole)
+            for tilt in (None, N, pole, P):
+                low, high = resolvent_envelope(p, m, s, t, r, pole, tilt)
+                def direct(w):
+                    if tilt is None:
+                        return resolvent(w, pole)
+                    return resolvent([v*(tilt-j*j) for j, v in enumerate(w, 1)], pole)
+
+                actual = value if tilt is None else direct(weights)
+                assert low[0] <= actual <= high[0]
+                for bound, witness in (low, high):
+                    assert direct(witness) == bound
+                    if tilt != pole:
+                        assert (bound == actual) == (weights == witness)
+                    else:
+                        assert bound == m
             if m and p >= 3:
                 k = min(p-1, isqrt(s // m))
                 a, b = k*k, (k+1)**2

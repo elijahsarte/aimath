@@ -160,4 +160,49 @@ theorem twice_adjusted (xs : List (R × R)) (N P : R) :
     simp only [moment, ih]
     grind
 
+/-- Integrate a cubic minorant with a signed error. -/
+theorem cubic_minorant (xs : List (R × R)) (f : R → R) (k A B C D : R)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ A+B*z.1+C*(z.1*z.1)+D*(z.1*z.1*z.1) ≤ k*f z.1) :
+    A*moment (fun _ => 1) xs + B*moment id xs +
+    C*moment (fun x => x*x) xs + D*moment (fun x => x*x*x) xs ≤ k*moment f xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hs
+    have tail := ih hs.2
+    have step := OrderedRing.mul_nonneg hs.1.1
+      (show 0 ≤ k*f x - (A+B*x+C*(x*x)+D*(x*x*x)) by have := hs.1.2; grind)
+    simp only [moment, id_eq]
+    grind
+
+/-- Choose sign = 1 for the lower facet and -1 for the upper facet.
+The inverse equation is needed only on the finite support. -/
+theorem resolvent_bound (xs : List (R × R)) (f : R → R) (H a b c d sign : R)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ 0 ≤ f z.1 ∧ (H-z.1)*f z.1 = 1 ∧
+      0 ≤ sign * quartic a b c d z.1) :
+    let E := H - (a+b+c+d)
+    let F := H*E + (a*b+(a+b)*(c+d)+c*d)
+    let G := H*F - (a*b*(c+d)+(a+b)*c*d)
+    sign*G*moment (fun _ => 1) xs + sign*F*moment id xs +
+      sign*E*moment (fun x => x*x) xs + sign*moment (fun x => x*x*x) xs ≤
+      sign*quartic a b c d H*moment f xs := by
+  dsimp only
+  apply cubic_minorant
+  intro z hz
+  obtain ⟨hw,hf,hinv,hq⟩ := hs z hz
+  refine ⟨hw, ?_⟩
+  have pos := OrderedRing.mul_nonneg hq hf
+  let E := H - (a+b+c+d)
+  let F := H*E + (a*b+(a+b)*(c+d)+c*d)
+  let G := H*F - (a*b*(c+d)+(a+b)*c*d)
+  let L := sign*G + sign*F*z.1 + sign*E*(z.1*z.1) + sign*(z.1*z.1*z.1)
+  have eq : sign*quartic a b c d H*f z.1 =
+      L*((H-z.1)*f z.1) + sign*quartic a b c d z.1*f z.1 := by
+    unfold L G F E quartic
+    grind
+  rw [hinv] at eq
+  change L ≤ _
+  grind
+
 end Goodman.MomentGap

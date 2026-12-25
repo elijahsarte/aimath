@@ -1,0 +1,21 @@
+95 4
+96 8
+97 16
+Traceback (most recent call last):
+  File "/workspaces/aimath/research-campaign/goldman/separated_491.py", line 117, in <module>
+    checks.extend(cell(i,100))
+                  ^^^^^^^^^^^
+  File "/workspaces/aimath/research-campaign/goldman/separated_491.py", line 109, in cell
+    return cell(2*i,2*n)+cell(2*i+1,2*n)
+           ^^^^^^^^^^^^^
+  File "/workspaces/aimath/research-campaign/goldman/separated_491.py", line 109, in cell
+    return cell(2*i,2*n)+cell(2*i+1,2*n)
+                         ^^^^^^^^^^^^^^^
+  File "/workspaces/aimath/research-campaign/goldman/separated_491.py", line 109, in cell
+    return cell(2*i,2*n)+cell(2*i+1,2*n)
+                         ^^^^^^^^^^^^^^^
+  [Previous line repeated 4 more times]
+  File "/workspaces/aimath/research-campaign/goldman/separated_491.py", line 108, in cell
+    assert n < 12800,(i,n,j,len(counts))
+           ^^^^^^^^^
+AssertionError: (12600, 12800, 196, 2)

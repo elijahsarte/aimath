@@ -1,0 +1,22 @@
+from pathlib import Path
+s=Path('.oddplus39.py').read_text().replace('separated_491','separated_493').replace('rows[1:2]=[(.88,2.05379,None),(.8,2.07049,None)]','rows=[(t,R,L) for t,R,L,_ in rows]').replace('rows.insert(12,(.09,11.2012,None))','').replace('        t,R=map','        if k==3 and a>=1.68:t,R=.72,2.12065\n        t,R=map')
+s=s[:s.index('        edge=')]+'''        sites=[]
+        def add(R,h):
+            h=min(h,R)
+            edge=sqrt(R*R-h*h)
+            ang=asin(h/R)
+            n=70
+            sites.extend(-a+sig*R*cmath.exp(1j*ang*i/n) for sig in (1,-1) for i in range(n+1))
+            if edge>0:sites.extend(-a+1j*h+edge*i/n for i in range(-n,n+1))
+        if k==0 and 1.1<=a<=1.95:
+            top=R
+            for lo in (1.998,1.995,1.99,1.98):
+                c=.6
+                bound=4*sqrt((4-aa)*(1-c*sqrt(aa)+c*c*(a*a/4+.6))/3)+4/t**2*sqrt((4-t*t*lo*lo)*(1+c*top+c*c*(top*top/4+.6/t**2))/3)
+                height=sqrt(max(0,(bound**2-max(0,lo*lo-a*a)**2)/(4*aa)))
+                add(top,min(h,height))
+                top=lo+.00022
+            add(top,h)
+        else:add(R,h)
+''' +s[s.index('        for w in sites:'):]
+Path('.ann39.py').write_text(s)

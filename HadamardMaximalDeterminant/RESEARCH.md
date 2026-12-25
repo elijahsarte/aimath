@@ -149,12 +149,76 @@ the bounds are paper arguments. The conclusion is necessary only.
 At s = 15, t = 0 the same relaxation permits the balanced degree
 profile, so extending the cutoff needs further information.
 
+## A two-moment upper budget and 91 penalty cutoffs
+
+Together with s >= 15 above, the new bounds give
+
+    15 <= s <= 105,    143 <= T <= 863,    s + 4t <= 105,    t <= 14.
+
+At t = 14 only 33 <= s <= 48 remains. This argument needs no
+historical budget. It uses the first two spectral moments of a family
+of shifts, including the original Gram matrix.
+
+### Extremal product with fixed variance
+
+For 23 positive eigenvalues of mean b, let R be the sum of squared
+deviations from b and put y = sqrt(22 R / 23). Every eigenvalue is
+at most b+y by Cauchy on the other 22 deviations. Also y < 22b,
+since the sum of squares is strictly less than the squared sum.
+Then
+
+    product <= (b+y) (b-y/22)^22.
+
+For R > 0 put l = b-y/22 and h = b+y. Interpolate log by the
+quadratic matching value and derivative at l and value at h.
+The interpolation error (log minus quadratic) at any positive
+eigenvalue z distinct from the nodes is
+
+    (z-l)^2 (z-h) / (3 xi^3) <= 0
+
+for some positive xi, by applying Rolle's theorem three times to the
+error minus a multiple of the nodal cubic vanishing at z. The sum of
+the quadratic depends only on the first two moments, which agree
+with those of one h and 22 copies of l. This proves the bound, with
+R = 0 immediate. The log of the bound has derivative
+1/(b+y) - 1/(b-y/22) <= 0 in y, so rounding y DOWN is safe.
+
+### Integer witnesses
+
+Take a = i/20 for 0 <= i <= 20. For G+aJ the mean is b = 23+a.
+Squaring its off-diagonal entries gives
+
+    R = 506(a-1)^2 + 16(a+1)s + 64t.
+
+As before det(G+aJ) > D^2 (T+529a)/T. In SpectralBudget.lean,
+variance is 400 R. With B = 200000 b and any natural x satisfying
+23 x^2 <= 22 (400 R) 10000^2 and x < 22 B, improvement requires
+
+    (B+x) (22B-x)^22 (20T) > D^2 (20T+529i) 200000^23 22^22.
+
+This is the hypothesis Survives. At i = 0 the T factors cancel,
+and x = 9178803 already contradicts the test for s+4t >= 106.
+For each remaining s, the Python scan finds the first penalty k
+excluded by one grid shift using floor(200000 y). The same witness
+works for every larger penalty since R increases and T stays fixed.
+Even i = 5 alone excludes t = 15 for 15 <= s <= 45.
+
+The table stores (k,i,x) in increasing s order starting at 15.
+Lean checks the witnesses independently of the search, proves the
+budget and per-row exclusions, and checks that the cutoffs sum to
+869. These are candidate pairs for this filter only. No existence
+or optimality claim follows. The interpolation and matrix arguments
+remain on paper. Run python -B tests/spectral_budget.py --lean to
+print the table declaration. The default run checks it against the file.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/RowCompression.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MomentLoss.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/SpectralBudget.lean
+    python -B tests/spectral_budget.py
     python -B tests/row_compression.py
     python -B tests/moment_loss.py
 

@@ -950,7 +950,7 @@ For example on a single edge with empty home and two donors each
 holding (3,1) in source-target order, pooling delivers two. Gathering
 delivers one and either donor alone can send only one.
 
-### Sharpness for the two strategies
+### Exact rooted quota for products of stars
 
 With no inner rows P(q) = 2q + m - 1. Put one at home on each outer vertex
 except the first, leaving all other home vertices empty. Give the
@@ -959,12 +959,54 @@ and zero at its target. Put one on every vertex of every other donor.
 This is one below the displayed budget. Gathering yields 2q-1 on
 one outer vertex at home. Local routing yields 2q-1 at the first
 donor target and one at each remaining donor target. Either strategy
-delivers exactly q-1. This proves sharpness for these two strategies
-on the star with independent leaves. Mixed moves may do better, so
-this is no lower bound for unrestricted product play.
+delivers exactly q-1.
+
+In fact no mixed play beats this example. For stars with m and n leaves
+(m,n >= 1), rooted at the pair of centers, the exact threshold for q >= 1 is
+
+    2(2q + m - 1) + (n-1)(m+1) = (m+1)(n+1) + 4(q-1).
+
+The upper bound is pooled_star above. For the lower bound, choose one
+leaf in each factor. The pair of chosen leaves is the corner. Its only
+neighbors are the other two non-root vertices of the chosen square.
+Assign credit to a pile of size x by its location.
+
+| Location | Credit |
+| --- | --- |
+| Corner | x |
+| Either neighbor | 2x |
+| Root | 4x |
+| Outside the square | 4 max(x-1, 0) |
+
+A move from the corner loses two credits and gains two at its neighbor.
+Every other legal departure loses at least four credits, even a departure
+from an outside pile of exactly two. Any arrival gains at most four.
+The configuration above starts with 4q-1 credits, while q at the root
+requires at least 4q. The free first pebble outside the square accounts
+for the entire difference between the distance bound and this example.
+
+CornerTrap.lean proves this in a relaxation. Replace each vertex by its
+location class and stock. Permute the two endpoints to the front, keeping
+the same remaining list before and after each move. Every directed graph
+move then gives a Play.move, even when both endpoints have the same class.
+Play.bound and trap_bound apply to every finite such sequence. In trap_size
+the arguments count the *additional* leaves and the additional requested
+pebbles, so substitute m-1, n-1 and q-1. The graph-to-list interpretation
+and specialization of the upper bound are given here in prose.
+
+The same equality holds if each factor has a universal root and at least
+one pendant leaf. Use the spanning stars for the upper bound and choose
+pendant leaves for the corner. Even arbitrary additional product edges
+away from that corner preserve both bounds. This concerns the specified
+root only. For q = 1 it meets the vertex-count lower bound.
 
 After building StarQuota.olean with LEAN_PATH set to the current
 directory, run
 
     lean PooledStar.lean
     python -B pooled_star_checks.py
+
+Check the independent lower certificate and the unrestricted search with
+
+    lean CornerTrap.lean
+    python -B corner_trap_checks.py

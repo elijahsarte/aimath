@@ -2447,4 +2447,35 @@ theorem attack_score_bound (l : List I) (q v s slope : I → F) (price d : F)
     simp only [rowEval]
     grind
 
+/-- A common price certifies a maximizer against every feasible competitor.
+Each coordinate is frozen, unused, marginal, or at an affine capacity.
+At the floor only the sign of the total slope matters. -/
+theorem attack_price_optimal (l : List I) (q v s slope : I → F) (price d : F)
+    (mass : rowEval q (fun _ => 1) l = rowEval v (fun _ => 1) l)
+    (sign : d = 0 ∨ rowEval slope (fun _ => 1) l = 0 ∨
+      (0 ≤ d ∧ rowEval slope (fun _ => 1) l ≤ 0))
+    (cert : ∀ i ∈ l,
+      (slope i = 0 ∧ (v i = q i ∨ s i = price ∨ (s i ≤ price ∧ q i ≤ v i))) ∨
+      (∃ r, slope i = (s i-price)*r ∧ v i ≤ q i + r*d ∧
+        (price ≤ s i ∨ v i = q i + r*d))) :
+    rowEval v s l ≤ rowEval q s l := by
+  have localBound (i) (hi : i ∈ l) : (s i-price)*(v i-q i) ≤ slope i*d := by
+    rcases cert i hi with ⟨hz,h⟩ | ⟨r,eq,cap,active⟩
+    · rcases h with h | h | ⟨hs,hv⟩
+      · rw [hz,h]; grind
+      · rw [hz,h]; grind
+      · rw [hz]
+        have := OrderedRing.mul_nonneg (show 0 ≤ price-s i by grind)
+          (show 0 ≤ v i-q i by grind)
+        grind
+    · rw [eq]
+      exact filled_score _ _ _ _ _ cap (by grind)
+  have bound := attack_score_bound l q v s slope price d mass localBound
+  rcases sign with h | h | ⟨hd,hs⟩
+  · rw [h] at bound; grind
+  · rw [h] at bound; grind
+  · have := OrderedRing.mul_nonneg
+      (show 0 ≤ -rowEval slope (fun _ => 1) l by grind) hd
+    grind
+
 end Goodman.MomentGap

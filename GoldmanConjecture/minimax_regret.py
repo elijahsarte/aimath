@@ -210,6 +210,45 @@ def best_attack(intervals, scores):
     return max(result, boundary) if boundary else result
 
 
+def attack_price(intervals, scores, result):
+    """Certify a proposed (score, threshold, attack), returning its price.
+
+    Raise ValueError on failure. No vertex enumeration or prefix crossings.
+    """
+    _, a, w, forced, free, fixed = _attack_face(intervals)
+    reward, c, attack = result
+    s, q = tuple(map(Q, scores)), tuple(map(Q, attack))
+    c, floor = Q(c), max(a)
+    if (len(q) != len(a) or len(s) != len(a) or min(q) < 0 or
+            sum(q) != 1 or dot(s, q) != reward or c < floor or
+            (fixed and c != floor)):
+        raise ValueError("invalid attack totals or threshold")
+    active = set(forced + free)
+    slack = [c-l-r*p for l, r, p in zip(a, w, q)]
+    if (min(slack) < 0 or any(slack[i] for i in forced) or
+            any(p and i not in active for i, p in enumerate(q))):
+        raise ValueError("outside the optimal attack face")
+
+    # Every unsaturated free coordinate imposes a lower bound on price.
+    price = max((s[i] for i in free if not w[i] or slack[i]), default=min(s))
+    if not fixed:
+        rate = sum(1/w[i] for i in forced)
+        weighted = sum(s[i]/w[i] for i in forced)
+        for i in sorted(free, key=s.__getitem__, reverse=True):
+            if s[i]*rate <= weighted or not w[i]:
+                break
+            rate += 1/w[i]
+            weighted += s[i]/w[i]
+        price = max(price, weighted/rate)
+    if any(q[i] and s[i] < price for i in free):
+        raise ValueError("positive mass below price")
+    slope = sum((s[i]-price)/w[i] for i in forced)
+    slope += sum((s[i]-price)/w[i] for i in free if s[i] > price)
+    if not fixed and (slope > 0 or (c > floor and slope)):
+        raise ValueError("invalid supporting slope")
+    return price
+
+
 def interval_attacks(intervals):
     """Return value, dual threshold range and extreme optimal rival mixtures."""
     value, a, width, forced, free, fixed = _attack_face(intervals)
@@ -388,10 +427,20 @@ def _check_attacks(intervals, z, independent):
         levels.append(c)
     assert span == (min(levels), max(levels))
     scores = tuple((-1)**i*(i+1) for i in range(len(a)))
-    for direction in (scores, tuple(-s for s in scores)):
+    for direction in (scores, tuple(-s for s in scores), (0,)*len(a),
+                      tuple(i % 2 for i in range(len(a)))):
         score, level, attack = best_attack(intervals, direction)
+        attack_price(intervals, direction, (score, level, attack))
         assert score == dot(direction, attack) == max(dot(direction, v) for v in vertices)
         assert attack in vertices and level == dot(b, attack)-z
+        for v in vertices:
+            candidate = dot(direction, v)
+            try:
+                attack_price(intervals, direction, (candidate, dot(b, v)-z, v))
+            except ValueError:
+                assert candidate < score
+            else:
+                assert candidate == score
     for c in {span[0], span[1], sum(span)/2}:
         cost, projected, q = interval_attack_slice(intervals, c)
         assert (cost, projected) == (z, span)
@@ -406,7 +455,10 @@ def _check_attacks(intervals, z, independent):
 
 def verify_intervals():
     large = [(0, 6)]*2 + [(1, 3)]*100
-    score, level, _ = best_attack(large, [0, 0]+[1]*50+[-1]*50)
+    scores = [0, 0]+[1]*50+[-1]*50
+    result = best_attack(large, scores)
+    score, level, _ = result
+    assert attack_price(large, scores, result) == Q(75, 76)
     assert level == 1+Q(4, 152) and score == 25*(level-1)
     richer = [(a, b) for b in range(4) for a in range(b+1)]
     for case in combinations_with_replacement(richer, 4):

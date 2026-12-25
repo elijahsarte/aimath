@@ -1749,3 +1749,49 @@ directions against the enumerated vertices. With two [0,6] and
 100 copies of [1,3], score the first two zero and the next two
 groups of fifty +1 and -1. The maximizing threshold is 39/38
 and the score is 25/38, checked without listing the 2^100 vertices.
+
+## A price test for the entire maximizing face
+
+Given any feasible (c,q), let L be the largest score among free
+coordinates with spare capacity (including all unbounded ones).
+Let U be the smallest score among free coordinates carrying mass.
+Use minus and plus infinity for missing bounds. A transfer at fixed
+c proves L <= U is necessary. For any price p in this interval,
+free scores above p are filled and those below p are empty. Define
+
+    D(p) = sum_forced (s_i-p)/w_i
+         + sum_free_positive_width max(0,s_i-p)/w_i.
+
+Subtract p times the mass balance. Every competitor at c' has score
+gain at most D(p)(c'-c), by attack_price_optimal in Lean. Forced
+coordinates move exactly with their caps, tied scores disappear,
+and empty lower scores cannot help. Thus require D(p)=0 above the
+floor, D(p)<=0 at the floor, and no sign test if c is fixed.
+
+These conditions are also necessary. When c is movable, the forced
+set is nonempty, so D decreases strictly from positive to negative.
+If U is finite, increase c slightly, growing forced caps and all
+free caps scoring above U. Pay for this by shrinking one positive
+free coordinate scoring U. The gain per unit increase is D(U),
+so D(U)<=0. Above the floor, if L is finite, decrease c slightly,
+shrinking forced caps and all free caps scoring above L. Also
+shrink any filled bounded ties at L and place the released mass
+on a slack tie at L. All shrinking caps are positive above the
+floor and strictly slack caps stay slack for sufficiently small
+steps. The gain per unit decrease is -D(L), hence D(L)>=0.
+Missing endpoints impose no corresponding inequality.
+
+Consequently the root works above the floor. At the floor raise it
+to at least L. To compute the root, start with the forced mean
+weighted by reciprocal widths. Append descending free scores while
+they exceed the mean. Each update keeps the mean below the latest
+appended score, so at termination exactly the positive terms enter
+the root equation. An unbounded coordinate permits early termination
+since L already dominates its score and every remaining score.
+Using the minimum input score for a missing lower bound is harmless.
+
+Python attack_price checks feasibility and this price independently
+of best_attack, in O(p log p) rational operations for p intervals.
+The large example has price 75/76. The small regression checks both
+acceptance and rejection across enumerated vertices, including ties.
+The necessity and root construction arguments here remain informal.

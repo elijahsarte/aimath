@@ -918,3 +918,53 @@ The script compares the ceiling calculation against the unsorted
 recurrence through depth five on widths in {1,3,9,19,43}. It checks
 the preceding positive quota using a losing board and inverse demand,
 and replays the two-copy corner at the transition.
+
+## Pooling donor deliveries
+
+PooledStar.lean gives a second strategy alongside gathering. Let P(q)
+be the rooted threshold with the given inner widths and m outer vertices.
+With n >= 1 donors adjacent to the home copy, pooled_star suffices at
+
+    2 P(q) + (n-1) P(1).
+
+This saves (n-1)(P(q)-P(1)) over star_quota. For fixed widths and n
+the eventual slope in q is twice the single-copy distance cost.
+
+For donor i write s_i for the number of pairs swept across matching
+edges. Fiber.route finds a local play ending with u_i at its target
+such that, with r_i = floor(u_i/2), its initial mass is at most
+
+    s_i + P(r_i+1).
+
+Indeed, if the charge fails, double_or_sweep raises the local output
+to at least 2(r_i+1). Initial mass bounds the number of improvements.
+If the r_i sum to at least q, run these independent plays and send
+their target pairs home. Otherwise concentrate and monotonicity give
+
+    sum_i P(r_i+1) <= (n-1) P(1) + P(q).
+
+Sweeping the original donors thus leaves at least P(q) at home.
+The two strategies use separate copies of the initial configuration
+in the argument. No pebble is spent twice in either witness.
+For example on a single edge with empty home and two donors each
+holding (3,1) in source-target order, pooling delivers two. Gathering
+delivers one and either donor alone can send only one.
+
+### Sharpness for the two strategies
+
+With no inner rows P(q) = 2q + m - 1. Put one at home on each outer vertex
+except the first, leaving all other home vertices empty. Give the
+first donor 4q-1 on the first outer vertex, one on each other outer vertex,
+and zero at its target. Put one on every vertex of every other donor.
+This is one below the displayed budget. Gathering yields 2q-1 on
+one outer vertex at home. Local routing yields 2q-1 at the first
+donor target and one at each remaining donor target. Either strategy
+delivers exactly q-1. This proves sharpness for these two strategies
+on the star with independent leaves. Mixed moves may do better, so
+this is no lower bound for unrestricted product play.
+
+After building StarQuota.olean with LEAN_PATH set to the current
+directory, run
+
+    lean PooledStar.lean
+    python -B pooled_star_checks.py

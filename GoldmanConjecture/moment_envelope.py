@@ -860,17 +860,25 @@ def condition_prefix(p, data, constraints, observations):
 
 
 def basic_witnesses(p, matrix, data):
-    """Independent exact vertex oracle for systems with nonsingular bases."""
+    """Independent exact vertex oracle for full row rank systems."""
     d = len(data)
     vertices = []
     for support in combinations(range(p), d):
         rows = [[row[j] for j in support]+[rhs] for row, rhs in zip(matrix, data)]
+        singular = False
         for i in range(d):
-            pivot = [v/rows[i][i] for v in rows[i]]
+            k = next((k for k in range(i, d) if rows[k][i]), None)
+            if k is None:
+                singular = True
+                break
+            rows[i], rows[k] = rows[k], rows[i]
+            pivot = [Q(v)/rows[i][i] for v in rows[i]]
             for k, row in enumerate(rows):
                 if k != i:
                     rows[k] = [v-row[i]*u for v, u in zip(row, pivot)]
             rows[i] = pivot
+        if singular:
+            continue
         w = [Q(0)]*p
         for j, row in zip(support, rows):
             w[j] = row[-1]
@@ -1556,6 +1564,17 @@ def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
     None as constant denotes a distinct optimizer (returned as witness).
     A singleton feasible set returns (0, None). Exponential in grid size.
     """
+    return _sharp_response(nodes, data, payoff, result, upper, None)
+
+
+def _response(modes, direction):
+    if modes is None:
+        return direction
+    return tuple(sum(a*b for a, b in zip(row, direction)) for row in modes)
+
+
+def _sharp_response(nodes, data, payoff, result, upper, modes):
+    """Maximize response norm per unit loss, ignoring invisible directions."""
     nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
     data = tuple(None if v is None else Q(v) for v in data)
     if not check_missing_grid(nodes, data, result, payoff=payoff):
@@ -1574,7 +1593,7 @@ def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
         if upper:
             cost = -cost
         assert cost >= 0
-        length = sum(map(abs, direction))
+        length = sum(map(abs, _response(modes, direction)))
         if length > best*cost:
             witness = tuple(w+step*v for w, v in zip(u, direction))
             if not cost:
@@ -1595,6 +1614,76 @@ def payoff_radius(nodes, data, payoff, result, *, upper=False):
     r = Q(0) if C is None else 1/C
     scale = r if upper else -r
     return r, tuple(scale*((a > b)-(a < b)) for a, b in zip(w, u)), w
+
+
+def mode_radius(nodes, data, payoff, result, modes, *, upper=False):
+    """Sharp coefficient radius, boundary coefficients and tying competitor.
+
+    Row j adds e[j]*modes[j] to the payoff. None triples mean every
+    coefficient vector preserves optimality, possibly with persistent ties.
+    """
+    nodes = tuple(nodes)
+    modes = tuple(tuple(map(Q, row)) for row in modes)
+    if any(len(row) != len(nodes) for row in modes):
+        raise ValueError("each mode must have one entry per node")
+    C, w = _sharp_response(nodes, data, payoff, result, upper, modes)
+    if C == 0:
+        return None, None, None
+    u = result[0][int(upper)][-1]
+    response = _response(modes, tuple(a-b for a, b in zip(w, u)))
+    r = Q(0) if C is None else 1/C
+    scale = r if upper else -r
+    return r, tuple(scale*((v > 0)-(v < 0)) for v in response), w
+
+
+def verify_modes():
+    nodes = (-2, -1, 0, 1, 2)
+    identity = tuple(tuple(int(i == j) for j in nodes) for i in nodes)
+    modes = ((1, -2, 0, 2, -1), (2, 1, 0, 1, 2))
+    for powers in ((0,), (0, 1), (0, 2), (0, 1, 3)):
+        rows = tuple(tuple(Q(x)**k for x in nodes) for k in powers)
+        rhs = tuple(sum(row)/5 for row in rows)
+        vertices = basic_witnesses(5, rows, rhs)
+        data = tuple(rhs[powers.index(k)] if k in powers else None for k in range(5))
+        for f in ((0, 0, 1, 0, 0), (3, 1, -2, 4, 6)):
+            result = certify_missing_grid(nodes, data, payoff=f)
+            for upper in (False, True):
+                def radius(B):
+                    return mode_radius(nodes, data, f, result, B, upper=upper)
+
+                assert radius(identity) == payoff_radius(nodes, data, f, result, upper=upper)
+                assert radius(rows) == radius(()) == (None, None, None)
+                u = result[0][upper][-1]
+                r, e, w = radius(modes)
+                assert radius(modes + rows)[0] == r
+
+                def loss(v, coeff):
+                    g = [a + sum(t*row[i] for t, row in zip(coeff, modes))
+                         for i, a in enumerate(f)]
+                    return (-1 if upper else 1)*sum(
+                        (a-b)*c for a, b, c in zip(v, u, g))
+
+                # Independent oracle enumerates all vertices and box corners.
+                corners = list(product((-1, 1), repeat=len(modes)))
+                limits = []
+                for v in vertices:
+                    base = loss(v, ())
+                    drop = base - min(loss(v, c) for c in corners)
+                    if drop:
+                        limits.append(base/drop)
+                assert r == min(limits, default=None)
+                if r is not None:
+                    assert max(map(abs, e)) == r and loss(w, e) == 0
+                    assert min(loss(w, tuple((r+1)*a for a in c)) for c in corners) < 0
+
+    # A tied face invisible to the mode still has a finite positive radius.
+    grid, data, f = (1, 2, 3), (1, None, None), (0, 0, 3)
+    result = certify_missing_grid(grid, data, payoff=f)
+    assert mode_radius(grid, data, f, result, [(1, 1, -1)])[0] == Q(3, 2)
+    assert mode_radius(grid, data, f, result, [(1, -1, 0)])[0] == 0
+    grid, data, f = (0, 1), (None, 1), (3, 0)
+    result = certify_missing_grid(grid, data, payoff=f)
+    assert mode_radius(grid, data, f, result, [(2, 1)])[0] == Q(3, 2)
 
 
 def verify_tangent_generators():
@@ -1700,6 +1789,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_modes()
     verify_tangent_generators()
     verify_decomposition()
     verify_sharp_stability()

@@ -1083,3 +1083,40 @@ error. Reverse the error sign for maximization. An existing tie gives
 radius zero by the same argument. A singleton admits arbitrary errors,
 encoded by None in `payoff_radius`. The normalized endpoint tests
 check the boundary error against every basic feasible point.
+
+### Shared coefficient errors and persistent ties
+
+Suppose the payoff changes by sum_j e_j B_j with |e_j| <= r.
+For example B_j(i) = x_i^j models coefficient uncertainty in a
+polynomial payoff. For a feasible displacement d from a minimizer u,
+write h_j = B_j.d and H(d) = sum_j |h_j|. Then
+
+    min_e (g + sum_j e_j B_j).d = g.d - r H(d).
+
+Take e_j = -r sign(h_j). Cancellation occurs inside each dot product.
+In particular adding any observed moment row to any mode leaves the
+radius unchanged. For maximization negate the payoff and reverse the
+witness errors. Lean's mode_pairing exchanges the two finite sums and
+mode_robust_iff proves the exact closed-box criterion for one d, given
+signed magnitudes of the responses.
+
+For the whole fiber, minimize g.d/H(d) over tangent generators with
+H(d) > 0. An empty minimum gives infinite radius. Indeed for each
+fixed error the perturbed gap is linear, so checking generators suffices.
+Conversely a violating generator can be scaled to a feasible step,
+even on an unbounded ray. This also proves sharpness at radius zero.
+The generator reduction uses the preceding paper argument.
+
+For masses summing to one, payoff (0,0,3) ties on the first two
+nodes. The single mode (1,1,-1) preserves that tie for every error,
+but the third node joins it at e = 3/2 and wins beyond. The mode
+(1,-1,0) instead gives radius zero. Thus nonuniqueness alone no
+longer determines robustness. A returned zero coefficient vector
+certifies a tie only. To break it at any positive radius, use the
+response signs of the returned competitor as above.
+
+Run python moment_envelope.py to reproduce verify_modes. It compares
+mode_radius against all vertex and box-corner pairs on normalized
+signed grids, checks identity modes against payoff_radius, and tests
+invisible modes, persistent ties and a recession direction. The vertex
+oracle assumes full row rank and skips singular column selections.

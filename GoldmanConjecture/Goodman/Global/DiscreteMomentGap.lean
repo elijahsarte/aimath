@@ -1618,3 +1618,56 @@ theorem robust_gap (l : List I) (σ x f e : I → K) (C r : K)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K I J : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem mode_pairing (l : List I) (m : List J) (B : J → I → K)
+    (f d : I → K) (e : J → K) :
+    rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l =
+      rowEval f d l + rowEval e (fun j => rowEval (B j) d l) m := by
+  have add (a b : I → K) (t : K) :
+      rowEval (fun i => a i + t*b i) d l = rowEval a d l + t * rowEval b d l := by
+    induction l with
+    | nil => simp [rowEval]; grind
+    | cons i l ih => simp only [rowEval, ih]; grind
+  induction m with
+  | nil => simp [rowEval, show ∀ z : K, z + 0 = z by grind]
+  | cons j m ih =>
+    simp only [rowEval]
+    have h (i : I) : f i + (e j * B j i + rowEval e (fun k => B k i) m) =
+        f i + rowEval e (fun k => B k i) m + e j * B j i := by grind
+    simp only [h]
+    rw [add, ih]
+    grind
+
+/-- A box in coefficient space induces a zonotope in payoff space.
+The signed magnitudes describe the mode responses, including cancellations. -/
+theorem mode_robust_iff (l : List I) (m : List J) (B : J → I → K)
+    (f d : I → K) (σ x : J → K) (r : K) (hr : 0 ≤ r)
+    (hn : ∀ j, 0 ≤ x j) (hs : ∀ j, σ j = 1 ∨ σ j = -1)
+    (resp : ∀ j, rowEval (B j) d l = σ j * x j) :
+    (∀ e : J → K, (∀ j, -r ≤ e j ∧ e j ≤ r) →
+      0 ≤ rowEval (fun i => f i + rowEval e (fun j => B j i) m) d l) ↔
+    r * rowEval (fun _ => 1) x m ≤ rowEval f d l := by
+  have hz : rowEval (fun _ => (0 : K)) (fun j => σ j * x j) m = 0 := by
+    induction m with
+    | nil => rfl
+    | cons j m ih => simp [rowEval, ih]; grind
+  constructor
+  · intro h
+    specialize h (fun j => 0 - r * σ j) (by
+      intro j
+      rcases hs j with hj | hj <;> rw [hj] <;> grind)
+    rw [mode_pairing, funext resp, box_attained m σ x (fun _ => 0) r hs, hz] at h
+    grind
+  · intro bound e he
+    have h := box_loss m σ x (fun _ => 0) e r hn hs he
+    rw [hz] at h
+    simp only [show ∀ z : K, 0 + z = z by grind] at h
+    rw [mode_pairing, funext resp]
+    grind
+
+end Goodman.MomentGap

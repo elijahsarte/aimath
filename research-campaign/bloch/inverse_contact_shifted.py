@@ -198,14 +198,14 @@ DATA={
     ),
 }
 
-TARGET=Q('.4527523')
+TARGET=Q('.4527524')
 
 def east(p):
     assert __debug__ and FLOOR<TARGET<INTERIOR<S<B
     assert (XI,U,T)==(Q(1,400),5,7) and Q('.11')<END<Q('.24')
     assert len(DATA)==8
     for t in DATA:support(t,DATA)
-    assert cover(joint(transfer(p)),TARGET,42,DATA)==(47,4,18,0,2,66,None)
+    assert cover(joint(transfer(p)),TARGET,42,DATA)==(48,6,22,0,3,148,None)
     print('conditional eastern comparison',TARGET,flush=True)
 
 if __name__=='__main__':

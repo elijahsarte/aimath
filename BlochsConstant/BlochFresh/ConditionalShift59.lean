@@ -24,14 +24,15 @@ theorem angular_global59 (f : ℂ → ℂ) (hf : BlochNormalized f)
   rw [he]
   exact radius_projection59 f hf hlarge s w u hu (radius_partition47 s w hs hs1 hw hw1 hcan)
 
-/-- A canonical cover at any common source radius suffices up to the
-    shifted disk bound. Only functions passing the antipodal test need a cover. -/
-theorem guaranteed_of_canonical_cover59 (R b : ℝ) (hR : 0 < R) (hR1 : R < 1)
-    (hb : b ≤ 2243/5000)
+/-- It suffices to approach the target from below. The source circle may
+    depend on the function and requested radius, but must work simultaneously
+    for all canonical triples on that circle. -/
+theorem guaranteed_of_adaptive_cover59 (b : ℝ) (hb : b ≤ 2243/5000)
     (hcover : ∀ (f : ℂ → ℂ), BlochNormalized f →
       (∀ rot : ℂ, ‖rot‖ = 1 → (897141/2000000 : ℝ) ≤ antipodalProjection52 f rot) →
-      ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
-        b ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
+      ∀ r : ℝ, 0 < r → r < b → ∃ R : ℝ, 0 < R ∧ R < 1 ∧
+        ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
+          r ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
   apply guaranteed_of_blochNormalized
   intro f hf r hr hlt
   by_cases hlow : ∃ rot : ℂ, ‖rot‖ = 1 ∧ antipodalProjection52 f rot ≤ 897141/2000000
@@ -43,16 +44,31 @@ theorem guaranteed_of_canonical_cover59 (R b : ℝ) (hR : 0 < R) (hR1 : R < 1)
       apply lt_of_not_ge
       intro hsmall
       exact hlow ⟨rot,hu,hsmall⟩
-    obtain ⟨c,hc⟩ := center_from_radius47 f hf.1 R b
+    obtain ⟨R,hR,hR1,hcanCover⟩ := hcover f hf hlarge r hr hlt
+    obtain ⟨c,hc⟩ := center_from_radius47 f hf.1 R r
       hR hR1 (by
         intro t v rot hu ht ht1 hv hv1
         obtain ⟨x,y,u,hu',hx,hx1,hy,hy1,hcan,he⟩ :=
           canonical_radius47 R f t v rot hu ht ht1 hv hv1
         rw [he]
-        exact hcover f hf hlarge x y u hu' (radius_partition47 x y hx hx1 hy hy1 hcan))
+        exact hcanCover x y u hu' (radius_partition47 x y hx hx1 hy hy1 hcan))
     apply radial_winding_disk17 f hf.1 R hR hR1 c hr
     intro u hu
-    exact le_trans hlt.le (hc u hu)
+    exact hc u hu
+
+/-- A canonical cover at any common source radius suffices up to the
+    shifted disk bound. Only functions passing the antipodal test need a cover. -/
+theorem guaranteed_of_canonical_cover59 (R b : ℝ) (hR : 0 < R) (hR1 : R < 1)
+    (hb : b ≤ 2243/5000)
+    (hcover : ∀ (f : ℂ → ℂ), BlochNormalized f →
+      (∀ rot : ℂ, ‖rot‖ = 1 → (897141/2000000 : ℝ) ≤ antipodalProjection52 f rot) →
+      ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
+        b ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
+  apply guaranteed_of_adaptive_cover59 b hb
+  intro f hf hlarge r _ hlt
+  refine ⟨R,hR,hR1,?_⟩
+  intro t v rot hu hc
+  exact hlt.le.trans (hcover f hf hlarge t v rot hu hc)
 
 /-- Either a small antipodal projection yields the shifted inverse disk,
     or all antipodal projections are large and the stronger common-circle
@@ -61,6 +77,7 @@ theorem global_lower59 : Guaranteed (22428203/50000000) := by
   exact guaranteed_of_canonical_cover59 (59/100) (22428203/50000000) (by norm_num) (by norm_num)
     (by norm_num) radius_projection59
 
+#print axioms guaranteed_of_adaptive_cover59
 #print axioms guaranteed_of_canonical_cover59
 #print axioms angular_global59
 #print axioms global_lower59

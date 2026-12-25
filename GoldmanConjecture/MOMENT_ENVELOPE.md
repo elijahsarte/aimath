@@ -203,3 +203,58 @@ those five arguments, including multiplicities. All arguments are
 positive, so each coefficient has the required sign term by term.
 This coefficient argument matters because pointwise ordering of two
 generating functions alone would not imply coefficientwise ordering.
+
+## Arbitrary order and propagation of endpoint error
+
+Prescribe F_0 through F_(d-1), with 1 <= d <= p. The same two
+distributions extremize every F_k for k >= d on the positive grid.
+To construct them, enumerate d-element root sets A. At each unselected
+node x the sign of Q(x) = product over a in A of (x-a) is determined
+by the parity of the number of roots above x. Keep constant signs,
+positive for the minimum and negative for the maximum. At each root a
+apply the given moments to Q(x)/(x-a) and divide by Q'(a). These are
+the unique interpolating weights. Reject negative weights.
+
+For p > d and positive mass, the normalized hull of (x,...,x^d) has
+dimension d by Vandermonde. Each facet contains exactly d nodes since
+a hyperplane cuts the curve in at most d points. As in the quartic
+argument, facets blocking the two vertical directions provide both
+signs and nonnegative weights. For d = p use the full grid for both.
+Zero mass requires all moments zero and admits both endpoint choices
+with zero weights (use the first or last facet of the hull for p > d).
+
+Lean's all_powers proves comparison given the sign and matching
+hypotheses. Use f = 1 and order the two lists with the proposed larger
+one first, omitting zero weights. More generally let D(f,n) denote
+the difference of the two integrals of f(x)x^n. The recursion
+
+    D(f,n+1) = D(f(x)(x-a),n) + a D(f,n)
+
+transfers d matching conditions to d-1 after multiplying by x-a.
+After all roots, the sign hypotheses give nonnegativity at every
+degree. Removing the roots in reverse order preserves this conclusion
+by induction from D(f,0) = 0 at each step. This works over ordered
+rings without division. Existence and uniqueness remain on paper.
+
+For either endpoint v let E_k = |F_k(w)-F_k(v)|. Iterating the same
+recursion with zero initial differences gives
+
+    E_(d+r) = sum_j w_j |Q(x_j)| h_r(x_j,A).
+
+Indeed each removal convolves with 1,a,a^2,... and shifts by one.
+Hence equality at any k >= d forces support on A and thus w = v.
+If E_d > 0 and u,U are the smallest and largest grid nodes outside A,
+
+    h_r(u,A) <= E_(d+r)/E_d <= h_r(U,A).
+
+This follows by weighted averaging and monotonicity. Both constants
+are sharp even at fixed data when all d witness weights are positive.
+Add small mass at the chosen outside node and subtract that mass times
+its Lagrange interpolation weights on A. This preserves the prescribed
+moments and leaves the original root masses nonnegative.
+
+The exact power_witnesses search considers up to binomial(p,d) sets.
+Running python moment_envelope.py also sweeps all binary vectors
+weighted by j/3 for p through seven and every d <= p. It compares
+orders three and four with the specialized solvers and checks the
+error formula and equality criterion through degree d+6.

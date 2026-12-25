@@ -205,4 +205,95 @@ theorem resolvent_bound (xs : List (R × R)) (f : R → R) (H a b c d sign : R)
   change L ≤ _
   grind
 
+/-- Integrals in a Newton basis, with an extra power of the node. -/
+def tower (f : R → R) (n : Nat) := moment (fun x => f x * x^n)
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem tower_step (xs : List (R × R)) (f : R → R) (a : R) (n : Nat) :
+    tower f (n+1) xs = tower (fun x => f x * (x-a)) n xs + a * tower f n xs := by
+  unfold tower
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, Lean.Grind.Semiring.pow_succ]
+    grind
+
+/-- Remove one nonnegative root while preserving comparison at every degree. -/
+theorem tower_peel (xs ys : List (R × R)) (f : R → R) (a : R) (ha : 0 ≤ a)
+    (base : moment f xs = moment f ys)
+    (next : ∀ n, tower (fun x => f x * (x-a)) n xs ≥
+      tower (fun x => f x * (x-a)) n ys) :
+    ∀ n, tower f n xs ≥ tower f n ys := by
+  intro n
+  induction n with
+  | zero => simp [tower, Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.mul_one, base]
+  | succ n ih =>
+    rw [tower_step xs f a, tower_step ys f a]
+    have h := next n
+    have := OrderedRing.mul_nonneg ha (show 0 ≤ tower f n xs - tower f n ys by grind)
+    grind
+
+private theorem tower_sign (xs : List (R × R)) (f : R → R) (n : Nat)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ 0 ≤ z.1 ∧ 0 ≤ f z.1) :
+    0 ≤ tower f n xs := by
+  unfold tower
+  induction xs with
+  | nil => simp [moment]
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hs
+    have ht := ih hs.2
+    have hx : 0 ≤ x := hs.1.2.1
+    have hp : 0 ≤ x^n := by
+      clear ht ih
+      induction n with
+      | zero => rw [Lean.Grind.Semiring.pow_zero]; grind
+      | succ n h =>
+        rw [Lean.Grind.Semiring.pow_succ]
+        exact OrderedRing.mul_nonneg h hx
+    have hw := OrderedRing.mul_nonneg hs.1.1 (OrderedRing.mul_nonneg hs.1.2.2 hp)
+    simp only [moment]
+    grind
+
+/-- Accumulate the nodal polynomial in multiplication order. -/
+def nodal (f : R → R) (roots : List R) (x : R) :=
+  roots.foldl (fun v a => v * (x-a)) (f x)
+
+/-- Any order of moment matching suffices. Put the larger distribution
+first. One support typically consists entirely of roots. -/
+theorem all_powers (xs ys : List (R × R)) (roots : List R) (f : R → R)
+    (hr : ∀ a ∈ roots, 0 ≤ a)
+    (matchMom : ∀ n < roots.length, tower f n xs = tower f n ys)
+    (pos : ∀ z ∈ xs, 0 ≤ z.2 ∧ 0 ≤ z.1 ∧ 0 ≤ nodal f roots z.1)
+    (neg : ∀ z ∈ ys, 0 ≤ z.2 ∧ 0 ≤ z.1 ∧ 0 ≤ -nodal f roots z.1) :
+    ∀ n, tower f n xs ≥ tower f n ys := by
+  induction roots generalizing f with
+  | nil =>
+    intro n
+    have hx := tower_sign xs f n pos
+    have hy := tower_sign ys (fun x => -f x) n neg
+    have eq : ∀ zs : List (R × R), tower (fun x => -f x) n zs = -tower f n zs := by
+      intro zs
+      unfold tower
+      induction zs with
+      | nil => simp [moment]; grind
+      | cons z zs h =>
+        obtain ⟨x,w⟩ := z
+        simp only [moment, h]
+        grind
+    rw [eq] at hy
+    grind
+  | cons a roots ih =>
+    simp only [List.forall_mem_cons] at hr
+    simp only [List.length_cons] at matchMom
+    apply tower_peel xs ys f a hr.1
+    · have h := matchMom 0 (by omega)
+      simpa [tower, Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.mul_one] using h
+    apply ih _ hr.2 _ pos neg
+    intro n hn
+    have h := matchMom (n+1) (by omega)
+    rw [tower_step xs f a, tower_step ys f a, matchMom n (by omega)] at h
+    grind
+
 end Goodman.MomentGap

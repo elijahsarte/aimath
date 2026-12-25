@@ -1,7 +1,7 @@
 """Exact feasible interval for the Goodman squared-index moment determinant."""
 
 from fractions import Fraction as Q
-from itertools import product
+from itertools import combinations, product
 from math import isqrt
 
 
@@ -117,6 +117,91 @@ def resolvent_envelope(p, m, s, t, r, pole, tilt=None):
     return tuple((evaluate(w), w) for _, w in endpoints)
 
 
+def power(weights, degree):
+    return sum(w*j**(2*degree) for j, w in enumerate(weights, 1))
+
+
+def power_witnesses(p, data):
+    """Return simultaneous lower/upper witnesses given moments 0 through d-1.
+
+    Enumerate signed facets for small grids. Each result pairs the root
+    indices with the weights, including zeros at unused grid points.
+    """
+    data = tuple(map(Q, data))
+    d = len(data)
+    if not 1 <= d <= p:
+        raise ValueError("require 1 <= moment count <= grid size")
+    found = {}
+    for indices in combinations(range(1, p+1), d):
+        # Crossing each simple root reverses the sign on unselected nodes.
+        signs = {(-1)**sum(i > j for i in indices)
+                 for j in range(1, p+1) if j not in indices}
+        if len(signs) > 1 or (signs and signs <= found.keys()):
+            continue
+        # Coefficients in ascending order.
+        poly = [1]
+        for i in indices:
+            poly = [a-i*i*b for a, b in zip([0]+poly, poly+[0])]
+        weights = [Q(0)]*p
+        for i in indices:
+            # Synthetic division by x-i^2 and Horner evaluation at i^2.
+            quotient = [1]
+            for c in reversed(poly[1:-1]):
+                quotient.append(c+i*i*quotient[-1])
+            denom = 0
+            for c in quotient:
+                denom = denom*i*i+c
+            weights[i-1] = sum(c*m for c, m in zip(reversed(quotient), data))/denom
+            if weights[i-1] < 0:
+                break
+        else:
+            for sign in signs or {1, -1}:
+                found[sign] = indices, tuple(weights)
+            if len(found) == 2:
+                return found[1], found[-1]
+    raise ValueError("infeasible moment data")
+
+
+def verify_powers():
+    count = 0
+    for p in range(1, 8):
+        for raw in product(range(2), repeat=p):
+            w = tuple(Q(j*v, 3) for j, v in enumerate(raw, 1))
+            data = tuple(power(w, k) for k in range(p+1))
+            for d in range(1, p+1):
+                pair = power_witnesses(p, data[:d])
+                if d in (3, 4):
+                    solver = cubic_envelope if d == 3 else quartic_envelope
+                    assert tuple(v for _, v in pair) == tuple(
+                        v for _, v in solver(p, *data[:d]))
+                for sign, (indices, v) in zip((1, -1), pair):
+                    assert all(power(v, k) == data[k] for k in range(d))
+                    # Independently expand the complete homogeneous series.
+                    residuals = [Q(0)]*7
+                    for j, mass in enumerate(w, 1):
+                        if not mass or j in indices:
+                            continue
+                        h = [1]+[0]*6
+                        for i in (*indices, j):
+                            for k in range(1, len(h)):
+                                h[k] += i*i*h[k-1]
+                        for i in indices:
+                            mass *= j*j-i*i
+                        for k, coeff in enumerate(h):
+                            residuals[k] += mass*coeff
+                    for k, error in enumerate(residuals, d):
+                        assert power(w, k)-power(v, k) == error
+                        assert sign*error >= 0 and (error == 0) == (w == v)
+                count += 1
+    for data in [(-1,), (1, 0), (1, 2, 4), (2, 5, 17, 66)]:
+        try:
+            power_witnesses(6, data)
+        except ValueError:
+            continue
+        raise AssertionError(data)
+    print(f"{count} exact power envelopes verified")
+
+
 def verify():
     for r in (64, 66):
         try:
@@ -206,3 +291,4 @@ def verify():
 
 if __name__ == "__main__":
     verify()
+    verify_powers()

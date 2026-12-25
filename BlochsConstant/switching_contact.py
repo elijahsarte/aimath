@@ -2,7 +2,7 @@
 from fractions import Fraction as Q
 from math import isqrt
 
-from joint_distance import (GRID, _extreme_slopes, check_curvature, envelope,
+from joint_distance import (GRID, error, _extreme_slopes, check_curvature, envelope,
                             offsets, optimizer_hull)
 
 
@@ -23,7 +23,7 @@ def _stationary(b, c, d, l, r, depth):
     return u, v
 
 
-def _peak(l, r, rate, depth):
+def _sample_peak(l, r, rate, depth):
     """Bound max displacement * rate on one quadratic-rate piece."""
     w = r-l
     x, y, z = rate(l), rate((l+r)/2), rate(r)
@@ -42,7 +42,8 @@ def _peak(l, r, rate, depth):
     cuts = [Q(0), Q(1)]
     if d and 0 < -c/(3*d) < 1:
         cuts.insert(1, -c/(3*d))
-    lower = upper = max(map(value, cuts))
+    best = max(cuts, key=value)
+    upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
             u, v = _stationary(b, c, d, left, right, depth)
@@ -64,14 +65,18 @@ def _peak(l, r, rate, depth):
                 error = residual**2/(4*K)
                 assert 64*K*error <= 9*d*d*(v-u)**4
                 assert sample <= cap
-                lower = max(lower, sample)
+                best = max(best, s, key=value)
                 cap = min(cap, sample+error)
-            lower = max(lower, f, g)
+            best = max(best, u, v, key=value)
             upper = max(upper, cap)
-    return lower, upper
+    return value(best), upper, l+w*best
 
 
-def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64):
+def _peak(l, r, rate, depth):
+    return _sample_peak(l, r, rate, depth)[:2]
+
+
+def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64, *, refine=True):
     """Return a feasible contact and lower/upper bounds on minimax regret."""
     a, k = Q(price), Q(scale)
     (L, _), (_, R) = optimizer_hull(i, low, high, a, k, bits)
@@ -93,24 +98,49 @@ def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64):
 
         l, r = (s, R) if side else (L, s)
         cuts = sorted({l, r} | {2*u-s for u in switches if l < 2*u-s < r})
-        lo = hi = Q(0)
+        lo = hi = move = Q(0)
         for x, y in zip(cuts, cuts[1:]):
-            f, g = _peak(x-s, y-s, rate, bits//2+4)
-            lo, hi = max(lo, f), max(hi, g)
-        return lo, hi
+            f, g, delta = _sample_peak(x-s, y-s, rate, bits//2+4)
+            if f > lo:
+                lo, move = f, delta
+            hi = max(hi, g)
+        return lo, hi, move
+
+    def support(s, side, move):
+        # Freeze the midpoint witness before differentiating at s.
+        _, x, y = _extreme_slopes(i, s+move/2)[side]
+        m, n = GRID[i][1], GRID[i+1][1]
+        D = max(m, n)*(h+max(error(i), error(i+1)))**2
+        w = h*(1-2*s)
+        slope = m*((h*(1-s))**2-(x+w)**2)+n*((y+w)**2-(h*s)**2)
+        return -(a+k*slope/D)
 
     l, r = L, R
     for _ in range(bits+1):
         s = (l+r)/2
-        f, F = directional(s, 0)
-        g, G = directional(s, 1)
+        f, F, u = directional(s, 0)
+        g, G, v = directional(s, 1)
         if F < g:
             l = s
         elif G < f:
             r = s
         else:
             break
-    return s, min(f, g), max(F, G)
+    lower, upper = min(f, g), max(F, G)
+    if refine and f > 0 and g > 0:
+        p, q = support(s, 0, u), -support(s, 1, v)
+        assert p > 0 and q > 0
+        step = (g-f)/(p+q)
+        height = f+p*step
+        assert lower <= height == g-q*step <= upper
+        lower = height
+        z = s+step
+        if L <= z <= R and z != s:
+            cap = max(directional(z, side)[1] for side in (0, 1))
+            assert height <= cap
+            if cap < upper:
+                s, upper = z, cap
+    return s, lower, upper
 
 
 if __name__ == "__main__":
@@ -133,7 +163,7 @@ if __name__ == "__main__":
     assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
 
     for i, (angle, _) in enumerate(GRID[:-1]):
-        _, lo, hi = switching_contact(i)
+        _, lo, hi = switching_contact(i, refine=False)
         _, lower, upper, _ = contact_certificate(i)
         assert 0 < lo <= lower <= upper <= hi
         assert hi-lo < hi/10**17
@@ -147,10 +177,12 @@ if __name__ == "__main__":
             assert 'witnesses change' in str(exc)
         else:
             raise AssertionError('expected a switch')
+        _, base_lo, base_hi = switching_contact(i, price=a, refine=False)
         s, lo, hi = switching_contact(i, price=a)
         _, fine_lo, fine_hi = switching_contact(i, price=a, bits=88)
-        assert 0 < lo <= fine_lo <= fine_hi <= hi
-        assert hi-lo < hi/10**17
+        assert 0 < base_lo <= lo <= fine_lo <= fine_hi <= hi <= base_hi
+        assert hi-lo < hi/10**37
+        assert (hi-lo)*10**16 < base_hi-base_lo
         assert switching_contact(i, price=3*a, scale=3) == (s, 3*lo, 3*hi)
         assert switching_contact(i, price=10) == (1, 0, 0)
         print(angle, float(lo), float((hi-lo)/hi))

@@ -911,3 +911,37 @@ farthest-endpoint tie. On all seven such boxes the fixed-witness test
 fails. The 64-step enclosures have relative widths below 10⁻¹⁷ and
 contain the 88-step enclosures. For segment 84949 the resulting
 minimax loss is approximately 4.48391775575932 × 10⁻³⁰.
+
+## Intersecting two feasible regret supports
+
+At the final bisection point s retain the actual displacements u < 0
+and v > 0 giving positive rational sample gains f and g. For each
+move freeze the offsets selected at its midpoint s+u/2 or s+v/2.
+The midpoint identity makes the sampled gain exact for that objective.
+At a tie either maximizing offset works. Write F and G for these
+two priced objectives and M(t) for worst regret at a competitor t.
+
+Concavity gives f ≤ u F′(s) and g ≤ v G′(s), hence p = −F′(s) > 0
+and q = G′(s) > 0. Keep the destinations s+u and s+v fixed even
+if t crosses one of them. With K = 9k/10, Lean's moveSupport gives
+
+    M(t) ≥ K(t−s)² + max(f+p(t−s), g−q(t−s)).
+
+The lines meet at z = s+(g−f)/(p+q) with common height
+E = (qf+pg)/(p+q). By regretIntersection, E is a global lower
+bound even if z is infeasible. Moreover any contact with M(t) ≤ U
+must lie in [z−(U−E)/q, z+(U−E)/p]. This localization needs no
+smoothness of the maximum over offsets.
+
+When z is in the optimizer hull, recompute both directional caps there
+and keep the better certified contact. The old lower bound min(f,g)
+cannot exceed E. If either sample vanishes, keep the original bounds.
+Passing refine=False reproduces the original bisection certificate.
+
+For the seven tie prices above, the exact 64-step tests check a width
+reduction by a factor exceeding 10¹⁶, relative width below 10⁻³⁷,
+and containment of the refined 88-step interval. These are finite
+regressions. A change of active witness between s and z could limit
+the gain on other boxes. The Lean lemmas prove the support inequalities
+conditional on curvature and the supplied gains. Witness selection and
+the numerical enclosures are checked in Python.

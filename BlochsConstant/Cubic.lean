@@ -2680,3 +2680,39 @@ theorem belowWinner100914 (x y : Rat)
   grind
 
 end BlochFresh
+
+namespace BlochFresh
+
+/-- A feasible move to u for one fixed offset pair supports regret at
+every competing contact t, even when the maximizing offsets change. -/
+theorem moveSupport (a b c d A B k s t u : Rat)
+    (hk : 0 ≤ k) (ht : 0 ≤ t ∧ t ≤ 1) (hs : 0 ≤ s ∧ s ≤ 1)
+    (hc : c ≤ -(9/10) ∧ c+3*d ≤ -(9/10)) :
+    let F := fun x => A+(B-A)*x+k*power a b c d x
+    F u - F s - (B-A+k*slope b c d s)*(t-s) + k*(9/10)*(t-s)^2 ≤
+      F u - F t := by
+  have h := pricedLine a b c d (power a b c d t) t s A B k
+    Rat.le_refl hk ht hs hc
+  dsimp at *
+  grind
+
+/-- Intersect an increasing and a decreasing support. The excess
+over their common height controls displacement on either side. -/
+theorem regretIntersection (f g p q s z t K E M : Rat)
+    (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (left : f+p*(z-s) = E) (right : g-q*(z-s) = E)
+    (hl : f+p*(t-s)+K*(t-s)^2 ≤ M)
+    (hr : g-q*(t-s)+K*(t-s)^2 ≤ M) :
+    E + K*(t-s)^2 ≤ M ∧
+    E + p*(t-z) + K*(t-s)^2 ≤ M ∧
+    E + q*(z-t) + K*(t-s)^2 ≤ M := by
+  have h₁ : E + p*(t-z) + K*(t-s)^2 ≤ M := by grind
+  have h₂ : E + q*(z-t) + K*(t-s)^2 ≤ M := by grind
+  refine ⟨?_, h₁, h₂⟩
+  by_cases h : z ≤ t
+  · have := Rat.mul_nonneg hp (show 0 ≤ t-z by grind)
+    grind
+  · have := Rat.mul_nonneg hq (show 0 ≤ z-t by grind)
+    grind
+
+end BlochFresh

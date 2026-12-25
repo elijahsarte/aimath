@@ -1455,7 +1455,7 @@ def _prefix_circuit(matrix, active, n):
             return tuple(coeff)
         t = col[pivot]
         basis.append((pivot, [v/t for v in col], [v/t for v in coeff]))
-    raise AssertionError("kernel support cannot be independent")
+    return None
 
 
 def _conformal_circuit(matrix, residual):
@@ -1463,6 +1463,7 @@ def _conformal_circuit(matrix, residual):
     while True:
         active = [i for i, v in enumerate(y) if v]
         d = _prefix_circuit(matrix, active, len(y))
+        assert d is not None
         if all(d[i] for i in active):
             # Nullity one. Normalize with last coefficient of magnitude one.
             scale = abs(y[active[-1]])
@@ -1527,6 +1528,28 @@ def verify_decomposition():
         raise AssertionError("accepted invalid displacement")
 
 
+def tangent_generators(nodes, powers, u):
+    """Generate feasible kernel rays at nonnegative u, or one flat line.
+
+    A line suffices to disprove uniqueness at any optimizer. Otherwise
+    enumerate positive circuits after quotienting by occupied columns.
+    """
+    n = len(nodes)
+    matrix = [[Q(x)**k for x in nodes] for k in powers]
+    occupied = tuple(i for i, w in enumerate(u) if w)
+    free = tuple(i for i, w in enumerate(u) if not w)
+    line = _prefix_circuit(matrix, occupied, n)
+    if line is not None:
+        yield line
+        return
+    for size in range(1, min(len(free), len(matrix)-len(occupied)+1)+1):
+        for extra in combinations(free, size):
+            d = _prefix_circuit(matrix, occupied + extra, n)
+            # Last coefficient is -1 unless dependence occurred earlier.
+            if d is not None and all(d[i] < 0 for i in extra):
+                yield tuple(-v for v in d)
+
+
 def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
     """Least L1 constant relative to the certified optimizer and a witness.
 
@@ -1543,23 +1566,68 @@ def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
     u = tuple(map(Q, ends[int(upper)][-1]))
     powers = [k for k, v in enumerate(data) if v is not None]
     best, witness = Q(0), None
-    for c in moment_circuits(nodes, powers):
-        for direction in (c, tuple(-v for v in c)):
-            step = min((-w/v for w, v in zip(u, direction) if v < 0),
-                       default=Q(1))
-            if not step:
-                continue
-            cost = sum(v*f for v, f in zip(direction, payoff))
-            if upper:
-                cost = -cost
-            assert cost >= 0
-            length = sum(map(abs, direction))
-            if length > best*cost:
-                witness = tuple(w+step*v for w, v in zip(u, direction))
-                if not cost:
-                    return None, witness
-                best = length/cost
+    for direction in tangent_generators(nodes, powers, u):
+        step = min((-w/v for w, v in zip(u, direction) if v < 0),
+                   default=Q(1))
+        assert step > 0
+        cost = sum(v*f for v, f in zip(direction, payoff))
+        if upper:
+            cost = -cost
+        assert cost >= 0
+        length = sum(map(abs, direction))
+        if length > best*cost:
+            witness = tuple(w+step*v for w, v in zip(u, direction))
+            if not cost:
+                return None, witness
+            best = length/cost
     return best, witness
+
+
+def payoff_radius(nodes, data, payoff, result, *, upper=False):
+    """Return (sup norm radius, additive payoff error, tying competitor).
+
+    Radius None means the feasible point is unique, even for arbitrary payoffs.
+    """
+    C, w = sharp_payoff_stability(nodes, data, payoff, result, upper=upper)
+    if C == 0:
+        return None, None, None
+    u = result[0][int(upper)][-1]
+    r = Q(0) if C is None else 1/C
+    scale = r if upper else -r
+    return r, tuple(scale*((a > b)-(a < b)) for a, b in zip(w, u)), w
+
+
+def verify_tangent_generators():
+    nodes = (-2, -1, 0, 1, 2)
+    for powers in ((), (2,), (0, 2), (1, 3), (0, 1, 3), (0, 2, 4, 6)):
+        circuits = list(moment_circuits(nodes, powers))
+        for u in product((0, 1), repeat=len(nodes)):
+            rays = list(tangent_generators(nodes, powers, u))
+            lines = [c for c in circuits if all(w or not v for w, v in zip(u, c))]
+            if lines:
+                assert len(rays) == 1 and rays[0] in lines
+                continue
+            feasible = [d for c in circuits for d in (c, tuple(-v for v in c))
+                        if all(w or v >= 0 for w, v in zip(u, d))]
+
+            def normalize(d):
+                return tuple(v/sum(map(abs, d)) for v in d)
+
+            # Extreme rays have minimal support on the empty coordinates.
+            def entering(d):
+                return {i for i, v in enumerate(d) if v and not u[i]}
+
+            feasible = [d for d in feasible if not any(
+                entering(c) < entering(d) for c in feasible)]
+            assert len(rays) == len(feasible)
+            assert set(map(normalize, rays)) == set(map(normalize, feasible))
+
+    # Full basis on a grid too large for exhaustive circuit enumeration.
+    rays = list(tangent_generators(range(24), range(12), [1]*12 + [0]*12))
+    assert len(rays) == 12
+    for j, d in enumerate(rays, 12):
+        assert d[j] == 1 and sum(d[12:]) == 1
+        assert all(sum(v*i**k for i, v in enumerate(d)) == 0 for k in range(12))
 
 
 def verify_sharp_stability():
@@ -1584,6 +1652,19 @@ def verify_sharp_stability():
                     expected = None if None in ratios else max(ratios, default=0)
                     C, w = sharp_payoff_stability(nodes, data, f, result, upper=upper)
                     assert C == expected
+                    r, e, tie = payoff_radius(nodes, data, f, result, upper=upper)
+                    assert tie == w
+                    if C == 0:
+                        assert r is None and e is None
+                    else:
+                        assert max(map(abs, e)) == r == (0 if C is None else 1/C)
+                        def loss(v, scale):
+                            return (-1 if upper else 1)*sum(
+                                (a-b)*(y+scale*z) for a, b, y, z in zip(v, u, f, e))
+                        assert loss(w, 1) == 0
+                        assert all(loss(v, 1) >= 0 for v in vertices)
+                        if r:
+                            assert loss(w, 2) < 0
                     if C != 0:
                         assert min(w) >= 0 and tuple(u) != w and ratio(w) == C
                         assert all(sum(a*b for a, b in zip(row, w)) == v
@@ -1619,6 +1700,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_tangent_generators()
     verify_decomposition()
     verify_sharp_stability()
     verify_stability()

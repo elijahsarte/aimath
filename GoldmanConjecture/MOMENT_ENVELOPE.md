@@ -938,7 +938,7 @@ optimizer u. It works even without mass normalization.
 Let A contain just the observed power rows. A circuit is a nonzero
 kernel vector with inclusion-minimal support, unique on that support
 up to scaling (otherwise eliminate one coordinate). Its support has
-size at most rank(A)+1. Enumerate both signs, retaining directions c
+size at most rank(A)+1. Consider both signs, retaining directions c
 with c_i >= 0 wherever u_i = 0. These are precisely the circuits
 admitting a positive step from u. Take the smallest u_i/(-c_i) over
 negative coordinates, or one if there are none. Write g for the payoff
@@ -1031,3 +1031,55 @@ the alternating binomial coefficients of order 23, annihilating powers
 0 through 9 by finite differences. Vandermonde independence forces
 eleven entries per circuit and gives a bound of fourteen pieces.
 Both tests check signed reconstruction and coordinatewise L1 additivity.
+
+
+### Extreme rays at the optimizer
+
+Let S be the occupied coordinates of u and Z its complement. A dependence
+inside S permits steps in both directions. Optimality forces zero cost,
+so one such line settles nonuniqueness.
+
+Otherwise project the remaining columns modulo the span of A_S to get B.
+The cone of feasible directions is linearly isomorphic to the nonnegative
+kernel of B. Each z there lifts uniquely by solving A_S d_S = -A_Z z.
+A minimal nonempty positive support T has restricted nullity one.
+Otherwise subtract an independent relation, oriented to have a positive
+entry, until a coordinate vanishes. Independence keeps the remainder
+nonzero. Conversely a positive relation with restricted nullity one
+spans an extreme ray since neither nonnegative summand can use additional
+coordinates.
+
+With m observed rows, |T| <= m-|S|+1. Hence `tangent_generators` reduces
+S followed by T, requiring the first dependence to use all of T with
+the same sign. Coefficients on S may vanish. A full basis needs just
+|Z| candidate reductions after checking independence. Degenerate cases
+can still cost exponential time.
+
+Repeatedly subtract a minimal positive relation within the current
+support at maximal scale. Each step removes a coordinate. Lifting the
+resulting decomposition preserves sums but signs can cancel on S.
+The triangle inequality suffices for the sharp bound,
+
+    ||d||_1 <= sum_j ||d_j||_1 <= C sum_j g.d_j = C g.d.
+
+Each lifted ray itself admits a positive step. Tests compare with minimal
+entering supports from exhaustive circuits across 192 signed-grid cases
+and check twelve lifts on a 24-node Vandermonde system.
+
+### Exact payoff robustness
+
+For finite positive C the largest closed sup norm ball of payoff errors
+preserving optimality has radius 1/C. In minimization coordinates write
+d = sigma*x with x nonnegative and signs in {1,-1}. For |e_i| <= r,
+
+    C (g+e).d >= (1-Cr) ||d||_1.
+
+Lean proves the coordinate sum in `box_loss`, the implication from the
+stability bound in `robust_gap`, and attainment of the worst error
+e = -r sigma in `box_attained`. The quotient argument remains on paper.
+At r = 1/C the sharp competitor ties. Increasing r along the same
+direction makes it win. Zero displacement coordinates may take zero
+error. Reverse the error sign for maximization. An existing tie gives
+radius zero by the same argument. A singleton admits arbitrary errors,
+encoded by None in `payoff_radius`. The normalized endpoint tests
+check the boundary error against every basic feasible point.

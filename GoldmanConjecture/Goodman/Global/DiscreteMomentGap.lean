@@ -1571,3 +1571,50 @@ theorem signed_circuit_bound (l : List I) (A : J → I → K) (σ f x : I → K)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K I : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- The worst box perturbation is attained simultaneously at all coordinates. -/
+theorem box_loss (l : List I) (σ x f e : I → K) (r : K)
+    (hn : ∀ i, 0 ≤ x i) (hs : ∀ i, σ i = 1 ∨ σ i = -1)
+    (he : ∀ i, -r ≤ e i ∧ e i ≤ r) :
+    rowEval f (fun i => σ i * x i) l - r * rowEval (fun _ => 1) x l ≤
+      rowEval (fun i => f i + e i) (fun i => σ i * x i) l := by
+  induction l with
+  | nil => simp [rowEval]; grind
+  | cons i l ih =>
+    have h := he i
+    have hp := OrderedRing.mul_nonneg (show 0 ≤ r + e i by grind) (hn i)
+    have hm := OrderedRing.mul_nonneg (show 0 ≤ r - e i by grind) (hn i)
+    simp only [rowEval]
+    rcases hs i with hi | hi <;> rw [hi] <;> grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem box_attained (l : List I) (σ x f : I → K) (r : K)
+    (hs : ∀ i, σ i = 1 ∨ σ i = -1) :
+    rowEval (fun i => f i - r * σ i) (fun i => σ i * x i) l =
+      rowEval f (fun i => σ i * x i) l - r * rowEval (fun _ => 1) x l := by
+  induction l with
+  | nil => simp [rowEval]; grind
+  | cons i l ih =>
+    simp only [rowEval, ih]
+    rcases hs i with hi | hi <;> rw [hi] <;> grind
+
+/-- Apply to the conclusion of signed_circuit_bound. -/
+theorem robust_gap (l : List I) (σ x f e : I → K) (C r : K)
+    (hn : ∀ i, 0 ≤ x i) (hs : ∀ i, σ i = 1 ∨ σ i = -1)
+    (he : ∀ i, -r ≤ e i ∧ e i ≤ r) (hc : 0 ≤ C)
+    (bound : rowEval (fun _ => 1) x l ≤ C * rowEval f (fun i => σ i * x i) l) :
+    (1 - C*r) * rowEval (fun _ => 1) x l ≤
+      C * rowEval (fun i => f i + e i) (fun i => σ i * x i) l := by
+  have h := box_loss l σ x f e r hn hs he
+  have aux : ∀ a b : K, a ≤ b → C*a ≤ C*b := by
+    intro a b hab
+    have := OrderedRing.mul_nonneg hc (show 0 ≤ b-a by grind)
+    grind
+  have := aux _ _ h
+  grind
+
+end Goodman.MomentGap

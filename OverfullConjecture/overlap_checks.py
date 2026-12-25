@@ -40,6 +40,19 @@ def check(failures):
     return old, lower, upper.bit_count()
 
 
+def branch_bound(family):
+    if not family:
+        return 0
+    pivot = family[0]
+    bounds = []
+    while pivot:
+        bit = pivot & -pivot
+        pivot ^= bit
+        residual = [m for m in family if not m & bit]
+        bounds.append(1 + (len(double_pack(residual)) + 1) // 2)
+    return min(bounds)
+
+
 def exhaustive():
     # All antichains of nonempty subsets of four rows, including the empty family.
     families = {minimal_masks(i+1 for i in range(15) if bits >> i & 1)
@@ -50,7 +63,9 @@ def exhaustive():
         assert upper == min(b.bit_count() for b in range(16)
                             if all(b & m for m in family))
         improved += lower > old
+        assert max(lower, branch_bound(family)) == upper
         tight += lower == upper
+    assert (len(families), improved, tight) == (167, 30, 165)
     print('families, improved, tight', len(families), improved, tight)
 
 

@@ -1494,7 +1494,51 @@ description lies on or above its chain by integer interpolation.
 The maximum of 4a-b is 505570220947265625 overall and 497969648437500000
 for at least two flowers. The enumeration and hull checks are outside Lean.
 
+## Positive maxima over all cographs through order 30
+
+For B = 5I + A + I with A the simple adjacency matrix, retain only
+positive definite B. Write (a,b) = (det B, 1' adj(B) 1). For every
+cograph of order 1 to 30 and every positive score sa-cb with c >= 0,
+some disjoint union of cliques of the same order matches or beats it.
+In particular the order-23 maximum of 4a-b remains 505570220947265625
+even allowing arbitrary nesting of complete joins and disjoint unions.
+This does not transfer a square or column constraint to the replacement.
+
+Induct on a binary construction from singletons. Both children are
+positive definite by restriction. Disjoint union permits successive
+replacement since the pulled-back cost is multiplied by the other
+determinant. The resulting partitions concatenate. For a complete join
+with (d,e) the off-diagonal block is all ones. Schur complementation
+subtracts (b/a) J from the second block, so feasibility is exactly
+H = ad-be > 0. The response numerator is K = bd+ae-2be by the
+two-block response equations in Joins.lean. Put F = sH-cK. Then
+
+    F = (sd-ce)a - Lb,    L = se+c(d-2e),
+    LH = eF + ca(d-e)^2.
+
+Since e > 0 and F > 0, L is strictly positive. Apply induction on the
+first child with these coefficients. The same identity with the new
+a,b forces the new H positive, even if d < e. Swap children and repeat.
+Thus only complete joins of two clique partitions need a finite check.
+ForestEnvelope.lean proves this implication in completeClosure and the
+disjoint step in unionClosure for integer coefficients. The identities
+and inequalities also work over the reals on paper.
+
+For each total order tests/cographs.py builds the lower chain of all
+clique partitions. For every feasible join below its first abscissa
+it compares K/H with the first vertex's ratio, as in positiveScore.
+Otherwise it verifies the vertical or interpolated lower bound at H
+by integer cross multiplication. A chord score is a weighted average,
+so one endpoint suffices. At order 23 the three cases count 2632, 21
+and 2553 respectively, with 27614 infeasible pairs. At order 30 they
+count 4277, 27 and 8555 with 276189 infeasible pairs. Counts identify
+swapped children and include joins of single cliques. Enumeration,
+the matrix interpretation and cotree induction remain outside Lean.
+
+
 ## Local checks
+
+    python -B tests/cographs.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ForestEnvelope.lean
     python -B tests/forest_envelope.py

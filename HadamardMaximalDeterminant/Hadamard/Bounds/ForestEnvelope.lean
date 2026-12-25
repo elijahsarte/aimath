@@ -75,4 +75,106 @@ theorem positiveScore (p q : Point) (s c : Int) (hc : 0 ≤ c)
   unfold score at h₂ h₃
   grind
 
+-- Only strictly positive objectives need witnesses. This permits discarding
+-- singular and indefinite candidates after each complete join.
+def improves (p : Point) (f : Family) :=
+  ∀ s c : Int, 0 ≤ c → 0 < score s c p →
+    ∃ x, f x ∧ 0 < x.a ∧ 0 < x.b ∧ score s c p ≤ score s c x
+
+def complete (p q : Point) : Point :=
+  ⟨p.a*q.a-p.b*q.b, p.b*q.a+p.a*q.b-2*p.b*q.b⟩
+
+def cost (q : Point) (s c : Int) := s*q.b+c*(q.a-2*q.b)
+
+theorem pullback (p q : Point) (s c : Int) :
+    score s c (complete p q) =
+      score (s*q.a-c*q.b) (cost q s c) p := by
+  unfold score complete cost
+  grind
+
+-- The same square controls both the sign of the cost and feasibility.
+theorem squareBound (p q : Point) (s c : Int) (ha : 0 < p.a)
+    (hc : 0 ≤ c) (hb : 0 < q.b) (hs : 0 < score s c (complete p q)) :
+    0 < cost q s c * (complete p q).a := by
+  have h := Int.mul_pos hb hs
+  have sq : 0 ≤ (q.a-q.b)*(q.a-q.b) := by
+    by_cases h : 0 ≤ q.a-q.b
+    · exact Int.mul_nonneg h h
+    · have hi : q.a-q.b ≤ 0 := by omega
+      exact Int.mul_nonneg_of_nonpos_of_nonpos hi hi
+  have hn := Int.mul_nonneg (Int.mul_nonneg hc (Int.le_of_lt ha))
+    sq
+  have he : cost q s c * (complete p q).a =
+      q.b * score s c (complete p q) + c*p.a*((q.a-q.b)*(q.a-q.b)) := by
+    unfold cost score complete
+    grind
+  rw [he]
+  omega
+
+theorem replaceComplete {p q : Point} {f : Family} (hp : improves p f)
+    (ha : 0 < p.a) (hb : 0 < q.b) (hd : 0 < (complete p q).a)
+    (s c : Int) (hc : 0 ≤ c) (hs : 0 < score s c (complete p q)) :
+    ∃ x, f x ∧ 0 < x.a ∧ 0 < x.b ∧ 0 < (complete x q).a ∧
+      score s c (complete p q) ≤ score s c (complete x q) := by
+  have hk := squareBound p q s c ha hc hb hs
+  have ht : 0 < cost q s c := by
+    apply Classical.byContradiction
+    intro hh
+    have h := Int.not_lt.mp hh
+    have := Int.mul_nonpos_of_nonpos_of_nonneg h (Int.le_of_lt hd)
+    omega
+  have hs' := hs
+  rw [pullback] at hs'
+  obtain ⟨x, fx, hx, hy, he⟩ := hp _ _ (Int.le_of_lt ht) hs'
+  rw [← pullback, ← pullback] at he
+  refine ⟨x, fx, hx, hy, ?_, he⟩
+  have hz := squareBound x q s c hx hc hb (Int.lt_of_lt_of_le hs he)
+  apply Classical.byContradiction
+  intro hh
+  have h := Int.not_lt.mp hh
+  have := Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt ht) h
+  omega
+
+theorem completeSwap (p q : Point) : complete p q = complete q p := by
+  simp only [complete, Point.mk.injEq]
+  constructor <;> grind
+
+-- A finite comparison on the two reduced families suffices at this node.
+theorem completeClosure {p q : Point} {f g t : Family}
+    (hp : improves p f) (hq : improves q g)
+    (ha : 0 < p.a) (hb : 0 < q.b) (hd : 0 < (complete p q).a)
+    (test : ∀ x y, f x → g y → 0 < (complete x y).a → improves (complete x y) t) :
+    improves (complete p q) t := by
+  intro s c hc hs
+  obtain ⟨x, fx, xa, xb, dx, ex⟩ := replaceComplete hp ha hb hd s c hc hs
+  rw [completeSwap x q] at dx ex
+  have qa : 0 < q.a := by
+    have h := Int.mul_pos hb xb
+    simp only [complete] at dx
+    apply Classical.byContradiction
+    intro hn
+    have := Int.mul_nonpos_of_nonpos_of_nonneg (Int.not_lt.mp hn) (Int.le_of_lt xa)
+    omega
+  obtain ⟨y, gy, _, _, dy, ey⟩ :=
+    replaceComplete hq qa xb dx s c hc (Int.lt_of_lt_of_le hs ex)
+  rw [completeSwap y x] at dy ey
+  have e := Int.le_trans ex ey
+  obtain ⟨z, tz, za, zb, ez⟩ := test x y fx gy dy s c hc (Int.lt_of_lt_of_le hs e)
+  exact ⟨z, tz, za, zb, Int.le_trans e ez⟩
+
+theorem unionClosure {p q : Point} {f g : Family}
+    (hp : improves p f) (hq : improves q g) (ha : 0 < q.a) :
+    improves (join p q) (product f g) := by
+  intro s c hc hs
+  rw [left] at hs
+  obtain ⟨x, fx, xa, xb, ex⟩ := hp _ _ (Int.mul_nonneg hc (Int.le_of_lt ha)) hs
+  rw [← left, ← left] at ex
+  rw [← left] at hs
+  have ht := Int.lt_of_lt_of_le hs ex
+  rw [right] at ht
+  obtain ⟨y, gy, ya, yb, ey⟩ := hq _ _ (Int.mul_nonneg hc (Int.le_of_lt xa)) ht
+  rw [← right, ← right] at ey
+  exact ⟨join x y, ⟨x, y, fx, gy, rfl⟩, Int.mul_pos xa ya,
+    Int.add_pos (Int.mul_pos xb ya) (Int.mul_pos xa yb), Int.le_trans ex ey⟩
+
 end Hadamard.ForestEnvelope

@@ -2017,3 +2017,40 @@ The regression compares against all nine pair differences for each
 of 7,056 pairs of three-line families with coefficients in {-1,0,1}.
 It checks both the clipped interval and the minimum slack at 0, 1/2
 and 1, including cases where no parameter works.
+
+### Exact obstruction size for an empty quota path
+
+Let m(t) be the least of the emitted slacks, including the zero-rate
+tests. The sweep preserves m pointwise. Consequently
+`attack_quota_margin` computes the largest common additive tightening
+v = max m(t) on [0,1]. When v < 0, adding -v to every slack is the
+smallest uniform relaxation that restores feasibility. This depends
+on the normalization above, since level gaps and zero-rate mass
+slacks can have different units.
+
+Negate the cuts and reuse the maximum hull. Active slopes of m now
+decrease. At 0 take the smallest slope among tight cuts and at 1 the
+largest. If either points downhill into the interval, or is flat,
+that cut alone certifies the endpoint maximum. Otherwise the active
+slope changes from positive to nonpositive in the interior. A flat
+cut again suffices. For a strict change, write the two tight cuts
+as a+bt and c+dt with b > 0 > d. Every common lower bound w at any
+parameter satisfies
+
+    (b-d)w <= bc-da.
+
+Indeed multiply the first inequality by -d and the second by b and
+add. Equality holds at the crossing. Lean proves this elimination in
+`opposing_cuts` and the directional optimality test in `margin_optimal`.
+The Python solver subtracts v from all cuts and clips once more to
+return the entire maximizing interval. Total cost stays O(g log g).
+
+In the five-slot example take quotas (2/5, t/2, 3/5-t/2).
+The first group forces level 6/5. The third and second groups then
+give slacks -2/5+t/2 and 1/5-t respectively. They require t >= 4/5
+and t <= 1/5. At t = 2/5 both equal -1/5 and every other slack is
+at least that large. Thus the pair certifies the exact deficit.
+The global lower level 15/11 already gives a constant obstruction
+of 6/5 - 15/11 = -9/55, which underestimates the required relaxation.
+The regression also checks all 381 nonempty subsets of up to five
+of the nine small lines against exhaustive crossing enumeration.

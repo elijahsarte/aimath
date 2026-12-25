@@ -374,6 +374,39 @@ def _clip_unit(slacks):
 
 def attack_quota_segment(intervals, scores, labels, start, end):
     """Closed parameter interval for attainable (1-t)*start+t*end, or None."""
+    return _clip_unit(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def attack_quota_margin(intervals, scores, labels, start, end):
+    """Max common additive cut slack, full maximizing span and tight cuts.
+
+    A negative value certifies infeasibility. Each certificate entry (a,b)
+    represents a+b*t. The margin depends on the chosen cut normalization.
+    """
+    return _peak_margin(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _peak_margin(cuts):
+    cuts = list(cuts)
+    # Negation gives the minimum envelope in decreasing slope order.
+    hull = _upper_hull((-a, -b) for a, b in cuts)
+    first = min(cuts, key=lambda line: (line[0], line[1]))
+    last = min(cuts, key=lambda line: (sum(line), -line[1]))
+    if first[1] <= 0:
+        t, cert = Q(0), (first,)
+    elif last[1] >= 0:
+        t, cert = Q(1), (last,)
+    else:
+        i = next(i for i, (_, _, d) in enumerate(hull) if d >= 0)
+        t, c, d = hull[i]
+        _, e, f = hull[i-1]
+        cert = ((-e, -f), (-c, -d)) if d else ((-c, -d),)
+    value = min(a+b*t for a, b in cuts)
+    span = _clip_unit((a-value, b) for a, b in cuts)
+    return value, span, cert
+
+
+def _quota_cuts(intervals, scores, labels, start, end):
     labels = tuple(labels)
     start, end = tuple(map(Q, start)), tuple(map(Q, end))
     if len(start) != len(end) or any(sum(y) != 1 or min(y) < 0 for y in (start, end)):
@@ -393,7 +426,7 @@ def attack_quota_segment(intervals, scores, labels, start, end):
         else:
             tests.append((h-x, x-y))
 
-    return _clip_unit(chain(tests, _active_slacks(lows, highs)))
+    return chain(tests, _active_slacks(lows, highs))
 
 
 def attack_partition_slice(intervals, scores, labels, totals, threshold=None):
@@ -685,9 +718,36 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def _check_margin(cuts):
+    # Independent oracle: every end of a maximizing plateau is a
+    # domain endpoint or a crossing of two original lines.
+    value, span, cert = _peak_margin(cuts)
+    points = {Q(0), Q(1)}
+    for (a, b), (c, d) in combinations(cuts, 2):
+        if b != d:
+            t = (c-a)/(b-d)
+            if 0 <= t <= 1:
+                points.add(t)
+    heights = {t: min(a+b*t for a, b in cuts) for t in points}
+    assert value == max(heights.values())
+    best = [t for t in points if heights[t] == value]
+    assert span == (min(best), max(best))
+    assert all(line in cuts for line in cert)
+    if len(cert) == 1:
+        a, b = cert[0]
+        assert max(a, a+b) == value
+    else:
+        (a, b), (c, d) = cert
+        assert b > 0 > d and b*c-d*a == (b-d)*value
+    assert (value >= 0) == (_clip_unit(cuts) is not None)
+
+
 def verify_partition():
     # Compare the full minimum slack function, even for infeasible systems.
     lines = list(product(map(Q, (-1, 0, 1)), repeat=2))
+    for size in range(1, 6):
+        for family in combinations(lines, size):
+            _check_margin(family)
     for lows, highs in product(combinations(lines, 3), repeat=2):
         cuts = list(_active_slacks(lows, highs))
         pairs = [(c-a, d-b) for a, b in lows for c, d in highs]
@@ -723,6 +783,19 @@ def verify_partition():
     assert attack_quota_segment(case, scores, labels, start, end) == (0, half)
     assert attack_quota_segment(case, scores, labels, end, start) == (half, 1)
     assert attack_quota_segment(case, scores, labels, quotas, end) is None
+    # Each of the two tight cuts admits parameters, but their ranges are disjoint.
+    x, y = (Q(2, 5), 0, Q(3, 5)), (Q(2, 5), half, Q(1, 10))
+    assert attack_quota_margin(case, scores, labels, x, y) == (
+        -Q(1, 5), (Q(2, 5), Q(2, 5)), ((-Q(2, 5), half), (Q(1, 5), -1)))
+    for x, y in ((quotas, end), (start, end), (end, start), (start, start)):
+        cuts = list(_quota_cuts(case, scores, labels, x, y))
+        _check_margin(cuts)
+        value, span, _ = attack_quota_margin(case, scores, labels, x, y)
+        assert (value >= 0) == (x != quotas)
+        if value >= 0:
+            for t in span:
+                attack_partition_slice(case, scores, labels,
+                                       [a+t*(b-a) for a, b in zip(x, y)])
     assert attack_quota_segment(case, direction, labels, target, end) == (0, 0)
     assert attack_quota_segment(case, direction, labels, target, target) == (0, 1)
 

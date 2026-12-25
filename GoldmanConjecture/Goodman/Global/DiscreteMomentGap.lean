@@ -2859,3 +2859,45 @@ theorem swept_level_iff (lower : I → F → F) (upper : J → F → F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- A tight cut for each available direction certifies a global maximum
+of the minimum slack. At a boundary only the inward cut is needed. -/
+theorem margin_optimal (a b : I → F) (t v : F)
+    (ht : 0 ≤ t ∧ t ≤ 1)
+    (feas : ∀ i, v ≤ a i + b i*t)
+    (left : t = 0 ∨ ∃ i, 0 ≤ b i ∧ a i + b i*t = v)
+    (right : t = 1 ∨ ∃ i, b i ≤ 0 ∧ a i + b i*t = v) :
+    (∃ x : F, 0 ≤ x ∧ x ≤ 1 ∧ ∀ i, v ≤ a i + b i*x) ∧
+    ∀ x w : F, 0 ≤ x → x ≤ 1 → (∀ i, w ≤ a i + b i*x) → w ≤ v := by
+  refine ⟨⟨t, ht.1, ht.2, feas⟩, ?_⟩
+  intro x w hx hy h
+  by_cases k : x ≤ t
+  · rcases left with e | ⟨i,hi,eq⟩
+    · rcases right with f | ⟨i,hi,eq⟩
+      · grind
+      have := h i
+      grind
+    have := h i
+    have := OrderedRing.mul_nonneg hi (show 0 ≤ t-x by grind)
+    grind
+  rcases right with e | ⟨i,hi,eq⟩
+  · grind
+  have := h i
+  have := OrderedRing.mul_nonneg (show 0 ≤ -b i by grind) (show 0 ≤ x-t by grind)
+  grind
+
+/-- Eliminate the parameter from two opposing cuts. The scaled
+combination is constant, so a negative numerator excludes every x. -/
+theorem opposing_cuts (a b c d x w : F) (hb : 0 ≤ b) (hd : d ≤ 0)
+    (h : w ≤ a+b*x) (k : w ≤ c+d*x) :
+    (b-d)*w ≤ b*c-d*a := by
+  have := OrderedRing.mul_nonneg hb (show 0 ≤ c+d*x-w by grind)
+  have := OrderedRing.mul_nonneg (show 0 ≤ -d by grind) (show 0 ≤ a+b*x-w by grind)
+  grind
+
+end Goodman.MomentGap

@@ -142,3 +142,48 @@ After the builds in MenuPacking.md, run in PowerShell
     lean -o MenuPriority.olean MenuPriority.lean
     lean MenuCertificate.lean
     python -B menu_priority_checks.py
+
+## Pricing a single additional purchase
+
+Fix the existing stock. Sort requests by decreasing reward w_r and
+append a zero reward sentinel. For each prefix r let k_r be its
+minimum rejection count. When positive, let L_r and R_r be the
+first and last splits maximizing demand minus depth through H=e+t.
+A candidate (x,y) contributes exactly
+
+    sum of w_r - w_(r+1) over r with k_r > 0, e-y <= L_r, R_r <= x+t.
+
+Indeed, one new interval lowers the deficit by one throughout its
+span. A positive maximum falls by one exactly when all maximizers
+are hit. Integrality keeps every other split below the old maximum.
+Zero loss cannot improve. Summing the resulting changes in served
+prefix counts with the reward gaps gives the formula by telescoping.
+Ties within a reward level have zero weight until its last request.
+
+Both endpoints are nondecreasing on the positive rows. Between two
+prefixes the increment in deficit is the number of new starts at or
+before each split, hence nondecreasing in the split. If a later
+maximizer i lies left of an earlier maximizer j, the old advantage
+of j cannot decrease. Thus both splits must tie at both times.
+Applying this to the first maximizers, then to the last, proves the
+claim. Positive loss persists because demand only increases.
+MenuMarginal.lean proves Admit.marginal, peak_exchange and the
+resulting absence of holes in the improving rows (marginal_interval)
+for arbitrary batches of starts. The implementation is outside Lean.
+
+In purchase_gains the segment tree records the last integer before
+the next event as each leaf's right endpoint, using H for the final
+block. A tie takes the outermost endpoints of the two children.
+For example, with no stock, H=10 and requests (0,9),(10,3), the
+first peak spans [0,10]. Buying [0,9] gains zero even though it hits
+the first maximizing split. Buying [10,10] gains three, while buying
+[0,10] gains nine. Two binary searches locate the improving rows.
+Prefix sums of reward gaps then give each gain in logarithmic time
+after the original preprocessing, with linear storage. Each candidate
+is considered separately. Gains need not add, since two intervals
+can jointly cover a peak that neither covers alone.
+
+After building MenuPriority.olean run
+
+    lean MenuMarginal.lean
+    python -B menu_marginal_checks.py

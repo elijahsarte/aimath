@@ -1,4 +1,5 @@
 """Maximum-value disjoint suffix menus for nonnegative integer rewards."""
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from heapq import heappop, heappush
 from itertools import combinations_with_replacement, product
@@ -77,7 +78,7 @@ def _scan_certificate(points, e, t, requests):
     return bound, rows
 
 
-def reward_certificate(points, e, t, requests):
+def _peak_rows(points, e, t, requests):
     """Compute all prefix witnesses in O((n+d) log(n+d+2)) time."""
     end = e + t
     events = Counter()
@@ -92,22 +93,24 @@ def reward_certificate(points, e, t, requests):
         if start <= end:
             events[start] += 0
 
-    # Each node stores (total change, maximum nonempty prefix, first argmax).
-    # Pad on the right with zero changes, which cannot win a tie.
+    # Each node stores (total change, maximum nonempty prefix, first and last maximizing split).
+    # Each leaf represents an entire integer block. Ignore padding on ties.
     coords = sorted(events)
     size = 1
     while size < len(coords):
         size *= 2
-    tree = [(0, 0, None)] * (2 * size)
+    tree = [(0, 0, None, None)] * (2 * size)
     leaf = {x: size + j for j, x in enumerate(coords)}
 
     def pull(j):
-        a, p, x = tree[2 * j]
-        b, q, y = tree[2 * j + 1]
-        tree[j] = (a + b, p, x) if p >= a + q else (a + b, a + q, y)
+        a, p, x, u = tree[2 * j]
+        b, q, y, v = tree[2 * j + 1]
+        first = x if p >= a + q else y
+        last = u if p > a + q or v is None else v
+        tree[j] = (a + b, max(p, a + q), first, last)
 
-    for x, j in leaf.items():
-        tree[j] = (events[x], events[x], x)
+    for x, stop in zip(coords, coords[1:] + [end + 1]):
+        tree[leaf[x]] = (events[x], events[x], x, stop - 1)
     for j in range(size - 1, 0, -1):
         pull(j)
 
@@ -119,17 +122,41 @@ def reward_certificate(points, e, t, requests):
         if start <= end:
             j = leaf[start]
             change = tree[j][0] + 1
-            tree[j] = (change, change, start)
+            tree[j] = (change, change, start, tree[j][3])
             j //= 2
             while j:
                 pull(j)
                 j //= 2
-        _, peak, split = tree[1]
+        _, peak, split, last = tree[1]
         loss = max(0, peak)
-        rows.append((r, split if loss else None, loss))
         following = ordered[r][1] if r < len(ordered) else 0
+        rows.append((split, last, loss, value - following))
         bound += (value - following) * (r - loss)
     return bound, rows
+
+
+def reward_certificate(points, e, t, requests):
+    """Return optimum and earliest positive shortage witnesses."""
+    bound, rows = _peak_rows(points, e, t, requests)
+    return bound, [(r, x if loss else None, loss)
+                   for r, (x, _, loss, _) in enumerate(rows, 1)]
+
+
+def purchase_gains(points, e, t, requests, candidates):
+    """Extra optimal reward for each candidate added separately."""
+    _, rows = _peak_rows(points, e, t, requests)
+    first, last, sums = [], [], [0]
+    for x, y, loss, gap in rows:
+        if loss:
+            first.append(x)
+            last.append(y)
+            sums.append(sums[-1] + gap)
+    gains = []
+    for x, y in candidates:
+        lo = bisect_left(first, e - y)
+        hi = bisect_right(last, x + t)
+        gains.append(sums[hi] - sums[lo] if lo < hi else 0)
+    return gains
 
 
 def verifies(points, e, t, requests, menus, rows):

@@ -674,6 +674,47 @@ against Lean. Completeness of the profile lists, the correspondence
 of the projected data to each Gram matrix and the negative search
 results remain computational.
 
+## Closing the eight remaining convex hull tests
+
+All 37 targets fail the joint real-weight relaxation. The 29 pair cuts
+above and five triple cuts leave just three cases requiring a wider
+certificate in this search.
+
+| Family | Minimum support 2 | Minimum support 3 | Lower bound 4 |
+| --- | ---: | ---: | ---: |
+| Forest | 10 | 4 | 1 |
+| Path | 19 | 1 | 2 |
+
+Support here counts nonzero moment coefficients. For a triple of
+centered entries (x,y,z) from 23 times a profile minus its target,
+seek a*x + b*y + c*z > 0 simultaneously for every profile. Since
+pairs failed, normalize a to either sign of one. For z positive and
+another point (u,v,w) with w negative, compatibility of the lower
+and upper bounds on c requires
+
+    a*(z*u - w*x) + b*(z*v - w*y) > 0.
+
+Together with constraints at z = 0 these are sufficient, since every
+lower endpoint then lies strictly below every upper endpoint. Solve
+for b by rational interval intersection, back-substitute for c and
+clear denominators. The search exhausts all triples before declaring
+failure. A zero coefficient would contradict the preceding pair scan.
+
+For the remaining forest and two path cases, integer elimination on
+the original moments including the mass row produces weights on
+20, 17 and 32 moments respectively. These sizes are upper bounds.
+Removing the mass term gives a functional constant at K on every
+profile, with target value strictly below 23*K after choosing sign.
+Thus even signed real weights of mass 23 fail in these three cases.
+
+Forest.residual_checked checks the strict inequalities in the Lean
+kernel. Forest.exclude_residual uses the coordinate sums and membership
+of each of 23 columns in the supplied support. The real-weight
+interpretation follows on paper by summing the inequalities with
+nonnegative weights of total mass 23. Python regenerates the supports
+and checks the affine equalities and search counts. As for the pair
+cuts, Lean does not certify the scan or profile enumeration.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -690,6 +731,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py
+    python -B tests/triples.py
     python -B tests/sunflower.py
     python -B tests/windmill.py
     python -B tests/overlap.py

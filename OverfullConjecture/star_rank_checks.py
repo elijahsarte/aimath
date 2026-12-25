@@ -182,7 +182,75 @@ def check_row_budgets():
     print(f"Checked {cases} row budgets, middle bound strictly active in {strict}")
 
 
+def spectrum_value(w, r):
+    # For v > 0 the strict test is (v-1)(r+1) < wr.
+    return min(max(0, w-1), (w*r+r)//(r+1))
+
+
+def balanced_value(n, r, m, slots):
+    """Optimize by equalizing overhead allowances across m rows."""
+    peak = spectrum_value(n, r)
+
+    def gain(e):
+        return min(peak, r*(e+1)) if e else 0
+
+    def capacity(z):
+        e, extra = divmod(z, m)
+        return (m-extra)*gain(e) + extra*gain(e+1)
+
+    # First crossing of the rising capacity and falling slot budget.
+    lo, hi = 0, slots
+    while lo < hi:
+        mid = (lo+hi)//2
+        if capacity(mid) >= slots-mid:
+            hi = mid
+        else:
+            lo = mid+1
+    return max(slots-lo, capacity(lo-1) if lo else 0)
+
+
+def check_exact_budgets():
+    assert spectrum_value(10, 2) == 7 < 10*4//5
+    cases = gaps = 0
+    for n in range(2, 41):
+        for k in range(1, 5):
+            r = 1 << k
+            best = [0]*(8*n+1)
+            values = [spectrum_value(w, r) for w in range(n+1)]
+            h, t = divmod(n-1, 2*r+1)
+            for m in range(1, 10):
+                best = [max(best[s-w]+values[w] for w in range(min(n, s)+1))
+                        for s in range(len(best))]
+                for d in range(1, 9):
+                    s = n*d
+                    relaxed = min(s*2*r//(2*r+1), m*(2*r*h+t),
+                                  (t*s+(2*r-t)*h*m)//(t+1))
+                    assert balanced_value(n, r, m, s) == best[s] <= relaxed
+                    gaps += best[s] < relaxed
+                    cases += 1
+    print(f"Checked {cases} exact clique budgets, {gaps} strict relaxation gaps")
+
+
+def check_prefixes():
+    from itertools import product
+
+    for n in range(2, 8):
+        for widths in product(range(n+1), repeat=5):
+            loads = [0]*n
+            start = 0
+            for w in widths:
+                row = {(start+t) % n for t in range(w)}
+                assert len(row) == w
+                for i in row:
+                    loads[i] += 1
+                start += w
+                laps, cursor = divmod(start, n)
+                assert loads == [laps + (i < cursor) for i in range(n)]
+
+
 def run():
+    check_exact_budgets()
+    check_prefixes()
     check_row_budgets()
     check_loads()
     check_spectrum()

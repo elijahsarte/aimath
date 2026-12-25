@@ -123,7 +123,8 @@ theorem Ranked.clique {k n : Nat} (f : Nat → I) (a : I → Bool)
 omit [DecidableEq I] in
 private theorem enumerate (nd : pool.Nodup) (lo : 2 ≤ pool.length)
     (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms) :
-    ∃ f : Nat → I, (∀ i < pool.length, ∀ j < pool.length, f i = f j → i = j) ∧
+    ∃ f : Nat → I, (∀ x ∈ pool, ∃ i < pool.length, f i = x) ∧
+      (∀ i < pool.length, ∀ j < pool.length, f i = f j → i = j) ∧
       ∀ i < pool.length, ∀ j < pool.length, i ≠ j → [f i,f j] ∈ ms ∨ [f j,f i] ∈ ms := by
   let f := fun i => if h : i < pool.length then pool[i] else pool[0]'(by omega)
   have inj : ∀ i < pool.length, ∀ j < pool.length, f i = f j → i = j := by
@@ -135,7 +136,10 @@ private theorem enumerate (nd : pool.Nodup) (lo : 2 ≤ pool.length)
     by_cases g : j < i
     · exact False.elim (pw j i hj hi g e.symm)
     omega
-  refine ⟨f, inj, ?_⟩
+  refine ⟨f, ?_, inj, ?_⟩
+  · intro x hx
+    obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp hx
+    exact ⟨i,hi,by simp [f,hi,eq]⟩
   intro i hi j hj ne
   have mem : ∀ t < pool.length, f t ∈ pool := by
     intro t ht
@@ -148,9 +152,32 @@ theorem Ranked.clique_iff (k : Nat) (nd : pool.Nodup) (lo : 2 ≤ pool.length)
     (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms) :
     Ranked pool ms k (fun _ => true) (pool.length-1) ↔ pool.length ≤ 2^(k+1)+1 := by
   refine ⟨fun c => c.threshold rob (by omega), fun hi => ?_⟩
-  obtain ⟨f,inj,edges⟩ := enumerate nd lo pairs
+  obtain ⟨f,_,inj,edges⟩ := enumerate nd lo pairs
   apply Ranked.clique f _ lo hi inj (by simp)
   exact edges
+
+private theorem indexed {k q n : Nat} (f : Nat → I) (a : I → Bool)
+    (gap : q+2 ≤ n) (h : q*(2^(k+1)+1) < n*2^(k+1))
+    (inj : ∀ i < n, ∀ j < n, f i = f j → i = j)
+    (inside : ∀ i < n, a (f i) = true)
+    (edges : ∀ i < n, ∀ j < n, i ≠ j → [f i,f j] ∈ ms ∨ [f j,f i] ∈ ms) :
+    Ranked pool ms (k+1) a (q+1) := by
+  let s := min n (2^(k+1)+1)
+  have pos : 0 < 2^(k+1) := Nat.pow_pos (by decide)
+  have sl : 2 ≤ s := by omega
+  have sn : s ≤ n := by omega
+  have large : q*s < (s-1)*n := by
+    unfold s
+    cases Nat.le_total (2^(k+1)+1) n with
+    | inl le =>
+      rw [Nat.min_eq_right le, Nat.add_sub_cancel, Nat.mul_comm _ n]
+      exact h
+    | inr le =>
+      rw [Nat.min_eq_left le]
+      apply Nat.mul_lt_mul_of_pos_right _ (by omega)
+      omega
+  exact cyclic f a sn large inj inside edges
+    (fun g u => Ranked.clique g u sl (Nat.min_le_right _ _))
 
 /-- Complete positive-rank spectrum, including cliques beyond the threshold. -/
 theorem Ranked.spectrum (k q : Nat) (nd : pool.Nodup) (lo : 2 ≤ pool.length)
@@ -170,23 +197,138 @@ theorem Ranked.spectrum (k q : Nat) (nd : pool.Nodup) (lo : 2 ≤ pool.length)
     have := Nat.mul_le_mul_right (2^(k+1+1)) (show pool.length ≤ q+1 by omega)
     omega
   rintro ⟨gap,h⟩
-  let s := min pool.length (2^(k+1)+1)
-  have pos : 0 < 2^(k+1) := Nat.pow_pos (by decide)
-  have sl : 2 ≤ s := by omega
-  have sn : s ≤ pool.length := by omega
-  have large : q*s < (s-1)*pool.length := by
-    unfold s
-    cases Nat.le_total (2^(k+1)+1) pool.length with
-    | inl le =>
-      rw [Nat.min_eq_right le, Nat.add_sub_cancel, Nat.mul_comm _ pool.length]
-      exact h
-    | inr le =>
-      rw [Nat.min_eq_left le]
-      apply Nat.mul_lt_mul_of_pos_right _ (by omega)
-      omega
-  obtain ⟨f,inj,edges⟩ := enumerate nd lo pairs
-  refine cyclic f _ sn large inj (by simp) ?_
-    (fun g u => Ranked.clique g u sl (Nat.min_le_right _ _))
-  exact edges
+  obtain ⟨f,_,inj,edges⟩ := enumerate nd lo pairs
+  exact indexed f _ gap h inj (by simp) edges
+
+/-- Exact positive-rank row constraints. Zero rows permit padding. -/
+inductive CliquePlan (k n : Nat) : Nat → Nat → Nat → Prop where
+  | nil : CliquePlan k n 0 0 0
+  | cons {m b z v w : Nat} : w ≤ n →
+      (0 < v → v+1 ≤ w ∧ (v-1)*(2^(k+1)+1) < w*2^(k+1)) →
+      CliquePlan k n m b z → CliquePlan k n (m+1) (b+v) (z+w)
+
+/-- Consecutive rows occupy a prefix of the infinite periodic enumeration.
+A discarded zero row still advances the cursor. -/
+private theorem pack {k n m b z : Nat} (f : Nat → I) (hn : 0 < n)
+    (inj : ∀ i < n, ∀ j < n, f i = f j → i = j)
+    (edges : ∀ i < n, ∀ j < n, i ≠ j → [f i,f j] ∈ ms ∨ [f j,f i] ∈ ms)
+    (plan : CliquePlan k n m b z) :
+    ∃ (rows : List ((I → Bool) × Nat)) (l j : Nat),
+      rows.length ≤ m ∧ (rows.map Prod.snd).sum = b ∧
+      (∀ x ∈ rows, Ranked pool ms (k+1) x.1 x.2) ∧
+      z = l*n+j ∧ j < n ∧
+      ∀ i < n, (rows.filter fun x => x.1 (f i)).length ≤ l + if i < j then 1 else 0 := by
+  induction plan with
+  | nil => exact ⟨[],0,0,by simp [hn]⟩
+  | @cons m b z v w hw hv _ ih =>
+    obtain ⟨rs,l,j,len,total,children,eq,hj,cap⟩ := ih
+    let a := fun x => decide (x ∈ (List.range (w)).map fun t => f (turn n j t))
+    have mem : ∀ x, a x = true ↔ ∃ t < w, f (turn n j t) = x := by simp [a]
+    have lt : ∀ t < w, turn n j t < n := by
+      intro t ht
+      unfold turn
+      split <;> omega
+    have unique : ∀ t < w, ∀ u < w, turn n j t = turn n j u → t = u := by
+      intro t ht u hu
+      unfold turn
+      split <;> split <;> omega
+    let out := if v = 0 then rs else (a,v)::rs
+    let carry := if j+w < n then 0 else 1
+    refine ⟨out,l+carry,turn n j w,?_,?_,?_,?_,by unfold turn; split <;> omega,?_⟩
+    · unfold out
+      split
+      · omega
+      · rw [List.length_cons]; omega
+    · unfold out
+      split <;> simp [*, Nat.add_comm]
+    · intro x hx
+      unfold out at hx
+      split at hx
+      · exact children x hx
+      next ne =>
+        rcases List.mem_cons.mp hx with rfl | hr
+        · obtain ⟨gap,h⟩ := hv (by omega)
+          change Ranked pool ms (k+1) a v
+          rw [← Nat.sub_add_cancel (show 1 ≤ v by omega)]
+          apply indexed (fun t => f (turn n j t)) a (by omega) h
+          · intro t ht u hu h
+            exact unique t ht u hu (inj _ (lt t ht) _ (lt u hu) h)
+          · intro t ht
+            exact (mem _).mpr ⟨t,ht,rfl⟩
+          · intro t ht u hu h
+            exact edges _ (lt t ht) _ (lt u hu) (fun c => h (unique t ht u hu c))
+        · exact children x hr
+    · rw [Nat.add_mul]
+      unfold carry turn
+      split <;> simp only [Nat.zero_mul, Nat.one_mul] <;> omega
+    · intro i hi
+      have old := cap i hi
+      have inc : (out.filter fun x => x.1 (f i)).length ≤
+          (rs.filter fun x => x.1 (f i)).length + if a (f i) then 1 else 0 := by
+        unfold out
+        split <;> cases h : a (f i) <;> simp [h]
+      by_cases hit : a (f i) = true
+      · rw [ite_eq_left hit] at inc
+        obtain ⟨t,ht,h⟩ := (mem _).mp hit
+        have same := inj _ (lt t ht) _ hi h
+        unfold turn at same
+        unfold carry turn
+        split at same <;> split at old <;> split <;> split <;> omega
+      · rw [ite_eq_right hit] at inc
+        unfold carry turn
+        split at old <;> split <;> split <;> omega
+
+/-- On a robust clique, optimizing a positive-rank family with a row
+budget and a maximum load reduces exactly to integer widths and values. -/
+theorem Ranked.clique_plan_iff (k m d b : Nat) (nd : pool.Nodup)
+    (lo : 2 ≤ pool.length) (rob : Robust pool ms)
+    (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms) :
+    (∃ rows : List ((I → Bool) × Nat), rows.length ≤ m ∧
+      (rows.map Prod.snd).sum = b ∧
+      (∀ x ∈ rows, Ranked pool ms (k+1) x.1 x.2) ∧
+      ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ d) ↔
+    ∃ c ≤ m, ∃ z ≤ pool.length*d, CliquePlan k pool.length c b z := by
+  constructor
+  · rintro ⟨rows,len,rfl,children,cap⟩
+    have budget := incidence_budget pool (fun _ => true) rows d cap
+    rw [List.filter_eq_self.mpr (by simp)] at budget
+    refine ⟨_,len,_,budget,?_⟩
+    clear budget len cap
+    induction rows with
+    | nil => exact .nil
+    | cons x xs ih =>
+      simp only [List.length_cons, List.map_cons, List.sum_cons]
+      rw [Nat.add_comm x.2, Nat.add_comm (pool.filter x.1).length]
+      refine .cons (List.length_filter_le _ _) ?_ (ih fun y hy => children y (by simp [hy]))
+      intro pos
+      have cert := children x (by simp)
+      have bound := (cert.bound rob).2
+      rw [Nat.mul_succ] at bound
+      refine ⟨?_,?_⟩
+      · apply Nat.le_of_not_gt
+        intro bad
+        have := Nat.mul_le_mul_right (2^(k+1+1))
+          (show (pool.filter x.1).length ≤ x.2 by omega)
+        omega
+      · have eq : x.2-1+1 = x.2 := by omega
+        exact Ranked.strict (q := x.2-1) rob (by rwa [eq])
+  rintro ⟨c,hc,z,hz,p⟩
+  obtain ⟨f,onto,inj,edges⟩ := enumerate nd lo pairs
+  obtain ⟨rows,l,j,len,total,children,eq,_,cap⟩ :=
+    pack (pool := pool) f (by omega) inj edges p
+  refine ⟨rows,by omega,total,children,?_⟩
+  intro x hx
+  obtain ⟨i,hi,rfl⟩ := onto x hx
+  have load := cap i hi
+  rw [Nat.mul_comm pool.length d] at hz
+  by_cases h : l < d
+  · split at load <;> omega
+  have := Nat.mul_le_mul_right pool.length (show d ≤ l by omega)
+  have le : l ≤ d := by
+    apply Nat.le_of_not_gt
+    intro bad
+    have := Nat.mul_lt_mul_of_pos_right bad (show 0 < pool.length by omega)
+    omega
+  split at load <;> omega
 
 end OverfullConjecture.Quota.Star

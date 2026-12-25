@@ -16,7 +16,7 @@ private theorem rounded {r n q : Nat} (gap : q+2 ≤ n) (h : q * (r+1) < n*r) :
   omega
 
 omit [DecidableEq I] in
-private theorem incidence_budget (pool : List I) (a : I → Bool)
+theorem incidence_budget (pool : List I) (a : I → Bool)
     (rows : List ((I → Bool) × Nat)) (d : Nat)
     (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0) :
     (rows.map fun x => (pool.filter x.1).length).sum ≤

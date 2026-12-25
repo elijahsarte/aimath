@@ -1434,13 +1434,13 @@ These bounds concern the final aggregation only.
 
 ## Simultaneous limits on row count and load
 
-At positive rank k put r = 2^k and write n-1 = (r+1)h+t with
+At positive parent rank k put r = 2^k and write n-1 = (r+1)h+t with
 0 <= t <= r. For at most m children and load at most d, set S = nd.
-The largest total child value on a clique is
+The density relaxation gives the following upper bound on total child value
 
     min(floor(rS/(r+1)), floor((tS+(r-t)hm)/(t+1)), m(rh+t)).
 
-Compare this integer with qd strictly to test target q+1. At n = 8,
+A bound at most qd rules out target q+1 for this step. At n = 8,
 k = 2, d = 4, m = 5 the three entries are 25, 24 and 30. Target 7
 requires 25. Six rows suffice with widths 7,5,5,5,5,5 and values
 5,4,4,4,4,4. The minimum row count can increase with the allowed
@@ -1465,16 +1465,64 @@ row. The three entries correspond to stopping during the full
 blocks, during the partial blocks, or after both. Trim excess
 value while retaining the overhead. Drop zero-value rows.
 
-For clique realization, read the resulting widths consecutively
-around the n-cycle. Width at most n ensures distinct vertices in
-each row and total width at most nd bounds every load by d.
-Each positive row can supply at least v by the child spectrum
-(at rank zero use disjoint triples and a pair for remainder two).
-This last realization argument remains on paper. The Lean equivalence
-concerns numerical plans.
-
 The bounded knapsack in check_row_budgets optimizes over all widths
-from zero through n and checks the cyclic witnesses. Across orders
+from zero through n and checks the loads of the relaxed plans. Across orders
 2 through 40, ranks 1 through 4, loads 1 through 8 and row budgets
 1 through 9, all 11,232 optima agreed. The middle term strictly
 improved both other bounds in 710 cases.
+
+
+## Exact clique plans for positive child rank
+
+The density relaxation loses information. For example, take one row,
+n = 10, d = 1 and parent rank 2. Density permits value 8, but a
+rank-one child would need 7 times 3 strictly below 10 times 2.
+Value 7 is attainable. Thus the earlier proposed realization of
+every density plan fails even without overlaps.
+
+Write j >= 1 for the child rank and R = 2^j (so r above is 2R).
+Ranked.clique_plan_iff proves an exact equivalence on a nodup robust
+pool containing all pairs. To attain total b with at most m children
+and load at most d, choose at most m integral widths w in [0,n]
+summing to at most nd. Assign nonnegative values summing to b with
+
+    v <= F(w) = min(max(0,w-1), ceil(Rw/(R+1))).
+
+Necessity uses the incidence budget, the spare vertex forced by
+density for positive values, and Ranked.strict. For sufficiency,
+write the widths consecutively around the cycle. After l complete
+laps and j' further positions, index i has load at most l plus
+the indicator of i < j'. This invariant survives discarded zero
+rows. Each retained interval is injective, including across the
+wrap, so the indexed clique construction supplies its exact value.
+This proves the family criterion in Lean. For a parent step compare
+the maximum total strictly with qd to certify q+1.
+
+There is also a short numerical algorithm (on paper and in Python).
+With overhead allowance e, the best row value is
+
+    G(0) = 0,    G(e) = min(F(n), R(e+1)) for e >= 1.
+
+Indeed the strict inequality at width v+e reduces to v <= R(e+1).
+For any positive v satisfying the bound use width min(n,v+e).
+Both candidate widths satisfy the spectrum constraints. Zero uses
+width zero. The increments of G start at at most 2R and then are
+R until the cap, with a possible partial increment and then zeros.
+Thus moving one allowance unit from a larger to a smaller row when
+they differ by at least two never decreases capacity.
+
+For m > 0, split z = am+c with 0 <= c < m. The best capacity is
+C(z) = (m-c)G(a)+cG(a+1). At slot budget S the optimum is
+
+    max over 0 <= z <= S of min(C(z), S-z).
+
+Every actual plan supplies its own z. Conversely trim the balanced
+values to the desired sum and use the widths above. Binary search
+for the first C(z) >= S-z and test that point and its predecessor.
+For m = 0 the optimum is zero.
+
+check_exact_budgets compared this algorithm with a width knapsack
+for n = 2..40, child ranks 1..4, d = 1..8 and m = 1..9. All 11,232
+cases agreed, with 4,135 strict gaps from the density relaxation.
+check_prefixes tests every five-width sequence for n = 2..7.
+The rank-zero child construction remains outside this Lean theorem.

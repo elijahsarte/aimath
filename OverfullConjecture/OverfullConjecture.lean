@@ -13,3 +13,6 @@ public import OverfullConjecture.Star
 public import OverfullConjecture.StarBudget
 public import OverfullConjecture.StarSearch
 public import OverfullConjecture.StarSunflower
+public import OverfullConjecture.StarPacking
+public import OverfullConjecture.StarSlots
+public import OverfullConjecture.StarBranchPacking

@@ -1127,3 +1127,70 @@ forces a, while budget three admits {b,c,d}. This example concerns
 witness preservation. To change feasibility itself, remove a from the
 pool. The resulting three singleton constraints need exactly three choices.
 These are unit-quota star results. Realizability by tight odd sets remains open.
+
+## Weighted packing and pruning the eligible pool
+
+StarPacking and StarSlots work with the unit-quota star residual. Choose
+a list P of residual masks, allowing repetitions as integer weights.
+Write W for its length and L(i) for the number of entries containing i.
+If every eligible index outside C has load at most d, then W > kd
+forces every witness of size at most k to meet C. Delete any masks
+containing all eligible members of C and insert C. The proof permits
+retained masks to contribute to P. With C empty this tests infeasibility.
+
+For example, adjoin a common hub to each edge of a five-cycle. At
+budget two the five masks force the hub since 5 > 2 times 2. A
+sunflower with this core would need three disjoint cycle edges, which
+would require six vertices. This separates the single core tests.
+
+Now bound loads on the whole pool by d. Fix a selected i and erase
+one occurrence from the witness. The remaining choices must cover
+the W - L(i) entries missing i. Hence L(i) >= W - (k-1)d for k positive.
+At equality W = kd with d positive, every witness uses exactly k slots,
+each of load d, and every entry is covered exactly once by counting
+incidences. The Lean pruning theorem uses only the load inequality.
+It preserves witnesses even with slack. Recompute d after pruning
+while keeping the original residual masks fixed. In particular, the
+graph theorem keeps the original pool when defining Extend.
+
+Run python star_slot_checks.py. All multisets of up to four masks on
+four indices, budgets zero through four, gave 24,225 instances. Direct
+subset enumeration verified 179,062 certified core replacements and
+all iterated pool reductions. Pruning shrank the pool in 2,270 feasible
+instances. In 72 feasible instances the weighted final pool was a
+proper subset of the one obtained after discarding multiplicities.
+These are abstract mask experiments. They do not establish which
+families arise from tight odd sets in the unrestricted conjecture.
+
+## Branch-specific weighted obstructions for stars
+
+In StarBranchPacking.lean, write the residual masks as m :: ms and
+the remaining budget as k+1. For a candidate i in m, delete all masks
+hit by i. Choose a multiset P of surviving masks and let d bound the
+number of occurrences containing any single pool index. If |P| > k d,
+no completion containing i exists. Indeed, after spending one choice on
+i, each remaining choice covers at most d occurrences. The multiset
+and cap can differ between candidates.
+
+The theorem prune_first replaces m by any sublist in the sense of
+membership that retains every eligible candidate without such a
+certificate. An empty replacement refutes the instance. The theorem
+pruned_extend_iff transfers this test to star extension under the
+same hypotheses as search_extend_iff. Certificate discovery is external.
+
+For K4 edge masks with budget two, every weighted packing has total
+load twice its weight, so the maximum vertex load is at least half
+the weight. The strict global test always fails. Either endpoint of
+the first edge leaves a triangle with three masks and cap two for
+one remaining choice. Both branches therefore fail. For a triangle
+plus a disjoint edge at budget two, weighting the edge twice gives
+five occurrences at cap two. No subset with unit weights suffices,
+since a matching has size at most two and there are only four edges.
+
+Run python star_branch_packing_checks.py. For every nonempty simple
+graph on five labelled vertices, every first edge and budgets one
+through three, weights from zero to two preserved the exact set of
+budget-feasible vertex covers across 15,360 cases. The rule emptied
+7,440 first masks and narrowed 1,760 to one endpoint, all of the
+latter feasible. These counts concern abstract masks. They do not
+establish realizability by tight odd sets or completeness in general.

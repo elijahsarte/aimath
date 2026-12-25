@@ -2667,3 +2667,45 @@ nonempty intervals partition the splits, forcing all d+1 choices.
 For n = 2d only even splits are served, so reserve_lt_failure
 excludes every larger total too. The family argument here is
 informal and the script checks it through d = 64.
+
+## Reserve capacity under a menu size constraint
+
+Fix the budget k and base demands p,l. Write (x,y) for capacities
+after subtracting p,l and discard points with a negative coordinate.
+Let F(h,s) be the first total n for which h choices cannot cover
+the suffix [s,n]. The empty suffix counts as covered. In particular
+F(h,0) = 0 means even the base demand fails. Otherwise the largest
+reserve is F(h,0)-1. Lean proves the exact threshold for every
+suffix in menuLimit_spec.
+
+    F(0,s) = s
+    F(h+1,s) = max({s} ∪ {min(s+y+1, F(h,x+1)) : x ≥ s})
+
+For n ≥ s, choose an entry covering s. It covers through min(x,n)
+exactly when it reaches s and n < s+y+1. Removing that occurrence
+leaves the suffix starting at x+1 covered by at most h entries.
+Conversely prefixing this entry to a suffix menu suffices. The +1
+in both terms matters because splits are integral.
+
+### Linear time per row after Pareto pruning
+
+Keep m points in increasing x order, indexed from zero. Domination
+allows substitution in any menu, so y now strictly decreases.
+Only starts S = [0,x₀+1,...,x_(m-1)+1] occur. The previous row P
+is nondecreasing along S since shortening a suffix preserves coverage.
+For each start s = S[i], include P[i] as a candidate since unused
+choices are allowed. This permits scanning even points with x < s,
+whose continuation value P[j+1] is at most P[i].
+
+Find the first j with P[j+1] > s+y_j+1, using m if absent. Before
+it the minimum equals the increasing continuation value, with best
+value P[j] (P[0] is harmless for j = 0). From j onward the minimum
+equals the decreasing first term. Thus the scan needs only those two
+candidates and P[i]. As s increases the crossing never moves left.
+This proves O(m) arithmetic operations per row and O(m) space.
+A repeated whole row is a fixed point. Equality at the initial start
+alone does not justify stopping. At m choices the full frontier fits.
+
+menu_limit_checks.py compares this scan with the literal recurrence
+on exhaustive donor totals, checks both sides of each threshold via
+minimum_menu, and tests saturation against first_failure.

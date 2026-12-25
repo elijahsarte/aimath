@@ -3317,3 +3317,90 @@ theorem menu_lower_bound {ds : Profiles} {k p l n s : Nat}
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+private theorem scoreMax {n a b : Nat} : n < max a b ↔ n < a ∨ n < b := by omega
+private theorem scoreMin {n a b : Nat} : n < min a b ↔ n < a ∧ n < b := by omega
+
+private def bestScore (f : BudgetRay → Nat) (xs : List BudgetRay) :=
+  (xs.map f).foldr Nat.max 0
+
+private theorem bestScore_spec (f : BudgetRay → Nat) (xs : List BudgetRay) (n : Nat) :
+    n < bestScore f xs ↔ ∃ a ∈ xs, n < f a := by
+  induction xs with
+  | nil => simp [bestScore]
+  | cons a xs ih =>
+    change n < max (f a) (bestScore f xs) ↔ _
+    rw [scoreMax, ih]
+    simp [or_and_right, exists_or]
+
+/-- First failing total for the suffix starting at split s with h choices.
+Totals below s have an empty suffix. -/
+def menuLimit (ds : Profiles) (k p l : Nat) : Nat → Nat → Nat
+  | 0, s => s
+  | h+1, s => max s (bestScore (fun a =>
+      if p+s ≤ a.sent+a.step*k ∧ l ≤ a.loss+a.step*k then
+        min (s+(a.loss+a.step*k-l)+1)
+          (menuLimit ds k p l h (a.sent+a.step*k+1-p))
+      else 0) (rays ds))
+
+theorem menuLimit_spec (ds : Profiles) (k p l h s n : Nat) :
+    n < menuLimit ds k p l h s ↔
+      ∃ xs, Menu ds k p l n s xs ∧ xs.length ≤ h := by
+  induction h generalizing s with
+  | zero =>
+    rw [menuLimit]
+    constructor
+    · intro e
+      exact ⟨[],⟨by simp,fun i lo hi => by omega⟩,by simp⟩
+    rintro ⟨xs,m,len⟩
+    have : xs = [] := by simpa using len
+    subst xs
+    apply Nat.lt_of_not_ge
+    intro le
+    simpa using m.2 s (Nat.le_refl _) le
+  | succ h ih =>
+    rw [menuLimit,scoreMax,bestScore_spec]
+    constructor
+    · rintro (small | ⟨a,ha,score⟩)
+      · exact ⟨[],⟨by simp,fun i lo hi => by omega⟩,by simp⟩
+      split at score
+      · obtain ⟨left,right⟩ := scoreMin.mp score
+        obtain ⟨xs,⟨sub,cov⟩,len⟩ := (ih _).mp right
+        refine ⟨a::xs,⟨?_,?_⟩,by simpa using len⟩
+        · intro b hb
+          rcases List.mem_cons.mp hb with rfl|hb
+          · exact ha
+          exact sub hb
+        intro i lo hi
+        by_cases e : p+i ≤ a.sent+a.step*k
+        · exact ⟨a,by simp,by unfold Serves; omega⟩
+        obtain ⟨b,hb,ok⟩ := cov i (by omega) hi
+        exact ⟨b,by simp [hb],ok⟩
+      · omega
+    rintro ⟨xs,⟨sub,cov⟩,len⟩
+    by_cases small : n < s
+    · exact Or.inl small
+    obtain ⟨a,ha,ap,al⟩ := cov s (Nat.le_refl _) (by omega)
+    refine Or.inr ⟨a,sub ha,?_⟩
+    rw [ite_eq_left (And.intro ap (show l ≤ a.loss+a.step*k by omega)),scoreMin]
+    refine ⟨by omega,(ih _).mpr ?_⟩
+    obtain ⟨us,vs,rfl⟩ := List.append_of_mem ha
+    refine ⟨us ++ vs,⟨?_,?_⟩,?_⟩
+    · intro b hb
+      apply sub
+      simp only [List.mem_append,List.mem_cons] at hb ⊢
+      exact hb.imp_right Or.inr
+    · intro i lo hi
+      obtain ⟨b,hb,ok⟩ := cov i (by omega) hi
+      have ne : b ≠ a := by
+        intro eq
+        subst b
+        have := ok.1
+        omega
+      exact ⟨b,by simpa [ne] using hb,ok⟩
+    · simp only [List.length_append,List.length_cons] at len ⊢
+      omega
+
+end Pebbling.Layer

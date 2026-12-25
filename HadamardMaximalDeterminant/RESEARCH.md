@@ -1737,7 +1737,69 @@ Both scripts check direct determinants including the bordered response
 through order 10 and for each winning witness. The matrix reductions,
 enumerations and recursive argument remain outside Lean.
 
+## All substitution templates on at most five vertices
+
+The order-23 maximum remains **505570220947265625** for graphs built
+from singletons by arbitrary recursive substitutions with at most five
+children per node. This is the class of modular-width at most five
+(with unrestricted unions and joins implemented by binary nodes).
+
+Indeed a proper module of size at least two can be built separately
+and contracted to one vertex, since every outside vertex sees all of
+it or none. Both smaller templates can then be decomposed in turn.
+tests/roof_modules.py checks every labeled graph of orders 3 through 5
+for such modules and compares the surviving sets with permutation
+orbits. There are 0, 12 and 192 survivors respectively. Beyond P4, P5
+and C5 the only templates needed are the bull and the house. Each
+vertex has a neighbour, so the same positive-score replacement proof
+as for P4 reduces each child to a lower-chain vertex.
+
+Number the children from zero. Start with edges 02, 13, 23, 24, 34
+and optionally add 01 (flag l). These give the bull and house.
+Write a,b,c,d,e for the child determinants and x,y,z,u,v for their
+response numerators. In the reduced matrix the diagonal consists of
+the determinants and each edge carries its row's numerator. Eliminate
+0 and 1 together. With
+
+    p = ab-lxy,    q = cp-zxb,    r = dp-uya,
+    s = cdp-dzxb-cuya-zu(ab-(1-l)xy),
+
+the new inner block has rows (q,zab) and (uab,r), divided by p.
+Its determinant is s/p. The roof sees both inner vertices, hence
+
+    H = es-v(zr+uq-2zuab).
+
+Test p,q,s,H for strict positivity as in the C5 reduction. To compute
+H-K subtract the all-ones matrix before reduction. This subtracts the
+numerators from the diagonal and negates the weights on complementary
+edges, cancelling the original edges. The bull complement is another
+bull in order 2,3,1,0,4 and the house complement is the path 2,1,4,0,3.
+The polynomial formulas work even when a complementary pivot vanishes.
+
+At order 23 reflection gives 2345057 representatives for each template.
+The script checks this orbit count at each order by averaging the
+identity and reflection fixed counts. Full and bordered determinants
+are checked through order 10 and for each order's maximizing witness.
+
+| Template | Below | Equal | Chord | Infeasible | Maximum 4H-K |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bull | 430011 | 36 | 269834 | 1645176 | 378417968750000000 |
+| House | 152493 | 7 | 18067 | 2174490 | 279357910156250000 |
+
+Both are below 662671875^2. The bull witness has two disjoint K5s
+at each outer vertex and three singletons. For the house put cliques
+of sizes i,j at vertices 1,4 and singletons elsewhere. After removing
+5^(i+j-2) the score is 18300+1860i+2050j+158ij. For i+j=20 the gap
+from 73232 is 32(i-9)^2+126(i-9)(i-10), giving the unique split
+(9,11) in this family. Roof.lean proves this integer maximum, the
+inner determinant identity and the scaled final cofactor solve.
+The classification, envelope scans and matrix interpretation remain
+outside Lean. Larger primitive quotients remain open here.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Roof.lean
+    python -B tests/roof_modules.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Pentagon.lean
     python -B tests/cycle_modules.py

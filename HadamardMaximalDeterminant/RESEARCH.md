@@ -1294,7 +1294,69 @@ The enumeration and its completeness argument remain outside Lean.
 Ordinary pendant leaves and cycles with multiple attachment roots
 are still outside this reduction.
 
+## Two decorated vertices on one cycle
+
+At zero penalty take a cycle of length at least four. Replace two
+distinct roots by cliques of sizes m and k, retaining singleton
+interiors on both arcs. Attach a nonempty multiset of pendant cliques
+to each root by complete joins. Allow disjoint clique components.
+The two interior lengths i,j are unordered by reflection, and the
+two decorated roots are independently interchangeable by reversing
+both paths. Thus sort i <= j and sort the roots by total side size,
+then by (root size, pendant partition). These are descriptions of
+marked cycles, without a claim about unmarked graph isomorphism.
+
+Write M = (G+J)/4. Border M by ones with corner 4 to compute
+det G / 4^(n-1). In a root clique use its coordinate sum as the
+variable. Its diagonal becomes 1+5/m and its determinant multiplier
+is m*5^(m-1), by orthogonal contrast elimination and rescaling.
+The border coefficient is one. Eliminate the arc interiors and
+pendants before the two root sums. Each nonempty arc is a positive
+tridiagonal path with diagonal 6 and neighboring entries 1. For
+path determinant a and adjugate responses (b,l,c,x) to ones and
+endpoints as in cycles.py, subtract
+
+    [ l c x ]
+    [ c l x ] / a
+    [ x x b ]
+
+from the remaining border. This includes a single interior vertex
+where both endpoints coincide. An empty arc instead adds one to
+the off-diagonal root coupling. A left pendant partition with pair
+(d,e) subtracts (e/d) times the outer product of (1,0,1), and the
+right uses (0,1,1). All eliminated blocks are positive definite.
+
+Let D be the product of both arc determinants, both pendant
+determinants and m*k. Multiply the reduced border by D, writing
+its rows as (A,C,X), (C,B,Y), (X,Y,4D-V) before the disjoint tail.
+Then shifted positivity requires and suffices that A and
+H = AB-C^2 be positive. With F = 5^(m+k-2), the core determinant
+and ones response for M are respectively
+
+    F H / D,    F (V H + B X^2 + A Y^2 - 2 C X Y) / D^2.
+
+Indeed the eliminated multiplier is F D and the border determinant
+scales cubically. A disjoint tail contributes its usual determinant
+factor and additive inverse response. TwoRoots.lean proves the
+border elimination identity, the exact two-pendant expansion and
+strict positivity of the single-pendant cost when B, H and the
+border determinant are positive. The cost concerns the reduced
+border at fixed scale, before restoring determinant multipliers.
+
+At order 23 tests/two_roots.py finds 3,828,285 positive shifted
+descriptions, 142,953 above record and 27 squares among those.
+The joins.py tests reject 7 with no admissible column, 12 by a
+fixed row product and 8 by modular inconsistency. Bareiss checks
+all 2,884 order-12 outputs, every 997th output starting with the
+first at order 23, and all 27 square candidates. The enumeration,
+matrix reduction and column exclusions remain outside Lean.
+Cycles with larger interior blocks or three decorated roots
+remain open in this approach.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/TwoRoots.lean
+    python -B tests/two_roots.py  # requires NumPy
 
     python -B tests/cycle_hubs.py  # requires NumPy
 

@@ -450,3 +450,67 @@ theorem shellPeak (k q : Nat) (ds : List Nat)
 end Pricing
 
 end Pebbling.Token.Graph.Obstruction
+
+namespace Pebbling.Token.Graph.Obstruction.Pricing
+
+/-- Even a source with no other reachable columns pays k. -/
+theorem isolatedBound (k : Nat) (ds : List Nat) :
+    k ≤ charge k (0 :: ds) := by
+  simp [charge]
+
+/-- The complete outgoing neighborhood is the worst possible price. -/
+theorem denseBound (h : Nat) (ds : List Nat) (pos : ∀ d ∈ ds, 1 ≤ d) :
+    charge h (0 :: ds) ≤ h + ds.length * (h-1) := by
+  induction ds with
+  | nil => simp [charge]
+  | cons d ds ih =>
+    have hd := pos d (by simp)
+    specialize ih (fun x hx => pos x (by simp [hx]))
+    simp only [charge,List.map_cons,List.sum_cons,List.length_cons,Nat.succ_mul] at *
+    omega
+
+theorem denseExact (h m : Nat) :
+    charge h (0 :: List.replicate m 1) = h + m * (h-1) := by
+  induction m with
+  | zero => simp [charge]
+  | succ m ih =>
+    simp only [List.replicate_succ,charge,List.map_cons,List.sum_cons,Nat.succ_mul] at *
+    omega
+
+/-- The ideal isolated-source score increases with the threshold. -/
+theorem isolatedMono {q k j : Nat} (hq : 1 ≤ q) (le : k ≤ j) :
+    q*2^k + j ≤ q*2^j + k := by
+  induction le with
+  | refl => exact Nat.le_refl _
+  | step _ ih =>
+    rename_i j _
+    have p : 0 < q*2^j := Nat.mul_pos hq (Nat.pow_pos (by decide))
+    rw [Nat.pow_succ, ← Nat.mul_assoc]
+    omega
+
+/-- Exact uniform criterion. Even if the competing column has no exits,
+the full height wins against every shorter threshold. Conversely the
+dense column and isolated competitor force this very inequality. -/
+theorem uniformEndpoint (q j m : Nat) (hq : 1 ≤ q) (hj : 1 ≤ j) :
+    1 + m*j ≤ q*2^j ↔
+    ∀ ds es : List Nat, ds.length ≤ m → (∀ d ∈ ds, 1 ≤ d) →
+      ∀ k, 1 ≤ k → k ≤ j →
+        q*2^k + charge (j+1) (0 :: ds) ≤ q*2^(j+1) + charge k (0 :: es) := by
+  constructor
+  · intro bound ds es size pos k _ le
+    have a := denseBound (j+1) ds pos
+    simp only [Nat.add_sub_cancel] at a
+    have b := Nat.mul_le_mul_right j size
+    have c := isolatedMono hq le
+    have d := isolatedBound k es
+    rw [Nat.pow_succ, ← Nat.mul_assoc]
+    omega
+  · intro all
+    have test := all (List.replicate m 1) [] (by simp)
+      (by intro d hd; simp at hd; omega) j hj (Nat.le_refl _)
+    rw [denseExact,Nat.pow_succ, ← Nat.mul_assoc] at test
+    simp only [charge,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,
+      Nat.sub_zero,Nat.add_sub_cancel] at test
+    omega
+
+end Pebbling.Token.Graph.Obstruction.Pricing

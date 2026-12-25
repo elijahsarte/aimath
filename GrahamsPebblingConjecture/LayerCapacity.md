@@ -2139,4 +2139,45 @@ Run python -B inward_checks.py to compare every bottom source and
 feasible threshold against min-cut on all loopless inward graphs
 of order three at heights two and five and order four at height
 three, plus a longer directed chain with return arcs and the
-eleven-column example. Three quotas check the reduced search.
+eleven-column example.
+
+### Sharp uniform cutoff for full height
+
+Write j = h-1 and m = n-1. For positive integral q, threshold h
+is optimal (allowing ties) on every inward graph of this size iff
+
+    q 2^j >= 1 + m j.
+
+Thus the least uniform quota is 1 + floor(m j / 2^j). This is a
+statement about the discounted lower bounds. It gives no matching
+upper bound for the pebbling number.
+
+Drop the common hn-1 from the objective. Every shorter threshold k
+pays at least k for its source, so its score is at most q 2^j - j.
+Indeed q 2^k - k has successive differences q 2^k - 1 >= 0.
+Every nonroot source at height h pays at most h + m j since each
+other finite distance is at least one. Subtracting the shorter
+score bound gives exactly q 2^j - 1 - m j as a guaranteed margin.
+
+Both extremes occur in the same graph. Give o no outgoing arcs
+and each other vertex arcs to every vertex except itself. Only
+nonroot columns can use h, and all pay the dense price. The bottom
+copy of o can use j and pays just j. Hence the guaranteed margin
+is the exact worst case, even at equality. For example h = 4 and
+n = 6 give a tie at quota 2 and a strict loss at quota 1.
+
+Discounted.lean proves uniformEndpoint for abstract distance lists
+with the source zero prepended. Omit unreachable columns. The graph
+construction above realizes the two lists used for necessity.
+In inward_checks.py, optimum uses one BFS per nonroot column and
+linear scans without sorting once the uniform quota is met. For a
+fixed graph endpoint_quota can certify an earlier transition. If F
+is the best free count at h, each shorter candidate with free count
+f > F imposes the lower bound ceil((f-F)/(2^h-2^k)) on q. Take the
+maximum with one. The shell reduction suffices because any strict
+defeat of h has a first maximizing threshold among those candidates.
+
+Run python -B inward_checks.py for the min-cut comparisons above,
+quota sweeps through at least one past the uniform cutoff, and
+direct enumeration on the sharp family for 2 <= n <= 32 and
+2 <= h <= 12.

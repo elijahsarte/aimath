@@ -2181,3 +2181,41 @@ and all start ranges. Space is O(N), ignoring rational bit lengths.
 Run python minimax_regret.py to check the solver underlying
 attack_quota_start_ranges against direct start bounds at knots and
 midpoints, including 129 small systems with duplicated rows.
+
+## One anchor for every window width
+
+Suppose the window must expand from a point t at constant left and
+right speeds t and 1-t. At width h its endpoints are (1-h)t and
+(1-h)t+h. This describes every affine start policy feasible through
+width one, since the start must then be zero. The allocation may
+still adapt to the realized parameter.
+
+How much margin does this restriction cost relative to V(h)?
+For a cut a+bu the worse endpoint gives signed excess
+
+    a + min(0,b)h - V(h) + b(1-h)t.
+
+For fixed t this is affine on each frontier piece. Its minimum over
+all widths is attained at a knot, even if the worst cut changes
+inside a piece. Thus maximize the minimum of these lines in t over
+the unit interval and negate the result. Width one gives zero loss
+for every anchor, so the worst loss is always nonnegative.
+
+Lean's anchor_knots_iff proves the reduction assuming an interpolating
+knot cover. anchor_optimal combines it with margin_optimal. One tight
+line pointing downhill into the domain at an endpoint, a flat tight
+line, or two opposing tight lines suffice to bound every competitor.
+The opposing lines can come from different widths.
+
+For the five-slot path above, width zero gives loss at least
+1/5-t/2 from the rising cut. Width 3/5 gives at least 2t/5 from
+the falling cut. They meet at t = 2/9 with loss 4/45. Checking
+all cuts at widths 0, 3/5 and 1 shows this bound is attained.
+The strict opposing slopes imply uniqueness.
+
+attack_quota_anchor returns the exact loss, all optimal anchors as a
+closed interval, and the binding rows with their widths. For N cuts
+and K knots the reduction uses O(NK) space and O(NK log(NK+1))
+rational operations. Run python -B minimax_regret.py for comparison
+against all intersections of both endpoint losses on the small
+families, including flat and duplicate cuts.

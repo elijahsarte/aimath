@@ -415,6 +415,26 @@ def attack_quota_start_ranges(intervals, scores, labels, start, end):
     return _start_ranges(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_anchor(intervals, scores, labels, start, end):
+    """Minimize worst margin loss for windows starting at (1-width)*anchor.
+
+    Return loss, closed optimal anchor interval and one or two binding
+    (width, adaptive margin, cut intercept, cut slope) rows.
+    """
+    return _anchor_loss(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def _anchor_loss(cuts):
+    cuts = tuple(cuts)
+    rows = {}
+    for h, v in _window_frontier(cuts):
+        for a, b in cuts:
+            # Signed excess at the worse endpoint, affine in the anchor.
+            rows[a + min(0, b)*h - v, b*(1-h)] = (h, v, a, b)
+    excess, span, proof = _peak_margin(rows)
+    return -excess, span, tuple(rows[line] for line in proof)
+
+
 def _start_ranges(cuts):
     knots, _ = _window_policy(cuts)
     peak = knots[0][1]
@@ -804,11 +824,42 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def _check_anchor(cuts, knots):
+    loss, span, proof = _anchor_loss(cuts)
+    assert loss >= 0 and 0 <= span[0] <= span[1] <= 1
+    # Independently enumerate intersections of actual endpoint losses.
+    lines = set()
+    for h, v in knots:
+        for a, b in cuts:
+            for offset in (0, h):
+                lines.add((v-a-b*offset, -b*(1-h)))
+    points = {Q(0), Q(1)}
+    for (a, b), (c, d) in combinations(lines, 2):
+        if b != d:
+            t = (c-a)/(b-d)
+            if 0 <= t <= 1:
+                points.add(t)
+    values = {t: max(a+b*t for a, b in lines) for t in points}
+    assert min(values.values()) == loss
+    best = [t for t in points if values[t] == loss]
+    assert (min(best), max(best)) == span
+    assert 1 <= len(proof) <= 2
+    for h, v, a, b in proof:
+        assert (h, v) in knots and (a, b) in cuts
+        for t in span:
+            x = (1-h)*t
+            assert v-min(a+b*x, a+b*(x+h)) == loss
+    slopes = [b*(1-h) for h, v, a, b in proof]
+    assert span[0] == 0 or max(slopes) >= 0
+    assert span[1] == 1 or min(slopes) <= 0
+
+
 def _check_margin(cuts):
     # Independent oracle: every end of a maximizing plateau is a
     # domain endpoint or a crossing of two original lines.
     value, span, cert = _peak_margin(cuts)
     knots = _window_frontier(cuts)
+    _check_anchor(cuts, knots)
     policy, proofs = _window_policy(cuts)
     assert tuple((h, v) for h, v, x in policy) == knots
     ranges = _start_ranges(cuts)
@@ -916,6 +967,8 @@ def verify_partition():
     assert attack_quota_margin(case, scores, labels, x, y) == (
         -Q(1, 5), (Q(2, 5), Q(2, 5)), ((-Q(2, 5), half), (Q(1, 5), -1)))
     policy, proofs = attack_quota_windows(case, scores, labels, x, y)
+    assert attack_quota_anchor(case, scores, labels, x, y)[:2] == (
+        Q(4, 45), (Q(2, 9), Q(2, 9)))
     assert policy == ((0, -Q(1, 5), Q(2, 5)), (Q(3, 5), -Q(2, 5), 0),
                       (1, -Q(4, 5), 0))
     assert proofs[1][0] == (0, 1, 0, 0)

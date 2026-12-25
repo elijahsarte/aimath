@@ -3045,3 +3045,60 @@ theorem window_localization (a b c k : I → F) (i j : I)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I J : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Signed excess over the adaptive frontier at a fixed anchor. -/
+def anchorExcess (a b c h v t : F) : F :=
+  a + b*((1-h)*t) + c*h - v
+
+/-- Any lower bound on the knot excesses holds on the entire frontier.
+The cover hypothesis describes linear interpolation between knots. -/
+theorem anchor_knots_iff (a b c : I → F) (h : J → F) (V : F → F)
+    (domain : F → Prop) (inside : ∀ j, domain (h j))
+    (cover : ∀ z, domain z → ∃ i j : J, ∃ s : F, 0 ≤ s ∧ s ≤ 1 ∧
+      z = (1-s)*h i+s*h j ∧ V z = (1-s)*V (h i)+s*V (h j))
+    (t w : F) :
+    (∀ z, domain z → ∀ i, w ≤ anchorExcess (a i) (b i) (c i) z (V z) t) ↔
+    ∀ p : I × J, w ≤ (a p.1+c p.1*h p.2-V (h p.2)) + (b p.1*(1-h p.2))*t := by
+  constructor
+  · intro all p
+    have := all _ (inside p.2) p.1
+    unfold anchorExcess at this
+    grind
+  intro knots z hz i
+  obtain ⟨l,r,s,hs,hu,eq,ev⟩ := cover z hz
+  have hl : w ≤ a i+c i*h l-V (h l)+b i*(1-h l)*t := knots (i,l)
+  have hr : w ≤ a i+c i*h r-V (h r)+b i*(1-h r)*t := knots (i,r)
+  have := OrderedRing.mul_nonneg (show 0 ≤ 1-s by grind)
+    (show 0 ≤ a i+c i*h l-V (h l)+b i*(1-h l)*t-w by grind)
+  have := OrderedRing.mul_nonneg hs
+    (show 0 ≤ a i+c i*h r-V (h r)+b i*(1-h r)*t-w by grind)
+  unfold anchorExcess
+  rw [ev, eq]
+  grind
+
+/-- One or two active knot rows certify the minimax policy over all widths. -/
+theorem anchor_optimal (a b c : I → F) (h : J → F) (V : F → F)
+    (domain : F → Prop) (inside : ∀ j, domain (h j))
+    (cover : ∀ z, domain z → ∃ i j : J, ∃ s : F, 0 ≤ s ∧ s ≤ 1 ∧
+      z = (1-s)*h i+s*h j ∧ V z = (1-s)*V (h i)+s*V (h j))
+    (t w : F) (ht : 0 ≤ t ∧ t ≤ 1) :
+    let A := fun p : I × J => a p.1+c p.1*h p.2-V (h p.2)
+    let B := fun p : I × J => b p.1*(1-h p.2)
+    let ok := fun x u : F => ∀ z, domain z → ∀ i,
+      u ≤ anchorExcess (a i) (b i) (c i) z (V z) x
+    (∀ p, w ≤ A p+B p*t) →
+    (t = 0 ∨ ∃ p, 0 ≤ B p ∧ A p+B p*t = w) →
+    (t = 1 ∨ ∃ p, B p ≤ 0 ∧ A p+B p*t = w) →
+    ok t w ∧ ∀ x u : F, 0 ≤ x → x ≤ 1 → ok x u → u ≤ w := by
+  intro A B ok feas left right
+  have reduce := anchor_knots_iff a b c h V domain inside cover
+  refine ⟨(reduce t w).mpr feas, ?_⟩
+  intro x u hx hy good
+  exact (margin_optimal A B t w ht feas left right).2 x u hx hy ((reduce x u).mp good)
+
+end Goodman.MomentGap

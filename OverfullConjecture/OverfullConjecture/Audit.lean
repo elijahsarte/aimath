@@ -267,3 +267,7 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.Star.BlockBound.sound
 #print axioms OverfullConjecture.Quota.Star.block_refutation
 #print axioms OverfullConjecture.Quota.Star.blocks_prevent_extension
+#print axioms OverfullConjecture.Quota.Star.LayerBound.sound
+#print axioms OverfullConjecture.Quota.Star.layer_complete
+#print axioms OverfullConjecture.Quota.Star.layer_iff
+#print axioms OverfullConjecture.Quota.Star.layer_extension_iff

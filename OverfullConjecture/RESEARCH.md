@@ -1230,3 +1230,51 @@ rounding closed 4,105 further gaps and reduced the unique gap of
 two to one. The other 1,698 gaps of one remained. Exact sizes came
 from independent cover enumeration. These are abstract edge masks,
 with no claim that arbitrary instances arise from tight odd sets.
+
+## Complete rounded bounds for star masks
+
+StarLayers.lean proves layer_extension_iff under the same free-center,
+center-incidence and live-leaf assumptions as search_extend_iff. A failed
+extension with budget k is equivalent to a LayerBound of k+1 on the
+residual masks. This characterizes the star subproblem only.
+
+Each row certifies a lower bound on the number of selected occurrences
+inside its support. If every eligible index occurs in at most d supports
+and none occur outside the parent support, then the sum of row bounds
+is at most d times the parent count. LayerBound.sound proves this by
+counting occurrences, so both repeated rows and repeated choices work.
+The strict test sum > q*d also works at d=0 for an impossible system.
+
+For completeness, keep the original masks fixed and count only indices
+outside a list K of previous choices. At budget zero a surviving mask
+gives one unit there. At failed budget k+1, each i in the pool leaves
+a failed budget k after adjoining i to K. Otherwise prepend i to a
+successful solution. Induction gives n rows of value k+1 for a pool of
+length n. Every available index misses at least its own row, so the cap
+is n-1. For n positive, n(k+1) > (n-1)(k+1), proving k+2. An empty
+pool with a surviving mask admits a direct zero-cap charge. This proof
+allows repeated indices and choices already in K. The resulting tree
+can grow exponentially. Completeness makes no efficiency claim.
+
+### Deletion depth on simple graphs
+
+Run python star_layers_checks.py. Depth zero uses the optimal disjoint
+block bound from star_blocks_checks.py. Each additional level permits
+averaging all single-vertex deletions with cap n-1 and rounding up.
+Disjoint sums remain free at each level. On at most three vertices the
+base is exact by inspection. Independent cover enumeration checks all
+32,768 labelled graphs on six vertices.
+
+| First exact depth | Graphs |
+| --- | ---: |
+| 0 | 31,069 |
+| 1 | 1,692 |
+| 2 | 6 |
+| 3 | 1 |
+
+The six depth-two cases are K5 plus an isolate. Only K6 needs three.
+These are minima for this recurrence, not for arbitrary LayerBound
+proofs. For K6 a single packing gives 3, and splitting into two triangles
+raises this to 4 already at depth zero. Each K5 deletion has base 3,
+so the first average gives only 4. A depth-one K4 gives 3, hence a
+depth-two K5 gives 4 and a depth-three K6 gives 5.

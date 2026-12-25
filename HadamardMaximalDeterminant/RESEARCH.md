@@ -984,6 +984,61 @@ for an arbitrary list of columns. The enumeration, matrix reduction
 and individual certificates remain outside Lean.
 
 
+## Disjoint complete joins of cluster graphs
+
+At zero penalty consider components obtained by taking two disjoint
+unions of cliques and adding all edges across the two sides. Allow
+arbitrarily many components of this form and arbitrary clique tails.
+A side consisting of one clique gives a sunflower. When both sides
+have at least two cliques, two nonadjacent vertices on each side
+induce a four-cycle. The new scan requires at least one such component.
+This also covers mixtures of these cycles with sunflowers.
+
+For B = 6I + K store (det B, 1ᵀ adj(B) 1). Given two side pairs
+(a,b) and (c,d), disjoint union gives (ac,bc+ad). Complete join gives
+
+    (ac-bd, bc+ad-2bd).
+
+Indeed the off-diagonal block is all ones. The Schur complement on
+the second side subtracts (b/a) J from its matrix, so positive
+definiteness is equivalent to ac > bd for positive definite sides.
+For B z = t 1, write x,y for the sums of z on the sides. Then
+ax = b(t-y) and cy = d(t-x). Joins.response eliminates x,y to
+obtain the second coordinate. Joins.total accumulates the solution
+sums over any list of components. Joins.associate and Joins.complement
+also give associativity and multiplicativity of det minus adjugate
+sum under complete join.
+
+tests/joins.py sorts components by size and side partitions, and sides
+by size then partition. A join of two single cliques goes into the
+tail. For the combined pair (A,H), the score is 4A-H. The scan visits
+7,380,097 cases with positive definite B. Of the 401,884 scores above
+the squared record in normalized units, 232 are squares.
+
+For each square the script checks det G by Bareiss elimination. If
+G = X Xᵀ and w is a column of X, then for C = adj(G) we need
+
+    wᵀ C w = det G,      C w ≡ 0 mod 2^21 sqrt(det G).
+
+The second condition follows from C X = det(X) adj(X)ᵀ. Subtracting
+the first row from every other row of a 22 by 22 sign minor gives
+21 even rows. Joins.cofactor verifies the scalar cancellation.
+Divide the quadratic equation by the gcd of det G and all entries
+of C before reducing modulo a power of two. Split the signs into 11 and 12 entries and fix the first sign of the
+second half positive by column negation. Evaluate the two diagonal
+terms and twice the cross term in NumPy int64 arithmetic. Wraparound
+preserves equality modulo 2^64 (Joins.screen). Recheck every survivor
+with Python integers, including the cofactor condition.
+
+For the remaining columns use the count equation and all 253 pair
+products with targets G[i,j]. A constant product forces an impossible
+off-diagonal entry of ±23. Otherwise forest.certify checks a modular
+contradiction against the original equations. Of the 232 squares, 32
+have no surviving columns, 180 force a constant product, and 20
+fail modulo 101. This excludes every above-record case in the new
+family. The matrix identities,
+enumeration and individual witnesses remain outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -999,6 +1054,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Boundary.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/DoubleStar.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Joins.lean
+    python -B tests/joins.py  # requires NumPy
     python -B tests/double_star.py
     python -B tests/boundary.py
     python -B tests/path_blocks.py

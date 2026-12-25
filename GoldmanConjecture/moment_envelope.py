@@ -2,7 +2,7 @@
 
 from fractions import Fraction as Q
 from itertools import combinations, product
-from math import isqrt, prod
+from math import comb, isqrt, prod
 
 
 def moments(weights):
@@ -1438,6 +1438,41 @@ def moment_circuits(nodes, powers):
                     yield tuple(direction)
 
 
+def _prefix_circuit(matrix, active, n):
+    """Track column operations up to the first dependence on active."""
+    basis = []
+    for j in active:
+        col = [row[j] for row in matrix]
+        coeff = [Q(0)]*n
+        coeff[j] = Q(-1)
+        for pivot, b, c in basis:
+            t = col[pivot]
+            if t:
+                col = [v-t*w for v, w in zip(col, b)]
+                coeff = [v-t*w for v, w in zip(coeff, c)]
+        pivot = next((i for i, v in enumerate(col) if v), None)
+        if pivot is None:
+            return tuple(coeff)
+        t = col[pivot]
+        basis.append((pivot, [v/t for v in col], [v/t for v in coeff]))
+    raise AssertionError("kernel support cannot be independent")
+
+
+def _conformal_circuit(matrix, residual):
+    y = residual
+    while True:
+        active = [i for i, v in enumerate(y) if v]
+        d = _prefix_circuit(matrix, active, len(y))
+        if all(d[i] for i in active):
+            # Nullity one. Normalize with last coefficient of magnitude one.
+            scale = abs(y[active[-1]])
+            return tuple(v/scale for v in y)
+        # Move to a boundary while retaining every coordinate missed by d.
+        ratios = [y[i]/d[i] for i in active if d[i]]
+        t = min((r for r in ratios if r > 0), default=max(ratios))
+        y = tuple(v-t*w for v, w in zip(y, d))
+
+
 def conformal_decomposition(nodes, powers, delta):
     """Return positive (scale, circuit) pairs summing without cancellation."""
     nodes, powers = tuple(map(Q, nodes)), tuple(powers)
@@ -1448,27 +1483,19 @@ def conformal_decomposition(nodes, powers, delta):
     pieces = []
     if not any(residual):
         return pieces
-    # Supports only shrink and signs never change. A skipped circuit
-    # stays incompatible, and each used circuit loses a coordinate.
-    for c in moment_circuits(nodes, powers):
-        ratios = [v/a for v, a in zip(residual, c) if a]
-        if max(ratios) < 0:
-            c = tuple(-a for a in c)
-            step = -max(ratios)
-        elif min(ratios) > 0:
-            step = min(ratios)
-        else:
-            continue
+    matrix = [[x**k for x in nodes] for k in powers]
+    while any(residual):
+        c = _conformal_circuit(matrix, residual)
+        step = min(v/a for v, a in zip(residual, c) if a)
         pieces.append((step, c))
         residual = tuple(v-step*a for v, a in zip(residual, c))
-        if not any(residual):
-            return pieces
-    raise AssertionError("nonzero kernel residual without a conformal circuit")
+    return pieces
 
 
 def verify_decomposition():
     nodes = (-2, -1, 0, 1, 2)
     for powers in ((), (0,), (1,), (0, 1), (0, 2), (2, 4), (0, 1, 2)):
+        circuits = set(moment_circuits(nodes, powers))
         for delta in product(range(-2, 3), repeat=len(nodes)):
             if any(sum(v*x**k for x, v in zip(nodes, delta)) for k in powers):
                 continue
@@ -1476,10 +1503,22 @@ def verify_decomposition():
             assert len(pieces) <= sum(bool(v) for v in delta)
             for t, c in pieces:
                 assert t > 0 and any(c)
+                assert c in circuits or tuple(-v for v in c) in circuits
                 assert all(sum(v*x**k for x, v in zip(nodes, c)) == 0 for k in powers)
             for i, v in enumerate(delta):
                 assert sum(t*c[i] for t, c in pieces) == v
                 assert sum(t*abs(c[i]) for t, c in pieces) == abs(v)
+    # Order-23 finite difference on a grid of rank ten.
+    grid = range(24)
+    delta = [(-1)**i * comb(23, i) for i in grid]
+    pieces = conformal_decomposition(grid, range(10), delta)
+    assert len(pieces) <= 14
+    for t, c in pieces:
+        assert t > 0 and sum(bool(v) for v in c) == 11
+        assert all(sum(c[i]*i**k for i in grid) == 0 for k in range(10))
+    for i in grid:
+        assert sum(t*c[i] for t, c in pieces) == delta[i]
+        assert sum(t*abs(c[i]) for t, c in pieces) == abs(delta[i])
     for bad in ((1,), (1, 0, 0, 0, 0)):
         try:
             conformal_decomposition(nodes, (0,), bad)

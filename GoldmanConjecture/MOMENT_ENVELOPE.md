@@ -993,17 +993,41 @@ functional from circuits to the entire nonnegative kernel. For stability
 use F(x) = C times the sign-adjusted cost minus the sum of coordinates.
 Every subdirection stays feasible for a short step from the optimizer
 because the fixed signs allow only increases at its zero coordinates.
-The Lean theorem takes kernel closure and linearity as hypotheses.
-The sign change for the moment matrix and completeness of the Python
-enumerator remain outside the formalization.
+The Lean theorem
+`signed_circuit_bound` now derives both closure and linearity for
+arbitrary lists of columns and families of rows. Use A(k,i) = node_i^k,
+σ_i = sign(v_i) (choose +1 at zeros), x_i = |v_i| and f equal to the
+oriented payoff. The caller supplies the factorization and the tests
+on minimal supports. The theorem does not verify Python elimination.
 
-For a concrete displacement, `conformal_decomposition(nodes, powers, delta)`
-returns positive scales and signed circuits. A single enumeration pass
-suffices. Every rejected orientation has a sign conflict or a nonzero
-entry at a residual zero. Both obstructions persist. Every accepted
-circuit loses a coordinate at the maximal step, ruling out reuse.
-Thus a nonzero final residual would contradict conformal circuit
-existence. There are at most as many pieces as initial nonzeros.
-The tests exhaust displacements in {-2,-1,0,1,2}^5 preserving each of
-seven row selections on a signed grid, checking both reconstruction
-and additivity of absolute values coordinate by coordinate.
+### Finding one conformal circuit without enumerating supports
+
+For `conformal_decomposition`, start with y equal to the residual.
+Reduce active columns in index order, tracking coefficients d with
+current reduced column equal to -A d. The first zero column gives a
+relation with final coefficient -1. Earlier columns are independent,
+so deleting zero coefficients leaves a circuit. If this circuit covers
+all active coordinates, the kernel there is one-dimensional and y
+itself gives the desired orientation.
+
+Otherwise take the smallest positive y_i/d_i over nonzero d_i, or
+the largest negative ratio if there are no positive ratios. Subtract
+this multiple of d from y. No sign crosses zero, at least one entry
+vanishes and a coordinate outside the circuit survives. Repeat on
+this smaller support. Only the resulting conformal circuit is subtracted
+from the original residual, at its maximal feasible scale.
+
+In fact if S is the initial support, at most |S| - rank(A_S) pieces
+are needed. Each outer step kills a coordinate where the extracted
+kernel vector is nonzero, so imposing that zero cuts the restricted
+kernel dimension by at least one. Each inner step also shrinks support.
+This gives at most quadratically many prefix reductions in |S|, counting
+exact arithmetic operations separately from their bit cost. Computing
+the sharp constant over all directions still uses enumeration.
+
+Tests compare each normalized piece against exhaustive circuits on
+seven row selections over a signed five-node grid. A larger test uses
+the alternating binomial coefficients of order 23, annihilating powers
+0 through 9 by finite differences. Vandermonde independence forces
+eleven entries per circuit and gives a bound of fourteen pieces.
+Both tests check signed reconstruction and coordinatewise L1 additivity.

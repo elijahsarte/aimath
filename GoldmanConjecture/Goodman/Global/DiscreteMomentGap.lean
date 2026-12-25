@@ -1506,3 +1506,68 @@ theorem circuit_slack (ker : (I → K) → Prop) (F : (I → K) → K)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K I J : Type} [Field K]
+
+def rowEval (a x : I → K) : List I → K
+  | [] => 0
+  | i :: l => a i * x i + rowEval a x l
+
+theorem rowEval_sub (a x d : I → K) (t : K) (l : List I) :
+    rowEval a (fun i => x i - t*d i) l = rowEval a x l - t * rowEval a d l := by
+  induction l with
+  | nil => simp [rowEval]; grind
+  | cons i l ih => simp only [rowEval, ih]; grind
+
+/-- The columns are multiplied by the signs of the displacement. -/
+def signedKernel (l : List I) (A : J → I → K) (σ x : I → K) :=
+  ∀ j, rowEval (fun i => A j i * σ i) x l = 0
+
+theorem rowEval_sign (a σ x : I → K) (l : List I) :
+    rowEval (fun i => a i * σ i) x l = rowEval a (fun i => σ i * x i) l := by
+  induction l with
+  | nil => rfl
+  | cons i l ih => simp only [rowEval, ih]; grind
+
+variable [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K]
+
+/-- Circuit tests imply the L1 estimate for any signed displacement
+written as σ times nonnegative magnitudes x. Rows can be arbitrary
+observed powers. The list l should enumerate coordinates once. -/
+theorem signed_circuit_bound (l : List I) (A : J → I → K) (σ f x : I → K) (C : K)
+    (test : ∀ y, signedKernel l A σ y → (∀ i, 0 ≤ y i) → (∃ i, 0 < y i) →
+      (∀ d, signedKernel l A σ d → (∀ i, y i = 0 → d i = 0) → (∃ i, 0 < d i) →
+        ∀ i, 0 < y i → d i ≠ 0) →
+      rowEval (fun _ => 1) y l ≤ C * rowEval f (fun i => σ i * y i) l)
+    (hk : ∀ j, rowEval (A j) (fun i => σ i * x i) l = 0)
+    (hn : ∀ i, 0 ≤ x i) (cover : ∀ i, i ∈ l) :
+    rowEval (fun _ => 1) x l ≤ C * rowEval f (fun i => σ i * x i) l := by
+  classical
+  let F := fun y => C * rowEval (fun i => f i * σ i) y l - rowEval (fun _ => 1) y l
+  have sub : ∀ y d t, signedKernel l A σ y → signedKernel l A σ d →
+      signedKernel l A σ (fun i => y i - t*d i) := by
+    intro y d t hy hd j
+    rw [rowEval_sub, hy j, hd j]
+    grind
+  have lin : ∀ y d t, F (fun i => y i - t*d i) = F y - t*F d := by
+    intro y d t
+    simp only [F, rowEval_sub]
+    grind
+  have h : 0 ≤ F x := by
+    refine circuit_slack (signedKernel l A σ) F sub lin ?_
+      (l.filter fun i => decide (0 < x i)) x ?_ hn ?_
+    · intro y hy ny py m
+      have := test y hy ny py m
+      unfold F
+      rw [rowEval_sign]
+      grind
+    · intro j
+      rw [rowEval_sign, hk j]
+    · intro i
+      simp [cover i]
+  unfold F at h
+  rw [rowEval_sign] at h
+  grind
+
+end Goodman.MomentGap

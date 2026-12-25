@@ -248,3 +248,9 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.sources
 #print axioms OverfullConjecture.Quota.transfer
 #print axioms OverfullConjecture.Quota.residual
+#print axioms OverfullConjecture.Quota.internal_bound
+#print axioms OverfullConjecture.Quota.blossom_transfer
+#print axioms OverfullConjecture.Quota.triangle_cost
+#print axioms OverfullConjecture.Quota.potential_bound
+#print axioms OverfullConjecture.Quota.rounded_transfer
+#print axioms OverfullConjecture.Quota.shared_vertex_transfer

@@ -1413,7 +1413,7 @@ let A(T) be its intersection with E. Add to the current odd count
 Indeed each newly odd child needs a distinct arriving token. Assign one
 such token to each child and count by source mask. Both bounds hold for
 every lift, so a result at most n+1 permits the same quotient as above.
-This refinement by mask and the lifting argument remain paper proofs.
+The cover argument below strengthens this refinement. The lifting argument remains a paper proof.
 The additional scan can take quadratic time in the number of groups
 per round even with bounded mask sizes.
 
@@ -1423,3 +1423,45 @@ Conversely, with stocks (1,1,0,0,0) and one token on each of {0,1,2}
 and {2,3,4}, pooling the first mask on current parity alone predicts two
 deliveries by sending the second token into the block. That arrival
 creates a third odd stock, and the true optimum is one.
+
+### A minimum cover for outside arrivals
+
+Join each outside group T to the initially even exits it can reach
+inside the proposed block. Pay k(T) to select a group or one to select
+an exit. A cover selects at least one endpoint of each edge. For any
+such cover of cost C, the final odd count is at most O + C.
+
+In BatchCompression.lean, reserve the initially odd exits and the
+selected exits via the predicate p. The initial reserve is O plus the
+number of selected exits. Record one row per outside group, counting
+only arrivals inside the block. An unselected group's row vanishes
+outside the reserve by the edge condition. A selected group's row sums
+to at most k(T). Thus each row satisfies Covered.step. The theorem
+covered_bound controls the reserve after all rows and pool_of_cover
+gives a split attaining the pooled quota whenever O + C <= n + 1.
+Lean assumes these row conditions. The graph construction and search
+are implemented and tested in Python.
+
+The old union bound pays for every incident exit. The old sum bound
+can select each group or all its neighbors, whichever costs less,
+paying for shared exits only once. An optimal cover therefore improves
+or ties both. For example, take one token on each of {0,1,2}, {0,3},
+{0,4}, {1,2} and zero stocks. For the first block both old bounds
+give three. Selecting exit 0 and group {1,2} costs two, enough to pool.
+
+minimum_cover searches alternating paths from unsaturated groups.
+At termination select unreached groups and reached exits. Every edge
+from a reached group goes to a reached exit. Every reached exit is
+matched to a reached group, and every unreached group is saturated.
+Hence the matching size equals the cover cost. Any cover pays for
+every matched edge within its endpoint capacities, proving minimality.
+This optimizes the cover bound only. Forced extra arrivals may change
+parities again.
+
+With g outside groups, e incidences and d initially even exits, each
+search takes O(g + e + 1) expected time using hash tables. At most d
+augmentations and one final search suffice per candidate after building
+the graph. The solver skips search when the cheap bounds decide the
+test. Run python -B pooling_checks.py to check feasibility and equal
+cost on all 512 three-by-three graphs with 64 capacity profiles each,
+as well as the end-to-end parity and lifting tests.

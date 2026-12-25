@@ -1,23 +1,71 @@
 """Pool saturated exit sets before solving the remaining matching problem."""
 
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from itertools import combinations, combinations_with_replacement, product
 
 from token_matching_checks import compressed_route, parity_optimum
 
 
-def odd_bound(mask, stock, groups, tokens):
-    """Upper bound on odd children after any routing of outside piles."""
+def minimum_cover(neighbors, capacities):
+    """Return paid sources, paid exits and a matching witnessing minimum cost.
+
+    Search from all unsaturated sources at once. Each exit has unit
+    capacity, so even huge source capacities need no token expansion.
+    """
+    owner = {}
+    used = Counter()
+    while True:
+        reached = {i: None for i, k in enumerate(capacities) if used[i] < k}
+        queue = deque(reached)
+        parent = {}
+        while queue:
+            i = queue.popleft()
+            for v in neighbors[i]:
+                if v in parent:
+                    continue
+                parent[v] = i
+                if v not in owner:
+                    # Reverse ownership along the path to a free source.
+                    while True:
+                        i = parent[v]
+                        owner[v] = i
+                        if reached[i] is None:
+                            used[i] += 1
+                            break
+                        v = reached[i]
+                    break
+                j = owner[v]
+                if j not in reached:
+                    reached[j] = v
+                    queue.append(j)
+            else:
+                continue
+            break
+        else:
+            return set(range(len(capacities))) - reached.keys(), set(parent), owner
+
+
+def odd_bound(mask, stock, groups, tokens, limit=None):
+    """Bound final odds. With a limit, stop early on a cheap certificate."""
     even = {v for v in mask if stock[v] % 2 == 0}
+    initial = len(mask) - len(even)
+    if limit is not None and initial > limit:
+        return len(mask)
+    neighbors, capacities = [], []
     touched = set()
-    budget = 0
     for other, ids in groups.items():
         if other == mask:
             continue
         possible = even.intersection(other)
-        touched.update(possible)
-        budget += min(len(possible), sum(tokens[i] for i in ids))
-    return len(mask) - len(even) + min(len(touched), budget)
+        if possible:
+            touched.update(possible)
+            neighbors.append(possible)
+            capacities.append(sum(tokens[i] for i in ids))
+    cheap = initial + min(len(touched), sum(min(k, len(ns)) for k, ns in zip(capacities, neighbors)))
+    if limit is not None and cheap <= limit:
+        return cheap
+    sources, exits, _ = minimum_cover(neighbors, capacities)
+    return initial + len(exits) + sum(capacities[i] for i in sources)
 
 
 def pooled_route(mid, far, exits):
@@ -45,7 +93,7 @@ def pooled_route(mid, far, exits):
         for mask, ids in groups.items():
             total = sum(tokens[i] for i in ids)
             if (total + 1 >= len(mask)
-                    or total + 1 >= odd_bound(mask, stock, groups, tokens)):
+                    or total + 1 >= odd_bound(mask, stock, groups, tokens, total + 1)):
                 break
         else:
             break
@@ -121,6 +169,17 @@ def check(mid, tokens, masks, expected=None):
 
 
 if __name__ == "__main__":
+    # Two sources compete for exit 0, one source reaches exits 1 and 2.
+    assert check([0]*5, [1]*4, [(0, 1, 2), (0, 3), (0, 4), (1, 2)])[1] == 3
+    subsets = [set(m) for d in range(4) for m in combinations(range(3), d)]
+    for adj in product(subsets, repeat=3):
+        for caps in product((0, 1, 2, 10**100), repeat=3):
+            left, right, owner = minimum_cover(adj, caps)
+            counts = Counter(owner.values())
+            assert all(i in left or ns <= right for i, ns in enumerate(adj))
+            assert all(v in adj[i] for v, i in owner.items())
+            assert all(counts[i] <= k for i, k in enumerate(caps))
+            assert len(owner) == len(right) + sum(caps[i] for i in left)
     # Even root, two odd children, one token. Leave one child odd.
     assert check([0, 3, 5], [1], [(0, 1, 2)]) == [3, 1]
     # A single outside token can touch four even exits but flip only one.

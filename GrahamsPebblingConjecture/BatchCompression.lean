@@ -343,4 +343,67 @@ theorem pool_after_arrivals (bg arrivals : List Nat) (n : Nat)
     simpa [final, ← l] using List.length_pos_iff.mpr ne
   exact (parity_pool_iff final n pos).mpr (Nat.le_trans (arrival_bound bg arrivals l) budget)
 
+/-- Reserve the initially odd exits and the exit side of a cover. -/
+def reserve (p : Nat → Bool) : List Nat → Nat
+  | [] => 0
+  | x::xs => (if p 0 then 1 else x%2) + reserve (fun i => p (i+1)) xs
+
+def outside (p : Nat → Bool) : List Nat → Nat
+  | [] => 0
+  | x::xs => (if p 0 then 0 else x) + outside (fun i => p (i+1)) xs
+
+theorem reserve_bounds (p : Nat → Bool) (xs : List Nat) :
+    singles xs ≤ reserve p xs ∧ outside p xs ≤ xs.sum := by
+  induction xs generalizing p with
+  | nil => simp [singles, reserve, outside]
+  | cons x xs ih =>
+    specialize ih (fun i => p (i+1))
+    simp only [singles, reserve, outside, List.sum_cons]
+    split <;> omega
+
+theorem reserve_step (p : Nat → Bool) (xs a : List Nat)
+    (l : xs.length = a.length) :
+    reserve p (List.zipWith Nat.add xs a) ≤ reserve p xs + outside p a := by
+  induction xs generalizing p a with
+  | nil => simp [reserve]
+  | cons x xs ih =>
+    cases a with
+    | nil => simp at l
+    | cons y ys =>
+      specialize ih (fun i => p (i+1)) ys (by simpa using l)
+      simp only [List.zipWith, reserve, outside, Nat.add_eq]
+      split <;> omega
+
+/-- Each row records one outside source's arrivals in this block.
+Unpaid sources can reach only reserved exits within the block. -/
+inductive Covered (p : Nat → Bool) : List Nat → List Nat → Nat → Prop
+  | start (bg) : Covered p bg bg 0
+  | step {bg xs cost} (prev : Covered p bg xs cost)
+      (a : List Nat) (l : xs.length = a.length) (k : Nat)
+      (charge : outside p a = 0 ∨ a.sum ≤ k) :
+      Covered p bg (List.zipWith Nat.add xs a) (cost+k)
+
+theorem covered_bound {p bg final cost} (h : Covered p bg final cost) :
+    final.length = bg.length ∧ reserve p final ≤ reserve p bg + cost := by
+  induction h with
+  | start => simp
+  | step prev a l k charge ih =>
+    have := reserve_step p _ a l
+    have b := (reserve_bounds p a).2
+    constructor
+    · simp [← l, ih.1]
+    · omega
+
+theorem pool_of_cover {p bg final cost} (h : Covered p bg final cost)
+    (n : Nat) (ne : bg ≠ []) (budget : reserve p bg + cost ≤ n+1) :
+    Attains final.length n ((final.sum + n)/2) final := by
+  obtain ⟨l, b⟩ := covered_bound h
+  have pos : final ≠ [] := by
+    apply List.length_pos_iff.mp
+    rw [l]
+    exact List.length_pos_iff.mpr ne
+  apply (parity_pool_iff final n pos).mpr
+  have := (reserve_bounds p final).1
+  omega
+
 end Pebbling.Batch

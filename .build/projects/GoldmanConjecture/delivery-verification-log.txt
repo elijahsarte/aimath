@@ -1,1 +1,0 @@
-R102 host full arithmetic PASS; strict Lean FAIL (one direct failure, four warnings, two blocked modules). R103 repairs two sources only, preserves statements, exact tests, named audits and verifiers. Independent symbolic rational identity PASS; R102 exact group rerun PASS (46295); static coverage PASS; 94 recoverable hashes match. Full Lean gate required.

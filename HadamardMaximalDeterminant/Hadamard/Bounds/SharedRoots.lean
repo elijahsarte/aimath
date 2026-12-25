@@ -65,3 +65,50 @@ theorem cost_pos (q k m c w a f : Int) (hk : 0 < k) (hm : 0 < m)
   omega
 
 end Hadamard.SharedRoots
+
+namespace Hadamard.SharedRoots
+
+-- P,Q describe the petals, A,B the other shared cliques.
+-- H is the hub contrast factor 5^(h-1).
+theorem join_hub (h H P Q A B : Int) :
+    let c := H*(5+h)*P*A
+    let d := H*((5+h)*Q+h*P)*A + H*(5+h)*P*B
+    let loss := h*H*Q
+    let flower := H*(5*P+h*(P-Q))
+    let response := H*(h*P+(5-h)*Q)
+    flower*A = c-loss*A ∧
+    response*A+flower*B = d-loss*(2*A+B) ∧
+    flower*A-(response*A+flower*B) = c-d+loss*(A+B) := by
+  dsimp
+  constructor
+  · grind
+  constructor <;> grind
+
+def score (q k m a f u v x y c w : Int) :=
+  (base q k m c w a f*u-cost q k m c w a f*v)*x -
+  (cost q m k c w a f*u-mixed q k m c w a f*v)*y
+
+-- The sign of the gain is independent of the petals and hub size.
+theorem join_gain (q k m a f u v x y c w A B loss : Int) :
+    let F := score q k m a f u v x y
+    F (c-loss*A) (w+loss*(A+B)) - F c w = loss * F (-A) (A+B) := by
+  dsimp [score, base, minor, cost, mixed]
+  grind
+
+theorem join_improves (q k m a f u v x y c w A B loss : Int)
+    (hl : 0 < loss) :
+    let F := score q k m a f u v x y
+    F c w < F (c-loss*A) (w+loss*(A+B)) ↔ 0 < F (-A) (A+B) := by
+  have he := join_gain q k m a f u v x y c w A B loss
+  dsimp only at he ⊢
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro hn
+    have := Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hl) (Int.not_lt.mp hn)
+    omega
+  · intro h
+    have := Int.mul_pos hl h
+    omega
+
+end Hadamard.SharedRoots

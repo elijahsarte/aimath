@@ -3155,3 +3155,49 @@ Gram matrices confirms each determinant. Missing profiles exclude
 19. Thus neither choice of root adjacency allows an improvement
 within this family. The enumeration and exclusions are computational
 checks outside Lean. The commands above now cover both cases.
+
+## A sunflower common to two roots
+
+Keep both private families nonempty. In the shared family distinguish
+a hub clique of size h and at least two petal cliques. Join the hub
+to every petal. All these vertices still meet both roots, as do the
+remaining shared cliques. The isolated tail is separate.
+
+Write (P,Q) for the determinant and all-ones adjugate sum of the
+disjoint petals, (A,B) for the remaining shared cliques, H = 5^(h-1).
+The hub Schur pivot requires 5P+h(P-Q)>0, the filter in forest.flowers.
+Starting from the disconnected shared pair (c,d), inserting the edges
+changes it to
+
+    (c - A t, d - (2A+B)t),    t = h H Q > 0.
+
+Indeed the flower alone has pair
+H (5P+h(P-Q), hP+(5-h)Q). Combine this with (A,B) by the product
+rule for the adjugate sum. In coordinates (c,w) with w=c-d the
+direction is therefore (-A,A+B). For fixed roots, private families
+and tail, let F be the bilinear score evaluated as a function of
+these two coordinates, before the root contrast factor. Then
+
+    F(joined) - F(disconnected) = t F(-A,A+B).
+
+SharedRoots.join_hub, join_gain and join_improves formalize the
+algebra and strict comparison over integers. The direction can be
+evaluated even though its first coordinate is negative. It determines
+the sign for every choice of hub and petals. This comparison alone
+does not certify positive definiteness of either endpoint.
+
+The Python audit compares the two pair formulas through size 19,
+the maximum after reserving two roots and two private vertices.
+It then checks every staircase maximum by direct leading minors and
+rebuilds every above-record square candidate with the hub edges.
+
+From tests/ run python -B shared_roots.py. Counts are descriptions,
+with no claim of uniqueness up to graph isomorphism.
+
+    root edge     groups       pairs     skipped    above   squares       peak
+    present      3952565    26741182    26709678    13005      3    484529422851562500
+    absent       3415170    25210945    25180162    11768      5    483414565429687500
+
+One adjacent case lacks a profile. Interval bounds exclude the
+other seven square cases. Thus this extension gives no improvement
+at order 23. The enumeration and exclusions remain computational.

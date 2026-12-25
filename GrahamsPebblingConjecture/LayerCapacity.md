@@ -1232,3 +1232,56 @@ threshold boards and a maximizing obstruction for each graph and quota.
     lean ExitQuota.lean
     lean CornerTrap.lean
     python -B exit_quota_checks.py
+
+## Exact inward delivery on an individual board
+
+Write E for the number of far pairs, L for the initial middle pairs,
+and O for the number of odd middle piles. Build a graph with E+O vertices.
+
+* Make one token per far pair, labelled by its set of possible middle exits.
+  Keep separate copies even when the labels coincide.
+* Make one token labelled {v} for each initially odd middle vertex v.
+* Join distinct tokens exactly when their labels intersect.
+
+If the matching number is ν, the maximum final root stock under inward
+moves is **t + L + ν**. Here every far vertex has at least one exit.
+All far pairs can be sent before collecting middle pairs since sending
+extra arrivals cannot reduce the output. Reserve L middle pairs. At each
+exit, pair up the remaining arrivals, including the possible singleton
+token. These pairs form a matching. Conversely send both endpoints of
+each matching edge to a common exit. Singleton tokens already sit there.
+Place uncovered tokens anywhere allowed. For a maximum matching their
+labels are pairwise disjoint, so there is no further gain.
+
+For example take middle piles (1,1,0), two far piles of size two and
+exit sets {0,1}, {0,2} in that order. Pairing the far tokens together
+gives one delivery. Greedy routing with the smaller index breaking ties
+also sends both to 0. Matching each to a singleton sends them to 1 and 0
+respectively and gives two deliveries.
+
+This also supplies the packing used above. Take any maximal matching.
+Count far-far edges as doubles and far-singleton edges as singles.
+Every uncovered far token avoids all uncovered singleton exits, but it
+may meet a **matched** singleton exit. To obtain the stated space bound,
+first take a maximal matching on far tokens alone, then match surviving
+far tokens to available singletons. The surviving far masks were already
+disjoint, so no uncovered far mask meets a matched singleton either.
+This order matters for the certificate even though it can lose output.
+
+TokenMatching.lean proves the quota equivalence for lists of nonempty
+exit labels using a ledger of currently odd exits. Route.extract keeps
+a witness token for each ledger entry. Matching.realize processes each
+matched pair together, including when its exit is already odd. The
+translation from boards to tokens and the connection to the Boolean
+masks in ExitQuota.lean remain paper arguments. The theorem concerns
+inward routing only.
+
+The standard-library Python solver uses Edmonds' blossom algorithm and
+returns destinations in far-pair order. Its cubic time bound is in the
+expanded token count after graph construction, so large binary-encoded
+piles can be expensive. The checks compare with brute force on every
+six-vertex simple graph and every multiset of up to four nonempty masks
+on three exits for every starting parity pattern.
+
+    lean TokenMatching.lean
+    python -B token_matching_checks.py

@@ -1,6 +1,6 @@
 import Init
 
-/-! Lower certificates for a root opposite a degree-two corner.
+/-! Lower certificates for a root opposite a corner of arbitrary positive degree.
 Forget vertex identities, allowing all edges except those from the
 corner to vertices other than its two neighbors. -/
 namespace Pebbling.Corner
@@ -53,7 +53,11 @@ def trap (outside k : Nat) : Board :=
   (corner,4*k+3)::(neighbor,0)::(neighbor,0)::(root,0)::
     List.replicate outside (other,1)
 
-theorem trap_bound {n k x : Nat} {s : Board} (p : Play (trap n k) s)
+def wideTrap (degree outside k : Nat) : Board :=
+  (corner,4*k+3)::(List.replicate degree (neighbor,0) ++
+    (root,0)::List.replicate outside (other,1))
+
+theorem wide_bound {d n k x : Nat} {s : Board} (p : Play (wideTrap d n k) s)
     (h : (root,x) ∈ s) : x ≤ k := by
   have lower : 4*x ≤ value s := by
     clear p
@@ -71,9 +75,18 @@ theorem trap_bound {n k x : Nat} {s : Board} (p : Play (trap n k) s)
     | zero => rfl
     | succ n ih =>
       simp [List.replicate_succ,value,credit] at ih ⊢
+  have empty : value (List.replicate d (neighbor,0)) = 0 := by
+    induction d with
+    | zero => rfl
+    | succ d ih => simp [List.replicate_succ,value,credit] at ih ⊢
   have upper := p.bound
-  simp only [trap,value,List.map_cons,List.sum_cons,credit] at upper zero lower
+  simp only [wideTrap,value,List.map_cons,List.sum_cons,credit,List.map_append,
+    List.sum_append] at upper zero empty lower
   omega
+
+theorem trap_bound {n k x : Nat} {s : Board} (p : Play (trap n k) s)
+    (h : (root,x) ∈ s) : x ≤ k := by
+  exact wide_bound (d := 2) (n := n) (k := k) p h
 
 /-- Stars with m+1 and n+1 leaves, quota k+1. -/
 theorem trap_size (m n k : Nat) :

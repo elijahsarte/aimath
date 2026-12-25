@@ -1157,3 +1157,78 @@ and compares against every pair split on small multigraphs.
 
     lean ExitForest.lean
     python -B exit_forest_checks.py
+
+## Exact quotas from the minimum number of exits
+
+Let a root have h neighbors and f > 0 far vertices, each with at least
+d ≥ 2 distinct neighbors in the middle row. Write N = 1+h+f. Then
+
+    π_{k+1} ≤ N + max(2k, 4k+2-d).
+
+Equality holds if some far vertex has total degree d and all its
+neighbors are middle vertices. Other vertices can have extra edges.
+In particular this computes the rooted quota for every two-layer
+incidence graph of a hypergraph with minimum edge size d. For inward
+moves alone, equality only needs a far vertex with exactly d exits.
+
+For a product of two graphs with universal roots, a pair of non-root
+leaves gives a degree-two corner, recovering N+4k. Larger exit counts
+matter even for small quotas. With five exits per far vertex, the first
+three thresholds are N, N+2 and N+5.
+
+### Two alternative schedules
+
+Put p = d-1. There are E far pairs, M initial middle pebbles, and t
+pebbles at the root. Each pair has a mask of permitted destinations.
+Suppose both schedules fail to exceed k including root stock.
+
+1. Prefer an odd destination on each move. If fewer than d middle
+   piles are even, an odd exit exists, so the even count increases.
+   Otherwise it drops by at most one. Thus at least min(p,E) piles
+   finish even. Pairing the final middle piles gives
+
+       M + E + min(p,E) ≤ h + 2(k-t).
+
+2. Greedily match masks with intersecting exit sets until the remaining
+   masks are pairwise disjoint. Send each matched pair of masks to a
+   common exit. For each remaining mask choose an initially odd exit
+   if possible. With a matches, b such odd hits and r remaining masks,
+   E = 2a+b+r. The a double arrivals preserve parity. The b hits use
+   distinct vertices. Thus if the middle initially has L pairs, then
+   L+a+b ≤ k-t. The r masks require at least dr initially even piles,
+   so M ≤ h+2L-dr.
+
+If r = 0 then E ≤ 2(k-t). The first schedule bounds M+2E by
+h+2(k-t)+max(0,2(k-t)-p). This suffices since -p ≤ 1-p.
+
+If r ≥ 1, the second schedule gives
+
+    M+2E ≤ h + 4(k-t) - 2L - 2b - (d-2)r
+         ≤ h + 4(k-t) + 2-d.
+
+Adding t and allowing one leftover per far vertex proves the claim.
+
+### Sharpness under arbitrary moves
+
+Start with one pebble at every non-root vertex and add 2k at one
+middle vertex. Root stock plus the number of pairs off root never
+increases, so delivery is at most k. For the other branch, place
+4k+3 at the degree-d corner, zero on its neighbors and the root, and
+one everywhere else. Give corner pebbles credit one, neighbor pebbles
+two and root pebbles four. Elsewhere only pebbles beyond the first
+earn credit, four each. Each legal move spends at least what it earns.
+Initial credit 4k+3 rules out delivery of k+1. The two masses are
+N-1+2k and N-1+4k+2-d respectively.
+
+ExitQuota.lean proves greedy routing with explicit Boolean masks and
+the threshold arithmetic given a Packing certificate. The construction
+of the packing, its interpretation as moves and the first obstruction
+are paper arguments. CornerTrap.lean proves the second obstruction
+for arbitrary degree in the relaxed move model. The Python test replays
+both schedules and independently maximizes over all moves, including
+moves out of the root, on small incidence graphs. It checks both the
+threshold boards and a maximizing obstruction for each graph and quota.
+
+    lean ExitQuota.lean
+    lean CornerTrap.lean
+    python -B exit_quota_checks.py

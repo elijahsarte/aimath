@@ -761,3 +761,44 @@ tests can require pairing in the second case, so projection takes
 O(L² + Lp²) rational operations after constructing the tests.
 verify_two_missing checks endpoint moments and signs, probes just
 outside finite bounds, and evaluates rejection polynomials directly.
+
+## Certifying the entire projection
+
+The Lean theorem `project_normalized` proves the converse needed in
+the no-pivot case, together with necessity. At fixed s, store the
+constant parts of the normalized tests in three lists. Start with
+a common lower bound of the negative-slope constants (zero for an
+empty list). For each positive-slope constant a, raise t to -a if
+needed. Every previous lower constraint survives, and a+b ≥ 0 for
+each negative-slope constant b ensures the new t still satisfies t ≤ b.
+This step needs no division and works over a linearly ordered ring.
+
+`certify_two_missing` retains the projected polynomials that attain
+the strongest bounds. The original `two_missing_interval` interface
+discards these extra proofs on success. To verify the full answer,
+pass the new result to `check_two_missing`. Its checks use only direct
+evaluation and weighted sums.
+
+* At a finite endpoint u, the proof polynomial is nonnegative on
+  the nodes, has coefficients (ε,0) at (i,j), and pairs to zero
+  with the lifted record. Here ε is +1 on the left and -1 on the
+  right. For any completion its pairing is therefore ε(s-u) ≥ 0.
+  The supplied weights prove attainment. Convex combinations of
+  the two lifts fill a bounded interval, including a singleton.
+* For an infinite end, set the known entries to zero and s to -ε.
+  The projected constant tests now vanish and every remaining slope
+  has the required sign because the corresponding bound was absent.
+  Lifting gives nonnegative weights with zero observed moments and
+  unit movement in the requested direction. Adding any nonnegative
+  multiple to the opposite lift fills the half-line.
+* There is always a finite end on success. If i = 0, total mass
+  is nonnegative. Otherwise the observed mass M bounds |s| by
+  M times the largest absolute i-th power on the grid.
+* On failure the checker requires a grid-nonnegative polynomial with
+  both erased coefficients zero and strictly negative pairing.
+
+Each answer uses O(L+p) rational numbers and costs O(Lp) arithmetic
+operations to check by successive powers (the script evaluates powers
+directly). For example, on (-1,1) with both entries erased, the
+constant polynomial 1 certifies the lower endpoint zero and weights
+(1,0) give a ray with moments (1,-1).

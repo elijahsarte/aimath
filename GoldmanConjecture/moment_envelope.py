@@ -218,6 +218,16 @@ def two_missing_interval(nodes, data):
     Return (interval, None) or (None, separating polynomial). A None
     endpoint means unbounded in that direction.
     """
+    interval, proof = certify_two_missing(nodes, data)
+    return interval, proof if interval is None else None
+
+
+def certify_two_missing(nodes, data):
+    """Return (interval, endpoint proofs) or (None, separator).
+
+    A finite endpoint carries a tight polynomial. An infinite endpoint
+    carries a nonnegative weight vector giving unit motion along a ray.
+    """
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
     p, size = len(nodes), len(data)
@@ -274,16 +284,63 @@ def two_missing_interval(nodes, data):
     if lo and hi and lo[0] > hi[0]:
         return None, add(lo[1], hi[1])
 
-    def lift(bound):
-        if bound is None:
-            return None
-        s = bound[0]
-        interval, cert = missing_interval(nodes, data[:i]+(s,)+data[i+1:])
+    def lift(bound, direction):
+        # Homogenize the observations to lift a recession direction.
+        row = list(data) if bound else [Q(0)]*size
+        row[j] = None
+        s = row[i] = bound[0] if bound else Q(direction)
+        interval, cert = missing_interval(nodes, row)
         assert cert is None
         t, weights = interval[0] or interval[1]
-        return s, t, weights
+        return ((s, t, weights), bound[1]) if bound else (None, weights)
 
-    return (lift(lo), lift(hi)), None
+    left, lower = lift(lo, -1)
+    right, upper = lift(hi, 1)
+    return (left, right), (lower, upper)
+
+
+def check_two_missing(nodes, data, result):
+    """Check exact projection by direct evaluation, without elimination."""
+    nodes = tuple(map(Q, nodes))
+    data = tuple(None if v is None else Q(v) for v in data)
+    size = len(data)
+    if not nodes or len(set(nodes)) != len(nodes) or size < len(nodes) or data.count(None) != 2:
+        return False
+    i, j = (k for k, v in enumerate(data) if v is None)
+    interval, proof = result
+
+    def polynomial(h, slope):
+        return (len(h) == size and h[i] == slope and h[j] == 0 and
+                all(sum(c*x**k for k, c in enumerate(h)) >= 0 for x in nodes))
+
+    def realizes(ws, row):
+        return (len(ws) == len(nodes) and min(ws) >= 0 and
+                all(y is None or sum(w*x**k for w, x in zip(ws, nodes)) == y
+                    for k, y in enumerate(row)))
+
+    if interval is None:
+        proof = tuple(map(Q, proof))
+        return polynomial(proof, 0) and sum(c*(v or 0) for c, v in zip(proof, data)) < 0
+    if len(interval) != 2 or len(proof) != 2 or all(e is None for e in interval):
+        return False
+    for slope, endpoint, h in zip((1, -1), interval, proof):
+        h = tuple(map(Q, h))
+        if endpoint is None:
+            row = [0]*size
+            row[i], row[j] = -slope, None
+            if not realizes(h, row):
+                return False
+        else:
+            s, t, ws = endpoint
+            if s is None or t is None:
+                return False
+            row = list(data)
+            row[i], row[j] = Q(s), Q(t)
+            if not realizes(tuple(map(Q, ws)), row) or not polynomial(h, slope):
+                return False
+            if sum(c*v for c, v in zip(h, row)) != 0:
+                return False
+    return True
 
 
 def verify_two_missing():
@@ -299,7 +356,10 @@ def verify_two_missing():
                         data[bad] += 1
                         data[i] = data[j] = None
                         count += 1
+                        result = certify_two_missing(nodes, data)
+                        assert check_two_missing(nodes, data, result)
                         interval, cert = two_missing_interval(nodes, data)
+                        assert interval == result[0]
                         if cert is not None:
                             rejected += 1
                             assert interval is None and bad not in (i, j)
@@ -321,7 +381,17 @@ def verify_two_missing():
                             outside = data.copy()
                             outside[i] = s + direction*Q(1, 1000)
                             assert missing_interval(nodes, outside)[0] is None
-    assert two_missing_interval((-1, 1), (None, None))[0][1] is None
+    nodes, data = (-1, 1), (None, None)
+    ends, (lower, ray) = certify_two_missing(nodes, data)
+    assert ends[1] is None and check_two_missing(nodes, data, (ends, (lower, ray)))
+    assert not check_two_missing(nodes, data, (ends, (lower, (0, 0))))
+    assert not check_two_missing(nodes, data, (ends, ((1, 1), ray)))
+    # A feasible interior point cannot certify a sharp endpoint.
+    nodes, data = (-1, 0, 1), (1, None, None)
+    ends, proofs = certify_two_missing(nodes, data)
+    interior = (0, 0, (0, 1, 0))
+    assert not check_two_missing(nodes, data, ((interior, ends[1]), proofs))
+    assert not check_two_missing(nodes, data, (None, (-1, 0, 0)))
     assert two_missing_interval((-1, 0, 1), (1, None, None))[0] == (
         (-1, 1, (1, 0, 0)), (1, 1, (0, 0, 1)))
     print(f"{count} two-hole cases verified including {rejected} rejections")

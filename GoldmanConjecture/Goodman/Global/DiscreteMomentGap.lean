@@ -1135,3 +1135,39 @@ theorem project_pivot {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]
+  [IsLinearOrder R] [OrderedRing R]
+
+private theorem finite_floor (xs : List R) :
+    ∃ t, ∀ x ∈ xs, t ≤ x := by
+  induction xs with
+  | nil => exact ⟨0, by simp⟩
+  | cons x xs ih =>
+    obtain ⟨t, ht⟩ := ih
+    by_cases h : t ≤ x
+    · exact ⟨t, by grind⟩
+    · exact ⟨x, by grind⟩
+
+/-- Exact elimination after normalizing slopes to ±1. The lists contain
+the constant parts at fixed s. Zero slopes pass through unchanged. -/
+theorem project_normalized (pos neg flat : List R) :
+    (∃ t : R, (∀ a ∈ pos, 0 ≤ a + t) ∧ (∀ b ∈ neg, 0 ≤ b - t) ∧
+      (∀ c ∈ flat, 0 ≤ c)) ↔
+    (∀ a ∈ pos, ∀ b ∈ neg, 0 ≤ a + b) ∧ (∀ c ∈ flat, 0 ≤ c) := by
+  constructor
+  · rintro ⟨t, hp, hn, hz⟩
+    exact ⟨by grind, hz⟩
+  · rintro ⟨h, hz⟩
+    induction pos with
+    | nil =>
+      obtain ⟨t, ht⟩ := finite_floor neg
+      exact ⟨t, by simp, by grind, hz⟩
+    | cons a xs ih =>
+      obtain ⟨t, hp, hn, _⟩ := ih (by grind)
+      by_cases ha : 0 ≤ a + t
+      · exact ⟨t, by grind, hn, hz⟩
+      · exact ⟨-a, by grind, by grind, hz⟩
+
+end Goodman.MomentGap

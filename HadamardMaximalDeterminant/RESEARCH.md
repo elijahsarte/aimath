@@ -280,7 +280,7 @@ strictly between the squares of 663385853 and 663385854, impossible
 for an integral sign factor. This search includes P = 0 independently
 of the general clique obstruction below.
 
-## At T = 151 all penalties vanish
+## Excluding T = 151
 
 At s = 16 the spectral table gives t <= 5. We can remove all five
 positive penalties, leaving 859 pairs in the envelope after the
@@ -324,7 +324,50 @@ and summation over triples remain paper arguments.
 
 The independent order151.py sieve enumerates integer triangle counts
 at zero penalty. It leaves 109 (V,P) pairs before graph realizability
-or determinant checks. The case T = 151 remains open here.
+or determinant checks. Only 103 pairs occur in the component search.
+
+### From path profiles to determinant certificates
+
+The component enumeration in tests/components151.py gives **s >= 17,
+T >= 159** for a record improvement, leaving 858 pairs in the envelope.
+It uses the same connected growth and determinant signatures as at
+T = 143. Here sqrt(32) < 6 still ensures positive definiteness of
+6I+K. The path budget allows noncliques on up to 15 vertices.
+
+For each added vertex let d be its degree, S the sum of the old
+degrees of its neighbors and I the number of edges among them.
+Then V increases by d^2+d+2S. The new paths number
+binom(d,2)-I with the vertex in the middle and S-2I with it at an
+end. For the current path count p, cap V by the largest allowed V
+at any path count at least p. While growing a component, reserve two
+units of V per missing edge. Once a component is closed, all remaining
+edges lie on unused vertices. If there are n such vertices and e
+edges to place, write 2e = nq+r with 0 <= r < n. Summing
+(d-q)(d-q-1) >= 0 gives the stronger reserve
+
+    V_remaining >= (2q+1) 2e - nq(q+1) = nq^2 + r(2q+1).
+
+With no vertices left, require e = 0. The stronger reserve can reject
+a completed component while still allowing it to grow.
+
+To remove duplicate growth histories, partition vertices by counts
+of neighbors in each current cell until stable. In a cell whose
+vertices are not all interchangeable, try each vertex as a singleton
+and refine again. Within a cell of twins every transposition preserves
+adjacency, so any order suffices there. Keep the least resulting
+adjacency tuple. Every tuple is a relabeling, and all neighborhoods
+are tried on the retained representative. Thus merging equal tuples
+cannot lose an extension.
+
+The 3,069 component signatures yield 28,539 distinct (V,P,4A-B)
+triples after filling unused vertices with isolates. Exactly 52 scores
+exceed 662671875^2. Each lies strictly between consecutive squares.
+Since det G = 2^44 (4A-B) must itself be a square, none can improve
+the record. Components151.lean proves the summed reserve inequality
+and checks all 52 integer brackets. Python checks that the list agrees
+with the search and reproduces the 226 triples by count and sole
+above-record triple at T = 143. Completeness of the search relies on
+the argument above and the Python implementation.
 
 ## A structural obstruction at zero penalty
 
@@ -1684,6 +1727,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/double_star.py
     python -B tests/boundary.py
     python -B tests/order151.py
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Components151.lean
+    python -B tests/components151.py
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py

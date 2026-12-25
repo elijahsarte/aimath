@@ -303,6 +303,34 @@ def prefix_envelope(p, data, constraints):
     return tuple(answers)
 
 
+def prefix_resolvents(p, data, constraints, queries):
+    """Sharp reciprocal intervals, reusing one pair of original witnesses.
+
+    Each query (H, k) asks for sum w/(H-x)^k. With m occurrences of H
+    in the observations, orders 1 through m+1 are supported.
+    """
+    constraints = tuple(constraints)
+    poles = tuple(Q(h) for h, _ in constraints)
+    pair = prefix_envelope(p, data, constraints)
+    intervals = []
+    for pole, order in queries:
+        h = Q(pole)
+        if h <= p*p or not isinstance(order, int) or not 1 <= order <= poles.count(h)+1:
+            raise ValueError("require exterior right pole and order <= multiplicity + 1")
+        # Remove k-1 matching factors. The remaining polynomial at h
+        # determines the orientation relative to the ordinary moment.
+        remaining = list(poles)
+        for _ in range(order-1):
+            remaining.remove(h)
+        factor = (-1)**len(poles) * prod(a-h for a in remaining)
+        def evaluate(w):
+            return sum(v/(h-j*j)**order for j, v in enumerate(w, 1))
+
+        intervals.append(tuple((evaluate(w), w) for _, w in
+                               (pair if factor >= 0 else reversed(pair))))
+    return tuple(intervals)
+
+
 def basic_witnesses(p, matrix, data):
     """Independent exact vertex oracle for systems with nonsingular bases."""
     d = len(data)
@@ -355,6 +383,18 @@ def verify_prefixes():
                             pass
                         else:
                             raise AssertionError("accepted inconsistent mass")
+                    queries = [(h-Q(1, 4), 1), (h+Q(1, 2), 1), (pole+1, 1)]
+                    for a in sorted(set(b for b, _ in constraints)):
+                        queries.extend((a, k) for k in range(
+                            1, 2+sum(b == a for b, _ in constraints)))
+                    intervals = prefix_resolvents(p, data, constraints, queries)
+                    for (a, k), interval in zip(queries, intervals, strict=True):
+                        def value(w):
+                            return sum(v/(Q(a)-j*j)**k for j, v in enumerate(w, 1))
+
+                        values = [value(w) for w in (vertices if d+r <= p else [source])]
+                        assert tuple(y for y, _ in interval) == (min(values), max(values))
+                        assert all(value(w) == y for y, w in interval)
                     for y, w in bounds:
                         assert min(w) >= 0 and power(w, d) == y
                         assert tuple(sum(a*b for a, b in zip(w, line))

@@ -417,3 +417,40 @@ All square bases through d+r ≤ p are invertible. Multiplying each
 column by D_r gives evaluation of D_r/D_i for i ≥ 1 and x^k D_r
 for 0 ≤ k < d, one polynomial of each degree from 0 to d+r-1.
 The same argument applies to leading minors during elimination.
+
+### Sharp prediction at new and repeated poles
+
+One pair of witnesses suffices for a whole family of queries. Write
+D = D_r, n = d+r and let H > p² occur m times among the observed
+poles. For 1 ≤ k ≤ m+1 consider C_k(H) = ∑ w_x/(H-x)^k.
+Cancel k-1 factors H-x from D to form B. In lifted coordinates
+the observable is B(x)/(H-x). Its polynomial part
+(B(x)-B(H))/(H-x) has degree below n, so only B(H) times the
+lifted reciprocal can vary.
+
+For n ≤ p take either lifted facet witness v and its monic nodal
+polynomial A of degree n. For any feasible lifted weights u,
+
+    C_k(H; Du) - C_k(H; Dv)
+      = B(H)/A(H) ∑ u_x A(x)/(H-x).
+
+Indeed, subtract B(H)A(x)/A(H) from B(x) before dividing by H-x.
+The quotient is polynomial of degree below n and v kills the
+residual. Lean's prefix_resolvent_error proves the cross-multiplied
+identity with f = 1/D, g = 1/(H-x) and qs the uncancelled factors.
+Its root product uses the opposite convention on both sides.
+
+Since A(H) > 0, the lifted lower facet minimizes the query when
+B(H) > 0 and maximizes it when B(H) < 0. At nonzero B(H), equality
+forces support on the roots and hence uniqueness by Vandermonde.
+For k ≤ m the query is fixed. For k = m+1 the sign counts only
+strictly smaller poles, with multiplicity. In particular a fresh
+simple query swaps witnesses across odd multiplicities only.
+Relative to increasing ordinary F_d the ordering factor is
+(-1)^r B(H). For n > p the unique feasible solution handles all
+queries. Each marginal interval is filled by mixing the witnesses,
+with no claim of independent choices across different queries.
+
+The batch routine prefix_resolvents takes (H, k) pairs. The prefix
+tests compare direct evaluations on all feasible bases with both
+reported endpoints for fresh poles and every supported repeated order.

@@ -516,5 +516,38 @@ theorem prefix_difference (xs ys : List (R × R)) (ps : List R) (f : R → R) (d
   intro k hk
   exact (prefix_matching xs ys ps f d).mp ⟨masses, agree⟩ (d+k) (by omega)
 
+/-- Cross-multiplied interpolation error for a fresh reciprocal query.
+The poles describe prescribed prefix masses. The roots describe a facet.
+The query numerator qs can omit matching factors for higher inverse powers.
+Keeping the factors on both sides also handles a query at a known pole. -/
+theorem prefix_resolvent_error (xs ys : List (R × R)) (ps qs roots : List R)
+    (f g : R → R) (d : Nat) (H : R)
+    (ix : ∀ z ∈ xs, (H-z.1)*g z.1 = 1)
+    (iy : ∀ z ∈ ys, (H-z.1)*g z.1 = 1)
+    (masses : prefixMasses xs ys f ps)
+    (agree : ∀ k < d, tower (tilted f ps) k xs = tower (tilted f ps) k ys)
+    (degree : qs.length <= d + ps.length)
+    (size : roots.length = d + ps.length)
+    (vanish : ∀ z ∈ ys, tilted f roots z.1 = 0) :
+    tilted (fun _ => 1) roots H *
+      (moment (fun x => tilted f qs x * g x) xs -
+       moment (fun x => tilted f qs x * g x) ys) =
+    tilted (fun _ => 1) qs H * moment (fun x => tilted f roots x * g x) xs := by
+  have matched := (prefix_matching xs ys ps f d).mp ⟨masses, agree⟩
+  have zero : moment (fun x => tilted f roots x * g x) ys = 0 := by
+    clear matched masses agree iy
+    induction ys with
+    | nil => rfl
+    | cons z zs ih =>
+      obtain ⟨x,w⟩ := z
+      have h : tilted f roots x = 0 := vanish (x,w) (by simp)
+      rw [moment, h, ih (fun z hz => vanish z (by simp [hz]))]
+      grind
+  have residualEq := inverse_transport xs ys roots f g H ix iy
+    (fun k hk => matched k (by omega))
+  rw [zero] at residualEq
+  rw [inverse_transport xs ys qs f g H ix iy (fun k hk => matched k (by omega))]
+  grind
+
 end
 end Goodman.MomentGap

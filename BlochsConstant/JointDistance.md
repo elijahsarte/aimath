@@ -866,6 +866,33 @@ the strict crossing cap in peakCrossing and the gain identities in
 midpointGain and pieceGain. Python handles partitioning, witness
 selection, curvature classification, radical rounding and gap checks.
 
+### Fourth-order refinement of a strict crossing
+
+For p > 0 > q the derivative secant vanishes at the interior point
+s = (pv−qu)/(p−q). Apply Lean's secantResidual to (b,2c,3d).
+With w = v−u the residual satisfies
+
+    R = P′(s) = 3d(s−u)(s−v),    |R| ≤ 3|d|w²/4.
+
+Let [L,H] be the entire concave piece before radical rounding. Take
+K = −max(c+d(L+2s), c+d(H+2s)). This is strictly positive since
+c+d(t+2s) averages c+3dt once and c+3ds twice. The first term
+is nonpositive throughout the piece and the interior term is strictly
+negative by the strict crossing and affineness of the curvature.
+The exact Taylor expansion and Lean's residualCap give
+
+    P(t) − P(s) ≤ R(t−s) − K(t−s)² ≤ R²/(4K)
+                ≤ 9d²w⁴/(64K).
+
+Thus the sampler can raise its feasible bound to include P(s) and
+intersect the tangent cap with P(s)+R²/(4K). Keeping both caps
+preserves the previous guarantee even near a vanishing curvature.
+The fourth-order rate holds for K bounded away from zero and applies
+only to the inner peak. For P(j)=j−j³ the exact peak squared is 4/27.
+At depth m ≥ 2 the lower radical endpoint is at least 1/2, so K=2s
+is at least one. The regression checks strict containment by squaring
+both rational bounds and tests the width against 9/(64·16^m).
+
 Let A(s), B(s) be the largest gains for left and right moves.
 Searching the optimizer hull suffices for s in the hull, as every
 objective peaks there. For each objective the full-box left gain is

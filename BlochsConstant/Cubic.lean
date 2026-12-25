@@ -420,6 +420,19 @@ theorem peakCrossing (a b c d u v t E : Rat)
     (show 0 < slope b c d u - slope b c d v by grind)
   grind
 
+/-- Completing the Taylor square bounds the whole concave piece. -/
+theorem residualCap (a b c d s t K : Rat) (hk : 0 < K)
+    (curv : c+d*(t+2*s) ≤ -K) :
+    4*K*(power a b c d t - power a b c d s) ≤ (slope b c d s)^2 := by
+  have rem : power a b c d t - power a b c d s ≤
+      (t-s)*slope b c d s - K*(t-s)^2 := by
+    have := Rat.mul_le_mul_of_nonneg_right curv (diffSq t s)
+    unfold power slope at *
+    grind
+  have := Rat.mul_le_mul_of_nonneg_right rem (show 0 ≤ K by grind)
+  have := diffSq (slope b c d s) (2*K*(t-s))
+  grind
+
 end BlochFresh
 
 namespace BlochFresh
@@ -1178,6 +1191,54 @@ theorem commonContactUpper (g a b c s t E : Rat)
     have := left (by grind)
     grind
 
+
+/-- One slope sample orders gains even when the extremizing offsets
+change inside the move. Reverse the slope comparison for negative moves. -/
+theorem midpointGain (a b c d s t u g : Rat) (mid : 2*u = s+t)
+    (ord : (t-s)*slope b c d u ≤ (t-s)*g) :
+    4*(power a b c d t - power a b c d s) ≤
+      (t-s)*(4*g+d*(t-s)^2) := by
+  have eq : 4*(power a b c d t - power a b c d s) =
+      (t-s)*(4*slope b c d u+d*(t-s)^2) := by
+    have ht : t = 2*u-s := by grind
+    rw [ht]
+    unfold power slope
+    grind
+  rw [eq]
+  grind
+
+/-- Reconstruct the quadratic gain per unit displacement on a single
+witness piece from its endpoint and midpoint samples. -/
+theorem pieceGain (a b c l r x y z j : Rat)
+    (hl : a+l*(b+l*c) = x) (hr : a+r*(b+r*c) = z)
+    (hm : 4*a+2*(l+r)*b+(l+r)^2*c = 4*y) :
+    let t := l+j*(r-l)
+    t*(a+t*(b+t*c)) =
+      t*(x+j*(z-x+2*(x+z-2*y)*(j-1))) := by
+  intro t
+  unfold t
+  grind
+
+/-- On a concave piece a derivative bracket bounds the unsampled peak.
+The right derivative test is unnecessary at the domain endpoint. -/
+theorem piecePeak (a b c d r u v t E : Rat)
+    (ht : t ≤ r)
+    (cu : c+d*(t+2*u) ≤ 0) (cv : c+d*(t+2*v) ≤ 0)
+    (right : v = r ∨ slope b c d v ≤ 0)
+    (pos : 0 ≤ slope b c d u)
+    (endCap : power a b c d v ≤ E)
+    (tanCap : power a b c d u+(v-u)*slope b c d u ≤ E) :
+    power a b c d t ≤ E := by
+  by_cases h : t ≤ v
+  · have := Rat.mul_le_mul_of_nonneg_right cu (diffSq t u)
+    have := Rat.mul_le_mul_of_nonneg_right h pos
+    unfold power slope at *
+    grind
+  · have hv : 0 ≤ -slope b c d v := by grind
+    have := Rat.mul_le_mul_of_nonneg_right cv (diffSq t v)
+    have := Rat.mul_le_mul_of_nonneg_right (show v ≤ t by grind) hv
+    unfold power slope at *
+    grind
 
 end BlochFresh
 
@@ -2617,53 +2678,5 @@ theorem belowWinner100914 (x y : Rat)
   have h := segment100914 x y hx hy t ht hu
   have gap : ((2484895341/10000000000) : Rat) < (9765247/39062500) := by decide +kernel
   grind
-
-/-- One slope sample orders gains even when the extremizing offsets
-change inside the move. Reverse the slope comparison for negative moves. -/
-theorem midpointGain (a b c d s t u g : Rat) (mid : 2*u = s+t)
-    (ord : (t-s)*slope b c d u ≤ (t-s)*g) :
-    4*(power a b c d t - power a b c d s) ≤
-      (t-s)*(4*g+d*(t-s)^2) := by
-  have eq : 4*(power a b c d t - power a b c d s) =
-      (t-s)*(4*slope b c d u+d*(t-s)^2) := by
-    have ht : t = 2*u-s := by grind
-    rw [ht]
-    unfold power slope
-    grind
-  rw [eq]
-  grind
-
-/-- Reconstruct the quadratic gain per unit displacement on a single
-witness piece from its endpoint and midpoint samples. -/
-theorem pieceGain (a b c l r x y z j : Rat)
-    (hl : a+l*(b+l*c) = x) (hr : a+r*(b+r*c) = z)
-    (hm : 4*a+2*(l+r)*b+(l+r)^2*c = 4*y) :
-    let t := l+j*(r-l)
-    t*(a+t*(b+t*c)) =
-      t*(x+j*(z-x+2*(x+z-2*y)*(j-1))) := by
-  intro t
-  unfold t
-  grind
-
-/-- On a concave piece a derivative bracket bounds the unsampled peak.
-The right derivative test is unnecessary at the domain endpoint. -/
-theorem piecePeak (a b c d r u v t E : Rat)
-    (ht : t ≤ r)
-    (cu : c+d*(t+2*u) ≤ 0) (cv : c+d*(t+2*v) ≤ 0)
-    (right : v = r ∨ slope b c d v ≤ 0)
-    (pos : 0 ≤ slope b c d u)
-    (endCap : power a b c d v ≤ E)
-    (tanCap : power a b c d u+(v-u)*slope b c d u ≤ E) :
-    power a b c d t ≤ E := by
-  by_cases h : t ≤ v
-  · have := Rat.mul_le_mul_of_nonneg_right cu (diffSq t u)
-    have := Rat.mul_le_mul_of_nonneg_right h pos
-    unfold power slope at *
-    grind
-  · have hv : 0 ≤ -slope b c d v := by grind
-    have := Rat.mul_le_mul_of_nonneg_right cv (diffSq t v)
-    have := Rat.mul_le_mul_of_nonneg_right (show v ≤ t by grind) hv
-    unfold power slope at *
-    grind
 
 end BlochFresh

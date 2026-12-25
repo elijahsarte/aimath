@@ -43,9 +43,9 @@ def _peak(l, r, rate, depth):
     if d and 0 < -c/(3*d) < 1:
         cuts.insert(1, -c/(3*d))
     lower = upper = max(map(value, cuts))
-    for u, v in zip(cuts, cuts[1:]):
-        if slope(u) > 0 > slope(v):
-            u, v = _stationary(b, c, d, u, v, depth)
+    for left, right in zip(cuts, cuts[1:]):
+        if slope(left) > 0 > slope(right):
+            u, v = _stationary(b, c, d, left, right, depth)
             p, q = slope(u), slope(v)
             assert p >= 0 >= q
             f, g = value(u), value(v)
@@ -53,6 +53,19 @@ def _peak(l, r, rate, depth):
             cap = f if p == q else (p*g-q*(f+(v-u)*p))/(p-q)
             assert max(f, g) <= cap <= f+(v-u)*p
             assert 4*(cap-max(f, g)) <= (p-q)*(v-u)
+            if p > 0 > q:
+                s = (p*v-q*u)/(p-q)
+                residual = slope(s)
+                assert u < s < v and residual == 3*d*(s-u)*(s-v)
+                # Bound the Taylor remainder on the entire concave piece.
+                K = -max(c+d*(t+2*s) for t in (left, right))
+                assert K > 0
+                sample = value(s)
+                error = residual**2/(4*K)
+                assert 64*K*error <= 9*d*d*(v-u)**4
+                assert sample <= cap
+                lower = max(lower, sample)
+                cap = min(cap, sample+error)
             lower = max(lower, f, g)
             upper = max(upper, cap)
     return lower, upper
@@ -111,6 +124,11 @@ if __name__ == "__main__":
             lo, hi = _peak(Q(0), Q(1), lambda j: b-3*j+d*j*j, depth)
             assert lo <= exact <= hi
             assert hi-lo <= Q(3, 4**depth)
+    # Irrational peak at 1/sqrt(3), K >= 1 for depth >= 2.
+    for depth in (2, 8, 24, 48):
+        lo, hi = _peak(Q(0), Q(1), lambda j: 1-j*j, depth)
+        assert lo**2 < Q(4, 27) < hi**2
+        assert hi-lo <= Q(9, 64*16**depth)
     # Two stationary points, with a convex piece after the local peak.
     assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
 

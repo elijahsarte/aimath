@@ -280,6 +280,52 @@ strictly between the squares of 663385853 and 663385854, impossible
 for an integral sign factor. This search includes P = 0 independently
 of the general clique obstruction below.
 
+## At T = 151 all penalties vanish
+
+At s = 16 the spectral table gives t <= 5. We can remove all five
+positive penalties, leaving 859 pairs in the envelope after the
+T = 143 exclusion. For the remaining simple graphs with 16 edges
+there are at most 13 induced three-vertex paths.
+
+Write V for the degree square sum as before. Since the degrees sum
+to 32, V is even and the sum of (d-1)(d-2) is V-50. For endpoints
+of any exceptional edge the inequality (d-4)^2 >= 0 gives
+
+    5(d_i+d_j)-28 <= V-50.
+
+An incident entry a adds [a != 0]-a to support size minus degree.
+This is at most twice its penalty, and also at most its penalty plus
+one. Apply the second estimate to both copies of the distinguished
+edge and the first to all other incident edges. Removing the two
+endpoints saves two, so the number of third vertices touching either
+endpoint is at most
+
+    h = min(21, floor((V-22)/5) + 2t).
+
+Use the sparse triangle charge from T = 143, now checked on [-2,3]
+for total penalty at most five. Each linear penalty is charged at
+most h times. Moreover C is six times the sum of unordered triangle
+products, even for signed entries. Thus for m = 16+2t we can use
+
+    B = 12 floor((32m + 2V + 4ht + 6t(t-1))/12).
+
+Use r = 583 for t <= 1 and 656 otherwise. Indeed sqrt(2m) is at
+most 6 and 29/4 respectively, giving (24+4 sqrt(2m)) 151 * 680
+<= 8464r. The sixth Taylor polynomial at x = 937/2000 exceeds
+24^23 * 151 / (680 D^2). Hence improvement requires
+
+    m^2/B + (V-1024/23)/r < x.
+
+The second term forces V <= 352. Order151.lean checks the local
+inequalities, rounding, cutoff and finite implication t = 0, V <= 116.
+For t = 0 subtract 4 min(P,14) inside the rounding numerator, since
+C = V-32-2P. The same test excludes P >= 14. The matrix estimates
+and summation over triples remain paper arguments.
+
+The independent order151.py sieve enumerates integer triangle counts
+at zero penalty. It leaves 109 (V,P) pairs before graph realizability
+or determinant checks. The case T = 151 remains open here.
+
 ## A structural obstruction at zero penalty
 
 If t = 0, any record improvement must contain an induced three-vertex
@@ -1637,6 +1683,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/joins.py  # requires NumPy
     python -B tests/double_star.py
     python -B tests/boundary.py
+    python -B tests/order151.py
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py

@@ -26,6 +26,34 @@ def candidates(total, k):
         yield (1,)*(k-active)+(1+q,)*(active-r)+(2+q,)*r
 
 
+def optimum(n, k):
+    """Unique sorted positive maximizer and score, or (None, 0)."""
+    assert k >= 3 and n >= 2*k
+    extra = n-2*k
+    if k == 3:
+        q, r = divmod(n-k, 3)
+        feet = (q,)*(3-r)+(q+1,)*r
+        a, b, c = feet
+        score = 90625+9875*(a+b+c)+840*(a*b+b*c+c*a)+16*a*b*c
+    elif k == 4:
+        x = extra//2
+        y = extra-x
+        feet = (1, 1, 1+x, 1+y)
+        score = 3512016+265756*extra+6496*x*y
+        if extra == 3:
+            feet, score = (1, 2, 2, 2), 4325508
+    elif k <= 10:
+        feet = (1,)*(k-1)+(1+extra,)
+        # Recover the affine ray from two small positive-definite B tests.
+        # At k=10 the second score is clipped, so use the signed slope.
+        base = evaluate((1,)*k)
+        slope = evaluate((1,)*(k-1)+(2,))//5-base if k < 10 else -343169039291246
+        score = base+extra*slope
+    else:
+        return None, 0
+    return (feet, score*5**extra) if score > 0 else (None, 0)
+
+
 def partitions(total, k, lo=1):
     if k == 1:
         yield (total,)
@@ -40,13 +68,16 @@ def verify():
     last = {}
     for n in range(6, 101):
         for k in range(3, min(10, n//2)+1):
-            best, feet = max((evaluate(p), p) for p in candidates(n-k, k))
+            feet, best = optimum(n, k)
+            assert best == max(evaluate(p) for p in candidates(n-k, k))
             if best:
                 last[k] = n
             if n <= 32:
                 brute = 0
                 for p in partitions(n-k, k):
                     value = evaluate(p)
+                    if value and value == best:
+                        assert p == feet, (n, k, p, feet)
                     brute = max(brute, value)
                     checked += 1
                     if n <= 16:
@@ -54,7 +85,7 @@ def verify():
                         assert value == max(0, 4*d-e)
                 assert best == brute, (n, k)
             if n == 23:
-                print(k, best, feet if best else None)
+                print(k, best, feet)
                 if k == 3:
                     assert best == 308646392822265625
     assert checked == 7839

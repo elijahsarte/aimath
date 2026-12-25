@@ -244,3 +244,90 @@ theorem ray_signs (m : Int) (hm : 1 ≤ m) :
   omega
 
 end Hadamard.Spider.Thick
+
+namespace Hadamard.Spider.Thick
+
+def context (xs : List Int) := run (xs.map reduced)
+
+-- Keep the two lower bounds homogeneous in the product d.
+structure Bounds (p : State) (n : Int) : Prop where
+  pos : 0 < p.d
+  body : 6*n*p.d ≤ 29*p.e
+  foot : n*p.d ≤ 29*p.t
+  ratio : p.r = 5*p.t
+  wedge : p.t ≤ p.w
+
+theorem extend (p : State) (n m : Int) (hn : 0 ≤ n) (hm : 1 ≤ m)
+    (h : Bounds p n) : Bounds (merge (reduced m) p) (n+1) := by
+  obtain ⟨hd, he, ht, hr, hw⟩ := h
+  have ha : 0 < 25+4*m := by omega
+  have he' := Int.mul_le_mul_of_nonneg_left he (Int.le_of_lt ha)
+  have ht' := Int.mul_le_mul_of_nonneg_left ht (Int.le_of_lt ha)
+  have hw' := Int.mul_le_mul_of_nonneg_left hw (Int.le_of_lt ha)
+  have hg := Int.mul_nonneg (show 0 ≤ m-1 by omega) (Int.le_of_lt hd)
+  have tn : 0 ≤ p.t := by have := Int.mul_nonneg hn (Int.le_of_lt hd); omega
+  have en : 0 ≤ p.e := by
+    have := Int.mul_nonneg (Int.mul_nonneg (show (0:Int) ≤ 6 by decide) hn) (Int.le_of_lt hd)
+    omega
+  have me := Int.mul_nonneg (show 0 ≤ m by omega) en
+  have mt := Int.mul_nonneg (show 0 ≤ m by omega) tn
+  constructor
+  · change 0 < (reduced m).d*p.d
+    rw [show (reduced m).d = 25+4*m by simp only [reduced, block]; grind]
+    exact Int.mul_pos ha hd
+  all_goals simp only [merge, reduced, block, hr] <;> grind
+
+theorem context_bounds (xs : List Int) (h : ∀ m ∈ xs, 1 ≤ m) :
+    Bounds (context xs) xs.length := by
+  induction xs with
+  | nil => constructor <;> decide
+  | cons m ms ih =>
+    simp only [List.length_cons, Int.natCast_add, Int.natCast_one]
+    exact extend _ _ _ (by omega) (h m (by simp)) (ih (by grind))
+
+theorem negative_slope (xs : List Int) (h : ∀ m ∈ xs, 1 ≤ m)
+    (hlen : 3 ≤ xs.length) : slope (context xs) < 0 := by
+  obtain ⟨hd, he, ht, hr, hw⟩ := context_bounds xs h
+  have hn := Int.mul_le_mul_of_nonneg_right
+    (show (3:Int) ≤ xs.length by omega) (Int.le_of_lt hd)
+  rw [Int.mul_assoc] at he
+  unfold slope
+  omega
+
+theorem concentrate (p : State) (i j : Int) (hi : 1 < i) (hj : 1 < j)
+    (hs : slope p < 0) : pairScore p i j < pairScore p 1 (j+i-1) := by
+  have e := transfer p i j (1-i)
+  rw [show i+(1-i) = 1 by omega, show j-(1-i) = j+i-1 by omega,
+    show j-i-(1-i) = j-1 by omega] at e
+  rw [← Int.sub_pos, e]
+  exact Int.mul_pos_of_neg_of_neg (Int.mul_neg_of_neg_of_pos (by omega) (by omega)) hs
+
+theorem four_slope (x y : Int) :
+    slope (context [1+x,1+y]) = 6496-3264*(x+y)-1024*x*y := by
+  simp only [context, run, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil,
+    slope, merge, reduced, block]
+  grind
+
+theorem four_sign (x y : Int) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (slope (context [1+x,1+y]) < 0 ↔ 2 ≤ x+y) ∧
+    (0 < slope (context [1+x,1+y]) ↔ x+y ≤ 1) := by
+  rw [four_slope, Int.mul_assoc]
+  have := Int.mul_nonneg hx hy
+  by_cases h : 2 ≤ x+y
+  · omega
+  have hz : x*y = 0 := by
+    rcases show x = 0 ∨ y = 0 by omega with e | e <;> simp [e]
+  omega
+
+theorem four_value (x y : Int) :
+    pairScore (context [1,1]) (1+x) (1+y) =
+      3512016+265756*(x+y)+6496*x*y := by
+  have h : context [1,1] = State.mk 841 348 290 58 116 := by rfl
+  rw [h]
+  simp only [pairScore, D, N, merge, reduced, block]
+  grind
+
+theorem four_exception : pairScore (context [1,2]) 2 2 = 4325508 := by
+  decide +kernel
+
+end Hadamard.Spider.Thick

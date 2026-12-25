@@ -2122,6 +2122,68 @@ the one-variable signs for all eight leg counts. The finite positivity
 checks are external. The script also compares with all 7839 partitions
 through order 32 and direct determinants through order 16.
 
+## Unique positive thick optimizer at every order
+
+Keep the singleton bodies and clique feet above. Write X = n-2k and
+call a foot active if its excess m-1 is positive. Whenever a positive
+score is feasible the following list gives the unique maximizing
+multiset of **excesses**, padding with zeros to length k.
+
+* For k = 3 split X evenly among three feet, rounding apart by at most one.
+* For k = 4 split X evenly among two feet, except that X = 3 gives
+  (0,1,1,1).
+* For k >= 5 place all X on one foot.
+
+Here is a proof that also removes the finite candidate exclusions from
+the cutoff argument. For a context of l legs the merge recurrence gives
+
+    d > 0,    29e >= 6l d,    29t >= l d,    r = 5t,    w >= t.
+
+Indeed each new leg adds (5+m)/(25+4m) to e/d and m/(25+4m)
+to t/d, minimized at m = 1. The cross term in the update of w
+is 5me + (25+3m)t, hence nonnegative. Consequently the transfer
+coefficient S satisfies
+
+    29 S <= 29(48d - 72e - 104t) <= (1392 - 536l)d.
+
+For k >= 5 every pair has l >= 3. Moving all excess from one
+active foot to another gains exactly minus S times the product of
+their excesses, strictly positive. Label the smaller foot first so
+the entire transfer interval is nondecreasing. Thus if any positive
+configuration exists, the single enlarged foot is positive and uniquely
+optimal up to permutation. The affine ray signs now exclude all larger
+orders directly. For feasibility up to each endpoint one can start at
+the singleton configuration (checked by the insertion tests) and use
+positivity along the affine interval. The representative obstruction
+still excludes k >= 11.
+
+For k = 4 the other two excesses x,y give
+
+    S = 6496 - 3264(x+y) - 1024xy.
+
+This is negative exactly when x+y >= 2 and strictly positive otherwise.
+Four active feet therefore admit concentration of any pair. With three
+active feet and X >= 4, leave a foot of excess at least two untouched
+and concentrate the other two. With at most two active feet, balance
+their excesses using the two zero feet as context. At X = 3 this
+leaves (0,0,1,2), which improves strictly by splitting the two with
+a zero in context (0,1). All moves preserve positivity by the interval
+argument above. For X other than three the reduced optimum is
+
+    3512016 + 265756 X + 6496 floor(X/2) ceil(X/2).
+
+At three it is 4325508. Feasibility follows from the positive k = 4
+ray. For k = 3 the earlier balancing move has positive coefficient
+throughout, and the ray again supplies a positive starting point.
+Multiply reduced scores by 5^X.
+
+Spider.lean proves the context inequalities by list induction, strict
+concentration, and the four-leg sign and value formulas. The matrix
+continuity argument and classification by active feet remain on paper.
+The function optimum in thick_exchange.py compares the formula with
+the previous candidate search through order 100 and checks uniqueness
+against all partitions in the earlier order-32 audit.
+
 ## Local checks
 
     python -B tests/thick_exchange.py

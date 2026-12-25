@@ -1297,3 +1297,57 @@ are 1/3. The first tie occurs at radius 15 with error (-5,-10).
 Without the bands the radius is 5/2. `verify_bands` intersects
 boundary lines in the original plane and checks 200 cases across
 both orientations, including redundant rows and collapsed regions.
+
+## Worst loss beyond the first tie
+
+Fix mass as well as any selected higher moments and let u be the
+certified nominal optimizer. At radius r >= 0, regret is the greatest
+improvement a feasible competitor can achieve over u when both face
+the same perturbed payoff. Write sigma = 1 for maximization and -1
+for minimization. For each feasible vertex v put
+
+    d = v-u
+    c_v = -sigma f.d
+    s_v = max over unit errors t of sigma t.(Bd).
+
+Both numbers are nonnegative by nominal optimality and admissibility
+of zero. Then the entire regret curve is
+
+    R(r) = max_v (r s_v - c_v).
+
+Indeed fixed mass bounds every weight, so the feasible polytope is
+compact. Each vertex has independent positive columns, since otherwise
+a small signed kernel perturbation in either direction splits it into
+two feasible points. Extend those columns to a basis after dropping
+dependent moment rows. This proves completeness of basic_witnesses.
+For fixed error the improvement of a mixture is the same mixture of
+improvements, bounded by the displayed maximum. Conversely choose
+a maximizing vertex and scale its support maximizer by r. This also
+proves that the competitor is optimal for that particular error.
+
+The first positive slope starts at min_{s_v>0} c_v/s_v, recovering
+mode_radius, including zero for a vulnerable nominal tie and infinity
+for an empty minimum. Later pieces need global competitors. For mass
+one on (1,4,9), minimizing (0,1,7) with mode (0,2,5) gives
+
+    R(r) = max(0, 2r-1, 5r-7).
+
+The first tie occurs at 1/2, but at radius 2 the worst competitor
+switches from node 4 to node 9.
+
+regret_curve returns (start, slope, cost, unit_error, competitor)
+for each piece. Keep the smallest cost at each slope and scan slopes
+in increasing order. If the next line overtakes the last by its start,
+discard the last line. It cannot win earlier against the preceding
+envelope or later against the new line. Otherwise append at the exact
+intersection. This retains one witness at multiple ties. The final
+piece extends forever since its slope is largest. With rank k on p
+nodes there are at most binomial(p,k) bases before deduplication.
+
+Lean proves the finite segment comparison in regret_segment, the
+final ray comparison in regret_tail and the
+shared-error convex combination bound in regret_mixture. Vertex
+enumeration, support attainment and the envelope algorithm are argued
+above. Running python moment_envelope.py compares the returned pieces
+with fresh optimizations at unit error polygon vertices for both
+orientations, and checks their first positive slopes against mode_radius.

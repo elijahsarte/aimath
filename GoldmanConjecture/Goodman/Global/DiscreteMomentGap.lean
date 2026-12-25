@@ -1860,3 +1860,59 @@ theorem band_mode_iff {H : Type} (rows : List H) (A : H → J → K) (c : H → 
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Domination of an affine competitor on a whole closed segment. -/
+theorem regret_segment (a b r s t c d : F) (left : a ≤ r) (right : r ≤ b)
+    (ha : s*a-c ≤ t*a-d) (hb : s*b-c ≤ t*b-d) :
+    s*r-c ≤ t*r-d := by
+  by_cases h : a = b
+  · have : r = a := by grind
+    rwa [this]
+  have p := OrderedRing.mul_nonneg (show 0 ≤ b-r by grind)
+    (show 0 ≤ t*a-d-(s*a-c) by grind)
+  have q := OrderedRing.mul_nonneg (show 0 ≤ r-a by grind)
+    (show 0 ≤ t*b-d-(s*b-c) by grind)
+  apply Classical.byContradiction
+  intro hn
+  have := OrderedRing.mul_pos (show 0 < b-a by grind)
+    (show 0 < s*r-c-(t*r-d) by grind)
+  grind
+
+/-- The maximal slope certifies the final unbounded interval. -/
+theorem regret_tail (a r s t c d : F) (start : a ≤ r) (slope : s ≤ t)
+    (ha : s*a-c ≤ t*a-d) : s*r-c ≤ t*r-d := by
+  have := OrderedRing.mul_nonneg (show 0 ≤ t-s by grind) (show 0 ≤ r-a by grind)
+  grind
+
+/-- One error is shared by all vertices of a mixture. Individual support
+bounds suffice even when the vertex maximizers are incompatible. -/
+theorem regret_mixture {V E : Type} (vs : List V) (w slope cost : V → F)
+    (gain : E → V → F) (allowed : E → Prop) (r bound : F)
+    (hw : ∀ v ∈ vs, 0 ≤ w v)
+    (mass : rowEval w (fun _ => 1) vs = 1)
+    (support : ∀ e, allowed e → ∀ v ∈ vs, gain e v ≤ slope v*r-cost v)
+    (dom : ∀ v ∈ vs, slope v*r-cost v ≤ bound)
+    (e : E) (he : allowed e) :
+    rowEval w (gain e) vs ≤ bound := by
+  have aux (l : List V) (sub : ∀ v ∈ l, v ∈ vs) :
+      rowEval w (gain e) l ≤ bound * rowEval w (fun _ => 1) l := by
+    induction l with
+    | nil => simp [rowEval]; grind
+    | cons v l ih =>
+      have hv := sub v (by simp)
+      have h := support e he v hv
+      have hd := dom v hv
+      have := OrderedRing.mul_nonneg (hw v hv) (show 0 ≤ bound - gain e v by grind)
+      specialize ih (by intro x hx; exact sub x (by simp [hx]))
+      simp only [rowEval]
+      grind
+  have h := aux vs (by intro v hv; exact hv)
+  rw [mass] at h
+  grind
+
+end Goodman.MomentGap

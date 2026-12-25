@@ -1702,6 +1702,20 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
     coefficient vector preserves optimality, possibly with persistent ties.
     """
     nodes = tuple(nodes)
+    modes, rows, bounds, n = _mode_section(
+        nodes, modes, upper, balance, balances, bounds, bands)
+    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, rows, bounds)
+    if C == 0:
+        return None, None, None
+    u = result[0][int(upper)][-1]
+    response = _response(modes, tuple(a-b for a, b in zip(w, u)))
+    r = Q(0) if C is None else 1/C
+    scale = r if upper else -r
+    _, signs = _section_support(response, rows, bounds)
+    return r, tuple(scale*t for t in signs[:n]), w
+
+
+def _mode_section(nodes, modes, upper, balance, balances, bounds, bands):
     modes = tuple(tuple(map(Q, row)) for row in modes)
     if any(len(row) != len(nodes) for row in modes):
         raise ValueError("each mode must have one entry per node")
@@ -1731,15 +1745,90 @@ def mode_radius(nodes, data, payoff, result, modes, *, upper=False, balance=None
         # For a minimum maximize the response to the negative error.
         if not upper:
             bounds = tuple((-hi, -lo) for lo, hi in bounds)
-    C, w = _sharp_response(nodes, data, payoff, result, upper, modes, rows, bounds)
-    if C == 0:
-        return None, None, None
+    return modes, rows, bounds, n
+
+
+def regret_curve(nodes, data, payoff, result, modes, *, upper=False, balance=None,
+                 balances=(), bounds=None, bands=()):
+    """Worst loss of the certified optimizer under mode_radius perturbations.
+
+    Requires fixed mass. Each (start, slope, cost, unit_error, competitor)
+    gives loss slope*r-cost attained at r*unit_error until the next start.
+    """
+    nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
+    data = tuple(None if x is None else Q(x) for x in data)
+    if not data or data[0] is None:
+        raise ValueError("regret curve requires prescribed mass")
+    if not check_missing_grid(nodes, data, result, payoff=payoff) or result[0] is None:
+        raise ValueError("need a feasible payoff certificate")
     u = result[0][int(upper)][-1]
-    response = _response(modes, tuple(a-b for a, b in zip(w, u)))
-    r = Q(0) if C is None else 1/C
-    scale = r if upper else -r
-    _, signs = _section_support(response, rows, bounds)
-    return r, tuple(scale*t for t in signs[:n]), w
+    modes, rows, bounds, n = _mode_section(
+        nodes, modes, upper, balance, balances, bounds, bands)
+    # Consistency follows from the certificate, even with dependent moments.
+    system = _reduce_balances([tuple(x**k for x in nodes)+(v,)
+                               for k, v in enumerate(data) if v is not None],
+                              range(len(nodes)))
+    vertices = basic_witnesses(len(nodes), [row[:-1] for row in system],
+                               [row[-1] for row in system])
+    sign = 1 if upper else -1
+    lines = {}
+    for w in vertices:
+        direction = tuple(a-b for a, b in zip(w, u))
+        cost = -sign*sum(x*y for x, y in zip(payoff, direction))
+        slope, t = _section_support(_response(modes, direction), rows, bounds)
+        if slope not in lines or cost < lines[slope][0]:
+            lines[slope] = cost, tuple(sign*x for x in t[:n]), tuple(w)
+
+    hull = []
+    for slope, (cost, error, w) in sorted(lines.items()):
+        while hull:
+            start, prev, old_cost, _, _ = hull[-1]
+            crossing = Q(cost-old_cost, slope-prev)
+            if crossing > start:
+                break
+            hull.pop()
+        hull.append((crossing if hull else Q(0), slope, cost, error, w))
+    return hull
+
+
+def verify_regret():
+    # At each unit corner independently reoptimize the perturbed payoff.
+    nodes = (-2, -1, 0, 1, 2)
+    modes = ((1, -2, 0, 2, -1), (2, 1, 0, 1, 2))
+    sections = [
+        ({}, list(product((-1, 1), repeat=2))),
+        (dict(balance=(1, -2)), [(-1, Q(-1, 2)), (1, Q(1, 2))]),
+        (dict(bounds=((-2, 1), (0, 2)), bands=[((1, 1), 0, 1)]),
+         [(-2, 2), (-1, 2), (0, 0), (1, 0)])]
+    for data in ((1, None, None, None, None), (1, 0, None, None, None), (1, None, 2, None, 6)):
+        for f in ((0, 0, 1, 0, 0), (3, 1, -2, 4, 6)):
+            cert = certify_missing_grid(nodes, data, payoff=f)
+            for upper in (False, True):
+                u = cert[0][upper][-1]
+                for options, corners in sections:
+                    curve = regret_curve(nodes, data, f, cert, modes, upper=upper, **options)
+                    radius = mode_radius(nodes, data, f, cert, modes, upper=upper, **options)[0]
+                    assert next((a for a, s, *_ in curve if s), None) == radius
+                    for i, (a, s, c, e, w) in enumerate(curve):
+                        b = curve[i+1][0] if i+1 < len(curve) else a+10
+                        assert a < b and min(w) >= 0
+                        assert all(v is None or sum(t*x**k for t, x in zip(w, nodes)) == v
+                                   for k, v in enumerate(data))
+                        for r in (a, (a+b)/2, b):
+                            def loss(t, competitor=None):
+                                g = tuple(y+r*(t[0]*x+t[1]*z)
+                                          for y, x, z in zip(f, *modes))
+                                if competitor is None:
+                                    competitor = certify_missing_grid(
+                                        nodes, data, payoff=g)[0][upper][-1]
+                                return (1 if upper else -1)*sum(
+                                    (x-y)*z for x, y, z in zip(competitor, u, g))
+                            assert loss(e, w) == s*r-c == max(map(loss, corners))
+
+    grid, data, f = (1, 4, 9), (1, None, None), (0, 1, 7)
+    cert = certify_missing_grid(grid, data, payoff=f)
+    curve = regret_curve(grid, data, f, cert, [(0, 2, 5)])
+    assert [line[:3] for line in curve] == [(0, 0, 0), (Q(1, 2), 2, 1), (2, 5, 7)]
 
 
 def _slice_vertices(balance):
@@ -2028,6 +2117,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_regret()
     verify_bands()
     verify_intervals()
     verify_sections()

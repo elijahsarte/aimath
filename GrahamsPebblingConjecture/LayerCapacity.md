@@ -2840,3 +2840,49 @@ O(r) working space for thresholds alone. Run python -B stable_menu_checks.py
 for the exhaustive donor checks and 300 seeded synthetic frontiers.
 The latter compare every suffix cost against the unrestricted quadratic
 recurrence and check the returned chains directly.
+
+### A single size cap without computing all smaller rows
+
+For a large cap h, single_onset in stable_menu_checks.py finds the
+first stable budget and a shortest menu there in O(r log²(r+1))
+arithmetic and comparison operations and O(r) space after stabilization.
+The operation count is independent of coordinate magnitude. The row
+algorithm remains useful for small caps and for the whole tradeoff.
+
+At shift t require t ≥ max(0,-e). Starting at split s = 0, take the
+rightmost point with y+s ≥ e. If absent or x+t < s, coverage fails.
+Otherwise advance to x+t+1, stopping successfully when x ≥ e.
+Each choice maximizes the covered prefix, so replacing the first point
+of any feasible path leaves a shorter or equal suffix. Induction gives
+minimum cardinality. Previously scanned points cannot reach the new s.
+One cursor therefore decides feasibility in linear time, even for h > r.
+
+Feasibility is upward closed despite the growing reserve e+t. The
+initial condition weakens, each edge condition weakens, and the final
+condition x ≥ e is unchanged. At the least feasible integer shift at
+least one constraint is tight. Thus search only
+
+    max(0,-e),   -x_i for y_i ≥ e,   e-x_i-y_j-1 for i < j.
+
+StableMenu.lean proves greedy_step, feasible_mono and first_event.
+The last uses cost_edge to trace a tight maximum to an actual edge.
+These lemmas concern the mathematical decision and candidate set.
+The following selection algorithm is justified here.
+
+Each fixed i gives a sorted edge row in j. Keep an index interval per
+row and treat the other events as singleton rows. Choose a weighted
+median of row midpoint values with weights equal to interval lengths.
+On success save the pivot as a possible answer and discard the upper
+half including the midpoint in each row whose midpoint is at least
+the pivot. On failure discard the lower half including the midpoint
+for rows whose midpoint is at most the pivot. Every discarded feasible
+value is bounded below by a saved success. At least half the weight
+qualifies and each qualifying row loses at least half its entries,
+even with ties. Hence O(log(r+1)) rounds suffice, each dominated by
+sorting O(r) midpoint records. No edge matrix is allocated.
+
+For positive slope d round the least successful shift up to a multiple
+of d and respect the stabilization budget. Rerun greedy there since
+rounding can shorten the witness. For zero slope the first stable test
+is definitive. The existing test command also compares this search
+with the row thresholds and checks shortest witnesses at onset.

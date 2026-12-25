@@ -166,3 +166,75 @@ theorem crossing_min (q : Int) (candidates neighbors : List Point)
     exact ⟨b,sub hb,le⟩
 
 end Pebbling.Layer.Stable
+
+namespace Pebbling.Layer.Stable
+
+/-- A bottleneck is attained on an actual forward edge. -/
+theorem cost_edge {ps : List Point} {e c : Int} {h : Nat} {a : Point}
+    (ha : a ∈ ps) (hc : Cost ps e h a.1 c) :
+    ∃ u ∈ ps, ∃ v ∈ ps, u.1 < v.1 ∧ c = e-u.1-v.2-1 := by
+  induction h generalizing a c with
+  | zero => simp [Cost] at hc
+  | succ h ih =>
+    rw [Cost] at hc
+    obtain ⟨v,hv,lt,tail⟩ := hc
+    rcases tail with ⟨_,rfl⟩ | ⟨b,hb,rfl⟩
+    · exact ⟨a,ha,v,hv,lt,rfl⟩
+    by_cases le : b ≤ e-a.1-v.2-1
+    · exact ⟨a,ha,v,hv,lt,by omega⟩
+    rw [show max (e-a.1-v.2-1) b = b by omega]
+    exact ih hv hb
+
+def Feasible (ps : List Point) (e : Int) (n : Nat) (t : Int) : Prop :=
+  0 ≤ t ∧ 0 ≤ e+t ∧ ∃ xs ⊆ ps, xs.length ≤ n ∧ Covers e t xs
+
+theorem feasible_mono {ps e h t w} (ok : Feasible ps e (h+1) t) (le : t ≤ w) :
+    Feasible ps e (h+1) w := by
+  obtain ⟨ht,hn,menu⟩ := ok
+  obtain ⟨a,ha,y,x,tail⟩ := (onset_iff ps e t h hn).mp menu
+  refine ⟨by omega,by omega,(onset_iff ps e w h (by omega)).mpr
+    ⟨a,ha,y,by omega,?_⟩⟩
+  rcases tail with done | ⟨c,hc,b⟩
+  · exact Or.inl done
+  exact Or.inr ⟨c,hc,by omega⟩
+
+theorem first_event {ps e h t} (ok : Feasible ps e (h+1) t)
+    (prev : ¬ Feasible ps e (h+1) (t-1)) :
+    t = max 0 (-e) ∨ (∃ a ∈ ps, e ≤ a.2 ∧ t = -a.1) ∨
+    ∃ u ∈ ps, ∃ v ∈ ps, u.1 < v.1 ∧ t = e-u.1-v.2-1 := by
+  obtain ⟨ht,hn,menu⟩ := ok
+  obtain ⟨a,ha,y,x,tail⟩ := (onset_iff ps e t h hn).mp menu
+  by_cases base : t = max 0 (-e)
+  · exact Or.inl base
+  by_cases start : t = -a.1
+  · exact Or.inr (Or.inl ⟨a,ha,y,start⟩)
+  have lower : 0 ≤ e+(t-1) := by omega
+  have fail : ¬ (e ≤ a.1 ∨ ∃ c, Cost ps e h a.1 c ∧ c ≤ t-1) :=
+    fun w => prev ⟨by omega,lower,(onset_iff ps e _ h lower).mpr
+      ⟨a,ha,y,by omega,w⟩⟩
+  rcases tail with done | ⟨c,hc,b⟩
+  · exact False.elim (fail (Or.inl done))
+  have : ¬ c ≤ t-1 := fun l => fail (Or.inr ⟨c,hc,l⟩)
+  have eq : t = c := by omega
+  exact Or.inr (Or.inr (eq.symm ▸ cost_edge ha hc))
+
+/-- Replacing the first choice by a farthest covering point preserves
+the size cap, since the remaining suffix can only shrink. -/
+theorem greedy_step {ps : List Point} {e t s : Int} {h : Nat} {a : Point}
+    (ha : a ∈ ps) (x : s ≤ a.1+t) (y : e ≤ a.2+s)
+    (furthest : ∀ b ∈ ps, e ≤ b.2+s → b.1 ≤ a.1) :
+    Path ps e t (h+1) s ↔ e ≤ a.1 ∨ Path ps e t h (a.1+t+1) := by
+  rw [Path]
+  constructor
+  · rintro ⟨b,hb,_,start,tail⟩
+    have le := furthest b hb start
+    by_cases done : e ≤ a.1
+    · exact Or.inl done
+    have rest := tail.resolve_left (by omega)
+    obtain ⟨xs,sub,len,cov⟩ :=
+      (path_spec ps e t h (b.1+t+1) (by omega)).mp rest
+    exact Or.inr ((path_spec ps e t h _ (by omega : a.1+t+1 ≤ e+t)).mpr
+      ⟨xs,sub,len,fun i lo hi => cov i (by omega) hi⟩)
+  · exact fun tail => ⟨a,ha,x,y,tail⟩
+
+end Pebbling.Layer.Stable

@@ -71,6 +71,75 @@ def onsets(groups, p, loss, slack=0):
         costs = new
 
 
+def single_onset(groups, p, loss, h, slack=0):
+    """Earliest stable budget and a shortest witness there for one size cap."""
+    if h < 1 or min(p, loss, slack) < 0:
+        raise ValueError("expected positive size and nonnegative demands and slack")
+    start, d, _ = stabilization(groups)
+    points = sorted(groups[d])
+    xs = [x-p for x, _ in points]
+    ys = [y-loss for _, y in points]
+    r = len(points)
+    e = min(xs[-1], ys[0])-slack
+    base = max(0, -e)
+
+    def greedy(t):
+        if t < base:
+            return ()
+        path = []
+        i = s = 0
+        while len(path) < h:
+            first = i
+            while i < r and ys[i]+s >= e:
+                i += 1
+            if i == first or xs[i-1]+t < s:
+                return ()
+            path.append(points[i-1])
+            if xs[i-1] >= e:
+                return tuple(path)
+            s = xs[i-1]+t+1
+        return ()
+
+    initial = greedy(d*start)
+    if initial or not d:
+        return (start, initial) if initial else (None, ())
+
+    # Half-open ranges in sorted rows. Singleton rows for the domain
+    # boundary and start costs use the same selection loop as edge rows.
+    columns = ys + [0]  # last column used only by singleton rows
+    rows = [(base, r, r+1)]
+    rows.extend((-x, r, r+1) for x, y in zip(xs, ys) if y >= e)
+    rows.extend((e-x-1, i+1, r) for i, x in enumerate(xs[:-1]))
+    best = None
+    while rows:
+        mids = []
+        for offset, lo, hi in rows:
+            mid = (lo+hi)//2
+            value = offset-columns[mid]
+            mids.append((value, hi-lo, offset, lo, hi))
+        remaining = (sum(item[1] for item in mids)+1)//2
+        for pivot, weight, *_ in sorted(mids):
+            remaining -= weight
+            if remaining <= 0:
+                break
+        feasible = bool(greedy(pivot))
+        if feasible:
+            best = pivot if best is None else min(best, pivot)
+        rows = []
+        for value, _, offset, lo, hi in mids:
+            if feasible and value >= pivot:
+                hi = (lo+hi)//2
+            elif not feasible and value <= pivot:
+                lo = (lo+hi)//2+1
+            if lo < hi:
+                rows.append((offset, lo, hi))
+    if best is None:
+        return None, ()
+    k = max(start, (best+d-1)//d)
+    return k, greedy(k*d)
+
+
+
 def check_scans():
     """Compare every row with unrestricted quadratic relaxation."""
     rng = Random(724)
@@ -89,6 +158,10 @@ def check_scans():
         rows = list(onsets(groups, p, loss, slack))
         assert len(rows) == r
         for h, k, path in rows:
+            budget, witness = single_onset(groups, p, loss, h, slack)
+            assert budget == k
+            if k is not None:
+                assert len(witness) == next(i for i, b, _ in rows if b is not None and b <= k)
             assert k == min((c for x, c in zip(xs, costs)
                              if x >= e and c is not None), default=None)
             if k is not None:
@@ -126,6 +199,8 @@ def check():
                     pair = two_choice_tail(groups, p, loss)
                     assert rows[min(1, len(rows)-1)][1] == (pair and pair[0])
                 for h, k, path in rows:
+                    budget, witness = single_onset(groups, p, loss, h, slack)
+                    assert budget == k
                     count += 1
                     # Independent subset enumeration at a sufficiently large shift
                     # distinguishes structural impossibility from a late onset.
@@ -145,10 +220,13 @@ def check():
 
                         assert any(covers(s) for s in combinations(points, h)) == ok
                         if ok:
+                            if j == k:
+                                assert len(witness) == len(menu[0]) and covers(witness)
                             assert len(path) <= h and covers(path)
     groups = compile_rays([((5,), 1)]*8)
     assert [k for _, k, _ in onsets(groups, 0, 28)][:3] == [None, 3, 2]
     assert list(onsets(groups, 4*10**100+24, 0))[1][1] == 10**100
+    assert single_onset(groups, 4*10**100+24, 0, 2)[0] == 10**100
     large = compile_rays([((5,), 1)]*64)
     assert [k for _, k, _ in onsets(large, 0, 224)][:4] == [None, 19, 3, 2]
     print(f"{count} thresholds checked, including stationary frontiers")

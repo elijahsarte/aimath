@@ -2886,3 +2886,33 @@ of d and respect the stabilization budget. Rerun greedy there since
 rounding can shorten the witness. For zero slope the first stable test
 is definitive. The existing test command also compares this search
 with the row thresholds and checks shortest witnesses at onset.
+
+## Certifying the minimum stable menu
+
+At fixed shift t, each adjusted point (x,y) covers the integer interval
+[e-y,x+t] clipped to [0,e+t]. Assume the domain is nonempty. Either
+there is a gap or the minimum menu size equals the maximum number of
+splits such that no point covers two of them.
+
+Indeed, mark the first remaining split and select an interval reaching
+as far right as possible through it. If none exists the mark is a gap.
+Otherwise continue just beyond that interval. No interval through a
+mark reaches the next mark, hence none reaches any later mark either.
+Every cover therefore needs one distinct point per mark. On completion
+the selected intervals attain this bound. Stopping after h choices
+with a suffix left gives h+1 marks by adding its first split.
+
+StableMenu.lean proves blocked_iff for arbitrary finite point lists,
+including duplicates. Blocked allows skipping ahead within a suffix.
+Its zero-cap case uses the suffix start as the final mark. The proof
+uses path_spec to restrict a hypothetical cover to each shorter suffix.
+For positive caps, feasible_mono makes a failure at the preceding
+stable budget and a cover at onset sufficient to certify minimality.
+Check the domain separately when e+t is negative.
+
+Run python -B stable_menu_checks.py. The sorted sweep in decide_menu
+returns both witnesses in linear time. The independent checker counts
+hits per point and checks both endpoints of every claimed cover block.
+For e=3 and adjusted points (0,3),(3,1), shift zero leaves split 1
+uncovered. Shift one gives blocks [0,1] and [2,4] with marks 0 and 2.
+This lower bound concerns the menu strategy alone.

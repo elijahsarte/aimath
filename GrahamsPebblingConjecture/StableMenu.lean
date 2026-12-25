@@ -238,3 +238,76 @@ theorem greedy_step {ps : List Point} {e t s : Int} {h : Nat} {a : Point}
   · exact fun tail => ⟨a,ha,x,y,tail⟩
 
 end Pebbling.Layer.Stable
+
+namespace Pebbling.Layer.Stable
+
+/-- A gap, or h+1 ordered splits with no point spanning consecutive splits.
+The first split can be anywhere in the remaining suffix. -/
+def Blocked (ps : List Point) (e t : Int) : Nat → Int → Prop
+  | 0, s => s ≤ e+t
+  | h+1, s => ∃ i : Int, s ≤ i ∧ i ≤ e+t ∧
+      ((∀ a ∈ ps, e ≤ a.2+i → a.1+t < i) ∨
+       ∃ j : Int, i < j ∧ (∀ a ∈ ps, e ≤ a.2+i → a.1+t < j) ∧
+         Blocked ps e t h j)
+
+private theorem rightmost (ps : List Point) (z : Int) :
+    (∀ a ∈ ps, a.2 < z) ∨
+    ∃ a ∈ ps, z ≤ a.2 ∧ ∀ b ∈ ps, z ≤ b.2 → b.1 ≤ a.1 := by
+  induction ps with
+  | nil => simp
+  | cons a ps ih =>
+    simp only [List.forall_mem_cons]
+    rcases ih with none | ⟨b,hb,y,far⟩
+    · by_cases ok : z ≤ a.2
+      · exact Or.inr ⟨a,by simp,ok,by simp,fun c hc h => by
+          have := none c hc
+          omega⟩
+      exact Or.inl ⟨by omega,none⟩
+    by_cases win : z ≤ a.2 ∧ b.1 ≤ a.1
+    · exact Or.inr ⟨a,by simp,win.1,by simp,fun c hc h =>
+        Int.le_trans (far c hc h) win.2⟩
+    exact Or.inr ⟨b,by simp [hb],y,by omega,far⟩
+
+theorem blocked_iff (ps : List Point) (e t : Int) (h : Nat) (s : Int)
+    (hs : s ≤ e+t) : Blocked ps e t h s ↔ ¬ Path ps e t h s := by
+  induction h generalizing s with
+  | zero => simp [Blocked,Path,hs]
+  | succ h ih =>
+    rw [Blocked]
+    constructor
+    · rintro ⟨i,lo,hi,cert⟩ path
+      obtain ⟨xs,sub,len,cov⟩ := (path_spec ps e t _ _ hs).mp path
+      have suffix := (path_spec ps e t (h+1) i hi).mpr
+        ⟨xs,sub,len,fun k l => cov k (by omega)⟩
+      rw [Path] at suffix
+      obtain ⟨a,ha,x,y,tail⟩ := suffix
+      rcases cert with gap | ⟨j,_,sep,rest⟩
+      · have := gap a ha y
+        omega
+      have lt := sep a ha y
+      have hj : j ≤ e+t := by
+        cases h <;> simp only [Blocked] at rest
+        · exact rest
+        obtain ⟨_,_,_,_⟩ := rest
+        omega
+      obtain ⟨zs,zsub,zlen,zcov⟩ :=
+        (path_spec ps e t h (a.1+t+1) (by omega)).mp (tail.resolve_left (by omega))
+      exact (ih j hj).mp rest ((path_spec ps e t h j hj).mpr
+        ⟨zs,zsub,zlen,fun k l => zcov k (by omega)⟩)
+    intro fail
+    refine ⟨s,by omega,hs,?_⟩
+    rcases rightmost ps (e-s) with none | ⟨a,ha,y,far⟩
+    · exact Or.inl (fun b hb _ => by have := none b hb; omega)
+    have f : ∀ b ∈ ps, e ≤ b.2+s → b.1 ≤ a.1 :=
+      fun b hb _ => far b hb (by omega)
+    by_cases x : s ≤ a.1+t
+    · rw [greedy_step ha x (by omega) f] at fail
+      have short : a.1 < e := by
+        apply Int.lt_of_not_ge; intro le
+        exact fail (Or.inl le)
+      exact Or.inr ⟨a.1+t+1,by omega,fun b hb h => by
+        have := f b hb h
+        omega, (ih _ (by omega)).mpr (fun p => fail (Or.inr p))⟩
+    exact Or.inl (fun b hb h => by have := f b hb h; omega)
+
+end Pebbling.Layer.Stable

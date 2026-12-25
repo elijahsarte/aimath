@@ -71,6 +71,52 @@ def onsets(groups, p, loss, slack=0):
         costs = new
 
 
+def decide_menu(points, xs, ys, e, t, h):
+    """Return a menu and dual splits on a nonempty domain.
+
+    Requires aligned Pareto data, increasing xs and decreasing ys.
+    An empty menu signals failure. A singleton gap or h+1 separated
+    splits suffice in that case. A successful path has a matching packing.
+    """
+    if e+t < 0 or h < 0:
+        raise ValueError("empty domain or negative cap")
+    path, splits = [], []
+    i = s = 0
+    while len(path) < h:
+        splits.append(s)
+        first = i
+        while i < len(points) and ys[i]+s >= e:
+            i += 1
+        if i == first or xs[i-1]+t < s:
+            return (), (s,)
+        path.append(points[i-1])
+        if xs[i-1] >= e:
+            return tuple(path), tuple(splits)
+        s = xs[i-1]+t+1
+    return (), (*splits, s)
+
+
+def check_dual(points, p, loss, e, t, h):
+    """Check certificates directly, without trusting the sweep order."""
+    path, splits = decide_menu(points, [x-p for x, _ in points],
+                               [y-loss for _, y in points], e, t, h)
+    assert 0 <= splits[0] <= splits[-1] <= e+t
+    assert all(a < b for a, b in zip(splits, splits[1:]))
+    for x, y in points:
+        hits = sum(p+i <= x+t and loss+e <= y+i for i in splits)
+        assert hits <= 1
+        if not path and len(splits) <= h:
+            assert hits == 0
+    if path:
+        assert len(path) == len(splits) <= h and set(path) <= set(points)
+        assert all(p+j <= x+t and loss+e <= y+i
+                   for (x, y), i, j in zip(path, splits,
+                                            [b-1 for b in splits[1:]]+[e+t]))
+    else:
+        assert len(splits) in (1, h+1)
+    return bool(path)
+
+
 def single_onset(groups, p, loss, h, slack=0):
     """Earliest stable budget and a shortest witness there for one size cap."""
     if h < 1 or min(p, loss, slack) < 0:
@@ -86,19 +132,7 @@ def single_onset(groups, p, loss, h, slack=0):
     def greedy(t):
         if t < base:
             return ()
-        path = []
-        i = s = 0
-        while len(path) < h:
-            first = i
-            while i < r and ys[i]+s >= e:
-                i += 1
-            if i == first or xs[i-1]+t < s:
-                return ()
-            path.append(points[i-1])
-            if xs[i-1] >= e:
-                return tuple(path)
-            s = xs[i-1]+t+1
-        return ()
+        return decide_menu(points, xs, ys, e, t, h)[0]
 
     initial = greedy(d*start)
     if initial or not d:
@@ -160,6 +194,9 @@ def check_scans():
         for h, k, path in rows:
             budget, witness = single_onset(groups, p, loss, h, slack)
             assert budget == k
+            for shift in ({k, k-1} if k is not None else {250}):
+                if shift >= max(0, -e):
+                    assert check_dual(points, p, loss, e, shift, h) == (shift == k)
             if k is not None:
                 assert len(witness) == next(i for i, b, _ in rows if b is not None and b <= k)
             assert k == min((c for x, c in zip(xs, costs)
@@ -184,6 +221,9 @@ def check_scans():
 
 def check():
     check_scans()
+    # Gap after a valid prefix, cap exhaustion, then exact tiling.
+    for t, h, ok in [(0, 3, False), (1, 1, False), (1, 2, True), (1, 0, False)]:
+        assert check_dual([(0, 3), (3, 1)], 0, 0, 3, t, h) == ok
     count = 0
     donors = [((), 1), ((5,), 1), ((2, 15), 2), ((8, 30), 1)]
     for size in range(4):
@@ -212,6 +252,9 @@ def check():
                         menu = minimum_menu(groups, j, p, loss, n) if n >= 0 else None
                         ok = k is not None and j >= k
                         assert (menu is not None and len(menu[0]) <= h) == ok
+
+                        if n >= 0:
+                            assert check_dual(sorted(points), p, loss, e, t, h) == ok
 
                         def covers(subset):
                             return n >= 0 and all(any(p+i <= x+t and loss+n-i <= y+t

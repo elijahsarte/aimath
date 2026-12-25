@@ -1010,3 +1010,66 @@ Check the independent lower certificate and the unrestricted search with
 
     lean CornerTrap.lean
     python -B corner_trap_checks.py
+
+## A third star via an even-quota certificate
+
+For three stars with positive leaf counts m,n,d, rooted at their centers,
+write N = (m+1)(n+1). For q = k+1 the following mass suffices
+
+    (d+1) N + 8k.
+
+At q = 1 this is exact by placing a singleton everywhere except the root.
+For general q the slope is sharp by stacking at distance three (weight
+each pebble by 2 to the power minus its distance to the root). This
+argument leaves the additive constant open. The upper bound also works
+for three factors with universal roots by restricting to spanning stars.
+
+### A local lemma independent of the grid
+
+Suppose the root has h neighbors and each of the f remaining vertices
+has at least two distinct neighbors in that middle row. Put C(X) equal
+to the sum of ceil(x/2) over piles in X. If
+
+    C(board) > f+h+1+4k,
+
+then 2k+2 pebbles can reach the root. Write t for root stock, M for
+middle mass and E for the number of far pairs. Far charge is at most
+f+E. When E is zero, middle charge is at most h plus the number of
+middle pairs, so direct delivery suffices.
+
+Otherwise send all but one far pair to arbitrary adjacent middle
+vertices. For the last pair, choose an odd destination if available.
+If both choices are even, one stays even. Thus at most h-1 final piles
+are odd. Middle charge initially was at most M, so
+
+    M+E+2t >= h+2+4k.
+
+Twice the final delivery is at least M+E+2t-(h-1), hence at least
+4k+4 by evenness. For example, with zero at the root, middle stocks
+(0,1) and seven at the only far vertex, sending all three pairs to
+the first exit delivers one. Switching the last pair delivers two.
+
+### Using both local certificates
+
+On the two-star grid take u to be the better of the preceding play
+and the pooled_star strategy. The two exits of (i,j) are (i,0) and
+(0,j). The local lemma at k = floor(u/2) gives
+
+    C(board) <= N + 4 floor(u/2).
+
+Pool floor(u/2) from each donor across the third coordinate if their
+sum exceeds k. Otherwise sweep all original donor pairs home. Each
+donor loses exactly its charge, so total loss is at most dN+4k.
+The resulting home mass is at least N+4k, enough by the two-star bound.
+
+RadiusTwo.lean proves the last choice, even_quota, donor_bound and
+third_star. The graph interpretation of finish (reordering the two
+exits first), the choice of attainable output function and its ordinary
+mass guarantee from pooled_star are supplied above in prose. The Python
+check implements both plays, including the alternative fixed exit.
+
+With LEAN_PATH set to the current directory run
+
+    lean -o CliqueProduct.olean CliqueProduct.lean
+    lean RadiusTwo.lean
+    python -B radius_two_checks.py

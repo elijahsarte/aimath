@@ -1162,3 +1162,37 @@ At ε = −10⁻⁸⁰ the new witness moves strictly less than E/70 from
 gap is below 10⁻⁴⁸⁰ even at depth zero. A separate regression checks
 the returned upper bounds for x(E−(x−v)²) against the signed square
 test when the maximum is interior and the exact value otherwise.
+
+### A clipped Newton correction at a quotient vertex
+
+Keep the inward coordinate x and put b = 1−v. The derivative
+R(y) = E−2Cvy−3Cy² at y = b is E−C(1−v)(3−v). If this is
+nonnegative, return the far endpoint immediately. Indeed for any
+0 ≤ x ≤ v+b the gain relative to that endpoint is exactly
+
+    (x−v−b) R(b) − C(x+2b)(x−v−b)² ≤ 0.
+
+This is vertexClip. It also resolves equality without a root search.
+Otherwise R(t) > 0 > R(b) puts the earlier trial strictly before b.
+Set
+
+    δ = R(t)/(2C(v+3t)),    n = t+δ,    p = min(n,b).
+
+Expansion gives R(n) = −3Cδ² (vertexNewtonSlope). Since R decreases
+on the positive ray, R(n) ≤ R(p) < 0. Thus even if n is infeasible,
+vertexClipDefect bounds R(p)² by 9C²δ⁴.
+
+Take H = max(vE,F(p)). For x ≤ v the vertex covers the gain.
+For x ≥ v the Taylor remainder about p has quadratic coefficient
+−C(x+2p) ≤ −C(v+2p). Completing the square gives vertexNewtonCap
+
+    max F − H ≤ R(p)²/(4C(v+2p)) ≤ 9Cδ⁴/(4v).
+
+From t < u and u−t = 3ut/(2v) we get δ ≤ 9u³/(4v²).
+Consequently the height error is at most 59049 C u¹²/(1024 v⁹),
+of order E¹² for fixed positive C,v. The rate follows here by
+substitution. Lean proves the polynomial inequalities before division.
+The solver retains the earlier trial and takes the smallest valid cap.
+For the reflected 2/7 test the depth-zero gap is now below 10⁻⁹⁶⁰.
+The signed square regression also checks the clipping threshold and
+both offsets ±10⁻⁸⁰ from it in both orientations.

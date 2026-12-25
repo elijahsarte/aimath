@@ -79,14 +79,24 @@ def _sample_peak(l, r, rate, depth):
             u = E/(2*C*v)
             t = E/(2*C*v+3*C*u)
             assert 0 < t < u and 2*C*v*(u-t) == 3*C*u*t
-            if t >= 1-v:
-                # Positive derivative up to t, hence up to the far end.
+            if E >= C*(1-v)*(3-v):
+                # vertexClip at displacement 1-v.
                 return value(1-endpoint), value(1-endpoint), l+w*(1-endpoint)
             trial = probe+h*t
             residual = 3*C*t*(u-t)
             assert h*slope(trial) == residual and value(trial) > value(probe)
             vertex_cap = value(trial)+residual**2/(4*C*v)
             best = max(best, trial, key=value)
+            # Newton overshoots the stationary point. If it overshoots
+            # the interval too, clipping only reduces the slope defect.
+            step = residual/(2*C*(v+3*t))
+            p = min(t+step, 1-v)
+            corrected = probe+h*p
+            defect = -h*slope(corrected)
+            assert t < p and 0 < defect <= 3*C*step**2
+            best = max(best, corrected, key=value)
+            vertex_cap = min(vertex_cap, max(value(probe), value(corrected))
+                             + defect**2/(4*C*(v+2*p)))
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -299,7 +309,7 @@ if __name__ == "__main__":
             if tilt < 0:
                 assert hi >= lo >= 4+2*tilt/7 > 4+tilt
                 assert 0 < Q(2, 7)-sign*move < eps/70
-                assert hi-lo < eps**6
+                assert hi-lo < eps**12
                 j = sign*move
                 assert lo == j*(32+tilt-77*j+49*j*j)
             else:
@@ -307,14 +317,17 @@ if __name__ == "__main__":
 
     # Check the cap independently against the depressed cubic height.
     for v in (Q(1, 9), Q(2, 3), Q(99, 100)):
-        for E in (Q(1, 10**20), Q(1, 10), Q(1), Q(100)):
+        threshold = (1-v)*(3-v)
+        # Just below the threshold the Newton trial crosses the far end.
+        for E in (Q(1, 10**20), Q(1, 10), Q(1), Q(100),
+                  threshold-eps, threshold, threshold+eps):
             for sign in (-1, 1):
                 l, r = sorted((Q(0), Q(sign)))
                 lo, hi, move = _sample_peak(
                     l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
                 j = sign*move
                 assert 0 <= j <= 1 and lo == j*(E-(j-v)**2)
-                if E >= (1-v)*(3-v):
+                if E >= threshold:
                     assert lo == hi == E-(1-v)**2
                 else:
                     D = v*v+3*E

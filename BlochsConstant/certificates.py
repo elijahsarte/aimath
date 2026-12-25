@@ -1,26 +1,65 @@
 """Check the generated Lean suffix or replace it with --write."""
 import argparse
 from pathlib import Path
-from joint_distance import GRID, envelope, signed
 from fractions import Fraction as Q
+from joint_distance import GRID, signed, offsets, error
 
 
 def literal(x):
     return f"({x.numerator}/{x.denominator})"
 
 
+def bounds(i):
+    """Round outward using the exact minimizing corner at the witness."""
+    lower, upper, s = signed(i)
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    scale = max(m, n)*(h+max(error(i), error(i+1)))**2
+    left = h*s-offsets(i)[1]
+    right = h*(1-s)+offsets(i+1)[0]
+    assert min(left, right) >= 0 and 0 <= s <= 1
+    corner = (m*(1-s)*left**2+n*s*right**2)/scale
+    assert lower <= corner <= upper
+    unit = 10**10
+    return Q(corner*unit // 1, unit), Q(-(-upper*unit // 1), unit), s
+
+
 def certificates():
     yield "namespace BlochFresh"
-    for i, (angle, _) in enumerate(GRID[:-1]):
-        p = " ".join(map(literal, envelope(i, True)))
-        _, hi, s = signed(i)
-        cap = Q(-(-hi*10**10 // 1), 10**10)
+    for i, (angle, weight) in enumerate(GRID):
+        yield f"def node{angle} : Node := ⟨{angle}, {weight}, {77+4*i}⟩"
+    rows = [bounds(i) for i in range(len(GRID)-1)]
+    winner = max(range(len(rows)), key=lambda i: rows[i][0])
+    floor = rows[winner][0]
+    assert floor > max(row[1] for i, row in enumerate(rows) if i != winner)
+    for i, (lo, hi, s) in enumerate(rows):
+        angle = GRID[i][0]
+        p, q = f"node{angle}", f"node{GRID[i+1][0]}"
+        args = f"""(x y : Rat)
+    (hx : {p}.low ≤ x ∧ x ≤ {p}.high)
+    (hy : {q}.low ≤ y ∧ y ≤ {q}.high)"""
         yield f"""
-theorem segment{angle} (t : Rat) (ht : 0 ≤ t) (hu : t ≤ 1) :
-    power {p} t ≤ {literal(cap)} := by
-  apply tangent _ _ _ _ {literal(s)} _ t ht hu <;> decide +kernel"""
-    yield "\nend BlochFresh"
+theorem segment{angle} {args}
+    (t : Rat) (ht : 0 ≤ t) (hu : t ≤ 1) :
+    penalty {p} {q} x y t ≤ {literal(hi)} := by
+  refine Rat.le_trans (majorize _ _ _ _ _ hx hy ht hu ?_ ?_ ?_) ?_ <;> try decide +kernel
+  unfold upper
+  dsimp only
+  rw [envelope]
+  apply tangent _ _ _ _ {literal(s)} _ t ht hu <;> decide +kernel
 
+theorem sample{angle} {args} :
+    ∃ t : Rat, 0 ≤ t ∧ t ≤ 1 ∧ {literal(lo)} ≤ penalty {p} {q} x y t := by
+  refine ⟨{literal(s)}, ?_, ?_, witness _ _ _ _ _ _ hx hy ?_ ?_ ?_ ?_ ?_⟩ <;> decide +kernel"""
+        if i != winner:
+            yield f"""
+theorem belowWinner{angle} {args}
+    (t : Rat) (ht : 0 ≤ t) (hu : t ≤ 1) :
+    penalty {p} {q} x y t < {literal(floor)} := by
+  have h := segment{angle} x y hx hy t ht hu
+  have gap : ({literal(hi)} : Rat) < {literal(floor)} := by decide +kernel
+  grind"""
+    yield "\nend BlochFresh"
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -32,6 +71,6 @@ if __name__ == "__main__":
     prefix, _, _ = source.partition(marker)
     expected = prefix + marker + "\n".join(certificates()) + "\n"
     if args.write:
-        path.write_text(expected, encoding="utf8")
+        path.write_text(expected, encoding="utf8", newline="\n")
     elif expected != source:
         raise SystemExit("Stale certificates. Run certificates.py --write")

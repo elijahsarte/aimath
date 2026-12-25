@@ -140,7 +140,50 @@ def check_loads(limit=65, depth=6):
     print(f"Checked {cases} minimum caps including {mixed} mixed constructions")
 
 
+def check_row_budgets():
+    """Compare the three bounds with bounded knapsack and realize the optimum."""
+    cases = strict = 0
+    for r in (2, 4, 8, 16):
+        for n in range(2, 41):
+            h, t = divmod(n - 1, r + 1)
+            best = [0] * (8*n + 1)
+            for m in range(1, 10):
+                best = [max(best[s-w] + w*r // (r+1)
+                            for w in range(min(n, s) + 1))
+                        for s in range(len(best))]
+                for d in range(1, 9):
+                    slots = n*d
+                    density = slots*r // (r+1)
+                    middle = (t*slots + (r-t)*h*m) // (t+1)
+                    capacity = m*(r*h+t)
+                    b = min(density, middle, capacity)
+                    assert b == best[slots]
+                    strict += middle < min(density, capacity)
+                    cases += 1
+
+                    # Distribute full blocks before partial ones, as in Lean.
+                    f = min(slots-b, h*m)
+                    partial = min(slots-b-f, m)
+                    remaining = b
+                    loads = Counter()
+                    start = 0
+                    for _ in range(m):
+                        i, j = min(h, f), min(1, partial)
+                        v = min(remaining, r*i+t*j)
+                        width = v+i+j
+                        row = {(start+x) % n for x in range(width)}
+                        assert len(row) == width and v <= width*r // (r+1)
+                        loads.update(row)
+                        start += width
+                        remaining -= v
+                        f -= i
+                        partial -= j
+                    assert remaining == 0 and max(loads.values(), default=0) <= d
+    print(f"Checked {cases} row budgets, middle bound strictly active in {strict}")
+
+
 def run():
+    check_row_budgets()
     check_loads()
     check_spectrum()
     check_schedules()

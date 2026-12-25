@@ -1,4 +1,5 @@
 module
+public import OverfullConjecture.RowPlan
 public import OverfullConjecture.StarLayers
 
 @[expose] public section
@@ -15,6 +16,19 @@ private theorem rounded {r n q : Nat} (gap : q+2 ≤ n) (h : q * (r+1) < n*r) :
   omega
 
 omit [DecidableEq I] in
+private theorem incidence_budget (pool : List I) (a : I → Bool)
+    (rows : List ((I → Bool) × Nat)) (d : Nat)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0) :
+    (rows.map fun x => (pool.filter x.1).length).sum ≤
+      (pool.filter a).length*d := by
+    induction pool with
+    | nil => clear cap; induction rows <;> simp_all
+    | cons i xs ih =>
+      rw [count_cons]
+      have step := Nat.add_le_add (ih fun j hj => cap j (by simp [hj])) (cap i (by simp))
+      cases h : a i <;> simpa [h, Nat.succ_mul] using step
+
+omit [DecidableEq I] in
 private theorem load_density (pool : List I) (a : I → Bool)
     (rows : List ((I → Bool) × Nat)) (r d q : Nat)
     (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
@@ -29,15 +43,7 @@ private theorem load_density (pool : List I) (a : I → Bool)
     | cons x xs ih =>
       simp only [List.map_cons, List.sum_cons, Nat.add_mul]
       exact Nat.add_le_add (child x (by simp)) (ih fun y hy => child y (by simp [hy]))
-  have hi : (rows.map fun x => (pool.filter x.1).length).sum ≤
-      (pool.filter a).length*d := by
-    clear child lo
-    induction pool with
-    | nil => clear large cap; induction rows <;> simp_all
-    | cons i xs ih =>
-      rw [count_cons]
-      have step := Nat.add_le_add (ih fun j hj => cap j (by simp [hj])) (cap i (by simp))
-      cases h : a i <;> simpa [h, Nat.succ_mul] using step
+  have hi := incidence_budget pool a rows d cap
   have h := Nat.le_trans lo (Nat.mul_le_mul_right r hi)
   rw [Nat.mul_right_comm _ d r] at h
   exact Nat.le_trans (Nat.mul_le_mul_right (r+1) large) h
@@ -243,5 +249,46 @@ theorem Ranked.uniform {pool : List I} {ms : List (List I)} {k s : Nat}
   rw [Nat.sub_mul, Nat.sub_mul, Nat.mul_comm s, Nat.one_mul]
   have := Nat.mul_le_mul_right s size
   omega
+
+/-- Every aggregation on the whole pool admits a numerical plan with
+the same value and row count, within the incidence budget. -/
+theorem Ranked.row_plan {pool : List I} {ms : List (List I)} {k d : Nat}
+    {rows : List ((I → Bool) × Nat)}
+    (rob : Robust pool ms)
+    (children : ∀ x ∈ rows, Ranked pool ms k x.1 x.2)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ d) :
+    ∃ e, RowPlan (2^(k+1)) pool.length rows.length (rows.map Prod.snd).sum e ∧
+      (rows.map Prod.snd).sum + e ≤ pool.length*d := by
+  have budget := incidence_budget pool (fun _ => true) rows d cap
+  rw [List.filter_eq_self.mpr (by simp)] at budget
+  suffices ∃ e, RowPlan (2^(k+1)) pool.length rows.length (rows.map Prod.snd).sum e ∧
+      (rows.map Prod.snd).sum + e = (rows.map fun x => (pool.filter x.1).length).sum by
+    obtain ⟨e,p,eq⟩ := this
+    exact ⟨e,p,by rw [eq]; exact budget⟩
+  clear budget cap
+  induction rows with
+  | nil => exact ⟨0, .nil, rfl⟩
+  | cons x xs ih =>
+    obtain ⟨e,p,eq⟩ := ih fun y hy => children y (by simp [hy])
+    have hv := ((children x (by simp)).bound rob).2
+    let s := (pool.filter x.1).length
+    let r := 2^(k+1)
+    change x.2*(r+1) ≤ s*r at hv
+    rw [Nat.mul_succ] at hv
+    have le : x.2 ≤ s := by
+      apply Nat.le_of_not_gt
+      intro h
+      have := Nat.mul_le_mul_right r (show s ≤ x.2 by omega)
+      omega
+    have dens : x.2 ≤ r*(s-x.2) := by
+      rw [Nat.mul_comm, Nat.sub_mul]
+      omega
+    have size : x.2+(s-x.2) ≤ pool.length := by
+      rw [Nat.add_sub_of_le le]
+      exact List.length_filter_le _ _
+    simp only [List.length_cons, List.map_cons, List.sum_cons, Nat.add_comm x.2]
+    refine ⟨e+(s-x.2), .cons dens size p, ?_⟩
+    unfold s at *
+    omega
 
 end OverfullConjecture.Quota.Star

@@ -1431,3 +1431,50 @@ allowed via zero-value unit fillers. Caps through w suffice by the
 cyclic spectrum construction. Orders 2 through 65 and ranks 1 through
 6 gave 11,308 minimum caps, including 4,689 mixed-width witnesses.
 These bounds concern the final aggregation only.
+
+## Simultaneous limits on row count and load
+
+At positive rank k put r = 2^k and write n-1 = (r+1)h+t with
+0 <= t <= r. For at most m children and load at most d, set S = nd.
+The largest total child value on a clique is
+
+    min(floor(rS/(r+1)), floor((tS+(r-t)hm)/(t+1)), m(rh+t)).
+
+Compare this integer with qd strictly to test target q+1. At n = 8,
+k = 2, d = 4, m = 5 the three entries are 25, 24 and 30. Target 7
+requires 25. Six rows suffice with widths 7,5,5,5,5,5 and values
+5,4,4,4,4,4. The minimum row count can increase with the allowed
+load when the denominator d is fixed to that load. At d = 3 the
+five-row witness in the preceding section works.
+
+For a child of value v and width v+e, density gives v <= re.
+Width at most n then implies both v <= rh+t and
+
+    v <= te + (r-t)h.
+
+Indeed for e <= h the latter line dominates re. For e >= h+1
+the width constraint gives v <= rh+t, where the line starts at
+e = h+1. Sum the three bounds and use total overhead at most
+S-B for total value B. Ranked.row_plan gives the reduction for
+arbitrary robust systems on the whole pool.
+
+RowPlan.feasible_iff proves the converse for integer plans. Spend
+up to S-B overhead units on full blocks worth r each, at most h
+per row. Then spend any remaining units on one block worth t per
+row. The three entries correspond to stopping during the full
+blocks, during the partial blocks, or after both. Trim excess
+value while retaining the overhead. Drop zero-value rows.
+
+For clique realization, read the resulting widths consecutively
+around the n-cycle. Width at most n ensures distinct vertices in
+each row and total width at most nd bounds every load by d.
+Each positive row can supply at least v by the child spectrum
+(at rank zero use disjoint triples and a pair for remainder two).
+This last realization argument remains on paper. The Lean equivalence
+concerns numerical plans.
+
+The bounded knapsack in check_row_budgets optimizes over all widths
+from zero through n and checks the cyclic witnesses. Across orders
+2 through 40, ranks 1 through 4, loads 1 through 8 and row budgets
+1 through 9, all 11,232 optima agreed. The middle term strictly
+improved both other bounds in 710 cases.

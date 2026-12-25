@@ -1196,3 +1196,40 @@ The solver retains the earlier trial and takes the smallest valid cap.
 For the reflected 2/7 test the depth-zero gap is now below 10⁻⁹⁶⁰.
 The signed square regression also checks the clipping threshold and
 both offsets ±10⁻⁸⁰ from it in both orientations.
+
+### A rational correction that stays on the descending side
+
+After clipping Newton, write e = E/C and normalize the slope deficit
+by C. At the current point p set
+
+    z = −R(p)/C = 2vp+3p²−e > 0,    k = v+3p,
+    K = 4k²−3z,    s = 2kz/K,    q = p−s.
+
+This is Halley's method applied to the quadratic slope. No further
+clipping is needed. Indeed k²−3z = v²+3e > 0 gives K > 3k², and
+
+    Kp−2kz = 9p³+(2v+9p)e > 0.
+
+Thus 0 < q < p ≤ 1−v (vertexHalleyInside). Expansion and cancellation
+using Ks = 2kz give the exact identity vertexHalleyResidual
+
+    K²(−R(q)/C) = K²(z−2ks+3s²) = 9z³.
+
+In particular the new deficit is positive and less than z/9 since
+3z < k² < K/3. The same step can therefore be repeated from q,
+even if p was the far endpoint. The solver takes one such step to
+limit denominator growth. Both points lie past the unique positive
+zero of R, so moving back to q strictly improves the height at p.
+
+With H = max(vE,F(q)), vertexHalleyCap gives the global estimate
+
+    max F − H ≤ 81 C z⁶ / (4(v+2q)K⁴)
+              ≤ C z⁶ / (4v⁹)
+              ≤ 729 C δ¹² / (4v⁹).
+
+The last two bounds use K > 3v² and the clipped Newton estimate
+z ≤ 3δ². Substituting δ ≤ 9u³/(4v²) gives order E³⁶ at fixed C,v.
+The uniform factor 1/9 for slope contraction does not depend on v,
+although the height estimate still loses precision as v tends to zero.
+For the reflected 2/7 tie at tilt −10⁻⁸⁰, the depth-zero regression
+now requires a rational enclosure narrower than 10⁻²⁸⁸⁰.

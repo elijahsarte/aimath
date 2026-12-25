@@ -97,6 +97,20 @@ def _sample_peak(l, r, rate, depth):
             best = max(best, corrected, key=value)
             vertex_cap = min(vertex_cap, max(value(probe), value(corrected))
                              + defect**2/(4*C*(v+2*p)))
+            # Halley from the right, including when p was clipped.
+            # Normalize the slope by C to preserve scale invariance.
+            z = defect/C
+            k = v+3*p
+            K = 4*k*k-3*z
+            assert K > 3*k*k
+            q = p-2*k*z/K
+            assert 0 < q < p
+            point = probe+h*q
+            tail = -h*slope(point)
+            assert K**2*tail == 9*C*z**3
+            best = max(best, point, key=value)
+            vertex_cap = min(vertex_cap, max(value(probe), value(point))
+                             + tail**2/(4*C*(v+2*q)))
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -309,7 +323,7 @@ if __name__ == "__main__":
             if tilt < 0:
                 assert hi >= lo >= 4+2*tilt/7 > 4+tilt
                 assert 0 < Q(2, 7)-sign*move < eps/70
-                assert hi-lo < eps**12
+                assert hi-lo < eps**36
                 j = sign*move
                 assert lo == j*(32+tilt-77*j+49*j*j)
             else:

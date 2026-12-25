@@ -2012,6 +2012,70 @@ the Schur determinant identity, the obstruction from two singular blocks
 and the example and peak evaluations. The matrix interpretation and
 exhaustive upper bound remain outside Lean.
 
+## Thick spiders with arbitrary substitutions
+
+Keep the clique of bodies, but join each foot to every body except its
+partner. For k >= 3 the same neighbour argument permits lower-chain
+children. For k = 2 exchange the feet to recover P4, and for k = 1
+take a disjoint union.
+
+Use separate indicators v for bodies and z for feet. Subtract
+vv' + vz' + zv' from B. This leaves independent legs with update
+matrix [[-1,-1],[-1,0]] on the child indicators. Using the preceding
+five coefficients with probes (v,z), a leg has state
+
+    (ac-bf-bc, bc, af-bf, bf, bf).
+
+Indeed an arbitrary symmetric update [[x,h],[h,y]] on these probes
+gives determinant d + xe + 2ht + yr + (xy-h^2)w. Apply this first to
+the unshifted child pair with the negative update above, then use
+the same disjoint merge as for thin spiders. Restore with (x,h,y)
+equal to (1,1,0). Differentiating along (1,1,1) gives the numerator.
+
+    D = d+e+2t-w,    N = e+r+2t-w.
+
+The restored body numerator is e, and its mixed pairing with all
+vertices is e+t-w. Thus Dw = Ne-(e+t-w)^2. To append a leg to a
+positive prefix, insert its foot first. It sees only the old bodies,
+giving minor F = Dc-ef. Then insert its body, which sees precisely
+the old vertices. The new determinant is
+
+    aF - b(Nc-wf).
+
+Both insertions couple through one indicator, so each Schur complement
+is a positive child minus a positive semidefinite term of rank at most
+one. Hence testing F and the final determinant for strict positivity
+suffices. The scan tests bF using the stored bc and bf, since b > 0.
+Spider.lean proves this equivalence, the block invariant, the restored
+pairing identity and the determinant recurrence without division.
+
+There is an absolute cutoff. Select one representative per child and
+put weight 3 on each body and -5 on each foot, zero elsewhere. The
+quadratic form is k(204-21(k-1)), strictly negative from k = 11 on.
+Thus the empty groups in the enumeration are forced by the template.
+
+For three singleton bodies with clique feet of sizes i,j,k, divide out
+5^(i+j+k-3) from the score. Each reduced leg uses (6,1,5+i,i) or
+its analogue. The normalized score expands to
+
+    90625 + 9875(i+j+k) + 840(ij+ik+jk) + 16ijk.
+
+Moving one vertex from j to i gains (j-i-1)(840+16k) whenever
+j >= i+2. By symmetry a maximizing triple at fixed total must be
+balanced (over all triples, even before testing positivity). At order
+23 this gives 6,7,7 and score 308646392822265625. The cutoff sign,
+expansion, strict improvement and value are checked in Lean.
+
+The thick scan through order 23 checks 29498677 multisets. Of these
+12718292 fail positivity. Every survivor passes the lower-chain tests,
+so adding thick spiders preserves the recursive maximum 505570220947265625.
+At order 23 the balanced example above attains the best thick score
+among all tested substitutions with at least three legs. For ten legs
+six of eighty multisets survive, but even their best score is negative
+(-22559269272246000). The scan therefore distinguishes a negative
+maximum from an empty group. As for thin spiders, enumeration and the
+direct determinant checks for group winners are Python evidence.
+
 ## Local checks
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Spider.lean

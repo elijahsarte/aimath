@@ -89,3 +89,75 @@ theorem peak_score :
   decide +kernel
 
 end Hadamard.Spider
+
+namespace Hadamard.Spider.Thick
+
+-- The probes now indicate bodies and feet separately.
+def block (a b c f : Int) : State :=
+  ⟨a*c-b*f-b*c, b*c, a*f-b*f, b*f, b*f⟩
+
+def D (p : State) := p.d+p.e+2*p.t-p.w
+def N (p : State) := p.e+p.r+2*p.t-p.w
+def footMinor (p : State) (c f : Int) := D p*c-p.e*f
+
+theorem block_valid (a b c f : Int) : defect (block a b c f) = 0 := by
+  simp only [defect, block]
+  grind
+
+theorem restored (p : State) (h : defect p = 0) :
+    D p*p.w = N p*p.e-(p.e+p.t-p.w)^2 := by
+  unfold defect at h
+  unfold D N
+  grind
+
+theorem foot_test (p : State) (a b c f : Int) (hb : 0 < b) :
+    D p*(block a b c f).e > p.e*(block a b c f).t ↔ 0 < footMinor p c f := by
+  have h : D p*(block a b c f).e-p.e*(block a b c f).t = b*footMinor p c f := by
+    simp only [block, footMinor]
+    grind
+  rw [gt_iff_lt, ← Int.sub_pos, h]
+  constructor
+  · intro hp
+    by_cases hpos : 0 < footMinor p c f
+    · exact hpos
+    have := Int.mul_le_mul_of_nonneg_left (Int.le_of_not_gt hpos) (Int.le_of_lt hb)
+    simp at this
+    omega
+  · exact Int.mul_pos hb
+
+theorem schur (p : State) (a b c f : Int) :
+    D (merge p (block a b c f)) =
+      a*footMinor p c f-b*(N p*c-p.w*f) := by
+  simp only [D, N, footMinor, merge, block]
+  grind
+
+-- One representative per child, with weights 3 on bodies and -5 on feet.
+theorem obstruction (k : Int) (hk : 11 ≤ k) :
+    k*(6*(3^2+(-5)^2)+(k-1)*(3^2+2*3*(-5))) < 0 := by
+  have h : (6*(3^2+(-5)^2)+(k-1)*(3^2+2*3*(-5))) < 0 := by omega
+  exact Int.mul_neg_of_pos_of_neg (by omega) h
+
+-- Divide out 5^(m-1) from each clique foot of size m.
+def reduced (m : Int) := block 6 1 (5+m) m
+
+def score (i j k : Int) :=
+  let p := merge (reduced i) (merge (reduced j) (reduced k))
+  4*D p-N p
+
+theorem expansion (i j k : Int) :
+    score i j k = 90625+9875*(i+j+k)+840*(i*j+i*k+j*k)+16*i*j*k := by
+  simp only [score, reduced, block, merge, D, N]
+  grind
+
+theorem balance (i j k : Int) (gap : i+2 ≤ j) (hk : 0 < k) :
+    score i j k < score (i+1) (j-1) k := by
+  have h : score (i+1) (j-1) k - score i j k = (j-i-1)*(840+16*k) := by
+    rw [expansion, expansion]
+    grind
+  rw [← Int.sub_pos, h]
+  exact Int.mul_pos (by omega) (by omega)
+
+theorem balanced_value : score 6 7 7 * 5^17 = 308646392822265625 := by
+  decide +kernel
+
+end Hadamard.Spider.Thick

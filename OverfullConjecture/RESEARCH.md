@@ -1391,3 +1391,43 @@ Running python star_rank_checks.py checked orders 2 through 513
 at ranks 1 through 10. Of 5,120 optima, 2,809 improve the upper
 bound obtained by rounding the parent density down. These results
 concern Ranked certificates, not the underlying graph colouring claim.
+
+## Minimum top-level load for every attainable clique target
+
+Keep the hypotheses of the spectrum theorem. For positive rank k,
+put r = 2^k, w = r+1 and write the target as q+1. For an attainable
+target set g = nr - qw > 0. The minimum possible cap is
+
+    d = ceil(w/g).
+
+Ranked.load_bound proves necessity for any robust system on a mask
+of size n. Child values sum to at least qd+1 by integrality. Summing
+the density inequalities and counting incidences gives
+
+    (qd+1)w <= ndr.
+
+Hence dg >= w. At n = 2r+1 and target n-1 the gap is exactly one.
+Ranked.frontier_load therefore forces d >= w even with arbitrary
+mixtures and repetitions. The cyclic construction meets this bound.
+
+For sufficiency on cliques, let B = qd+1. If n < w then g >= w
+since q <= n-2, so d = 1 and a single child of size q+2 works.
+Otherwise partition B into parts of size r and one positive remainder
+if needed. For each part v use a child on v+1 indices worth v by
+Ranked.clique. The total number of slots is
+
+    B + ceil(B/r) = ceil(Bw/r) <= nd.
+
+Read consecutive chunks of these lengths from the periodic sequence
+of all n indices. Each chunk has distinct entries since w <= n.
+Each index occurs at most d times, proving sufficiency. This general
+construction is a paper proof. For example at n = 8, k = 2, target
+7, the cap is 3. Four rows of size 5 and one of size 4 use 24 slots.
+
+The check_loads experiment in star_rank_checks.py independently
+optimizes child values by unbounded knapsack on the slot budget.
+The same periodic argument realizes any packing. Unused slots are
+allowed via zero-value unit fillers. Caps through w suffice by the
+cyclic spectrum construction. Orders 2 through 65 and ranks 1 through
+6 gave 11,308 minimum caps, including 4,689 mixed-width witnesses.
+These bounds concern the final aggregation only.

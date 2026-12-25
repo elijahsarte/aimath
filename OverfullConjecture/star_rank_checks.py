@@ -101,7 +101,47 @@ def check_spectrum(limit=513, depth=10):
           f"{gaps} strictly below the density bound")
 
 
+def check_loads(limit=65, depth=6):
+    """Compare minimum caps with unbounded packing of all child sizes."""
+    previous = [2 * n // 3 for n in range(limit + 1)]
+    cases = mixed = 0
+    for k in range(1, depth + 1):
+        current = [0, 0]
+        r = 1 << k
+        for n in range(2, limit + 1):
+            # Weight is support size. Consecutive cyclic chunks realize
+            # any list of weights <= n with perfectly balanced loads.
+            best = [0]
+            for budget in range(1, n * (r + 1) + 1):
+                best.append(max(best[budget - t] + previous[t]
+                                for t in range(1, min(budget, n) + 1)))
+            current.append(max((best[n*d] + d - 1) // d for d in range(1, r + 2)))
+            for q in range(current[n]):
+                gap = n*r - q*(r + 1)
+                d = (r + gap) // gap
+                assert d == next(c for c in range(1, r + 2) if best[n*c] > q*c)
+                total = q*d + 1
+                full, tail = divmod(total, min(n - 1, r))
+                widths = [min(n, r + 1)] * full
+                if tail:
+                    widths.append(tail + 1)
+                loads = Counter()
+                start = 0
+                for width in widths:
+                    row = {(start + j) % n for j in range(width)}
+                    assert len(row) == width and previous[width] == width - 1
+                    loads.update(row)
+                    start += width
+                assert max(loads.values()) == d
+                assert sum(previous[t] for t in widths) == total
+                mixed += len(set(widths)) > 1
+                cases += 1
+        previous = current
+    print(f"Checked {cases} minimum caps including {mixed} mixed constructions")
+
+
 def run():
+    check_loads()
     check_spectrum()
     check_schedules()
     for n in range(2, 514):

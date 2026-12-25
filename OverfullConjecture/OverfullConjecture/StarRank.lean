@@ -15,12 +15,12 @@ private theorem rounded {r n q : Nat} (gap : q+2 ≤ n) (h : q * (r+1) < n*r) :
   omega
 
 omit [DecidableEq I] in
-private theorem strict_density (pool : List I) (a : I → Bool)
+private theorem load_density (pool : List I) (a : I → Bool)
     (rows : List ((I → Bool) × Nat)) (r d q : Nat)
     (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
     (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
     (large : q*d < (rows.map Prod.snd).sum) :
-    q*(r+1) < (pool.filter a).length*r := by
+    (q*d+1)*(r+1) ≤ (pool.filter a).length*r*d := by
   have lo : (rows.map Prod.snd).sum*(r+1) ≤
       (rows.map fun x => (pool.filter x.1).length).sum*r := by
     clear cap large
@@ -38,13 +38,23 @@ private theorem strict_density (pool : List I) (a : I → Bool)
       rw [count_cons]
       have step := Nat.add_le_add (ih fun j hj => cap j (by simp [hj])) (cap i (by simp))
       cases h : a i <;> simpa [h, Nat.succ_mul] using step
+  have h := Nat.le_trans lo (Nat.mul_le_mul_right r hi)
+  rw [Nat.mul_right_comm _ d r] at h
+  exact Nat.le_trans (Nat.mul_le_mul_right (r+1) large) h
+
+omit [DecidableEq I] in
+private theorem strict_density (pool : List I) (a : I → Bool)
+    (rows : List ((I → Bool) × Nat)) (r d q : Nat)
+    (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+    (large : q*d < (rows.map Prod.snd).sum) :
+    q*(r+1) < (pool.filter a).length*r := by
+  have h := load_density pool a rows r d q child cap large
+  rw [Nat.succ_mul, Nat.mul_right_comm q] at h
   apply Nat.lt_of_not_ge
   intro bad
-  have h := Nat.le_trans lo (Nat.le_trans (Nat.mul_le_mul_right r hi)
-    (show (pool.filter a).length*d*r ≤ q*d*(r+1) by
-      rw [Nat.mul_right_comm, Nat.mul_right_comm q]
-      exact Nat.mul_le_mul_right d bad))
-  exact Nat.not_le_of_gt (Nat.mul_lt_mul_of_pos_right large (Nat.succ_pos r)) h
+  have := Nat.mul_le_mul_right d bad
+  omega
 
 omit [DecidableEq I] in
 private theorem lift_density (pool : List I) (a : I → Bool)
@@ -160,6 +170,33 @@ theorem Ranked.threshold {pool : List I} {ms : List (List I)} {k b : Nat}
   rw [List.filter_eq_self.mpr (by simp), Nat.mul_succ] at h
   have u := Nat.mul_le_mul_right (2^(k+1)) tight
   rw [Nat.succ_mul] at u
+  omega
+
+/-- Integral surplus forces a load bound even for mixed child sizes. -/
+theorem Ranked.load_bound {pool : List I} {ms : List (List I)} {k d q : Nat}
+    {a : I → Bool} {rows : List ((I → Bool) × Nat)}
+    (rob : Robust pool ms)
+    (children : ∀ x ∈ rows, Ranked pool ms k x.1 x.2)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+    (large : q*d < (rows.map Prod.snd).sum) :
+    (q*d+1)*(2^(k+1)+1) ≤ (pool.filter a).length*2^(k+1)*d :=
+  load_density pool a rows _ d q (fun x hx => ((children x hx).bound rob).2) cap large
+
+/-- At the largest tight clique order the full cyclic load is unavoidable. -/
+theorem Ranked.frontier_load {pool : List I} {ms : List (List I)} {k d q : Nat}
+    {a : I → Bool} {rows : List ((I → Bool) × Nat)}
+    (rob : Robust pool ms)
+    (children : ∀ x ∈ rows, Ranked pool ms k x.1 x.2)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+    (large : q*d < (rows.map Prod.snd).sum)
+    (size : (pool.filter a).length = 2*2^(k+1)+1)
+    (tight : q+2 = (pool.filter a).length) :
+    2^(k+1)+1 ≤ d := by
+  have h := Ranked.load_bound rob children cap large
+  have eq : (pool.filter a).length*2^(k+1) = q*(2^(k+1)+1)+1 := by
+    rw [← tight, Nat.add_mul, Nat.mul_succ q]
+    omega
+  rw [eq, Nat.succ_mul, Nat.mul_right_comm q, Nat.succ_mul] at h
   omega
 
 /-- The last aggregation must strictly beat the previous density times q. -/

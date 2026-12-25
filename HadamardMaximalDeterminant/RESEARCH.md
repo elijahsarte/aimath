@@ -375,6 +375,53 @@ inputs. Within-block permutations preserve G, so one representative per
 input suffices. Restoring the original sign convention and sorting the
 two equal tail blocks recovers exactly the thirteen profiles.
 
+## Three or more cliques sharing a hub
+
+Take K to be the adjacency matrix of cliques meeting only at one
+common vertex, together with arbitrary disjoint cliques. Let p list
+the petal sizes excluding the hub, and t the disjoint sizes. Both are
+partitions, with |p| + |t| = 22 by weight and at least three petals.
+
+Write B = (G+J)/4. For the nonhub blocks 5I+J of p, let A be their
+product determinant and b/A the sum of all entries of their inverse.
+Define C,d analogously for t. A block of size j contributes determinant
+(5+j)5^(j-1) and inverse sum j/(5+j). Eliminating the petals leaves
+hub pivot H/A where H = 6A-b. The inverse sum on the hub component is
+
+    b/A + (1-b/A)^2 A/H = (A+4b)/H.
+
+Thus det(G)/4^22 = (4H-A-4b)C-Hd by the determinant lemma.
+Of 38,243 partition pairs, 6,034 beat the squared threshold and 25
+give squares. For each square windmill.py checks the full determinant
+and tests each accepted profile and one rejected profile by bordering.
+
+Normalize the hub sign to +1. Temporarily use rational weights 1/(5+j).
+Let P,T be weighted size sums on p,t, v,u the weighted column block
+sums on p and on both lists respectively, and q the weighted sum of
+squared block sums. Put h=6-P, r=1-P, w=1-v and D=h(4-P-T)-r^2.
+For column z, block elimination gives
+
+    z' B^-1 z = (22-q)/5 + w^2/h,
+    one' B^-1 z = u + rw/h,    4 - one' B^-1 one = D/h.
+
+Substitute in z' G^-1 z = 1 to obtain
+
+    D [h(q-2) - 5w^2] = 5(hu+rw)^2.
+
+The script scales each linear quantity by the common denominator
+and D by its square. Equal blocks can be sorted separately on each
+side since all tested moments are invariant under these permutations.
+
+Only p=t=(5,5,1) passes individual moment ranges, with twelve profiles.
+Write (a,b,e) and (c,d,f) for the two triples of sums. Scaling by 30
+gives h=145, r=-5 and D=7225. Windmill.lean proves from this scalar
+equation that (1+e)(c+d) >= 0. For e=-1 this is immediate. For e=1
+the kernel excludes all negative c+d without sorting. Yet the hub and
+the singleton petal each have inner product -1 with each of the ten
+rows in the two disjoint size-five blocks. The required total is -20.
+Lean proves the contradiction given these moments. The matrix reduction
+and the preceding enumeration remain outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -385,6 +432,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/PathColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/OverlapColumns.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Windmill.lean
+    python -B tests/windmill.py
     python -B tests/overlap.py
     python -B tests/cliques.py
     python -B tests/spectral_budget.py

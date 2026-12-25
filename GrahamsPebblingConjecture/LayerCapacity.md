@@ -2299,3 +2299,45 @@ For (13,1,5), m = 2 and demands (12,26), the four caps are 12, 6,
 3 and 3. Zeroing widths 1 and 5 gives 15 pairs and loss 30 at cap 3.
 The check script tests feasible corners and minimal excluded points
 against the exact dynamic program, including the sent-axis endpoint.
+
+### Donors sharing a matching-edge budget
+
+Consider two alternative plays on the same stocks. Route locally in
+each donor and send pairs from its target across the matching edge,
+or sweep all donor piles across their matching edges. Bound the first
+play by K total arrivals and ask which lower bounds on total sent
+pairs and total loss in the second play can hold simultaneously.
+The donors may have different widths and positive source sizes.
+
+For a donor allowed r matching arrivals, the local cap is 2r+1.
+At zero count j the canonical sweep point is
+
+    (P, P + D_j),    P = 2^(j+1) - 1 + 2^(j+1) r.
+
+Fix the zero counts in all donors. Choose a donor with largest j.
+Giving it all K units and giving every other donor zero increases
+each total weakly, since the increment in either coordinate is
+bounded above by K times the largest slope. Each new point is
+attainable by the single-donor construction. This changes the stocks
+and proves a statement about the feasible region across positions.
+It does not transfer local deliveries between fixed positions.
+
+Lean proves the two-donor equivalence in pooled_budget_iff, with
+donor_iff reducing each term to the sorted scan. For arbitrary finite
+pools, pooled_trade_checks.py implements the argument above. Maintain
+frontiers Z and F for budgets zero and K. With new donor frontiers
+B and A at those budgets, update F by taking the maximal points of
+(F+B) union (Z+A), then update Z from Z+B. Here addition takes all
+pairwise sums. Pruning is valid since addition preserves dominance.
+The number of updates is independent of K, though the frontier sizes
+and integer arithmetic costs can vary.
+
+For donors ((1,9),1) and ((13,2),3) at K = 2 the frontier is
+(30,34) and (26,43). Both points allocate two arrivals to one donor
+with two empty rows. The other donor either empties both rows or
+keeps the width-13 row full of ones. Thus requiring 27 sent pairs
+reduces the loss cap from 43 to 34.
+
+Run python -B pooled_trade_checks.py to compare against a dynamic
+program that tries every budget split, both local output parities,
+and every target stock, retaining exact sent counts until the end.

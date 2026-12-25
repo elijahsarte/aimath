@@ -2399,3 +2399,84 @@ theorem delivery_budget_iff (ws : List Nat) (extra k sent loss : Nat) :
   simp only [sorted_trade_iff, requiredCap_iff]
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A donor can send at most k pairs across its target edge while
+meeting both lower bounds in the alternative sweep. -/
+def DonorBudget (ws : List Nat) (extra k p l : Nat) : Prop :=
+  ∃ (r : Rows) (xs : List Nat) (t : Nat), r.map List.length = ws ∧
+    xs.length = extra+1 ∧ (t + flow r (2*pairs xs))/2 ≤ k ∧
+    p ≤ pairs (t :: (r.flatten ++ xs)) ∧
+    l ≤ sweepLoss (t :: (r.flatten ++ xs))
+
+def paddingAt (ws : List Nat) (extra j : Nat) :=
+  ((ws.mergeSort (· ≤ ·)).drop j).sum + (extra+1)
+
+theorem donor_iff (ws : List Nat) (extra k p l : Nat) :
+    DonorBudget ws extra k p l ↔
+    ∃ j ≤ ws.length, p ≤ sentAt (2*k+1) j ∧
+      l ≤ sentAt (2*k+1) j + paddingAt ws extra j := by
+  have half : ∀ x : Nat, x/2 ≤ k ↔ x ≤ 2*k+1 := by intro x; omega
+  unfold DonorBudget
+  simp only [half]
+  rw [sorted_trade_iff]
+  simp only [paddingAt, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+/-- The increment in both sweep coordinates has the same slope. -/
+theorem sent_affine (k j : Nat) :
+    sentAt (2*k+1) j = sentAt 1 j + (2^j*2)*k := by
+  unfold sentAt
+  have h : 0 < 2^j := Nat.pow_pos (by decide)
+  rw [show 2*k+1+1 = 2+2*k by omega, Nat.mul_add, ← Nat.mul_assoc]
+  omega
+
+def JointBudget (a b : List Nat) (m n k p l : Nat) : Prop :=
+  ∃ x y u v, DonorBudget a m k x u ∧ DonorBudget b n 0 y v ∧
+    p ≤ x+y ∧ l ≤ u+v
+
+/-- Even with different layer profiles and source sizes, one of the
+two donors can absorb the entire matching budget. -/
+theorem concentrate_donors {a b : List Nat} {m n s t x y u v k : Nat}
+    (ha : DonorBudget a m s x u) (hb : DonorBudget b n t y v)
+    (budget : s+t ≤ k) :
+    JointBudget a b m n k (x+y) (u+v) ∨ JointBudget b a n m k (x+y) (u+v) := by
+  obtain ⟨i,hi,hx,hu⟩ := (donor_iff ..).mp ha
+  obtain ⟨j,hj,hy,hv⟩ := (donor_iff ..).mp hb
+  have point (ws : List Nat) (e r d : Nat) (h : d ≤ ws.length) :
+      DonorBudget ws e r (sentAt (2*r+1) d)
+        (sentAt (2*r+1) d + paddingAt ws e d) :=
+    (donor_iff ..).mpr ⟨d,h,Nat.le_refl _,Nat.le_refl _⟩
+  rcases Nat.le_total (2^j*2) (2^i*2) with h | h
+  · have w := Nat.mul_le_mul_right t h
+    have z := Nat.mul_le_mul_left (2^i*2) budget
+    rw [Nat.mul_add] at z
+    refine .inl ⟨_,_,_,_,point a m k i hi,point b n 0 j hj,?_⟩
+    simp only [sent_affine, Nat.mul_zero, Nat.zero_add] at *
+    omega
+  · have w := Nat.mul_le_mul_right s h
+    have z := Nat.mul_le_mul_left (2^j*2) budget
+    rw [Nat.mul_add] at z
+    refine .inr ⟨_,_,_,_,point b n k j hj,point a m 0 i hi,?_⟩
+    simp only [sent_affine, Nat.mul_zero, Nat.zero_add] at *
+    omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+theorem pooled_budget_iff (a b : List Nat) (m n k p l : Nat) :
+    (∃ s t x y u v, s+t ≤ k ∧ DonorBudget a m s x u ∧
+      DonorBudget b n t y v ∧ p ≤ x+y ∧ l ≤ u+v) ↔
+    JointBudget a b m n k p l ∨ JointBudget b a n m k p l := by
+  constructor
+  · rintro ⟨s,t,x,y,u,v,h,ha,hb,hp,hl⟩
+    rcases concentrate_donors ha hb h with
+      ⟨i,j,r,w,f,g,c,d⟩ | ⟨i,j,r,w,f,g,c,d⟩
+    · exact .inl ⟨i,j,r,w,f,g,Nat.le_trans hp c,Nat.le_trans hl d⟩
+    · exact .inr ⟨i,j,r,w,f,g,Nat.le_trans hp c,Nat.le_trans hl d⟩
+  · rintro (⟨x,y,u,v,f,g,c,d⟩ | ⟨x,y,u,v,f,g,c,d⟩)
+    · exact ⟨k,0,x,y,u,v,by omega,f,g,c,d⟩
+    · exact ⟨0,k,y,x,v,u,by omega,g,f,by omega,by omega⟩
+
+end Pebbling.Layer

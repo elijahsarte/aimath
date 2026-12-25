@@ -35,11 +35,11 @@ def forward_moves(rows):
                 yield (level, i), (level + 1, j)
 
 
-def oracle(widths, reverse=False, cliques=False):
+def oracle(widths, reverse=False, cliques=False, source_width=1):
     # A source with 2b pebbles realizes b freely assignable arrivals.
     rows = []
     start = 0
-    for size in (1, *widths, 1):
+    for size in (source_width, *widths, 1):
         rows.append(range(start, start + size))
         start += size
     edges = [(i, j) for left, right in zip(rows, rows[1:])
@@ -84,6 +84,20 @@ def check():
     print(f"{cases} source and stock combinations passed")
 
 
+def check_witness(rows, optimum):
+    moves = 0
+    replay = [row.copy() for row in rows]
+    for (a, i), (b, j) in forward_moves(rows):
+        assert b == a + 1 and replay[a][i] >= 2
+        replay[a][i] -= 2
+        replay[b][j] += 1
+        assert replay == rows
+        assert rows[-1][0] + capacity(rows[:-1], 0) == optimum
+        moves += 1
+    assert rows[-1] == [optimum]
+    return moves
+
+
 def check_cliques():
     cases = 0
     for widths in [(), (3,), (2, 2), (1, 2, 1), (2, 1, 2)]:
@@ -97,15 +111,28 @@ def check_cliques():
             assert best(state) == optimum, (widths, state)
             assert required(layers, optimum - target) <= source // 2
             assert required(layers, optimum + 1 - target) > source // 2
-            replay = [row.copy() for row in rows]
-            for (a, i), (b, j) in forward_moves(rows):
-                assert b == a + 1 and replay[a][i] >= 2
-                replay[a][i] -= 2
-                replay[b][j] += 1
-            assert replay == rows and replay[-1] == [optimum], (widths, state)
+            check_witness(rows, optimum)
             cases += 1
         best.cache_clear()
     print(f"{cases} clique configurations and forward witnesses passed")
+
+
+def check_multiple_sources():
+    cases = moves = 0
+    for sizes in [(3, 1), (2, 3, 1), (3, 1, 1, 1), (2, 2, 1, 1)]:
+        best = oracle(sizes[1:-1], reverse=True, cliques=True, source_width=sizes[0])
+        for state in product(range(4), repeat=sum(sizes)):
+            it = iter(state)
+            rows = [[next(it) for _ in range(w)] for w in sizes]
+            optimum = best(state)
+            budget = sum(x // 2 for x in rows[0])
+            demand = optimum - state[-1]
+            assert required(rows[1:-1], demand) <= budget
+            assert required(rows[1:-1], demand + 1) > budget
+            moves += check_witness(rows, optimum)
+            cases += 1
+        best.cache_clear()
+    print(f"{cases} multi-source configurations and {moves} individual moves passed")
 
 
 def rooted_number(widths, quota):
@@ -157,4 +184,5 @@ def check_extremal():
 if __name__ == "__main__":
     check()
     check_cliques()
+    check_multiple_sources()
     check_extremal()

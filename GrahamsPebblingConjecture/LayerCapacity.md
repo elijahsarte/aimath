@@ -24,9 +24,35 @@ is what allows each upstream output to be assigned independently.
 The Lean theorem Pebbling.Layer.exact_threshold proves the equivalence
 for the abstract forward allocation relation. The theorem forward_dominates
 connects arbitrary finite Move sequences to this allocation relation.
-Lean leaves the conversion of allocations into individual moves open.
-On a complete interface, enumerate the emitted pairs and assign them
-in order to the requested destinations, discarding unused budget.
+The converse now holds for individual moves. For any first row X,
+intermediate rows L (each nonempty), target stock t and goal g,
+play_threshold proves
+
+    some Play finishes with at least g iff required(L, max(g-t, 0)) ≤ P(X).
+
+The first row can have several piles. Pool only their pairs. Two
+singles at separate vertices supply no arrivals, even in a clique.
+
+### Turning a budget into moves
+
+The key invariant in realize is that an upstream row contains at
+least b pairs and the remaining allocation promises n deliveries
+on budget b. With positive b, take_pair removes two from one origin.
+In the next row, fix_arrival searches the Emit proof for a pile
+assigned a positive arrival count a. Increasing its stock by one
+and decreasing a by one preserves the local payment inequality.
+There is one subtle case. Emit.nil permits unused budget, so the
+search may reach the last pile with no assigned arrivals anywhere.
+Put the spare pebble there and decrease the unused budget instead.
+Nonemptiness is needed precisely to have such a destination.
+
+These two changes form a single Move.forward. At budget zero the
+receiving row already contains enough pairs for its promised output
+by upper. Freeze the previous row and recurse on the shorter chain.
+The final interface pays directly into the singleton target. Thus
+every Through witness admits a play ending with exactly t+n, even
+when some available pairs go unused. The threshold uses “at least”
+because its allocation witness can exceed the requested goal.
 
 ## Why backward and within-layer moves cannot help
 
@@ -69,6 +95,13 @@ The second suite checks 25,616 configurations with complete internal
 cliques, including odd source stocks and occupied targets. It replays
 each greedy forward witness and checks the inverse at the optimum
 and one above it.
+
+The multi-source suite checks 12,544 configurations on four shapes,
+including a direct interface. Both witness suites check after each
+move that the target stock plus remaining forward capacity equals
+the unrestricted optimum. This tests the destination choices as well
+as the final count. For example, with rows [2,2], [1,1], [0], sending
+both arrivals to the same pile loses one delivery.
 
 ## Application to Cartesian products
 
@@ -114,7 +147,8 @@ row. When the first branch wins, growth forces w ≥ 2(k+1), so a row
 of singles transmits all k arrivals.
 
 quota_guarantee uses growth again to include initial target stock and
-produces a Through allocation. quota_obstruction rules out every Play
+produces a Through allocation. quota_play realizes it by individual moves.
+quota_obstruction rules out every Play
 above k for a matching witness. These results formalize the recurrence.
 For the displayed closed form, expand the recurrence with k=q-1.
 Each first branch contributes its width and each second branch doubles

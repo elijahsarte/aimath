@@ -344,3 +344,101 @@ theorem quota_obstruction (ws : List Nat) (k : Nat) :
   exact f ▸ (flow_threshold r s u).mpr b
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A positive pair count supplies a legal origin. -/
+private theorem take_pair (xs : List Nat) (h : 0 < pairs xs) :
+    ∃ ys, AddPile 2 ys xs ∧ pairs xs = pairs ys + 1 := by
+  induction xs with
+  | nil => simp [pairs] at h
+  | cons x xs ih =>
+    simp only [pairs] at h
+    by_cases hx : 2 ≤ x
+    · refine ⟨(x - 2) :: xs, ?_, by simp only [pairs]; omega⟩
+      simpa [Nat.sub_add_cancel hx] using AddPile.here (d := 2) (x - 2) xs
+    · obtain ⟨ys,p,e⟩ := ih (by omega)
+      exact ⟨x :: ys, .there x p, by simp only [pairs]; omega⟩
+
+/-- Fix one destination without losing the promised output. -/
+private theorem fix_arrival {xs b k} (h : Emit xs b k) (ne : xs ≠ []) (pos : 0 < b) :
+    ∃ ys, AddPile 1 xs ys ∧ Emit ys (b - 1) k := by
+  induction h with
+  | nil => contradiction
+  | @cons xs b k x a t paid rest ih =>
+    by_cases ha : 0 < a
+    · refine ⟨(x+1) :: xs, .here x xs, ?_⟩
+      rw [show a + b - 1 = a - 1 + b by omega]
+      exact .cons _ _ _ (by omega) rest
+    · have zero : a = 0 := by omega
+      subst a
+      simp only [Nat.zero_add] at *
+      by_cases empty : xs = []
+      · subst xs
+        cases rest
+        exact ⟨[x+1], .here x [], by simpa using Emit.cons (x+1) 0 t (by omega) (Emit.nil (b-1))⟩
+      obtain ⟨ys,p,e⟩ := ih empty (by omega)
+      exact ⟨x :: ys, .there x p, by simpa using Emit.cons x 0 t paid e⟩
+
+private theorem Play.prefix {r s} (h : Play r s) (x) : Play (x :: r) (x :: s) := by
+  induction h with
+  | stop => exact .stop _
+  | step m _ ih => exact .step (.later _ m) ih
+
+/-- Execute an allocation with any upstream row that can pay for it. -/
+theorem realize {layers b n} (h : Through layers b n) (valid : [] ∉ layers)
+    (xs : List Nat) (pay : b ≤ pairs xs) (t : Nat) :
+    ∃ finalRows, Play (xs :: (layers ++ [[t]])) (finalRows ++ [[t+n]]) := by
+  induction h generalizing xs t with
+  | done b =>
+    induction b generalizing xs t with
+    | zero => exact ⟨[xs], .stop _⟩
+    | succ b ih =>
+      obtain ⟨ys,p,e⟩ := take_pair xs (by omega)
+      obtain ⟨r,h⟩ := ih ys (by omega) (t+1)
+      rw [show t + (b+1) = t+1+b by omega]
+      exact ⟨r, .step (.forward [] p (.here t [])) h⟩
+  | @step row layers b k n first tail ih =>
+    simp only [List.mem_cons, not_or] at valid
+    have ne := Ne.symm valid.1
+    have rest := ih valid.2
+    clear ih valid
+    induction b generalizing xs row with
+    | zero =>
+      have bound := upper first
+      simp [capacity] at bound
+      obtain ⟨r,h⟩ := rest row bound t
+      exact ⟨xs :: r, h.prefix xs⟩
+    | succ b loop =>
+      obtain ⟨ys,p,e⟩ := take_pair xs (by omega)
+      obtain ⟨z,q,f⟩ := fix_arrival first ne (by omega)
+      have nz : z ≠ [] := by cases q <;> simp
+      obtain ⟨r,h⟩ := loop f ys (by omega) nz
+      exact ⟨r, .step (.forward _ p q) h⟩
+
+/-- Exact reachability threshold, including a multi-vertex first row. -/
+theorem play_threshold (layers : Rows) (valid : [] ∉ layers)
+    (xs : List Nat) (t goal : Nat) :
+    (∃ r u, Play (xs :: (layers ++ [[t]])) (r ++ [[u]]) ∧ goal ≤ u) ↔
+      required layers (goal - t) ≤ pairs xs := by
+  rw [← potential_threshold]
+  constructor
+  · rintro ⟨r,u,h,hu⟩
+    have b := necessary (layers := xs :: layers) (b := 0) h
+    rw [required, ← inverse, ← potential_threshold] at b
+    simp [capacity] at b
+    omega
+  · rw [potential_threshold, ← exact_threshold layers valid]
+    rintro ⟨n,h,enough⟩
+    obtain ⟨r,p⟩ := realize h valid xs (Nat.le_refl _) t
+    exact ⟨r,t+n,p,by omega⟩
+
+/-- The upper half matching quota_obstruction, now for actual moves. -/
+theorem quota_play {r : Rows} (valid : [] ∉ r) (source target k : Nat)
+    (large : extremal (r.map List.length) k < stock r source + target) :
+    ∃ rows u, Play ([source] :: (r.reverse ++ [[target]])) (rows ++ [[u]]) ∧ k < u := by
+  obtain ⟨n,h,enough⟩ := quota_guarantee valid source target k large
+  obtain ⟨rows,p⟩ := realize h (by simpa using valid) [source] (by simp [pairs]) target
+  exact ⟨rows,target+n,p,enough⟩
+
+end Pebbling.Layer

@@ -2331,6 +2331,45 @@ from full determinants, retaining the negative second sample for ten
 legs. It checks the affine comparisons and tests the ranking through
 order 500, reevaluating each positive winner by the insertion recurrence.
 
+## Exact gap to the second thick multiset
+
+In the same singleton-body, clique-foot family, for every n >= 8 write
+
+    n-5 = 3x + r,   0 <= r <= 2,   y = x+r.
+
+The unique second multiset is (x,y,x+2). Its score falls short of
+the maximum by exactly (840+16y) 5^(n-6). At order 23 the second
+feet are (6,6,8) with score 307932281494140625. Orders 6 and 7
+have only one multiset each.
+
+For sorted triples, spread at most one characterizes the winner.
+Among the others, spread two determines the triple uniquely by the
+displayed division. Lean spread_two proves strict improvement down
+to this spread by recursion. For spread at least four, balance the
+extremes once and sort. This also works at spread three with a
+repeated endpoint. At spread three with an interior middle entry,
+balance the adjacent pair differing by two, leaving the third entry
+fixed. This avoids landing on the winner. Finally the spread-two
+triple balances to (x+1,x+1,y) with the stated gain (second_gap
+and runner_up). Feasibility follows by splitting the positive
+three-leg ray (1,1,n-5) into the target triple, first filling x
+and then y from the largest entry. Each transfer stops before or
+at equality of the moving pair, so the earlier interval test applies.
+
+To exclude all higher leg counts it suffices by strict ordering to
+beat the four-leg optimum with some unbalanced triple. For four feet
+(1,1,1+u,1+v) compare (1,2+u,2+v). In units of 5^(n-8) the gain is
+
+    157584 + 44919(u+v) + 14904uv.
+
+The triple is unbalanced whenever u+v > 0. Use (1,1,3) at order
+8 and (1,3,4) against the exceptional four-leg optimum at order 11.
+Lean checks these comparisons in unbalanced_over_four, second_at_eight
+and second_over_exception. The global deduction uses the preceding
+classification and matrix feasibility arguments. The Python audit
+checks both strict gaps around second place through order 32 and
+reevaluates the second score against the four-leg bound through 500.
+
 ## Local checks
 
     python -B tests/thick_exchange.py

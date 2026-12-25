@@ -366,4 +366,90 @@ theorem fewer_legs (k : Nat) (m : Int) (hk : 4 ≤ k) (hu : k ≤ 9) (hm : 1 ≤
   change 0 < margin k m
   omega
 
+-- Every unbalanced sorted triple is dominated by one of spread two.
+theorem spread_two (a b c : Int) (ha : 1 ≤ a) (hab : a ≤ b) (hbc : b ≤ c)
+    (gap : a+2 ≤ c) :
+    ∃ x y : Int, 1 ≤ x ∧ x ≤ y ∧ y ≤ x+2 ∧ x+y+(x+2) = a+b+c ∧
+      score a b c ≤ score x y (x+2) ∧
+      (score a b c = score x y (x+2) → a = x ∧ b = y ∧ c = x+2) := by
+  by_cases h : c = a+2
+  · subst c
+    exact ⟨a,b,ha,hab,hbc,rfl,Int.le_refl _,fun _ => ⟨rfl,rfl,rfl⟩⟩
+  have step : ∃ i j k : Int, 1 ≤ i ∧ i ≤ j ∧ j ≤ k ∧ i+2 ≤ k ∧
+      k-i < c-a ∧ i+j+k = a+b+c ∧ score a b c < score i j k := by
+    have e := balance a c b gap (by omega)
+    by_cases l : a = b
+    · refine ⟨b,a+1,c-1,by omega,by omega,by omega,by omega,by omega,by omega,?_⟩
+      simp only [expansion] at e ⊢
+      grind
+    by_cases r : b = c
+    · refine ⟨a+1,c-1,b,by omega,by omega,by omega,by omega,by omega,by omega,?_⟩
+      simp only [expansion] at e ⊢
+      grind
+    by_cases wide : a+4 ≤ c
+    · refine ⟨a+1,b,c-1,by omega,by omega,by omega,by omega,by omega,by omega,?_⟩
+      simp only [expansion] at e ⊢
+      grind
+    by_cases m : a+2 ≤ b
+    · exact ⟨a+1,b-1,c,by omega,by omega,by omega,by omega,by omega,by omega,
+        balance a b c m (by omega)⟩
+    have f := balance b c a (by omega) ha
+    refine ⟨a,b+1,c-1,by omega,by omega,by omega,by omega,by omega,by omega,?_⟩
+    simp only [expansion] at f ⊢
+    grind
+  obtain ⟨i,j,k,hi,hij,hjk,hg,_,hs,ht⟩ := step
+  obtain ⟨x,y,hx,hy,hz,hn,hu,_⟩ := spread_two i j k hi hij hjk hg
+  exact ⟨x,y,hx,hy,hz,by omega,by omega,by omega⟩
+termination_by (c-a).toNat
+decreasing_by omega
+
+-- The sum determines the middle entry and hence the exact loss.
+theorem second_gap (x y : Int) (hx : 1 ≤ x) (hl : x ≤ y) (hu : y ≤ x+2) :
+    score (x+1) (x+1) y - score x y (x+2) = 840+16*y ∧
+    0 < score x y (x+2) := by
+  constructor
+  · simp only [expansion]
+    grind
+  rw [expansion]
+  have hy : 0 ≤ y := by omega
+  have hp : 0 ≤ x := by omega
+  have ht : 0 ≤ x+2 := by omega
+  have := Int.mul_nonneg hp hy
+  have := Int.mul_nonneg hp ht
+  have := Int.mul_nonneg hy ht
+  have := Int.mul_nonneg (Int.mul_nonneg hp hy) ht
+  rw [Int.mul_assoc 16, Int.mul_assoc 16]
+  omega
+
+theorem second_over_exception :
+    pairScore (context [1,2]) 2 2 < 25 * score 1 3 4 := by decide +kernel
+
+theorem runner_up (a b c x y : Int) (ha : 1 ≤ a) (hab : a ≤ b) (hbc : b ≤ c)
+    (gap : a+2 ≤ c) (hl : x ≤ y) (hu : y ≤ x+2) (hs : a+b+c = x+y+(x+2)) :
+    score a b c + (840+16*y) ≤ score (x+1) (x+1) y ∧
+    (score a b c + (840+16*y) = score (x+1) (x+1) y ↔
+      a = x ∧ b = y ∧ c = x+2) := by
+  obtain ⟨u,v,hp,hq,hr,hn,he,heq⟩ := spread_two a b c ha hab hbc gap
+  have eu : u = x := by omega
+  have ev : v = y := by omega
+  subst u v
+  have e := (second_gap x y hp hl hu).1
+  refine ⟨by omega, fun h => heq (by omega), ?_⟩
+  rintro ⟨rfl,rfl,rfl⟩
+  omega
+
+-- Keep a singleton to ensure the witness misses the balanced maximum.
+theorem unbalanced_over_four (x y : Int) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    pairScore (context [1,1]) (1+x) (1+y) < 25 * score 1 (2+x) (2+y) := by
+  have e : 25 * score 1 (2+x) (2+y) - pairScore (context [1,1]) (1+x) (1+y) =
+      157584+44919*(x+y)+14904*(x*y) := by
+    rw [four_value, expansion]
+    grind
+  rw [← Int.sub_pos, e]
+  have := Int.mul_nonneg hx hy
+  omega
+
+theorem second_at_eight :
+    pairScore (context [1,1]) 1 1 < 25 * score 1 1 3 := by decide +kernel
+
 end Hadamard.Spider.Thick

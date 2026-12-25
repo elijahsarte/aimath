@@ -76,12 +76,24 @@ def partitions(total, k, lo=1):
             yield (m,)+rest
 
 
+def runner_up(n):
+    """Second distinct multiset across all leg counts, for n >= 8."""
+    assert n >= 8
+    x, offset = divmod(n-5, 3)
+    y = x+offset
+    _, best = optimum(n, 3)
+    return (x, y, x+2), best-(840+16*y)*5**(n-6)
+
+
 def verify_ranking():
     for k in range(4, 10):
         a, b = ray_coefficients(k)
         c, d = ray_coefficients(k+1)
         assert 25*(a+2*b) > c and 25*b > d
     for n in range(6, 501):
+        if n >= 8:
+            second, value = runner_up(n)
+            assert evaluate(second) == value > optimum(n, 4)[1]
         previous = None
         for k in range(3, min(10, n//2)+1):
             feet, value = optimum(n, k)
@@ -97,6 +109,7 @@ def verify():
     checked = 0
     last = {}
     for n in range(6, 101):
+        podium = []
         for k in range(3, min(10, n//2)+1):
             feet, best = optimum(n, k)
             assert best == max(evaluate(p) for p in candidates(n-k, k))
@@ -106,6 +119,7 @@ def verify():
                 brute = 0
                 for p in partitions(n-k, k):
                     value = evaluate(p)
+                    podium.append((value, p))
                     if value and value == best:
                         assert p == feet, (n, k, p, feet)
                     brute = max(brute, value)
@@ -118,6 +132,11 @@ def verify():
                 print(k, best, feet)
                 if k == 3:
                     assert best == 308646392822265625
+        if 8 <= n <= 32:
+            podium.sort(reverse=True)
+            second, value = runner_up(n)
+            assert podium[1] == (value, second)
+            assert podium[0][0] > value > podium[2][0]
     assert checked == 7839
     assert last == {3: 100, 4: 100, 5: 100, 6: 100, 7: 52, 8: 24, 9: 20, 10: 20}
     for k, n in last.items():

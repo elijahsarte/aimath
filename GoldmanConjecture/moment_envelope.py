@@ -201,6 +201,51 @@ def chain_envelopes(p, data, poles, next_pole):
     return tuple(gaps), tuple(sums)
 
 
+def chain_slice(p, data, poles, next_pole, *, gap=None, reciprocal=None):
+    """Fix exactly one chain observable and bound the other with witnesses."""
+    if (gap is None) == (reciprocal is None):
+        raise ValueError("fix exactly one observable")
+    data, poles = tuple(map(Q, data)), tuple(map(Q, poles))
+    h = Q(next_pole)
+    gaps, sums = chain_envelopes(p, data, poles, h)
+    fixed, free = (gaps, sums) if gap is not None else (sums, gaps)
+    value = Q(gap if gap is not None else reciprocal)
+    (low, anchor), (high, _) = fixed
+    if not low <= value <= high:
+        raise ValueError("infeasible slice")
+    if low == high:
+        return free
+    # At a marginal extremum the original distribution is unique.
+    if value in (low, high):
+        w = fixed[int(value == high)][1]
+        point = next(point for point in free if point[1] == w)
+        return point, point
+
+    d = len(data)
+    a, b, _ = moments(adjusted(anchor, poles))
+    scale = prod(n-h for n in poles)
+    if gap is not None:
+        fd = power(anchor, d) + (-1)**len(poles)*(h*a-b)*(value-low)
+        pair = power_witnesses(p, (*data, fd))
+        if scale < 0:
+            pair = reversed(pair)
+        return tuple((resolvent(adjusted(w, poles), h), w) for _, w in pair)
+
+    # A nonconstant tilted reciprocal guarantees scale != 0.
+    lifted = [resolvent(anchor, h) + (value-low)/scale]
+    for moment in data:
+        lifted.append(h*lifted[-1]-moment)
+    pair = power_witnesses(p, lifted)
+    if len(poles) % 2 == 0:
+        pair = reversed(pair)
+    result = []
+    for _, u in pair:
+        w = adjusted(u, (h,))
+        c = power(adjusted(w, poles), 2)
+        result.append(((a*c-b*b)/(a*(h*a-b)), w))
+    return tuple(result)
+
+
 def verify_chain(w, data, pair):
     p = len(w)
     d = len(data)
@@ -224,6 +269,64 @@ def verify_chain(w, data, pair):
         cancelled = (h, *poles[1:])
         _, flat = chain_envelopes(p, data, cancelled, h)
         assert flat[0][0] == flat[1][0] == sum(adjusted(w, poles[1:]))
+
+
+def verify_slices():
+    """Intersect the projected vertex hull with lines in both directions."""
+    count = 0
+    for p in range(2, 8):
+        source = tuple(Q(j, 3) for j in range(1, p+1))
+        h = Q(2*p*p+5, 2)
+        for d in range(2, p+1):
+            data = tuple(power(source, k) for k in range(d))
+            # Independent vertex enumeration by rational row reduction.
+            vertices = []
+            for support in combinations(range(p), d):
+                rows = [[Q((j+1)**(2*k)) for j in support]+[data[k]]
+                        for k in range(d)]
+                for i in range(d):
+                    pivot = [v/rows[i][i] for v in rows[i]]
+                    for k, row in enumerate(rows):
+                        if k != i:
+                            rows[k] = [v-row[i]*u for v, u in zip(row, pivot)]
+                    rows[i] = pivot
+                w = [Q(0)]*p
+                for j, row in zip(support, rows):
+                    w[j] = row[-1]
+                if min(w) >= 0:
+                    vertices.append(w)
+
+            for poles in {(n,)*(d-2) for n in (h-1, h, h+1)}:
+                def project(w):
+                    v = adjusted(w, poles)
+                    a, b, _ = moments(v)
+                    u, s, _ = moments(adjusted(v, (h,)))
+                    return b/a-s/u, resolvent(v, h)
+
+                points = list(map(project, vertices))
+                for axis, name in enumerate(("gap", "reciprocal")):
+                    coords = [(pt[axis], pt[1-axis]) for pt in points]
+                    lo, hi = min(coords)[0], max(coords)[0]
+                    for target in {lo, hi, (lo+hi)/2, project(source)[axis]}:
+                        cuts = [y for x, y in coords if x == target]
+                        cuts.extend(y+(v-y)*(target-x)/(u-x)
+                                    for x, y in coords for u, v in coords
+                                    if x < target < u)
+                        bounds = chain_slice(p, data, poles, h, **{name: target})
+                        assert tuple(y for y, _ in bounds) == (min(cuts), max(cuts))
+                        for y, w in bounds:
+                            assert min(w) >= 0
+                            assert tuple(power(w, k) for k in range(d)) == data
+                            assert project(w)[axis] == target
+                            assert project(w)[1-axis] == y
+                        count += 1
+                    for target in (lo-1, hi+1):
+                        try:
+                            chain_slice(p, data, poles, h, **{name: target})
+                        except ValueError:
+                            continue
+                        raise AssertionError("accepted infeasible slice")
+    print(f"{count} joint slices verified by vertex enumeration")
 
 
 def verify_powers():
@@ -358,3 +461,4 @@ def verify():
 if __name__ == "__main__":
     verify()
     verify_powers()
+    verify_slices()

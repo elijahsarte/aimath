@@ -308,3 +308,66 @@ positive-mass binary sweep with d >= 2. The tests compare the direct
 difference of means and reciprocal sums with both witnesses, check
 the two width formulas, and replace one adjustment by H to force
 cancellation whenever m > 0.
+
+## Exact joint range of the gap and tilted reciprocal
+
+Keep d = m+2, the prescribed moments, W and H as above. Write Y for
+the tilted reciprocal sum and K = W(H). Choose any feasible anchor
+w₀ and write Δ for the difference from it. The two transport laws give
+
+    F_d = F_d(w₀) + (-1)^m (HA-B) ΔG
+    Z   = Z(w₀) + ΔY/K                         (K ≠ 0).
+
+When K = 0 the joint set is just the full gap interval at Y = Y(w₀).
+Otherwise the following construction decides joint feasibility and
+gives the sharp bounds along both coordinate directions.
+
+* Fix G. Append the recovered F_d to the prescribed moments. The two
+  order d+1 witnesses bound Z by the exterior pole identity. Evaluate
+  Y on these witnesses, reversing their order when K < 0.
+* Fix Y. Put u_j = w_j/(H-x_j) and denote its moments by L_k. Compute
+
+      L_0 = Z,     L_(k+1) = H L_k - F_k     (0 ≤ k < d).
+
+  This gives a bijection onto the nonnegative measures with these
+  d+1 moments. Indeed multiplying back by H-x recovers every prescribed
+  moment and the required reciprocal sum. Now F_d = H L_d - L_(d+1).
+  The lower lifted witness maximizes G for even m and minimizes it
+  for odd m. The gap width is the width of L_(d+1) divided by HA-B.
+
+First check the fixed coordinate against its marginal interval. For
+a constant coordinate the other interval survives intact. For either
+endpoint of a nonconstant coordinate the unique marginal witness
+settles the slice. This also handles d = p without requesting p+1
+roots. In every case mixtures of the two answers attain the whole
+slice because A and B are fixed. The joint result concerns the relaxed
+weight problem, subject to the same analytic caveat as before.
+
+### Direct half-plane description
+
+For K ≠ 0 and p ≥ d+2, compute L_0 through L_(d+1) by the recurrence,
+including the recovered F_d in its last step. All entries are affine
+in (G,Y). For each set of d+1 distinct grid roots form its monic
+polynomial Q(x) = sum c_k x^k. For each sign s with s Q ≥ 0 on the
+grid impose
+
+    s sum c_k L_k ≥ 0.
+
+These inequalities suffice. The cone spanned by (1,x,...,x^(d+1))
+is full dimensional by Vandermonde. Each facet contains d+1 independent
+rays and its defining polynomial therefore has exactly those d+1
+roots. Hence the list includes all facet inequalities. Membership
+produces nonnegative lifted weights, which multiply back as above.
+For p = d+1 the original feasible set has dimension at most one and
+the diagonal segment from the marginal witnesses is already exact.
+
+Lean proves the recurrence, matching equivalence and determinant sign
+transfer in `lift_step`, `lift_matching` and `determinant_slice`.
+The cone argument and positive rescaling are on paper. Run
+`python moment_envelope.py` for the exact `chain_slice` checks.
+The independent test enumerates all d-column bases by row reduction
+for positive source weights j/3 through p = 7. Every vertex occurs
+because a dependent positive support allows a two-sided perturbation.
+Intersecting all projected vertex pairs with the requested line
+includes every boundary crossing. The test compares both extrema,
+checks the returned original weights, and rejects out-of-range inputs.

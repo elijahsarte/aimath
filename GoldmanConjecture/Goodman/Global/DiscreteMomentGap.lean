@@ -415,5 +415,59 @@ theorem inverse_transport (xs ys : List (R × R)) (ps : List R) (f g : R → R) 
     simp only [tilted, List.foldl_cons] at step ⊢
     grind
 
+/-- Recover ordinary moments from reciprocal weights on the support. -/
+theorem lift_step (xs : List (R × R)) (g : R → R) (H : R) (n : Nat)
+    (inv : ∀ z ∈ xs, (H-z.1)*g z.1 = 1) :
+    tower (fun _ => 1) n xs = H*tower g n xs - tower g (n+1) xs := by
+  rw [← tilt_step]
+  unfold tower
+  induction xs with
+  | nil => rfl
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at inv
+    have h : g x * (H-x) = 1 := by have := inv.1; grind
+    simp only [moment, ih inv.2, h]
+
+/-- One reciprocal constraint gives an extra matching lifted moment. -/
+theorem lift_matching (xs ys : List (R × R)) (g : R → R) (H : R) (d : Nat)
+    (ix : ∀ z ∈ xs, (H-z.1)*g z.1 = 1)
+    (iy : ∀ z ∈ ys, (H-z.1)*g z.1 = 1) :
+    (tower g 0 xs = tower g 0 ys ∧
+      ∀ k < d, tower (fun _ => 1) k xs = tower (fun _ => 1) k ys) ↔
+    ∀ k < d+1, tower g k xs = tower g k ys := by
+  constructor
+  · rintro ⟨base, agree⟩ k hk
+    induction k with
+    | zero => exact base
+    | succ k ih =>
+      have h := agree k (by omega)
+      rw [lift_step xs g H k ix, lift_step ys g H k iy, ih (by omega)] at h
+      grind
+  · intro agree
+    refine ⟨agree 0 (by omega), ?_⟩
+    intro k hk
+    rw [lift_step xs g H k ix, lift_step ys g H k iy,
+      agree k (by omega), agree (k+1) (by omega)]
+
+/-- On a fixed reciprocal slice the next lifted moment enters the
+adjusted determinant with reversed orientation. -/
+theorem determinant_slice (xs ys : List (R × R)) (ps : List R) (g : R → R) (H : R)
+    (ix : ∀ z ∈ xs, (H-z.1)*g z.1 = 1)
+    (iy : ∀ z ∈ ys, (H-z.1)*g z.1 = 1)
+    (base : tower g 0 xs = tower g 0 ys)
+    (agree : ∀ k < ps.length + 2, tower (fun _ => 1) k xs = tower (fun _ => 1) k ys) :
+    let t := tilted (fun _ => (1 : R)) ps
+    let d := 2 + ps.length
+    tower t 0 xs * tower t 2 xs - tower t 1 xs * tower t 1 xs -
+      (tower t 0 ys * tower t 2 ys - tower t 1 ys * tower t 1 ys) =
+    tower t 0 xs * (orientation ps * (tower g (d+1) ys - tower g (d+1) xs)) := by
+  dsimp only
+  have same := (lift_matching xs ys g H (ps.length+2) ix iy).mp
+    ⟨base, agree⟩ (2+ps.length) (by omega)
+  rw [determinant_transport xs ys ps (fun _ => 1) agree,
+    lift_step xs g H (2+ps.length) ix, lift_step ys g H (2+ps.length) iy, same]
+  grind
+
 end
 end Goodman.MomentGap

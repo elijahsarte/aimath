@@ -879,3 +879,42 @@ To check the composition from this directory in PowerShell, run
     lean -o CliqueProduct.olean CliqueProduct.lean
     lean StarQuota.lean
     python -B clique_product_checks.py
+
+## When the distance term becomes exact
+
+SortedQuota.lean proves the sorted formula above. In sorted_cost the
+key exchange is local. If the recurrence skips the largest width w
+and pays for the next width v, it can instead pay for w and skip v.
+Either order doubles the demand once, and w >= v. Recursing on the
+tail leaves just the distance term and the option of paying for w.
+The theorem scan_le characterizes the resulting maximum by all list
+splits. Together with extremal_perm this gives distance_iff for any
+original layer order.
+
+Write D = 2^(d+1). For positive q the single-copy threshold equals
+D q precisely when every nonempty sorted prefix satisfies
+
+    W_j <= (D - D/2^j) q.
+
+Thus the first such quota is the maximum of 1 and the ceilings of
+W_j / (D - D/2^j) for 1 <= j <= d. Every larger quota works too.
+For widths (1,13,1,13) the prefix sums are 13,26,27,28 and the
+slope gaps are 16,24,28,30. Only the second prefix fails at q = 1.
+The threshold is 34 instead of 32. At q = 2 it is exactly 64.
+
+For two copies, distance_two gives StarWin at 2 D q throughout this
+range. The corner potential above applies unchanged to arbitrary
+widths, giving sharpness under the same graph interpretation. Below
+the transition a single-copy obstruction does not establish a
+two-copy obstruction at the doubled budget.
+
+After compiling the first two dependencies as above, run
+
+    lean -o StarQuota.olean StarQuota.lean
+    lean SortedQuota.lean
+    python -B distance_quota_checks.py
+
+The script compares the ceiling calculation against the unsorted
+recurrence through depth five on widths in {1,3,9,19,43}. It checks
+the preceding positive quota using a losing board and inverse demand,
+and replays the two-copy corner at the transition.

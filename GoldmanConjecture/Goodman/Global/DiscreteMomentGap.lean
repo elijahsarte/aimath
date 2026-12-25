@@ -1230,3 +1230,38 @@ theorem project_rows (rows : List (K × K)) :
           grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- A pointwise minorant gives a dual bound. Exactly the positive masses
+must lie in the contact set for the bound to be attained. -/
+theorem payoff_contact (xs : List (K × K)) (f g : K → K)
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hg : ∀ z ∈ xs, g z.1 ≤ f z.1) :
+    moment g xs ≤ moment f xs ∧
+    (moment g xs = moment f xs ↔
+      ∀ z ∈ xs, 0 < z.2 → g z.1 = f z.1) := by
+  induction xs with
+  | nil => simp [moment]
+  | cons z zs ih =>
+    obtain ⟨le, eq⟩ := ih (by grind) (by grind)
+    have w := hw z (by simp)
+    have h := hg z (by simp)
+    have slack := OrderedRing.mul_nonneg w (show 0 ≤ f z.1 - g z.1 by grind)
+    have contact : z.2 * g z.1 = z.2 * f z.1 ↔
+        (0 < z.2 → g z.1 = f z.1) := by
+      constructor
+      · intro e hp
+        have rev : f z.1 ≤ g z.1 := (Field.IsOrdered.mul_le_mul_iff_of_pos_left hp).mp (by grind)
+        grind
+      · intro he
+        by_cases hp : 0 < z.2
+        · rw [he hp]
+        · have hz : z.2 = 0 := by grind
+          grind
+    simp only [moment]
+    grind
+
+end Goodman.MomentGap

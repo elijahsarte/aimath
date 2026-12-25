@@ -855,3 +855,36 @@ using any d' rows. Thus Gaussian elimination needs no row exchanges,
 and enumerating d-element bases includes degenerate vertices. One
 observed power bounds every weight on a positive grid, so both extrema
 are attained at vertices whenever the system is feasible.
+
+## Sharp bounds for a grid observable
+
+Pass 'payoff=f' to both certify_missing_grid and check_missing_grid,
+where f lists arbitrary rational values in node order. The last
+coordinate before the weights is y = sum_j w_j f_j, with no division
+by mass. Keep at least p moment slots, padding with None if necessary.
+
+Let L_j denote the Lagrange cardinal polynomials. Append the equation
+
+    y - sum_j f_j <L_j,m> = 0
+
+instead of extending the power recurrence to this coordinate. Since
+<L_j,m> is the recovered weight, this extension is bijective even
+when the observations leave the mass unbounded. Eliminate every
+missing power. A finite lower certificate has last coefficient +1,
+so its grid inequality is f - g >= 0 for g in the span of observed
+powers. For the upper bound the sign reverses. The checker evaluates
+the supplied f directly. Lean's payoff_contact shows that equality
+forces every positive weight onto a contact node and conversely.
+Consequently a single optimal certificate restricts *all* optimizers.
+
+For example take nodes (1,4,9,16), record (1,6,54,None) and payoff
+(0,0,1,1). The exact tail mass lies in [1/5,3/5]. The minorant and
+majorant respectively are
+
+    g(x) = -7/5 + 5x/12 - x^2/60
+    h(x) = -1/5 + 5x/24 - x^2/120.
+
+On the grid f-g is nonzero only at 1 and h-f only at 4. Each
+remaining triple has an invertible Vandermonde matrix, so both
+extremizers are unique. In grid order they are (0,4/5,2/35,1/7)
+and (2/5,0,4/7,1/35). Their mixtures fill the interval.

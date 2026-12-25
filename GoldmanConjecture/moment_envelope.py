@@ -229,15 +229,23 @@ def certify_two_missing(nodes, data):
     return certify_missing_grid(nodes, data)
 
 
-def certify_missing_grid(nodes, data, target=None):
+def certify_missing_grid(nodes, data, target=None, *, payoff=None):
     """Project onto one missing moment (default first), with exact proofs.
 
+    With payoff, append its expectation as the target (unnormalized).
     Finite endpoints list the missing values in index order, then weights.
     Infinite ends carry unit rays, plus a zero-target witness for a full line. Failure carries a separating polynomial.
     """
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
     p, size = len(nodes), len(data)
+    if payoff is not None:
+        payoff = tuple(map(Q, payoff))
+        if target is not None or len(payoff) != len(nodes) or size < len(nodes):
+            raise ValueError("payoff needs one value per node, p slots and no target")
+        target = size
+        data += (None,)
+        size += 1
     holes = [k for k, v in enumerate(data) if v is None]
     if not p or len(set(nodes)) != p or size < p or not holes:
         raise ValueError("need distinct nonempty grid, at least p slots and a hole")
@@ -253,12 +261,20 @@ def certify_missing_grid(nodes, data, target=None):
 
     grid = monic_product(nodes)
     equations = [(Q(0),)*n + tuple(grid) + (Q(0),)*(size-p-n-1)
-                 for n in range(size-p)]
+                 for n in range(size-p-int(payoff is not None))]
     tests = []
     for k, x in enumerate(nodes):
         roots = nodes[:k]+nodes[k+1:]
         h = tuple(monic_product(roots)) + (Q(0),)*(size-p)
         tests.append(scale(h, Q(1)/prod(x-y for y in roots)))
+
+    if payoff is not None:
+        # Replace the last recurrence by y = sum f(x_j) L_j(m).
+        relation = [Q(0)]*size
+        relation[-1] = Q(1)
+        for value, basis in zip(payoff, tests):
+            relation = add(relation, scale(basis, -value))
+        equations.append(relation)
 
     def cancel(h, pivot, j):
         return add(h, scale(pivot, -h[j]))
@@ -336,11 +352,18 @@ def check_two_missing(nodes, data, result):
     return data.count(None) == 2 and check_missing_grid(nodes, data, result)
 
 
-def check_missing_grid(nodes, data, result, target=None):
+def check_missing_grid(nodes, data, result, target=None, *, payoff=None):
     """Check exact projection by direct evaluation, without elimination."""
     nodes = tuple(map(Q, nodes))
     data = tuple(None if v is None else Q(v) for v in data)
     size = len(data)
+    if payoff is not None:
+        payoff = tuple(map(Q, payoff))
+        if target is not None or len(payoff) != len(nodes) or size < len(nodes):
+            raise ValueError("payoff needs one value per node, p slots and no target")
+        target = size
+        data += (None,)
+        size += 1
     holes = [k for k, v in enumerate(data) if v is None]
     if not nodes or len(set(nodes)) != len(nodes) or size < len(nodes) or not holes:
         return False
@@ -349,14 +372,19 @@ def check_missing_grid(nodes, data, result, target=None):
         return False
     interval, proof = result
 
+    # Evaluate the original columns directly, independent of interpolation.
+    columns = [tuple(x**k for x in nodes) for k in range(size - int(payoff is not None))]
+    if payoff is not None:
+        columns.append(payoff)
+
     def polynomial(h, slope):
         return (len(h) == size and h[i] == slope and
                 all(h[k] == 0 for k in holes if k != i) and
-                all(sum(c*x**k for k, c in enumerate(h)) >= 0 for x in nodes))
+                all(sum(c*v for c, v in zip(h, col)) >= 0 for col in zip(*columns)))
 
     def realizes(ws, row):
         return (len(ws) == len(nodes) and min(ws) >= 0 and
-                all(y is None or sum(w*x**k for w, x in zip(ws, nodes)) == y
+                all(y is None or sum(w*v for w, v in zip(ws, columns[k])) == y
                     for k, y in enumerate(row)))
 
     if interval is None:
@@ -1296,6 +1324,43 @@ def verify():
     print(f"{count} exact moment triples verified")
 
 
+def verify_payoffs():
+    grid, data = (1, 4, 9, 16), (1, 6, 54, None)
+    result = certify_missing_grid(grid, data, payoff=(0, 0, 1, 1))
+    assert check_missing_grid(grid, data, result, payoff=(0, 0, 1, 1))
+    assert not check_missing_grid(grid, data, result, payoff=(0, 1, 1, 1))
+    assert result[0] == (
+        (678, Q(1, 5), (0, Q(4, 5), Q(2, 35), Q(1, 7))),
+        (534, Q(3, 5), (Q(2, 5), 0, Q(4, 7), Q(1, 35))))
+
+    for p in range(2, 7):
+        nodes = tuple(Q(j*j) for j in range(1, p+1))
+        for mask in range(1, 1 << p):
+            degrees = [k for k in range(p) if mask >> k & 1]
+            matrix = [[x**k for x in nodes] for k in degrees]
+            rhs = [sum(row) for row in matrix]
+            data = [sum(x**k for x in nodes) if k in degrees else None
+                    for k in range(p)]
+            vertices = basic_witnesses(p, matrix, rhs)
+            for f in (tuple(int(x >= 9) for x in nodes),
+                      tuple(Q((-1)**j, j+1) for j in range(p))):
+                result = certify_missing_grid(nodes, data, payoff=f)
+                assert check_missing_grid(nodes, data, result, payoff=f)
+                values = [sum(w*v for w, v in zip(ws, f)) for ws in vertices]
+                assert tuple(e[-2] for e in result[0]) == (min(values), max(values))
+
+    for data, f, expected in (
+            ((None, 0), (-1, 2), (0, None)),
+            ((None, None), (-1, 2), (None, None)),
+            ((1, 0, 1), (3, 5), (4, 4)),
+            ((1, 0, 2), (3, 5), None)):
+        result = certify_missing_grid((-1, 1), data, payoff=f)
+        assert check_missing_grid((-1, 1), data, result, payoff=f)
+        ends = result[0]
+        assert (ends and tuple(e and e[-2] for e in ends)) == expected
+
+
+
 if __name__ == "__main__":
     verify()
     verify_powers()
@@ -1310,3 +1375,4 @@ if __name__ == "__main__":
     verify_missing_grid()
     verify_two_missing()
     verify_recurrence()
+    verify_payoffs()

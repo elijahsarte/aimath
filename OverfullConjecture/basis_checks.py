@@ -6,13 +6,33 @@ from itertools import combinations
 from quota_checks import matchings, reduce_rows
 
 
-def minimum_basis(failures):
-    """Each nonempty bit mask is the set of rows missed by one matching."""
+def minimal_masks(failures):
+    """Smaller missed sets suffice for both hitting and disjoint packing."""
     minimal = []
     for mask in sorted(set(failures) - {0}, key=lambda m: (m.bit_count(), m)):
         if not any(m & mask == m for m in minimal):
             minimal.append(mask)
 
+    return tuple(minimal)
+
+
+def separated(failures):
+    """Return a maximum family of pairwise disjoint nonempty missed sets."""
+    @cache
+    def pack(todo):
+        if not todo:
+            return ()
+        first, *rest = todo
+        take = (first,) + pack(tuple(m for m in rest if not m & first))
+        if first.bit_count() == 1 or len(take) == len(todo):
+            return take
+        return max(take, pack(tuple(rest)), key=len)
+
+    return pack(minimal_masks(failures))
+
+
+def minimum_basis(failures):
+    """Each nonempty bit mask is the set of rows missed by one matching."""
     @cache
     def solve(todo):
         if not todo:
@@ -25,7 +45,7 @@ def minimum_basis(failures):
             candidates.append(bit | solve(tuple(m for m in todo if not m & bit)))
         return min(candidates, key=int.bit_count)
 
-    return solve(tuple(minimal))
+    return solve(minimal_masks(failures))
 
 
 def census(n):
@@ -56,6 +76,16 @@ def census(n):
             failures.remove(0)
             basis = minimum_basis(failures)
             size = basis.bit_count()
+            witnesses = separated(failures)
+            used = 0
+            for mask in witnesses:
+                assert mask in failures and not used & mask
+                used |= mask
+            assert len(witnesses) <= size
+            stats['separated'] += len(witnesses)
+            stats['gap_graphs'] += len(witnesses) < size
+            stats['nontrivial_certificates'] += (
+                len(witnesses) == size and any(m.bit_count() > 1 for m in witnesses))
             # Independent exhaustive oracle. A mask is insufficient iff it
             # lies in the downward closure of a bad matching's passed rows.
             full = (1 << len(rows)) - 1
@@ -86,9 +116,17 @@ def census(n):
 
 
 if __name__ == '__main__':
+    # Three unit rows, each credited by its own edge of a three-edge star.
+    triangle = {0b111, 0b110, 0b101, 0b011}
+    assert len(separated(triangle)) == 1
+    assert minimum_basis(triangle).bit_count() == 2
+    # Taking the first minimal mask greedily would lose a witness here.
+    assert len(separated({3, 5, 10, 15})) == 2
     for order in (5, 6):
         result = census(order)
         print(order, result, flush=True)
+        assert result['gap_graphs'] == 0
+        assert result['nontrivial_certificates'] == result['unsafe_parallel']
         assert (result['graphs'], result['minimum'], result['unsafe_parallel']) == {
             5: (925, 1005, 80), 6: (30304, 28706, 296)
         }[order]

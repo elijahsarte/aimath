@@ -852,3 +852,35 @@ The submitted R79 log is byte-identical to the preceding submission; no newer da
 ## R87 — complete two-edge-path incidence stratum
 
 The submitted log is byte-identical to R79; no newer dashboard verification is inferred. R87 independently regenerates the incidence partition for low edges (2,3),(3,4) of profile (3,3,4,4,4), rechecks 197 Burnside certificates, exhausts the major orbits and validates every representative coloring. Of 868,843 proper five-edge-colorings, 868,841 use R83 matching extraction and two use exact fallback; no legacy-only success is needed. The full stratum covers 7,634,618 configurations, 608 sorted masks, 10,921,680 ordered assignments and 135,058,210,560 fixed-degree-block labeled configurations. Weighted totals agree with the R82 catalog. On 3,152 identical comparison graphs, matching extraction succeeds on 3,152, versus 2,670 for the previous bounded solver; 482 new-only successes. This measures success rates, not elapsed-time speedup. Six negative ledger controls reject missing and duplicate blocks, missing witnesses, altered Burnside counts, incorrect graph counts and incorrect labeled counts. Cumulative coverage is 63,034,902 configurations, 6,099,999 representative colorings, 1,040,600,762,910 fixed-degree-block labeled configurations and 163,634,160 ordered assignments. Current profile coverage is 20,930,794/36,583,088, five of seven strata complete; 19/29 profiles complete, with five structural exclusions tracked separately. All historical checks, ordinary full gate and 243 previously audited Lean declarations remain unchanged. The full historical suite was not repeated locally; no new Lean certification or unrestricted proof is claimed. This archive includes unchanged R80–R86 dependencies for direct R79 overlay and requests Python-only verification.
+
+## Disjoint witnesses for minimum quota bases
+
+For a matching M let F(M) be the original rows it misses. A basis hits
+every nonempty F(M). In Basis.lean, Separated.bound proves that k pairwise
+disjoint nonempty failure sets still unhit by the retained rows require
+at least k additional rows. Indeed extend_branch spends one row on the
+first matching, and disjointness leaves every later matching undetected.
+Separated.lower specializes this to a lower bound on every basis.
+
+Run python basis_checks.py to reproduce the labeled census. For maximum
+degree D with 3D > n, use every positive demand
+|E(S)| - (D-1) floor(|S|/2), excluding graphs where a demand exceeds
+floor(|S|/2). Each matching edge internal to S earns one unit.
+
+| n | graphs | sum of minimum sizes | certificates needing nonsingletons | strict gaps |
+|---|---:|---:|---:|---:|
+| 5 | 925 | 1005 | 80 | 0 |
+| 6 | 30304 | 28706 | 296 | 0 |
+
+The search can discard strict supersets because replacing a witness by
+a smaller nonempty failure set preserves disjointness. A minimal singleton
+conflicts with no other minimal set. Otherwise compare taking and skipping
+the first set. The census checks witness membership and disjointness on
+the original masks and independently computes minimum sizes by downward
+closure of insufficient row selections. These are Python results.
+
+Does equality persist for these graph demands? Arbitrary credits do not
+suffice. Give each edge of a three-edge star its own unit-demand row,
+credited only by that edge. The minimal failure sets are all three pairs,
+so one disjoint witness is possible but two rows are necessary. This
+example has no matching meeting all rows and is outside the census.

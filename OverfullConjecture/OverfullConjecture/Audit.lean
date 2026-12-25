@@ -260,3 +260,5 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.forced_row
 #print axioms OverfullConjecture.Quota.blocked_iff
 #print axioms OverfullConjecture.Quota.Restore.correct
+#print axioms OverfullConjecture.Quota.overlap_bound
+#print axioms OverfullConjecture.Quota.branch_obstruction

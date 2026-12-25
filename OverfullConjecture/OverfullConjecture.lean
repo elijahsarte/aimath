@@ -6,3 +6,4 @@ public import OverfullConjecture.BlossomQuota
 public import OverfullConjecture.RoundedQuota
 public import OverfullConjecture.ExactQuota
 public import OverfullConjecture.Basis
+public import OverfullConjecture.Overlap

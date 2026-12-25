@@ -81,4 +81,42 @@ theorem forced_row {rows kept : List (Row V)} {es : List (V × V)} {r : Row V}
   obtain ⟨s, hs, bad⟩ := ok es pack ⟨r, hr, fail⟩
   exact only s (sub s hs) bad ▸ hs
 
+/-- Each packing misses some original row, but no original row can
+detect two of the displayed packings. -/
+inductive Separated (E : V → V → Prop) (vs : List V) (rows : List (Row V)) :
+    List (List (V × V)) → Prop
+  | nil : Separated E vs rows []
+  | cons {es tail} (pack : Packing E vs es) (bad : ∃ r ∈ rows, Miss r es)
+      (apart : ∀ r ∈ rows, Miss r es → ∀ m ∈ tail, ¬ Miss r m)
+      (rest : Separated E vs rows tail) : Separated E vs rows (es :: tail)
+
+/-- A residual lower bound at any node of the basis search. -/
+theorem Separated.bound {rows kept : List (Row V)} {ms : List (List (V × V))}
+    {k : Nat} (sep : Separated E vs rows ms)
+    (clear : ∀ r ∈ kept, ∀ m ∈ ms, ¬ Miss r m)
+    (ok : Extend E vs rows kept k) : ms.length ≤ k := by
+  induction sep generalizing kept k with
+  | nil => simp
+  | @cons es tail pack bad apart _ ih =>
+    have free : ∀ r ∈ kept, ¬ Miss r es :=
+      fun r hr => clear r hr es (by simp)
+    cases k with
+    | zero =>
+      obtain ⟨r, hr, fail⟩ := (extend_zero ..).mp ok es pack bad
+      exact (free r hr fail).elim
+    | succ k =>
+      obtain ⟨r, hr, fail, next⟩ := (extend_branch pack bad free k).mp ok
+      apply Nat.succ_le_succ
+      refine ih ?_ next
+      intro s hs m hm
+      rcases List.mem_cons.mp hs with eq | mem
+      · subst s
+        exact apart r hr fail m hm
+      · exact clear s mem m (List.mem_cons_of_mem _ hm)
+
+theorem Separated.lower {rows basis : List (Row V)} {ms : List (List (V × V))}
+    (sep : Separated E vs rows ms) (sub : ∀ r ∈ basis, r ∈ rows)
+    (ok : Detects E vs rows basis) : ms.length ≤ basis.length :=
+  sep.bound (kept := []) (by simp) ⟨basis, Nat.le_refl _, sub, by simpa using ok⟩
+
 end OverfullConjecture.Quota

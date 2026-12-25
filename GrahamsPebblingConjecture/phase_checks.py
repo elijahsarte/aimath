@@ -4,7 +4,24 @@ from functools import cache
 from itertools import combinations, product
 
 from layer_capacity_checks import forward_moves, quota_certificate
-from tree_checks import collect_moves, mixed_certificate
+from tree_checks import collect_moves, mixed_certificate, mixed_inverse
+
+
+def worst_board(fibers, parents, mass):
+    """Construct an exact-mass board attaining the minimum optimal delivery."""
+    k, threshold, caps = mixed_inverse(fibers, parents, mass)
+    board = [quota_certificate(ws, cap + 1, width)[1]
+             for (ws, width), cap in zip(fibers, caps)]
+    excess = threshold - 1 - mass
+    for rows in board:
+        for row in rows:
+            for i, x in enumerate(row):
+                remove = min(excess, x)
+                row[i] -= remove
+                excess -= remove
+                if not excess:
+                    return k, board
+    raise AssertionError("insufficient witness mass")
 
 
 def obstruction(fibers, parents, quota):
@@ -78,14 +95,19 @@ def check_case(fibers, parents, quota):
     losing = tuple(witness[i][j][k] for i, j, k in addresses)
     assert sum(losing) == threshold - 1 and best(losing, False) == quota - 1
     replay(losing)
-    # Stars and bars over every initial pile, including tree vertices.
-    end = threshold + len(addresses) - 1
     count = 0
-    for cuts in combinations(range(end), len(addresses)-1):
-        state = tuple(b-a-1 for a, b in zip((-1, *cuts), (*cuts, end)))
-        assert best(state, False) >= quota
-        replay(state)
-        count += 1
+    for mass in range(threshold + 1):
+        k, board = worst_board(fibers, parents, mass)
+        state = tuple(board[i][j][u] for i, j, u in addresses)
+        assert sum(state) == mass and best(state, None) == k
+        assert (k >= quota) == (mass == threshold)
+        # Stars and bars over every initial pile, including tree vertices.
+        end = mass + len(addresses) - 1
+        for cuts in combinations(range(end), len(addresses)-1):
+            state = tuple(b-a-1 for a, b in zip((-1, *cuts), (*cuts, end)))
+            assert best(state, None) >= k
+            replay(state)
+            count += 1
     best.cache_clear()
     return count
 
@@ -96,4 +118,4 @@ if __name__ == "__main__":
     total += check_case(types[:2], (0,), 2)
     for parents in ((0, 0), (0, 1)):
         total += check_case([types[0]]*3, parents, 1)
-    print(f"12 sharp obstructions and {total} threshold configurations passed with and without interleaving")
+    print(f"12 cases and {total} configurations through threshold passed with and without interleaving")

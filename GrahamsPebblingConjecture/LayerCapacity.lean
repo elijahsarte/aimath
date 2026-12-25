@@ -1537,3 +1537,141 @@ theorem interleaved_maximum (t : T) (ok : Valid t) (k : Nat) :
   simpa only [normalize] using two_phase_maximum t ok k
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Least local output cap that can hide mass m. -/
+def localInverse : List Nat → Nat → Nat
+  | [], m => m / 2
+  | w :: ws, m => min (localInverse ws (m-w)) (localInverse ws m / 2)
+
+theorem localInverse_le (ws : List Nat) (m k : Nat) :
+    localInverse ws m ≤ k ↔ m ≤ extremal ws k := by
+  induction ws generalizing m k with
+  | nil => simp only [localInverse, extremal]; omega
+  | cons w ws ih =>
+    have := ih (m-w) k
+    have := ih m (2*k+1)
+    simp only [localInverse, extremal]
+    omega
+
+/-- Worst guaranteed delivery for a lower bound on the initial mass. -/
+def guarantee : T → Nat → Nat
+  | .single ws e, m => localInverse ws (m-e)
+  | .graft a b, m =>
+    min (guarantee a (m-cost b 1)) (guarantee b (m-cost a 0) / 2)
+
+theorem guarantee_le (t : T) (m k : Nat) :
+    guarantee t m ≤ k ↔ m ≤ cost t k := by
+  induction t generalizing m k with
+  | single ws e =>
+    simp only [guarantee, cost, localInverse_le]
+    omega
+  | graft a b l r =>
+    have := l (m-cost b 1) k
+    have := r (m-cost a 0) (2*k+1)
+    simp only [guarantee, cost]
+    omega
+
+theorem guaranteed {t m n} (ok : Valid t) (h : m ≤ n) (x : Input t n) :
+    Interleaved x (guarantee t m) := by
+  cases e : guarantee t m with
+  | zero => exact (interleaved_iff x 0).mpr (Nat.zero_le _)
+  | succ k =>
+    have : cost t k < m := by
+      apply Nat.lt_of_not_ge
+      intro hle
+      have := (guarantee_le t m k).mpr (by omega)
+      omega
+    exact (interleaved_maximum t ok k).2 n (by omega) x
+
+theorem guarantee_exact (t : T) (ok : Valid t) (m q : Nat) :
+    (∀ n, m ≤ n → ∀ x : Input t n, Interleaved x q) ↔ q ≤ guarantee t m := by
+  constructor
+  · intro h
+    obtain ⟨x,bad⟩ := (interleaved_maximum t ok (guarantee t m)).1
+    have g := (interleaved_iff x q).mp
+      (h _ ((guarantee_le t m _).mp (Nat.le_refl _)) x)
+    rw [interleaved_iff] at bad
+    omega
+  · intro h n hn x
+    exact (interleaved_iff x q).mpr
+      (Nat.le_trans h ((interleaved_iff x _).mp (guaranteed ok hn x)))
+
+end Pebbling.Layer.Mixed
+namespace Pebbling.Layer.Mixed
+
+private theorem trimRow (xs : List Nat) (m : Nat) (h : m ≤ xs.sum) :
+    ∃ ys : List Nat, ys.length = xs.length ∧ ys.sum = m ∧ pairs ys ≤ pairs xs := by
+  induction xs generalizing m with
+  | nil => exact ⟨[],rfl,by simp at h; simp [h],Nat.le_refl _⟩
+  | cons x xs ih =>
+    rw [List.sum_cons] at h
+    obtain ⟨ys,l,s,p⟩ := ih (m-x) (by omega)
+    exact ⟨min m x :: ys,by simp [l],by simp only [List.sum_cons]; omega,
+      by simp only [pairs]; omega⟩
+
+private theorem trimRows (r : Rows) (m : Nat) (h : m ≤ stock r 0) :
+    ∃ s : Rows, s.map List.length = r.map List.length ∧ stock s 0 = m ∧
+      ∀ a b, a / 2 ≤ b / 2 → flow s a ≤ flow r b := by
+  induction r generalizing m with
+  | nil => exact ⟨[],rfl,by simp [stock] at *; omega,fun _ _ e => e⟩
+  | cons x r ih =>
+    rw [stock] at h
+    obtain ⟨y,l,u,p⟩ := trimRow x (min m x.sum) (by omega)
+    obtain ⟨s,d,v,f⟩ := ih (m-x.sum) (by omega)
+    refine ⟨y :: s,by simp [l,d],by rw [stock]; omega,?_⟩
+    intro a b e
+    have stats (z : List Nat) : z.sum = 2 * pairs z + odds z := by
+      induction z <;> simp only [List.sum_nil,List.sum_cons,pairs,odds] <;> omega
+    have := stats x
+    have := stats y
+    have := f a b e
+    simp only [flow,capacity]
+    omega
+
+private theorem pileValue (r : Rows) (xs : List Nat) (z : Nat) :
+    (Position.pile (xs :: r.reverse) z).value = flow r (2 * pairs xs) + z := by
+  have eq (q : Nat) : q ≤ (Position.pile (xs :: r.reverse) z).value ↔
+      q ≤ flow r (2 * pairs xs) + z := by
+    rw [Position.value, potential_threshold, required, need]
+    rw [← Nat.sub_le_iff_le_add, flow_threshold]
+    simp only [Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
+    omega
+  exact Nat.le_antisymm ((eq _).mp (Nat.le_refl _)) ((eq _).mpr (Nat.le_refl _))
+
+theorem trim {t n} (x : Input t n) (m : Nat) (h : m ≤ n) :
+    ∃ y : Input t m, (start y).value ≤ (start x).value := by
+  induction x generalizing m with
+  | single r xs z e len valid =>
+    obtain ⟨ys,l,u,p⟩ := trimRow xs (min m xs.sum) (by omega)
+    obtain ⟨s,d,v,f⟩ := trimRows r (min (m-xs.sum) (stock r 0)) (by omega)
+    have ok : [] ∉ s := by
+      intro mem
+      have hz : 0 ∈ r.map List.length := d ▸ List.mem_map.mpr ⟨[],mem,rfl⟩
+      obtain ⟨w,hw,ew⟩ := List.mem_map.mp hz
+      exact valid ((List.length_eq_zero_iff.mp ew) ▸ hw)
+    let w := m - xs.sum - stock r 0
+    have mass : m = ys.sum + stock s 0 + w := by unfold w; omega
+    simp only [start,pileValue]
+    rw [mass, ← d]
+    refine ⟨.single s ys w e (l.trans len) ok,?_⟩
+    simp only [start,pileValue]
+    have := f (2*pairs ys) (2*pairs xs) (by omega)
+    unfold w
+    omega
+  | @graft a b i j x y left right =>
+    obtain ⟨u,p⟩ := left (min m i) (by omega)
+    obtain ⟨v,q⟩ := right (m-i) (by omega)
+    rw [show m = min m i + (m-i) by omega]
+    exact ⟨.graft u v,by simp only [start,Position.value]; omega⟩
+
+theorem worst_delivery (t : T) (ok : Valid t) (m : Nat) :
+    ∃ x : Input t m, (start x).value = guarantee t m := by
+  obtain ⟨x,bad⟩ := (interleaved_maximum t ok (guarantee t m)).1
+  obtain ⟨y,h⟩ := trim x m ((guarantee_le t m _).mp (Nat.le_refl _))
+  have := (interleaved_iff y _).mp (guaranteed ok (Nat.le_refl m) y)
+  rw [interleaved_iff] at bad
+  exact ⟨y,by omega⟩
+
+end Pebbling.Layer.Mixed

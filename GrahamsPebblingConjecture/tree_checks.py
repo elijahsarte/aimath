@@ -98,6 +98,10 @@ def mixed_certificate(fibers, parents, quota):
     if quota < 1:
         raise ValueError("need positive quota")
     lines = _mixed_lines(fibers, parents)
+    return _certificate(lines, quota)
+
+
+def _certificate(lines, quota):
     n = len(lines)
     caps = [quota - 1] + [1] * (n - 1)
     for i in range(n):
@@ -106,6 +110,17 @@ def mixed_certificate(fibers, parents, quota):
             caps[recipient] += 2 * caps[i]
             caps[i] = 0
     return _best(lines[0], quota - 1)[0] + 1, tuple(caps)
+
+
+def mixed_inverse(fibers, parents, mass):
+    """Return worst delivery, next threshold and caps for its obstruction."""
+    if mass < 0:
+        raise ValueError("nonnegative mass required")
+    lines = _mixed_lines(fibers, parents)
+    # The first line to reach mass determines the least feasible output cap.
+    k = max(0, min((mass - b + a - 1) // a for a, b, _ in lines[0]))
+    threshold, caps = _certificate(lines, k + 1)
+    return k, threshold, caps
 
 
 def _validate_tree(parents, stocks):
@@ -235,6 +250,10 @@ def check():
     assert mixed_tail(switch, (0,)) == (5, 8, 3)
     assert mixed_certificate(switch, (0,), 4) == (37, (0, 7))
     assert mixed_certificate(switch, (0,), 5) == (43, (4, 1))
+    for q in (4, 5, 10**100):
+        threshold, caps = mixed_certificate(switch, (0,), q)
+        assert mixed_inverse(switch, (0,), threshold - 1) == (q - 1, threshold, caps)
+        assert mixed_inverse(switch, (0,), threshold)[0] == q
     checks = states = 0
     for n in range(1, 5):
         for parents in product(*(range(i) for i in range(1, n))):
@@ -251,6 +270,8 @@ def check():
                               for i in range(q << max(depth))] for f in types}
                 for fibers in product(types[:3], repeat=n):
                     threshold, caps = mixed_certificate(fibers, parents, q)
+                    assert mixed_inverse(fibers, parents, threshold - 1) == (q - 1, threshold, caps)
+                    assert mixed_inverse(fibers, parents, threshold)[0] == q
                     costs = [tables[f] for f in fibers]
                     assert threshold == 1 + max(
                         sum(row[i] for row, i in zip(costs, x)) for x in losing)

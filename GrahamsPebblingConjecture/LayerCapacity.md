@@ -525,8 +525,8 @@ by the constructive algorithm.
 Run `python -B phase_checks.py` to replay individual moves and compare
 against exhaustive search. The oracle can switch at any state, including
 before the first move. It permits reverse and within-row moves before
-switching and both tree directions afterwards. The tests cover 12 losing
-witnesses and 52,188 configurations at their respective thresholds.
+switching and both tree directions afterwards. The tests cover 12 cases and
+124,966 configurations from zero through their respective thresholds.
 
 For identical fibers embedded in a Cartesian product, the upper bound
 gives a sufficient strategy for the specified target.
@@ -558,3 +558,36 @@ single-edge fibers with one pebble at the root fiber's source, two
 at the other source and both targets empty. The value is zero.
 The extra Cartesian edge between sources lets the second source
 supply the missing pebble to the first, which then reaches the root.
+
+## Worst delivery at a prescribed mass
+
+Let C(k) be the maximum mass with optimal delivery at most k. For each
+mixed tree define G(m) as the least k with m <= C(k). The Lean theorem
+Mixed.guarantee_le proves this equivalence directly by recursion.
+A single edge gives floor(m/2). Extra source vertices absorb one each.
+At a graft with left and right cost functions A and B, the inverse is
+
+    min(G_A(m - B(1)), floor(G_B(m - A(0)) / 2)).
+
+Subtractions saturate at zero. The two terms invert the two ways of
+placing all surplus on one side. In particular the right branch can
+hide 2k+1 units, so its inverse rounds down even when the local
+guarantee is odd. The same rule applies to a layer of width w with
+the first deduction replaced by w and the second by zero.
+
+Mixed.guarantee_exact handles all masses at least m. To show sharpness
+at exactly m, start from the obstruction of mass C(G(m)) and delete
+the excess. Deleting a pebble can increase the number of odd piles.
+Nevertheless row capacity is the minimum of pairs + arrivals and
+floor((row mass + arrivals)/2), both monotone under deletion.
+Mixed.trim preserves row lengths and bounds delivery through all grafts.
+Mixed.worst_delivery therefore realizes G(m) exactly.
+
+Python mixed_inverse uses the existing root envelope. Each line a*k+b
+first reaches m at max(0, ceil((m-b)/a)). Take the minimum and recover
+the allocation at that budget. This avoids searching over mass or quota.
+For the two fibers [((10, 10), 1), ((), 1)] with parents (0,), masses
+37 through 42 guarantee four and 43 guarantees five. The tests also
+probe both sides of the threshold for quota 10**100. In phase_checks.py,
+worst_board returns the guarantee and a trimmed configuration attaining it.
+All conclusions here retain the singleton cross-edge restriction.

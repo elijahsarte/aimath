@@ -76,13 +76,24 @@ def _peak(l, r, rate, depth):
     return _sample_peak(l, r, rate, depth)[:2]
 
 
-def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64, *, refine=True):
-    """Return a feasible contact and lower/upper bounds on minimax regret."""
+def _model(f, g, p, q, K):
+    """Minimize K*x² + max(f+p*x, g-q*x) over the entire line."""
+    crossing = (g-f)/(p+q)
+    x = max(-p/(2*K), min(crossing, q/(2*K)))
+    w = (q-2*K*x)/(p+q)
+    left, right = f+p*x, g-q*x
+    assert 0 <= w <= 1 and w*p-(1-w)*q+2*K*x == 0
+    assert w*left+(1-w)*right == max(left, right)
+    return x, max(left, right)+K*x*x
+
+
+def contact_interval(i, low=0, high=1, price=0, scale=1, bits=64, *, refine=True):
+    """Return feasible contact, regret bounds and a bracket for the minimizer."""
     a, k = Q(price), Q(scale)
     (L, _), (_, R) = optimizer_hull(i, low, high, a, k, bits)
     check_curvature(i)
     if L == R:
-        return L, Q(0), Q(0)
+        return L, Q(0), Q(0), (L, R)
     h = Q(GRID[i+1][0]-GRID[i][0], 10**6)
     d = k*envelope(i, False)[3]
     switches = set()
@@ -130,9 +141,9 @@ def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64, *, refine=Tru
     if refine and f > 0 and g > 0:
         p, q = support(s, 0, u), -support(s, 1, v)
         assert p > 0 and q > 0
-        step = (g-f)/(p+q)
-        height = f+p*step
-        assert lower <= height == g-q*step <= upper
+        K = 9*k/10
+        step, height = _model(f, g, p, q, K)
+        assert lower <= (q*f+p*g)/(p+q) <= height <= upper
         lower = height
         z = s+step
         if L <= z <= R and z != s:
@@ -140,11 +151,40 @@ def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64, *, refine=Tru
             assert height <= cap
             if cap < upper:
                 s, upper = z, cap
-    return s, lower, upper
+        # Round the quadratic radius outward relative to the hull width.
+        unit = (R-L)/2**(2*bits+8)
+        excess = upper-height
+        square = excess/(K*unit**2)
+        radius = unit*isqrt(square // 1)
+        if K*radius**2 < excess:
+            radius += unit
+        assert K*radius**2 >= excess
+        l, r = max(l, z-radius), min(r, z+radius)
+        if f+p*step == g-q*step:
+            if q > 2*K*step:
+                l = max(l, z-excess/(q-2*K*step))
+            if p > -2*K*step:
+                r = min(r, z+excess/(p+2*K*step))
+        assert l <= r
+    return s, lower, upper, (l, r)
+
+
+def switching_contact(*args, **kwargs):
+    """Return a feasible contact and lower/upper bounds on minimax regret."""
+    return contact_interval(*args, **kwargs)[:3]
 
 
 if __name__ == "__main__":
     from common_contact import contact_certificate
+
+    for sign in (-1, 1):
+        for gap in (0, 1, 4, 7):
+            f, g = Q(10), Q(10+sign*gap)
+            x, height = _model(f, g, Q(2), Q(2), Q(1))
+            assert x == sign*min(Q(gap, 4), 1)
+            for j in range(-12, 13):
+                y = Q(j, 4)
+                assert height+(y-x)**2 <= max(f+2*y, g-2*y)+y*y
 
     # Known peak at 1/3, with either sign of the cubic coefficient.
     for d in (Q(0), Q(1), Q(-1), Q(1, 10**80), Q(-1, 10**80)):
@@ -178,8 +218,9 @@ if __name__ == "__main__":
         else:
             raise AssertionError('expected a switch')
         _, base_lo, base_hi = switching_contact(i, price=a, refine=False)
-        s, lo, hi = switching_contact(i, price=a)
-        _, fine_lo, fine_hi = switching_contact(i, price=a, bits=88)
+        s, lo, hi, (l, r) = contact_interval(i, price=a)
+        _, fine_lo, fine_hi, (u, v) = contact_interval(i, price=a, bits=88)
+        assert l <= u <= v <= r and r-l < Q(1, 10**50)
         assert 0 < base_lo <= lo <= fine_lo <= fine_hi <= hi <= base_hi
         assert hi-lo < hi/10**37
         assert (hi-lo)*10**16 < base_hi-base_lo

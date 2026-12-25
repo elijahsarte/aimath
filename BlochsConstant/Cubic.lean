@@ -2716,3 +2716,28 @@ theorem regretIntersection (f g p q s z t K E M : Rat)
     grind
 
 end BlochFresh
+
+namespace BlochFresh
+
+/-- A tilted combination of two active supports certifies both the
+minimum of their quadratic model and a distance penalty. -/
+theorem quadraticContact (f g p q K w x y H M : Rat)
+    (hw : 0 ≤ w) (hw' : w ≤ 1)
+    (balance : w*p - (1-w)*q + 2*K*x = 0)
+    (active : w*(f+p*x) + (1-w)*(g-q*x) + K*x^2 = H)
+    (hl : f+p*y+K*y^2 ≤ M) (hr : g-q*y+K*y^2 ≤ M) :
+    H + K*(y-x)^2 ≤ M := by
+  have h₁ := Rat.mul_nonneg hw (show 0 ≤ M-(f+p*y+K*y^2) by grind)
+  have h₂ := Rat.mul_nonneg (show 0 ≤ 1-w by grind)
+    (show 0 ≤ M-(g-q*y+K*y^2) by grind)
+  have h₃ : (w*p - (1-w)*q + 2*K*x)*(y-x) = 0 := by rw [balance]; grind
+  grind
+
+/-- At an interior crossing the two one-sided derivatives also
+give linear bounds on the contact error. -/
+theorem crossingRadius (f p K x y H U : Rat)
+    (active : f+p*x+K*x^2 = H) (cap : f+p*y+K*y^2 ≤ U) :
+    (p+2*K*x)*(y-x) + K*(y-x)^2 ≤ U-H := by
+  grind
+
+end BlochFresh

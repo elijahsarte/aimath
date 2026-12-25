@@ -945,3 +945,44 @@ regressions. A change of active witness between s and z could limit
 the gain on other boxes. The Lean lemmas prove the support inequalities
 conditional on curvature and the supplied gains. Witness selection and
 the numerical enclosures are checked in Python.
+
+## Exact minimum of the two quadratic supports
+
+In displacement coordinates y = t−s, retain the full lower model
+
+    B(y) = K y² + max(f+p y, g−q y).
+
+For K > 0 let x be (g−f)/(p+q) clipped to [−p/(2K), q/(2K)].
+Define w = (q−2Kx)/(p+q). Then 0 ≤ w ≤ 1. At a crossing the
+two affine terms agree. Below the clipping interval the crossing
+lies left of x, so the increasing term wins at x and w = 1.
+Above the interval the decreasing term wins and w = 0.
+Thus replacing the maximum by the weighted average with weights
+w and 1−w preserves the value H = B(x). The average including
+the quadratic term has derivative zero at x. Completing its square
+gives the global certificate proved by quadraticContact,
+
+    M(t) ≥ B(y) ≥ H + K(y−x)².
+
+This proves exact minimization of the model even when s+x is
+infeasible. H dominates E since the affine maximum alone is at
+least E. For a feasible upper bound U every minimizer lies within
+sqrt((U−H)/K) of s+x. The implementation rounds this radius up
+on a rational grid using integer square root and an exact comparison.
+
+At a crossing, crossingRadius gives the additional right and left
+distance bounds (U−H)/(p+2Kx) and (U−H)/(q−2Kx), respectively,
+whenever the denominator is positive. Intersect these bounds with
+the quadratic bracket and the bisection interval. The latter retains
+every minimizer by continuity of both directional maxima and the
+following strict monotonicity property. A dominant positive directional
+regret strictly increases when moving away from its destination
+by strict concavity of the fixed witness objective.
+
+contact_interval returns the feasible sample, two loss bounds and
+the minimizer bracket. The sample need not belong to that bracket.
+The original switching_contact interface omits the bracket.
+
+On all seven tie prices the 64-step contact brackets have width
+below 10^-50 and contain the corresponding 88-step brackets. These
+checks concern the normalized segment coordinate and the tested prices.

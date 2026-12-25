@@ -2401,8 +2401,31 @@ coordinate at k minus the current sent coordinate strictly decreases,
 so this process finds a fastest covering ray. This is cover_of_jump.
 Together with pool_translation, jump_iff_tail shows that even a single
 successful jump implies the full tail equivalence. Thus below K every
-positive jump fails for some threshold. The numerical ceiling formula
-and the pruning algorithm remain outside the formal proof.
+positive jump fails for some threshold. The theorem cutoff_iff_jump now computes this least K directly from
+the unpruned rays. The pruning algorithm remains outside the proof.
+
+The executable Lean definition peak retains a maximizing witness even
+for the empty pool. For each slow a and fastest b, catchUp_le converts
+the ceiling of the larger nonnegative deficit divided by the step gap
+into the two endpoint inequalities. firstCover minimizes this time
+over fastest witnesses, seeded by peak. For an already fastest a,
+the zero denominator in Nat division gives zero, justified separately
+by self-coverage. cutoffAux takes the maximum over a. Combining
+cutoff_iff_jump with jump_iff_tail gives the full tail criterion.
+This reference computation uses quadratic comparisons in the raw ray
+count, which can itself grow exponentially in the number of donors.
+
+A single threshold can witness failure for every positive jump at
+once. At budget k below K, choose the lexicographically greatest
+endpoint outside fastest coverage. A fastest witness after a jump
+would already cover this point at k. A slower witness would strictly
+improve both coordinates at k, and would itself lie outside fastest
+coverage by transitivity. This contradicts maximality. The same
+argument with ordinary domination puts the chosen point on the
+Pareto frontier. Python obstruction finds it by scanning deficits
+without evaluating future budgets. The tests check frontier membership
+and rejection for jumps of lengths one and three by direct enumeration.
+The uniform witness argument is mathematical, not formalized in Lean.
 
 The implementation computes the inner minimum by a monotone scan.
 In prune order q decreases and v increases, so p-q increases while

@@ -2704,3 +2704,140 @@ theorem jump_iff_tail (ds : Profiles) (k D r : Nat)
     simpa using hp
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Keep a maximizing ray as a witness, including in the zero-slope case. -/
+def fastest (seed : BudgetRay) : List BudgetRay → BudgetRay
+  | [] => seed
+  | a :: as =>
+    let b := fastest seed as
+    if b.step ≤ a.step then a else b
+
+theorem fastest_spec (s : BudgetRay) (xs : List BudgetRay) :
+    fastest s xs ∈ s :: xs ∧ ∀ a ∈ s :: xs, a.step ≤ (fastest s xs).step := by
+  induction xs with
+  | nil => simp [fastest]
+  | cons x xs ih =>
+    obtain ⟨hm, hb⟩ := ih
+    simp only [List.mem_cons] at hm hb ⊢
+    rw [fastest]
+    dsimp
+    split
+    · refine ⟨Or.inr (Or.inl rfl), ?_⟩
+      rintro a (h|h|h)
+      · exact Nat.le_trans (hb a (.inl h)) (by assumption)
+      · subst a; omega
+      · exact Nat.le_trans (hb a (.inr h)) (by assumption)
+    · refine ⟨by grind, ?_⟩
+      rintro a (h|h|h)
+      · exact hb a (.inl h)
+      · subst a; omega
+      · exact hb a (.inr h)
+
+/-- First budget where a strictly faster ray b dominates a. -/
+def catchUp (a b : BudgetRay) : Nat :=
+  let gap := b.step - a.step
+  (max (a.sent - b.sent) (a.loss - b.loss) + (gap - 1)) / gap
+
+theorem catchUp_le (a b : BudgetRay) (k : Nat) (h : a.step < b.step) :
+    catchUp a b ≤ k ↔
+    a.sent+a.step*k ≤ b.sent+b.step*k ∧ a.loss+a.step*k ≤ b.loss+b.step*k := by
+  unfold catchUp
+  dsimp
+  rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul (by omega), Nat.succ_mul,
+    Nat.mul_comm k, Nat.sub_mul]
+  have := Nat.mul_le_mul_right k (Nat.le_of_lt h)
+  omega
+
+private def firstCover (a f : BudgetRay) : List BudgetRay → Nat
+  | [] => catchUp a f
+  | b :: bs =>
+    if b.step = f.step then min (catchUp a b) (firstCover a f bs)
+    else firstCover a f bs
+
+private theorem firstCover_le (a f : BudgetRay) (xs : List BudgetRay) (k : Nat) :
+    firstCover a f xs ≤ k ↔
+    ∃ b ∈ f :: xs, b.step = f.step ∧ catchUp a b ≤ k := by
+  induction xs with
+  | nil => simp [firstCover]
+  | cons b bs ih =>
+    rw [firstCover]
+    split
+    · rw [show ∀ x y : Nat, min x y ≤ k ↔ x ≤ k ∨ y ≤ k from by intros; omega, ih]
+      simp only [List.mem_cons]
+      grind
+    · rw [ih]
+      simp only [List.mem_cons]
+      grind
+
+private def cutoffAux (f : BudgetRay) (xs : List BudgetRay) : List BudgetRay → Nat
+  | [] => 0
+  | a :: as => max (firstCover a f xs) (cutoffAux f xs as)
+
+private theorem cutoffAux_le (f : BudgetRay) (xs ys : List BudgetRay) (k : Nat) :
+    cutoffAux f xs ys ≤ k ↔ ∀ a ∈ ys, firstCover a f xs ≤ k := by
+  induction ys with
+  | nil => simp [cutoffAux]
+  | cons a as ih => simp [cutoffAux, Nat.max_le, ih]
+
+def peak (ds : Profiles) := fastest ⟨0,0,0⟩ (rays ds)
+
+private theorem peak_spec (ds : Profiles) :
+    peak ds ∈ rays ds ∧ ∀ a ∈ rays ds, a.step ≤ (peak ds).step := by
+  have hz : (⟨0,0,0⟩ : BudgetRay) ∈ rays ds ∨ ∃ b ∈ rays ds, 0 < b.step := by
+    induction ds with
+    | nil => simp [rays]
+    | cons x ds ih =>
+      obtain ⟨ws,e⟩ := x
+      have ht : ∃ b, b ∈ rays ds := by grind
+      obtain ⟨b,hb⟩ := ht
+      right
+      refine ⟨(localRay ws e 0).join b, ?_, ?_⟩
+      · rw [rays]
+        exact List.mem_flatMap.mpr ⟨0, List.mem_range.mpr (by omega),
+          List.mem_map.mpr ⟨b,hb,rfl⟩⟩
+      · simp [BudgetRay.join, localRay]; omega
+  unfold peak
+  obtain ⟨hm,hb⟩ := fastest_spec ⟨0,0,0⟩ (rays ds)
+  simp only [List.mem_cons] at hm hb
+  refine ⟨?_, fun a ha => hb a (.inr ha)⟩
+  rcases hm with he|he
+  · rw [he] at hb ⊢
+    rcases hz with h|⟨b,hb',pos⟩
+    · exact h
+    · exact False.elim (Nat.not_le_of_gt pos (hb b (.inr hb')))
+  · exact he
+
+def cutoff (ds : Profiles) := cutoffAux (peak ds) (rays ds) (rays ds)
+
+/-- Executable least budget for every positive jump length. -/
+theorem cutoff_iff_jump (ds : Profiles) (k r : Nat) :
+    cutoff ds ≤ k ↔
+    ∀ p l, Pool false ds k p l →
+      Pool false ds (k+(r+1)) (p+(peak ds).step*(r+1)) (l+(peak ds).step*(r+1)) := by
+  obtain ⟨hm,hb⟩ := peak_spec ds
+  rw [cutoff, cutoffAux_le]
+  constructor
+  · intro h
+    apply (jump_iff_tail ds k _ r hb).mpr
+    apply pool_translation ds k _ hb
+    intro a ha
+    obtain ⟨b,hb',he,ht⟩ := (firstCover_le ..).mp (h a ha)
+    have mem : b ∈ rays ds := by grind
+    by_cases eq : a.step = (peak ds).step
+    · exact ⟨a,ha,eq,by rw [eq]; exact ⟨Nat.le_refl _,Nat.le_refl _⟩⟩
+    have lt := hb a ha
+    have hc := (catchUp_le a b k (by omega)).mp ht
+    rw [he] at hc
+    exact ⟨b,mem,he,hc⟩
+  · intro jump a ha
+    apply (firstCover_le ..).mpr
+    by_cases eq : a.step = (peak ds).step
+    · exact ⟨a,List.mem_cons_of_mem _ ha,eq,by simp [catchUp]⟩
+    obtain ⟨b,mem,he,hc⟩ := cover_of_jump ds k _ r hb jump a ha
+    have lt := hb a ha
+    refine ⟨b,List.mem_cons_of_mem _ mem,he,(catchUp_le a b k (by omega)).mpr ?_⟩
+    rwa [he]
+
+end Pebbling.Layer

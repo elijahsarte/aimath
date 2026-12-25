@@ -48,6 +48,19 @@ def deficits(points, fastest):
                   for q, v in fastest[max(0, i-1):i+1])
 
 
+def obstruction(groups, k):
+    """A feasible threshold that fails every positive top-speed jump, or None."""
+    if k < 0:
+        raise ValueError("negative budget")
+    top = max(groups)
+    # Maximize sent, then loss, among endpoints outside fastest coverage.
+    # Any slower witness to a jump would strictly improve both coordinates.
+    return max(((p + d*k, loss + d*k)
+                for d, points in groups.items() if d < top
+                for (p, loss), need in zip(points, deficits(points, groups[top]))
+                if need > (top - d)*k), default=None)
+
+
 def stabilization(groups):
     """Return (least stable budget, increment, stable frontier at onset)."""
     top = max(groups)
@@ -86,6 +99,14 @@ if __name__ == "__main__":
             for k in range(start + 3):
                 expected = tuple(prune(exhaustive(donors, k).items()))
                 assert evaluate(groups, k) == expected, (donors, k)
+                witness = obstruction(groups, k)
+                assert (witness is None) == (k >= start)
+                if witness is not None:
+                    assert witness in expected
+                    for jump in (1, 3):
+                        p, loss = shift([witness], step * jump)[0]
+                        assert all(q < p or v < loss for q, v in
+                                   exhaustive(donors, k + jump).items())
                 if k >= start:
                     assert expected == shift(stable, step * (k - start))
                 elif k == start - 1:
@@ -95,6 +116,7 @@ if __name__ == "__main__":
     donors = [((2 * huge + 3,), 1)]
     start, step, stable = stabilization(compile_rays(donors))
     assert (start, step) == (huge + 1, 4)
+    assert obstruction(compile_rays(donors), huge) == (2*huge+1, 4*huge+5)
     assert shift(pooled(donors, start - 1), step) != stable
     assert pooled(donors, start + huge) == shift(stable, step * huge)
     print(f"{count} exhaustive frontiers verified, plus a 101-digit cutoff")

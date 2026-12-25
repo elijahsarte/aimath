@@ -2076,7 +2076,55 @@ six of eighty multisets survive, but even their best score is negative
 maximum from an empty group. As for thin spiders, enumeration and the
 direct determinant checks for group winners are Python evidence.
 
+## Sharp positive-score cutoffs with singleton bodies and clique feet
+
+For k >= 3 and order n >= 2k, at most k candidates suffice to maximize
+the **positive** thick score (return zero if none exists). Choose the
+number of feet larger than one and split the n-2k extra vertices as
+evenly as possible among these feet. Include the all-singleton case
+when n = 2k. At order 23 and k = 4 the winner has sizes 1,1,8,9
+and score 239933227539062500. Balancing all four would miss it.
+
+To see why the search works, put C = B-J/4. Positive score with B
+positive definite is equivalent to C positive definite by rank-one
+subtraction, since the score is 4 det C. In each foot of size m the
+sum-zero directions contribute 5^(m-1). On normalized constant
+directions the entries of C vary continuously for real m > 0, with
+diagonal 5+3m/4 and off-diagonal couplings scaled by sqrt(m) per
+incident foot. Thus the reduced determinant formula extends to real
+sizes (after factoring the square roots the identity is polynomial).
+
+Hold all but two feet fixed, with merged context (d,e,r,t,w). Changing
+i,j to i+h,j-h changes the reduced score by
+
+    h (j-i-h) (48d-72e-40r+144t-48w).
+
+For 2 <= i <= j-2 and positive last factor, move to h = 1.
+Otherwise move to h = 1-i. Throughout either interval the change is
+nonnegative. The compressed C therefore stays positive definite by
+continuity, since no eigenvalue can cross zero. Among positive maximizers
+choose one maximizing the sum of squared sizes. The first move would
+improve its score and the second would increase that sum without loss.
+This proves the candidate rule. Spider.lean proves the transfer identity,
+integer exchange and sign arithmetic. Continuity and extremal selection
+are paper arguments.
+
+The largest feasible orders for k = 7,8,9,10 are respectively
+**52, 24, 20, 20**. At each endpoint one enlarged foot (possibly
+still a singleton) suffices. At the next order thick_exchange.py
+checks all candidates fail. Deleting extra foot vertices preserves
+positive definiteness by principal restriction, excluding every larger
+order. For k = 3 through 6 there is no upper cutoff. Start with the
+positive singleton example and enlarge one foot continuously. The
+reduced score stays positive by the affine formula and positive slope
+in ray_signs, so the same continuity argument applies. Lean checks
+the one-variable signs for all eight leg counts. The finite positivity
+checks are external. The script also compares with all 7839 partitions
+through order 32 and direct determinants through order 16.
+
 ## Local checks
+
+    python -B tests/thick_exchange.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Spider.lean
     python -B tests/spiders.py

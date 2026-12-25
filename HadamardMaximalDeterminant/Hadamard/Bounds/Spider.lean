@@ -160,4 +160,87 @@ theorem balance (i j k : Int) (gap : i+2 ≤ j) (hk : 0 < k) :
 theorem balanced_value : score 6 7 7 * 5^17 = 308646392822265625 := by
   decide +kernel
 
+-- The context contains all legs except the two being redistributed.
+def pairScore (p : State) (i j : Int) :=
+  let q := merge p (merge (reduced i) (reduced j))
+  4*D q - N q
+
+def slope (p : State) := 48*p.d - 72*p.e - 40*p.r + 144*p.t - 48*p.w
+
+theorem transfer (p : State) (i j h : Int) :
+    pairScore p (i+h) (j-h) - pairScore p i j =
+      h*(j-i-h)*slope p := by
+  simp only [pairScore, slope, D, N, merge, reduced, block]
+  grind
+
+-- Each branch controls the full interval, after clearing a real step's
+-- positive squared denominator in the determinant difference.
+theorem interval_sign (a b c : Int)
+    (h : (0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ 0 ≤ b ∧ c ≤ 0)) :
+    0 ≤ a*b*c := by
+  rcases h with ⟨ha,hb,hc⟩ | ⟨ha,hb,hc⟩
+  · exact Int.mul_nonneg (Int.mul_nonneg ha hb) hc
+  · exact Int.mul_nonneg_of_nonpos_of_nonpos (Int.mul_nonpos_of_nonpos_of_nonneg ha hb) hc
+
+theorem exchange (p : State) (i j : Int) (hi : 2 ≤ i) (gap : i+2 ≤ j) :
+    pairScore p i j < pairScore p (i+1) (j-1) ∨
+    (pairScore p i j ≤ pairScore p 1 (j+i-1) ∧
+      i^2+j^2 < 1+(j+i-1)^2) := by
+  by_cases h : 0 < slope p
+  · left
+    rw [← Int.sub_pos, transfer]
+    exact Int.mul_pos (by omega) h
+  right
+  constructor
+  · have e := transfer p i j (1-i)
+    rw [show i+(1-i) = 1 by omega, show j-(1-i) = j+i-1 by omega] at e
+    have hn : 0 ≤ (1-i)*(j-i-(1-i))*slope p :=
+      interval_sign _ _ _ (.inr ⟨by omega, by omega, by omega⟩)
+    omega
+  · rw [← Int.sub_pos, show 1+(j+i-1)^2-(i^2+j^2) = 2*(i-1)*(j-1) by grind]
+    exact Int.mul_pos (by omega) (by omega)
+
+def singletons : Nat → State
+  | 0 => ⟨1,0,0,0,0⟩
+  | n+1 => merge (singletons n) (reduced 1)
+
+def ray (k : Nat) (m : Int) := pairScore (singletons (k-2)) 1 m
+
+theorem affine_ray (k : Nat) (m : Int) :
+    ray k m = ray k 1 + (m-1)*(ray k 2-ray k 1) := by
+  unfold ray
+  generalize singletons (k-2) = p
+  simp only [pairScore, D, N, merge, reduced, block]
+  grind
+
+theorem ray_signs (m : Int) (hm : 1 ≤ m) :
+    0 < ray 3 m ∧ 0 < ray 4 m ∧ 0 < ray 5 m ∧ 0 < ray 6 m ∧
+    (0 < ray 7 m ↔ m ≤ 39) ∧ (0 < ray 8 m ↔ m ≤ 9) ∧
+    (0 < ray 9 m ↔ m ≤ 3) ∧ (0 < ray 10 m ↔ m = 1) := by
+  have a0 := affine_ray 3 m
+  have h0 : ray 3 1 = 122786 ∧ ray 3 2 - ray 3 1 = 11571 := by decide +kernel
+  rw [h0.2, h0.1] at a0
+  have a1 := affine_ray 4 m
+  have h1 : ray 4 1 = 3512016 ∧ ray 4 2 - ray 4 1 = 265756 := by decide +kernel
+  rw [h1.2, h1.1] at a1
+  have a2 := affine_ray 5 m
+  have h2 : ray 5 1 = 96190216 ∧ ray 5 2 - ray 5 1 = 5097301 := by decide +kernel
+  rw [h2.2, h2.1] at a2
+  have a3 := affine_ray 6 m
+  have h3 : ray 6 1 = 2502360178 ∧ ray 6 2 - ray 6 1 = 55167918 := by decide +kernel
+  rw [h3.2, h3.1] at a3
+  have a4 := affine_ray 7 m
+  have h4 : ray 7 1 = 60671978742 ∧ ray 7 2 - ray 7 1 = -1579358473 := by decide +kernel
+  rw [h4.2, h4.1] at a4
+  have a5 := affine_ray 8 m
+  have h5 : ray 8 1 = 1310990599484 ∧ ray 8 2 - ray 8 1 = -152274770176 := by decide +kernel
+  rw [h5.2, h5.1] at a5
+  have a6 := affine_ray 9 m
+  have h6 : ray 9 1 = 22010842170284 ∧ ray 9 2 - ray 9 1 = -7917693225831 := by decide +kernel
+  rw [h6.2, h6.1] at a6
+  have a7 := affine_ray 10 m
+  have h7 : ray 10 1 = 87042875855214 ∧ ray 10 2 - ray 10 1 = -343169039291246 := by decide +kernel
+  rw [h7.2, h7.1] at a7
+  omega
+
 end Hadamard.Spider.Thick

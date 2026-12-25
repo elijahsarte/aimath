@@ -884,3 +884,41 @@ suffice. Give each edge of a three-edge star its own unit-demand row,
 credited only by that edge. The minimal failure sets are all three pairs,
 so one disjoint witness is possible but two rows are necessary. This
 example has no matching meeting all rows and is outside the census.
+
+## Residual quota bases with bounded overlap
+
+A matching gives a mask of the rows it misses. Discard empty masks and
+strict supersets. Hitting the remaining masks suffices, and replacing a
+witness by a smaller nonempty mask can only decrease row loads.
+
+In Overlap.lean, Witnesses allows repeated matchings. Each must pass every
+retained row and miss an original row. If each original row detects at
+most c entries, any extension by k rows detects at most kc entries.
+The proof of overlap_bound filters away the entries detected by the first
+added row and inducts on the rest. For positive c the rounded lower bound
+is the ceiling of list length divided by c. Repeating each separated
+witness twice recovers the disjoint bound at capacity two.
+
+For example, on a star with four leaves, take three unit quotas on the
+sets consisting of the center, leaf 4 and leaf i for i from 1 to 3.
+The fourth edge passes all quotas. The first three single-edge matchings
+miss the three distinct pairs, giving a bound of two versus one by
+separation. These are chosen quotas, not claimed to arise from the
+maximum-degree removal formula.
+
+Run python overlap_checks.py to enumerate all 167 antichains of nonempty
+masks on four rows, including the empty family. The recurrence skips a
+mask or takes it and revisits it with updated loads. A second use blocks
+a third. Against exhaustive subset minimization, capacity two improves
+30 bounds and attains 165 minima. The exceptions are all pairs (minimum
+three) and all triples (minimum two). In either case selecting a row of
+the first mask leaves respectively all pairs or the single triple on
+three rows. These require two or one more rows. The Lean theorem
+branch_obstruction justifies combining these residual certificates.
+Taking the better of the direct and one-step bounds is exact throughout
+this finite test.
+
+With seed 87, 790 of 1000 order-seven draws and 995 of 1000 order-eight
+draws passed the degree and subset screens. Separation already attained
+every minimum in this sample. Draws can repeat. Whether separation can
+fail for the graph-derived quotas remains open here.

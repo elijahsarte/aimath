@@ -1351,3 +1351,75 @@ enumeration, support attainment and the envelope algorithm are argued
 above. Running python moment_envelope.py compares the returned pieces
 with fresh optimizations at unit error polygon vertices for both
 orientations, and checks their first positive slopes against mode_radius.
+
+## Choosing the distribution before the error is known
+
+For a prescribed radius r, allow the decision u to range over the whole
+fixed-mass fiber. The nominal optimizer need no longer be best. With
+the same sign convention as above, write
+
+    g(u,e,v) = sigma (f + Bᵀe) · (v-u)
+    V(r) = min_u max_(e,v) g(u,e,v).
+
+Here e is an actual error in the scaled section and v is a feasible
+rival. For example take unit mass, zero nominal payoff and independent
+coordinate errors in [-r,r] on p nodes. Against node j the worst
+regret is 2r(1-u_j). The uniform distribution therefore gives
+2r(1-1/p), strictly improving every pure choice for r > 0 and p > 1.
+Equal probabilities on the p attacks (each favoring its own node)
+give this same expected regret against every decision.
+
+### A finite certificate
+
+A candidate center with worst loss at most z supplies an upper bound.
+For the reverse inequality give probabilities q_i on admissible pairs
+(e_i,v_i) such that every feasible vertex w satisfies
+
+    sum_i q_i g(w,e_i,v_i) >= z.
+
+By affinity this holds throughout the fiber. At least one attack then
+achieves z or more against each decision. Lean's minimax_lower proves
+the comparison with any uniform cap by exchanging the two finite sums.
+Its hypotheses concern the finite table. The vertex reduction and
+the search for probabilities are justified here.
+
+### Generating attacks and bounding support
+
+Start with any vertex. Against the current center maximize over rivals
+by enumerating vertices and solving the earlier section support problem
+for each displacement. Add one maximizing attack as a row to a game
+whose columns are all decision vertices. Solve the restricted game and
+take the barycenter of its optimal column probabilities as the new
+center. Stop when the separation maximum is at most the restricted
+value. This gives both sides of the certificate. Every violation adds
+a new row since the center satisfies all previous caps. The section
+solver chooses from finitely many basic errors (also when scaled to
+zero), so termination follows even if restricted values repeat.
+
+For completeness, minimize a free cap z subject to each game row
+applied to the column probabilities being at most z, with probabilities
+nonnegative and summing to one. At an optimal simplex basis with k
+basic probabilities, exactly k row slacks are nonbasic, counting z as
+a mandatory basic variable. Equivalently use the equality of total
+mass and the k tight rows on those k columns. Subtracting the first
+tight equation eliminates z and gives the nonsingular system in
+equalizer. The transpose game on the same block gives the dual
+probabilities by equalizing its columns. Finite LP duality and the
+optimal basis theorem guarantee a basis feasible on both sides
+(the free cap can also be shifted above a strict lower bound).
+Zero basic probabilities are allowed. Testing all remaining rows and
+columns certifies the solution directly.
+
+In fact k <= n+1 for n original modes, independent of added band
+variables. On the k selected columns, every difference of two tight
+rows is a constant vector plus a linear combination of the n vectors
+of mode evaluations on the decisions. The rival contributes only to
+the constant and the nominal decision term cancels. Together with
+the all-ones row these differences must have rank k. Thus the search
+can stop at n+1, and both mixtures admit this support bound. The
+decision bound counts mixed vertices, not individual grid nodes.
+
+Run `python -B minimax_regret.py` for 108 rational checks against
+explicit error corners and decision vertices, plus the three-node
+uniform example. The solver enumerates bases and targets small grids.
+This extension concerns the relaxed moment fiber only.

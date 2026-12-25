@@ -1916,3 +1916,62 @@ theorem regret_mixture {V E : Type} (vs : List V) (w slope cost : V → F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I J : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+private theorem average_le (l : List I) (w f : I → F) (b : F)
+    (hn : ∀ i ∈ l, 0 ≤ w i) (mass : rowEval w (fun _ => 1) l = 1)
+    (hf : ∀ i ∈ l, f i ≤ b) : rowEval w f l ≤ b := by
+  exact regret_mixture l w (fun _ => 0) (fun _ => -b) (fun _ : Unit => f)
+    (fun _ => True) 0 b hn mass (by intro _ _ i hi; have := hf i hi; grind)
+    (by intros; grind) () trivial
+
+omit [LE F] [LT F] [LawfulOrderLT F] [IsLinearOrder F] [OrderedRing F] in
+private theorem average_swap (l : List I) (m : List J) (w : I → F) (t : J → F)
+    (g : I → J → F) :
+    rowEval w (fun i => rowEval t (g i) m) l =
+    rowEval t (fun j => rowEval w (fun i => g i j) l) m := by
+  have zero (a : I → F) (s : List I) : rowEval (fun _ => 0) a s = 0 := by
+    induction s with
+    | nil => rfl
+    | cons i s ih => simp only [rowEval, ih]; grind
+  have swap (a : I → F) (s : List I) : rowEval w a s = rowEval (fun i => 0 + a i) w s := by
+    induction s with
+    | nil => rfl
+    | cons i s ih => simp only [rowEval, ih]; grind
+  rw [swap, mode_pairing l m (fun j i => g i j) (fun _ => 0) w t, zero]
+  have h (j : J) : rowEval (fun i => g i j) w l = rowEval w (fun i => g i j) l := by
+    rw [swap (fun i => g i j)]
+    simp only [show ∀ x : F, 0 + x = x by grind]
+  simp only [h, show ∀ x : F, 0 + x = x by grind]
+
+/-- A distribution on adversarial scenarios rules out any smaller
+uniform regret cap, even for arbitrary mixtures of feasible vertices. -/
+theorem minimax_lower (l : List I) (m : List J) (w : I → F) (t : J → F)
+    (g : I → J → F) (value cap : F)
+    (hw : ∀ i ∈ l, 0 ≤ w i) (mw : rowEval w (fun _ => 1) l = 1)
+    (ht : ∀ j ∈ m, 0 ≤ t j) (mt : rowEval t (fun _ => 1) m = 1)
+    (dual : ∀ i ∈ l, value ≤ rowEval t (g i) m)
+    (primal : ∀ j ∈ m, rowEval w (fun i => g i j) l ≤ cap) :
+    value ≤ cap := by
+  have hi := average_le m t (fun j => rowEval w (fun i => g i j) l) cap ht mt primal
+  rw [← average_swap l m w t g] at hi
+  have lo (s : List I) (sub : ∀ i ∈ s, i ∈ l) :
+      value * rowEval w (fun _ => 1) s ≤ rowEval w (fun i => rowEval t (g i) m) s := by
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons i s ih =>
+      have h := sub i (by simp)
+      have hd := dual i h
+      have := OrderedRing.mul_nonneg (hw i h) (show 0 ≤ rowEval t (g i) m - value by grind)
+      specialize ih (by intro j hj; exact sub j (by simp [hj]))
+      simp only [rowEval]
+      grind
+  have := lo l (by intros; assumption)
+  rw [mw] at this
+  grind
+
+end Goodman.MomentGap

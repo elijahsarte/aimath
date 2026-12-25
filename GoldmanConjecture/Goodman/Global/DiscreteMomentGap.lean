@@ -840,3 +840,88 @@ theorem signed_grid_test (rs : List K) (hd : rs.Nodup) (m : Nat → K) (len : Na
     exact recover_nodes rs m ▸ List.mem_map_of_mem (f := Prod.fst) hz
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K]
+
+private theorem scaled_tail (xs : List (K × K)) (a : K) (n : Nat) :
+    tower (fun _ => 1) n (xs.map (fun z => (z.1, z.2 * (z.1-a)))) =
+      tower (fun x => 1 * (x-a)) n xs := by
+  unfold tower
+  induction xs with
+  | nil => rfl
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.map_cons, moment, ih]
+    grind
+
+/-- Recovery is a left inverse even for signed masses and arbitrary nodes. -/
+theorem recover_unique (xs : List (K × K)) (m : Nat → K)
+    (hd : (xs.map Prod.fst).Nodup)
+    (match_m : ∀ k < xs.length, m k = tower (fun _ => 1) k xs) :
+    recover (xs.map Prod.fst) m = xs := by
+  generalize hl : xs.length = n
+  induction n generalizing xs m with
+  | zero => simp at hl; subst xs; rfl
+  | succ n ih =>
+    cases xs with
+    | nil => simp at hl
+    | cons z xs =>
+      obtain ⟨a,w⟩ := z
+      simp only [List.map_cons, List.nodup_cons] at hd
+      let ys := xs.map (fun z => (z.1, z.2 * (z.1-a)))
+      have nodes : ys.map Prod.fst = xs.map Prod.fst := by
+        simp [ys, List.map_map, Function.comp_def]
+      have len : ys.length = n := by simp [ys]; simpa using hl
+      let b := fun k => m (k+1) - a*m k
+      have tail := ih ys b (nodes.symm ▸ hd.2) (by
+        intro k hk
+        unfold b
+        rw [match_m _ (by simp at hl ⊢; omega), match_m _ (by simp at hl ⊢; omega),
+          tower_step _ _ a, scaled_tail]
+        unfold tower
+        simp only [moment]
+        grind) len
+      rw [nodes] at tail
+      have undo : ys.map (fun z => (z.1, z.2 * (z.1-a)⁻¹)) = xs := by
+        unfold ys
+        rw [List.map_map]
+        conv => rhs; rw [← List.map_id xs]
+        apply List.map_congr_left
+        intro z hz
+        obtain ⟨x,v⟩ := z
+        have ne : x ≠ a := by
+          intro e
+          subst x
+          exact hd.1 (List.mem_map_of_mem (f := Prod.fst) hz)
+        have cancel := Field.inv_mul_cancel (show x-a ≠ 0 by grind)
+        simp only [Function.comp_apply, id_eq, Prod.mk.injEq]
+        grind
+      have mass := match_m 0 (by simp)
+      rw [List.map_cons, recover]
+      dsimp only [b] at tail
+      dsimp only
+      rw [tail, undo]
+      unfold tower at *
+      simp only [moment, Semiring.pow_zero] at mass
+      grind
+
+/-- Any predicate on the weights can be checked on the one recovered list. -/
+theorem constrained_grid_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
+    (len : Nat) (full : rs.length ≤ len) (P : List (K × K) → Prop) :
+    (∃ xs : List (K × K), xs.map Prod.fst = rs ∧ P xs ∧
+      ∀ k < len, m k = tower (fun _ => 1) k xs) ↔
+    P (recover rs m) ∧
+      ∀ n, n + rs.length < len → rootValue (fun k => m (n+k)) rs = 0 := by
+  constructor
+  · rintro ⟨xs, rfl, hp, h⟩
+    simp only [List.length_map] at full
+    rw [recover_unique xs m hd (fun k hk => h k (by omega))]
+    exact ⟨hp, (signed_grid_test _ hd m len).mp ⟨xs, rfl, h⟩⟩
+  · rintro ⟨hp, hw⟩
+    obtain ⟨xs, rfl, h⟩ := (signed_grid_test rs hd m len).mpr hw
+    simp only [List.length_map] at full
+    rw [recover_unique xs m hd (fun k hk => h k (by omega))] at hp
+    exact ⟨xs, rfl, hp, h⟩
+
+end Goodman.MomentGap

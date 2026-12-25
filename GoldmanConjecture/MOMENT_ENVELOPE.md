@@ -599,12 +599,40 @@ formalized in `recover_prefix` using `tower_step`.
 Combining this with `grid_extension`, `signed_grid_test` characterizes
 realizability by field-valued weights for every finite length L. When L < p
 the window condition is vacuous and any completion to p entries gives a
-witness. For L >= p uniqueness follows informally by induction from the
-empty grid. Two solutions give identical scaled tail weights by induction,
-hence identical tails by division and identical first weights by mass.
-Positivity and existence of shorter facet witnesses remain separate issues.
+witness. For L >= p, Lean's
+`recover_unique` proves that every matching list in the prescribed node
+order is exactly the recovered list. Induction on length permits changing
+the tail weights before invoking the induction hypothesis. Dividing the
+scaled tail back and using the mass equation then fixes the entire list.
+
+Consequently `constrained_grid_test` reduces existence subject to any
+predicate P to the window equations and P on the recovered list. For
+nonnegative measures use P asserting every mass is nonnegative, padding
+absent nodes with zero. The length hypothesis matters. On nodes 1,4
+the mass 1 admits nonnegative solutions, yet completing the first moment
+with 0 gives weights 4/3 and -1/3.
 
 Python's `recover_weights` saves only the first entry of each difference
 row and undoes the shifts in reverse order. This uses O(p) working space
 and O(p^2) field operations. The full-grid feasibility path uses this
 inversion, while facet search retains the independent Lagrange formula.
+
+## Direct separation on a specified grid
+
+For L >= p observations on p distinct rational nodes (in any order), `certify_full_grid`
+returns the signed prefix weights and either no obstruction or a polynomial
+certificate. If weight i is negative, take
+
+    B(x) = product over j != i of (x_j - x).
+
+Orient B by the sign of B(x_i). The oriented polynomial vanishes at every
+other node and its observed integral is w_i |B(x_i)| < 0, since degree
+p-1 only uses the matched prefix. Together with the recurrence obstruction
+this gives a complete test in O(pL) rational operations. The coordinate
+certificate can exceed the minimum separating degree. On the square grid
+`certify_moments` retains the shorter prefix search in this case.
+
+Run `python moment_envelope.py` for 3276 additional cases on unsorted
+rational grids through six nodes, including zero. The sweep recovers each
+signed input, perturbs the final observation in both directions, and
+checks each separator and its sign reversal with `check_grid_separator`.

@@ -188,11 +188,17 @@ def power_witnesses(p, data):
 
 def check_separator(p, data, certificate):
     """Check (sign, roots) for sign * product(a-x), independently of the solver."""
+    return check_grid_separator(tuple(j*j for j in range(1, p+1)), data, certificate)
+
+
+def check_grid_separator(nodes, data, certificate):
+    """Check a separating polynomial on an arbitrary finite rational grid."""
+    nodes = tuple(map(Q, nodes))
     sign, roots = certificate
-    if p < 1 or sign not in (-1, 1) or len(roots) >= len(data):
+    if not nodes or sign not in (-1, 1) or len(roots) >= len(data):
         return False
     roots = tuple(map(Q, roots))
-    if any(sign*prod(a-j*j for a in roots) < 0 for j in range(1, p+1)):
+    if any(sign*prod(a-x for a in roots) < 0 for x in nodes):
         return False
     # Each zero root contributes -x, shifting the moment window.
     shift = roots.count(0)
@@ -225,6 +231,31 @@ def check_moment_result(p, data, result):
     return all(power(weights, k) == Q(data[k]) for k in range(length))
 
 
+def certify_full_grid(nodes, data):
+    """Return (separator or None, signed prefix weights) for L >= p.
+
+    The separator need not have minimum degree if a weight is negative.
+    """
+    nodes, data = tuple(map(Q, nodes)), tuple(map(Q, data))
+    p = len(nodes)
+    if not p or len(data) < p:
+        raise ValueError("require a nonempty grid and at least one moment per node")
+    weights = recover_weights(nodes, data[:p])
+    for i, w in enumerate(weights):
+        if w < 0:
+            # Isolate this coordinate by a positive multiple of its cardinal polynomial.
+            roots = nodes[:i]+nodes[i+1:]
+            sign = 1 if prod(a-nodes[i] for a in roots) > 0 else -1
+            return (sign, roots), weights
+    poly = monic_product(nodes)
+    for d in range(p, len(data)):
+        residual = sum(c*m for c, m in zip(poly, data[d-p:d+1]))
+        if residual:
+            sign = (-1)**d * (-1 if residual > 0 else 1)
+            return (sign, nodes + (0,)*(d-p)), weights
+    return None, weights
+
+
 def certify_moments(p, data):
     """Pair the separator with weights realizing the longest feasible prefix."""
     data = tuple(map(Q, data))
@@ -234,16 +265,10 @@ def certify_moments(p, data):
         return (1, ()), (Q(0),)*p
     if len(data) >= p:
         nodes = tuple(i*i for i in range(1, p+1))
-        weights = recover_weights(nodes, data[:p])
-        # Negative weights can signal a shorter obstruction. Search below.
-        if min(weights) >= 0:
-            poly = monic_product(nodes)
-            for d in range(p, len(data)):
-                residual = sum(c*m for c, m in zip(poly, data[d-p:d+1]))
-                if residual:
-                    sign = (-1)**d * (-1 if residual > 0 else 1)
-                    return (sign, nodes + (0,)*(d-p)), weights
-            return None, weights
+        result = certify_full_grid(nodes, data)
+        # A negative coordinate may admit a lower-degree separator.
+        if min(result[1]) >= 0:
+            return result
 
     witness = (data[0],) + (Q(0),)*(p-1)
     for d in range(1, min(p, len(data))):
@@ -544,6 +569,33 @@ def verify_recovery():
     print(f"{count} signed inversions verified")
 
 
+def verify_full_grid():
+    count = 0
+    for p in range(1, 7):
+        nodes = tuple(Q((-1)**j*j, j+1) for j in range(p))
+        for weights in product((Q(-1, 5), 0, Q(2, 3)), repeat=p):
+            data = tuple(sum(w*x**k for w, x in zip(weights, nodes))
+                         for k in range(p+3))
+            for delta in (-1, 0, 1):
+                row = data[:-1]+(data[-1]+delta,)
+                cert, recovered = certify_full_grid(nodes, row)
+                assert recovered == weights
+                assert (cert is None) == (min(weights) >= 0 and delta == 0)
+                if cert:
+                    sign, roots = cert
+                    assert len(roots) == (p-1 if min(weights) < 0 else p+2)
+                    assert check_grid_separator(nodes, row, cert)
+                    assert not check_grid_separator(nodes, row, (-sign, roots))
+                count += 1
+    for nodes, data in [((), ()), ((1, 2), (1,)), ((0, 0), (0, 0))]:
+        try:
+            certify_full_grid(nodes, data)
+        except ValueError:
+            continue
+        raise AssertionError("invalid full grid accepted")
+    print(f"{count} arbitrary-grid feasibility certificates checked")
+
+
 def verify_recurrence():
     # A facet search through all intermediate degrees is impractical here.
     for p in (1, 2, 17, 32):
@@ -829,4 +881,5 @@ if __name__ == "__main__":
     verify_conditioning()
     verify_separation()
     verify_recovery()
+    verify_full_grid()
     verify_recurrence()

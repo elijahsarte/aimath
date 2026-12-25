@@ -1,0 +1,102 @@
+"""Replay clique-product certificates on complete-layer graphs."""
+
+from collections import Counter
+from itertools import accumulate
+from random import Random
+
+from fiber_checks import compositions
+from layer_capacity_checks import forward_moves, rooted_number
+
+
+def bound(v, p, n):
+    """v vertices, rooted number p, n copies including the target copy."""
+    if not (1 <= v <= p and n >= 2):
+        raise ValueError("expected 1 <= v <= p and n >= 2")
+    return max(n*v, 2*p - 1 + (n-1)*(v-1))
+
+
+def certificate(sizes, board):
+    """Return a strategy and moves on (copy, vertex) coordinates.
+
+    Rows run from source to singleton target. Copy zero is distinguished.
+    The board must meet the bound. The caller retains the original board.
+    """
+    offsets = list(accumulate(sizes, initial=0))
+    v = offsets[-1]
+    target = (0, v-1)
+    if board[0][-1]:
+        return "initial", []
+    pair = next((i, j) for i, row in enumerate(board)
+                for j, x in enumerate(row) if x >= 2)
+    moves = []
+    for donor in range(1, len(board)):
+        if all(board[donor]):
+            i, j = pair
+            if i != donor:
+                moves.append((pair, (donor, j)))
+            for k in offsets[1:-1]:
+                if k > j:
+                    moves.append(((donor, j), (donor, k)))
+                    j = k
+            moves.append(((donor, v-1), target))
+            return "relay", moves
+
+    merged = list(board[0])
+    for i, row in enumerate(board[1:], 1):
+        for j, x in enumerate(row):
+            moves.extend([((i, j), (0, j))] * (x//2))
+            merged[j] += x//2
+    rows = [merged[a:b] for a, b in zip(offsets, offsets[1:])]
+    for (r, j), (s, k) in forward_moves(rows):
+        moves.append(((0, offsets[r]+j), (0, offsets[s]+k)))
+        if s == len(rows)-1:
+            break
+    return "sweep", moves
+
+
+def replay(sizes, board):
+    kind, moves = certificate(sizes, board)
+    levels = [i for i, w in enumerate(sizes) for _ in range(w)]
+    state = [list(row) for row in board]
+    for (a, x), (b, y) in moves:
+        assert (a != b and x == y) or (a == b and abs(levels[x]-levels[y]) == 1)
+        assert state[a][x] >= 2
+        state[a][x] -= 2
+        state[b][y] += 1
+    assert state[0][-1] >= 1
+    return kind
+
+
+def check():
+    counts = Counter()
+    for sizes, n in [((1, 1), 2), ((1, 1), 3), ((1, 1, 1), 2),
+                     ((1, 1, 1), 3), ((2, 1), 3), ((1, 2, 1), 2)]:
+        v = sum(sizes)
+        p = rooted_number(sizes[1:-1], 1, sizes[0])
+        total = bound(v, p, n)
+        assert (total <= n*p) == (n + (n-2)*(p-v) >= v)
+        # A positive target is already solved.
+        for rest in compositions(total, n*v-1):
+            flat = rest[:v-1] + (0,) + rest[v-1:]
+            counts[replay(sizes, [flat[i:i+v] for i in range(0, n*v, v)])] += 1
+    assert counts["relay"] and counts["sweep"]
+    print("Exhaustive empty-target boards:", dict(counts))
+
+    rng = Random(2026)
+    for _ in range(1000):
+        sizes = [rng.randrange(1, 5) for _ in range(rng.randrange(1, 8))] + [1]
+        v, n = sum(sizes), rng.randrange(2, 10)
+        p = rooted_number(sizes[1:-1], 1, sizes[0])
+        board = [[0]*v for _ in range(n)]
+        for _ in range(bound(v, p, n)):
+            board[rng.randrange(n)][rng.randrange(v)] += 1
+        board[0][0] += board[0][-1]
+        board[0][-1] = 0
+        replay(sizes, board)
+    # The only pair lies in another donor, requiring a non-root clique edge.
+    assert replay([1]*5, [[0]*5, [1]*5, [34, 0, 0, 0, 0]]) == "relay"
+    print("1000 sampled boards and donor-to-donor relay passed")
+
+
+if __name__ == "__main__":
+    check()

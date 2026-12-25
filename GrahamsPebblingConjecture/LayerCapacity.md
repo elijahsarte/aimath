@@ -732,3 +732,59 @@ for affine onset K, giving O(L log(K+2)) arithmetic operations after
 building the L root lines. For the wide fiber above, starting at
 2H+3 with d=2 and q=1, the first miss is 4H+4. All H preceding
 windows have length exactly two, so equality must count as success.
+
+## Matching edges in a Cartesian product with a clique
+
+Let G be connected on v vertices, with p the one-pebble number at a
+specified vertex t. Thus p >= v by placing one pebble everywhere except t.
+For n >= 2, a sufficient mass at (t,0) in G □ K_n is
+
+    B = max(n*v, 2*p - 1 + (n-1)*(v-1)).
+
+In particular B <= n*p exactly when
+
+    n + (n-2)*(p-v) >= v.
+
+This gives the rooted Graham bound under that condition. For the
+unrooted conclusion one may take p to be the global pebbling number
+throughout, since it suffices for every t and the clique has number n.
+For example, a five-vertex path rooted at an endpoint has p = 16.
+For three copies B = 39 compared with the product budget 48. For two
+copies the test only certifies v <= 2. No sharpness is claimed for B.
+
+Suppose the target is empty. At mass at least n*v some pile has a pair.
+Call the copies other than zero donors. If a donor is occupied everywhere,
+use the pair to start a pair at the matching vertex of that donor, or
+keep it there if it already belongs to that donor. Follow a simple path
+to t, paying two at each step and landing on a fresh occupied vertex.
+The last pair crosses to (t,0). This uses completeness of the clique
+even between donors. Having only a universal target need not supply the
+first matching edge.
+
+Otherwise every donor has a vacancy. Send all its pairs directly to
+copy zero. At most v-1 singles per donor remain. If the initial mass
+is M, copy zero started with A and ends with Z, then
+
+    2*Z >= M + A - (n-1)*(v-1) >= 2*p - 1.
+
+Hence Z >= p by integrality. Solve locally. Sweeping without the relay
+case would only allow a deduction of v per donor. The saving matters
+even for paths. For three copies of a three-vertex path rooted at an
+endpoint the bound drops from 13 to 11, crossing the product budget 12.
+
+CliqueProduct.lean proves the pointwise sweep accounting, existence
+of the relay data or a sufficient gathered pile (product_bound), and
+the product-budget specialization (graham). Its N is v-1 and d is n-2.
+The hypothesis that some entry in copy zero is empty follows from the
+empty target. relay_path proves the payments on a supplied simple path
+in travel order. Choosing the path in a connected graph, interpreting
+coordinates as Cartesian edges and applying the definition of p are
+the graph-theoretic steps outside this Lean model.
+
+Run python -B clique_product_checks.py for individual move witnesses
+on complete-layer graphs. It uses rooted_number and forward_moves
+for the local step. The replay checks adjacency, payment and final
+stock on the original product coordinates. Six small cases exhaust
+52,212 boards of mass B with empty target, including 16,655 relays.
+A separate case requires crossing between donors before traversing
+the path. These checks certify a strategy, without testing optimality.

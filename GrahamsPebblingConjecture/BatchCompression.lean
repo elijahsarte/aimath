@@ -258,4 +258,89 @@ theorem universal_pool (d n : Nat) (pos : 0 < d) :
     subst d
     exact (pool_iff bg n _ (by intro e; simp [e] at pos) cap).mpr (by omega)
 
+/-- Deliveries already available, and unmatched singles. -/
+def basePairs : List Nat → Nat
+  | [] => 0
+  | b::bs => b/2 + basePairs bs
+
+def singles : List Nat → Nat
+  | [] => 0
+  | b::bs => b%2 + singles bs
+
+theorem stock_split (bg : List Nat) :
+    bg.sum = 2 * basePairs bg + singles bg := by
+  induction bg <;> simp only [List.sum_nil, List.sum_cons, basePairs, singles] <;> omega
+
+private theorem marginal_bound (xs bg : List Nat) (l : xs.length = bg.length) :
+    output xs bg ≤ basePairs bg + xs.sum := by
+  induction xs generalizing bg with
+  | nil => simp [output]
+  | cons x xs ih =>
+    cases bg with
+    | nil => simp at l
+    | cons b bs =>
+      specialize ih bs (by simpa using l)
+      simp only [output, List.headD_cons, List.tail_cons, basePairs, List.sum_cons]
+      omega
+
+/-- Repair odd stocks while tokens remain. The last exit absorbs any surplus. -/
+theorem optimal_split (bg : List Nat) (n : Nat) (ne : bg ≠ []) :
+    ∃ xs : List Nat, xs.length = bg.length ∧ xs.sum = n ∧
+      output xs bg = min (basePairs bg + n) ((bg.sum + n)/2) := by
+  induction bg generalizing n with
+  | nil => contradiction
+  | cons b bs ih =>
+    by_cases e : bs = []
+    · subst bs
+      exact ⟨[n], rfl, by simp, by simp [output, basePairs]; omega⟩
+    let t := min n (b%2)
+    obtain ⟨xs,l,s,h⟩ := ih (n-t) e
+    have split := stock_split bs
+    refine ⟨t::xs, by simp [l], by simp [s]; unfold t; omega, ?_⟩
+    simp only [output, List.headD_cons, List.tail_cons, h, List.sum_cons, basePairs]
+    unfold t at *
+    omega
+
+theorem exact_quota (bg : List Nat) (n q : Nat) (ne : bg ≠ []) :
+    Attains bg.length n q bg ↔ q ≤ basePairs bg + n ∧ 2*q ≤ bg.sum + n := by
+  constructor
+  · rintro ⟨xs,l,s,h⟩
+    have := marginal_bound xs bg l
+    have := output_bound xs bg
+    omega
+  · intro h
+    obtain ⟨xs,l,s,v⟩ := optimal_split bg n ne
+    exact ⟨xs,l,s,by omega⟩
+
+theorem parity_pool_iff (bg : List Nat) (n : Nat) (ne : bg ≠ []) :
+    Attains bg.length n ((bg.sum + n)/2) bg ↔ singles bg ≤ n+1 := by
+  rw [exact_quota bg n _ ne]
+  have := stock_split bg
+  omega
+
+/-- Outside arrivals create at most one new odd stock per token. -/
+theorem arrival_bound (bg arrivals : List Nat) (l : bg.length = arrivals.length) :
+    singles (List.zipWith Nat.add bg arrivals) ≤ singles bg + arrivals.sum := by
+  induction bg generalizing arrivals with
+  | nil => simp [singles]
+  | cons b bs ih =>
+    cases arrivals with
+    | nil => simp at l
+    | cons a rest =>
+      specialize ih rest (by simpa using l)
+      simp only [List.zipWith, singles, List.sum_cons]
+      change (b+a)%2 + _ ≤ _
+      omega
+
+theorem pool_after_arrivals (bg arrivals : List Nat) (n : Nat)
+    (ne : bg ≠ []) (l : bg.length = arrivals.length)
+    (budget : singles bg + arrivals.sum ≤ n+1) :
+    let final := List.zipWith Nat.add bg arrivals
+    Attains final.length n ((final.sum + n)/2) final := by
+  intro final
+  have pos : final ≠ [] := by
+    apply List.length_pos_iff.mp
+    simpa [final, ← l] using List.length_pos_iff.mpr ne
+  exact (parity_pool_iff final n pos).mpr (Nat.le_trans (arrival_bound bg arrivals l) budget)
+
 end Pebbling.Batch

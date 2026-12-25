@@ -1387,3 +1387,39 @@ the cascade above and a partial contraction with a 101-digit batch.
 
     lean BatchCompression.lean
     python -B pooling_checks.py
+
+### Pooling with known stock parities
+
+Fix outside arrivals and write B for total stock, P for the sum of the
+individual pair counts and O for the number of odd stocks. For n batch
+tokens on a nonempty mask the exact optimum is
+
+    min(P + n, floor((B + n)/2)).
+
+Each token creates at most one pair. Repairing odd stocks first realizes
+that rate up to O tokens, after which every two additional tokens make
+one pair. Since B = 2P + O, pooling loses exactly floor(max(O-n,0)/2)
+deliveries. Thus O <= n+1 is necessary and sufficient for equality.
+BatchCompression.lean proves optimal_split, exact_quota and parity_pool_iff.
+The theorem pool_after_arrivals gives a sufficient test before routing
+by charging each outside arrival at most one new odd stock.
+
+The Python solver sharpens this charge. Let E be the currently even
+children in the proposed block. For each outside mask T with k(T) tokens
+let A(T) be its intersection with E. Add to the current odd count
+
+    min(size of union of A(T), sum over T of min(k(T), |A(T)|)).
+
+Indeed each newly odd child needs a distinct arriving token. Assign one
+such token to each child and count by source mask. Both bounds hold for
+every lift, so a result at most n+1 permits the same quotient as above.
+This refinement by mask and the lifting argument remain paper proofs.
+The additional scan can take quadratic time in the number of groups
+per round even with bounded mask sizes.
+
+For example one token on all five exits with stocks (1,0,0,0,0) suffices
+to pool when the only other token can choose any of the four even exits.
+Conversely, with stocks (1,1,0,0,0) and one token on each of {0,1,2}
+and {2,3,4}, pooling the first mask on current parity alone predicts two
+deliveries by sending the second token into the block. That arrival
+creates a third odd stock, and the true optimum is one.

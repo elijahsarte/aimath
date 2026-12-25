@@ -6,6 +6,20 @@ from itertools import combinations, combinations_with_replacement, product
 from token_matching_checks import compressed_route, parity_optimum
 
 
+def odd_bound(mask, stock, groups, tokens):
+    """Upper bound on odd children after any routing of outside piles."""
+    even = {v for v in mask if stock[v] % 2 == 0}
+    touched = set()
+    budget = 0
+    for other, ids in groups.items():
+        if other == mask:
+            continue
+        possible = even.intersection(other)
+        touched.update(possible)
+        budget += min(len(possible), sum(tokens[i] for i in ids))
+    return len(mask) - len(even) + min(len(touched), budget)
+
+
 def pooled_route(mid, far, exits):
     """Return score, original exit counters, and successive quotient sizes."""
     stock = dict(enumerate(mid))
@@ -30,7 +44,8 @@ def pooled_route(mid, far, exits):
             groups[frozenset(reps)].append(i)
         for mask, ids in groups.items():
             total = sum(tokens[i] for i in ids)
-            if total >= len(mask) - 1:
+            if (total + 1 >= len(mask)
+                    or total + 1 >= odd_bound(mask, stock, groups, tokens)):
                 break
         else:
             break
@@ -69,7 +84,7 @@ def pooled_route(mid, far, exits):
         for j, count in plan.items():
             send(i, reps[live[j]], count)
 
-    # Pay one token per odd non-root child, then dump the rest at root.
+    # If there are total+1 odds, the unpaired child may be away from root.
     for root, children, batch, parts in reversed(history):
         pending = iter(batch)
         i, reps = next(pending)
@@ -77,7 +92,10 @@ def pooled_route(mid, far, exits):
         for v, block in parts.items():
             if (children[v] + sum(arrivals[w] for w in block)) % 2:
                 if not left:
-                    i, reps = next(pending)
+                    item = next(pending, None)
+                    if item is None:
+                        break
+                    i, reps = item
                     left = tokens[i]
                 send(i, reps[v], 1)
                 left -= 1
@@ -103,6 +121,14 @@ def check(mid, tokens, masks, expected=None):
 
 
 if __name__ == "__main__":
+    # Even root, two odd children, one token. Leave one child odd.
+    assert check([0, 3, 5], [1], [(0, 1, 2)]) == [3, 1]
+    # A single outside token can touch four even exits but flip only one.
+    assert check([1, 0, 0, 0, 0], [1, 1],
+                 [(0, 1, 2, 3, 4), (1, 2, 3, 4)]) == [5, 1, 1]
+    # Ignoring outside arrivals would incorrectly predict two deliveries.
+    assert check([1, 1, 0, 0, 0], [1, 1],
+                 [(0, 1, 2), (2, 3, 4)]) == [5, 3]
     masks = [m for d in range(1, 5) for m in combinations(range(4), d)]
     tested = 0
     for edges in combinations_with_replacement(masks, 3):

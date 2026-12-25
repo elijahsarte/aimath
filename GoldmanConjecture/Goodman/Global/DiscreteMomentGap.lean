@@ -1057,3 +1057,81 @@ theorem incompatible_bounds (a b c d : R) (hb : 0 ≤ b) (hd : d ≤ 0)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K]
+
+/-- Two erased entries give a plane of candidate records. Each recurrence
+window cuts out a linear equation in the two parameters. -/
+theorem two_missing_test (rs : List K) (hd : rs.Nodup) (m : Nat → K)
+    (len i j : Nat) (ne : i ≠ j) (full : rs.length ≤ len)
+    (P : List (K × K) → Prop) :
+    let u := fun k => if k = i ∨ k = j then (0 : K) else m k
+    let e := fun h k => if k = h then (1 : K) else 0
+    (∃ xs : List (K × K), xs.map Prod.fst = rs ∧ P xs ∧
+      ∀ k < len, k ≠ i → k ≠ j → m k = tower (fun _ => 1) k xs) ↔
+    ∃ s t : K, P (recover rs (fun k => u k + s * e i k + t * e j k)) ∧
+      ∀ n, n + rs.length < len →
+        window rs u n + s * window rs (e i) n + t * window rs (e j) n = 0 := by
+  intro u e
+  have test (s t : K) := constrained_grid_test rs hd
+    (fun k => u k + s * e i k + t * e j k) len full P
+  unfold window
+  simp only [rootValue_affine] at test
+  constructor
+  · rintro ⟨xs, hn, hp, h⟩
+    refine ⟨_, _, (test (tower (fun _ => 1) i xs)
+      (tower (fun _ => 1) j xs)).mp ⟨xs, hn, hp, ?_⟩⟩
+    intro k hk
+    specialize h k hk
+    unfold u e
+    grind
+  · rintro ⟨s, t, ht⟩
+    obtain ⟨xs, hn, hp, h⟩ := (test s t).mpr ht
+    refine ⟨xs, hn, hp, ?_⟩
+    intro k hk hi hj
+    specialize h k hk
+    unfold u e at h
+    grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]
+  [IsLinearOrder R] [OrderedRing R]
+
+/-- Eliminating t preserves a necessary inequality on s, including
+when one of the original constraints is independent of t. -/
+theorem project_pair (a b c d e f s t : R) (hc : 0 ≤ c) (hf : f ≤ 0)
+    (h : 0 ≤ a + s*b + t*c) (k : 0 ≤ d + s*e + t*f) :
+    0 ≤ c*d - f*a + s*(c*e - f*b) := by
+  have left := OrderedRing.mul_nonneg (show 0 ≤ -f by grind) h
+  have right := OrderedRing.mul_nonneg hc k
+  grind
+
+/-- A recurrence pivot gives exact elimination for all inequalities
+at once. Orient the equality so its last coefficient is positive. -/
+theorem project_pivot {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+    [IsLinearOrder K] [OrderedRing K] {ι : Type} (a b c : K) (hc : 0 < c)
+    (d e f : ι → K) (s : K) :
+    (∃ t, a + s*b + t*c = 0 ∧ ∀ i, 0 ≤ d i + s*e i + t*f i) ↔
+    ∀ i, 0 ≤ c*d i - f i*a + s*(c*e i - f i*b) := by
+  have eq (t : K) (h : a + s*b + t*c = 0) (i : ι) :
+      c*(d i + s*e i + t*f i) = c*d i - f i*a + s*(c*e i - f i*b) := by grind
+  constructor
+  · rintro ⟨t, h, k⟩ i
+    rw [← eq t h i]
+    exact OrderedRing.mul_nonneg (by grind) (k i)
+  · intro k
+    let t := -(a + s*b) / c
+    have h : a + s*b + t*c = 0 := by
+      unfold t
+      grind
+    refine ⟨t, h, ?_⟩
+    intro i
+    specialize k i
+    rw [← eq t h i] at k
+    apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left hc).mp
+    grind
+
+end Goodman.MomentGap

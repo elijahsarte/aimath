@@ -212,6 +212,122 @@ def missing_interval(nodes, data):
     return (endpoint(lower), endpoint(upper)), None
 
 
+def two_missing_interval(nodes, data):
+    """Project onto the first hole. Finite endpoints are (s, t, weights).
+
+    Return (interval, None) or (None, separating polynomial). A None
+    endpoint means unbounded in that direction.
+    """
+    nodes = tuple(map(Q, nodes))
+    data = tuple(None if v is None else Q(v) for v in data)
+    p, size = len(nodes), len(data)
+    if not p or len(set(nodes)) != p or size < p or data.count(None) != 2:
+        raise ValueError("need distinct nonempty grid and at least p slots with two holes")
+    i, j = (k for k, v in enumerate(data) if v is None)
+
+    def scale(poly, factor):
+        return tuple(c*factor for c in poly)
+
+    def add(left, right):
+        return tuple(a+b for a, b in zip(left, right))
+
+    grid = monic_product(nodes)
+    pivot = None
+    tests = []
+    for n in range(size-p):
+        h = (Q(0),)*n + tuple(grid) + (Q(0),)*(size-p-n-1)
+        if pivot is None and h[j]:
+            pivot = scale(h, Q(1)/h[j])
+        else:
+            tests.extend((h, scale(h, -1)))
+    for k, x in enumerate(nodes):
+        roots = nodes[:k]+nodes[k+1:]
+        h = tuple(monic_product(roots)) + (Q(0),)*(size-p)
+        tests.append(scale(h, Q(1)/prod(x-y for y in roots)))
+
+    def project():
+        if pivot is not None:
+            for h in tests:
+                yield add(h, scale(pivot, -h[j]))
+            return
+        lower, upper = [], []
+        for h in tests:
+            if not h[j]:
+                yield h
+            else:
+                (lower if h[j] > 0 else upper).append(scale(h, Q(1)/abs(h[j])))
+        for a, b in product(lower, upper):
+            yield add(a, b)
+
+    lo = hi = None
+    for h in project():
+        value = sum(c*v for c, v in zip(h, data) if v is not None)
+        if not h[i]:
+            if value < 0:
+                return None, h
+            continue
+        bound = -value/h[i]
+        if h[i] > 0 and (lo is None or bound > lo[0]):
+            lo = bound, scale(h, Q(1)/h[i])
+        if h[i] < 0 and (hi is None or bound < hi[0]):
+            hi = bound, scale(h, -Q(1)/h[i])
+    if lo and hi and lo[0] > hi[0]:
+        return None, add(lo[1], hi[1])
+
+    def lift(bound):
+        if bound is None:
+            return None
+        s = bound[0]
+        interval, cert = missing_interval(nodes, data[:i]+(s,)+data[i+1:])
+        assert cert is None
+        t, weights = interval[0] or interval[1]
+        return s, t, weights
+
+    return (lift(lo), lift(hi)), None
+
+
+def verify_two_missing():
+    count = rejected = 0
+    for nodes in [(0,), (-1, 1), (0, 1, 4), (-2, Q(1, 2), 3, 5)]:
+        p = len(nodes)
+        for size in range(max(p, 2), p+3):
+            for weights in product((0, 1), repeat=p):
+                row = [sum(w*x**k for x, w in zip(nodes, weights)) for k in range(size)]
+                for i, j in combinations(range(size), 2):
+                    for bad in range(size):
+                        data = row.copy()
+                        data[bad] += 1
+                        data[i] = data[j] = None
+                        count += 1
+                        interval, cert = two_missing_interval(nodes, data)
+                        if cert is not None:
+                            rejected += 1
+                            assert interval is None and bad not in (i, j)
+                            assert len(cert) == size and cert[i] == cert[j] == 0
+                            assert sum(c*(y or 0) for c, y in zip(cert, data)) < 0
+                            for x in nodes:
+                                assert sum(c*x**k for k, c in enumerate(cert)) >= 0
+                            continue
+                        for direction, endpoint in zip((-1, 1), interval):
+                            if endpoint is None:
+                                continue
+                            s, t, ws = endpoint
+                            assert len(ws) == p and min(ws) >= 0
+                            for k, y in enumerate(data):
+                                target = s if k == i else t if k == j else y
+                                assert sum(w*x**k for x, w in zip(nodes, ws)) == target
+                            if bad in (i, j):
+                                assert direction*(s-row[i]) >= 0
+                            outside = data.copy()
+                            outside[i] = s + direction*Q(1, 1000)
+                            assert missing_interval(nodes, outside)[0] is None
+    assert two_missing_interval((-1, 1), (None, None))[0][1] is None
+    assert two_missing_interval((-1, 0, 1), (1, None, None))[0] == (
+        (-1, 1, (1, 0, 0)), (1, 1, (0, 0, 1)))
+    print(f"{count} two-hole cases verified including {rejected} rejections")
+
+
+
 def power_witnesses(p, data):
     """Return simultaneous lower/upper witnesses given moments 0 through d-1.
 
@@ -1023,4 +1139,5 @@ if __name__ == "__main__":
     verify_full_grid()
     verify_missing()
     verify_extended_missing()
+    verify_two_missing()
     verify_recurrence()

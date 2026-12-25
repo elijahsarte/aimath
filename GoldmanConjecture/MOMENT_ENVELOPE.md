@@ -717,3 +717,47 @@ scanning. The cost is O(pL) rational operations and O(L) space.
 verify_extended_missing checks all pairs of erased and incremented
 positions on four grids for binary input masses at two record lengths.
 Coincident positions give uncorrupted records.
+
+## Projecting two erased observations
+
+For holes i < j, write s and t for the entries in that order.
+The theorem two_missing_test reduces existence to the recovered weights
+and affine recurrence equations on this plane. For nonnegative weights,
+two_missing_interval returns the exact projection onto s, with a lift
+(t, weights) at each finite endpoint, or a separating polynomial.
+
+Write each polynomial test as a + bs + ct ≥ 0. Here a pairs the
+polynomial with the known entries, and b and c are its coefficients
+at the two holes. There are two elimination cases.
+
+* If a recurrence has c ≠ 0, normalize it to c = 1. Subtract the
+  appropriate multiple of this polynomial from each other test.
+  This preserves grid values because the recurrence vanishes there.
+  The theorem project_pivot proves equivalence for any family of
+  inequalities, using the unique lift t = -(a + bs).
+* Otherwise keep the tests with c = 0 and divide each remaining
+  test by |c|. Add each positive-slope test to each negative-slope
+  test. The theorem project_pair proves necessity without division.
+  For sufficiency, fix s satisfying the projected tests. Each lower
+  bound on t is at most each upper bound. Choose the greatest lower
+  bound in the finite list, or the least upper bound if there are
+  only upper bounds, or zero if both lists are empty.
+
+The resulting tests involve only s. A negative constant or a sum
+of conflicting normalized bounds gives a polynomial nonnegative on
+the grid with both missing coefficients zero and negative observed
+pairing. On success, the one-hole solver lifts the endpoints. At least
+one bound exists in each lifting problem because the test polynomials
+span all polynomials of degree below L (cardinals span the prefix
+and shifted monic grid polynomials supply successive leading terms).
+
+For example, on (-1,0,1) with record (1,?,?), the constraints are
+|s| ≤ t ≤ 1. Projection gives [-1,1]. Adding a third moment of 0
+forces s = 0 while every t in [0,1] remains possible. Thus a unique
+projected value need not determine the weights.
+
+The dense implementation stores O(L²) coefficients. Only cardinal
+tests can require pairing in the second case, so projection takes
+O(L² + Lp²) rational operations after constructing the tests.
+verify_two_missing checks endpoint moments and signs, probes just
+outside finite bounds, and evaluates rejection polynomials directly.

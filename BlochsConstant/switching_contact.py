@@ -155,7 +155,7 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
 
 
 def _bracket_cap(v, e, t, p):
-    """Two secants against the fixed right endpoint (vertexDoubleSecant)."""
+    """Two fixed-right secants followed by vertexLeftHalley."""
     z = 2*v*p+3*p*p-e
     assert v > 0 and 0 <= t <= p and e >= 2*v*t+3*t*t and z >= 0
     u = p-z/(2*v+3*(p+t))
@@ -166,7 +166,13 @@ def _bracket_cap(v, e, t, p):
     final = 3*(p-w)*(w-u)
     assert u <= w <= p and e-2*v*w-3*w*w == final
     assert denominator*final == 3*(p-w)*residual
-    return w, min(z*z/(4*(v+w+2*p)), final**2/(4*(v+3*w)))
+    # Halley from below has a positive denominator even on wide brackets.
+    k = v+3*w
+    K = 4*k*k+3*final
+    y = w+2*k*final/K
+    tail = 9*final**3/K**2
+    assert w <= y <= p and e-2*v*y-3*y*y == tail
+    return y, min(z*z/(4*(v+y+2*p)), tail**2/(4*(v+3*y)))
 
 
 def _sample_peak(l, r, rate, depth):
@@ -480,11 +486,15 @@ if __name__ == "__main__":
                 first = p-z/(2*v+3*(p+t))
                 previous = min(z*z/(4*(v+first+2*p)),
                                (e-2*v*first-3*first**2)**2/(4*(v+3*first)))
-                assert first <= u and allowance <= previous
+                second = p-z/(2*v+3*(p+first))
+                double = min(z*z/(4*(v+second+2*p)),
+                             (e-2*v*second-3*second**2)**2/(4*(v+3*second)))
+                assert first <= second <= u and allowance <= double <= previous
                 if t < root < p:
-                    assert allowance < previous
+                    assert allowance < double
                     if v == Q(1, 4) and t == root-Q(1, 2**20) and p == root+Q(1, 2**80):
-                        assert previous > 10**47*allowance
+                        assert previous > 10**47*double
+                        assert double > 10**200*allowance
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

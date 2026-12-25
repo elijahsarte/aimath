@@ -1671,6 +1671,39 @@ theorem vertexHalleyResidual (k z K s : Rat)
   have lin := congrArg (fun a : Rat => 2*k*K*a) step
   grind
 
+/-- A lower Halley step stays feasible even on wide brackets. -/
+theorem vertexLeftHalley (v e w p k r K s : Rat)
+    (hv : 0 < v) (hw : 0 ≤ w) (hp : w ≤ p)
+    (right : e ≤ 2*v*p+3*p^2)
+    (curv : k = v+3*w) (res : r = e-2*v*w-3*w^2) (hr : 0 ≤ r)
+    (den : K = 4*k^2+3*r) (step : K*s = 2*k*r) :
+    0 < K ∧ 0 ≤ s ∧ w+s ≤ p ∧ 0 ≤ e-2*v*(w+s)-3*(w+s)^2 ∧
+    K^2*(e-2*v*(w+s)-3*(w+s)^2) = 9*r^3 := by
+  have hk : 0 < k := by grind
+  have kk := Rat.mul_pos hk hk
+  have pos : 0 < K := by grind
+  have hs : 0 ≤ s := by
+    have := Rat.mul_nonneg (show 0 ≤ k by grind) hr
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos pos (show 0 < -s by grind)
+    grind
+  have idn := vertexHalleyResidual k (-r) K (-s) (by grind) (by grind)
+  have eq : K^2*(e-2*v*(w+s)-3*(w+s)^2) = 9*r^3 := by grind
+  have left : 0 ≤ e-2*v*(w+s)-3*(w+s)^2 := by
+    have := Rat.mul_nonneg (Rat.mul_nonneg hr hr) hr
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos (Rat.mul_pos pos pos)
+      (show 0 < -(e-2*v*(w+s)-3*(w+s)^2) by grind)
+    grind
+  refine ⟨pos, hs, ?_, left, eq⟩
+  apply Classical.byContradiction
+  intro bad
+  have := Rat.mul_pos (show 0 < w+s-p by grind)
+    (show 0 < 2*v+3*(w+s+p) by grind)
+  grind
+
 /-- Clear the Halley denominator to certify the height directly
 from the old slope deficit, even after clipping the Newton step. -/
 theorem vertexHalleyCap (C v E x p H k z K s : Rat)

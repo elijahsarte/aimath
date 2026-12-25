@@ -1618,3 +1618,32 @@ the exact rational regression checks a reduction by a factor greater
 than 10⁴⁷ relative to the **one-secant minimum**. This comparison
 concerns only the additive allowance. It gives no corresponding
 factor for the width of the full contact interval.
+
+### Halley from the lower witness
+
+After the two secants, write r = R(w), k = v+3w and set
+
+    K = 4k²+3r,    s = 2kr/K,    y = w+s.
+
+Applying vertexHalleyResidual with signs reversed gives
+
+    K² R(y) = 9r³.
+
+Since k > 0 and r ≥ 0, K is positive and s ≥ 0. Thus R(y) ≥ 0.
+If y > p, then R(p)−R(y) = (y−p)(2v+3(y+p)) > 0, contradicting
+R(p) ≤ 0. This proves feasibility in vertexLeftHalley even if
+the upper endpoint was clipped. For r = 0 the step is stationary.
+
+Take H to dominate both samples at v+y and v+p. Apply vertexBracketCap
+with endpoints (y,y) and (y,p) to get the additive allowance
+
+    min(81r⁶/(4K⁴(v+3y)), z²/(4(v+y+2p))).
+
+The left term equals the previous left term times
+(3r/K)⁴ k/(k+3s), strictly less than one as a multiplier. The right
+denominator increases by 4s. Also F(v+y)−F(v+w) equals
+s(R(y)+s(k+2s)), so dropping the old sample cannot lower H when
+H is the maximum of the samples. For fixed v > 0 the left allowance
+is O(z¹²(p−t)⁶) by the two-secant estimate and K ≥ 4v².
+On the narrow rational example above, the regression checks a further
+factor exceeding 10²⁰⁰ in the local allowance alone.

@@ -67,6 +67,20 @@ def _sample_peak(l, r, rate, depth):
                 assert sample <= cap
                 best = max(best, s, key=value)
                 cap = min(cap, sample+error)
+                # A Newton step from the secant zero squares its residual.
+                # Endpoint curvatures keep it strictly inside the bracket.
+                A = -(c+3*d*s)
+                assert A > 0
+                n = s+residual/(2*A)
+                assert u < n < v
+                K_new = -max(c+d*(t+2*n) for t in (left, right))
+                assert K_new > 0 and slope(n) == 3*d*(n-s)**2
+                error_new = slope(n)**2/(4*K_new)
+                assert (16384*K_new*A**4*error_new
+                        <= 729*d**6*(v-u)**8)
+                best = max(best, n, key=value)
+                cap = min(cap, value(n)+error_new)
+                assert value(best) <= max(upper, cap)
             best = max(best, u, v, key=value)
             upper = max(upper, cap)
     return value(best), upper, l+w*best
@@ -198,7 +212,7 @@ if __name__ == "__main__":
     for depth in (2, 8, 24, 48):
         lo, hi = _peak(Q(0), Q(1), lambda j: 1-j*j, depth)
         assert lo**2 < Q(4, 27) < hi**2
-        assert hi-lo <= Q(9, 64*16**depth)
+        assert hi-lo <= Q(729, 16384*256**depth)
     # Two stationary points, with a convex piece after the local peak.
     assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
 

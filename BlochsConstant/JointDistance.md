@@ -986,3 +986,43 @@ The original switching_contact interface omits the bracket.
 On all seven tie prices the 64-step contact brackets have width
 below 10^-50 and contain the corresponding 88-step brackets. These
 checks concern the normalized segment coordinate and the tested prices.
+
+## Eighth-order peak enclosure on a concave cubic piece
+
+Write P(j) = a+bj+cj²+dj³ and A(j) = −c−3dj. On the descending
+root bracket [u,v] of P′ suppose P′(u) > 0 > P′(v). The split at
+the inflection gives A ≥ 0 throughout. At the secant zero s in
+(u,v), A = A(s) is strictly positive since an affine nonnegative
+function vanishing there would vanish throughout, contradicting
+the slope drop. Set n = s+P′(s)/(2A).
+
+The secant identity P′(s) = 3d(s−u)(s−v) gives
+
+    2A(n−u) = (s−u)(A+A(v)),
+    2A(v−n) = (v−s)(A+A(u)).
+
+Thus n stays strictly inside even if one endpoint curvature vanishes
+(newtonInterior). The quadratic Taylor formula for P′ now gives
+P′(n) = 3d(n−s)² (newtonResidual). Combining the two identities
+as in secantNewton and using (s−u)(v−s) ≤ (v−u)²/4 yields
+
+    |P′(n)| ≤ 27 |d|³ (v−u)⁴ / (64 A²).
+
+For any t on the same concave piece, −c−d(t+2n) equals
+(A(t)+2A(n))/3. Its minimum K over the piece is positive and is
+attained at an endpoint. Completing the square (newtonPeakCap)
+therefore gives
+
+    P(t) − P(n) ≤ P′(n)²/(4K)
+                ≤ 729 d⁶ (v−u)⁸ / (16384 K A⁴).
+
+The final constant uses the elementary product bound above and is
+checked in rational arithmetic by Python. The order assumes curvature
+bounded away from zero. The implementation keeps the tangent and
+secant caps as well, and handles exact endpoint roots separately.
+
+For P(j) = j−j³ the maximum is 2/(3√3). At depth m ≥ 2 the
+rounded bracket has u ≥ 1/2, hence A ≥ 3/2 and K ≥ 1. The regression
+checks containment by squaring and width ≤ 729/(16384·256^m)
+at depths 2, 8, 24 and 48. This bound applies to the inner peak
+calculation. The outer minimax search has its own contact error.

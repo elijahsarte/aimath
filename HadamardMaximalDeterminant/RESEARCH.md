@@ -1836,7 +1836,65 @@ triples mirrored at even orders. It checks both determinants directly
 for feasible representatives through order 10 and each maximizing
 witness. The matrix interpretation and enumeration remain outside Lean.
 
+## Closing the recursive class under paths of arbitrary length
+
+Through order 23 we can now allow **every path** as a substitution
+template, together with all templates on at most five vertices. The
+positive-score envelope remains that of clique partitions, with the
+same order-23 maximum 505570220947265625. This is a statement about
+the recursive class. General prime templates beyond five vertices
+remain outside the argument.
+
+Induct on order. At a path node of length l >= 7 (counting positions),
+each child is smaller and has a neighbour. Apply the P4 exterior
+replacement above separately at each position for the given positive
+score. It suffices to cover all oriented words of lower-chain vertices.
+For every prefix, eliminating the preceding positive block leaves the
+next positive child minus a nonnegative rank-one update. At most one
+eigenvalue can become nonpositive, so the determinant sign decides
+feasibility at that step. A failed prefix is a principal submatrix of
+every extension. For every surviving word of length at least seven,
+paths.c tests the ray or chord inequality of cographs.certify at its
+own order. Together with the shorter templates this closes the induction.
+
+There are i chain vertices at each size i through 23, checked when
+loading the tables. Thus the word count at (n,l) is the coefficient
+of z^n in (z/(1-z)^2)^l, namely binom(n+l-1,n-l). At order 23 alone
+this gives 1809437921 words of length at least seven before pruning.
+The Python driver checks both the number of attempted extensions and
+the full word count by attaching arbitrary suffixes to first failures.
+It recomputes a maximizing witness for each of the 153 pairs
+7 <= l <= n <= 23 using unbounded integers and direct determinants.
+
+For the reduced words at order 23 the largest 4d-e over l >= 7 is
+**469715738251250000** at l = 17. The two end children are K4 and
+all fifteen interior children are singletons. The maximum falls to
+469363137317440625 at l = 18 and 454403628463997520 at l = 23.
+At order 23 every reduced word with at least 15 positions is feasible.
+At 14 positions exactly 714 of 94143280 words fail.
+
+For arithmetic safety the input bounds are a <= 6^i and
+b <= i 6^(i-1). On accepted prefixes of order n, d <= 6^n by
+Hadamard and the scan explicitly checks 0 < e <= 2^63-1.
+We have r <= n 6^(n-1) < 2^62 and t^2 <= er by the two-probe
+Gram inequality, so |t| < 2^63. In the next step w times the new b
+is zero or bounded by (2^63-1) 23^2 6^20 < 2^124, since w uses the
+previous child factor b and an earlier nonempty prefix. All other
+individual products in the expanded update and chord tests are below 2^126
+in magnitude (the new child has b < 2^62 and a < 2^60).
+Grouping the terms as in the code, the update for e is bounded in
+absolute value by 2^123 + 2^122 + 2^126 + 2^124 < 2^127.
+These bounds justify signed 128-bit intermediates. Positive scores
+fit signed 64 bits since 4*6^23 < 2^62.
+
+ModulePath.lean proves prefix decomposition, positivity at the end
+of a feasible run, monotonicity of e/d, transfer of linear score
+bounds across rays and chords, and the exact peak witness arithmetic.
+The exhaustive scan and the matrix interpretation remain external.
+
 ## Local checks
+
+    python -B tests/paths.py  # 64-bit Clang or GCC with __int128
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ModulePath.lean
     python -B tests/path_six.py

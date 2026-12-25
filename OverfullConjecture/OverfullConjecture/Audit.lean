@@ -254,3 +254,9 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.potential_bound
 #print axioms OverfullConjecture.Quota.rounded_transfer
 #print axioms OverfullConjecture.Quota.shared_vertex_transfer
+#print axioms OverfullConjecture.Quota.detects_iff
+#print axioms OverfullConjecture.Quota.extend_zero
+#print axioms OverfullConjecture.Quota.extend_branch
+#print axioms OverfullConjecture.Quota.forced_row
+#print axioms OverfullConjecture.Quota.blocked_iff
+#print axioms OverfullConjecture.Quota.Restore.correct

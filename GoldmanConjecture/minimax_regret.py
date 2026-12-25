@@ -13,6 +13,51 @@ def dot(a, b):
     return sum(x*y for x, y in zip(a, b, strict=True))
 
 
+def interval_simplex(intervals):
+    """Maximize rewards on the unit simplex under independent intervals.
+
+    Return minimax regret, center, attack probabilities and thresholds t,c.
+    Attack i raises only coordinate i to its upper endpoint.
+    """
+    pairs = [(Q(a), Q(b)) for a, b in intervals]
+    if not pairs or any(a > b for a, b in pairs):
+        raise ValueError("need nonempty ordered intervals")
+    a, b = zip(*pairs)
+    best = max(range(len(a)), key=a.__getitem__)
+    floor = a[best]
+    order = sorted((i for i in range(len(a)) if b[i] > floor),
+                   key=b.__getitem__, reverse=True)
+    x, q = [Q(0)]*len(a), [Q(0)]*len(a)
+    # Descend from the largest upper endpoint. Track required mass
+    # and dual capacity at the smallest possible dual threshold.
+    t, c = (b[order[0]] if order else floor), floor
+    mass = capacity = rate = Q(0)
+    included = 0
+    for j, i in enumerate(order):
+        width = b[i]-a[i]
+        if capacity + (floor-a[i])/width >= 1:
+            q[i] = 1-capacity
+            break
+        capacity += (floor-a[i])/width
+        included += 1
+        rate += 1/width
+        next_t = b[order[j+1]] if j+1 < len(order) else floor
+        if mass + (t-next_t)*rate >= 1:
+            t -= (1-mass)/rate
+            c += (1-capacity)/rate
+            break
+        mass += (t-next_t)*rate
+        t = next_t
+    else:
+        # The floor was reached with spare mass. The best node is fixed.
+        q[best] = 1-capacity
+    for i in order[:included]:
+        x[i] = (b[i]-t)/(b[i]-a[i])
+        q[i] = (c-a[i])/(b[i]-a[i])
+    x[best] += 1-sum(x)
+    return t-dot(a, x), tuple(x), tuple(q), t, c
+
+
 def equalizer(rows):
     """Probabilities equalizing the selected payoffs, or None if singular."""
     k = len(rows)
@@ -132,7 +177,28 @@ def minimax_regret(nodes, data, payoff, result, modes, radius, *, upper=False,
         center = tuple(sum(p*vertices[j][i] for j, p in primal) for i in range(len(nodes)))
 
 
+def verify_intervals():
+    choices = [(a, b) for a in range(-1, 2) for b in range(a, 2)]
+    count = 0
+    for n in range(1, 6):
+        for intervals in product(choices, repeat=n):
+            z, x, q, t, c = interval_simplex(intervals)
+            a, b = zip(*intervals)
+            assert min(x+q) >= 0 and sum(x) == sum(q) == 1
+            assert t == max(h-(h-l)*p for (l, h), p in zip(intervals, x))
+            assert c == max(l+(h-l)*p for (l, h), p in zip(intervals, q))
+            assert z == t-dot(a, x) == dot(b, q)-c
+            if n <= 3:
+                # Independent full corner game, including dominated attacks.
+                table = [tuple(Q(max(f)-v) for v in f)
+                         for f in sorted(set(product(*intervals)))]
+                assert saddle(table, n)[0] == z
+            count += 1
+    print(f"{count} interval simplex certificates verified")
+
+
 def verify():
+    verify_intervals()
     nodes = (-1, 0, 1)
     modes = ((1, 0, -1), (0, 2, 1))
     sections = [

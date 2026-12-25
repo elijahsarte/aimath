@@ -2084,3 +2084,66 @@ theorem minimax_deficit (l : List I) (q : I → F) (g : I → I → F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- For interval payoffs [a i, b i], t caps b i - (b i - a i) * x i.
+The primal-dual gap is exactly the sum of two complementary slacks. -/
+theorem interval_regret_gap (l : List I) (a b x q : I → F) (t c : F)
+    (mx : rowEval x (fun _ => 1) l = 1)
+    (mq : rowEval q (fun _ => 1) l = 1) :
+    (t - rowEval x a l) - (rowEval q b l - c) =
+      rowEval q (fun i => t - b i + (b i - a i)*x i) l +
+      rowEval x (fun i => c - a i - (b i - a i)*q i) l := by
+  have aux (s : List I) :
+      rowEval q (fun i => t - b i + (b i - a i)*x i) s +
+      rowEval x (fun i => c - a i - (b i - a i)*q i) s =
+      t * rowEval q (fun _ => 1) s - rowEval q b s +
+      c * rowEval x (fun _ => 1) s - rowEval x a s := by
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons i s ih => simp only [rowEval]; grind
+  rw [aux, mx, mq]
+  grind
+
+/-- A complementary pair certifies the minimum against any other center y
+with feasible threshold r. The two residuals quantify its excess regret. -/
+theorem interval_regret_optimal (l : List I) (a b x q y : I → F) (t c r : F)
+    (mx : rowEval x (fun _ => 1) l = 1)
+    (mq : rowEval q (fun _ => 1) l = 1)
+    (my : rowEval y (fun _ => 1) l = 1)
+    (hq : ∀ i ∈ l, 0 ≤ q i) (hy : ∀ i ∈ l, 0 ≤ y i)
+    (dual : ∀ i ∈ l, a i + (b i - a i)*q i ≤ c)
+    (cap : ∀ i ∈ l, b i - (b i - a i)*y i ≤ r)
+    (tight : ∀ i ∈ l, q i * (t - b i + (b i - a i)*x i) = 0)
+    (active : ∀ i ∈ l, x i * (c - a i - (b i - a i)*q i) = 0) :
+    t - rowEval x a l ≤ r - rowEval y a l := by
+  have zero (u v : I → F) (s : List I) (h : ∀ i ∈ s, u i * v i = 0) :
+      rowEval u v s = 0 := by
+    induction s with
+    | nil => rfl
+    | cons i s ih =>
+      rw [rowEval, h i (by simp), ih (by grind)]
+      grind
+  have pos (u v : I → F) (s : List I) (h : ∀ i ∈ s, 0 ≤ u i * v i) :
+      0 ≤ rowEval u v s := by
+    induction s with
+    | nil => simp [rowEval]
+    | cons i s ih =>
+      have := h i (by simp)
+      specialize ih (by grind)
+      rw [rowEval]
+      grind
+  have h := interval_regret_gap l a b x q t c mx mq
+  rw [zero _ _ l tight, zero _ _ l active] at h
+  have g := interval_regret_gap l a b y q r c my mq
+  have p := pos q (fun i => r - b i + (b i - a i)*y i) l
+    (by intro i hi; apply OrderedRing.mul_nonneg (hq i hi); have := cap i hi; grind)
+  have d := pos y (fun i => c - a i - (b i - a i)*q i) l
+    (by intro i hi; apply OrderedRing.mul_nonneg (hy i hi); have := dual i hi; grind)
+  grind
+
+end Goodman.MomentGap

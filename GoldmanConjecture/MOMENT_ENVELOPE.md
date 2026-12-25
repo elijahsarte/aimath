@@ -1504,3 +1504,68 @@ h > 0 by the first term. Hence every B_ij is at most E/(2h^2)
 and every A_i is at most E/(2h). Thus near equality controls even
 the worst pair and the worst rival on the support. These consequences
 follow on paper from the formal identity and the sign hypotheses.
+
+## Exact minimax solution for independent payoff intervals
+
+With only unit mass prescribed, take independent signed rewards in
+[a_i,b_i] and maximize. For minimization negate and reverse each
+interval. A fixed positive mass scales the resulting decision and
+value by that mass. Write w_i = b_i-a_i. Against decision x and
+pure rival i the coefficient of reward i is 1-x_i >= 0 and every
+other coefficient is nonpositive. Hence attack i sets reward i to
+b_i and all others to their lower endpoints. Pure rivals suffice by
+linearity. The primal and dual bounds for probability vectors x,q are
+
+    upper = t - a.x,      t >= b_i - w_i x_i
+    lower = b.q - c,      c >= a_i + w_i q_i.
+
+Indeed the expected reward vector under q is a + w q coordinatewise.
+Lean's interval_regret_gap proves
+
+    upper - lower = sum q_i (t-b_i+w_i x_i) + sum x_i (c-a_i-w_i q_i).
+
+Thus zero products certify optimality. interval_regret_optimal proves
+the comparison to every feasible alternative given these products,
+normalization and dual feasibility. Feasibility of the proposed center
+and the construction below are proved here. For a fixed optimal dual,
+the identity also characterizes *all* optimal centers by the same zero
+products, since each summand is nonnegative.
+
+### Two stopping rules
+
+Put A = max a_i and choose h attaining it. Necessarily t >= A since
+x_i <= 1. Ignore b_i <= A during the scan. All remaining widths are
+positive. Sweep t down through remaining b_i in descending order,
+ending at A. For the processed prefix P maintain
+
+    M = sum_P (b_i-t)/w_i,   C = sum_P (A-a_i)/w_i,   R = sum_P 1/w_i.
+
+Start empty. On entering i at t=b_i, first check whether adding it
+would bring C to at least one. If so, stop with c=A, set q_j to
+(A-a_j)/w_j on P and assign q_i = 1-C. This fits the dual cap,
+and i is tight with zero decision weight. Otherwise include i and
+update C,R. The mass M grows at rate R per unit descent. If it would
+reach one by the next event, descend exactly (1-M)/R and stop.
+Set c=A+(1-C)/R and q_j=(c-a_j)/w_j on P, now summing to one.
+All unassigned probabilities are zero. Equal upper endpoints can be
+processed in any order since the intervening descent is zero.
+
+If neither rule fires, at the floor use c=A and the prefix probabilities
+from the first rule, placing the unused probability at h. In this case
+w_h=0 since a positive width would already require mass one at h.
+
+In every case use x_j=(b_j-t)/w_j on P and zero elsewhere, then add
+any leftover mass to h. This preserves the primal inequalities.
+Whenever mass remains, c=A and h is dual tight because its probability
+is zero or its width vanishes. Processed nodes are tight on both sides.
+This proves complementarity including at ties. Sorting costs O(p log p)
+comparisons and the scan takes O(p) rational operations.
+
+For example with intervals [0,6], [0,5], [4,4], the capacity rule
+stops at t=5. The center (1/6,0,5/6) and attacks (2/3,1/3,0)
+certify value 5/3. The deterministic coordinate absorbs spare mass
+even though it never appears as an attack.
+
+Run `python -B minimax_regret.py` for all 9330 ordered lists of one to
+five intervals with endpoints in {-1,0,1}. Through length three the
+test also solves the full corner game independently by basis search.

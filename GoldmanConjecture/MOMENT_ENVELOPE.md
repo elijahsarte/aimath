@@ -888,3 +888,42 @@ On the grid f-g is nonzero only at 1 and h-f only at 4. Each
 remaining triple has an invertible Vandermonde matrix, so both
 extremizers are unique. In grid order they are (0,4/5,2/35,1/7)
 and (2/5,0,4/7,1/35). Their mixtures fill the interval.
+
+## Distance to an exposed optimizer
+
+For the tail example above, if the observed tail is y, the exact L1
+distance from the lower optimizer is (32/7)(y - 1/5). From the upper
+optimizer it is (32/7)(3/5 - y). Indeed the feasible segment has
+endpoint distance 64/35 and payoff length 2/5.
+
+More generally, call payoff_stability(nodes, data, f, result, upper=False)
+with a checked payoff result. Orient the dual slack s to be nonnegative
+on the grid. Let T be its zero set of size d. Assume powers 0 through
+d-1 are recorded. The optimizer u is unique since it lives on T and
+these moments invert there. At each exterior node j compute
+
+    D_j = e_j - sum_{i in T} L_i(x_j) e_i,
+
+where L_i are cardinal polynomials on T alone. For every feasible w,
+
+    w - u = sum_{j outside T} w_j D_j,
+    |y(w) - y(u)| = sum_{j outside T} w_j s_j.
+
+The first identity follows by matching exterior entries and inverting
+the first d moments of the residual on T. The second uses all recorded
+powers in the dual. Hence the L1 error is at most C times the payoff
+gap, with C = max_j ||D_j||_1 / s_j (empty maximum zero).
+
+Lean's optimizer_stability proves the scalar transfer step. Take a
+to be the coordinatewise sign of w-u and p its interpolant on T.
+Their difference at j is the pairing of a with D_j, bounded above by
+C s_j. The expectation of p is fixed and a agrees with p on u.
+The interpolation and choice of signs here are mathematical arguments
+outside that Lean lemma.
+
+Python also tries a positive step from u in each maximizing direction.
+It checks extra observed powers and stops when a weight reaches zero.
+A returned competitor certifies sharpness by equality. With only the
+first d observations and strictly positive contact weights this always
+works if there is an exterior node. Extra observations or zero contact
+weights can obstruct the step, in which case C remains an upper bound.

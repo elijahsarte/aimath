@@ -1265,3 +1265,42 @@ theorem payoff_contact (xs : List (K × K)) (f g : K → K)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Transfer a signed interpolation error bound to any feasible list.
+For an upper endpoint use the negated objective and majorant. -/
+theorem payoff_stability (xs : List (K × K)) (f g a p : K → K) (C : K)
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (he : ∀ z ∈ xs, a z.1 - p z.1 ≤ C * (f z.1 - g z.1)) :
+    moment a xs - moment p xs ≤ C * (moment f xs - moment g xs) := by
+  induction xs with
+  | nil => simp [moment] <;> grind
+  | cons z zs ih =>
+    have tail := ih (by grind) (by grind)
+    have head := (payoff_contact [z] (fun x => C * (f x - g x))
+      (fun x => a x - p x) (by grind) (by grind)).1
+    simp only [moment] at head ⊢
+    grind
+
+/-- If the interpolant has fixed expectation, the error is measured
+from the optimizer itself, including when the objective gap vanishes. -/
+theorem optimizer_stability (xs ys : List (K × K)) (f g a p : K → K) (C : K)
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hy : ∀ z ∈ ys, a z.1 = p z.1)
+    (hp : moment p xs = moment p ys)
+    (hg : moment g xs = moment f ys)
+    (he : ∀ z ∈ xs, a z.1 - p z.1 ≤ C * (f z.1 - g z.1)) :
+    moment a xs - moment a ys ≤ C * (moment f xs - moment f ys) := by
+  have eq : moment a ys = moment p ys := by
+    clear hp hg
+    induction ys with
+    | nil => rfl
+    | cons z zs ih =>
+      simp only [moment, hy z (by simp), ih (by grind)]
+  rw [eq, ← hp, ← hg]
+  exact payoff_stability xs f g a p C hw he
+
+end Goodman.MomentGap

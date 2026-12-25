@@ -1361,7 +1361,77 @@ def verify_payoffs():
 
 
 
+def payoff_stability(nodes, data, payoff, result, *, upper=False):
+    """Return (L1 constant, saturating competitor or None) for a finite end.
+
+    Requires the first d powers, including mass, for d dual contacts.
+    A missing competitor leaves sharpness undecided unless C = 0.
+    """
+    nodes, payoff = tuple(map(Q, nodes)), tuple(map(Q, payoff))
+    data = tuple(None if v is None else Q(v) for v in data)
+    if not check_missing_grid(nodes, data, result, payoff=payoff):
+        raise ValueError("invalid payoff certificate")
+    ends, proof = result
+    side = int(upper)
+    if ends is None or ends[side] is None:
+        raise ValueError("need an attained endpoint")
+    h = tuple(map(Q, proof[side]))
+    slack = [h[-1]*f + sum(c*x**k for k, c in enumerate(h[:-1]))
+             for x, f in zip(nodes, payoff)]
+    contacts = [i for i, s in enumerate(slack) if not s]
+    d = len(contacts)
+    if None in data[:d]:
+        raise ValueError("need the first d moments for d contacts")
+    support = tuple(nodes[i] for i in contacts)
+    optimum = tuple(map(Q, ends[side][-1]))
+    best, witness = Q(0), None
+    for j, s in enumerate(slack):
+        if not s:
+            continue
+        # Unit injection at j, compensated on the contacts.
+        coeff = recover_weights(support, (nodes[j]**k for k in range(d)))
+        ratio = (1 + sum(map(abs, coeff))) / s
+        if ratio < best:
+            continue
+        if ratio > best:
+            best, witness = ratio, None
+        direction = [Q(0)]*len(nodes)
+        direction[j] = Q(1)
+        for i, c in zip(contacts, coeff):
+            direction[i] = -c
+        if any(v is not None and sum(t*x**k for t, x in zip(direction, nodes))
+               for k, v in enumerate(data) if k >= d):
+            continue
+        step = min((-w/t for w, t in zip(optimum, direction) if t < 0),
+                   default=Q(1))
+        if step:
+            witness = tuple(w + step*t for w, t in zip(optimum, direction))
+    return best, witness
+
+
+def verify_stability():
+    nodes = (1, 4, 9, 16)
+    data = (1, 6, 54, None)
+    f = (0, 0, 1, 1)
+    result = certify_missing_grid(nodes, data, payoff=f)
+    for upper in (False, True):
+        C, w = payoff_stability(nodes, data, f, result, upper=upper)
+        opt = result[0][upper][-1]
+        assert min(w) >= 0 and w != opt
+        assert all(sum(t*x**k for t, x in zip(w, nodes)) == v
+                   for k, v in enumerate(data[:3]))
+        gap = sum((t-u)*y for t, u, y in zip(w, opt, f))
+        assert (-gap if upper else gap) > 0
+        assert sum(abs(t-u) for t, u in zip(w, opt)) == C*abs(gap)
+        assert C == Q(32, 7)
+    fixed = (1, 2)
+    result = certify_missing_grid((1, 3), fixed, payoff=(2, 4))
+    assert payoff_stability((1, 3), fixed, (2, 4), result) == (0, None)
+
+
+
 if __name__ == "__main__":
+    verify_stability()
     verify()
     verify_powers()
     verify_slices()

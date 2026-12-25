@@ -15,7 +15,7 @@ class Result(ct.Structure):
     _fields_ = [('seen', I), ('bad', I), ('best', I), ('word', I*23)]
 
 
-def scan():
+def scan(name="paths", result_type=Result):
     rows = []
     offsets = [0]
     for n in range(1, 24):
@@ -27,17 +27,17 @@ def scan():
         rows.extend(chain)
     offsets.append(len(rows))
     pairs = ((I*2)*len(rows))(*[(a, b) for a, b, _ in rows])
-    results = ((Result*24)*24)()
+    results = ((result_type*24)*24)()
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
-        lib = Path(tmp).resolve() / 'paths.dll'
+        lib = Path(tmp).resolve() / f"{name}.dll"
         cc = shutil.which('clang') or shutil.which('gcc')
         if not cc:
             prefix = subprocess.check_output(['lean', '--print-prefix'], text=True)
             cc = Path(prefix.strip()) / 'bin' / 'clang.exe'
-        subprocess.run([cc, '-O3', '-shared', '-nostdlib', str(Path(__file__).with_suffix('.c')),
+        subprocess.run([cc, '-O3', '-shared', '-nostdlib', str(Path(__file__).with_name(f"{name}.c")),
                         '-o', str(lib)], check=True)
         dll = ct.CDLL(str(lib))
-        error = dll.paths(pairs, (I*25)(*offsets), results)
+        error = getattr(dll, name)(pairs, (I*25)(*offsets), results)
         if hasattr(ct, 'windll'):
             import _ctypes
             _ctypes.FreeLibrary(dll._handle)

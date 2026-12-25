@@ -1892,7 +1892,70 @@ of a feasible run, monotonicity of e/d, transfer of linear score
 bounds across rays and chords, and the exact peak witness arithmetic.
 The exhaustive scan and the matrix interpretation remain external.
 
+## Closing the recursive class under cycles of arbitrary length
+
+Through order 23 the positive-score envelope is unchanged if we allow
+all cycles alongside all paths and all templates on at most five vertices.
+In particular the maximum of 4d-e remains 505570220947265625 in this
+class. As for paths, induct on order and use exterior replacement one
+child at a time. Every cycle position has a neighbour. Only cycles of
+length at least six with lower-chain children remain to be tested.
+
+Remove one child (a,b). Run the path recurrence in both directions on
+the remaining k positions, obtaining p and q with common d and e.
+Let c be the adjugate pairing between the indicators of the first
+and last children. For one child it is b_1. When a new last child is
+attached, the inverse off-diagonal block pairs the first probe with
+the old last probe, times minus the new child's updated response.
+That response is d_old b_new / d_new by the rank-one inverse formula.
+Multiplication by d_new therefore gives c_new = -c_old b_new. Thus
+
+    c = -product_i (-b_i),
+    r = p.r + q.r + 2c,    t = p.t + q.t,
+    H = da - rb,           dK = eH + b(d-t)^2.
+
+Indeed the neighbour probe is the sum of the two endpoint indicators.
+Reject a failed path prefix or H <= 0 by the same Schur complement
+test as for paths. Otherwise test (H,K) against the chain at its
+order, using (0,0) as the left endpoint for the initial ray.
+
+The generator in rings.c orders letters by size then chain index.
+It retains prefixes maximal against their shifted suffixes (comparing
+only the overlap). With current least period p the next letter can
+equal the periodic continuation, preserving p, or be smaller, breaking
+every existing proper border and resetting p to the new length.
+A larger letter loses to the shift by p. When p divides the length
+the word repeats its maximal primitive block and is maximal under
+rotation. This gives distinct rotation classes. As a coverage check,
+rings.py independently counts the orbits by averaging fixed words
+over rotations. A shift with g = gcd(length,shift) repeats a block
+of g letters length/g times, so the path word formula applies at
+the correspondingly divided order. Reflections are not quotiented.
+
+All 294246497 classes through order 23 were tested, including
+177406321 at order 23. Direct full and bordered determinants check
+a maximizing witness at every one of the 171 (order,length) pairs.
+At order 23 exactly 67 classes fail at length 14 and none fail above
+it. The largest reduced cycle score for lengths 6 through 23 is
+**459217440903708625** at length 20. Three K2 children have gaps of
+2, 2 and 13 singletons around the cycle. Lengths 19 and 21 give
+458602037957058125 and 458982306027868125 respectively.
+
+The path arithmetic bounds above apply in both directions. Each
+b_i <= 6^i, so |c| <= 6^(n-i) for a removed child of size i.
+Each endpoint r is at most (n-i)6^(n-i-1), keeping the products in H
+within signed 128 bits. Before squaring, the scan checks |d-t| < 2^62.
+It also checks |d-t| <= 32*6^(23-i) before multiplying the square
+by b <= i*6^(i-1), giving at most 1024*6^44 < 2^124.
+Since H <= 6^23 and e < 2^63, the dividend fits. The quotient must
+be exact, positive and below 2^63. ModulePath.lean proves the signed
+product update, reversal invariance, the closure identity under the
+two-probe invariant and the peak score arithmetic. Matrix derivations
+and the exhaustive enumeration remain outside Lean.
+
 ## Local checks
+
+    python -B tests/rings.py  # x86-64 Clang or GCC with __int128
 
     python -B tests/paths.py  # 64-bit Clang or GCC with __int128
 

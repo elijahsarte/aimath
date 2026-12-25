@@ -154,4 +154,72 @@ theorem peak_score :
     4*s.d-s.e = 469715738251250000 := by
   decide +kernel
 
+-- The first/last mixed adjugate entry starts at b and changes by -b
+-- when a new block is appended.
+def mixed (ms : List Block) : Int :=
+  ms.foldl (fun c m => c * (-m.b)) (-1)
+
+theorem mixed_append (ms : List Block) (m : Block) :
+    mixed (ms ++ [m]) = -mixed ms * m.b := by
+  simp only [mixed, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  grind
+
+theorem mixed_reverse (ms : List Block) : mixed ms.reverse = mixed ms := by
+  have aux (xs : List Block) (z : Int) :
+      xs.foldl (fun c m => c * (-m.b)) z = -z * mixed xs := by
+    induction xs generalizing z with
+    | nil => simp [mixed]
+    | cons m xs ih =>
+      unfold mixed
+      simp only [List.foldl_cons, ih]
+      grind
+  induction ms with
+  | nil => rfl
+  | cons m ms ih =>
+    rw [List.reverse_cons, mixed_append, ih]
+    conv => rhs; unfold mixed; rw [List.foldl_cons, aux]
+    grind
+
+theorem reverse_pair (ms : List Block) :
+    (run empty ms.reverse).d = (run empty ms).d ∧
+    (run empty ms.reverse).e = (run empty ms).e := by
+  have h := shift ms empty empty
+  simp only [join, empty, Int.mul_one, Int.one_mul, Int.mul_zero, Int.zero_mul,
+    Int.sub_zero, Int.zero_add, Int.add_zero, Prod.mk.injEq] at h
+  exact ⟨h.1.symm, h.2.symm⟩
+
+-- Store d times the closed response numerator to avoid division.
+def closePair (p q : State) (c : Int) (m : Block) : Int × Int :=
+  let h := p.d*m.a-(p.r+q.r+2*c)*m.b
+  (h, h*p.e + m.b*(p.d-(p.t+q.t))^2)
+
+def ring (ms : List Block) (m : Block) :=
+  closePair (run empty ms) (run empty ms.reverse) (mixed ms) m
+
+theorem ring_reverse (ms : List Block) (m : Block) :
+    ring ms.reverse m = ring ms m := by
+  unfold ring
+  rw [List.reverse_reverse, mixed_reverse]
+  obtain ⟨hd, he⟩ := reverse_pair ms
+  simp only [closePair, hd, he, Prod.mk.injEq]
+  constructor <;> grind
+
+theorem ring_border (p q : State) (c w : Int) (m : Block)
+    (hw : p.d*w = p.e*(p.r+q.r+2*c)-(p.t+q.t)^2) :
+    let s := extend ⟨p.d,p.e,p.r+q.r+2*c,p.t+q.t,w⟩ m
+    closePair p q c m = (s.d, p.d*s.e) := by
+  have h := border ⟨p.d,p.e,p.r+q.r+2*c,p.t+q.t,w⟩ m hw
+  exact Prod.ext rfl h.symm
+
+-- Cut at one of the three K2 children of the maximizing C20.
+def ringPeakPath : List Block :=
+  let gap := List.replicate 2 (Block.mk 6 1)
+  gap ++ [⟨35,10⟩] ++ gap ++ [⟨35,10⟩] ++ List.replicate 13 ⟨6,1⟩
+
+theorem ring_peak_score :
+    let p := run empty ringPeakPath
+    let z := ring ringPeakPath ⟨35,10⟩
+    0 < p.d ∧ 0 < z.1 ∧ 4*z.1*p.d-z.2 = 459217440903708625*p.d := by
+  decide +kernel
+
 end Hadamard.ModulePath

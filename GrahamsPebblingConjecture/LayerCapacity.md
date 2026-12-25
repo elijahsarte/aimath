@@ -2269,3 +2269,33 @@ Adding the separate maxima gives 49, while the true mass cap is 48.
 Run python -B trade_checks.py for an independent dynamic program
 indexed by exact output and exact sent pairs. It enumerates row
 parities and target stocks, then replays each retained witness.
+
+### Minimum delivery forced by two sweep thresholds
+
+For positive source size m, suppose a sweep must send at least a
+pairs and lose at least b pebbles. How small can the local delivery
+be? Write D_j for m plus the sum of the widths remaining after
+deleting the j narrowest rows. Then the exact minimum is
+
+    min_{0 <= j <= n} floor(max(a, b - D_j) / 2^j).
+
+Indeed, Trade.reorder commutes adjacent row choices, preserving both
+canonical coordinates. It makes no claim about permuting an arbitrary
+position. On sorted widths, Trade.compress moves zeros to the front.
+If the first row is filled and the suffix has j > 0 zeros, exchange
+that row with the last zero of the compressed suffix. The newly filled
+row is at least as wide, so loss cannot decrease. prefix_trade gives
+the reverse construction, and sorted_trade_iff includes target stock.
+
+For fixed j both demands reduce to max(a, b - D_j) < 2^j (k+1).
+Integer division gives the displayed floor directly. In Lean,
+delivery_budget_iff tests whether any term is at most k. In Python,
+minimum_delivery scans the sorted indices once after sorting, retaining
+the first minimizer. Its witness has an empty target, zeros on those
+indices, ones elsewhere, and all source piles odd with P_j pairs in
+total. A smaller actual delivery would contradict minimality.
+
+For (13,1,5), m = 2 and demands (12,26), the four caps are 12, 6,
+3 and 3. Zeroing widths 1 and 5 gives 15 pairs and loss 30 at cap 3.
+The check script tests feasible corners and minimal excluded points
+against the exact dynamic program, including the sent-axis endpoint.

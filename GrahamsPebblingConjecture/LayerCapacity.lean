@@ -2279,3 +2279,123 @@ theorem trade_iff (ws : List Nat) (extra k sent loss : Nat) :
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Row order can change flow, but preserves the canonical trade points. -/
+theorem Trade.reorder {ws vs : List Nat} (h : ws.Perm vs) {m k p l}
+    (t : Trade m ws k p l) : Trade m vs k p l := by
+  induction h generalizing k l with
+  | nil => exact t
+  | cons w _ ih =>
+    cases t with
+    | ones _ u => exact .ones w (ih u)
+    | zeros _ u => exact .zeros w (ih u)
+  | swap x y =>
+    cases t with
+    | ones _ u =>
+      cases u with
+      | ones _ v =>
+        rw [Nat.add_left_comm]
+        exact .ones x (.ones y v)
+      | zeros _ v => exact .zeros x (.ones y v)
+    | zeros _ u =>
+      cases u with
+      | ones _ v => exact .ones x (.zeros y v)
+      | zeros _ v => exact .zeros x (.zeros y v)
+  | trans _ _ ih jh => exact jh (ih t)
+
+def sentAt (k j : Nat) := 2^j * (k+1) - 1
+
+private theorem sent_step (k j : Nat) :
+    sentAt k (j+1) = sentAt (2*k+1) j := by
+  unfold sentAt
+  rw [Nat.pow_succ, Nat.mul_assoc, show 2*(k+1) = 2*k+1+1 by omega]
+
+/-- Zero a prefix and put ones on every remaining row. -/
+theorem prefix_trade (ws : List Nat) (m k j : Nat) (hj : j ≤ ws.length) :
+    Trade m ws k (sentAt k j) ((ws.drop j).sum + (sentAt k j + m)) := by
+  induction ws generalizing k j with
+  | nil =>
+    have : j = 0 := by simpa using hj
+    subst j
+    simpa [sentAt] using Trade.source (m := m) k
+  | cons w ws ih =>
+    cases j with
+    | zero =>
+      simp only [List.drop_zero, List.sum_cons, Nat.add_assoc]
+      exact .ones w (ih k 0 (Nat.zero_le _))
+    | succ j =>
+      rw [sent_step, List.drop_succ_cons]
+      exact .zeros w (ih _ j (by simpa using hj))
+
+theorem Trade.compress {m ws k p l} (t : Trade m ws k p l)
+    (s : ws.Pairwise (· ≤ ·)) :
+    ∃ j ≤ ws.length, p = sentAt k j ∧ l ≤ (ws.drop j).sum + (p+m) := by
+  induction t with
+  | source k => exact ⟨0, by simp [sentAt]⟩
+  | @ones ws k p l w _ ih =>
+    obtain ⟨hw,hs⟩ := List.pairwise_cons.mp s
+    obtain ⟨j,hj,e,b⟩ := ih hs
+    refine ⟨j, by simp; omega, e, ?_⟩
+    cases j with
+    | zero => simp only [List.drop_zero, List.sum_cons] at *; omega
+    | succ i =>
+      have h := hw _ (List.getElem_mem (l := ws) (n := i) hj)
+      rw [List.drop_succ_cons, List.drop_eq_getElem_cons hj, List.sum_cons]
+      omega
+  | zeros w _ ih =>
+    obtain ⟨j,hj,e,b⟩ := ih (List.pairwise_cons.mp s).2
+    exact ⟨j+1, by simpa using hj, by rw [sent_step]; exact e,
+      by rw [List.drop_succ_cons]; exact b⟩
+
+/-- A sorted scan of n+1 thresholds replaces the binary row choices. -/
+theorem sorted_trade_iff (ws : List Nat) (extra k sent loss : Nat) :
+    (∃ (r : Rows) (xs : List Nat) (t : Nat), r.map List.length = ws ∧
+      xs.length = extra+1 ∧ t + flow r (2*pairs xs) ≤ k ∧
+      sent ≤ pairs (t :: (r.flatten ++ xs)) ∧
+      loss ≤ sweepLoss (t :: (r.flatten ++ xs))) ↔
+    ∃ j ≤ ws.length, sent ≤ sentAt k j ∧
+      loss ≤ ((ws.mergeSort (· ≤ ·)).drop j).sum + (sentAt k j + (extra+1)) := by
+  rw [trade_iff]
+  have perm := List.mergeSort_perm ws (fun a b => decide (a ≤ b))
+  have sorted : (ws.mergeSort (· ≤ ·)).Pairwise (· ≤ ·) := by
+    simpa using List.pairwise_mergeSort (le := fun a b : Nat => decide (a ≤ b))
+      (by intros; simp_all; omega) (by intros; simp; omega) ws
+  constructor
+  · rintro ⟨p,l,t,a,b⟩
+    obtain ⟨j,h,rfl,c⟩ := (t.reorder perm.symm).compress sorted
+    exact ⟨j, perm.length_eq ▸ h, a, Nat.le_trans b c⟩
+  · rintro ⟨j,h,a,b⟩
+    exact ⟨_,_,(prefix_trade _ (extra+1) k j (perm.length_eq.symm ▸ h)).reorder perm,a,b⟩
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Least delivery cap for one choice of zero count. -/
+def requiredCap (sorted : List Nat) (m sent loss j : Nat) :=
+  max sent (loss - ((sorted.drop j).sum + m)) / 2^j
+
+theorem requiredCap_iff (sorted : List Nat) (m sent loss j k : Nat) :
+    requiredCap sorted m sent loss j ≤ k ↔
+    sent ≤ sentAt k j ∧ loss ≤ (sorted.drop j).sum + (sentAt k j + m) := by
+  unfold requiredCap sentAt
+  have pos : 0 < 2^j := Nat.pow_pos (by decide)
+  have hp := Nat.mul_pos pos (Nat.succ_pos k)
+  rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul pos, Nat.mul_comm (k+1)]
+  have eq : ∀ x y : Nat, 0 < y → (x < y ↔ x ≤ y - 1) := by
+    intro x y hy
+    omega
+  rw [eq _ _ hp, Nat.max_le, Nat.sub_le_iff_le_add]
+  simp only [Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+
+theorem delivery_budget_iff (ws : List Nat) (extra k sent loss : Nat) :
+    (∃ (r : Rows) (xs : List Nat) (t : Nat), r.map List.length = ws ∧
+      xs.length = extra+1 ∧ t + flow r (2*pairs xs) ≤ k ∧
+      sent ≤ pairs (t :: (r.flatten ++ xs)) ∧
+      loss ≤ sweepLoss (t :: (r.flatten ++ xs))) ↔
+    ∃ j ≤ ws.length, requiredCap (ws.mergeSort (· ≤ ·)) (extra+1) sent loss j ≤ k := by
+  simp only [sorted_trade_iff, requiredCap_iff]
+
+end Pebbling.Layer

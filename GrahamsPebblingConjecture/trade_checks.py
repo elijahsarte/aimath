@@ -21,6 +21,22 @@ def frontier(widths, m, k):
             sent //= 2
 
 
+def minimum_delivery(widths, m, sent, loss):
+    """Return the least cap and witness zero indices, preferring fewer zeros."""
+    if min(sent, loss) < 0 or m < 1 or any(w < 1 for w in widths):
+        raise ValueError("positive widths and nonnegative thresholds required")
+    order = sorted(range(len(widths)), key=widths.__getitem__)
+    padding = m + sum(widths)
+    best = max(sent, loss - padding)
+    count = 0
+    for j, index in enumerate(order, 1):
+        padding -= widths[index]
+        cap = max(sent, loss - padding) >> j
+        if cap < best:
+            best, count = cap, j
+    return best, order[:count]
+
+
 @cache
 def exact(widths, output):
     """One source pile, empty target. Keep best loss per exact pair count."""
@@ -51,6 +67,18 @@ def check(widths, m, k):
                 if all(q <= p or w < v for q, w in scores.items())}
     points = list(frontier(widths, m, k))
     assert {(p, v) for p, v, _ in points} == expected, (widths, m, k)
+    # Check the corners and the first infeasible lattice points above
+    # each horizontal step of the exact DP boundary.
+    previous = -1
+    for p, value in sorted(expected):
+        for a, b, feasible in ((p, value, True), (previous + 1, value + 1, False)):
+            cap, zeros = minimum_delivery(widths, m, a, b)
+            assert (cap <= k) == feasible, (widths, m, k, a, b)
+            sent = ((cap + 1) << len(zeros)) - 1
+            padding = m + sum(w for i, w in enumerate(widths) if i not in zeros)
+            assert sent >= a and sent + padding >= b
+        previous = p
+    assert minimum_delivery(widths, m, previous + 1, 0)[0] > k
     for p, loss, zeros in points:
         rows = [[int(i not in zeros)] * w for i, w in enumerate(widths)]
         source = [2 * p + 1] + [1] * (m - 1)

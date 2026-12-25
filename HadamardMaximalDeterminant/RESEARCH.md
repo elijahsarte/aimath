@@ -211,6 +211,75 @@ or optimality claim follows. The interpolation and matrix arguments
 remain on paper. Run python -B tests/spectral_budget.py --lean to
 print the table declaration. The default run checks it against the file.
 
+## Excluding T = 143 by counting induced paths
+
+Together the preceding estimates and the exact search below give **s >= 16,
+T >= 151** for a record improvement. This removes the five pairs at s = 15
+from the spectral envelope, leaving 864 pairs before further tests.
+
+At s = 15 the spectral table gives t <= 4, hence m <= 23. Repeat the
+third-moment argument with T = 143. Use r = 591 in the loss W/r since
+52 * 143 * 672 <= 591 * 8464. For t = 0 use r = 523 instead, since
+24 + 4 sqrt(30) <= 46 and 46 * 143 * 672 <= 523 * 8464.
+The fourth Taylor polynomial at 0.426 already rules out improvement,
+so W/r < 0.426 and 44 <= V <= 290.
+
+### Saving charges at small variance
+
+If t <= 2 and V < 68, each degree satisfies
+
+    (d-1)(d-2) <= sum_i (d_i-1)(d_i-2) = V - 44 < 24.
+
+Thus d <= 6. Entries belong to {-1,0,1,2}, and each negative
+edge adds two to the difference between support size and degree.
+For an exceptional edge ij, at most three negative incidences occur
+at its endpoints since only ij can count twice. Also d_i+d_j <= 10
+since two degrees at least five would cost at least 12+12. Thus the
+two support sizes sum to at most 16. Removing the endpoints leaves
+at most 14 third vertices adjacent to either endpoint.
+
+In the triangle inequality omit the linear penalty of an edge when
+both other entries vanish. This is valid since the two sides then
+vanish. Each penalty now contributes at most 14 times instead of 21,
+so replace 84t by 56t in B(V) in this range. The product term stays
+unchanged. Testing m^2/B(V) + W/r < 0.426 leaves only t = 0, V <= 76.
+
+Now let P count unordered induced three-vertex paths. Each triangle
+closes three wedges, so C = V - 30 - 2P. Subtracting 4 min(P,8)
+from B(V) therefore still gives an upper bound on 36m + 2C.
+The same test forces P <= 7, and V = 2P mod 6 gives V <= 68 when
+P > 0. Boundary.lean checks the local charge, endpoint arithmetic,
+Taylor cutoff, finite implications and final nonsquare. The matrix
+bounds and counting identities are on paper. The enumeration is Python.
+
+### Exhausting the components
+
+A connected nonclique contains an induced three-vertex path. Start
+there and add vertices in connected order, trying every nonempty
+neighborhood in the current component. Each addition creates a path.
+For a proper neighborhood take a crossing edge by connectivity, and
+for a universal vertex take an old nonedge. Hence nine vertices suffice.
+Count new paths by adding missing edges within the neighborhood and
+edges crossing its boundary. For a partial graph with e edges and
+squared degree sum v, v + 30 - 2e bounds the final V from below since
+adding an edge increases v by at least two. This justifies pruning
+noncliques above 68. Cliques have size at most six by the edge budget.
+
+For each completed component retain size, e, v, P and the two integers
+A = det M, B = A u'M^(-1)u for M = 6I+K on that component. M is
+positive definite since the Frobenius norm of K is at most sqrt(30).
+Compute -B as the determinant bordered by ones with zero corner.
+Combine signatures with repetition in sorted order, adding the first
+four statistics and multiplying pairs by (A,B)(a,b) = (Aa,Ba+Ab).
+Equal signatures are interchangeable for all these tests.
+
+At size 23 and 15 edges, det G = 2^44 (4A-B). The 111 component
+signatures give 226 distinct surviving triples (V,P,4A-B). Only
+(44,1,440080790625000000) beats the threshold. Its last entry lies
+strictly between the squares of 663385853 and 663385854, impossible
+for an integral sign factor. This search includes P = 0 independently
+of the general clique obstruction below.
+
 ## A structural obstruction at zero penalty
 
 If t = 0, any record improvement must contain an induced three-vertex
@@ -855,6 +924,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Windmill.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Sunflower.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Boundary.lean
+    python -B tests/boundary.py
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py

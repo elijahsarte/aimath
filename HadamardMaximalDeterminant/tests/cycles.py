@@ -16,7 +16,7 @@ def border(d, b, r, y, m):
     return h, v
 
 
-def scan(order=23):
+def components(order):
     def extend(p, n, d, b, l, r, c, x, y):
         # Fix a largest block first. Compare rotations only at ties.
         for m in range(1, min(p[0], n)+1):
@@ -28,8 +28,7 @@ def scan(order=23):
                 if closed:
                     a, f = closed
                     factor = 5**(order-n+m-len(q))
-                    for t, u, v in tails(n-m):
-                        yield q, t, factor*((4*a-f)*u-a*v)
+                    yield q, n-m, factor*a, factor*f
             if m == n:
                 continue
             path = border(d, b, r, y, m)
@@ -42,6 +41,12 @@ def scan(order=23):
 
     for a in range(1, order-2):
         yield from extend((a,), order-a, 5+a, a, a, a, a, a, a)
+
+
+def scan(order=23):
+    for q, remaining, a, f in components(order):
+        for t, u, v in tails(remaining):
+            yield q, t, (4*a-f)*u-a*v
 
 
 def matrix(p, t):

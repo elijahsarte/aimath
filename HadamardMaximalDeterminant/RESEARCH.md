@@ -1090,6 +1090,35 @@ pair product and 6 with a contradiction modulo 101. Thus this family
 cannot improve the record. The enumeration and certificates are
 computational and do not cover multiple cyclic components.
 
+## Multiple cycle components
+
+Allow any multiset of two or more clique blow-ups of cycles of length
+at least four, with disjoint clique tails. For each shifted component
+B store (a,b) = (det B, a u' inv(B) u). Block diagonal inversion gives
+
+    (a,b) * (c,d) = (ac, bc+ad).
+
+MultiCycles.accumulate proves the fold gives the product of determinants
+and the sum of each b times all other determinants. MultiCycles.reorder
+proves permutation invariance. With tail (c,d), finish checks the final
+score det G / 4^(n-1) equals (4a-b)c-ad.
+
+tests/multi_cycles.py orders cycles by total size then canonical tuple,
+allowing equality. The first size is at most half the order since a
+second component must fit. Later steps may use the full remainder.
+Each prefix of length at least two admits every clique tail, so each
+multiset occurs once. At order 14 independent compositions and
+combinations with replacement recover the same multisets and Bareiss
+elimination confirms every score.
+
+At order 23 the scan finds 626,237 positive definite shifted cases.
+Of 151,273 above the record, 136 have square score. Direct determinants
+agree for all 136. Of these, 42 have no admissible columns, 90 force
+a constant pair product and 4 fail the moment test modulo 101. This
+computational exclusion complements the single-cycle scan. It does
+not cover cycles connected by extra edges or arbitrary mixtures with
+other non-clique components.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -1107,6 +1136,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/DoubleStar.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Joins.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Cycles.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/MultiCycles.lean
+    python -B tests/multi_cycles.py  # requires NumPy
     python -B tests/cycles.py  # requires NumPy
     python -B tests/joins.py  # requires NumPy
     python -B tests/double_star.py

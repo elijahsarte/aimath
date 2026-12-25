@@ -45,27 +45,80 @@ def minimum_cover(neighbors, capacities):
             return set(range(len(capacities))) - reached.keys(), set(parent), owner
 
 
+def cover_cost(neighbors, capacities):
+    sources, exits, _ = minimum_cover(neighbors, capacities)
+    return len(exits) + sum(capacities[i] for i in sources)
+
+
+def component_bound(mask, stock, outside):
+    """First route forced groups, then cover optional arrivals by spare slots."""
+    parent = {v: v for v in mask}
+
+    def root(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    forced, optional = [], []
+    for other, k in outside:
+        if other <= mask:
+            forced.append((other, k))
+            it = iter(other)
+            first = next(it)
+            for v in it:
+                parent[root(v)] = root(first)
+        elif not mask.isdisjoint(other):
+            optional.append((mask.intersection(other), k))
+
+    blocks = defaultdict(set)
+    rows = defaultdict(list)
+    for v in mask:
+        blocks[root(v)].add(v)
+    for other, k in forced:
+        rows[root(next(iter(other)))].append((other, k))
+
+    base, slots = 0, {}
+    for r, block in blocks.items():
+        even = {v for v in block if stock[v] % 2 == 0}
+        initial = len(block) - len(even)
+        caps = [k for _, k in rows[r]]
+        bound = initial + cover_cost([even.intersection(m) for m, _ in rows[r]], caps)
+        bound -= (bound + initial + sum(caps)) % 2
+        base += bound
+        slots[r] = range(len(block) - bound)
+
+    # All slots of one block have identical neighborhoods. An unpaid
+    # source forces every slot in each incident block into the cover.
+    adj = [{(r, j) for r in {root(v) for v in m} for j in slots[r]}
+           for m, _ in optional]
+    return base + cover_cost(adj, [k for _, k in optional])
+
+
 def odd_bound(mask, stock, groups, tokens, limit=None):
     """Bound final odds. With a limit, stop early on a cheap certificate."""
     even = {v for v in mask if stock[v] % 2 == 0}
     initial = len(mask) - len(even)
-    if limit is not None and initial > limit:
-        return len(mask)
     neighbors, capacities = [], []
     touched = set()
+    outside = []
     for other, ids in groups.items():
         if other == mask:
             continue
+        k = sum(tokens[i] for i in ids)
+        outside.append((other, k))
         possible = even.intersection(other)
         if possible:
             touched.update(possible)
             neighbors.append(possible)
-            capacities.append(sum(tokens[i] for i in ids))
+            capacities.append(k)
     cheap = initial + min(len(touched), sum(min(k, len(ns)) for k, ns in zip(capacities, neighbors)))
     if limit is not None and cheap <= limit:
         return cheap
-    sources, exits, _ = minimum_cover(neighbors, capacities)
-    return initial + len(exits) + sum(capacities[i] for i in sources)
+    old = initial + cover_cost(neighbors, capacities)
+    if (limit is not None and old <= limit) or not any(m < mask for m, _ in outside):
+        return old
+    return min(old, component_bound(mask, stock, outside))
 
 
 def pooled_route(mid, far, exits):
@@ -168,7 +221,37 @@ def check(mid, tokens, masks, expected=None):
     return sizes
 
 
+def check_bounds():
+    """Enumerate all parity outcomes, allowing escape through vertex 3."""
+    mask = frozenset(range(3))
+    choices = [frozenset(m) for d in range(1, 5)
+               for m in combinations(range(4), d) if mask != set(m)]
+    tested = improved = 0
+    for edges in combinations(choices, 2):
+        for tokens in product((1, 2, 3), repeat=2):
+            outcomes = {0}
+            for m, k in zip(edges, tokens):
+                for _ in range(k):
+                    outcomes = {x ^ (1 << v) for x in outcomes for v in m}
+            groups = {m: [i] for i, m in enumerate(edges)}
+            for x in range(8):
+                stock = [(x >> i) & 1 for i in range(3)]
+                even = {i for i in mask if not stock[i]}
+                old = x.bit_count() + cover_cost([even & m for m in edges], tokens)
+                exact = max(((x ^ y) & 7).bit_count() for y in outcomes)
+                bound = odd_bound(mask, stock, groups, tokens)
+                assert exact <= bound <= old
+                improved += bound < old
+                tested += 1
+    print(tested, "outside bounds,", improved, "strict improvements")
+
+
 if __name__ == "__main__":
+    check_bounds()
+    # Two independent forced flips, then optional groups sharing one slot.
+    assert check([1]*3, [1, 1], [(0, 1, 2), (0, 1)]) == [3, 1, 1]
+    assert component_bound(frozenset(range(4)), [1]*4,
+                           [(set(m), 1) for m in [(0, 1), (2, 3), (0, 4), (1, 5)]]) == 3
     # Two sources compete for exit 0, one source reaches exits 1 and 2.
     assert check([0]*5, [1]*4, [(0, 1, 2), (0, 3), (0, 4), (1, 2)])[1] == 3
     subsets = [set(m) for d in range(4) for m in combinations(range(3), d)]

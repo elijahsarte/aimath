@@ -1465,3 +1465,49 @@ the graph. The solver skips search when the cheap bounds decide the
 test. Run python -B pooling_checks.py to check feasibility and equal
 cost on all 512 three-by-three graphs with 64 capacity profiles each,
 as well as the end-to-end parity and lifting tests.
+
+### Forced groups and component parity
+
+Fix a candidate mask M. Temporarily set aside the groups whose masks
+equal M. Call a remaining group forced if its mask lies inside M.
+Join exits in each forced mask and keep isolated exits as singleton
+components. We can count forced arrivals first because the stocks used
+by the pooling test depend only on the sum of the arrival vectors.
+
+In component C let O count initial odds, K count forced tokens, and B
+be O plus the minimum cover cost for forced groups against initially
+even exits. The number of odds after these groups is at most B and
+has parity O + K by stock_split. Hence use
+
+    b(C) = B - ((B + O + K) mod 2).
+
+For example, on three odd exits a forced token on the first two leaves
+exactly two odds. One token with full access now suffices to pool.
+The original cover charges three initial odds and misses this case.
+
+Give C exactly |C| - b(C) slots. Connect each optional group touching
+C to every such slot. A cover pays the token count for a group or one
+per slot. Charge all slots for each component whose slots are fully
+covered. In every other component an uncovered slot forces every
+incident group to be paid. Charge just the actual optional arrivals
+there. Summed over these components each paid group contributes at
+most its token count, even when it touches several components. Thus
+
+    final odds <= sum_C b(C) + optional cover cost.
+
+Take the minimum with the original cover, which retains information
+about individual destinations lost when slots are shared. Slot count
+is at most |M| regardless of token counts. The optional graph can have
+as many as |M| edges per group. The solver skips this refinement when
+the original test succeeds or there are no forced groups.
+
+BatchCompression.lean proves forced_cap, Components.bound and
+pool_of_components for lists concatenated in component order. The
+caller supplies the forced mass identities, covers and local charges.
+Python constructs the graphs and computes the costs. Running
+python -B pooling_checks.py checks all 6,552 choices of two distinct
+outside masks on three exits plus an escape vertex, one to three
+tokens per group and binary initial stocks. The combined bound
+strictly improves the original cover in 1,365 cases. This counts
+bound improvements, including ones that do not change a pooling
+decision. The independent oracle enumerates every reachable parity.

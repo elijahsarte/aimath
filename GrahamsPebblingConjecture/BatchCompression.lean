@@ -407,3 +407,57 @@ theorem pool_of_cover {p bg final cost} (h : Covered p bg final cost)
   omega
 
 end Pebbling.Batch
+
+namespace Pebbling.Batch
+
+/-- Largest admissible parity below a cap, truncated at zero. -/
+def parityCap (cap mass : Nat) := cap - ((cap + mass) % 2)
+
+theorem forced_cap {p bg final cost} (h : Covered p bg final cost)
+    (k : Nat) (mass : final.sum = bg.sum + k) :
+    singles final ≤ parityCap (reserve p bg + cost) (bg.sum + k) := by
+  have := (covered_bound h).2
+  have := (reserve_bounds p final).1
+  have := stock_split final
+  unfold parityCap
+  omega
+
+theorem singles_length (xs : List Nat) : singles xs ≤ xs.length := by
+  induction xs <;> simp only [singles, List.length_nil, List.length_cons] <;> omega
+
+/-- Each component is closed under forced groups. Optional arrivals
+are charged either by count or by the remaining room in the component. -/
+inductive Components : List Nat → Nat → Prop
+  | nil : Components [] 0
+  | cons {p bg final cost rest budget} (forced : Covered p bg final cost)
+      (k : Nat) (mass : final.sum = bg.sum + k)
+      (a : List Nat) (len : final.length = a.length)
+      (charge : Nat)
+      (paid : a.sum ≤ charge ∨ final.length ≤
+        parityCap (reserve p bg + cost) (bg.sum + k) + charge)
+      (tail : Components rest budget) :
+      Components (List.zipWith Nat.add final a ++ rest)
+        (parityCap (reserve p bg + cost) (bg.sum + k) + charge + budget)
+
+theorem singles_append (xs ys : List Nat) :
+    singles (xs ++ ys) = singles xs + singles ys := by
+  induction xs <;> simp [singles, *, Nat.add_assoc]
+
+theorem Components.bound {xs b} (h : Components xs b) : singles xs ≤ b := by
+  induction h with
+  | nil => exact Nat.le_refl 0
+  | cons forced k mass a len charge paid tail ih =>
+    rw [singles_append]
+    apply Nat.add_le_add _ ih
+    rcases paid with small | full
+    · exact Nat.le_trans (arrival_bound _ a len)
+        (Nat.add_le_add (forced_cap forced k mass) small)
+    · apply Nat.le_trans (singles_length _)
+      simpa [← len] using full
+
+theorem pool_of_components {xs b} (h : Components xs b)
+    (n : Nat) (ne : xs ≠ []) (budget : b ≤ n+1) :
+    Attains xs.length n ((xs.sum + n)/2) xs :=
+  (parity_pool_iff xs n ne).mpr (Nat.le_trans h.bound budget)
+
+end Pebbling.Batch

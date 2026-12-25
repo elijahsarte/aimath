@@ -1796,7 +1796,50 @@ inner determinant identity and the scaled final cofactor solve.
 The classification, envelope scans and matrix interpretation remain
 outside Lean. Larger primitive quotients remain open here.
 
+## Adding substitution into a six-vertex path
+
+Allow P6 as an additional recursive operation alongside every template
+on at most five vertices. Through order 23 the positive-score envelope
+is still the clique-partition envelope. In particular the enlarged
+class has order-23 maximum **505570220947265625**. This does not cover
+all six-vertex templates.
+
+For the inductive step each of the six positions has a neighbour, so
+the P4 exterior argument reduces each child to a lower-chain vertex.
+Read an oriented path from its outer end. Use the P4 state (d,e,r,t,w)
+with the second probe supported on the last child. Start at (1,0,0,0,0).
+Appending a child (a,b) gives
+
+    (da-rb, ea+(d-2t-w)b, db, (d-t)b, eb).
+
+Indeed after eliminating the prefix, the new end probe is unchanged
+and the ones probe there is scaled by (d-t)/d. The last coordinate
+follows from the second-minor relation. Cache triples from each end,
+rejecting nonpositive leading determinants. For a second triple
+(c,f,s,y,z) read inwards from the right, the final pair is
+
+    H = dc-rs,    K = ec + df - ws - rz - 2ty.
+
+The remaining definiteness test is H > 0 by the rank-one coupling
+of the two positive halves. ModulePath.lean proves the border identity,
+preservation of dw = er-t^2, the cached triple formula and equality of
+the split and sequential calculations for any cut of any path. Its
+proof moves one child at a time across the cut without division.
+
+At order 23 the scan rejects 2415881 reversal classes at a half and
+2993782 at the cut. Of the rest, 2747211 pass the below-range test,
+9 the equal-determinant test and 2580207 the chord test. The largest
+P6 score is **399917602539062500**, attained with endpoint partitions
+(5,4) and (5,5) and four singleton interiors. The script compares
+counts with reversal averaging at every order, including the fixed
+triples mirrored at even orders. It checks both determinants directly
+for feasible representatives through order 10 and each maximizing
+witness. The matrix interpretation and enumeration remain outside Lean.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ModulePath.lean
+    python -B tests/path_six.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Roof.lean
     python -B tests/roof_modules.py

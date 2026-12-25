@@ -2568,7 +2568,77 @@ The exact Bareiss checks include 20 singular matrices among 461 cases.
 For b = 3 and three independent feet of sizes 11,11,1, B has positive
 determinant but is indefinite. Both large feet violate the local test.
 
+## Unequal clique bodies and the missing negative-cost case
+
+Keep the previous notation but give body i its own size b_i. The following
+test uses five integers and a count, with no pivot divisions. It also
+covers uniform bodies for either sign of C. Put
+
+    n = sum b_i,    L = pa + Hn,    w_i = a+b_i,    u_i = a c_i-b_i f_i.
+
+After body contrasts are removed, set y_i = a x_i - b_i z_i as before.
+The terms to minimize over y, writing R = sum w_i z_i, are
+
+    sum y_i^2/(a b_i) + H (sum y_i + R)^2/(p a^2).
+
+The minimizer y_i = -H b_i R/L gives H R^2/(aL). At fixed foot
+sum z_i the minimum foot energy is c_i z_i^2/f_i by constrained
+minimization. Thus a times the remaining minimum has matrix
+
+    S = P - a J,    P = diag(u_i/f_i) + (H/L) w w'.
+
+All eliminated directions are positive. The body determinant is
+a^(n-1) L/p. In each foot use the first m_i-1 coordinates and its
+sum as coordinates (unit absolute Jacobian). The zero-sum block
+has determinant f_i since its scalar Schur complement is c_i/f_i.
+Consequently p det Q = a^(n-1-k) L (product f_i) det S.
+
+Start (d,A,M,W,E) at (1,0,0,0,0). For each leg update simultaneously
+
+    d' = u d,           A' = u A + f d,
+    M' = u M + f w d,   W' = u W + f w^2 d,
+    E' = u E + f (W - 2w M + w^2 A).
+
+Here d is the product of pivots u. The three moments replace one
+factor u_i by f_i times 1, w_i or w_i^2 respectively and sum over i.
+E replaces two factors by f_i f_j (w_i-w_j)^2 over unordered pairs.
+Expanding by principal minors of the rank-two update gives
+
+    U = Ld + H W             = L (product f_i) det P,
+    V = U - a (L A + H E)    = L (product f_i) det S.
+
+Indeed the two-index minor of the update is -aH(w_i-w_j)^2/L
+and all larger minors vanish. This includes singular diagonal parts.
+
+**Q is positive definite iff at most one u_i is nonpositive and
+both U and V are strictly positive.** Two bad entries obstruct P
+on the vector (w_j,-w_i) supported there. Otherwise order the
+possible exception last. All proper leading blocks of P are positive
+definite by diagonal positivity, so U settles the last pivot.
+Now subtracting a J from positive P leaves a positive form on the
+zero-sum hyperplane, so V settles the final direction. Necessity
+follows from P = S + a J.
+
+For equal b the pair term vanishes and V is the previous margin.
+When C < 0 the same argument applied directly to S (a positive
+rank-one addition to the diagonal) even allows dropping U.
+For an unequal example take two singleton body/foot pairs and
+a third body of size 7 with five independent foot vertices.
+Its u is -6480, yet Q at p = 4 is positive definite with
+4 det Q = 2069469000000.
+
+ThickRankTwo.lean proves dE = AW - M^2, the resulting score identity,
+positivity on good tails, the exceptional pivot comparison, the
+two-entry obstruction and uniform specialization. The matrix
+arguments remain on paper. The 330 exact full-matrix comparisons
+include 36 singular cases, 72 positive determinants failing positivity,
+and 24 and 36 positive definite cases with a zero and a negative
+pivot respectively.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickRankTwo.lean
+    python -B tests/thick_rank_two.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickSchur.lean
     python -B tests/thick_schur.py

@@ -767,16 +767,45 @@ For a peak in [u,v] use its value at u with one-sided error at most
 
     max(0, H'(u)) (v-u).
 
-Bisect the difference of the two sampled losses, which is monotone
-even with these constant peak errors. At the returned s, add each
-error before taking the maximum for the upper bound. If U ≤ s ≤ V,
-the smaller sampled loss obstructs every alternative contact by
-commonContactLower. Otherwise use zero. Thus validity does not rely
-on resolving the crossing. The hull, tangent estimates and numerical
-substitutions here are checked externally to Lean.
+Bisect the difference D of the sampled losses. It is monotone even
+with these constant peak errors. Since the cubic terms cancel, D is
+quadratic. When the final endpoints l,r bracket zero with distinct
+values, use the zero s of their secant. If c is the quadratic
+coefficient, secantResidual gives
+
+    D(s) = c (s-l)(s-r),     |D(s)| ≤ |c| (r-l)²/4.
+
+Otherwise take the midpoint. In either case add the peak errors to
+the respective sampled losses before taking their maximum E. This
+upper bound remains valid even if the sampled crossing is unresolved.
+
+## Locating every competitive contact
+
+Write f,g for the two sampled losses at s and p,q for F'(s),G'(s).
+For any t with worst loss at most B, the same feasible challengers
+and global concavity give
+
+    f + p(s-t) ≤ B,     g + q(s-t) ≤ B.
+
+These inequalities hold on the original box. Only the identification
+of the slope witnesses at s needs the hull argument. For p < 0 < q,
+multiply by q and −p and add to eliminate t. Alternatively solve
+each inequality separately with B = E. This gives both
+
+    minimax loss ≥ (q f - p g)/(q-p),
+    s - (E-g)/q ≤ t ≤ s + (E-f)/(-p)    whenever B ≤ E.
+
+Thus even the entire sublevel set at the computed cap is localized.
+Without opposing slopes the code retains the original box and zero
+lower bound. A singleton optimizer hull gives an exact answer by
+strict concavity. Lean proves the tangent and multiplied inequalities
+in contactSupport, contactDual and contactWindow. The numerical
+hulls, curvature checks and rational substitutions remain external.
 
 With 128 bisections per search, python -B common_contact.py checks
-relative enclosure widths below 2 × 10⁻³⁸ for all seven full boxes.
+relative loss widths below 4 × 10⁻⁴⁸ and contact interval widths
+below 10⁻⁶⁰ on all seven full unpriced boxes. It also checks containment
+of the 192-step loss bounds and contact in the corresponding intervals.
 For segment 84949 at unit scale and zero price it verifies
 
     2.5583642108121718804609656 × 10⁻³⁰ < E

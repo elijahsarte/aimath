@@ -1051,6 +1051,42 @@ theorem commonContactLower (F G : Rat → Rat) (l r s v w e : Rat)
   · have := right t ht.1 (by grind)
     exact ⟨w, hw.1, hw.2, Or.inr (by grind)⟩
 
+/-- Secant interpolation leaves exactly the quadratic remainder. -/
+theorem secantResidual (a b c l r s : Rat)
+    (width : l < r)
+    (balance : (r-s)*(a+b*l+c*l^2)+(s-l)*(a+b*r+c*r^2) = 0) :
+    a+b*s+c*s^2 = c*(s-l)*(s-r) := by
+  have h : (r-l)*((a+b*s+c*s^2)-c*(s-l)*(s-r)) = 0 := by grind
+  have hn : r-l ≠ 0 := by grind
+  grind
+
+/-- Tangent obstruction from a feasible challenger v. -/
+theorem contactSupport (a b c d s v t E : Rat)
+    (fac : c+d*(t+2*s) ≤ 0)
+    (cap : power a b c d v - power a b c d t ≤ E) :
+    power a b c d v - power a b c d s + slope b c d s*(s-t) ≤ E := by
+  have := Rat.mul_le_mul_of_nonneg_right fac (diffSq t s)
+  unfold power slope at *
+  grind
+
+/-- The intersection of two supporting half-lines localizes all
+contacts with regret at most E, including contacts outside the peak hull. -/
+theorem contactWindow (f g p q s t E : Rat)
+    (_hp : p < 0) (_hq : 0 < q)
+    (left : f+p*(s-t) ≤ E) (right : g+q*(s-t) ≤ E) :
+    q*(s-t) ≤ E-g ∧ (-p)*(t-s) ≤ E-f := by
+  grind
+
+/-- Slope cancellation also gives a lower bound without any ordering
+assumption on the two challenger locations. -/
+theorem contactDual (f g p q s t E : Rat)
+    (hp : p < 0) (hq : 0 < q)
+    (left : f+p*(s-t) ≤ E) (right : g+q*(s-t) ≤ E) :
+    q*f-p*g ≤ (q-p)*E := by
+  have := Rat.mul_le_mul_of_nonneg_left left (Rat.le_of_lt hq)
+  have := Rat.mul_le_mul_of_nonneg_left right (show 0 ≤ -p by grind)
+  grind
+
 /-- Difference of two slopes with the same cubic term is affine. -/
 theorem affineOrder (b c B C d l r u : Rat)
     (hl : slope b c d l ≤ slope B C d l)

@@ -54,10 +54,15 @@ def common_contact(i, low=0, high=1, price=0, scale=1, bits=96):
 
 def two_peak_contact(i, low=0, high=1, price=0, scale=1, bits=128):
     """Certify minimax loss when the two slope witnesses persist on the hull."""
+    return contact_certificate(i, low, high, price, scale, bits)[:3]
+
+
+def contact_certificate(i, low=0, high=1, price=0, scale=1, bits=128):
+    """Append an interval containing every contact with loss <= upper."""
     a, k = Q(price), Q(scale)
     (L, U), (V, R) = optimizer_hull(i, low, high, a, k, bits)
     if L == R:
-        return L, Q(0), Q(0)
+        return L, Q(0), Q(0), (L, L)
     left, right = _extreme_slopes(i, L), _extreme_slopes(i, R)
     if any(x[1:] != y[1:] for x, y in zip(left, right)):
         raise ValueError("slope witnesses change; use common_contact")
@@ -86,14 +91,24 @@ def two_peak_contact(i, low=0, high=1, price=0, scale=1, bits=128):
             lo = mid
         else:
             hi = mid
-    s = (lo+hi)/2
+    # Interpolate only when the sampled difference brackets zero.
+    dl, dr = f(lo)-g(lo), f(hi)-g(hi)
+    if dl <= 0 <= dr and dl < dr:
+        s = (lo*dr-hi*dl)/(dr-dl)
+    else:
+        s = (lo+hi)/2
     F, G = f(s), g(s)
-    # Between the peaks each witness obstructs one half of the domain.
-    lower = max(0, min(F, G)) if U <= s <= V else Q(0)
     upper = max(F+df, G+dg)
-    assert 0 <= lower <= upper
-    return s, lower, upper
-
+    lower = Q(0)
+    l, r = Q(low), Q(high)
+    p, q = (a+k*row[0] for row in _extreme_slopes(i, s))
+    if p < 0 < q:
+        # Both supporting lines apply globally, even beyond the hull.
+        lower = max(lower, (q*F-p*G)/(q-p))
+        l = max(l, s-(upper-G)/q)
+        r = min(r, s+(upper-F)/(-p))
+    assert l <= s <= r and 0 <= lower <= upper
+    return s, lower, upper, (l, r)
 
 
 if __name__ == "__main__":
@@ -102,9 +117,12 @@ if __name__ == "__main__":
         print(angle, float(s), float(lo), float(hi), float((hi-lo)/hi))
         assert 0 < lo <= hi < contact_regret(i)
         assert (hi-lo)*10**10 < 6*hi
-        z, lower, upper = two_peak_contact(i)
+        z, lower, upper, (l, r) = contact_certificate(i)
+        fine, flo, fhi = two_peak_contact(i, bits=192)
+        assert lower <= flo <= fhi <= upper and l <= fine <= r
+        assert r-l < Q(1, 10**60)
+        assert (upper-lower)*10**48 < 4*upper
         assert lo <= lower <= upper <= hi
-        assert (upper-lower)*10**38 < 2*upper
         print("  two peaks", float(z), float(lower), float((upper-lower)/upper))
         if i == 2:
             assert Q(25583642107, 10**40) < lo <= hi < Q(25583642110, 10**40)

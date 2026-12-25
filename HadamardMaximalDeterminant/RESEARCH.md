@@ -3250,3 +3250,64 @@ audit also checks each staircase maximum against direct leading minors.
 These are computational counts of descriptions. None of the 2754
 above-record scores is square, excluding improvement in this family
 without any row-profile tests.
+
+## Complete joins inside the shared family at order 23
+
+Keep both private families nonempty. Inside the shared family take a
+complete join of at least two parts, each a disjoint union of at least
+two nonempty cliques. Allow a universal clique in this component and
+arbitrary other disjoint shared cliques. Universality here is relative
+to the component. This includes every clique blow-up of a four-cycle
+by taking two cliques on each side. The complementary components
+recover the nontrivial parts, since the complement of a disconnected
+graph is connected. All singleton complementary components merge into
+the universal clique. Sorting parts by size then partition therefore
+loses no cases.
+
+For each part let (a_i,b_i) be its determinant and response numerator
+and put w_i = a_i-b_i. Include the universal clique as one more part
+when present. For the join pair (H,E), Joins.expansion proves
+
+    H-E = product_i w_i
+    E   = sum_i b_i product_{j != i} w_j.
+
+In particular a single zero w_i leaves precisely one term in E.
+Joins.criterion proves, for arbitrary lists with positive b_i, that
+all successive join determinants are positive iff H > 0 and at most
+one w_i is nonpositive. This is an integer recurrence theorem. Its
+matrix interpretation uses positive definite parts and the rank-one
+Schur test for a binary join. To see the induction, adjoining (a,b)
+to (h,e) gives determinant (a-b)h + b(h-e). A second nonpositive
+factor makes this nonpositive if the previous join was feasible.
+Conversely a list with no exceptions has positive determinant by
+induction. With one exception already in the previous list, h-e is
+nonpositive and a-b is positive, so positivity forces h > 0.
+
+In tests/shared_joins.py the recursion stops extending a failed join
+because it remains a principal submatrix. For a universal clique of
+size u the new determinant divided by 5^u is H + u(H-E)/5.
+Starting from H > 0, once this fails all larger u fail too.
+
+Run python -B tests/shared_joins.py from the problem directory. The
+leave-one-out formula checks all 680789 retained shared descriptions
+through size 19. For the 2941 through size 11 the program also extracts
+the shared block of (G+J)/4 and checks both entries by fraction-free
+elimination with and without an all-ones border.
+
+Joins.joined_perm and Joins.feasible_perm show that reordering parts
+preserves the pair and feasibility. As a separate completeness check,
+check_cores enumerates multisets by partitions of the total size with
+no intermediate pruning. The final sign and exception test rejects
+47582 joined components through size 19 and reproduces the retained
+set exactly, before adding disjoint cliques.
+
+    root edge     groups      pairs     skipped    above  squares       peak
+    present     11101565   48278205    48273403     2496     0    472897743750000000
+    absent      10409756   46809973    46806262     1782     5    470273343750000000
+
+The staircase maximum agrees with direct leading-minor tests in every
+group. All five above-record square descriptions fail audit_blocks.
+One has no admissible profile, three violate a block moment interval,
+and one fails the modular consistency test. Thus the computation
+excludes an improvement in this family. Counts refer to descriptions,
+not isomorphism classes. The finite search is outside Lean.

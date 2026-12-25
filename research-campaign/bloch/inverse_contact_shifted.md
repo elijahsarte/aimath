@@ -37,3 +37,16 @@ integrated, three second-arc and 2918 coupled leaves. At .4527525
 a depth-42 box survives near (.389829,.991857). The global .45275249
 comparison retains the assumptions and earlier western,
 interior, shifted and Hermite tests. No Lean promotion.
+
+## Local comparison at .4527525
+
+On [.389789,.389869] × [.991817,.991897] the 16 by 16 equal
+subrectangles pass the coupled test using only the .084949 and
+.088941 nodes. Each test checks containment of the entire angular
+interval before using that segment's step and multiplier variation.
+For r = d/2000 the alternating sums through degrees seven and nine
+enclose 2 atan(r) after doubling. The larger endpoint error over
+both nodes is below 323/10^9. Use the exact rational enclosure
+error in both the slope and quadratic terms. This checks a
+neighborhood of the reported surviving box under the same
+hypotheses. The rest of the eastern region at .4527525 remains open.

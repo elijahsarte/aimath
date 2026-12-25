@@ -1,5 +1,5 @@
 """OpenAI Codex. Extended angle grid for the coupled curvature price."""
-from inverse_contact_coupled import (Q,B,FLOOR,INTERIOR,S,U,T,XI,END,support,cover,
+from inverse_contact_coupled import (Q,B,FLOOR,INTERIOR,S,U,T,XI,END,support,cover,mixed,angle_error,
     joint,transfer,north,pair,exterior,mix,pairmean,previous,east as coupled,
     region,finish,inside,base)
 
@@ -200,6 +200,20 @@ DATA={
 
 TARGET=Q('.45275249')
 
+def local_comparison(prices):
+    """Retain only the interpolation segment covering the critical rectangle."""
+    nodes={t:DATA[t] for t in (Q('.084949'),Q('.088941'))}
+    assert angle_error(nodes)<Q(323,10**9)
+    centers=[k for k in prices if Q('.415')<=k[0]<=Q('.416')]
+    from inverse_contact_coupled import cot,allowed
+    centers=[k for k in centers if allowed(*k) and cot(*k)==0]
+    h=Q(5,10**6)
+    for i in range(-8,8):
+        for j in range(-8,8):
+            x=Q('.389829')+i*h
+            y=Q('.991857')+j*h
+            assert mixed((x,x+h,y,y+h),Q('.4527525'),prices,centers,nodes,tight=True)
+
 def east(p):
     assert __debug__ and FLOOR<TARGET<INTERIOR<S<B
     assert (XI,U,T)==(Q(1,400),5,7) and Q('.11')<END<Q('.24')
@@ -208,7 +222,9 @@ def east(p):
         price=support(t,DATA)
         # The stored price is the least strict upper bound on this grid.
         assert bound-Q(1,10**12)<=price<bound
-    assert cover(joint(transfer(p)),TARGET,42,DATA)==(46,36,36,0,3,2918,None)
+    prices=joint(transfer(p))
+    local_comparison(prices)
+    assert cover(prices,TARGET,42,DATA)==(46,36,36,0,3,2918,None)
     print('conditional eastern comparison',TARGET,flush=True)
 
 if __name__=='__main__':

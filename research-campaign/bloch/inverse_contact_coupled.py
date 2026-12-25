@@ -221,7 +221,18 @@ def support(t,table=DATA):
     assert result<bound
     return result
 
-def mixed(c,level,prices,centers,table=DATA):
+def angle_error(table):
+    """Enclose twice atan(d/2000) by consecutive alternating sums."""
+    error=0
+    for t,(degree,*_) in table.items():
+        r=Q(degree,2000)
+        assert 0<r<1
+        lo=2*(r-r**3/3+r**5/5-r**7/7)
+        error=max(error,abs(t-lo),abs(t-lo-2*r**9/9))
+    return error
+
+def mixed(c,level,prices,centers,table=DATA,*,tight=False):
+    epsilon=angle_error(table) if tight else Q(1,10**6)
     a,b,d,e=c
     if SAMPLE not in prices or not (allowed(a,d) and allowed(b,e)):return False
     low=signed_angle(cot(b,e))[0]
@@ -244,7 +255,7 @@ def mixed(c,level,prices,centers,table=DATA):
     step=max(y-x for x,y in zip(nodes,nodes[1:]))
     ds=max(abs(Q(table[x][4]-table[y][4],D)) for x,y in zip(nodes,nodes[1:]))
     eta_max=max(abs(Q(table[x][4],D)) for x in nodes)
-    extra+=Q('3.714')*(ds*step/4+eta_max/10**6)+eta_max*V*step**2/8
+    extra+=Q('3.714')*(ds*step/4+eta_max*epsilon)+eta_max*V*step**2/8
     values={}
     for node,(degree,bound,l,m,n,j,*_) in table.items():
         lam,mu,eta,chi=Q(l,D),Q(m,D),Q(n,D),Q(j,D)
@@ -254,7 +265,7 @@ def mixed(c,level,prices,centers,table=DATA):
         assert coeff>0 and lam>1 and mu>0
         if (lam-1)*G**2>2:return False
         value=bound-A-S+coeff*slope
-        value+=mu*(level+K*(max(abs(low-node),abs(high-node))+Q(1,10**6))**2/2-Q('.44735'))-eta*Q('.00055')
+        value+=mu*(level+K*(max(abs(low-node),abs(high-node))+epsilon)**2/2-Q('.44735'))-eta*Q('.00055')
         value+=abs(chi)*max(0,K*G+slope)+abs(mu*sn+eta*cs)*K*G**2/4
         values[node]=value+extra
     H=K

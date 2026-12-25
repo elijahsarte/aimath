@@ -157,6 +157,32 @@ theorem rational_caps_cofinal59 (a b : ℝ) (hab : a < b) :
   exact ⟨(y : ℝ), ⟨(le_max_left a r).trans_lt hy, y, rfl⟩,
     (le_max_right a r).trans_lt hy, hyb⟩
 
+/-- A fixed nonnegative multiple of the remaining gap is an admissible
+    loss. Choose the cap within (b - r)/(1 + C) of b. -/
+theorem guaranteed_of_linear_loss59 (C : ℝ) (hC : 0 ≤ C) (a b : ℝ) (hab : a < b) (hb : b ≤ 2243/5000)
+    (hcover : ∀ (f : ℂ → ℂ), BlochNormalized f →
+      (∀ rot : ℂ, ‖rot‖ = 1 → (897141/2000000 : ℝ) < antipodalProjection52 f rot) →
+      ∀ q : ℚ, a < (q : ℝ) → 0 < (q : ℝ) → (q : ℝ) < b → RadiusCap f (q : ℝ) →
+        ∃ R : ℝ, 0 < R ∧ R < 1 ∧
+          ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
+            (q : ℝ) - C * (b - (q : ℝ)) ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
+  apply guaranteed_of_cap_improvement59 b hb
+  intro f hf hlarge r hr hlt hcap
+  have hd : 0 < 1 + C := by linarith
+  have hgap : 0 < (b - r) / (1 + C) := div_pos (sub_pos.mpr hlt) hd
+  obtain ⟨x, ⟨ha, q, rfl⟩, hnear, hqb⟩ :=
+    rational_caps_cofinal59 a b hab (max r (b - (b - r) / (1 + C)))
+      (hr.trans_le (le_max_left _ _)) (max_lt hlt (by linarith))
+  have hrq := (le_max_left _ _).trans_lt hnear
+  have hclose := (le_max_right _ _).trans_lt hnear
+  have hmul := (lt_div_iff₀ hd).mp
+    (show b - (q : ℝ) < (b - r) / (1 + C) by linarith)
+  have hcapq : RadiusCap f (q : ℝ) := fun s hs => (hcap s hs).trans hrq.le
+  obtain ⟨R, hR, hR1, hc⟩ := hcover f hf hlarge q ha (hr.trans hrq) hqb hcapq
+  exact ⟨R, (q : ℝ) - C * (b - (q : ℝ)), hR, hR1, by linarith only [hmul], hc⟩
+
+#print axioms guaranteed_of_linear_loss59
+
 /-- Allow a loss of b - q at every rational test cap q. Choosing q above
     the midpoint of the failed cap and b still gives a strict improvement. -/
 theorem guaranteed_of_approximate_caps59 (a b : ℝ) (hab : a < b) (hb : b ≤ 2243/5000)

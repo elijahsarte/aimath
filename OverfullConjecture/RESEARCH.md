@@ -1099,3 +1099,31 @@ Run python star_budget_checks.py. In addition to the 2,888 covering
 cases above, 4,032 cases have both active and inactive masks. Their
 minimum budgets 0, 1 and 2 occur 2,208, 1,668 and 156 times. All four
 budgets per case agree with direct matching enumeration (27,680 tests).
+
+## Sunflower compression for star extensions
+
+In StarSunflower.lean, compressed_extend_iff applies after removing
+constraints already met by retained rows. Project attention to the
+eligible pool. Suppose a block of more than k masks shares a core C
+and no eligible index outside C occurs in two block positions. Every
+solution of size at most k meets C. Indeed, if it avoids C, erase one
+witness for the first mask. Separation guarantees all later masks
+still have witnesses. Induction bounds the number of positions by the
+original solution length, even for lists with repetitions.
+
+Thus replace the entire block by C, preserving the remaining constraints.
+An empty eligible core certifies failure. The graph corollary takes the
+block as a prefix of the residual list. The Python experiment chooses
+arbitrary positions since witness membership is invariant under reordering.
+The Lean theorem verifies a supplied reduction, not the block finder.
+
+Run python star_sunflower_checks.py. Across all multisets of up to five
+masks on three indices (including empty masks), eight pools and budgets
+zero through three, repeated contraction preserved the exact witness set
+in 41,184 cases. It shortened 24,425 instances and produced an empty
+mask from initially pool-covered masks in 1,200. Recompute reductions
+when raising the budget. For masks {a,b}, {a,c}, {a,d}, budget two
+forces a, while budget three admits {b,c,d}. This example concerns
+witness preservation. To change feasibility itself, remove a from the
+pool. The resulting three singleton constraints need exactly three choices.
+These are unit-quota star results. Realizability by tight odd sets remains open.

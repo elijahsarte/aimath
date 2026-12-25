@@ -1289,3 +1289,94 @@ theorem losing_maximum (t : T) (k : Nat) :
     · omega
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer.Mixed
+
+/-- Concrete fibers, with internal rows listed from the target outwards. -/
+inductive Input : T → Nat → Type where
+  | single (r : Rows) (xs : List Nat) (z e : Nat) (len : xs.length = e+1)
+      (valid : [] ∉ r) :
+      Input (.single (r.map List.length) e) (xs.sum + stock r 0 + z)
+  | graft {a b m n} : Input a m → Input b n → Input (.graft a b) (m+n)
+
+def Harvest : {t : T} → {m : Nat} → Input t m → Board → Prop
+  | _, _, .single r xs z e _ _, v =>
+    ∃ rows u, Play (xs :: (r.reverse ++ [[z]])) (rows ++ [[u]]) ∧
+      v = .single (r.map List.length) e u
+  | _, _, .graft x y, v =>
+    ∃ a b, Harvest x a ∧ Harvest y b ∧ v = .graft a b
+
+private theorem cover (r : Rows) (xs : List Nat) (z e : Nat)
+    (len : xs.length = e+1) (valid : [] ∉ r) (k : Nat)
+    (enough : xs.sum + stock r 0 + z ≤ extremal (r.map List.length) k + e) :
+    ∃ rows u, Play (xs :: (r.reverse ++ [[z]])) (rows ++ [[u]]) ∧
+      xs.sum + stock r 0 + z ≤ extremal (r.map List.length) u + e := by
+  induction k with
+  | zero =>
+    have := growth (r.map List.length) (Nat.zero_le z)
+    exact ⟨xs :: r.reverse, z, .stop _, by omega⟩
+  | succ k ih =>
+    by_cases h : xs.sum + stock r 0 + z ≤ extremal (r.map List.length) k + e
+    · exact ih h
+    obtain ⟨rows,u,p,hu⟩ := wide_quota_play valid xs z k (by omega)
+    have := growth (r.map List.length) (show k+1 ≤ u from hu)
+    exact ⟨rows,u,p,by omega⟩
+
+theorem Input.covered {t m} (x : Input t m) :
+    ∃ u n, Harvest x u ∧ Priced t u n ∧ m ≤ n := by
+  induction x with
+  | single r xs z e len valid =>
+    have := growth (r.map List.length) (Nat.zero_le (xs.sum + stock r 0 + z))
+    obtain ⟨_,u,p,h⟩ := cover r xs z e len valid (xs.sum + stock r 0 + z) (by omega)
+    exact ⟨_,_,⟨_,u,p,rfl⟩,.single _ _ _,h⟩
+  | graft _ _ l r =>
+    obtain ⟨_,_,p,q,h⟩ := l
+    obtain ⟨_,_,s,w,g⟩ := r
+    exact ⟨_,_,⟨_,_,p,s,rfl⟩,.graft q w,Nat.add_le_add h g⟩
+
+def Valid : T → Prop
+  | .single ws _ => 0 ∉ ws
+  | .graft a b => Valid a ∧ Valid b
+
+theorem Priced.obstruction {t u m} (p : Priced t u m) (ok : Valid t) :
+    ∃ x : Input t m, ∀ v, Harvest x v → v.delivery ≤ u.delivery := by
+  induction p with
+  | single ws e k =>
+    obtain ⟨r,xs,l,len,h,b⟩ := wide_quota_obstruction ws e k
+    subst ws
+    have valid : [] ∉ r := fun a => ok (List.mem_map.mpr ⟨[],a,rfl⟩)
+    rw [← h]
+    refine ⟨.single r xs 0 e len valid, ?_⟩
+    rintro v ⟨_,_,play,rfl⟩
+    exact b _ _ play
+  | graft _ _ l r =>
+    obtain ⟨x,hx⟩ := l ok.1
+    obtain ⟨y,hy⟩ := r ok.2
+    refine ⟨.graft x y, ?_⟩
+    rintro v ⟨_,_,a,b,rfl⟩
+    have := hx _ a
+    have := hy _ b
+    simp only [Board.delivery]
+    omega
+
+def Wins {t m} (x : Input t m) (q : Nat) : Prop :=
+  ∃ u v, Harvest x u ∧ Board.Run u v ∧ q ≤ v.root
+
+theorem two_phase_maximum (t : T) (ok : Valid t) (k : Nat) :
+    (∃ x : Input t (cost t k), ¬ Wins x (k+1)) ∧
+    (∀ m, cost t k < m → ∀ x : Input t m, Wins x (k+1)) := by
+  constructor
+  · obtain ⟨u,p,h⟩ := (sharp t k).board
+    obtain ⟨x,b⟩ := p.obstruction ok
+    refine ⟨x, ?_⟩
+    rintro ⟨v,w,a,r,g⟩
+    have := b v a
+    have := r.bound
+    have := w.root_le
+    omega
+  · intro m large x
+    obtain ⟨u,n,a,p,h⟩ := x.covered
+    obtain ⟨v,r,g⟩ := (losing_maximum t k).2 u n p (by omega)
+    exact ⟨u,v,a,r,g⟩
+
+end Pebbling.Layer.Mixed

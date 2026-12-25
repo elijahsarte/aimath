@@ -474,9 +474,8 @@ Board.reachable therefore characterizes success under arbitrary moves.
 Priced charges each initial stock x its maximum local mass C_v(x).
 Priced.plan and Plan.board translate between boards and numerical plans.
 Mixed.losing_maximum gives a board of charge cost t k losing quota k+1
-and a winning run for every board of larger charge. Instantiating all
-vertices with first-phase configurations still uses the separate fiber
-results informally. Exchanges during phase one remain outside the model.
+and a winning run for every board of larger charge. The concrete two-phase theorem below discharges the
+remaining obligation to realize the charges using actual piles.
 
 ### All targets in two passes
 
@@ -497,3 +496,39 @@ check_roots compares 129,444 tree, stock and target combinations with
 bidirectional search, covering all parent-before-child arrays through
 five vertices and stocks zero through three. It checks legality and
 preservation of the chosen optimum after each move.
+
+## Sharp two-phase thresholds on concrete fibers
+
+Mixed.two_phase_maximum proves that the largest losing mass for quota
+k+1 is cost t k. Input t m records every pile at total mass m, including
+initial stock on the tree. Valid excludes zero internal widths and the
+source width is one plus the extra parameter. Harvest permits independent
+Play sequences in the fibers. Wins then permits a Board.Run on their
+singleton targets. A single global switch suffices since distinct fibers
+have disjoint piles.
+
+For the upper bound, a fiber of mass M needs some attainable output u
+whose charge C(u) covers M. Start with C(M) ≥ M by growth. Descend from
+index j+1 to j whenever C(j) still covers M. At the first failed test,
+wide_quota_play delivers at least j+1, which suffices by monotonicity.
+At zero, simply keep the initial target stock. Thus Input.covered adds
+actual charges over the tree without assuming that a fiber spends its
+entire mass or that a prescribed output is attained exactly.
+
+For sharpness, Priced.obstruction replaces each charged vertex by a
+wide_quota_obstruction of exactly that mass. Every possible harvest
+has delivery bounded by the priced plan, since addition and halving
+preserve order. Run.bound keeps that bound through arbitrary tree moves.
+This direction must cover even harvests different from the one chosen
+by the constructive algorithm.
+
+Run `python -B phase_checks.py` to replay individual moves and compare
+against exhaustive search. The oracle can switch at any state, including
+before the first move. It permits reverse and within-row moves before
+switching and both tree directions afterwards. The tests cover 12 losing
+witnesses and 52,188 configurations at their respective thresholds.
+
+For identical fibers embedded in a Cartesian product, the upper bound
+gives a sufficient strategy for the specified target. The losing witnesses
+only obstruct this two-phase strategy. Product moves between fibers away
+from the target layer, or a return to fiber play, could defeat them.

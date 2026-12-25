@@ -8,12 +8,16 @@ GRID = [(76962, 423779577360), (80956, 423391108000),
         (100914, 438222439920), (104904, 433309570740)]
 
 
-def error(i):
+def offsets(i):
     r = Q(77 + 4*i, 2000)
     low = 2*(r - r**3/3 + r**5/5 - r**7/7)
     high = low + 2*r**9/9
     t = Q(GRID[i][0], 10**6)
-    return max(abs(low-t), abs(high-t))
+    return low-t, high-t
+
+
+def error(i):
+    return max(map(abs, offsets(i)))
 
 
 def split(p):
@@ -86,9 +90,81 @@ def segment(i):
     return enclose(p, Q(1, 10**10))
 
 
+def envelope(i, upper):
+    """Power coefficients bounding the actual penalty divided by D."""
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    scale = max(m, n)*(h+max(error(i), error(i+1)))**2
+    a, b = offsets(i)
+    c, d = offsets(i+1)
+    # Displacements ht - delta_L and h(1-t) + delta_R.
+    e, f = (-a, d) if upper else (-b, c)
+
+    def square(lo, hi):
+        if upper:
+            return max(lo**2, hi**2)
+        return 0 if lo <= 0 <= hi else min(lo**2, hi**2)
+
+    u, v = square(a, b), square(c, d)
+    return (m*u/scale, (m*(2*h*e-u)+n*(h*h+2*h*f+v))/scale,
+            (m*(h*h-2*h*e)-2*n*(h*h+h*f))/scale, (n-m)*h*h/scale)
+
+
+def power(p, t):
+    a, b, c, d = p
+    return a+t*(b+t*(c+t*d))
+
+
+def tangent(p, s):
+    _, b, c, d = p
+    slope = b+2*c*s+3*d*s*s
+    assert max(c+2*d*s, c+d*(1+2*s)) <= 0
+    value = power(p, s)
+    return value-s*slope, value+(1-s)*slope
+
+
+def signed(i):
+    p = envelope(i, True)
+    _, b, c, d = p
+    lo, hi = Q(0), Q(1)
+    for _ in range(48):
+        s = (lo+hi)/2
+        if b+2*c*s+3*d*s*s > 0:
+            lo = s
+        else:
+            hi = s
+    lower = power(envelope(i, False), s)
+    upper = max(tangent(p, s))
+    assert 0 < lower <= upper and upper-lower < Q(1, 10**9)
+    return lower, upper, s
+
+
+def check_offsets(i):
+    """Compare both envelopes with direct distances, including node crossings."""
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    scale = max(m, n)*(h+max(error(i), error(i+1)))**2
+    lower, upper = envelope(i, False), envelope(i, True)
+    for a in offsets(i):
+        for b in offsets(i+1):
+            for t in (Q(0), Q(1), Q(1, 2), a/h, 1+b/h):
+                if 0 <= t <= 1:
+                    actual = (m*(1-t)*(h*t-a)**2+n*t*(h*(1-t)+b)**2)/scale
+                    assert power(lower, t) <= actual <= power(upper, t)
+
+
 if __name__ == "__main__":
     print("left_urad floor_lower ceil_upper leaves (scale 10^10)")
     for i in range(len(GRID)-1):
         lo, hi, leaves = segment(i)
         assert 0 < lo <= hi < Q(1, 4)
         print(GRID[i][0], int(lo*10**10), -int(-hi*10**10 // 1), leaves)
+    print("signed bounds at scale 10^10")
+    bounds = []
+    for i in range(len(GRID)-1):
+        check_offsets(i)
+        lo, hi, _ = signed(i)
+        bounds.append((lo, hi))
+        print(GRID[i][0], int(lo*10**10), -(-hi*10**10 // 1))
+    assert all(hi < bounds[2][0] for i, (_, hi) in enumerate(bounds) if i != 2)
+    assert bounds[2][1] < Q(1, 4)

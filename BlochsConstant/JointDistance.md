@@ -52,3 +52,43 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12
 
     lean -j1 Cubic.lean
     python -B joint_distance.py
+
+## Signed displacements and a tangent certificate
+
+Let δL and δR denote true minus nominal angle. The actual squared
+distances are (ht − δL)² and (h(1−t) + δR)². For each write (z+w)²
+with z ≥ 0 and w in [A,B]. Bound the cross term above by 2zB and
+below by 2zA. Bound w² separately by its extrema on [A,B], including
+zero when the interval contains zero. This remains valid if z+w
+changes sign. The upper polynomial never exceeds P since B ≤ max(|A|,|B|).
+Both polynomials use the original D for normalization.
+
+For the upper cubic F(t) = a + bt + ct² + dt³, choose s by 48
+bisections using the sign of the derivative. The identity
+
+    F(t) − F(s) − (t−s)F′(s) = (t−s)² (c + d(t+2s))
+
+reduces the upper certificate to four inequalities. Check that the
+last factor is nonpositive at 0 and 1 and that the tangent at these
+same endpoints lies below the cap. Both checks extend by affine
+interpolation. No root isolation assumption is needed. Evaluating
+the lower cubic at s gives a lower bound for the actual maximum.
+
+The largest improvement in the rounded upper bound occurs on
+[100914,104904] microradians, from 0.2486345679 to 0.2484895341.
+The actual normalized maximum on [84949,88941] lies in
+[0.2499903232,0.2499903234]. Every other upper bound is at most
+0.2498259123, so the maximizing segment is unique.
+
+Lean proves the signed square inequality, the expansion (use m/D
+and n/D as weights), and all seven upper cubic bounds on rational
+inputs. Continuity extends these bounds to real inputs. The atan
+estimates, grid transcription, conversion to rational coefficients
+and lower witnesses remain outside Lean. Run the following to check
+the generated coefficients and proofs after running joint_distance.py.
+
+    python -B certificates.py
+    lean -j1 Cubic.lean
+
+After changing the computation, regenerate only the marked suffix
+with `python -B certificates.py --write` and rerun both checks.

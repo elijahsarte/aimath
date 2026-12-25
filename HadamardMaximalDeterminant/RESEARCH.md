@@ -491,9 +491,25 @@ The remaining support has k=3, four singleton petals and tail
 All seven profiles have z^2 + 2b^2 in {9,41}. If N columns give 41,
 then 207 + 32N = 87 + 2(128) = 343, forcing N = 17/4.
 Thus class squares alone suffice for this entire scan, including
-a congruence in the last case. Lean proves modularObstruction from
-the support and totals. The matrix reduction, this seven-profile
-support check and the general enumeration remain outside Lean.
+a congruence in the last case.
+
+For this tail let x and y denote the two sums over singleton rows
+(petals and isolated rows respectively), and a the eight-clique sum.
+With L = lcm(6,13,9) = 234, the scaled residual is
+
+    78^2 residual / L^4 = 363 Q - 5 (65x + 78y + 36a + 52b + 26z)^2
+    Q = 72a^2 + 104b^2 - 1560 + 260zx - 65x^2 + 52z^2.
+
+Indeed h/L = 6, delta/L^2 = 121/13 and loss/L^2 = Q/156.
+The Python check compares both sides on all 2,250 profiles, including
+nonroots. Lean checks the modular implication directly on that domain.
+For m distinct rows with constant off-diagonal inner product d, expanding
+the squared sum gives 23m + m(m-1)d. Taking d = 3 yields the hub and
+four-clique totals above, while d = -1 covers the earlier independent
+groups. Modular.impossibleFromRows combines these identities with the
+finite check. It still assumes normalized profiles satisfying the reduced
+equation and matching the hub and four-clique row sums. The reduction
+from the matrix and the general scan remain outside Lean.
 
 ## Local checks
 

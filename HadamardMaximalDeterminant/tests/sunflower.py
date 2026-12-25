@@ -40,6 +40,26 @@ def residuals(k, p, t):
             yield (z, x, y), delta*loss-5*(h*u+r*w)**2
 
 
+def verify_modular():
+    """Check the Lean polynomial including its scale and full profile domain."""
+    profiles = set()
+    roots = set()
+    for (z, x, tail), value in residuals(3, (1,)*4, (8, 4, 1, 1, 1, 1)):
+        a, b, *isolated = tail
+        u, v = sum(x), sum(isolated)
+        loss = 72*a*a + 104*b*b - 1560 + 260*z*u - 65*u*u + 52*z*z
+        equation = 363*loss - 5*(65*u + 78*v + 36*a + 52*b + 26*z)**2
+        assert 78**2 * value == 234**4 * equation
+        profile = z, u, v, a, b
+        profiles.add(profile)
+        if not equation:
+            roots.add(profile)
+    even = range(-4, 5, 2)
+    assert profiles == set(product((1, 3), even, even, range(-8, 9, 2), even))
+    assert len(roots) == 7
+    assert {z*z + 2*b*b for z, _, _, _, b in roots} == {9, 41}
+
+
 def energy_width(groups, sizes, rows, gaps):
     """Minimum number of block classes in a separating sum of squares."""
     if not rows:
@@ -115,6 +135,7 @@ def audit(k, p, t, score):
 
 
 def verify():
+    verify_modular()
     widths = {}
     total = big = squares = live = roots = exceptional = 0
     for k in range(2, 21):

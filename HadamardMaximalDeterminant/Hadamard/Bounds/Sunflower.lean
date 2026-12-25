@@ -76,9 +76,9 @@ theorem dot_swap (cs : List α) (f g : α → Int) : dot cs f g = dot cs g f := 
 theorem zeroSum (cs : List α) : (cs.map (fun _ => (0 : Int))).sum = 0 := by
   induction cs <;> simp_all
 
-theorem cross (cs : List α) (s : ι → α → Int) (rs : List ι) (i : ι)
-    (h : ∀ j ∈ rs, dot cs (s i) (s j) = -1) :
-    dot cs (s i) (groupSum s rs) = -(rs.length : Int) := by
+theorem cross (cs : List α) (s : ι → α → Int) (rs : List ι) (i : ι) (d : Int)
+    (h : ∀ j ∈ rs, dot cs (s i) (s j) = d) :
+    dot cs (s i) (groupSum s rs) = (rs.length : Int) * d := by
   induction rs with
   | nil => simp [dot, groupSum, zeroSum]
   | cons j rs ih =>
@@ -86,21 +86,20 @@ theorem cross (cs : List α) (s : ι → α → Int) (rs : List ι) (i : ι)
     have head := h j (by simp)
     change dot cs (s i) (fun c => s j c + groupSum s rs c) = _
     rw [dot_add, head, step]
-    simp
-    <;> omega
+    simp [Int.add_mul, Int.add_comm]
 
 theorem gramEnergy [DecidableEq ι] (cs : List α) (s : ι → α → Int) (rs : List ι)
-    (nd : rs.Nodup)
-    (gram : ∀ i ∈ rs, ∀ j ∈ rs, dot cs (s i) (s j) = if i = j then 23 else -1) :
+    (d : Int) (nd : rs.Nodup)
+    (gram : ∀ i ∈ rs, ∀ j ∈ rs, dot cs (s i) (s j) = if i = j then 23 else d) :
     dot cs (groupSum s rs) (groupSum s rs) =
-      (rs.length : Int) * (24 - rs.length) := by
+      (rs.length : Int) * 23 + rs.length * (rs.length * d) - rs.length * d := by
   induction rs with
   | nil => simp [dot, groupSum, zeroSum]
   | cons i rs ih =>
     obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nd
     have self := gram i (by simp) i (by simp)
     simp at self
-    have mixed := cross cs s rs i (by
+    have mixed := cross cs s rs i d (by
       intro j hj
       have ne : i ≠ j := fun e => fresh (e.symm ▸ hj)
       simpa [ne] using gram i (by simp) j (List.mem_cons_of_mem _ hj))
@@ -112,29 +111,29 @@ theorem gramEnergy [DecidableEq ι] (cs : List α) (s : ι → α → Int) (rs :
     unfold f
     rw [dot_add, dot_add, self, mixed, dot_swap cs (groupSum s rs) (s i), mixed, rest]
     simp only [List.length_cons, Int.natCast_add, Int.natCast_one, Int.add_mul,
-      Int.one_mul, Int.mul_sub, Int.mul_add, Int.mul_one]
+      Int.one_mul, Int.mul_add]
     omega
 
 structure RowGroup [DecidableEq ι] (cs : List α) (s : ι → α → Int)
-    (m : Nat) (value : α → Int) where
+    (m : Nat) (value : α → Int) (d : Int) where
   rows : List ι
   size : rows.length = m
   distinct : rows.Nodup
-  gram : ∀ i ∈ rows, ∀ j ∈ rows, dot cs (s i) (s j) = if i = j then 23 else -1
+  gram : ∀ i ∈ rows, ∀ j ∈ rows, dot cs (s i) (s j) = if i = j then 23 else d
   sums : groupSum s rows = value
 
 theorem RowGroup.energyTotal [DecidableEq ι] {cs : List α} {s : ι → α → Int}
-    {m : Nat} {value : α → Int} (g : RowGroup cs s m value) :
-    (cs.map (fun c => value c ^ 2)).sum = (m : Int) * (24 - m) := by
-  have h := gramEnergy cs s g.rows g.distinct g.gram
+    {m : Nat} {value : α → Int} {d : Int} (g : RowGroup cs s m value d) :
+    (cs.map (fun c => value c ^ 2)).sum = (m : Int) * 23 + m * (m * d) - m * d := by
+  have h := gramEnergy cs s g.rows d g.distinct g.gram
   rw [g.size, g.sums] at h
   simpa [dot, Int.pow_succ] using h
 
 theorem impossibleFromRows [DecidableEq ι] (cs : List α) (s : ι → α → Int)
     (profile : α → Column) (n : cs.length = 23)
     (h : ∀ c ∈ cs, residual (profile c) = 0)
-    (petals : RowGroup cs s 3 (x ∘ profile))
-    (isolated : RowGroup cs s 7 (y ∘ profile)) : False := by
+    (petals : RowGroup cs s 3 (x ∘ profile) (-1))
+    (isolated : RowGroup cs s 7 (y ∘ profile) (-1)) : False := by
   apply impossible (cs.map profile) (by simpa using n)
   · intro p hp
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hp
@@ -161,4 +160,45 @@ theorem modularObstruction (cs : List α) (z b : α → Int)
       omega
   omega
 
+
+namespace Modular
+
+structure Profile where
+  hub : Fin 2
+  petals : Fin 5
+  isolated : Fin 5
+  eight : Fin 9
+  four : Fin 5
+
+def z (p : Profile) : Int := 2 * (p.hub.val : Int) + 1
+def b (p : Profile) : Int := 2 * (p.four.val : Int) - 4
+
+def equation (p : Profile) : Int :=
+  let x := 2 * (p.petals.val : Int) - 4
+  let y := 2 * (p.isolated.val : Int) - 4
+  let a := 2 * (p.eight.val : Int) - 8
+  let loss := 72*a*a + 104*b p*b p - 1560 + 260*z p*x - 65*x*x + 52*z p*z p
+  363*loss - 5*(65*x + 78*y + 36*a + 52*b p + 26*z p)^2
+
+set_option maxHeartbeats 30000000 in
+theorem support (p : Profile) (h : equation p = 0) :
+    z p ^ 2 + 2 * b p ^ 2 = 9 ∨ z p ^ 2 + 2 * b p ^ 2 = 41 := by
+  have check : ∀ i : Fin 2, ∀ j : Fin 5, ∀ u v : Fin 5, ∀ w : Fin 9,
+      let q : Profile := ⟨i, u, v, w, j⟩
+      equation q = 0 → z q ^ 2 + 2 * b q ^ 2 = 9 ∨ z q ^ 2 + 2 * b q ^ 2 = 41 := by
+    unfold equation z b
+    decide +kernel
+  exact check p.hub p.four p.petals p.isolated p.eight h
+
+theorem impossibleFromRows [DecidableEq ι] (cs : List α) (s : ι → α → Int)
+    (p : α → Profile) (n : cs.length = 23)
+    (h : ∀ c ∈ cs, equation (p c) = 0)
+    (hub : RowGroup cs s 3 (z ∘ p) 3)
+    (four : RowGroup cs s 4 (b ∘ p) 3) : False := by
+  apply modularObstruction cs (z ∘ p) (b ∘ p) n
+  · exact fun c hc => support (p c) (h c hc)
+  · exact hub.energyTotal
+  · exact four.energyTotal
+
+end Modular
 end Hadamard.Sunflower

@@ -106,8 +106,8 @@ def component_bound(mask, stock, outside):
     return base + cover_cost(adj, [k for _, k in optional])
 
 
-def exact_odds(mask, stock, outside):
-    """Maximum local odds after all outside batches, including optional arrivals."""
+def seeded_bound(mask, stock, outside, limit=None):
+    """Exact maximum without a limit, otherwise an upper bound deciding <= limit."""
     vertices = sorted(mask)
     index = {v: i for i, v in enumerate(vertices)}
     width = len(vertices)
@@ -119,15 +119,26 @@ def exact_odds(mask, stock, outside):
         if not inside or not k:
             continue
         mass += k
-        for offset in (0, width):
-            edge = {offset + index[v] for v in inside}
-            if not other <= mask:
-                edge.add(2 * width)
-            edges.append(edge)
-            far.append(2 * k)
-    # One extra pebble per real exit turns odd totals into a pair reward.
-    score, _ = compressed_route([x + 1 for x in initial] * 2 + [0], far, edges)
-    return score - mass
+        edge = {index[v] for v in inside}
+        if not other <= mask:
+            edge.add(width)
+        edges.append(edge)
+        far.append(2 * k)
+
+    def bound(seed):
+        score, _ = compressed_route([x + 1 for x in initial] + [seed], far, edges)
+        return 2 * score + 1 - seed - mass
+
+    if limit is not None:
+        # Make mass + (limit + 1) + seed even to detect a violation.
+        return bound((mass + limit + 1) % 2)
+    if all(width not in edge for edge in edges):
+        return bound(1)  # The isolated escape exit always leaves one singleton.
+    return min(bound(0), bound(1))
+
+
+def exact_odds(mask, stock, outside):
+    return seeded_bound(mask, stock, outside)
 
 
 
@@ -157,7 +168,7 @@ def odd_bound(mask, stock, groups, tokens, limit=None):
     bound = min(old, component_bound(mask, stock, outside))
     if limit is not None and bound <= limit:
         return bound
-    return exact_odds(mask, stock, outside)
+    return min(bound, seeded_bound(mask, stock, outside, limit))
 
 
 def pooled_route(mid, far, exits):
@@ -309,7 +320,7 @@ def check_bridges():
     print(tested, "bridge cases,", improved, "tighter,", decisions, "new one-token pools")
 
 
-def check_mirrored():
+def check_seeded():
     mask = frozenset(range(4))
     stock = [1, 1, 0, 0]
     rows = [({0}, 1), ({1, 4}, 1), ({0, 1, 2}, 1)]
@@ -330,12 +341,16 @@ def check_mirrored():
             stock = [6 + ((x >> v) & 1) for v in range(4)]
             exact = max(((x ^ y) & 15).bit_count() for y in outcomes)
             assert exact_odds(mask, stock, rows) == exact
+            for limit in (exact - 1, exact):
+                cap = seeded_bound(mask, stock, rows, limit)
+                assert exact <= cap <= exact + 1
+                assert (cap <= limit) == (exact <= limit)
             tested += 1
     print(tested, "crossing and optional batch comparisons")
 
 
 if __name__ == "__main__":
-    check_mirrored()
+    check_seeded()
     check_bounds()
     check_bridges()
     # Two independent forced flips, then optional groups sharing one slot.

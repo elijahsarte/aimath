@@ -695,4 +695,54 @@ theorem mirrored_project (R : List Nat → Nat → Prop) (mass : Nat)
   have := bound z c r
   omega
 
+/-- One seed selects the parity at which the pair score rounds down. -/
+def seeded (x : List Nat) (a seed : Nat) :=
+  x.map Nat.succ ++ [a + seed]
+
+theorem seeded_identity {x : List Nat} {a mass : Nat} (seed : Nat)
+    (h : x.sum + a = mass) :
+    2 * basePairs (seeded x a seed) + (a + seed) % 2 =
+      mass + singles x + seed := by
+  simp only [seeded, pairs_append, basePairs]
+  have := complement x
+  omega
+
+/-- Make the target even. Every witness projects directly. -/
+theorem seeded_threshold {x : List Nat} {a mass : Nat} (q : Nat)
+    (h : x.sum + a = mass) :
+    let seed := (mass + q) % 2
+    q ≤ singles x ↔ mass + q + seed ≤ 2 * basePairs (seeded x a seed) := by
+  dsimp only
+  have := seeded_identity ((mass + q) % 2) h
+  omega
+
+/-- Two single-copy optimal scores recover the maximum odd count
+even when their optimizers use different routes. -/
+theorem seeded_maximum (R : List Nat → Nat → Prop) (mass : Nat)
+    (fixed : ∀ x a, R x a → x.sum + a = mass)
+    (score : Nat → Nat)
+    (attain : ∀ s, s ≤ 1 → ∃ x a, R x a ∧ basePairs (seeded x a s) = score s)
+    (upper : ∀ s, s ≤ 1 → ∀ x a, R x a → basePairs (seeded x a s) ≤ score s) :
+    let best := min (2 * score 0 + 1) (2 * score 1) - mass
+    (∀ x a, R x a → singles x ≤ best) ∧ ∃ x a, R x a ∧ singles x = best := by
+  intro best
+  have cap : ∀ x a, R x a → singles x ≤ best := by
+    intro x a h
+    have := seeded_identity 0 (fixed x a h)
+    have := seeded_identity 1 (fixed x a h)
+    have := upper 0 (by decide) x a h
+    have := upper 1 (by decide) x a h
+    unfold best
+    omega
+  refine ⟨cap, ?_⟩
+  obtain ⟨x,a,h,e⟩ := attain 0 (by decide)
+  obtain ⟨y,b,g,f⟩ := attain 1 (by decide)
+  have := seeded_identity 0 (fixed x a h)
+  have := seeded_identity 1 (fixed y b g)
+  have := cap x a h
+  have := cap y b g
+  by_cases t : singles x = best
+  · exact ⟨x,a,h,t⟩
+  exact ⟨y,b,g,by unfold best at *; omega⟩
+
 end Pebbling.Batch

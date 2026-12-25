@@ -1594,12 +1594,34 @@ maximize local odds and their escape counts have the same parity.
 Separate escape exits could lose a pair for two odd escape counts.
 
 BatchCompression.lean proves mirrored_identity, mirrored_threshold
-and mirrored_project for any fixed-mass outcome relation. The Python
-construction of the doubled instance and its matching solver remain
-outside that proof. In pooling_checks.py, exact_odds first discards
-initial pairs and adjusts M accordingly. It uses compressed_route
-with twice each token count as the far stock. Compression retains at
-most the augmented mask size per batch per copy. With a decision
+and mirrored_project for any fixed-mass outcome relation.
+
+### One copy suffices for a pooling decision
+
+Keep the extra pebble on each real exit and put s in {0,1} pebbles
+on the escape exit. For a fixed route let P_s count the resulting pairs.
+Then
+
+    2 P_s = M + O(x) + s - ((a+s) mod 2).
+
+To test whether any route exceeds a limit L, take q = L+1 and
+s = (M+q) mod 2. The target M+q+s is even, so rounding down to an
+even number preserves the comparison with that target. Thus O(x) >= q
+exactly when 2 P_s >= M+q+s, route by route.
+
+Write S_s for the optimal pair score. Each U_s = 2 S_s + 1 - s - M
+bounds the maximum odd count from above with slack at most one.
+The two bounds have opposite parities, so their minimum is exact.
+If no token can escape, U_1 alone is exact since a is always zero.
+
+BatchCompression.lean proves seeded_identity, seeded_threshold and
+seeded_maximum. The last theorem assumes attained optimal pair scores.
+The Python matching solver remains outside the proof. In pooling_checks.py,
+seeded_bound discards initial pairs and adjusts M accordingly. It calls
+compressed_route with twice each token count as far stock. If one copy
+has n compressed tokens and odd augmented real piles combined, the
+matching graph has n+s vertices, down from 2n in the mirrored construction.
+With a decision
 limit, odd_bound tries inexpensive sufficient bounds first. With only
 optional batches the cover already gives equality since each matched
 even exit can receive one token and all others can escape.
@@ -1615,3 +1637,4 @@ number of optional tokens.
 Run python -B pooling_checks.py for this regression and 4,096 direct
 comparisons with exhaustive parity search on two crossing forced
 masks and two optional masks, including zero counts.
+Each comparison also tests limits one below and equal to the optimum.

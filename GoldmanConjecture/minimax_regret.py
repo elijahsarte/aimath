@@ -44,6 +44,34 @@ def collision_bound(modes, dual, *, upper=False):
     return diameter, diameter*(1-sum(q*q for q, _, _ in dual))/2
 
 
+def diameter_deficit(payoff, modes, value, dual, *, upper=False):
+    """Split the doubled regret deficit for a certified optimal dual."""
+    if not dual or any(q <= 0 for q, _, _ in dual) or sum(
+            q for q, _, _ in dual) != 1:
+        raise ValueError("need a normalized positive attack support")
+    sign = 1 if upper else -1
+    diameter, _ = collision_bound(modes, dual, upper=upper)
+    uniform = Q(1, len(dual))
+    variance = diameter * sum((q-uniform)**2 for q, _, _ in dual)
+    responses = [_response(modes, v) for _, _, v in dual]
+
+    def loss(i, j):
+        _, error, rival = dual[j]
+        delta = tuple(x-y for x, y in zip(rival, dual[i][2], strict=True))
+        return sign*(dot(payoff, delta) + dot(error, responses[j])
+                     - dot(error, responses[i]))
+
+    pairs = excess = Q(0)
+    for i, (p, _, _) in enumerate(dual):
+        slack = sum(q*loss(i, j) for j, (q, _, _) in enumerate(dual)) - value
+        if slack < 0:
+            raise ValueError("dual lower bound fails at an attack rival")
+        excess += 2*p*slack
+        for j in range(i):
+            pairs += 2*p*dual[j][0]*(diameter-loss(i, j)-loss(j, i))
+    return variance, pairs, excess
+
+
 def saddle(matrix, mode_count):
     """Rows maximize, columns minimize. Allow zero basic probabilities."""
     m, n = len(matrix), len(matrix[0])
@@ -136,6 +164,9 @@ def verify():
                 assert max(loss(u, e, v) for e in errors for v in vertices) == value
                 assert sum(q for q, _, _ in dual) == 1
                 diameter, cap = collision_bound(modes, dual, upper=upper)
+                terms = diameter_deficit(f, modes, value, dual, upper=upper)
+                assert min(terms) >= 0
+                assert sum(terms) == diameter*(1-Q(1, len(dual))) - 2*value
                 assert value <= cap <= diameter*Q(len(dual)-1, 2*len(dual))
                 table = [[loss(w, e, v) for w in vertices] for _, e, v in dual]
                 assert len(dual) <= interaction_rank(table)+1
@@ -170,6 +201,7 @@ def verify():
             assert center == (Q(1, size),)*size and len(dual) == size
             assert value == 3*Q(size-1, size)
             assert collision_bound(basis, dual, upper=upper) == (6, value)
+            assert diameter_deficit(zero, basis, value, dual, upper=upper) == (0, 0, 0)
     print("108 minimax certificates and sharp collision bounds through size 5 verified")
 
 

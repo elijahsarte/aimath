@@ -1981,15 +1981,14 @@ open Std Lean.Grind
 variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
     [IsLinearOrder F] [OrderedRing F]
 
-/-- Symmetrizing the losses cancels the nominal payoff. The diagonal
-costs nothing, so the bound improves with the collision probability. -/
-theorem minimax_collision (l : List I) (q : I → F) (g : I → I → F)
-    (z D : F) (unique : l.Nodup)
+/-- Each rival has a nonnegative expected pair slack. -/
+theorem pair_slack_nonneg (l : List I) (q : I → F) (g : I → I → F)
+    (D : F) (unique : l.Nodup)
     (hn : ∀ i ∈ l, 0 ≤ q i) (mass : rowEval q (fun _ => 1) l = 1)
-    (dual : ∀ i ∈ l, z ≤ rowEval q (g i) l)
     (diag : ∀ i ∈ l, g i i = 0)
-    (pair : ∀ i ∈ l, ∀ j ∈ l, g i j + g j i ≤ D) :
-    2*z ≤ D*(1-rowEval q q l) := by
+    (pair : ∀ i ∈ l, ∀ j ∈ l, g i j + g j i ≤ D)
+    (i : I) (hi : i ∈ l) :
+    0 ≤ D*(1-q i) - rowEval q (g i) l - rowEval q (fun j => g j i) l := by
   classical
   have localBound (i : I) (hi : i ∈ l) (s : List I)
       (sub : ∀ j ∈ s, j ∈ l) (nd : s.Nodup) :
@@ -2010,6 +2009,19 @@ theorem minimax_collision (l : List I) (q : I → F) (g : I → I → F)
           (show 0 ≤ D - (g i j + g j i) by have := pair i hi j h; grind)
         simp only [rowEval, List.mem_cons, he, false_or]
         grind
+  have h := localBound i hi l (by intros; assumption) unique
+  rw [mass, ite_eq_left hi] at h
+  grind
+
+/-- Symmetrizing the losses cancels the nominal payoff. The diagonal
+costs nothing, so the bound improves with the collision probability. -/
+theorem minimax_collision (l : List I) (q : I → F) (g : I → I → F)
+    (z D : F) (unique : l.Nodup)
+    (hn : ∀ i ∈ l, 0 ≤ q i) (mass : rowEval q (fun _ => 1) l = 1)
+    (dual : ∀ i ∈ l, z ≤ rowEval q (g i) l)
+    (diag : ∀ i ∈ l, g i i = 0)
+    (pair : ∀ i ∈ l, ∀ j ∈ l, g i j + g j i ≤ D) :
+    2*z ≤ D*(1-rowEval q q l) := by
   have aux (s : List I) (sub : ∀ i ∈ s, i ∈ l) :
       2*z * rowEval q (fun _ => 1) s +
         rowEval q (fun i => rowEval q (fun j => g j i) l) s ≤
@@ -2019,8 +2031,7 @@ theorem minimax_collision (l : List I) (q : I → F) (g : I → I → F)
     | nil => simp [rowEval]; grind
     | cons i s ih =>
       have h := sub i (by simp)
-      have b := localBound i h l (by intros; assumption) unique
-      rw [mass, ite_eq_left h] at b
+      have b := pair_slack_nonneg l q g D unique hn mass diag pair i h
       have a := dual i h
       have := OrderedRing.mul_nonneg (hn i h)
         (show 0 ≤ D*(1-q i) + rowEval q (g i) l - 2*z -
@@ -2030,6 +2041,46 @@ theorem minimax_collision (l : List I) (q : I → F) (g : I → I → F)
       grind
   have h := aux l (by intros; assumption)
   rw [mass, ← average_swap l l q q g] at h
+  grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- The diameter deficit splits into probability variance, pair slack
+and the excess expected loss of the attack rivals. Here u is 1/k. -/
+theorem minimax_deficit (l : List I) (q : I → F) (g : I → I → F)
+    (z D u : F) (mass : rowEval q (fun _ => 1) l = 1)
+    (uniform : u * rowEval (fun _ => (1 : F)) (fun _ => 1) l = 1) :
+    D*(1-u) - 2*z =
+      D * rowEval (fun i => q i-u) (fun i => q i-u) l +
+      rowEval q (fun i => D*(1-q i) - rowEval q (g i) l -
+        rowEval q (fun j => g j i) l) l +
+      2 * rowEval q (fun i => rowEval q (g i) l - z) l := by
+  have variance (s : List I) :
+      rowEval (fun i => q i-u) (fun i => q i-u) s =
+      rowEval q q s - 2*u*rowEval q (fun _ => 1) s +
+      u*(u*rowEval (fun _ => 1) (fun _ => 1) s) := by
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons i s ih => simp only [rowEval, ih]; grind
+  have split (a b : I → F) (s : List I) :
+      rowEval q (fun i => D*(1-q i) - a i - b i) s +
+      2 * rowEval q (fun i => a i - z) s =
+      (D-2*z)*rowEval q (fun _ => 1) s - D*rowEval q q s +
+      rowEval q a s - rowEval q b s := by
+    induction s with
+    | nil => simp [rowEval]; grind
+    | cons i s ih => simp only [rowEval]; grind
+  have h := split (fun i => rowEval q (g i) l)
+    (fun i => rowEval q (fun j => g j i) l) l
+  rw [mass, ← average_swap l l q q g] at h
+  have v := variance l
+  rw [mass, uniform] at v
+  rw [v]
   grind
 
 end Goodman.MomentGap

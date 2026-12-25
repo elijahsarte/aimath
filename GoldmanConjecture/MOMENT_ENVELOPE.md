@@ -1472,3 +1472,35 @@ of distinct attacks gives 4r, and the centered rank is k-1 since the
 loss matrix is 2r off the diagonal and zero on it. The minimax script
 checks both signs through k=5 and checks the inequalities on all 108
 earlier cases.
+
+### Rigidity and stability of the diameter bound
+
+On the positive support of q put u = 1/k, A_i = sum_j q_j g(i,j) - z
+and B_ij = D - g(i,j) - g(j,i) for distinct indices. Then
+
+    E = D(1-u) - 2z
+      = D sum_i (q_i-u)^2
+        + 2 sum_{i<j} q_i q_j B_ij
+        + 2 sum_i q_i A_i.
+
+Indeed the two loss terms in the middle sum combine to cancel the
+expected loss in the last sum, since the diagonal vanishes. The
+remaining pair weights sum to 1 - sum_i q_i^2 after doubling.
+Lean proves the identity in minimax_deficit with the middle term
+grouped by row. The lemma pair_slack_nonneg proves its rowwise sign.
+The Python function diameter_deficit computes the three terms in
+order for a certified dual, without rerunning the optimization.
+
+All three terms are nonnegative. For D > 0 equality requires and
+suffices that q be uniform, every distinct pair attain D, and every
+rival have expected loss z. The latter means all rivals optimize the
+same linear payoff at the mean error, by linearity and dual feasibility.
+If D = 0 the identity forces z = 0 for nonnegative regret but imposes
+no uniformity. For the rank bound add D(1/k - 1/(d+1)) to E, so
+positive-diameter equality also requires k = d+1.
+
+For E < D/k^2 set h = 1/k - sqrt(E/D). Each probability is at least
+h > 0 by the first term. Hence every B_ij is at most E/(2h^2)
+and every A_i is at most E/(2h). Thus near equality controls even
+the worst pair and the worst rival on the support. These consequences
+follow on paper from the formal identity and the sign hypotheses.

@@ -1162,9 +1162,56 @@ recovers the same cases and direct elimination checks every score.
 At order 23 there are 8,938,721 positive definite shifted cases,
 579,130 above the record and three with square score above it.
 Direct determinants confirm all three and none admits a column
-under the joins.py tests. This computational exclusion leaves open
-longer connecting paths and multiple bridges. Lean checks the scalar
+under the joins.py tests. The next section extends this exclusion
+to longer connecting paths. Lean checks the scalar
 identities, while the matrix reduction and enumeration remain outside Lean.
+
+## Two cycles joined by an arbitrary path
+
+Insert one or more internal vertices on the bridge before blowing up
+vertices to cliques. Augment the rooted state (a,b,r,x) by the integer
+
+    z = (r b - x^2)/a.
+
+This is the mixed coefficient of the determinant of the shifted matrix
+divided by four (division applied to the matrix) with independent
+rank-one updates in the root and ones directions. The determinant lemma
+gives a times the determinant of the two inverse pairings, and the
+original determinant polynomial has integer coefficients.
+
+Attach a clique of size m and move the root to it. Temporarily omitting
+its m-1 contrast directions gives the linear recurrence
+
+    A = (5+m)a - m r,      B = (5+m)b + m(a-2x-z),
+    R = m a,               X = m(a-x),             Z = m b.
+
+The endpoint equations give R and X using the root indicator and ones
+as probes. The border equation a B = A b + m(a-x)^2 gives B above,
+and substitution yields R B - X^2 = A Z. Restore the factor 5^(m-1)
+on all five entries. Reject A <= 0 by the scalar Schur complement.
+Every prefix is principal so this pruning is permanent.
+
+For a second state (c,f,s,y,w), the bridge determinant remains ac-rs.
+The total response becomes cb-sz + af-rw - 2xy by substituting the
+minor identities in the diagonal quotients. Both pairings are preserved
+when a step moves across the cut. ConnectingPaths.cut proves this for
+an arbitrary list transferred in reverse order, with identical omitted
+contrast factors. Lean also verifies the border reduction, minor
+invariant, scaling and diagonal quotient identity.
+
+tests/connecting_paths.py orders the rooted cycles by size then tuple.
+Only identical ends permit reversing the interior alone. At order 14
+independent cuts of compositions recover every case and direct Bareiss
+determinants agree throughout. At order 23 the linear and quotient
+scans agreed at each interior length from 1 through 15. Of 22,203,448
+positive shifted cases, 1,827,308 beat the threshold. The eight square
+scores above it have 1, 2, 3, 4 internal blocks in counts 5, 1, 1, 1.
+Direct elimination confirms all eight. Two admit no column and six
+force a constant row product across admissible columns, impossible
+since its sum would be 23 or -23. Together with the single edge scan
+this computationally excludes every such path between disjoint cycles
+of length at least four with disjoint clique tails. Branching connectors
+remain open here. The matrix derivation and searches are outside Lean.
 
 ## Local checks
 
@@ -1185,6 +1232,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Cycles.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MultiCycles.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Bridge.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ConnectingPaths.lean
+    python -B tests/connecting_paths.py  # requires NumPy
     python -B tests/bridge.py  # requires NumPy
     python -B tests/multi_cycles.py  # requires NumPy
     python -B tests/cycles.py  # requires NumPy

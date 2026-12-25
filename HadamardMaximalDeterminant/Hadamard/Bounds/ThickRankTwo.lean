@@ -105,5 +105,33 @@ theorem uniform_score (a L H w : Int) (xs : List Leg)
   rw [hW, hE]
   grind
 
-end Hadamard.ThickRankTwo
+-- Keep L fixed at the final body size, even on partial states.
+theorem ratio_gap (a L H : Int) (i : Leg) (xs : List Leg) :
+    let s := run xs
+    let t := extend s i
+    score a L H s * plus L H t - score a L H t * plus L H s =
+      a*i.f*(plus L H s-H*i.w*s.M)^2 := by
+  have h := invariant xs
+  dsimp only at h
+  have aux := congrArg (fun z => a*i.f*H^2*i.w^2*z) h
+  dsimp only [score, plus, extend]
+  grind
 
+theorem prefix_positive (a L H : Int) (i : Leg) (xs : List Leg)
+    (ha : 0 < a) (hf : 0 < i.f)
+    (hs : 0 < plus L H (run xs))
+    (ht : 0 < plus L H (run (i::xs)))
+    (hv : 0 < score a L H (run (i::xs))) :
+    0 < score a L H (run xs) := by
+  have h := ratio_gap a L H i xs
+  have hn := Int.mul_nonneg (Int.le_of_lt (Int.mul_pos ha hf))
+    (square_nonneg (plus L H (run xs)-H*i.w*(run xs).M))
+  apply Classical.byContradiction
+  intro he
+  have h₁ := Int.mul_nonpos_of_nonpos_of_nonneg (Int.not_lt.mp he) (Int.le_of_lt ht)
+  have h₂ := Int.mul_pos hv hs
+  simp only [run] at h₁ h₂
+  dsimp only at h
+  omega
+
+end Hadamard.ThickRankTwo

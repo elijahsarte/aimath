@@ -2635,7 +2635,55 @@ include 36 singular cases, 72 positive determinants failing positivity,
 and 24 and 36 positive definite cases with a zero and a negative
 pivot respectively.
 
+## Unequal thick spiders with clique-union feet at order 23
+
+Keep L fixed at the final body order throughout a partial calculation.
+Write U', V' for the values after adjoining one leg (u,f,w). Then
+
+    V U' - V' U = a f (U - H w M)^2.
+
+Expand both updates and substitute dE = AW - M^2. Thus V/U decreases
+weakly when both denominators are positive, with equality for positive
+a,f precisely when U = H w M. Process positive pivots first and the
+possible exception last. For a feasible completion every U is positive
+by positive_tail and the final test. Hence every partial V must be
+positive, giving an early rejection rule even for a zero final pivot.
+ThickRankTwo.ratio_gap and prefix_positive prove the single-step
+identity and implication. Changing L between steps would invalidate
+this deduction.
+
+For p = 4 the exhaustive scan uses the final test directly. Each leg
+has a nonempty clique body and a nonempty disjoint union of cliques
+as its foot. Enumerate multisets of at least three legs by increasing
+type index, allowing repetitions. If P(j) counts integer partitions,
+there are C(s) = sum_{1 <= j < s} P(j) types of order s. Summing
+coefficients of x^23 y^k for k >= 3 in
+
+    product_{s=2..23} (1 - y x^s)^(-C(s))
+
+independently checks the total of 2,171,358 descriptions up to leg
+permutation. Of 1,289,326 positive definite descriptions, 72,975 have
+one nonpositive pivot. The largest feasible values of 4 det Q are
+
+| Legs | Maximum |
+| ---: | ---: |
+| 3 | 308646392822265625 |
+| 4 | 239933227539062500 |
+| 5 | 198309483642578125 |
+| 6 | 151816761523437500 |
+| 7 | 112370650283203125 |
+| 8 | 78796594240000000 |
+| 9 | 35462718138400000 |
+
+Ten and eleven legs are infeasible. Three singleton bodies with
+single-clique feet of orders 6,7,7 attain the overall maximum, below
+662671875^2. Full integer elimination checks a maximizer in each row.
+This computational exclusion is specific to the stated foot family
+and remains outside Lean.
+
 ## Local checks
+
+    python -B tests/thick_partitions.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ThickRankTwo.lean
     python -B tests/thick_rank_two.py

@@ -1295,7 +1295,27 @@ all 2k arrivals at any one allowed exit to gain exactly k. Thus the
 optimum shifts by k for every fixed background. Maximizing over the other
 destinations preserves the shift, so the reductions compose even for
 overlapping masks. BatchCompression.lean proves the single-pile quota
-equivalence and cutoff. Composition across piles is a paper argument.
+equivalence and cutoff. The theorem compress_all now proves composition.
+For every quota q, the original instance attains q plus the sum of
+credits iff the reduced instance attains q. Routes records the individual
+destination lists before concatenating them. The scored exit list must
+be duplicate-free and contain every allowed exit. Each mask is nonempty.
+Repeated entries in a mask are sound but give a weaker cutoff, so use
+distinct entries to match the Python solver.
+
+The step lemma strips two equal destinations from the first pile while
+preserving the entire tail route. Conversely it prepends two copies of
+any allowed exit. After all such steps, chooseHead absorbs the retained
+destinations into the background stock. Induction on the tail applies
+because its hypothesis quantifies over every background.
+
+An independent parity DP toggles one allowed bit per token. Each reachable
+final bit vector wastes exactly its Hamming weight in unpaired arrivals
+and stock combined. Thus minimizing that weight maximizes deliveries.
+For E exits and N tokens this takes at most O(N E 2^E) bit-mask transitions.
+The tests compare both sides of compression and replay the solver's
+counts on all 84 unordered triples of nonempty masks on three exits,
+four token counts per pile (0, 2, 5, 6), and all eight starting parities.
 
 The bound is sharp for this rule. Give each of d exits one pebble and
 take n = d, with d at least two. Sending one to each delivers d.

@@ -129,6 +129,39 @@ def check_batches():
     print(tested, "two-pile compression checks and a 101-digit pile")
 
 
+def parity_optimum(mid, tokens, exits):
+    """Small-instance oracle independent of matching and compression."""
+    states = {sum((v % 2) << i for i, v in enumerate(mid))}
+    for n, mask in zip(tokens, exits, strict=True):
+        for _ in range(n):
+            states = {state ^ (1 << i) for state in states for i in mask}
+    return (sum(mid) + sum(tokens) - min(map(int.bit_count, states))) // 2
+
+
+def check_composition():
+    masks = [e for d in range(1, 4) for e in combinations(range(3), d)]
+    tested = 0
+    for edges in combinations_with_replacement(masks, 3):
+        for tokens in product((0, 2, 5, 6), repeat=3):
+            far = tuple(2*n + 1 for n in tokens)
+            credits = [max(0, (n + 1 - len(m)) // 2)
+                       for n, m in zip(tokens, edges)]
+            kept = tuple(n - 2*k for n, k in zip(tokens, credits))
+            for mid in product((2, 3), repeat=3):
+                best = parity_optimum(mid, tokens, edges)
+                assert best == sum(credits) + parity_optimum(mid, kept, edges)
+                score, plans = compressed_route(mid, far, edges)
+                stock = list(mid)
+                for n, mask, plan in zip(tokens, edges, plans, strict=True):
+                    assert plan.total() == n and set(plan) <= set(mask)
+                    for i, count in plan.items():
+                        assert count >= 0
+                        stock[i] += count
+                assert best == score == sum(v // 2 for v in stock)
+                tested += 1
+    print(tested, "three-pile parity and certificate checks")
+
+
 def check_matching():
     def brute(vertices):
         if not vertices:
@@ -170,3 +203,4 @@ if __name__ == "__main__":
     check_matching()
     check_routes()
     check_batches()
+    check_composition()

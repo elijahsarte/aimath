@@ -62,4 +62,127 @@ theorem cutoff (d n q : Nat) (pos : 0 < d) (bg : List Nat) :
   rw [e] at t
   exact t
 
+abbrev Pile := List Nat × Nat
+
+/-- Tokens are already paired at the far layer. Each chooses one exit. -/
+def Routes : List Pile → List Nat → Prop
+  | [], z => z = []
+  | (m,n)::ps, z => ∃ x y : List Nat, x ⊆ m ∧ x.length = n ∧
+      Routes ps y ∧ z = x ++ y
+
+def score (es : List Nat) (bg : Nat → Nat) (z : List Nat) :=
+  (es.map fun i => (bg i + z.count i)/2).sum
+
+def Can (es : List Nat) (bg : Nat → Nat) (ps : List Pile) (q : Nat) :=
+  ∃ z, Routes ps z ∧ q ≤ score es bg z
+
+private theorem duplicate (x : List Nat) (h : ¬ x.Nodup) :
+    ∃ i, 2 ≤ x.count i := by
+  induction x with
+  | nil => simp at h
+  | cons a x ih =>
+    by_cases e : a ∈ x
+    · exact ⟨a, by rw [List.count_cons_self]; have := List.count_pos_iff.mpr e; omega⟩
+    obtain ⟨i,t⟩ := ih (by simpa [List.nodup_cons,e] using h)
+    exact ⟨i, by rw [List.count_cons]; omega⟩
+
+private theorem gain (es : List Nat) (bg : Nat → Nat) (x z : List Nat) (i : Nat)
+    (nd : es.Nodup)
+    (eq : ∀ j, z.count j = x.count j + if i = j then 2 else 0) :
+    score es bg z = score es bg x + if i ∈ es then 1 else 0 := by
+  unfold score
+  induction es with
+  | nil => simp
+  | cons a es ih =>
+    obtain ⟨ha,hs⟩ := List.nodup_cons.mp nd
+    simp only [List.map_cons,List.sum_cons,ih hs,eq a,List.mem_cons]
+    by_cases e : i = a
+    · subst i; simp [ha]; omega
+    · simp [e]; omega
+
+private theorem step (es m : List Nat) (bg : Nat → Nat) (ps : List Pile)
+    (nd : es.Nodup) (sub : m ⊆ es) (pos : 0 < m.length)
+    (n q : Nat) (lt : m.length < n+2) :
+    Can es bg ((m,n+2)::ps) (q+1) ↔ Can es bg ((m,n)::ps) q := by
+  simp only [Can,Routes]
+  constructor
+  · rintro ⟨_,⟨x,y,s,l,r,rfl⟩,b⟩
+    obtain ⟨i,t⟩ := duplicate x (fun h => by have := h.length_le_of_subset s; omega)
+    have e : i ∈ x := List.count_pos_iff.mp (by omega)
+    have f : i ∈ x.erase i := List.count_pos_iff.mp (by simp; omega)
+    let w := (x.erase i).erase i
+    refine ⟨w ++ y,⟨w,y,fun _ h => s (List.erase_subset (List.erase_subset h)),?_,r,rfl⟩,?_⟩
+    · unfold w
+      rw [List.length_erase_of_mem f,List.length_erase_of_mem e]; omega
+    · have g := gain es bg (w ++ y) (x ++ y) i nd (by
+        intro j
+        unfold w
+        by_cases a : i = j
+        · subst j; simp; omega
+        · simp [List.count_erase,a])
+      rw [ite_eq_left (sub (s e))] at g
+      omega
+  · rintro ⟨_,⟨x,y,s,l,r,rfl⟩,b⟩
+    cases m with
+    | nil => simp at pos
+    | cons i m =>
+      refine ⟨(i::i::x) ++ y,⟨_,y,?_,by simp [l],r,rfl⟩,?_⟩
+      · intro j h
+        simp only [List.mem_cons] at h
+        rcases h with a | a | a
+        · simp [a]
+        · simp [a]
+        · exact s a
+      · have g := gain es bg (x ++ y) ((i::i::x) ++ y) i nd (by
+          intro j
+          by_cases a : i = j <;> simp [a] <;> omega)
+        rw [ite_eq_left (sub (by simp : i ∈ i::m))] at g
+        omega
+
+def credit (p : Pile) := (p.2 + 1 - p.1.length)/2
+def reducePile (p : Pile) : Pile := (p.1, p.2 - 2*credit p)
+
+private theorem chooseHead (es m : List Nat) (bg : Nat → Nat) (ps : List Pile)
+    (n q : Nat) :
+    Can es bg ((m,n)::ps) q ↔
+    ∃ x : List Nat, x ⊆ m ∧ x.length = n ∧ Can es (fun i => bg i + x.count i) ps q := by
+  simp only [Can,Routes,score,Nat.add_assoc]
+  constructor
+  · rintro ⟨_,⟨x,y,s,l,r,rfl⟩,b⟩
+    exact ⟨x,s,l,y,r,by simpa [Nat.add_assoc] using b⟩
+  · rintro ⟨x,s,l,y,r,b⟩
+    exact ⟨_,⟨x,y,s,l,r,rfl⟩,by simpa [Nat.add_assoc] using b⟩
+
+/-- Simultaneous compression with arbitrary shared exits and initial stocks. -/
+theorem compress_all (es : List Nat) (nd : es.Nodup) (ps : List Pile)
+    (valid : ∀ p ∈ ps, p.1 ⊆ es ∧ 0 < p.1.length) (bg : Nat → Nat) (q : Nat) :
+    Can es bg ps (q + (ps.map credit).sum) ↔ Can es bg (ps.map reducePile) q := by
+  induction ps generalizing bg with
+  | nil => simp
+  | cons p ps ih =>
+    obtain ⟨m,n⟩ := p
+    obtain ⟨s,h⟩ := valid (m,n) (by simp)
+    change m ⊆ es at s
+    change 0 < m.length at h
+    let k := credit (m,n)
+    let r := n - 2*k
+    have ck : k = (n+1-m.length)/2 := rfl
+    let b := q + (ps.map credit).sum
+    have shift (j : Nat) (hj : j ≤ k) (hp : 0 < j → m.length ≤ r+1) :
+        Can es bg ((m,r+2*j)::ps) (b+j) ↔ Can es bg ((m,r)::ps) b := by
+      induction j with
+      | zero => simp
+      | succ j prev =>
+        rw [show r+2*(j+1) = r+2*j+2 by omega, ← Nat.add_assoc,
+          step es m bg ps nd s h _ _ (by have := hp (by omega); omega)]
+        exact prev (by omega) (by intro; exact hp (by omega))
+    have a := shift k (by omega) (by intro; omega)
+    rw [show r+2*k = n by omega] at a
+    simp only [List.map_cons,List.sum_cons]
+    rw [show q + (credit (m,n) + (ps.map credit).sum) = b+k by unfold b k; omega,a]
+    change _ ↔ Can es bg ((m,r)::ps.map reducePile) q
+    unfold b
+    rw [chooseHead,chooseHead]
+    simp only [ih (fun p e => valid p (by simp [e]))]
+
 end Pebbling.Batch

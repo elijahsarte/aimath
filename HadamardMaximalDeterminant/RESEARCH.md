@@ -1039,6 +1039,57 @@ fail modulo 101. This excludes every above-record case in the new
 family. The matrix identities,
 enumeration and individual witnesses remain outside Lean.
 
+## Closing a path into a cycle
+
+Take one cycle of length k >= 4, replace its vertices by nonempty
+cliques, join consecutive cliques completely (including last to first),
+and allow any disjoint clique tail. The four-cycle overlaps the join
+scan. For k >= 5 the representatives of the blocks induce a chordless
+cycle, impossible in a complete join of two cluster graphs.
+
+On block sums the quadratic form of B = 6I + K restricted to
+block-constant vectors has matrix P with diagonal 1+5/m for a block
+of size m and off-diagonal 1 on cycle edges, zero elsewhere.
+Each within-block contrast has eigenvalue 5. Changing from normalized
+block indicators to sums thus gives
+
+    det B = 5^(N-k) d,    d = det(P) product m
+
+on the N cycle vertices. The all-ones response is b/d where
+b = d 1ᵀ P⁻¹ 1. Compute these quantities first on a path, storing
+also the two endpoint diagonal entries l,r and cross entry c of
+d P⁻¹, and the endpoint row sums x,y.
+
+Border by a block of size m with coupling vector u. Write
+R = d uᵀ P⁻¹ u and Y = d uᵀ P⁻¹ 1. The Schur complement is h/(md)
+where h = (5+m)d-mR. Discard h <= 0 since every prefix must be
+positive definite. The updated determinant and response numerator are
+
+    d' = h,    b' = (h b + m(d-Y)^2)/d.
+
+For a path extension use R=r, Y=y. For closure use R=l+r+2c,
+Y=x+y. In the path case the endpoint data become
+
+    l' = (h l + m c²)/d,   r' = m d,   c' = -m c,
+    x' = (h x - m c(d-y))/d,           y' = m(d-y).
+
+Indeed for right-hand side (g,t) the last coordinate w satisfies
+h w = m(dt-d uᵀ P⁻¹ g). Substitute the old coordinates P⁻¹(g-uw)
+into each probe. Cycles.endpoint, border and close formalize these
+eliminations after clearing denominators, and square checks the
+quadratic decomposition. The matrix interpretation remains on paper.
+
+tests/cycles.py takes the lexicographically least traversal starting
+at a maximum block, comparing both orientations at every maximum.
+At order 11 a separate cut enumeration checks coverage and uniqueness
+up to dihedral symmetry and compares every score to Bareiss elimination.
+At order 23 the scan counts 766,870 positive definite shifted cases,
+107,121 above the record and 68 squares. Direct determinants confirm
+all 68. The joins.py tests leave 15 without columns, 47 with a fixed
+pair product and 6 with a contradiction modulo 101. Thus this family
+cannot improve the record. The enumeration and certificates are
+computational and do not cover multiple cyclic components.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -1055,6 +1106,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Boundary.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/DoubleStar.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Joins.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Cycles.lean
+    python -B tests/cycles.py  # requires NumPy
     python -B tests/joins.py  # requires NumPy
     python -B tests/double_star.py
     python -B tests/boundary.py

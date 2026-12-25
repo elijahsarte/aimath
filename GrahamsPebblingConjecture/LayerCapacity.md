@@ -342,7 +342,11 @@ increases its length. Lean proves these steps in convex_cost,
 block_gain and branch_merge with s = 2^a - 1 and t = 2^b - 1.
 Thus merging everything into a tallest child gives the claimed gain,
 attained by giving it all k units. Expanding the constant part proves
-the formula. The tree induction itself is informal.
+the formula. Tree.upper and Tree.sharp formalize the optimization over cap
+assignments in Lean. Tree.graft adds one child to an existing root,
+so induction covers arbitrary finite branching. Tree.scale stores
+2^h - 1. The bridge from postorder delivery to arbitrary tree moves
+above remains informal.
 
 To realize failure, start the root with budget q-1. Each internal
 vertex of budget k keeps zero, passes budget 2k+1 to one tallest
@@ -357,3 +361,36 @@ quotas one through three. The script also reconstructs the individual
 fiber configurations. These thresholds apply only to separate phases.
 Exchanges away from the designated fiber roots can change the answer
 for unrestricted product pebbling.
+
+## Different chain fibers at different vertices
+
+Let C_v be the local failing mass function and put
+B = C_v(0) + sum_c F(c,1). Then
+
+    F(v,k) = B + max( C_v(k) - C_v(0),
+                      max_c [F(c,2k+1) - F(c,1)] ).
+
+For leaves take just the local term. To prove the recurrence,
+inductively represent each child function as a maximum of affine
+lines of positive slope, as already holds for the local cost.
+Fix one active line for each summand at an optimal budget split.
+With those lines fixed, assigning all k units to a largest slope
+can only improve the sum. Re-evaluating the maxima there can only
+increase it further. This proves an endpoint is optimal, including
+for integer budgets. The displayed recurrence preserves the line
+representation and closes the induction.
+
+In mixed_certificate a child line a*x+b becomes a line of slope
+2a and intercept B-F(c,1)+a+b. Equal slopes need only the largest
+intercept. The surviving slopes at v are powers of two with exponent
+at most max_u [distance(v,u) + 1 + len(widths_u)] over descendants
+including v. Thus the number of lines is independent of the quota.
+Backtracking re-evaluates the winning child at its assigned budget.
+
+For a root with intermediate widths (10,10) and a child with none,
+both with source width one, B = 21 + 3 = 24. The child gain is 4k
+and the local gain is max(2k, 4k-8, 8k-14). At quota four the caps
+(0,7) give threshold 37. At quota five (4,1) give threshold 43.
+A fixed tallest-child rule would miss this switch. This extension
+is proved here and tested in Python. The Lean tree theorems use
+identical fibers.

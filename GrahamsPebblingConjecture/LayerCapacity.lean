@@ -826,4 +826,113 @@ theorem branch_merge (ws : List Nat) (s t x y : Nat) (h : s ≤ t) :
     (b := t + ((t+1)*x + (t+1)*y)) (by omega)
   omega
 
+/-- A graft attaches the second tree as one more child of the first root. -/
+inductive Tree where
+  | single
+  | graft (trunk child : Tree)
+
+namespace Tree
+
+def scale : Tree → Nat
+  | single => 0
+  | graft a b => max a.scale (2*b.scale+1)
+
+def gain (ws : List Nat) (s k : Nat) :=
+  extremal ws (s + (s+1)*k) - extremal ws s
+
+def base (ws : List Nat) (extra : Nat) : Tree → Nat
+  | single => extremal ws 0 + extra
+  | graft a b => base ws extra a + (base ws extra b + gain ws b.scale 1)
+
+def bound (ws : List Nat) (extra : Nat) (t : Tree) (k : Nat) :=
+  base ws extra t + gain ws t.scale k
+
+/-- Total cost of a cap assignment and its postorder delivery. -/
+inductive Assignment (ws : List Nat) (extra : Nat) : Tree → Nat → Nat → Prop
+  | single (x) : Assignment ws extra .single (extremal ws x + extra) x
+  | graft {a b m n x y} : Assignment ws extra a m x → Assignment ws extra b n y →
+      Assignment ws extra (.graft a b) (m+n) (x+y/2)
+
+variable (ws : List Nat) (extra : Nat)
+
+private theorem increase (s k : Nat) :
+    extremal ws s ≤ extremal ws (s + (s+1)*k) := by
+  have := growth ws (Nat.le_add_right s ((s+1)*k))
+  omega
+
+private theorem merge (s t x y : Nat) :
+    gain ws s x + gain ws t y ≤ gain ws (max s t) (x+y) := by
+  unfold gain
+  have := increase ws s x
+  have ht := increase ws t y
+  rcases Nat.le_total s t with h | h
+  · rw [Nat.max_eq_right h]
+    have := branch_merge ws s t x y h
+    omega
+  · rw [Nat.max_eq_left h, Nat.add_comm x y]
+    have := branch_merge ws t s y x h
+    omega
+
+private theorem lift_gain (s j : Nat) :
+    gain ws s (2*j+1) = gain ws s 1 + gain ws (2*s+1) j := by
+  have := increase ws s 1
+  have h := increase ws (2*s+1) j
+  unfold gain
+  rw [show s+(s+1)*(2*j+1) = 2*s+1+(2*s+1+1)*j by
+        simp only [Nat.mul_add, Nat.add_mul, Nat.mul_assoc, Nat.mul_one, Nat.one_mul]
+        rw [Nat.mul_comm s (2*j), Nat.mul_assoc 2 j s, Nat.mul_comm j s]
+        omega]
+  rw [show s+(s+1)*1 = 2*s+1 by omega] at *
+  omega
+
+private theorem split_bound (a b : Tree) (x j : Nat) :
+    bound ws extra a x + bound ws extra b (2*j+1) =
+    base ws extra (.graft a b) + (gain ws a.scale x + gain ws (2*b.scale+1) j) := by
+  unfold bound
+  rw [base, lift_gain]
+  omega
+
+private theorem singleton (k : Nat) :
+    bound ws extra .single k = extremal ws k + extra := by
+  have := increase ws 0 k
+  simp [bound, base, gain, scale] at *
+  omega
+
+theorem upper {t : Tree} {m d : Nat} (p : Assignment ws extra t m d)
+    (k : Nat) (h : d ≤ k) : m ≤ bound ws extra t k := by
+  induction p generalizing k with
+  | single x =>
+    rw [singleton]
+    have := growth ws h
+    omega
+  | @graft a b m n x y _ _ ia ib =>
+    let j := k-x
+    have u := Nat.add_le_add (ia x (Nat.le_refl _)) (ib (2*j+1) (by unfold j; omega))
+    rw [split_bound] at u
+    have v := merge ws a.scale (2*b.scale+1) x j
+    rw [show x+j = k by unfold j; omega] at v
+    unfold bound
+    rw [scale]
+    omega
+
+theorem sharp (t : Tree) (k : Nat) :
+    Assignment ws extra t (bound ws extra t k) k := by
+  induction t generalizing k with
+  | single => rw [singleton]; exact .single k
+  | graft a b ia ib =>
+    have make (x j : Nat) := Assignment.graft (ia x) (ib (2*j+1))
+    rcases Nat.le_total a.scale (2*b.scale+1) with h | h
+    · have p := make 0 k
+      rw [split_bound, show 0+(2*k+1)/2 = k by omega] at p
+      unfold bound
+      rw [scale, Nat.max_eq_right h]
+      simpa [gain] using p
+    · have p := make k 0
+      rw [split_bound] at p
+      unfold bound
+      rw [scale, Nat.max_eq_left h]
+      simpa [gain] using p
+
+end Tree
+
 end Pebbling.Layer

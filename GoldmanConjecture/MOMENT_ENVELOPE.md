@@ -1619,3 +1619,59 @@ above. Through length three and for the extra-vertex example the test
 independently intersects the unit mass equation with every choice of
 p-1 active corner caps or zero coordinates, rejecting singular and
 infeasible intersections, and compares the full vertex sets.
+
+### The optimal rival mixtures and uniqueness of the center
+
+Here an attack index names a rival i with payoff difference
+b_i - w_i x_i - a.x, where w_i = b_i - a_i. We describe mixtures
+over these indices, keeping duplicate rivals distinct. This does
+not enumerate distributions over all corners of the uncertainty box.
+
+Fix any optimal x,t from interval_simplex. For a probability vector
+q impose a_i + w_i q_i <= c. The dual objective is b.q - c.
+By interval_saddle_iff, equality with the primal value holds exactly
+when both conditions below hold.
+
+* q_i vanishes unless b_i - w_i x_i = t.
+* Wherever x_i > 0 we have a_i + w_i q_i = c.
+
+Indeed each term in the two slack sums is nonnegative, so a zero
+gap forces every product to vanish. On this face c = b.q - value,
+hence projection to q preserves vertices. Also c >= A = max a_i.
+
+For a tight rival with positive x_i and positive width, force
+q_i = (c-a_i)/w_i. A positive x_i with zero width or a slack rival
+constraint forces c = a_i = A. The remaining tight indices are free.
+Each free index has lower bound zero and, for positive width, upper
+bound (c-a_i)/w_i. A zero width supplies no upper bound.
+
+To enumerate vertices choose any subset of the bounded free indices
+to fill to capacity. Combine them with the forced indices into S.
+Start at c=A and compute spare mass after filling S.
+
+* At the floor at most one free index can be strictly between its
+  bounds, since two would allow a small transfer in either direction.
+  Assign all spare mass to any one permissible remaining free index.
+* Above the floor even one such index allows a two-sided perturbation
+  of c, absorbing the mass change from S in that index. All free
+  indices must therefore be at bounds. The mass equation fixes
+  c-A = spare / sum_{i in S} (1/w_i). S cannot be empty here.
+
+Conversely these active bounds and normalization determine each
+emitted point uniquely, proving extremality. interval_attacks removes
+duplicates at zero capacities. The subset search can be exponential.
+For [0,6] twice and [1,3] twice, the four choices of filled free
+indices give thresholds 3, 2, 2 and 3/2. All four mixtures are extreme.
+
+If any optimal c exceeds A, every positive coordinate of an optimal
+x has positive width and positive attack probability. Its cap is
+therefore tight. Any other optimal y with threshold no larger must
+satisfy y_i >= x_i on this support, hence everywhere. Unit mass
+forces equality. Ordering the two thresholds proves uniqueness
+(interval_center_unique), even when the attack face has many vertices.
+
+Run python -B minimax_regret.py. In addition to checking the dual
+objective in the 9330 cases, the test intersects active constraints
+of the negated transposed rival game through length three and for
+all 715 unordered lists of four intervals on {0,1,2,3}. The latter
+also check uniqueness whenever the largest optimal c exceeds A.

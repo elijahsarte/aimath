@@ -1,7 +1,7 @@
 """Exact minimax regret on a fixed-mass moment fiber, for small grids."""
 
 from fractions import Fraction as Q
-from itertools import combinations, product
+from itertools import combinations, combinations_with_replacement, product
 
 from moment_envelope import (
     _mode_section, _reduce_balances, _response, _section_support,
@@ -110,6 +110,54 @@ def interval_centers(intervals):
                 x[i] += spare
                 vertices.append(tuple(x))
     return value, (lo, hi), tuple(vertices)
+
+
+def interval_attacks(intervals):
+    """Return value, dual threshold range and extreme optimal rival mixtures."""
+    pairs = [(Q(a), Q(b)) for a, b in intervals]
+    value, x, _, t, _ = interval_simplex(pairs)
+    a, b = zip(*pairs)
+    floor = max(a)
+    width = [h-l for l, h in pairs]
+    forced, free, fixed = [], [], False
+    for i, w in enumerate(width):
+        tight = b[i]-w*x[i] == t
+        if x[i] and (not tight or not w):
+            # Complementarity fixes c = a[i] = floor.
+            fixed = True
+        if tight:
+            if x[i] and w:
+                forced.append(i)
+            else:
+                free.append(i)
+
+    vertices = {}
+    # A free coordinate is either zero or at capacity, except for
+    # one possible residual coordinate on the bottom slice.
+    bounded = [i for i in free if width[i]]
+    for size in range(len(bounded)+1):
+        for subset in combinations(bounded, size):
+            full = forced + list(subset)
+            q = [Q(0)]*len(a)
+            for i in full:
+                q[i] = (floor-a[i])/width[i]
+            spare = 1-sum(q)
+            if spare < 0:
+                continue
+            if not spare:
+                vertices[tuple(q)] = floor
+                continue
+            for i in free:
+                if i not in subset and a[i]+width[i]*spare <= floor:
+                    q[i] = spare
+                    vertices[tuple(q)] = floor
+                    q[i] = Q(0)
+            if full and not fixed:
+                step = spare/sum(1/width[i] for i in full)
+                for i in full:
+                    q[i] += step/width[i]
+                vertices[tuple(q)] = floor+step
+    return value, (min(vertices.values()), max(vertices.values())), tuple(vertices)
 
 
 def equalizer(rows):
@@ -246,7 +294,36 @@ def _corner_centers(table, value):
     return vertices
 
 
+def _check_attacks(intervals, z, independent):
+    value, span, vertices = interval_attacks(intervals)
+    a, b = zip(*intervals)
+    levels = []
+    for q in vertices:
+        assert min(q) >= 0 and sum(q) == 1
+        c = max(l+(h-l)*p for (l, h), p in zip(intervals, q))
+        assert dot(b, q)-c == z == value
+        levels.append(c)
+    assert span == (min(levels), max(levels))
+    if independent:
+        # Negate and transpose the rival game to reuse the cap oracle.
+        table = [tuple(Q(l if j != i else h)-k for j, k in enumerate(b))
+                 for i, (l, h) in enumerate(intervals)]
+        assert set(vertices) == _corner_centers(table, -z)
+
+
 def verify_intervals():
+    richer = [(a, b) for b in range(4) for a in range(b+1)]
+    for case in combinations_with_replacement(richer, 4):
+        value, _, centers = interval_centers(case)
+        _check_attacks(case, value, True)
+        _, (_, high), _ = interval_attacks(case)
+        if high > max(a for a, _ in case):
+            assert len(centers) == 1
+    print("715 four-interval dual faces verified by active constraints")
+    for case in [[(0, 6), (1, 4), (2, 4), (2, 2)],
+                 [(0, 5), (0, 5), (1, 3), (1, 3), (1, 3)],
+                 [(0, 6), (0, 6), (1, 3), (1, 3)]]:
+        _check_attacks(case, interval_simplex(case)[0], True)
     bent = [(0, 6), (0, 6), (3, 4), (3, 3)]
     z, span, centers = interval_centers(bent)
     table = [tuple(Q(max(f)-v) for v in f) for f in set(product(*bent))]
@@ -262,6 +339,7 @@ def verify_intervals():
     for n in range(1, 6):
         for intervals in product(choices, repeat=n):
             z, x, q, t, c = interval_simplex(intervals)
+            _check_attacks(intervals, z, n <= 3)
             a, b = zip(*intervals)
             assert min(x+q) >= 0 and sum(x) == sum(q) == 1
             assert t == max(h-(h-l)*p for (l, h), p in zip(intervals, x))

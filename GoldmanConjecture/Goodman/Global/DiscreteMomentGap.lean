@@ -2198,3 +2198,108 @@ theorem interval_profile_eq (l : List I) (a x m : I → F) (t A : F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+private theorem slack_zero (l : List I) (u v : I → F)
+    (h : ∀ i ∈ l, 0 ≤ u i * v i) :
+    0 ≤ rowEval u v l ∧
+      (rowEval u v l = 0 ↔ ∀ i ∈ l, u i * v i = 0) := by
+  induction l with
+  | nil => simp [rowEval]
+  | cons i l ih =>
+    simp only [List.forall_mem_cons] at h
+    specialize ih h.2
+    rw [rowEval, List.forall_mem_cons]
+    grind
+
+/-- A single optimal center exposes the entire optimal attack face.
+The criterion also works for zero widths and ties. -/
+theorem interval_saddle_iff (l : List I) (a b x q : I → F) (t c : F)
+    (mx : rowEval x (fun _ => 1) l = 1)
+    (mq : rowEval q (fun _ => 1) l = 1)
+    (hx : ∀ i ∈ l, 0 ≤ x i) (hq : ∀ i ∈ l, 0 ≤ q i)
+    (cap : ∀ i ∈ l, b i - (b i - a i)*x i ≤ t)
+    (dual : ∀ i ∈ l, a i + (b i - a i)*q i ≤ c) :
+    t - rowEval x a l = rowEval q b l - c ↔
+      (∀ i ∈ l, q i = 0 ∨ b i - (b i - a i)*x i = t) ∧
+      (∀ i ∈ l, x i = 0 ∨ a i + (b i - a i)*q i = c) := by
+  have p := slack_zero l q (fun i => t - b i + (b i - a i)*x i)
+    (by intro i hi; apply OrderedRing.mul_nonneg (hq i hi); have := cap i hi; grind)
+  have d := slack_zero l x (fun i => c - a i - (b i - a i)*q i)
+    (by intro i hi; apply OrderedRing.mul_nonneg (hx i hi); have := dual i hi; grind)
+  have gap := interval_regret_gap l a b x q t c mx mq
+  constructor
+  · intro h
+    have hp := p.2.mp (by grind)
+    have hd := d.2.mp (by grind)
+    constructor
+    · intro i hi
+      specialize hp i hi
+      grind
+    · intro i hi
+      specialize hd i hi
+      grind
+  · rintro ⟨hp,hd⟩
+    have h := p.2.mpr (by intro i hi; rcases hp i hi with h|h <;> grind)
+    have k := d.2.mpr (by intro i hi; rcases hd i hi with h|h <;> grind)
+    grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F I : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Above the floor, any two centers attaining the dual value coincide. -/
+theorem interval_center_unique (l : List I) (a b x y q : I → F) (t r c : F)
+    (width : ∀ i ∈ l, a i ≤ b i) (strict : ∀ i ∈ l, a i < c)
+    (mq : rowEval q (fun _ => 1) l = 1) (hq : ∀ i ∈ l, 0 ≤ q i)
+    (dual : ∀ i ∈ l, a i + (b i - a i)*q i ≤ c)
+    (mx : rowEval x (fun _ => 1) l = 1) (my : rowEval y (fun _ => 1) l = 1)
+    (hx : ∀ i ∈ l, 0 ≤ x i) (hy : ∀ i ∈ l, 0 ≤ y i)
+    (tx : ∀ i ∈ l, b i - (b i - a i)*x i ≤ t)
+    (ty : ∀ i ∈ l, b i - (b i - a i)*y i ≤ r)
+    (ex : t - rowEval x a l = rowEval q b l - c)
+    (ey : r - rowEval y a l = rowEval q b l - c) :
+    ∀ i ∈ l, x i = y i := by
+  have compareCenters (u v : I → F) (s : F)
+      (mu : rowEval u (fun _ => 1) l = 1) (mv : rowEval v (fun _ => 1) l = 1)
+      (hu : ∀ i ∈ l, 0 ≤ u i) (hv : ∀ i ∈ l, 0 ≤ v i)
+      (tu : ∀ i ∈ l, b i - (b i - a i)*u i ≤ s)
+      (tv : ∀ i ∈ l, b i - (b i - a i)*v i ≤ s)
+      (eu : s - rowEval u a l = rowEval q b l - c) :
+      ∀ i ∈ l, u i = v i := by
+    obtain ⟨tight,active⟩ := (interval_saddle_iff l a b u q s c mu mq hu hq tu dual).mp eu
+    have le (i : I) (hi : i ∈ l) : u i ≤ v i := by
+      have := hv i hi
+      have := strict i hi
+      have := width i hi
+      have := tv i hi
+      specialize tight i hi
+      specialize active i hi
+      by_cases h : u i ≤ v i
+      · exact h
+      have pos := OrderedRing.mul_pos (show 0 < b i - a i by grind)
+        (show 0 < u i - v i by grind)
+      grind
+    have diff (k : List I) : rowEval (fun i => v i - u i) (fun _ => 1) k =
+        rowEval v (fun _ => 1) k - rowEval u (fun _ => 1) k := by
+      induction k with
+      | nil => simp [rowEval]; grind
+      | cons i k ih => simp only [rowEval, ih]; grind
+    have h := (slack_zero l (fun i => v i - u i) (fun _ => 1)
+      (by intro i hi; have := le i hi; grind)).2.mp (by rw [diff, mu, mv]; grind)
+    intro i hi
+    specialize h i hi
+    grind
+  by_cases h : r ≤ t
+  · exact compareCenters x y t mx my hx hy tx (by grind) ex
+  · intro i hi
+    exact (compareCenters y x r my mx hy hx ty (by grind) ey i hi).symm
+
+end Goodman.MomentGap

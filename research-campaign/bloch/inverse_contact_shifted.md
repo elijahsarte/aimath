@@ -32,8 +32,8 @@ coupled leaf count from 1534 to 1047.
 Run python3 -B inverse_contact_shifted.py for reconstruction.
 The exact eastern component on the previously validated input
 recomputed eight prices, transferred and joint prices and the
-partition at .45275248. This uses 46 ordinary, 21 midpoint, 34 earlier
-integrated, three second-arc and 1047 coupled leaves. At .4527525
-a depth-42 box survives near (.389829,.991857). The global .45275248
+partition at .45275249. This uses 46 ordinary, 36 midpoint, 36 earlier
+integrated, three second-arc and 2918 coupled leaves. At .4527525
+a depth-42 box survives near (.389829,.991857). The global .45275249
 comparison retains the assumptions and earlier western,
 interior, shifted and Hermite tests. No Lean promotion.

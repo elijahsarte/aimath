@@ -157,6 +157,25 @@ theorem rational_caps_cofinal59 (a b : ℝ) (hab : a < b) :
   exact ⟨(y : ℝ), ⟨(le_max_left a r).trans_lt hy, y, rfl⟩,
     (le_max_right a r).trans_lt hy, hyb⟩
 
+/-- Allow a loss of b - q at every rational test cap q. Choosing q above
+    the midpoint of the failed cap and b still gives a strict improvement. -/
+theorem guaranteed_of_approximate_caps59 (a b : ℝ) (hab : a < b) (hb : b ≤ 2243/5000)
+    (hcover : ∀ (f : ℂ → ℂ), BlochNormalized f →
+      (∀ rot : ℂ, ‖rot‖ = 1 → (897141/2000000 : ℝ) < antipodalProjection52 f rot) →
+      ∀ q : ℚ, a < (q : ℝ) → 0 < (q : ℝ) → (q : ℝ) < b → RadiusCap f (q : ℝ) →
+        ∃ R : ℝ, 0 < R ∧ R < 1 ∧
+          ∀ (t v : ℝ) (rot : ℂ), ‖rot‖ = 1 → radiusCovered47 t v →
+            2 * (q : ℝ) - b ≤ jointProjectionRadius47 R f t v rot) : Guaranteed b := by
+  apply guaranteed_of_cap_improvement59 b hb
+  intro f hf hlarge r hr hlt hcap
+  obtain ⟨x, ⟨ha, q, rfl⟩, hmid, hqb⟩ :=
+    rational_caps_cofinal59 a b hab ((r + b) / 2) (by linarith) (by linarith)
+  have hrq : r < (q : ℝ) := by linarith
+  have hcapq : RadiusCap f (q : ℝ) := fun s hs => (hcap s hs).trans hrq.le
+  obtain ⟨R, hR, hR1, hc⟩ := hcover f hf hlarge q ha (hr.trans hrq) hqb hcapq
+  exact ⟨R, 2 * (q : ℝ) - b, hR, hR1, by linarith, hc⟩
+
+#print axioms guaranteed_of_approximate_caps59
 #print axioms rational_caps_cofinal59
 #print axioms guaranteed_of_cofinal_caps59
 #print axioms guaranteed_of_cap_improvement59

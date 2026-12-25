@@ -198,14 +198,17 @@ DATA={
     ),
 }
 
-TARGET=Q('.45275248')
+TARGET=Q('.45275249')
 
 def east(p):
     assert __debug__ and FLOOR<TARGET<INTERIOR<S<B
     assert (XI,U,T)==(Q(1,400),5,7) and Q('.11')<END<Q('.24')
     assert len(DATA)==8
-    for t in DATA:support(t,DATA)
-    assert cover(joint(transfer(p)),TARGET,42,DATA)==(46,21,34,0,3,1047,None)
+    for t, (_, bound, *_) in DATA.items():
+        price=support(t,DATA)
+        # The stored price is the least strict upper bound on this grid.
+        assert bound-Q(1,10**12)<=price<bound
+    assert cover(joint(transfer(p)),TARGET,42,DATA)==(46,36,36,0,3,2918,None)
     print('conditional eastern comparison',TARGET,flush=True)
 
 if __name__=='__main__':

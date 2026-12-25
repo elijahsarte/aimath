@@ -771,6 +771,42 @@ a cut also rescales its gap. This perturbation argument and the
 extension to real masses are on paper. All conclusions assume the
 same projected support, which may change if the Gram graph changes.
 
+### Exact cost of relaxing the 29 planar supports
+
+Allow each of 23 columns to be any sign vector. Charge one unit
+when its projected pair lies outside the listed support, and keep
+only the two prescribed totals. In planes order the minimum costs are
+
+    forest   1 6 7 3 4 8 2 2 2 1
+    path     2 2 2 5 2 2 2 1 1 3 1 1 2 2 4 2 3 4 1
+
+For example, even allowing seven arbitrary exceptions cannot repair
+the sixth forest projection. Eight suffice for these two equations.
+This gives no construction satisfying the other Gram equations.
+
+To generate the ambient pairs, assign each involved group of size n
+a sum from -n to n in steps of two. Distinct groups are disjoint,
+so all assignments are realizable. Reuse each sum in both products,
+including repeated factors. tests/defects.py also rebuilds the target
+from the graph. It searches integer linear scores perpendicular to
+differences within either point set, plus the coordinate directions.
+
+Let g and h be lower bounds for the score on supported and ambient
+pairs respectively, with g > h. For d exceptions the target score
+is at least 23g + (h-g)d. A strict upper bound of 23g + (h-g)(k-1)
+therefore forces d >= k. Forest.budgets_checked checks the tables
+and Forest.defect_bound proves this implication for arbitrary lists
+with the prescribed length, totals and ambient membership.
+
+For sharpness the Python calculation starts at (0,0) with cost zero.
+Each step adds one ambient pair and its charge, retaining the least
+cost at each sum. Equal sums have identical possible continuations.
+Discard a sum only if some required residual coordinate falls outside
+the remaining column count times its ambient interval. At step 23
+the target cost matches the certified lower bound in every case.
+Sharpness and the interpretation of the ambient tables remain Python
+checks. No optimality assumption on the direction search is needed.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -787,6 +823,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/separation.py
+    python -B tests/defects.py
     python -B tests/layouts.py
     python -B tests/triples.py
     python -B tests/sunflower.py

@@ -1350,10 +1350,74 @@ fixed row product and 8 by modular inconsistency. Bareiss checks
 all 2,884 order-12 outputs, every 997th output starting with the
 first at order 23, and all 27 square candidates. The enumeration,
 matrix reduction and column exclusions remain outside Lean.
-Cycles with larger interior blocks or three decorated roots
-remain open in this approach.
+The next calculation treats three decorated roots. Larger interior
+blocks remain open in this approach.
+
+## Three decorated roots
+
+Allow three positive root clique sizes, each with a nonempty
+partition of pendant cliques, and a disjoint clique partition.
+Between consecutive roots allow any number of singleton vertices.
+This includes a triangle when all three arc interiors are empty.
+Index each arc by the root opposite it. Rotations and reflections
+of the three marked positions act as the full permutation group on
+the three (arc length, decorated root) pairs. Sorting first by length,
+then by decorated size and finally by root and partition gives one
+description per orbit. This count need not distinguish isomorphic
+matrices arising from different descriptions.
+
+Use the two-root elimination above on each arc. For the diagonal
+and ones coupling of root i, sum the contributions of the two arcs
+other than i. The off-diagonal opposite i uses only arc i. Write d
+for the product of arc determinants and w_i for root size times
+pendant determinant. Set D = d times the product of the w_i and
+F = 5 raised to the sum of the three root sizes minus three.
+After multiplying the remaining border by D, write it as
+
+    a r q x
+    r b p y
+    q p c z
+    x y z 4D-V
+
+Let K be the leading three by three block and u = (x,y,z)^T.
+Positive definiteness of the shifted core is equivalent to positivity
+of a, ab-r^2 and det K by elimination. The multiplier before clearing
+denominators is F D, so the determinant and ones response are
+
+    alpha = F det K / D^2
+    beta  = F (V det K + u^T adj(K) u) / D^3.
+
+Both divisions are checked exactly. A tail with pair (dt,bt) gives
+normalized score (4 alpha - beta) dt - alpha bt.
+
+ThreeRoots.lean proves two fraction-free condensation formulas for
+the border and the exact linear change from a pendant at fixed scale.
+The coefficient of the loss is the determinant on the two untouched
+roots and the difference of the first root and border coordinates.
+Multiplying that coefficient by det K gives the opposite principal
+minor times the border score plus a square. Thus the loss is strictly
+positive for a positive border with positive shifted core. This does
+not compare scores after restoring the pendant determinant factor.
+
+Burnside counting gives 34,761,430 descriptions at order 23 before
+positivity filtering. For pair weight i the number of choices is the
+sum of decorated root counts through size i. A transposition requires
+two identical pairs and a three-cycle requires all three identical.
+Averaging these fixed counts with the identity count and including
+tails gives the independent baseline in tests/three_roots.py.
+
+Of 34,742,494 positive shifted descriptions, 635,547 exceed the
+record threshold. All 59 squares among them fail the existing column
+tests, 16 for lack of an admissible column, 41 for a fixed row
+product and 2 for modular inconsistency. Bareiss checks every 4093rd
+output starting with the first, every above-record square and all
+4,257 order-12 outputs. The enumeration, reduction from the original
+matrix and column exclusions are computational, outside Lean.
 
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ThreeRoots.lean
+    python -B tests/three_roots.py  # requires NumPy
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/TwoRoots.lean
     python -B tests/two_roots.py  # requires NumPy

@@ -2413,3 +2413,57 @@ slope bound. For 0 < q < 1 the saving is exactly
 A b (q-k)^2/[(1+b)(b+q)] by the preceding square identity.
 The Python verifier compares anchor_pair_cap with the exact solver
 on 270 oriented pairs and 810 three-cut extensions.
+
+## Sharp cap with the common peak retained
+
+Let H be the maximum on [0,1] of the minimum of all cuts. This
+single point optimization bounds every adaptive window height.
+For each oriented pair as above write C = (H-a)/A. Its contribution
+to the new upper bound is zero unless a < c < H, and otherwise is
+
+    (c-a)(H-c) / [(1+b)(H-a)].
+
+Take the maximum with zero over the pairs. Computing H by the line
+hull takes O(n log n) time, followed by O(n^2) pair comparisons.
+No adaptive window frontier is needed.
+
+To prove this, use the same normalized notation and let
+
+    J(r,v) = br u + s(v-q-br) = br(u-s) + s(v-q).
+
+A positive obstruction requires q > 0 by the offset branches and
+C > q by the second expression. At unused length one, combining
+the two cuts gives (1+b)C <= q+b. Hence the contact length
+
+    R = [(1+b)C-q]/b
+
+satisfies q < R <= 1. For r <= R apply the previous peak and growth
+bounds up to R. If r > R then
+
+    J(R,C) - J(r,v) = b(r-R)(s-u) + s(C-v) >= 0.
+
+Moreover J(R,C) = b(Ru-sC) <= bC(R-s), forcing s < R.
+The denominator br+s decreases on replacing r by R. At length R
+the pair alone attains C at start C, so the previous two-cut proof
+applies to this comparison even if other cuts exclude that start.
+The resulting normalized cap is
+
+    bq(R-q)/[(1+b)(bR+q)] = q(C-q)/[(1+b)C].
+
+This proves the displayed formula after rescaling. The Lean lemmas
+anchor_ceiling_deficit and anchor_ceiling_reduce formalize the slack
+identity and positive numerator reduction beyond contact.
+
+The bound is optimal given just this pair and H. Add the constant
+cut H to the pair. In normalized coordinates the short window s=q
+at start q attains q, and the long window R at start C attains C.
+These two constraints force the stated loss. For H <= c or equal
+wall heights the zero bound already proves exactness. Whenever
+q < C < (q+b)/(1+b), strict growth gives a strict improvement over
+the uncapped pair. For example the cuts x, 3/2-x and 5/8 give
+loss 1/20 instead of the pair bound 1/12.
+
+Run `python minimax_regret.py` to compare anchor_peak_cap against the
+exact frontier solver on the earlier families and on rational
+interior contacts with reflected copies. Constant extensions are
+checked for equality and interior contacts for strict improvement.

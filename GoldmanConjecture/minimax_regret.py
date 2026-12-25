@@ -849,6 +849,18 @@ def _check_attacks(intervals, z, independent):
 
 def anchor_pair_cap(cuts):
     """Sharp two-cut upper bound on anchor loss, using only wall heights."""
+    return _pair_cap(cuts, None)
+
+
+def anchor_peak_cap(cuts):
+    """Bound anchor loss using the common pointwise peak and wall heights."""
+    cuts = tuple((Q(a), Q(m)) for a, m in cuts)
+    if not cuts:
+        raise ValueError("expected at least one cut")
+    return _pair_cap(cuts, _peak_margin(cuts)[0])
+
+
+def _pair_cap(cuts, peak):
     rising, falling = [], []
     for a, m in cuts:
         if m > 0:
@@ -859,7 +871,10 @@ def anchor_pair_cap(cuts):
     for left, right in product(rising, falling):
         (a, A), (c, B) = sorted((left, right))
         q, b = Q(c-a, A), Q(B, A)
-        if 0 < q < 1:
+        if peak is not None:
+            if a < c < peak:
+                cap = max(cap, (c-a)*(peak-c)/((1+b)*(peak-a)))
+        elif 0 < q < 1:
             cap = max(cap, A*b*q*(1-q)/((1+b)*(b+q)))
     return cap
 
@@ -872,7 +887,22 @@ def _verify_offset_cap():
             assert _anchor_loss(rows)[0] == anchor_pair_cap(rows)
             for extra in ((Q(5, 2), 0), (Q(1), 3), (Q(4), -2)):
                 family = rows + (extra,)
-                assert _anchor_loss(family)[0] <= anchor_pair_cap(family)
+                loss = _anchor_loss(family)[0]
+                assert loss <= anchor_peak_cap(family) <= anchor_pair_cap(family)
+                if not extra[1]:
+                    assert loss == anchor_peak_cap(family)
+
+    # Every interior contact length, in either orientation.
+    for A, B, j, k in product((1, 3), (1, 4), range(1, 6), range(1, 8)):
+        q, R = Q(j, 6), Q(k, 8)
+        if R <= q:
+            continue
+        C = (A*q+B*R)/(A+B)
+        rows = ((0, A), (A*q+B, -B), (A*C, 0))
+        for family in (rows, tuple((a+m, -m) for a, m in rows)):
+            expected = A*q*(C-q)/((1+Q(B, A))*C)
+            assert _anchor_loss(family)[0] == anchor_peak_cap(family) == expected
+            assert expected < anchor_pair_cap(family)
 
 
 def _check_pair_bound(cuts, knots, loss):
@@ -884,7 +914,7 @@ def _check_pair_bound(cuts, knots, loss):
             if b:
                 (rising if b > 0 else falling).append(
                     (1-h, abs(b), v-a-min(0, b)))
-    assert loss <= anchor_pair_cap(cuts)
+    assert loss <= anchor_peak_cap(cuts) <= anchor_pair_cap(cuts)
     worst = Q(0)
     for left, right in product(rising, falling):
         (s, A, u), (r, B, v) = sorted((left, right))

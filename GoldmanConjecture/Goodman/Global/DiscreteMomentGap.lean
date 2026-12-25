@@ -3397,3 +3397,42 @@ theorem anchor_offset_growth (b q r R : F)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+omit [LE F] [LT F] [LawfulOrderLT F] [IsLinearOrder F] [OrderedRing F] in
+/-- Beyond the first contact with a ceiling, the obstruction numerator
+cannot increase. The identity retains both sources of slack. -/
+theorem anchor_ceiling_deficit (b q s r R u v C : F) :
+    b*R*u+s*(C-q-b*R) - (b*r*u+s*(v-q-b*r)) =
+      b*(r-R)*(s-u)+s*(C-v) := by grind
+
+/-- A positive obstruction past contact forces the shorter length below
+contact and persists on replacing the long window by the contact window. -/
+theorem anchor_ceiling_reduce (b q s r R u v C : F)
+    (hb : 0 < b) (hs : 0 ≤ s) (hR : 0 ≤ R) (hr : R ≤ r)
+    (hu : u ≤ s) (uc : u ≤ C) (vc : v ≤ C)
+    (cp : 0 ≤ C) (contact : (1+b)*C = q+b*R)
+    (pos : 0 < b*r*u+s*(v-q-b*r)) :
+    s < R ∧ b*r*u+s*(v-q-b*r) ≤ b*R*u+s*(C-q-b*R) := by
+  have h := OrderedRing.mul_nonneg
+    (OrderedRing.mul_nonneg (show 0 ≤ b by grind) (show 0 ≤ r-R by grind))
+    (show 0 ≤ s-u by grind)
+  have k := OrderedRing.mul_nonneg hs (show 0 ≤ C-v by grind)
+  have cmp : b*r*u+s*(v-q-b*r) ≤ b*R*u+s*(C-q-b*R) := by grind
+  refine ⟨?_, cmp⟩
+  have bound := OrderedRing.mul_nonneg
+    (OrderedRing.mul_nonneg (show 0 ≤ b by grind) hR) (show 0 ≤ C-u by grind)
+  have eq : s*(C-q-b*R) = -(s*b*C) := by
+    have := congrArg (fun z => s*z) contact
+    grind
+  by_cases le : R ≤ s
+  · have := OrderedRing.mul_nonneg
+      (OrderedRing.mul_nonneg (show 0 ≤ b by grind) cp) (show 0 ≤ s-R by grind)
+    grind
+  grind
+
+end Goodman.MomentGap

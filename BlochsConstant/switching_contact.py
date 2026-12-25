@@ -1,8 +1,26 @@
 """Exact rational minimax certificates allowing changes of slope witness."""
 from fractions import Fraction as Q
+from math import isqrt
 
 from joint_distance import (GRID, _extreme_slopes, check_curvature, envelope,
                             offsets, optimizer_hull)
+
+
+def _stationary(b, c, d, l, r, depth):
+    """Enclose the descending zero of b+2cj+3dj² on [l,r]."""
+    if not d:
+        j = -b/(2*c)
+        return j, j
+    # Normalize before rounding to preserve positive scale invariance.
+    D = (c*c-3*d*b)/(3*d)**2
+    scale = 2**depth
+    n = isqrt((D*scale**2) // 1)
+    step = Q(-1 if d > 0 else 1, scale)
+    x = -c/(3*d)+n*step
+    y = x+step
+    u, v = max(l, min(x, y)), min(r, max(x, y))
+    assert 0 <= v-u <= Q(1, 2**depth)
+    return u, v
 
 
 def _peak(l, r, rate, depth):
@@ -27,14 +45,16 @@ def _peak(l, r, rate, depth):
     lower = upper = max(map(value, cuts))
     for u, v in zip(cuts, cuts[1:]):
         if slope(u) > 0 > slope(v):
-            for _ in range(depth):
-                j = (u+v)/2
-                if slope(j) >= 0:
-                    u = j
-                else:
-                    v = j
-            lower = max(lower, value(u), value(v))
-            upper = max(upper, value(u)+(v-u)*slope(u))
+            u, v = _stationary(b, c, d, u, v, depth)
+            p, q = slope(u), slope(v)
+            assert p >= 0 >= q
+            f, g = value(u), value(v)
+            # Height at the intersection of the two supporting tangents.
+            cap = f if p == q else (p*g-q*(f+(v-u)*p))/(p-q)
+            assert max(f, g) <= cap <= f+(v-u)*p
+            assert 4*(cap-max(f, g)) <= (p-q)*(v-u)
+            lower = max(lower, f, g)
+            upper = max(upper, cap)
     return lower, upper
 
 
@@ -82,6 +102,17 @@ def switching_contact(i, low=0, high=1, price=0, scale=1, bits=64):
 
 if __name__ == "__main__":
     from common_contact import contact_certificate
+
+    # Known peak at 1/3, with either sign of the cubic coefficient.
+    for d in (Q(0), Q(1), Q(-1), Q(1, 10**80), Q(-1, 10**80)):
+        b = 2-d/3
+        exact = (b-1+d/9)/3
+        for depth in (0, 8, 48):
+            lo, hi = _peak(Q(0), Q(1), lambda j: b-3*j+d*j*j, depth)
+            assert lo <= exact <= hi
+            assert hi-lo <= Q(3, 4**depth)
+    # Two stationary points, with a convex piece after the local peak.
+    assert _peak(Q(0), Q(1), lambda j: 9-24*j+16*j*j, 8) == (1, 1)
 
     for i, (angle, _) in enumerate(GRID[:-1]):
         _, lo, hi = switching_contact(i)

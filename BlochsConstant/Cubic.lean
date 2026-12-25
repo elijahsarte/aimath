@@ -390,6 +390,36 @@ theorem contactRadius (s t k v w : Rat) (hk : 0 < k) (h : w ≤ v)
   exact locate 0 s t (143/10^12) 0 (1261/10^8) (by grind)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+/-- On the decreasing derivative branch, a square-root enclosure
+can be checked without adjoining the algebraic stationary point. -/
+theorem peakDiscriminant (b c d t : Rat) :
+    3*d*slope b c d t = (c+3*d*t)^2 - (c^2-3*d*b) := by
+  unfold slope
+  grind
+
+/-- Cancel the two tangent slopes to cap the entire concave piece,
+including points outside the stationary bracket. -/
+theorem peakCrossing (a b c d u v t E : Rat)
+    (cu : c+d*(t+2*u) ≤ 0) (cv : c+d*(t+2*v) ≤ 0)
+    (hu : 0 < slope b c d u) (hv : slope b c d v < 0)
+    (cap : slope b c d u * power a b c d v -
+      slope b c d v * (power a b c d u + (v-u)*slope b c d u) ≤
+      (slope b c d u - slope b c d v)*E) :
+    power a b c d t ≤ E := by
+  have support (s : Rat) (hs : c+d*(t+2*s) ≤ 0) :
+      power a b c d t ≤ power a b c d s + (t-s)*slope b c d s := by
+    have := Rat.mul_le_mul_of_nonneg_right hs (diffSq t s)
+    unfold power slope at *
+    grind
+  have := Rat.mul_le_mul_of_nonneg_left (support v cv) (Rat.le_of_lt hu)
+  have := Rat.mul_le_mul_of_nonneg_left (support u cu)
+    (show 0 ≤ -slope b c d v by grind)
+  apply Classical.byContradiction
+  intro h
+  have := Rat.mul_lt_mul_of_pos_left (show E < power a b c d t by grind)
+    (show 0 < slope b c d u - slope b c d v by grind)
+  grind
+
 end BlochFresh
 
 namespace BlochFresh

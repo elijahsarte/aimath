@@ -839,10 +839,32 @@ normalized coordinate j. This avoids dividing by tiny displacements.
 Split each cubic where its second derivative changes sign. Endpoints
 suffice on convex pieces and on monotone pieces. Otherwise bracket
 the positive-to-negative derivative crossing by [u,v] in j coordinates.
-For cubic P the sampled values give a lower bound and the tangent
-P(u)+(v-u)P'(u) caps the peak. Lean proves the algebraic comparisons
-in midpointGain, pieceGain and piecePeak. Python handles the partition,
-selection of extremizers, curvature classification and rational search.
+For P(j) = a+bj+cj²+dj³, the identity in Lean's peakDiscriminant gives
+3dP'(j) = (c+3dj)² − (c²−3db). On the decreasing branch of P',
+c+3dj is nonpositive. Hence for d ≠ 0 the desired root is
+
+    −c/(3d) − sign(d) √D,    D = (c²−3db)/(3d)².
+
+At depth m set N = 2^m and n = isqrt(floor(N²D)). Then n/N and
+(n+1)/N bracket √D. Normalizing before rounding makes the bracket
+invariant under positive rescaling, even for nearly quadratic pieces.
+Clip to the piece and check the derivative signs exactly. For d = 0
+the crossing is rational and needs no rounding.
+
+Write p = P'(u) ≥ 0, q = P'(v) ≤ 0 and w = v−u. The sampled maximum
+M = max(P(u),P(v)) is feasible. For p > q the tangent intersection
+height H bounds the entire concave piece by slope cancellation
+
+    H = (p P(v) − q (P(u)+wp))/(p−q),
+    0 ≤ H−M ≤ −pqw/(p−q) ≤ (p−q)w/4.
+
+The last inequality follows from (p+q)² ≥ 0. Since p−q ≤
+(2|c|+6|d|)w on the unit interval, the peak error is at most
+(2|c|+6|d|)4^(−m)/4. This controls the inner maximization only.
+A zero endpoint slope gives the exact peak by tangency. Lean proves
+the strict crossing cap in peakCrossing and the gain identities in
+midpointGain and pieceGain. Python handles partitioning, witness
+selection, curvature classification, radical rounding and gap checks.
 
 Let A(s), B(s) be the largest gains for left and right moves.
 Searching the optimizer hull suffices for s in the hull, as every

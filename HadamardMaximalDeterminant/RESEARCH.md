@@ -2395,6 +2395,51 @@ matrix feasibility argument remains on paper. In thick_exchange.py,
 verify_loss compares three orderings against full signed matrix values
 for 525 partitions with k from 5 through 12 and X from 0 through 8.
 
+## Fixed-leg runner-up and the range of uniqueness
+
+Fix k >= 5 and surplus X = n-2k >= 2. Write A+B X for the reduced
+signed maximum and C for minus the slope at k-2 singleton feet.
+The unique second multiset and its reduced signed score are
+
+    (1 repeated k-2 times, 2, X),    A+B X-C(X-1).
+
+Indeed, every competitor off the winning ray has two enlarged feet.
+Place them first and last, reserving the last foot b while the first
+absorbs the intervening surplus. Each absorption of positive surplus
+strictly increases the score. With enlarged sizes a,b left, the gain
+from replacing them by 2,X is C(a-2)(b-2), zero exactly when one
+already has size two. A final transfer to 1,X+1 gains C(X-1).
+Thus the gap in the original score includes a factor of 5^X.
+For X below two there is only one multiset.
+
+Spider.lean proves the reserved-foot bound in reserve and the sharp
+inequality and strictly positive gap in second_fixed, with the two
+enlarged feet placed at the ends. The strictness classification above
+and the following feasibility argument are on paper.
+
+| k | C | surplus with positive second score | corresponding orders |
+|---|---:|---|---|
+| 5 | 423864 | all X >= 2 | n >= 12 |
+| 6 | 32388592 | all X >= 2 | n >= 14 |
+| 7 | 1589967688 | 2 through 19 | 16 through 33 |
+| 8 | 66948390336 | 2 through 6 | 18 through 22 |
+| 9 | 2602946852696 | 2 | 20 |
+| 10 | 96323309309456 | none | none |
+
+For B < C the last possible integer surplus is floor((A+C-1)/(C-B)).
+For B >= C positivity follows from A,C > 0. To see sufficiency,
+start at the feasible winning ray and continuously transfer one unit
+to a singleton. At distance t in [0,1] the loss is C t(X-t), at most
+C(X-1). Hence a positive endpoint keeps the determinant positive
+throughout, preserving positive definiteness by the same continuity
+argument as above. Beyond each cutoff, whenever a positive winner
+exists it is the only feasible multiset with positive score.
+
+In thick_exchange.py, verify_second checks the integer thresholds and
+tests the proposed feet by insertion through surplus 100. The signed
+matrix audit checks the sharp bound and equality even for negative
+scores. The order-32 partition audit also checks the clipped ranking.
+
 ## Local checks
 
     python -B tests/thick_exchange.py

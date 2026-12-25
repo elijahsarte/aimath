@@ -128,6 +128,34 @@ def concentration_loss(parts):
     return loss
 
 
+@cache
+def split_cost(k):
+    """Negative exchange slope with k-2 singleton feet."""
+    d, e, r, t, w = 1, 0, 0, 0, 0
+    for _ in range(k-2):
+        d, e, r, t, w = insert(d, e, r, t, w, 1)
+    return 72*e+40*r+48*w-48*d-144*t
+
+
+def second_signed(k, extra):
+    """Fixed-k runner-up, before clipping or restoring the clique factor."""
+    assert k >= 5 and extra >= 2
+    base, slope = ray_coefficients(k)
+    return (1,)*(k-2)+(2, extra), base+extra*slope-(extra-1)*split_cost(k)
+
+
+def verify_second():
+    for k, limit in zip(range(5, 11), (None, None, 19, 6, 2, 0)):
+        base, slope = ray_coefficients(k)
+        cost = split_cost(k)
+        assert cost > 0 and base > 0
+        assert (None if slope >= cost else (base+cost-1)//(cost-slope)) == limit
+        for extra in range(2, 101):
+            feet, value = second_signed(k, extra)
+            assert (value > 0) == (limit is None or extra <= limit)
+            assert evaluate(feet) == max(value, 0)*5**extra
+
+
 def verify_loss():
     checks = 0
     for k in range(5, 13):
@@ -136,6 +164,10 @@ def verify_loss():
             for p in partitions(k+extra, k):
                 gap = base+extra*slope-signed_direct(p)
                 assert (gap == 0) == (p[-2] == 1)
+                if p[-2] > 1:
+                    feet, second = second_signed(k, extra)
+                    assert gap >= (extra-1)*split_cost(k)
+                    assert (base+extra*slope-gap == second) == (p == feet)
                 for order in (p, p[::-1], p[::2]+p[1::2]):
                     assert concentration_loss(order) == gap, order
                 checks += 1
@@ -143,6 +175,7 @@ def verify_loss():
 
 
 def verify():
+    verify_second()
     verify_loss()
     verify_ranking()
     checked = 0
@@ -158,6 +191,12 @@ def verify():
                 brute = 0
                 for p in partitions(n-k, k):
                     value = evaluate(p)
+                    if k >= 5 and p[-2] > 1:
+                        second, raw = second_signed(k, n-2*k)
+                        bound = max(0, raw)*5**(n-2*k)
+                        assert value <= bound
+                        if bound:
+                            assert (value == bound) == (p == second)
                     podium.append((value, p))
                     if value and value == best:
                         assert p == feet, (n, k, p, feet)

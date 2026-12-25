@@ -545,4 +545,78 @@ theorem global_ray (j : Int) (xs : List Int) (hj : 1 ≤ j)
   obtain ⟨hp, he⟩ := loss_sign xs 0 j h hj (by omega)
   omega
 
+-- Reserve b while the carrier absorbs all remaining surplus.
+theorem reserve (xs : List Int) (n : Nat) (j b : Int)
+    (h : ∀ m ∈ xs, 1 ≤ m) (hb : 1 ≤ b) (hj : 2 ≤ j) (hk : 3 ≤ n + xs.length) :
+    signed (j::(xs ++ b::List.replicate n 1)) ≤
+      signed ((j+surplus xs)::b::List.replicate (n+xs.length) 1) := by
+  induction xs generalizing n j with
+  | nil => simp [surplus]
+  | cons i xs ih =>
+    have hi := h i (by simp)
+    simp only [List.length_cons] at hk
+    let ys := xs ++ b::List.replicate n (1:Int)
+    have hs := negative_slope ys
+      (by simp [ys, List.mem_append, List.mem_replicate]; grind)
+      (by simp [ys]; omega)
+    have step := transfer (context ys) j i (i-1)
+    rw [show j+(i-1) = j+i-1 by omega, show i-(i-1) = 1 by omega,
+      show i-j-(i-1) = -(j-1) by omega] at step
+    have gain : 0 ≤ (i-1)*(-(j-1))*slope (context ys) := by
+      rw [Int.mul_assoc, Int.neg_mul, ← Int.mul_neg]
+      exact Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (by omega))
+    have recStep := ih (n+1) (j+i-1) (by grind) (by omega) (by omega)
+    have perm : signed ((j+i-1)::1::ys) =
+        signed ((j+i-1)::(xs ++ b::List.replicate (n+1) 1)) := by
+      have p : (1::ys).Perm (xs ++ b::List.replicate (n+1) 1) := by
+        rw [List.replicate_succ]
+        have q : (1::((xs ++ [b]) ++ List.replicate n 1)).Perm
+            ((xs ++ [b]) ++ 1::List.replicate n 1) := List.perm_middle.symm
+        simpa [ys] using q
+      unfold signed context
+      rw [reorder ((p.cons (j+i-1)).map reduced)]
+    rw [← perm, pair_front] at recStep
+    rw [List.cons_append, pair_front, List.length_cons,
+      show n + (xs.length+1) = n+1+xs.length by omega,
+      show j + surplus (i::xs) = j+i-1 + surplus xs by simp [surplus]; omega]
+    change pairScore (context ys) j i ≤ _
+    omega
+
+-- X is total surplus. The minimum nonzero loss is linear in X-1.
+theorem second_fixed (xs : List Int) (j b : Int)
+    (h : ∀ m ∈ xs, 1 ≤ m) (hj : 2 ≤ j) (hb : 2 ≤ b) (hk : 3 ≤ xs.length) :
+    let X := j + surplus xs + b - 2
+    let p := context (List.replicate xs.length 1)
+    signed (j::(xs ++ [b])) ≤ pairScore p 2 X ∧
+    pairScore p 1 (X+1) - pairScore p 2 X = (X-1)*(-slope p) ∧
+    0 < (X-1)*(-slope p) := by
+  intro X p
+  have hs : slope p < 0 := negative_slope _
+    (by simp [List.mem_replicate]) (by simpa using hk)
+  have nonneg : 0 ≤ surplus xs := by
+    clear hk hs
+    induction xs with
+    | nil => simp [surplus]
+    | cons i xs ih =>
+      have hi := h i (by simp)
+      have ht := ih (by grind)
+      simp [surplus] at ht ⊢
+      omega
+  let a := j + surplus xs
+  have ha : 2 ≤ a := by omega
+  have hr := reserve xs 0 j b h (by omega) hj (by omega)
+  simp only [List.replicate_zero, Nat.zero_add] at hr
+  rw [pair_front] at hr
+  have step := transfer p a b (2-a)
+  rw [show a+(2-a) = 2 by omega, show b-(2-a) = X by omega,
+    show b-a-(2-a) = b-2 by omega] at step
+  have gain : 0 ≤ (2-a)*(b-2)*slope p := by
+    rw [show 2-a = -(a-2) by omega, Int.neg_mul, Int.neg_mul, ← Int.mul_neg]
+    exact Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+  have gap := transfer p 2 X (-1)
+  rw [show (2:Int)+(-1) = 1 by decide, show X-(-1) = X+1 by omega,
+    show X-2-(-1) = X-1 by omega, Int.neg_one_mul, Int.neg_mul, ← Int.mul_neg] at gap
+  change signed (j::(xs ++ [b])) ≤ pairScore p a b at hr
+  exact ⟨by omega, gap, Int.mul_pos (by omega) (by omega)⟩
+
 end Hadamard.Spider.Thick

@@ -1414,8 +1414,57 @@ output starting with the first, every above-record square and all
 4,257 order-12 outputs. The enumeration, reduction from the original
 matrix and column exclusions are computational, outside Lean.
 
+## Optimizing a free pendant partition with determinant factors
+
+Fix the rest of a bordered core. Write S for its determinant and C
+for the coefficient of loss under the rank-one subtraction above.
+For disjoint tails the update direction is just the border coordinate.
+A clique of size k has determinant 5^(k-1)(5+k) and subtracts
+k/(5+k) times the common outer product. Since the determinant along
+this line is affine, the score after attaching a partition P is
+
+    S A(P) - C B(P),
+
+where (A,B) is windmill.pair. This includes the determinant factors.
+After absorbing k the new coefficients, up to 5^(k-1), are
+((5+k)S-kC, (5+k)C). All cliques under optimization must have the
+same attachment direction.
+
+For any fixed total, maximize over unrestricted partitions and break
+ties by fewest parts. Take any two parts a >= b and absorb all others
+into S,C. In units of 5^(a+b-2), the gain over merging is
+
+    ab (S-2C).
+
+It must be strictly positive by the tie rule. Transferring one unit
+from a to b gains (a-b-1)(S-2C), so a <= b+1. Thus some maximizer
+is balanced, even for signed coefficients. For each possible count
+only the quotient and remainder partition is needed. Restrictions
+such as requiring two petals or a positive shifted block can prevent
+the merge. The unrestricted maximum still gives an upper bound.
+
+PendantExchange.lean proves the coefficient identities, the local
+optimality implication and a two-endpoint bound. The finite choice
+of a maximizer and matrix interpretation are paper arguments.
+For C >= 0 a point (A,B) above a chord of the lower convex chain
+scores at most the better endpoint, by multiplying through by the
+positive horizontal span. tests/pendant_exchange.py checks this
+certificate for every omitted point through size 23. All 277 balanced
+choices including the empty partition survive on the chains, out of
+5,763 partitions. This chain computation is outside Lean.
+
+For one positive shifted sunflower with at least two petals and pair
+(a,b), take S = 4a-b and C = a for its free tail. At order 23 the
+bound skips 107,949 of 141,549 descriptions. On passing groups the
+scan retains all tail shapes for the threshold test, since a smaller
+score could still be a square. Exhaustive comparison reproduces the
+same ordered list of 21,062 above-record descriptions and maximum
+502166381835937500. These are determinant candidates only.
+
 ## Local checks
 
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/PendantExchange.lean
+    python -B tests/pendant_exchange.py
     lean -j1 -DwarningAsError=true Hadamard/Bounds/ThreeRoots.lean
     python -B tests/three_roots.py  # requires NumPy
 

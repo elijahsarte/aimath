@@ -271,3 +271,7 @@ import OverfullConjecture
 #print axioms OverfullConjecture.Quota.Star.layer_complete
 #print axioms OverfullConjecture.Quota.Star.layer_iff
 #print axioms OverfullConjecture.Quota.Star.layer_extension_iff
+#print axioms OverfullConjecture.Quota.Star.BlockBound.density
+#print axioms OverfullConjecture.Quota.Star.Ranked.bound
+#print axioms OverfullConjecture.Quota.Star.Ranked.threshold
+#print axioms OverfullConjecture.Quota.Star.Ranked.uniform

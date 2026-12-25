@@ -1278,3 +1278,48 @@ proofs. For K6 a single packing gives 3, and splitting into two triangles
 raises this to 4 already at depth zero. Each K5 deletion has base 3,
 so the first average gives only 4. A depth-one K4 gives 3, hence a
 depth-two K5 gives 4 and a depth-three K6 gives 5.
+
+## Sharp depth for clique masks
+
+For the edge masks of K_n, n >= 2, the least number k of overlapping
+rounds above BlockBound is the least k with n <= 2^(k+1)+1. Count
+vertices once each in the pool. This is a certificate depth result
+for the star subproblem. Realizability as tight odd sets is separate.
+
+StarRank.lean proves the lower bound for any Robust system. Every mask
+has at least two eligible occurrences and survives exclusion of any one
+index. Thus taking the pool except for one supported index hits every
+mask. A positive certificate on N supported occurrences has value at
+most N-1, even if the pool contains duplicates.
+
+Write r = 2^(k+1). Ranked.bound proves that a value b satisfies
+
+    b(r+1) <= Nr.
+
+Indeed start at r=1 for individual masks. Suppose a rounded combination
+with cap d proves q+1. Summing the child inequalities and applying the
+cap gives q(r+1) < Nr after cancellation (d=0 is impossible). Write
+N=q+2+t by the spare occurrence argument. Then q < (2+t)r, hence
+q+1 <= 2(1+t)r. This is exactly the new inequality at 2r.
+The first doubling applies separately to each BlockBound charge,
+and the resulting inequalities add on disjoint supports. Disjoint
+sums at higher levels also preserve the inequality by addition.
+Ranked.threshold specializes to b >= n-1, the clique cover number
+since any two omitted vertices leave their edge uncovered.
+
+For the converse start with an edge or a triangle at depth zero.
+If all cliques up to size s are available, take s < n < 2s and put
+the n vertices in cyclic order. Use each length-s window once.
+Every vertex occurs s times and n(s-1) > (n-2)s, proving n-1.
+Smaller positive certificates can be padded with one copy at cap one.
+Thus s advances to 2s-1, starting at three. Ranked.uniform formalizes
+the combination given the child proofs and load bounds. The cyclic
+construction itself is on paper and in Python.
+
+Run python star_rank_checks.py. It checks the cyclic loads and rounding
+through n=513. On all 32,768 labelled six-vertex graphs, augmenting the
+deletion recurrence with these clique proofs gives first exact counts
+31,069, 1,698 and 1 at depths zero, one and two. The six K5 plus isolate
+graphs improve because five triangles of load three give four directly
+on the K5. K6 then uses six K5 rows of load five. The density theorem
+rules out a one-round proof for K6 even with arbitrary repeated rows.

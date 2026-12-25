@@ -17,7 +17,7 @@ inductive LayerBound (pool : List I) (ms : List (List I)) :
       LayerBound pool ms a (q + 1)
 
 omit [DecidableEq I] in
-private theorem count_cons (i : I) (xs : List I) (rows : List ((I → Bool) × Nat)) :
+theorem count_cons (i : I) (xs : List I) (rows : List ((I → Bool) × Nat)) :
     (rows.map fun r => ((i :: xs).filter r.1).length).sum =
     (rows.map fun r => (xs.filter r.1).length).sum +
       (rows.filter fun r => r.1 i).length := by

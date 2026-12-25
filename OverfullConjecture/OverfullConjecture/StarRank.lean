@@ -1,0 +1,184 @@
+module
+public import OverfullConjecture.StarLayers
+
+@[expose] public section
+namespace OverfullConjecture.Quota.Star
+
+variable {I : Type} [DecidableEq I]
+
+private theorem rounded {r n q : Nat} (gap : q+2 ≤ n) (h : q * (r+1) < n*r) :
+    (q+1)*(2*r+1) ≤ n*(2*r) := by
+  obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le (show q+2 ≤ n from gap)
+  subst n
+  simp only [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul] at *
+  rw [Nat.mul_left_comm q 2, Nat.mul_left_comm t 2]
+  omega
+
+omit [DecidableEq I] in
+private theorem lift_density (pool : List I) (a : I → Bool)
+    (rows : List ((I → Bool) × Nat)) (r d q : Nat)
+    (child : ∀ x ∈ rows, x.2*(r+1) ≤ (pool.filter x.1).length*r)
+    (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+    (gap : q+2 ≤ (pool.filter a).length) (large : q*d < (rows.map Prod.snd).sum) :
+    (q+1)*(2*r+1) ≤ (pool.filter a).length*(2*r) := by
+  have lo : (rows.map Prod.snd).sum*(r+1) ≤
+      (rows.map fun x => (pool.filter x.1).length).sum*r := by
+    clear cap large
+    induction rows with
+    | nil => simp
+    | cons x xs ih =>
+      simp only [List.map_cons, List.sum_cons, Nat.add_mul]
+      exact Nat.add_le_add (child x (by simp)) (ih fun y hy => child y (by simp [hy]))
+  have hi : (rows.map fun x => (pool.filter x.1).length).sum ≤
+      (pool.filter a).length*d := by
+    clear child lo gap
+    induction pool with
+    | nil => clear large cap; induction rows <;> simp_all
+    | cons i xs ih =>
+      rw [count_cons]
+      have step := Nat.add_le_add (ih fun j hj => cap j (by simp [hj])) (cap i (by simp))
+      cases h : a i <;> simpa [h, Nat.succ_mul] using step
+  apply rounded gap
+  apply Nat.lt_of_not_ge
+  intro bad
+  have h := Nat.le_trans lo (Nat.le_trans (Nat.mul_le_mul_right r hi)
+    (show (pool.filter a).length*d*r ≤ q*d*(r+1) by
+      rw [Nat.mul_right_comm, Nat.mul_right_comm q]
+      exact Nat.mul_le_mul_right d bad))
+  exact Nat.not_le_of_gt (Nat.mul_lt_mul_of_pos_right large (Nat.succ_pos r)) h
+
+
+
+/-- Every constraint remains hittable after any one index is excluded. -/
+def Robust (pool : List I) (ms : List (List I)) : Prop :=
+  ∀ m ∈ ms, 2 ≤ (pool.filter fun i => decide (i ∈ m)).length ∧
+    ∀ i : I, ∃ j ∈ pool, j ∈ m ∧ j ≠ i
+
+private theorem spare {pool : List I} {ms : List (List I)} {a : I → Bool} {q : Nat}
+    (rob : Robust pool ms) (c : LayerBound pool ms a (q+1)) :
+    q+2 ≤ (pool.filter a).length := by
+  have hit : ∀ m ∈ ms, ∃ j ∈ pool, j ∈ m := by
+    intro m hm
+    obtain ⟨j,hj⟩ := List.exists_mem_of_length_pos (show 0 <
+      (pool.filter fun i => decide (i ∈ m)).length from by have := (rob m hm).1; omega)
+    simpa using (show ∃ j, j ∈ pool ∧ j ∈ m from ⟨j, by simpa using hj⟩)
+  have pos := c.sound pool (by simp) hit
+  obtain ⟨i,hi⟩ := List.exists_mem_of_length_pos (show 0 < (pool.filter a).length by omega)
+  have h := c.sound (pool.filter fun j => decide (j ≠ i))
+    (fun _ hj => (List.mem_filter.mp hj).1) (by
+      intro m hm
+      obtain ⟨j,hj,hjm,ne⟩ := (rob m hm).2 i
+      exact ⟨j, by simp [hj, ne], hjm⟩)
+  have short : ((pool.filter a).filter fun j => decide (j ≠ i)).length <
+      (pool.filter a).length := by
+    apply Nat.lt_of_not_ge
+    intro bad
+    have eq := List.filter_sublist.eq_of_length_le bad
+    have mem := hi
+    rw [← eq] at mem
+    simp at mem
+  simp only [List.filter_filter, Bool.and_comm] at short h
+  omega
+
+theorem BlockBound.density {pool : List I} {ms : List (List I)} {a : I → Bool} {b : Nat}
+    (rob : Robust pool ms) (cert : BlockBound pool ms a b) :
+    b*3 ≤ (pool.filter a).length*2 := by
+  induction cert with
+  | zero => simp
+  | charge a t pack d q rest src loc cap large tail ih =>
+    let u := fun i => a i && t i
+    have single : BlockBound pool ms u (q+1) :=
+      .charge u t pack d q 0 src (by
+        intro m hm i hi him
+        obtain ⟨ha,ht⟩ := loc m hm i hi him
+        exact ⟨by simp [u,ha,ht], ht⟩) cap large (.zero _)
+    let rows := pack.map fun m => ((fun i => decide (i ∈ m)), 1)
+    have first := lift_density pool u rows 1 d q (by
+      intro x hx
+      obtain ⟨m,hm,rfl⟩ := List.mem_map.mp hx
+      simpa using (rob m (src m hm)).1) (by
+      intro i hi
+      simp only [rows, List.filter_map, List.length_map, Function.comp_def]
+      by_cases hu : u i = true
+      · rw [ite_eq_left hu]
+        exact cap i hi (Bool.and_eq_true_iff.mp hu).2
+      rw [ite_eq_right hu]
+      simp only [Nat.le_zero, List.length_eq_zero_iff, List.filter_eq_nil_iff]
+      intro m hm
+      simp only [decide_eq_true_eq]
+      exact fun him => hu (Bool.and_eq_true_iff.mpr (loc m hm i hi him)))
+      (spare rob (.base single)) (by
+        have ones : (pack.map fun _ => 1).sum = pack.length := by
+          clear src loc cap large single rows
+          induction pack <;> simp_all [Nat.add_comm]
+        simpa [rows, Function.comp_def, ones] using large)
+    have split : (pool.filter u).length +
+        (pool.filter fun i => a i && !t i).length = (pool.filter a).length := by
+      clear first ih single rob loc cap tail
+      induction pool with
+      | nil => rfl
+      | cons i xs step =>
+        cases ha : a i <;> cases ht : t i <;> simp [u, ha, ht] at * <;> omega
+    omega
+
+
+
+/-- Exactly k levels above the block rules. -/
+inductive Ranked (pool : List I) (ms : List (List I)) :
+    Nat → (I → Bool) → Nat → Prop where
+  | base {a b} (c : BlockBound pool ms a b) : Ranked pool ms 0 a b
+  | step {k} (a : I → Bool) (rows : List ((I → Bool) × Nat)) (d q : Nat)
+      (children : ∀ x ∈ rows, Ranked pool ms k x.1 x.2)
+      (cap : ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ if a i then d else 0)
+      (large : q*d < (rows.map Prod.snd).sum) :
+      Ranked pool ms (k+1) a (q+1)
+
+theorem Ranked.bound {pool : List I} {ms : List (List I)} {k b : Nat} {a : I → Bool}
+    (rob : Robust pool ms) (cert : Ranked pool ms k a b) :
+    LayerBound pool ms a b ∧
+      b*(2^(k+1)+1) ≤ (pool.filter a).length*2^(k+1) := by
+  induction cert with
+  | base c => exact ⟨.base c, c.density rob⟩
+  | @step k a rows d q children cap large ih =>
+    have c := LayerBound.combine a rows d q (fun x hx => (ih x hx).1) cap large
+    refine ⟨c, ?_⟩
+    rw [Nat.pow_succ 2 (k+1), Nat.mul_comm _ 2]
+    exact lift_density pool a rows _ d q (fun x hx => (ih x hx).2) cap (spare rob c) large
+
+theorem Ranked.threshold {pool : List I} {ms : List (List I)} {k b : Nat}
+    (rob : Robust pool ms) (cert : Ranked pool ms k (fun _ => true) b)
+    (tight : pool.length ≤ b+1) : pool.length ≤ 2^(k+1)+1 := by
+  have h := (cert.bound rob).2
+  rw [List.filter_eq_self.mpr (by simp), Nat.mul_succ] at h
+  have u := Nat.mul_le_mul_right (2^(k+1)) tight
+  rw [Nat.succ_mul] at u
+  omega
+
+/-- n rows of value s-1 and load at most s certify n-1 when n < 2s.
+Cyclic intervals of width s supply such rows on a clique. -/
+theorem Ranked.uniform {pool : List I} {ms : List (List I)} {k s : Nat}
+    (a : I → Bool) (supports : List (I → Bool))
+    (size : 2 ≤ supports.length) (small : supports.length < 2*s)
+    (children : ∀ u ∈ supports, Ranked pool ms k u (s-1))
+    (cap : ∀ i ∈ pool, (supports.filter fun u => u i).length ≤ if a i then s else 0) :
+    Ranked pool ms (k+1) a (supports.length-1) := by
+  let rows := supports.map fun u => (u, s-1)
+  have big : (supports.length-2)*s < (rows.map Prod.snd).sum := by
+    have total : (rows.map Prod.snd).sum = (s-1)*supports.length := by
+      simp only [rows, List.map_map, Function.comp_def]
+      clear cap children size small rows
+      induction supports with
+      | nil => simp
+      | cons u us ih => simp only [List.map_cons, List.sum_cons, ih, List.length_cons, Nat.mul_succ]; omega
+    rw [total, Nat.sub_mul, Nat.sub_mul, Nat.mul_comm s, Nat.one_mul]
+    have := Nat.mul_le_mul_right s size
+    omega
+  have c := Ranked.step (pool := pool) (ms := ms) (k := k) a rows s
+    (supports.length-2) (by
+      intro x hx
+      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hx
+      exact children u hu) (by
+        simpa [rows, List.filter_map, Function.comp_def] using cap) big
+  rwa [show supports.length-2+1 = supports.length-1 by omega] at c
+
+end OverfullConjecture.Quota.Star

@@ -619,4 +619,60 @@ theorem second_fixed (xs : List Int) (j b : Int)
   change signed (j::(xs ++ [b])) ≤ pairScore p a b at hr
   exact ⟨by omega, gap, Int.mul_pos (by omega) (by omega)⟩
 
+-- Freeze an arbitrary tail. Above the floor two, a largest carrier absorbs
+-- every excess unit strictly, unless all other movable feet are already two.
+theorem fixed_active (xs tail : List Int) (j : Int)
+    (h : ∀ i ∈ xs, 2 ≤ i ∧ i ≤ j) (ht : ∀ i ∈ tail, 1 ≤ i)
+    (hj : 2 ≤ j) (hk : 4 ≤ xs.length + tail.length) :
+    let best := signed ((j + xs.sum - 2 * (xs.length : Int)) ::
+      (List.replicate xs.length 2 ++ tail))
+    signed (j :: (xs ++ tail)) ≤ best ∧
+      (signed (j :: (xs ++ tail)) = best ↔ ∀ i ∈ xs, i = 2) := by
+  induction xs generalizing j tail with
+  | nil => simp
+  | cons i xs ih =>
+    obtain ⟨hi, hij⟩ := h i (by simp)
+    simp only [List.length_cons] at hk
+    have hs := negative_slope (xs ++ tail) (by
+      intro m hm
+      rcases List.mem_append.mp hm with hm | hm
+      · have := h m (by simp [hm])
+        omega
+      · exact ht m hm) (by simp; omega)
+    have step := transfer (context (xs ++ tail)) j i (i-2)
+    rw [show j+(i-2) = j+i-2 by omega, show i-(i-2) = 2 by omega,
+      show i-j-(i-2) = -(j-2) by omega, Int.mul_assoc, Int.neg_mul,
+      ← Int.mul_neg] at step
+    have recStep := ih (2::tail) (j+i-2) (by
+      intro m hm
+      have := h m (by simp [hm])
+      omega) (by simp; grind) (by omega) (by simp; omega)
+    have perm : signed ((j+i-2)::(xs ++ 2::tail)) =
+        pairScore (context (xs ++ tail)) (j+i-2) 2 := by
+      rw [← pair_front]
+      have p : (xs ++ 2::tail).Perm (2::(xs ++ tail)) := List.perm_middle
+      unfold signed context
+      rw [reorder ((p.cons (j+i-2)).map reduced)]
+    dsimp only at recStep ⊢
+    have extend : List.replicate xs.length (2:Int) ++ 2::tail =
+        List.replicate (xs.length+1) 2 ++ tail := by
+      generalize xs.length = n
+      induction n with
+      | zero => rfl
+      | succ n ih =>
+        simp only [List.replicate_succ, List.cons_append] at ih ⊢
+        exact congrArg (List.cons 2) ih
+    rw [perm, extend] at recStep
+    rw [List.cons_append, pair_front, List.sum_cons, List.length_cons,
+      show j + (i + xs.sum) - 2 * ((xs.length+1 : Nat) : Int) =
+        j+i-2 + xs.sum - 2 * (xs.length : Int) by omega]
+    simp only [List.forall_mem_cons]
+    by_cases he : i = 2
+    · subst i
+      simp only [Int.sub_self, Int.zero_mul] at step
+      grind
+    · have pos := Int.mul_pos (show 0 < i-2 by omega)
+        (Int.mul_pos (show 0 < j-2 by omega) (show 0 < -slope (context (xs ++ tail)) by omega))
+      exact ⟨by omega, iff_of_false (by omega) (fun e => he e.1)⟩
+
 end Hadamard.Spider.Thick

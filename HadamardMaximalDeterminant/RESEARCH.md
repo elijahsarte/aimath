@@ -2440,7 +2440,60 @@ tests the proposed feet by insertion through surplus 100. The signed
 matrix audit checks the sharp bound and equality even for negative
 scores. The order-32 partition audit also checks the clipped ranking.
 
+## Sharp bounds with a prescribed number of enlarged feet
+
+For k >= 5 and surplus X >= 1, prescribe exactly r feet larger than
+one, where 1 <= r <= min(k,X). The unique maximizing multiset for the
+reduced signed score is
+
+    (1 repeated k-r times, 2 repeated r-1 times, X-r+2).
+
+In Spider.lean, fixed_active allows any frozen positive tail. Put the
+singleton feet there and use reorder to place a largest movable foot
+j first. Reducing another movable foot i to two and adding i-2 to j
+gains (i-2)(j-2) times minus the slope of the remaining context.
+That slope is strictly negative. The carrier stays largest, so equality
+requires every other movable foot to be two. This also proves uniqueness
+within each class when the signed maximum is nonpositive.
+
+Write M_r(X) for this maximum at fixed k. For r >= 2 put C_r equal to
+minus the slope with r-2 twos and k-r ones. Transferring one more unit
+from a two to the carrier gives
+
+    M_(r-1)(X) - M_r(X) = (X-r+1) C_r > 0.
+
+Thus the same bound is sharp under **at least** r enlarged feet.
+The adjacent gaps sum to the exact loss from the winning ray. Moreover
+M_r is affine in X by linearity in the carrier. For base a = M_r(r)
+and slope b = M_r(r+1)-a, the last positive surplus when a > 0 and
+b < 0 is r + floor((a-1)/(-b)).
+
+Each entry below is the last positive X starting at X = r. A dash
+means no positive score and blank cells have r > k.
+
+| k \ r | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | all | all | all | all | all | | | | | |
+| 6 | all | all | 133 | 37 | 21 | 15 | | | | |
+| 7 | 38 | 19 | 12 | 9 | 8 | 7 | - | | | |
+| 8 | 8 | 6 | 5 | 4 | - | - | - | - | | |
+| 9 | 2 | 2 | - | - | - | - | - | - | - | |
+| 10 | - | - | - | - | - | - | - | - | - | - |
+
+Positive endpoints are feasible by induction from the winning ray.
+On the move from class r-1 to r, the continuous loss at distance t
+is C_r t(X-r+2-t), increasing on [0,1]. Positivity therefore persists
+along the entire move, so the continuity argument above applies at
+each stage. This feasibility step and the table are outside Lean.
+
+The active_feet.py check computes both affine samples by exact matrix
+determinants, tests insertion through each finite boundary and through
+150 for unbounded cases, and checks equality on all 1,456 partitions
+with 5 <= k <= 10 and 1 <= X <= 12.
+
 ## Local checks
+
+    python -B tests/active_feet.py
 
     python -B tests/thick_exchange.py
 

@@ -211,6 +211,69 @@ or optimality claim follows. The interpolation and matrix arguments
 remain on paper. Run python -B tests/spectral_budget.py --lean to
 print the table declaration. The default run checks it against the file.
 
+## A structural obstruction at zero penalty
+
+If t = 0, any record improvement must contain an induced three-vertex
+path in K. Indeed a graph with no such path is a disjoint union of
+cliques (take a shortest path between nonadjacent connected vertices).
+The following exact sieve excludes every such union, including isolated
+vertices. It is independent of the spectral cutoffs.
+
+For block sizes j summing to 23, H is block diagonal with blocks
+4(5I + J_j), and G = H - J. Define
+
+    A = product 5^(j-1)(5+j),    B = A sum j/(5+j).
+
+The determinant lemma gives det G = 2^44 (4A-B). Appending a block
+multiplies A by 5^(j-1)(5+j) and replaces B by
+5^(j-1)((5+j)B+jA), using the old A. Since det G is a square,
+4A-B must be a square above 662671875^2. Of all 1255 nonincreasing
+partitions, 16 pass. The recursion in tests/cliques.py chooses the
+first part and caps the next part at that value, so each appears once.
+
+### Testing one column at a time
+
+Let y be any column of a putative sign factor X with XX' = G.
+Invertibility implies X'G^(-1)X = I. Write z_j for the sum of y in
+each block, indexing repeated sizes separately. Set
+
+    L = lcm of the (5+j),   w_j = L/(5+j),   delta = 4L - sum j w_j.
+
+Each inverse block of H is (I - J_j/(5+j))/20. Thus
+
+    y'H^(-1)y = (23 - sum w_j z_j^2/L)/20,
+    y'H^(-1)u = sum w_j z_j/(4L),    1-u'H^(-1)u = delta/(4L).
+
+Here delta is positive by the determinant test. Substituting into
+the rank-one inverse formula for y'G^(-1)y = 1 gives
+
+    delta (sum w_j z_j^2 - 3L) = 5 (sum w_j z_j)^2.
+
+Enumerate each z_j from -j to j in steps of two. Negating a column
+preserves G and lets us choose its odd total congruent to 3 mod 4.
+Sorting sums within equal sizes preserves every statistic used below.
+
+### Forced totals across the 23 columns
+
+A size-j block sum vector has squared norm j(20+3j) by summing its
+Gram block. Two different size-j blocks have inner product -j^2.
+For n blocks of this size the two column statistics and totals are
+
+    sum z_i^2                  n j(20+3j)
+    sum_{i<k} (z_i-z_k)^2      n(n-1) j(20+4j).
+
+Reject an empty profile set or any total outside 23 times the range
+of its statistic. Only (9,5,5,2,2) remains, with eight profiles.
+Writing their entries as (a,b,c,d,e), every (b+c)(d+e) is nonnegative.
+Yet its sum across columns equals the sum of the 10 by 4 cross block
+of G, which is -40. This excludes the last partition.
+
+CliqueColumns.lean verifies this final obstruction independently.
+With L = 70 and delta = 125 it checks all 3240 choices of positive
+entry counts without sorting or normalizing signs, then proves the
+contradiction for any list of valid columns. The matrix identities
+are paper arguments and the partition and moment sieve is Python.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -218,6 +281,8 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/RowCompression.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/MomentLoss.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/SpectralBudget.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueColumns.lean
+    python -B tests/cliques.py
     python -B tests/spectral_budget.py
     python -B tests/row_compression.py
     python -B tests/moment_loss.py

@@ -317,3 +317,47 @@ For k > 0 the script clips g/(2kC) to [l−s,r−s] and checks that
 even this quadratic maximum fits the segment budget. Clipping matters
 at a boundary where an outward derivative can be arbitrarily large.
 The checks use exact fractions. Lean handles all admissible offsets.
+
+## Locating approximate maxima by repeated midpoints
+
+Fix the offsets, prices and box as above, with k > 0. Suppose a feasible
+rational t satisfies V(u) ≤ V(t) + kε for every feasible rational u.
+The seven Lean theorems named `near` followed by the left angle give
+
+    |t − s| < 319/10¹²    for ε = 1/10²⁵.
+
+This includes any exact rational maximizer. The hypothesis is stronger
+than V(t) ≥ V(s), so the earlier 636/10¹² radius still matters for
+points that merely match or beat the contact. Neither statement needs
+a rational maximizer to exist. For k = 0 a constant price can make
+every point optimal, precluding this localization.
+
+To see why the radius drops, write C = 9/10 and m = 2ⁿ. The lemma
+`dyadicGrowth` proves for every feasible u that
+
+    V(u) + kC(1 − 1/m)(t − u)² ≤ V(t) + mkε.
+
+At m = 1 this is the hypothesis. Apply the bound at the feasible
+midpoint v = (t + u)/2 and multiply by two. The midpoint inequality
+gives 2V(v) ≥ V(t) + V(u) + kC(t − u)²/2, since the affine price
+cancels. Combining these replaces m by 2m. In particular the argument
+uses only rational points of the original box, even at a boundary.
+
+Set u = s and use the regret bound V(t) − V(s) ≤ kR. For m > 1,
+
+    (t − s)² ≤ (R + mε)m / (C(m − 1)).
+
+Lean's `nearRadius` uses m = 256 and R = 910116/10²⁵. In Python,
+`near_radius_squared` uses the segment's own R and minimizes over
+dyadic m. The sign of the bound at 2m minus the bound at m is the
+sign of εm(2m − 3) − R, so the first nonnegative difference ends
+the search. For ε = 0 the infimum is R/C. At the displayed positive
+tolerance the resulting radii range from about 3.00 × 10⁻¹¹ to
+3.18 × 10⁻¹⁰. These segment-specific refinements are Python results.
+
+The script compares the stopping rule with 31 explicit depths at
+three tolerances. Independently, at each feasible radius boundary t
+in the test boxes and offset corners, it evaluates the original squares
+at t and t + (s − t)/256. The latter improves the objective by more
+than kε. The outward derivative is negative at the boundary
+and concavity rules out the entire remaining tail.

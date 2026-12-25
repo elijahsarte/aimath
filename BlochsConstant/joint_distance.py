@@ -227,10 +227,32 @@ def contact_regret(i, scale=1):
     return k*error_slope**2/(4*CURVATURE)
 
 
+NEAR_RADIUS = Q(319, 10**12)
+NEAR_TOL = Q(1, 10**25)  # per unit of positive scale
+
+
+def near_radius_squared(i, tolerance=NEAR_TOL):
+    """Best dyadic squared radius for objective shortfall <= scale*tolerance."""
+    eps = Q(tolerance)
+    if eps < 0:
+        raise ValueError("negative shortfall")
+    budget = contact_regret(i)
+    if not eps:
+        return budget/CURVATURE  # infimum over all finite depths
+    # For m = 2**n, consecutive bounds differ in sign according to
+    # eps*m*(2*m-3) - budget, increasing for m >= 2.
+    m = 2
+    while eps*m*(2*m-3) < budget:
+        m *= 2
+    return (budget+m*eps)*m/(CURVATURE*(m-1))
+
+
 def check_contact(i, l, r, A, B, k, s):
     """Bracket the true optimum by differentiating the squared distances."""
     budget = contact_regret(i, k)
     assert 0 <= budget <= k*REGRET_LIMIT
+    uniform = (REGRET_LIMIT+256*NEAR_TOL)*256/(255*CURVATURE)
+    assert near_radius_squared(i) <= uniform < NEAR_RADIUS**2
     if not k:
         assert A+(B-A)*s == max(A+(B-A)*l, A+(B-A)*r)
         return
@@ -258,6 +280,17 @@ def check_contact(i, l, r, A, B, k, s):
             # The derivative discrepancy is affine, so endpoints suffice.
             for t in (0, 1):
                 assert abs(b+2*c*t+3*d*t*t-derivative(t)) <= 4*gap_bound(i)
+            # At either feasible boundary, exhibit an improving move
+            # toward s and verify that the outer tail only gets worse.
+            def objective(t):
+                cost = m*(1-t)*(h*t-x)**2+n*t*(h*(1-t)+y)**2
+                return A+(B-A)*t+k*cost/scale
+
+            for direction in (-1, 1):
+                t = s+direction*NEAR_RADIUS
+                if l <= t <= r:
+                    assert direction*(B-A+k*derivative(t)) < 0
+                    assert objective(t+(s-t)/256) > objective(t)+k*NEAR_TOL
             if l <= s-CONTACT_RADIUS:
                 assert B-A+k*derivative(s-CONTACT_RADIUS) > 0
             if s+CONTACT_RADIUS <= r:
@@ -316,6 +349,11 @@ if __name__ == "__main__":
     for i in range(len(GRID)-1):
         check_offsets(i)
         check_boxes(i)
+        for eps in (NEAR_TOL, Q(1, 10**32), Q(1)):
+            candidates = [(contact_regret(i)+m*eps)*m/(CURVATURE*(m-1))
+                          for m in (2**n for n in range(1, 32))]
+            assert near_radius_squared(i, eps) == min(candidates)
+            assert near_radius_squared(i, 0) < min(candidates)
         lo, hi, _ = signed(i)
         bounds.append((lo, hi))
         print(GRID[i][0], int(lo*10**10), -(-hi*10**10 // 1))

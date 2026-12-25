@@ -142,6 +142,25 @@ theorem regret{angle} {args}
     (fun z => envelope ({p}.weight / denom {p} {q}) ({q}.weight / denom {p} {q})
       (width {p} {q}) (-{p}.low) {q}.high ({p}.err^2) ({q}.err^2) z)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)"""
+        yield f"""
+theorem near{angle} {args}
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope {p} {q} z) l r
+    let f := fun z => A+(B-A)*z+k*penalty {p} {q} x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      s-319/10^12 < t ∧ t < s+319/10^12 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized{angle} x y hx hy l r A B k t hk0 hl hr ht).1
+  refine nearRadius f l r t s k hk ht hs ?_ near
+    (regret{angle} x y hx hy l r A B k t hk0 hl hr ht)
+  intro u hu
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (midpoint {p} {q} x y t u hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

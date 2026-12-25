@@ -273,6 +273,33 @@ def maximizing_attack_slice(intervals, scores, threshold=None):
     return reward, span, q
 
 
+def attack_group_range(intervals, scores, group):
+    """Return minimum and maximum (mass, level, attack) for a set of indices."""
+    _, face = _maximizing_face(intervals, scores)
+    a, width, forced, ties, fixed = face
+    selected = set(group)
+    universe = set(range(len(a)))
+    if not selected <= universe:
+        raise ValueError("unknown attack index")
+    (low, high), _ = _slice(*face, None)
+
+    def peak(indices):
+        first = [i for i in ties if i in indices]
+        last = [i for i in ties if i not in indices]
+        # The ceilings cross when forced and preferred slots hold unit mass.
+        pool = forced + first
+        level = low
+        if all(width[i] for i in pool):
+            rate = sum(1/width[i] for i in pool)
+            if rate:
+                deficit = 1-sum((low-a[i])/width[i] for i in pool)
+                level = min(high, max(low, low+deficit/rate))
+        _, q = _slice(a, width, forced, first+last, fixed, level)
+        return sum((q[i] for i in selected), Q(0)), level, q
+
+    return peak(universe-selected), peak(selected)
+
+
 def attack_geometry(intervals, scores):
     """Return affine dimension, relative-interior level and maximizing attack."""
     _, face = _maximizing_face(intervals, scores)
@@ -484,6 +511,14 @@ def _check_attacks(intervals, z, independent):
         dim, mid, interior = attack_geometry(intervals, direction)
         attack_price(intervals, direction, (score, mid, interior))
         winners = [v for v in vertices if dot(direction, v) == score]
+        if independent:
+            for size in range(len(a)+1):
+                for group in combinations(range(len(a)), size):
+                    masses = [sum(v[i] for i in group) for v in winners]
+                    bounds = attack_group_range(intervals, direction, group)
+                    for (mass, c, q), expected in zip(bounds, (min(masses), max(masses))):
+                        assert mass == expected == sum(q[i] for i in group)
+                        attack_price(intervals, direction, (score, c, q))
         rows = [tuple(x-y for x, y in zip(v, interior)) for v in winners]
         assert dim == len(_reduce_balances(rows, range(len(a))))
         assert mid == (lo+hi)/2

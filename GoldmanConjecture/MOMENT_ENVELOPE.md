@@ -1871,3 +1871,43 @@ the dimension is three. The earlier nonconstant scores reduce it to
 one. Run python minimax_regret.py to compare with exact ranks of
 maximizing vertex differences and check tight inequalities against
 all maximizing vertices.
+
+## Exact group mass on an exposed attack face
+
+For any subset G, attack_group_range returns both extrema of q(G)
+among score maximizers, each with a level and a full rational witness.
+It needs two linear passes after face reduction, up to constant factors.
+Convex combinations of the two witnesses realize the entire interval.
+
+At level c write f,g for forced mass inside and outside G and r,s
+for the corresponding sums of tied capacities (unit cap at zero
+width). Then y = q(G) is feasible exactly when
+
+    max(f, 1-g-s) <= y <= min(f+r, 1-g).
+
+Indeed the two tied pools must absorb y-f and 1-g-y. Each pool can
+absorb any amount between zero and its total capacity by filling in
+order until the requested amount is exhausted. Prioritizing ties in G
+therefore attains the upper bound. Prioritizing the complement gives
+the minimum at that level.
+
+The first upper ceiling increases weakly and the second decreases
+weakly. Their difference f+g+r-1 has slope equal to the sum of
+reciprocal widths over forced slots and preferred positive-width ties.
+Clamp its zero to the feasible level interval. With a preferred
+zero-width tie the difference is already nonnegative at the left
+endpoint. With zero slope both ceilings are constant. In either case
+use the left endpoint. Apply the same maximum rule to the complement
+to minimize y, allowing a different level.
+
+For two [0,6] and three [1,3] with zero scores, take G to be one
+[1,3] slot. Its ceilings are (c-1)/2 and 1-c/3. At the endpoint
+levels 15/11 and 3 the maxima are 2/11 and zero, yet at 9/5 the
+slot can carry 2/5.
+
+Lean group_split and group_fill prove the aggregate feasibility and
+attainment steps. group_peak proves the endpoint or crossing rule
+with t measured from the left endpoint. The reduction from individual
+slots to pools remains on paper. The independent cases in
+minimax_regret.py check every subset against maximizing vertices
+and certify both returned attacks with attack_price.

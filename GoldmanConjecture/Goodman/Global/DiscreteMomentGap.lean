@@ -2591,3 +2591,84 @@ theorem slack_extension_iff (l : List I) (s v : I → F)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Maximum group mass when the two ceilings have opposite slopes.
+The parameters u and v are the ceilings at the left endpoint.
+An interior optimum can be chosen where both ceilings bind. -/
+theorem group_peak (u v a b d : F) (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ d) :
+    ∃ t : F, 0 ≤ t ∧ t ≤ d ∧
+      (t = 0 ∨ t = d ∨ u+a*t = v-b*t) ∧
+      ∀ x y : F, 0 ≤ x → x ≤ d → y ≤ u+a*x → y ≤ v-b*x →
+        y ≤ u+a*t ∧ y ≤ v-b*t := by
+  by_cases left : v ≤ u
+  · refine ⟨0, by grind, hd, .inl rfl, ?_⟩
+    intro x y hx _ _ h
+    have := OrderedRing.mul_nonneg hb hx
+    grind
+  by_cases right : u+a*d ≤ v-b*d
+  · refine ⟨d, hd, by grind, .inr (.inl rfl), ?_⟩
+    intro x y _ hx h _
+    have := OrderedRing.mul_nonneg ha (show 0 ≤ d-x by grind)
+    grind
+  let t := (a+b)⁻¹ * (v-u)
+  have eq : (a+b)*t = v-u := by
+    have nz : a+b ≠ 0 := by
+      intro h
+      have : (a+b)*d = 0 := by rw [h]; grind
+      grind
+    have := Field.inv_mul_cancel nz
+    unfold t
+    grind
+  have pos : 0 ≤ a+b := by grind
+  have lo : 0 ≤ t := by
+    by_cases h : 0 ≤ -t
+    · have := OrderedRing.mul_nonneg pos h
+      grind
+    grind
+  have hi : t ≤ d := by
+    by_cases h : 0 ≤ t-d
+    · have := OrderedRing.mul_nonneg pos h
+      grind
+    grind
+  refine ⟨t, lo, hi, .inr (.inr (by grind)), ?_⟩
+  intro x y _ _ hu hv
+  by_cases h : 0 ≤ t-x
+  · have := OrderedRing.mul_nonneg ha h
+    grind
+  have := OrderedRing.mul_nonneg hb (show 0 ≤ x-t by grind)
+  grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- For forced masses f,g and residual capacities r,s inside and outside
+a group, the feasible group totals form exactly the indicated interval. -/
+theorem group_split (f g r s y : F) :
+    (∃ i j : F, 0 ≤ i ∧ i ≤ r ∧ 0 ≤ j ∧ j ≤ s ∧
+      f+g+i+j = 1 ∧ y = f+i) ↔
+    f ≤ y ∧ 1-g-s ≤ y ∧ y ≤ f+r ∧ y ≤ 1-g := by
+  constructor
+  · rintro ⟨i,j,hi,hr,hj,hs,mass,eq⟩
+    grind
+  intro h
+  exact ⟨y-f,1-g-y,by grind⟩
+
+/-- Filling preferred slots first realizes one of the two upper ceilings. -/
+theorem group_fill (f g r s : F) (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (lo : f+g ≤ 1) (hi : 1 ≤ f+g+r+s) :
+    ∃ i j : F, 0 ≤ i ∧ i ≤ r ∧ 0 ≤ j ∧ j ≤ s ∧
+      f+g+i+j = 1 ∧ (f+i = f+r ∨ f+i = 1-g) := by
+  by_cases h : f+r ≤ 1-g
+  · exact ⟨r,1-f-g-r,by grind⟩
+  exact ⟨1-f-g,0,by grind⟩
+
+end Goodman.MomentGap

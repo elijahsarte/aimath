@@ -29,3 +29,4 @@ public import OverfullConjecture.StarPeriods
 public import OverfullConjecture.StarFirstSegment
 public import OverfullConjecture.StarBatches
 public import OverfullConjecture.StarRecovery
+public import OverfullConjecture.StarGap

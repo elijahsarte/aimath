@@ -1,4 +1,5 @@
 module
+public import Mathlib.Order.Bounds.Defs
 import Mathlib.Tactic.Ring
 public import OverfullConjecture.StarFirstSegment
 
@@ -38,5 +39,79 @@ theorem adjacent_gap {u v q d : Nat} (hq : 0 < q) (hd : 0 < d)
       _ ≤ (x+t)*q + a := Nat.le_add_right _ _
       _ = (v*q+1)*(a+q*t) + u*q*(b+1) := by unfold x; ring
       _ = _ := by rw [← det]; ring
+
+/-- The first occurrence can precede permanent separation. -/
+theorem adjacent_first_gap {u v q d : Nat} (hq : 0 < q) (hd : 0 < d)
+    (det : u*d = v*q + 1) (t : Nat) :
+    IsLeast {j : Nat | v*j/d + 1 + t ≤ u*j/q} (q + q*d*t) := by
+  constructor
+  · exact (adjacent_gap hq hd det _ t).mpr ⟨0,0,by simp⟩
+  · intro j hj
+    obtain ⟨a,b,rfl⟩ := (adjacent_gap hq hd det j t).mp hj
+    rw [Nat.mul_succ q b]
+    omega
+
+/-- With one slot per row, consecutive first gains give adjacent rates. -/
+theorem unit_budget_gap {k n l N p : Nat}
+    (high : firstGain k n = p+1) (low : firstGain l N = p) (j t : Nat) :
+    capacity l N j j + 1 + t ≤ capacity k n j j ↔
+      ∃ a b : Nat, j = (p+1)*a + (p+2)*(b+1) + (p+2)*(p+1)*t := by
+  rw [capacity_first (by rw [Nat.succ_mul]; omega), low,
+      capacity_first (by rw [Nat.succ_mul]; omega), high]
+  exact adjacent_gap (q := p+2) (d := p+1) (by omega) (by omega) (by ring) j t
+
+/-- A single upper-rate residue decides every positive lead threshold. -/
+theorem gap_residue {u v q d D : Nat} (hq : 0 < q) (hd : 0 < d)
+    (det : u*d = v*q + D) (j t : Nat) :
+    v*j/d + 1 + t ≤ u*j/q ↔ d*(u*j%q + q*t) < D*j := by
+  have step : v*j/d + 1 + t ≤ u*j/q ↔ v*j + t*d < u*j/q*d := by
+    rw [← Nat.div_lt_iff_lt_mul hd, Nat.add_mul_div_right _ _ hd]
+    omega
+  rw [step, ← Nat.mul_lt_mul_left hq]
+  have eq : q*(u*j/q*d) + d*(u*j%q) = q*(v*j) + D*j := by
+    calc
+      _ = (u*j%q + q*(u*j/q))*d := by ring
+      _ = u*d*j := by rw [Nat.mod_add_div]; ring
+      _ = _ := by rw [det]; ring
+  rw [Nat.mul_add, Nat.mul_add d, show q*(t*d) = d*(q*t) by ring]
+  omega
+
+/-- The uniform residue bound is sharp for determinant one. -/
+theorem adjacent_tail {u v q d : Nat} (hq : 0 < q) (hd : 0 < d)
+    (det : u*d = v*q + 1) (N t : Nat) :
+    (∀ j ≥ N, v*j/d + 1 + t ≤ u*j/q) ↔ d*(q-1 + q*t) < N := by
+  constructor
+  · intro h
+    by_contra! le
+    let a := q-1 + q*t
+    have fail := h (d*a) le
+    have lower : v*(d*a)/d = v*a := by
+      rw [← Nat.mul_assoc, Nat.mul_right_comm, Nat.mul_div_cancel _ hd]
+    have upper : u*(d*a)/q = t + v*a := by
+      rw [← Nat.mul_assoc, det, Nat.add_mul, Nat.one_mul, Nat.mul_right_comm v,
+        Nat.add_comm, Nat.add_mul_div_right _ _ hq]
+      unfold a
+      rw [Nat.mul_comm q t, Nat.add_mul_div_right _ _ hq, Nat.div_eq_of_lt (show q-1 < q by omega)]
+      simp
+    omega
+  · intro h j hj
+    rw [gap_residue hq hd det, Nat.one_mul]
+    exact lt_of_le_of_lt (Nat.mul_le_mul_left d
+      (Nat.add_le_add_right (Nat.le_sub_one_of_lt (Nat.mod_lt _ hq)) _)) (lt_of_lt_of_le h hj)
+
+/-- The first q tests suffice even when the lower period does not divide q. -/
+theorem gap_window {u v q d D : Nat} (hq : 0 < q) (hd : 0 < d)
+    (det : u*d = v*q + D) (N t : Nat) :
+    (∀ j ≥ N, v*j/d + 1 + t ≤ u*j/q) ↔
+      ∀ j ≥ N, j < N+q → v*j/d + 1 + t ≤ u*j/q := by
+  simp only [gap_residue hq hd det]
+  refine ⟨fun h j hj _ => h j hj, ?_⟩
+  intro h j hj
+  obtain ⟨x, rfl⟩ := Nat.exists_eq_add_of_le hj
+  have base := h (N+x%q) (by omega) (by have := Nat.mod_lt x hq; omega)
+  have same : u*(N+x%q)%q = u*(N+x)%q := by
+    rw [Nat.mul_mod, Nat.add_mod_mod, ← Nat.mul_mod]
+  rw [same] at base
+  exact lt_of_lt_of_le base (Nat.mul_le_mul_left D (by have := Nat.mod_le x q; omega))
 
 end OverfullConjecture.Quota.Star.CliquePlan

@@ -1882,3 +1882,26 @@ and retain the first with ut < q(x+1). This tests membership in
 of the rate, and increasing q returns its reduced denominator first.
 Run python star_late_checks.py for 181,675 rational decodings and
 21,474 independent row-DP score comparisons.
+
+## Exact leads between adjacent pooled rates
+
+For positive q,d and ud-vq=1, let G(j)=floor(uj/q)-floor(vj/d).
+StarGap.lean’s adjacent_gap (in the CliquePlan namespace) proves that G(j)
+is at least t+1 exactly when j=q+qdt+da+qb for nonnegative a,b.
+Thus the first such batch is q+qdt. The adjacent_tail lemma gives
+the last failure d(q-1)+qdt. For consecutive first gains p and p+1
+with one slot per row, unit_budget_gap gives d=p+1 and q=p+2.
+
+There is also a counting interpretation. Each integer x in
+(vj/d,uj/q] gives a=uj-qx and b=dx-vj-1. These are nonnegative
+and da+q(b+1)=j. Conversely x=va+u(b+1) recovers the integer
+from any such pair by ud-vq=1. So G(j) counts representations,
+and its generating function is z^q/((1-z^d)(1-z^q)).
+This bijection is a paper argument. The Lean threshold theorem
+uses the slack uj-q(x+t) for the first integer x in the interval
+when there are at least t+1 integers.
+
+Run python star_gap_checks.py to compare representation counts with
+323,601 rational gaps and 892 independently optimized clique gaps.
+The tests include denominator one and check the first occurrence
+and last failure for each lead from one through five.

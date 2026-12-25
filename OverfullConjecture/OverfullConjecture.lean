@@ -9,3 +9,4 @@ public import OverfullConjecture.Basis
 public import OverfullConjecture.Overlap
 public import OverfullConjecture.Refutation
 public import OverfullConjecture.Peeling
+public import OverfullConjecture.Star

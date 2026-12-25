@@ -998,3 +998,51 @@ using the maximum-degree removal quotas, with 746 steps total and
 15 classes using a nonsingleton pivot. This includes empty families.
 The census is computational. It leaves open whether larger eligible
 graphs always admit complete elimination.
+
+## Odd induced stars and arbitrary witness capacity
+
+Let F be a nonempty antichain of nonempty subsets of n row indices.
+Make a simple star with two leaves labelled by each member of F and
+two more labelled by the empty set. Row i demands one edge induced
+by the centre and all leaves whose label omits i. Each set has odd
+order at least three. Either universally included edge satisfies all rows.
+
+A singleton matching misses exactly its label. The empty matching
+misses every row, a redundant constraint because F is nonempty.
+Thus a sublist detects precisely when its indices meet every member
+of F. Star.detects_iff_hit proves this for general centre-containing
+sets with some excluded incidence, including both edge orientations.
+The duplication and parity argument is informal. Demands are prescribed
+units. Realization under maximum-degree removal quotas remains open.
+
+### Exact depth for complete r-uniform labels
+
+Use all r-subsets, with 2 ≤ r ≤ n. The induced sets have equal order
+3 + 2 binom(n−1,r). Fix positive integral witness capacity c, allowing
+repetitions. Start one below the minimum basis size, at budget n−r.
+After any splits the m remaining indices support all r-subsets and
+the budget is m−r. The empty matching disappears after the first split,
+and even at the root it consumes at least r incidences per copy.
+
+The maximum witness count is exactly floor(mc/r). For the upper
+bound sum all row loads. For attainment write the m indices in
+cyclic order c times, cut consecutive disjoint chunks of length r
+and discard the last incomplete chunk. Each chunk has distinct
+indices and is an available label. No index appears more than c
+times. Consequently a leaf works exactly when
+
+    c (r−1) (m−r) ≤ r (c−1).
+
+Every pivot leaves the same parameters in every child. Hence the
+minimum worst-case depth is
+
+    max(0, n−r − floor(r(c−1)/(c(r−1)))).
+
+The floor is zero for c < r and one for c ≥ r. Even allowing
+unbounded finite capacity chosen separately at each leaf saves
+at most one split over capacity one on these instances.
+
+Running star_checks.py enumerates actual matchings and checks all
+32 retained subsets for each of 7,579 nonempty five-row antichains.
+Keeping the empty-matching pivot gives 6,851, 726 and 2 instances at
+depths zero, one and two respectively for capacity two.

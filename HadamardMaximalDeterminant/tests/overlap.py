@@ -85,22 +85,63 @@ def determinant(matrix):
     return matrix[0][0]
 
 
-def check_matrix(p, N, zs):
-    """Independent full-size determinant and bordered determinant checks."""
+def gram(p):
     a, b, c, tail = p
     sizes = (a, b, c) + tail
     labels = [i for i, j in enumerate(sizes) for _ in range(j)]
-    G = [
+    return [
         [
             23 if i == j else 3 if u == v or {u, v} in ({0, 2}, {1, 2}) else -1
             for j, v in enumerate(labels)
         ]
         for i, u in enumerate(labels)
     ]
+
+
+def bordered(G, sizes, z):
+    y = [1 if 2 * k < n + x else -1 for n, x in zip(sizes, z) for k in range(n)]
+    return determinant([row + [x] for row, x in zip(G, y)] + [y + [1]])
+
+
+def check_matrix(p, N, zs):
+    """Independent full-size determinant and bordered determinant checks."""
+    G = gram(p)
+    sizes = p[:3] + p[3]
     assert determinant(G) == N << 44
     for z in zs:
-        y = [1 if 2 * k < n + x else -1 for n, x in zip(sizes, z) for k in range(n)]
-        assert determinant([row + [x] for row, x in zip(G, y)] + [y + [1]]) == 0
+        assert bordered(G, sizes, z) == 0
+
+
+def check_separation(expected):
+    """Audit the Lean polynomial even on rejected, unsorted columns."""
+    sizes = (1, 5, 4, 5, 5, 2, 1)
+    G = gram((1, 5, 4, sizes[3:]))
+    scale = None
+    accepted = set()
+    negative = []
+    for row in product(*(range(-j, j + 1, 2) for j in sizes[:-1])):
+        x, y, z, a, b, t = row
+        v = 35*x + 21*y
+        u = v + 21*(a+b) + 30*t + 35
+        q = 70 + 21*(y*y + a*a + b*b) + 30*t*t
+        w = 210*z - 4*v
+        f = 144500 * (380 * ((q-630)*210 + 420*z*v - 4*v*v) + 20*w*w)
+        f -= 1050 * (380*u + 20*w)**2
+        col = row + (1,)
+        det = bordered(G, sizes, col)
+        if scale is None:
+            assert f and det
+            scale = (f, det)
+        assert f * scale[1] == det * scale[0]
+        if (a+b)*(t+2) < 0:
+            negative.append(f)
+        if not f:
+            if sum(col) % 4 != 3:
+                col = tuple(-i for i in col)
+            accepted.add(col[:3] + tuple(sorted(col[3:5])) + col[5:])
+    assert accepted == set(expected)
+    assert len(negative) == 1800 and all(negative)
+    print("6480 bordered determinants checked, all 1800 negative products excluded")
 
 
 def verify():
@@ -126,6 +167,7 @@ def verify():
 
     other = remaining.pop((1, 5, 4, (5, 5, 2, 1)))
     assert len(other) == 13
+    check_separation(other)
     assert all((u + v) * (t + 2 * w) >= 0 for _, _, _, u, v, t, w in other)
     assert -10 * (2 + 2 * 1) < 0
     assert not remaining

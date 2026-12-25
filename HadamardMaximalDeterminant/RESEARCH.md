@@ -345,7 +345,35 @@ and either exclusive part, where it is 3mn. Two cases survive.
 * (1,5,4) with tail (5,5,2,1) has thirteen profiles. Writing the
   tail sums as u,v,t,w, each satisfies (u+v)(t+2w) >= 0.
   Summing over columns gives -10(2+2) = -40, a contradiction.
-  This finite check and the preceding sieves are in Python.
+  OverlapColumns.lean proves this second separation and contradiction
+  from the scalar column equation and two cross moments. The preceding
+  sieves and the passage from matrices to scalar data remain outside Lean.
+
+### A direct check for the asymmetric overlap
+
+Negate each column if needed to set w = 1. Both the bordered determinant
+and every pair product are invariant. In order (x,y,z,a,b,t,1), where
+a,b now denote the two size-five tail sums, the block sizes are
+(1,5,4,5,5,2,1). The parameters above give L = 210, h = 380, r = 20
+and hLD = 144500. With lower-case letters for scaled quantities, set
+
+    v = 35x + 21y,   u = v + 21(a+b) + 30t + 35,
+    q = 70 + 21(y²+a²+b²) + 30t²,   W' = 210z - 4v.
+
+Here the constant 70 uses both singleton squares. Clearing denominators
+in the column test gives the residual in OverlapColumns.lean. Its inputs
+use the number of positive signs in each block. No sorting or total-sum
+congruence is needed. Only a+b < 0 and t in {0,2} can violate separation.
+There are 15 ordered pairs with negative sum, hence 15·2·2·6·5 = 1800
+potential violations. Kernel reduction excludes every one. Summing uses
+the two moments of (a+b)t and (a+b)w separately, equal to -20 and -10
+because all corresponding cross entries are -1.
+
+The Python audit checks proportionality with a nonzero common factor
+between the residual and the 24 by 24 bordered determinant on all 6480
+inputs. Within-block permutations preserve G, so one representative per
+input suffices. Restoring the original sign convention and sorting the
+two equal tail blocks recovers exactly the thirteen profiles.
 
 ## Local checks
 
@@ -356,6 +384,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/SpectralBudget.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/CliqueColumns.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/PathColumns.lean
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/OverlapColumns.lean
     python -B tests/overlap.py
     python -B tests/cliques.py
     python -B tests/spectral_budget.py

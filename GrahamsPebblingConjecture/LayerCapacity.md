@@ -210,3 +210,58 @@ each distance class. The graph-to-layer argument remains informal.
 The expanded tests compare the three-source formula and witnesses
 against the recurrence on all 4,095 inputs. Nine small shapes and
 quotas give 21,880 configurations across the two boundary totals.
+
+## Collecting across a Cartesian product
+
+Fix a root (g,h) in G × H. Suppose G contains a spanning complete
+chain ending at g. Write A(q) for its rooted quota threshold, n for
+the order of H and B for a rooted one-pebble guarantee at h in H.
+First play independently in the n copies of G to collect pebbles
+on {g} × H. Then play inside this copy of H. The exact threshold for
+collecting B in total using just the chain edges in phase one is
+
+    T = (n-1)(A(1)-1) + A(B).
+
+This gives a sufficient test for Graham's bound at the chosen root
+whenever T ≤ π(G)π(H). For instance take the width-five chain
+(two singleton ends with five common neighbors) and the five-vertex
+path rooted at an end. Here A(1)=7, B=16 by successive halving,
+and A(16)=64. Thus T=88 ≤ 7·16, using the order and the path stack
+as lower bounds on the two global numbers.
+
+To prove the formula let C(k)=A(k+1)-1, the largest mass delivering
+at most k. The recurrence preserves midpoint convexity at every
+integer stride since the second branch doubles the stride and the
+maximum of two convex functions preserves the midpoint inequality.
+Thus the first differences are nondecreasing. Summing them gives
+
+    C(a) + C(b) ≤ C(0) + C(a+b).
+
+Consequently any total output at most B-1 allows at most T-1 initial
+pebbles. Equality is realized by one sharp obstruction for quota B
+and n-1 sharp obstructions for quota one. In Lean, extremal_midpoint
+through fiber_sharp prove the numerical claims. Fiber.paid repeatedly
+applies wide_quota_play until the achieved output accounts for the
+mass, with the remaining gap to that mass as induction budget.
+collect supplies individual Play witnesses via ParallelPlay. The
+identification with Cartesian fibers and the second phase are informal.
+
+### Using the positions in a clique
+
+For H=K_n the exact threshold for success under this phase restriction is
+
+    S = A(1) + (n-1)(A(2)-1).
+
+Indeed failure requires zero output at h and at most one everywhere
+else. These caps suffice for failure since no clique move can start.
+Independent sharp obstructions attain all caps simultaneously in the
+chain model. clique_collect proves the sufficient disjunction in Lean.
+For the width-five chain and K₃, A(1), A(2), A(3) are 7, 9, 12.
+Hence T=24 and S=23. The failing mass 22 splits as 6+8+8.
+In general growth forces A(2) ≥ A(1)+2, so S ≥ nA(1)+n-1.
+Even this position-sensitive strategy cannot reach nA(1) for n>1.
+Moves between fibers away from g remain available in the full graph.
+
+Run python -B fiber_checks.py for unrestricted single-fiber enumeration,
+dynamic programming over all splits of each output cap, direct replay
+of concentrated obstructions, and a separate clique move oracle.

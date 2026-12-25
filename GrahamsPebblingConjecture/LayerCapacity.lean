@@ -502,3 +502,165 @@ theorem wide_quota_obstruction (ws : List Nat) (extra k : Nat) :
   exact f ▸ (flow_threshold r s u).mpr b
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Both branches preserve midpoint convexity, including the doubled stride. -/
+theorem extremal_midpoint (ws : List Nat) (a d : Nat) :
+    2 * extremal ws (a+d) ≤ extremal ws a + extremal ws (a+d+d) := by
+  induction ws generalizing a d with
+  | nil => simp only [extremal]; omega
+  | cons w ws ih =>
+    have left := ih a d
+    have right := ih (2*a+1) (2*d)
+    rw [show 2*a+1+2*d = 2*(a+d)+1 by omega,
+        show 2*(a+d)+1+2*d = 2*(a+d+d)+1 by omega] at right
+    simp only [extremal]
+    omega
+
+theorem marginal_mono (ws : List Nat) {a b : Nat} (h : a ≤ b) :
+    extremal ws (a+1) + extremal ws b ≤ extremal ws a + extremal ws (b+1) := by
+  induction h with
+  | refl => omega
+  | @step b _ ih =>
+    have := extremal_midpoint ws b 1
+    rw [Nat.succ_eq_add_one]
+    omega
+
+theorem concentrate (ws : List Nat) (a b : Nat) :
+    extremal ws a + extremal ws b ≤ extremal ws 0 + extremal ws (a+b) := by
+  induction b with
+  | zero => simp [Nat.add_comm]
+  | succ b ih =>
+    rw [← Nat.add_assoc]
+    have := marginal_mono ws (a := b) (b := a+b) (by omega)
+    omega
+
+/-- Each entry is the maximum delivery of one fiber. The additive offset
+is the number of extra vertices in its farthest row. -/
+def fiberCost (ws : List Nat) (extra : Nat) (outputs : List Nat) :=
+  (outputs.map fun k => extremal ws k + extra).sum
+
+theorem fiber_bound (ws : List Nat) (extra : Nat) (outputs : List Nat) :
+    fiberCost ws extra outputs + extremal ws 0 ≤
+      outputs.length * (extremal ws 0 + extra) + extremal ws outputs.sum := by
+  induction outputs with
+  | nil => simp [fiberCost]
+  | cons a tail ih =>
+    have := concentrate ws a tail.sum
+    simp only [fiberCost, List.map_cons, List.sum_cons, List.length_cons,
+      Nat.succ_mul] at *
+    omega
+
+theorem fiber_sharp (ws : List Nat) (extra n k : Nat) :
+    ∃ outputs : List Nat, outputs.length = n+1 ∧ outputs.sum = k ∧
+      fiberCost ws extra outputs =
+        n * (extremal ws 0 + extra) + (extremal ws k + extra) := by
+  refine ⟨k :: List.replicate n 0, by simp, ?_, ?_⟩
+  · have z : (List.replicate n 0).sum = 0 := by
+      induction n <;> simp_all [List.replicate_succ]
+    simp [z]
+  · have z : fiberCost ws extra (List.replicate n 0) =
+        n * (extremal ws 0 + extra) := by
+      induction n <;> simp_all [fiberCost, List.replicate_succ, Nat.succ_mul, Nat.add_comm]
+    unfold fiberCost at *
+    simp only [List.map_cons, List.sum_cons, z]
+    omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+structure Fiber (ws : List Nat) (extra : Nat) where
+  inner : Rows
+  outer : List Nat
+  target : Nat
+  shape : inner.map List.length = ws
+  width : outer.length = extra + 1
+  valid : [] ∉ inner
+
+variable {ws : List Nat} {extra : Nat}
+
+def Fiber.mass (f : Fiber ws extra) := f.outer.sum + stock f.inner 0 + f.target
+
+def Fiber.delivers (f : Fiber ws extra) (u : Nat) :=
+  ∃ rows, Play (f.outer :: (f.inner.reverse ++ [[f.target]])) (rows ++ [[u]])
+
+theorem Fiber.paid (f : Fiber ws extra) :
+    ∃ u, f.delivers u ∧ f.mass ≤ extremal ws u + extra := by
+  suffices ∀ d u, f.mass ≤ u + d → f.delivers u →
+      ∃ v, f.delivers v ∧ f.mass ≤ extremal ws v + extra by
+    exact this f.mass f.target (by omega) ⟨f.outer :: f.inner.reverse, by rw [List.cons_append]; exact .stop _⟩
+  intro d
+  induction d with
+  | zero =>
+    intro u h hu
+    have := growth ws (a := 0) (b := u) (by omega)
+    exact ⟨u, hu, by omega⟩
+  | succ d ih =>
+    intro u h hu
+    by_cases enough : f.mass ≤ extremal ws u + extra
+    · exact ⟨u, hu, enough⟩
+    have large : extremal (f.inner.map List.length) u + f.outer.length ≤ f.mass := by
+      rw [f.shape, f.width]
+      omega
+    obtain ⟨rows,v,p,hv⟩ := wide_quota_play f.valid f.outer f.target u large
+    exact ih v (by omega) ⟨rows,p⟩
+
+inductive ParallelPlay : List (Fiber ws extra) → List Nat → Prop
+  | nil : ParallelPlay [] []
+  | cons {f : Fiber ws extra} {u fs us} :
+      f.delivers u → ParallelPlay fs us → ParallelPlay (f :: fs) (u :: us)
+
+theorem collect (fs : List (Fiber ws extra)) (k : Nat)
+    (large : fs.length * (extremal ws 0 + extra) + extremal ws k <
+      (fs.map Fiber.mass).sum + extremal ws 0) :
+    ∃ us, ParallelPlay fs us ∧ k < us.sum := by
+  have aux (xs : List (Fiber ws extra)) :
+      ∃ us, ParallelPlay xs us ∧ xs.length = us.length ∧
+        (xs.map Fiber.mass).sum ≤ fiberCost ws extra us := by
+    induction xs with
+    | nil => exact ⟨[], .nil, rfl, Nat.le_refl _⟩
+    | cons f tail ih =>
+      obtain ⟨us,h,l,c⟩ := ih
+      obtain ⟨u,p,b⟩ := f.paid
+      exact ⟨u :: us, .cons p h, congrArg Nat.succ l, Nat.add_le_add b c⟩
+  obtain ⟨us,h,l,c⟩ := aux fs
+  refine ⟨us,h,?_⟩
+  rw [l] at large
+  have := fiber_bound ws extra us
+  by_cases small : us.sum ≤ k
+  · have := growth ws small
+    omega
+  omega
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- A clique can use a pair at any non-root position. -/
+theorem clique_collect (root : Fiber ws extra) (others : List (Fiber ws extra))
+    (large : extremal ws 0 + extra + others.length * (extremal ws 1 + extra) <
+      root.mass + (others.map Fiber.mass).sum) :
+    (∃ u, root.delivers u ∧ 0 < u) ∨
+    (∃ f ∈ others, ∃ u, f.delivers u ∧ 1 < u) := by
+  obtain ⟨u,p,b⟩ := root.paid
+  cases u with
+  | succ => exact .inl ⟨_,p,by omega⟩
+  | zero =>
+    right
+    have h : others.length * (extremal ws 1 + extra) < (others.map Fiber.mass).sum := by
+      omega
+    clear large
+    induction others with
+    | nil => simp at h
+    | cons f tail ih =>
+      obtain ⟨v,q,c⟩ := f.paid
+      by_cases enough : 1 < v
+      · exact ⟨f, by simp, v,q,enough⟩
+      have := growth ws (a := v) (b := 1) (by omega)
+      simp only [List.length_cons, Nat.succ_mul, List.map_cons, List.sum_cons] at h
+      obtain ⟨g,m,r⟩ := ih (by omega)
+      exact ⟨g, List.mem_cons_of_mem _ m, r⟩
+
+end Pebbling.Layer

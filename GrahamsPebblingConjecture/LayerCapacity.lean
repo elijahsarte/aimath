@@ -2480,3 +2480,83 @@ theorem pooled_budget_iff (a b : List Nat) (m n k p l : Nat) :
     · exact ⟨0,k,y,x,v,u,by omega,g,f,by omega,by omega⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+abbrev Profiles := List (List Nat × Nat)
+
+/-- With single = true each split must leave one side unfunded.
+The second profile entry counts source vertices beyond the first. -/
+def Pool (single : Bool) : Profiles → Nat → Nat → Nat → Prop
+  | [], _, p, l => p = 0 ∧ l = 0
+  | (ws,e) :: ds, k, p, l =>
+    ∃ s t x y u v, s+t ≤ k ∧ (single = true → s = 0 ∨ t = 0) ∧
+      DonorBudget ws e s x u ∧ Pool single ds t y v ∧
+      p ≤ x+y ∧ l ≤ u+v
+
+private theorem donor_ray {ws : List Nat} {e s x u : Nat}
+    (h : DonorBudget ws e s x u) :
+    ∃ a b d : Nat, x ≤ a+d*s ∧ u ≤ b+d*s ∧
+      ∀ r, DonorBudget ws e r (a+d*r) (b+d*r) := by
+  obtain ⟨j,hj,hx,hu⟩ := (donor_iff ..).mp h
+  rw [sent_affine] at hx hu
+  refine ⟨sentAt 1 j, sentAt 1 j + paddingAt ws e j, 2^j*2, hx, by omega, ?_⟩
+  intro r
+  apply (donor_iff ..).mpr
+  refine ⟨j,hj,?_⟩
+  rw [sent_affine]
+  omega
+
+/-- A single affine family dominates the requested point at k and
+is attainable with at most one funded donor at every budget. -/
+theorem pool_ray {ds : Profiles} {k p l : Nat} (h : Pool false ds k p l) :
+    ∃ a b d : Nat, p ≤ a+d*k ∧ l ≤ b+d*k ∧
+      ∀ r, Pool true ds r (a+d*r) (b+d*r) := by
+  induction ds generalizing k p l with
+  | nil =>
+    simp only [Pool] at h
+    exact ⟨0,0,0,by omega,by omega,by simp [Pool]⟩
+  | cons head ds ih =>
+    obtain ⟨ws,e⟩ := head
+    rw [Pool] at h
+    obtain ⟨s,t,x,y,u,v,hk,_,hx,hy,hp,hl⟩ := h
+    obtain ⟨a,b,d,hx,hu,A⟩ := donor_ray hx
+    obtain ⟨c,f,g,hy,hv,B⟩ := ih hy
+    rcases Nat.le_total g d with hgd | hdg
+    · have h₁ := Nat.mul_le_mul_right t hgd
+      have h₂ := Nat.mul_le_mul_left d hk
+      rw [Nat.mul_add] at h₂
+      refine ⟨a+c,b+f,d,by omega,by omega,?_⟩
+      intro r
+      rw [Pool]
+      exact ⟨r,0,_,_,_,_,by omega,fun _ => .inr rfl,A r,B 0,by omega,by omega⟩
+    · have h₁ := Nat.mul_le_mul_right s hdg
+      have h₂ := Nat.mul_le_mul_left g hk
+      rw [Nat.mul_add] at h₂
+      refine ⟨a+c,b+f,g,by omega,by omega,?_⟩
+      intro r
+      rw [Pool]
+      exact ⟨0,r,_,_,_,_,by omega,fun _ => .inl rfl,A 0,B r,by omega,by omega⟩
+
+theorem finite_pool_iff (ds : Profiles) (k p l : Nat) :
+    Pool false ds k p l ↔ Pool true ds k p l := by
+  constructor
+  · intro h
+    obtain ⟨a,b,d,hp,hl,H⟩ := pool_ray h
+    have point := H k
+    cases ds with
+    | nil => exact h
+    | cons head ds =>
+      obtain ⟨ws,e⟩ := head
+      rw [Pool] at point ⊢
+      obtain ⟨s,t,x,y,u,v,hk,hz,hx,hy,hq,hw⟩ := point
+      exact ⟨s,t,x,y,u,v,hk,hz,hx,hy,Nat.le_trans hp hq,Nat.le_trans hl hw⟩
+  · induction ds generalizing k p l with
+    | nil => exact id
+    | cons head ds ih =>
+      obtain ⟨ws,e⟩ := head
+      simp only [Pool]
+      rintro ⟨s,t,x,y,u,v,hk,_,hx,hy,hp,hl⟩
+      exact ⟨s,t,x,y,u,v,hk,by simp,hx,ih _ _ _ hy,hp,hl⟩
+
+end Pebbling.Layer

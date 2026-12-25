@@ -2341,3 +2341,31 @@ reduces the loss cap from 43 to 34.
 Run python -B pooled_trade_checks.py to compare against a dynamic
 program that tries every budget split, both local output parities,
 and every target stock, retaining exact sent counts until the end.
+
+## Finite concentration and the inverse problem
+
+The finite case is now formalized in finite_pool_iff. Pool false
+permits arbitrary splits and Pool true requires one side of every
+recursive split to receive zero. The empty pool can leave any budget
+unused. The stronger pool_ray lemma produces constants a, b, d such
+that (a + dr, b + dr) is feasible under the restriction for every
+natural r and dominates the requested point at the original budget.
+Induction adds intercepts and takes the larger slope. The common
+slope within each pair of coordinates is essential to this argument.
+
+For a query (P,L), minimum_budget computes the zero-budget frontier
+of all donors except i by combining a prefix and a suffix. For each
+point (p,l) there, ask minimum_delivery for the least pre-edge cap C
+at donor i meeting (max(0,P-p), max(0,L-l)). Its matching cost is
+floor(C/2), since the largest admissible pre-edge value at cost k
+is 2k+1. Minimize over points and donor indices. Increasing either
+zero-budget contribution can only lower the residual requirements,
+so pruning dominated points is safe. Concentration proves that this
+search includes an optimum, and each candidate gives a feasible split.
+
+Only the inactive donors may be pruned at budget zero. For example,
+with one width-5 row and source size 1, the zero-budget point (1,7)
+has higher loss than (3,4). At budget 2 their continuations are
+(5,11) and (11,12), reversing the loss order. The inverse scan tests
+all row counts for the funded donor. Its work depends on frontier
+sizes and integer bit lengths without iterating up to the answer.

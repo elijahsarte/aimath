@@ -2,7 +2,7 @@
 from functools import cache
 from itertools import product
 
-from trade_checks import exact, frontier
+from trade_checks import exact, frontier, minimum_delivery
 
 
 def prune(points):
@@ -28,6 +28,34 @@ def pooled(donors, budget):
         full = tuple(prune((*combine(full, base), *combine(zero, active))))
         zero = combine(zero, base)
     return full
+
+
+def minimum_budget(donors, sent, loss):
+    """Least matching cost, or None for infeasible empty pools."""
+    if min(sent, loss) < 0:
+        raise ValueError("negative threshold")
+    donors = tuple(donors)
+    if not donors:
+        return None if sent or loss else 0
+    base = [tuple((p, l) for p, l, _ in frontier(ws, m, 1))
+            for ws, m in donors]
+    prefix = [((0, 0),)]
+    for points in base[:-1]:
+        prefix.append(combine(prefix[-1], points))
+    suffix = ((0, 0),)
+    best = None
+    for i in reversed(range(len(donors))):
+        widths, m = donors[i]
+        for p, l in combine(prefix[i], suffix):
+            cap, _ = minimum_delivery(widths, m, max(0, sent - p), max(0, loss - l))
+            cost = cap // 2
+            if cost == 0:
+                return 0
+            if best is None or cost < best:
+                best = cost
+        if i:
+            suffix = combine(base[i], suffix)
+    return best
 
 
 @cache
@@ -64,5 +92,13 @@ if __name__ == "__main__":
                 expected = {(p, l) for p, l in scores.items()
                             if all(q <= p or v < l for q, v in scores.items())}
                 assert pooled(donors, k) == tuple(sorted(expected, reverse=True)), (donors, k)
+                # Corners and adjacent exterior points test both thresholds.
+                for p, l in expected:
+                    for x, y in ((p, l), (p + 1, l), (p, l + 1), (0, l), (p, 0)):
+                        cost = minimum_budget(donors, x, y)
+                        feasible = any(q >= x and v >= y for q, v in scores.items())
+                        assert (cost is not None and cost <= k) == feasible, (donors, k, x, y)
                 count += 1
+    huge = 10 ** 100
+    assert minimum_budget(profiles, 8 * huge + 18, 0) == huge
     print(f"{count} pooled frontiers verified")

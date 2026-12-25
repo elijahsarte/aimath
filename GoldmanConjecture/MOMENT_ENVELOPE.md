@@ -574,8 +574,8 @@ Lean proves both implications for any finite observation length in
 `grid_extension`, using `grid_recurrence` for necessity. The grid list may
 contain repeated nodes and the witness may have signed weights and an
 arbitrary density. Only the minimality argument needs positivity. The
-theorem assumes the initial matching witness. It does not prove inversion
-of the Vandermonde matrix or existence of the shorter facet witnesses.
+theorem assumes the initial matching witness. The construction below
+supplies it for distinct nodes over a field.
 
 For L >= p entries, `certify_moments` first tries interpolation on all p
 nodes. With nonnegative weights this takes O(p^2 + p(L-p)) rational
@@ -585,3 +585,26 @@ degree may already separate. For example, on three nodes the data (1,0,0)
 already violate the degree-one lower bound. Zero roots in a late certificate
 are checked by shifting the input window, independently of the solver's
 coefficient calculation.
+
+## Constructing the signed witness
+
+For a first node a, form the p-1 differences b_k = m_{k+1} - a m_k.
+The contribution from a disappears. Every remaining weight at x becomes
+(x-a) times its original value. Recursively solve for those scaled weights,
+divide each by x-a, then assign the remaining mass to a. Distinctness is
+used precisely at division. Agreement at degree zero holds by construction.
+The difference equation propagates agreement one degree at a time, as
+formalized in `recover_prefix` using `tower_step`.
+
+Combining this with `grid_extension`, `signed_grid_test` characterizes
+realizability by field-valued weights for every finite length L. When L < p
+the window condition is vacuous and any completion to p entries gives a
+witness. For L >= p uniqueness follows informally by induction from the
+empty grid. Two solutions give identical scaled tail weights by induction,
+hence identical tails by division and identical first weights by mass.
+Positivity and existence of shorter facet witnesses remain separate issues.
+
+Python's `recover_weights` saves only the first entry of each difference
+row and undoes the shifts in reverse order. This uses O(p) working space
+and O(p^2) field operations. The full-grid feasibility path uses this
+inversion, while facet search retains the independent Lagrange formula.

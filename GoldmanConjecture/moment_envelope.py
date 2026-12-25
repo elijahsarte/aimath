@@ -129,6 +129,25 @@ def monic_product(nodes):
     return poly
 
 
+def recover_weights(nodes, data):
+    """Signed square inversion by the shifts in Lean's recover, without recursion."""
+    nodes, row = tuple(map(Q, nodes)), tuple(map(Q, data))
+    if len(nodes) != len(row) or len(set(nodes)) != len(nodes):
+        raise ValueError("require one moment per distinct node")
+    masses = []
+    for a in nodes:
+        masses.append(row[0])
+        row = tuple(y-a*x for x, y in zip(row, row[1:]))
+    weights = [Q(0)]*len(nodes)
+    for i in reversed(range(len(nodes))):
+        mass = masses[i]
+        for j in range(i+1, len(nodes)):
+            weights[j] /= nodes[j]-nodes[i]
+            mass -= weights[j]
+        weights[i] = mass
+    return tuple(weights)
+
+
 def power_witnesses(p, data):
     """Return simultaneous lower/upper witnesses given moments 0 through d-1.
 
@@ -214,13 +233,10 @@ def certify_moments(p, data):
     if data[0] < 0:
         return (1, ()), (Q(0),)*p
     if len(data) >= p:
-        try:
-            (_, weights), _ = power_witnesses(p, data[:p])
-        except ValueError:
-            # A negative interpolated weight need not be the first obstruction.
-            pass
-        else:
-            nodes = tuple(i*i for i in range(1, p+1))
+        nodes = tuple(i*i for i in range(1, p+1))
+        weights = recover_weights(nodes, data[:p])
+        # Negative weights can signal a shorter obstruction. Search below.
+        if min(weights) >= 0:
             poly = monic_product(nodes)
             for d in range(p, len(data)):
                 residual = sum(c*m for c, m in zip(poly, data[d-p:d+1]))
@@ -503,6 +519,29 @@ def verify_separation():
             cert = separate_moments(p, bad)
             assert len(cert[1]) == p+2 and check_separator(p, bad, cert)
     print(f"{count} moment feasibility cases checked by elimination")
+
+
+def verify_recovery():
+    count = 0
+    for p in range(7):
+        nodes = tuple(Q(3-i*i, i+1) for i in range(p))
+        for weights in product((-1, 0, Q(2, 3)), repeat=p):
+            data = tuple(sum(w*x**k for w, x in zip(weights, nodes))
+                         for k in range(p))
+            assert recover_weights(nodes, data) == weights
+            if p and min(weights) >= 0:
+                grid = tuple(i*i for i in range(1, p+1))
+                moments_in = tuple(power(weights, k) for k in range(p))
+                (_, reference), _ = power_witnesses(p, moments_in)
+                assert recover_weights(grid, moments_in) == reference
+            count += 1
+    for nodes, data in [((1, 1), (1, 2)), ((1,), ())]:
+        try:
+            recover_weights(nodes, data)
+        except ValueError:
+            continue
+        raise AssertionError("invalid square system accepted")
+    print(f"{count} signed inversions verified")
 
 
 def verify_recurrence():
@@ -789,4 +828,5 @@ if __name__ == "__main__":
     verify_prefixes()
     verify_conditioning()
     verify_separation()
+    verify_recovery()
     verify_recurrence()

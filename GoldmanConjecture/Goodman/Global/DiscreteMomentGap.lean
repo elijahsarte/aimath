@@ -762,3 +762,81 @@ theorem grid_extension (xs : List (R × R)) (rs : List R) (f : R → R)
       grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K]
+
+/-- Invert a square moment system by removing the first node at each step. -/
+def recover : List K → (Nat → K) → List (K × K)
+  | [], _ => []
+  | a :: rs, m =>
+    let tail := (recover rs (fun k => m (k+1) - a*m k)).map
+      (fun z => (z.1, z.2 * (z.1-a)⁻¹))
+    (a, m 0 - tower (fun _ => 1) 0 tail) :: tail
+
+theorem recover_nodes (rs : List K) (m : Nat → K) :
+    (recover rs m).map Prod.fst = rs := by
+  induction rs generalizing m with
+  | nil => rfl
+  | cons a rs ih => simp [recover, List.map_map, Function.comp_def, ih]
+
+private theorem undo_shift (xs : List (K × K)) (a : K)
+    (ha : a ∉ xs.map Prod.fst) (n : Nat) :
+    tower (fun x => 1 * (x-a)) n
+      (xs.map (fun z => (z.1, z.2 * (z.1-a)⁻¹))) = tower (fun _ => 1) n xs := by
+  unfold tower
+  induction xs with
+  | nil => rfl
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.map_cons, List.mem_cons, _root_.not_or] at ha
+    have h := Field.inv_mul_cancel (show x-a ≠ 0 by grind)
+    simp only [List.map_cons, moment, ih ha.2]
+    grind
+
+theorem recover_prefix (rs : List K) (m : Nat → K) (hd : rs.Nodup) :
+    ∀ k < rs.length, m k = tower (fun _ => 1) k (recover rs m) := by
+  induction rs generalizing m with
+  | nil => simp
+  | cons a rs ih =>
+    rw [List.nodup_cons] at hd
+    let b := fun k => m (k+1) - a*m k
+    have ha : a ∉ (recover rs b).map Prod.fst := by rw [recover_nodes]; exact hd.1
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      rw [recover]
+      unfold tower
+      simp only [moment, Semiring.pow_zero]
+      grind
+    | succ k hk =>
+      intro bound
+      rw [tower_step _ _ a, ← hk (by omega)]
+      have e := ih b hd.2 k (by simp at bound; omega)
+      rw [recover]
+      have u := undo_shift (recover rs b) a ha k
+      unfold tower at *
+      simp only [moment]
+      unfold b at *
+      grind
+
+/-- For distinct nodes the window test alone characterizes signed realizability. -/
+theorem signed_grid_test (rs : List K) (hd : rs.Nodup) (m : Nat → K) (len : Nat) :
+    (∃ xs : List (K × K), xs.map Prod.fst = rs ∧
+      ∀ k < len, m k = tower (fun _ => 1) k xs) ↔
+    ∀ n, n + rs.length < len → rootValue (fun k => m (n+k)) rs = 0 := by
+  constructor
+  · rintro ⟨xs, rfl, h⟩ n hn
+    have e := rootValue_difference (fun k => m (n+k))
+      (fun k => tower (fun _ => 1) (n+k) xs) (xs.map Prod.fst)
+      (fun k hk => h _ (by omega))
+    rw [grid_recurrence xs _ _ (fun z hz => List.mem_map_of_mem hz) n, h _ hn] at e
+    grind
+  · intro windows
+    refine ⟨recover rs m, recover_nodes rs m, ?_⟩
+    apply (grid_extension _ rs _ _ m len (recover_prefix rs m hd)).mpr windows
+    intro z hz
+    exact recover_nodes rs m ▸ List.mem_map_of_mem (f := Prod.fst) hz
+
+end Goodman.MomentGap

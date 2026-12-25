@@ -83,8 +83,38 @@ Plan.tight_bound attains equality using a saturated split whenever
 the count is positive. At floor zero, Plan.optimal_iff_certificate
 therefore certifies even a competing history with different ties.
 Subtracting this loss from total offered reward gives the displayed
-service formula. The conversion of arbitrary labelled allocations to
-histories and the implementation of the sweep remain outside Lean.
+service formula.
+
+## From histories to allocations and back
+
+MenuAllocation.lean closes the gap between the loss bound and actual
+disjoint suffix menus. For a fixed sorted request list, the minimum
+rejected reward over allocations equals the maximum certified loss.
+LossBound.allocation gives the inequality for every allocation.
+certified_allocation constructs matching witnesses by extracting
+the kept and lost pairs from a greedy plan and packing its kept starts.
+
+The allocation supplies two permutations. First, kept and lost
+(start, reward) pairs together reproduce all requests. Second, the job
+starts reproduce the kept starts. Jobs can be matched arbitrarily
+within each start because reward has no effect on coverage. Equal
+pairs retain their multiplicity. The stock permutation separately
+prevents reuse of purchases. CanSkip.bound with zero skips now gives
+Fits for the kept starts. In replay_partition, strip the next sorted
+pair from either list, replay the remainder, then restore its decision.
+Removing a kept pair decreases demand, so every intermediate history
+remains feasible. No ordering of the supplied jobs is required.
+
+The Python checker verifies explicit purchase indices and
+scans sorted intervals up to the first uncovered integer. It accepts
+sparse split witnesses in arbitrary order. An omitted prefix uses
+the zero alternative in LossBound.step. Only positive shortages at
+strict reward drops can contribute, so one row per distinct positive
+reward suffices. Repeating a prefix would double count a gap and is
+forbidden. With n requests, p purchases and h supplied rows the check
+takes O(n log(n+2) + p log(p+2) + h(n+p)) operations. The implementation
+of the sweeps and the checker remain outside Lean. The result assumes
+independent purchases throughout and does not address shared moves.
 
 ## Independent upper bound
 

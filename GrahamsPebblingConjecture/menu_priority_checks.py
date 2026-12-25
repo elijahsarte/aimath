@@ -132,6 +132,57 @@ def reward_certificate(points, e, t, requests):
     return bound, rows
 
 
+def verifies(points, e, t, requests, menus, rows):
+    """Check a proposed optimum without running either optimization sweep.
+
+    Inputs use integer coordinates. Omitted prefix rows contribute zero.
+    """
+    if len(menus) != len(requests):
+        return False
+    used = set()
+    loss = 0
+    for (start, w), menu in zip(requests, menus):
+        if type(w) is not int or w < 0:
+            return False
+        if menu is None:
+            loss += w
+            continue
+        intervals = []
+        for j in menu:
+            if type(j) is not int or not 0 <= j < len(points) or j in used:
+                return False
+            used.add(j)
+            x, y = points[j]
+            intervals.append((e-y, x+t))
+        cursor = start
+        for left, right in sorted(intervals):
+            if left <= cursor:
+                cursor = max(cursor, right+1)
+        if cursor <= e+t:
+            return False
+
+    ordered = sorted(requests, key=lambda pair: -pair[1])
+    seen = set()
+    certified = 0
+    for r, i, k in rows:
+        if type(r) is not int or not 1 <= r <= len(ordered) or r in seen:
+            return False
+        seen.add(r)
+        if type(k) is not int or k < 0:
+            return False
+        if not k:
+            continue
+        if type(i) is not int or i > e+t:
+            return False
+        demand = sum(s <= i for s, _ in ordered[:r])
+        depth = sum(e-y <= i <= x+t for x, y in points)
+        if depth + k > demand:
+            return False
+        following = ordered[r][1] if r < len(ordered) else 0
+        certified += k * (ordered[r-1][1] - following)
+    return certified == loss
+
+
 def check(points, e, t, requests):
     menus = priority_pack(points, e, t, requests)
     used = set()
@@ -168,6 +219,12 @@ def check(points, e, t, requests):
     bound, rows = reward_certificate(points, e, t, requests)
     assert (bound, rows) == _scan_certificate(points, e, t, requests)
     assert got == best == bound
+    assert verifies(points, e, t, requests, menus, rows)
+    weights = [requests[j][1] for j in order] + [0]
+    sparse = [(r, i, k) for r, i, k in rows if k and weights[r-1] > weights[r]]
+    assert verifies(points, e, t, requests, menus, sparse)
+    if sparse:
+        assert not verifies(points, e, t, requests, menus, sparse[1:])
     for r, split, loss in rows:
         assert r - loss == ranks[r - 1]
         assert (split is None) == (loss == 0)
@@ -196,7 +253,18 @@ if __name__ == "__main__":
             shifted = [(s, w - floor) for s, w in requests]
             check([(0, 2), (2, 1), (2, 0)], 2, 0, shifted)
             cases += 1
+    # Tied requests may exchange the single menu.
+    args = ([(1, 1)], 1, 0, [(0, 3), (0, 3)])
+    witness = [(2, 0, 1)]
+    for menus in ([[0], None], [None, [0]]):
+        assert verifies(*args, menus, witness)
+    assert not verifies(*args, [[0], [0]], [])
+    assert not verifies(*args, [[], None], witness)
+    assert not verifies(*args, [None, None], witness * 2)
+    assert not verifies(*args, [None, None], [(2, 0, 2)])
+    assert not verifies(*args, [None, None], [(2, 2, 2)])
     big = 10**50
+    assert verifies([(big, big)], big, 0, [(0, big)], [[0]], [])
     assert priority_pack([(big, big)], big, 0,
                          [(big, 2), (0, big), (big+1, 0)]) == [None, [0], []]
     print(f"{cases} exhaustive instances and large-coordinate test passed")

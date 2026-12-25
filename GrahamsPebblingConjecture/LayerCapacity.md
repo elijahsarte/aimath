@@ -788,3 +788,51 @@ stock on the original product coordinates. Six small cases exhaust
 52,212 boards of mass B with empty target, including 16,655 relays.
 A separate case requires crossing between donors before traversing
 the path. These checks certify a strategy, without testing optimality.
+## All clique sizes and positive quotas for complete chains
+
+Let G be a complete chain rooted at its singleton target g, with m
+source vertices and rooted quota threshold A(q). Let h be a universal
+vertex of an n-vertex graph H. Then n A(q) pebbles suffice to place
+q at (g,h) in the Cartesian product, for every q ≥ 1. For example,
+two copies of the three-vertex path rooted at an endpoint need only
+eight for quota one by this argument. The earlier relay test asks
+for nine. For the four-cycle every root gives widths (1,2,1), so
+this yields the global Graham bound against every clique.
+
+For a donor configuration X define L(X) as the sum of rounded-up
+halves. It equals the mass lost from the accounting when we replace
+the donor by the arrivals from sweeping all its pairs. The key is
+
+    delivery(X) < 2q  implies  L(X) ≤ A(q).
+
+To see this, define H_ws(k) by the extremal recurrence with base k
+instead of 2k+1. Its increments are at least one by induction.
+For an empty target and output at most k we have L ≤ m + H_ws(k).
+At the source this counts pairs and at most m odd piles. For a new
+row with p pairs, o odd piles, width w and b arrivals, add p+o.
+If b ≤ o then p+o ≤ k-b+w, absorbed by growth to k and the width
+term. Otherwise p+o ≤ 2k+1-b, absorbed by growth to 2k+1.
+Initial target stock t costs at most t in L and reduces the output
+budget by t, so growth absorbs it too. Both recurrence branches
+preserve the identity H_ws(2k+1) = extremal ws k. Taking k=q-1
+in this identity proves the claim. Equality is possible even for
+a single edge with 4q-1 pebbles at the source.
+
+If a donor can deliver 2q locally, do so and cross the matching edge
+q times. Otherwise sweep all donors from their original positions.
+The target copy receives enough to hold at least
+
+    n A(q) - (n-1) A(q) = A(q).
+
+Apply wide_quota_play there. No edges between donors are used.
+LayerCapacity.lean proves the local alternative in double_or_sweep.
+Its flat order is target, intermediate rows nearest first, then source.
+CliqueProduct.lean proves quota_product for any local alternative of
+this form. Translating the flat copies to graph vertices and composing
+the last local play with product edges remain informal. This result
+requires the specified rooted structure in G.
+
+The quota replay in clique_product_checks.py exhausts 30,919 boards
+at the product budget with target stock below the goal. It checks
+21,060 double deliveries and 9,859 gathers for quotas one through
+three, including a nonsingleton source.

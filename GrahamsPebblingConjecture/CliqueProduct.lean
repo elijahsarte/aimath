@@ -159,3 +159,43 @@ theorem relay_path (x : Nat) (xs : List Nat) (pair : 2 ≤ x) (full : 0 ∉ xs) 
     exact .next x y ys pair (ih (y+1) (by omega) full.2)
 
 end Pebbling.Clique
+
+namespace Pebbling.Clique
+
+def sent (b : Pile) := (b.map (· / 2)).sum
+
+theorem Sweep.exact_mass {a b c} (s : Sweep a b c) :
+    c.sum = a.sum + sent b := by
+  induction s with
+  | nil => rfl
+  | cons x y s ih =>
+    simp only [sent,List.map_cons,List.sum_cons] at *
+    omega
+
+/-- A donor paying twice the quota can finish across the matching edge.
+Otherwise charge at most p per donor to the initial product budget. -/
+theorem quota_product (a : Pile) (ds : List Pile) (p : Nat)
+    (double : Pile → Prop)
+    (shape : ∀ b ∈ ds, b.length = a.length)
+    (localBound : ∀ b ∈ ds, double b ∨ b.sum ≤ sent b + p)
+    (large : (ds.length+1)*p ≤ a.sum + mass ds) :
+    (∃ b ∈ ds, double b) ∨
+      ∃ z, Gather a ds z ∧ z.length = a.length ∧ p ≤ z.sum := by
+  induction ds generalizing a with
+  | nil => exact Or.inr ⟨a,.done a,rfl,by simpa [mass] using large⟩
+  | cons b ds ih =>
+    rcases localBound b (by simp) with win | loss
+    · exact Or.inl ⟨b,by simp,win⟩
+    obtain ⟨c,s⟩ := sweep_exists (shape b (by simp)).symm
+    have len := s.bound.1
+    have budget : (ds.length+1)*p ≤ c.sum + mass ds := by
+      rw [List.length_cons,Nat.succ_mul] at large
+      rw [s.exact_mass]
+      simp only [mass,List.map_cons,List.sum_cons] at *
+      omega
+    rcases ih c (fun x hx => (shape x (by simp [hx])).trans len.symm)
+      (fun x hx => localBound x (by simp [hx])) budget with ⟨x,h,w⟩ | ⟨z,g,l,h⟩
+    · exact Or.inl ⟨x,by simp [h],w⟩
+    · exact Or.inr ⟨z,.step s g,l.trans len,h⟩
+
+end Pebbling.Clique

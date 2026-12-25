@@ -2038,3 +2038,82 @@ theorem interval_hits (t : T) (d r n u j : Nat) (lo : n ≤ u)
       omega
 
 end Pebbling.Layer.Mixed
+
+namespace Pebbling.Layer
+
+/-- Maximum sum of rounded-up halves for a singleton source, less one. -/
+def halfCost : List Nat → Nat → Nat
+  | [], k => k
+  | w :: ws, k => max (w + halfCost ws k) (halfCost ws (2*k+1))
+
+theorem half_growth (ws : List Nat) {a b : Nat} (h : a ≤ b) :
+    halfCost ws a + (b-a) ≤ halfCost ws b := by
+  induction ws generalizing a b with
+  | nil => simp only [halfCost]; omega
+  | cons w ws ih =>
+    have := ih h
+    have := ih (a := 2*a+1) (b := 2*b+1) (by omega)
+    simp only [halfCost]
+    omega
+
+theorem half_odd (ws : List Nat) (k : Nat) :
+    halfCost ws (2*k+1) = extremal ws k := by
+  induction ws generalizing k with
+  | nil => rfl
+  | cons w ws ih => rw [halfCost, ih, ih, extremal]
+
+private theorem parity_stats (x : List Nat) :
+    x.sum = 2 * pairs x + odds x ∧ odds x ≤ x.length := by
+  induction x <;> simp only [List.sum_cons, List.sum_nil, List.length_cons,
+    List.length_nil, pairs, odds] <;> omega
+
+theorem half_bound (r : Rows) (xs : List Nat) (k : Nat)
+    (h : flow r (2*pairs xs) ≤ k) :
+    pairs (r.flatten ++ xs) + odds (r.flatten ++ xs) ≤
+      halfCost (r.map List.length) k + xs.length := by
+  induction r generalizing k with
+  | nil =>
+    have := parity_stats xs
+    simp only [flow, List.flatten_nil, List.nil_append, List.map_nil, halfCost] at *
+    omega
+  | cons x r ih =>
+    have add (a b : List Nat) : pairs (a ++ b) = pairs a + pairs b ∧
+        odds (a ++ b) = odds a + odds b := by
+      induction a <;> simp only [List.nil_append,List.cons_append,pairs,odds] <;> omega
+    simp only [List.flatten_cons,List.append_assoc,List.map_cons,halfCost]
+    obtain ⟨p,o⟩ := add x (r.flatten ++ xs)
+    rw [p,o]
+    specialize ih _ (Nat.le_refl _)
+    have := parity_stats x
+    simp only [flow,capacity] at h
+    by_cases e : flow r (2*pairs xs) ≤ odds x
+    · have := half_growth (r.map List.length) (a := flow r (2*pairs xs)) (b := k) (by omega)
+      omega
+    · have := half_growth (r.map List.length) (a := flow r (2*pairs xs)) (b := 2*k+1) (by omega)
+      omega
+
+/-- A donor either pays twice the quota locally or loses at most the
+one-quota threshold when all its pairs cross matching edges. -/
+theorem double_or_sweep (r : Rows) (valid : [] ∉ r) (xs : List Nat) (t k : Nat) :
+    (∃ y u, Play (xs :: (r.reverse ++ [[t]])) (y ++ [[u]]) ∧ 2*(k+1) ≤ u) ∨
+    (t :: (r.flatten ++ xs)).sum ≤ ((t :: (r.flatten ++ xs)).map (· / 2)).sum +
+      (extremal (r.map List.length) k + xs.length) := by
+  rw [play_threshold r.reverse (by simpa using valid)]
+  by_cases h : 2*(k+1)-t ≤ flow r (2*pairs xs)
+  · left
+    rw [flow_threshold] at h
+    omega
+  right
+  have b := half_bound r xs _ (Nat.le_refl _)
+  have g := half_growth (r.map List.length) (a := flow r (2*pairs xs)) (b := 2*k+1) (by omega)
+  rw [half_odd] at g
+  have := parity_stats (r.flatten ++ xs)
+  have eq (a : List Nat) : (a.map (· / 2)).sum = pairs a := by
+    induction a with
+    | nil => rfl
+    | cons x a ih => rw [List.map_cons,List.sum_cons,ih,pairs]
+  rw [eq]
+  simp only [List.sum_cons,pairs]
+  omega
+
+end Pebbling.Layer

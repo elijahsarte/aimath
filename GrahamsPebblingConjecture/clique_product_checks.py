@@ -54,8 +54,42 @@ def certificate(sizes, board):
     return "sweep", moves
 
 
-def replay(sizes, board):
-    kind, moves = certificate(sizes, board)
+def quota_certificate(sizes, board, q):
+    """Try independent double deliveries before committing to the sweep."""
+    offsets = list(accumulate(sizes, initial=0))
+    p = rooted_number(sizes[1:-1], q, sizes[0])
+    assert sum(map(sum, board)) >= len(board)*p
+
+    def collect(i, row, goal):
+        rows = [list(row[a:b]) for a, b in zip(offsets, offsets[1:])]
+        path = []
+        if rows[-1][0] < goal:
+            for (r, j), (s, k) in forward_moves(rows):
+                path.append(((i, offsets[r]+j), (i, offsets[s]+k)))
+                if rows[-1][0] >= goal:
+                    break
+        return rows[-1][0], path
+
+    merged = list(board[0])
+    sweep = []
+    for i, row in enumerate(board[1:], 1):
+        delivered, path = collect(i, row, 2*q)
+        if delivered >= 2*q:
+            t = offsets[-1]-1
+            return "double", path + [((i, t), (0, t))]*q
+        assert sum((x+1)//2 for x in row) <= p
+        for j, x in enumerate(row):
+            merged[j] += x//2
+            sweep.extend([((i, j), (0, j))]*(x//2))
+    assert sum(merged) >= p
+    delivered, path = collect(0, merged, q)
+    assert delivered >= q
+    return "gather", sweep + path
+
+
+def replay(sizes, board, quota=None):
+    kind, moves = (certificate(sizes, board) if quota is None
+                   else quota_certificate(sizes, board, quota))
     levels = [i for i, w in enumerate(sizes) for _ in range(w)]
     state = [list(row) for row in board]
     for (a, x), (b, y) in moves:
@@ -63,7 +97,7 @@ def replay(sizes, board):
         assert state[a][x] >= 2
         state[a][x] -= 2
         state[b][y] += 1
-    assert state[0][-1] >= 1
+    assert state[0][-1] >= (1 if quota is None else quota)
     return kind
 
 
@@ -96,6 +130,18 @@ def check():
     # The only pair lies in another donor, requiring a non-root clique edge.
     assert replay([1]*5, [[0]*5, [1]*5, [34, 0, 0, 0, 0]]) == "relay"
     print("1000 sampled boards and donor-to-donor relay passed")
+
+    counts = Counter()
+    for sizes, n, q in [((1, 1, 1), 2, 1), ((1, 2, 1), 2, 1),
+                        ((2, 1), 3, 1), ((1, 1, 1), 2, 2), ((2, 1), 2, 3)]:
+        v = sum(sizes)
+        p = rooted_number(sizes[1:-1], q, sizes[0])
+        for flat in compositions(n*p, n*v):
+            board = [flat[i:i+v] for i in range(0, n*v, v)]
+            if board[0][-1] < q:
+                counts[replay(sizes, board, q)] += 1
+    assert counts["double"] and counts["gather"]
+    print("Exhaustive quota boards:", dict(counts))
 
 
 if __name__ == "__main__":

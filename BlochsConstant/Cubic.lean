@@ -801,6 +801,71 @@ theorem priceMotion (f : Rat → Rat) (K a b s t : Rat)
     grind
   grind
 
+theorem approxGrowth (K d r G : Rat) (hd : 0 < d) (hr : 0 ≤ r) (hs : r ≤ d)
+    (test : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      K*j*(1-j)*d^2 ≤ j*G + K*r^2) :
+    K*d*(d-2*r) ≤ G := by
+  by_cases zero : r = 0
+  · subst r
+    have one := test 1 (by decide +kernel)
+    have h : K*d^2 ≤ G := by
+      apply exactGrowth _ _ (by grind)
+      intro j hj
+      have := test j hj
+      grind
+    grind
+  let j := r/d
+  have eq : j*d = r := Rat.div_mul_cancel (by grind)
+  have pos : 0 < j := by
+    by_cases h : 0 < j
+    · exact h
+    have := Rat.mul_le_mul_of_nonneg_left (show j ≤ 0 by grind) (show 0 ≤ d by grind)
+    grind
+  have small : j ≤ 1 := by
+    by_cases h : j ≤ 1
+    · exact h
+    have := Rat.mul_pos (show 0 < j-1 by grind) hd
+    grind
+  have h := test j ⟨by grind, small⟩
+  rw [← eq] at h
+  by_cases ok : K*d*(d-2*r) ≤ G
+  · exact ok
+  have bad := Rat.mul_pos pos (show 0 < K*d*(d-2*r)-G by grind)
+  rw [← eq] at bad
+  grind
+
+-- Orient by position, allowing either order of prices.
+theorem approxMotion (f : Rat → Rat) (K a b s t u v : Rat)
+    (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      (1-j)*f s+j*f t+K*j*(1-j)*(t-s)^2 ≤ f ((1-j)*s+j*t))
+    (left : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      f ((1-j)*s+j*t)+a*((1-j)*s+j*t) ≤ f s+a*s+K*u^2)
+    (right : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      f ((1-j)*s+j*t)+b*((1-j)*s+j*t) ≤ f t+b*t+K*v^2) :
+    t-s ≤ u+v ∨ 2*K*(t-s-u-v) ≤ b-a := by
+  by_cases close : t-s ≤ u+v
+  · exact Or.inl close
+  right
+  have hd : 0 < t-s := by grind
+  have L : K*(t-s)*(t-s-2*u) ≤ f s+a*s-(f t+a*t) := by
+    apply approxGrowth _ _ _ _ hd hu (by grind)
+    intro j hj
+    have := mix j hj
+    have := left j hj
+    grind
+  have R : K*(t-s)*(t-s-2*v) ≤ f t+b*t-(f s+b*s) := by
+    apply approxGrowth _ _ _ _ hd hv (by grind)
+    intro j hj
+    have := mix (1-j) (by grind)
+    have := right (1-j) (by grind)
+    grind
+  by_cases ok : 2*K*(t-s-u-v) ≤ b-a
+  · exact ok
+  have := Rat.mul_pos hd (show 0 < 2*K*(t-s-u-v)-(b-a) by grind)
+  grind
+
+
 theorem sharpRadius (f : Rat → Rat) (l r t s k : Rat)
     (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)
     (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →

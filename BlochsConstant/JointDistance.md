@@ -535,3 +535,51 @@ using its first component, add the displacement interval with K = kC,
 and intersect all results with the box. The derivative checks exercise
 both directions at offset corners. The window bounds the true optimizer,
 not the next rounded search contact.
+
+## Comparing two computed contacts directly
+
+The previous window targets an exact optimizer. For two computed
+contacts, the following extension also covers distinct prices and
+unequal shortfalls without introducing any optimizer.
+
+Take the same strongly concave f on the same box at both prices.
+Let s at slope a have regret at most Ku² and t at slope b have
+regret at most Kv², with K > 0 and u,v nonnegative. Then
+
+    min(0,(b−a)/(2K)) − u − v ≤ t−s ≤ max(0,(b−a)/(2K)) + u + v.
+
+To prove this, orient the pair so d = t−s ≥ 0. If d ≤ u+v we are
+done. Otherwise let G be the value at s minus the value at t under
+price a. Comparing s with s+jd and using weighted concavity gives
+
+    Kj(1−j)d² ≤ jG + Ku².
+
+For u > 0 choose j = u/d and cancel j to obtain G ≥ Kd(d−2u).
+At u = 0 use exactGrowth. This proves approxGrowth even if G is
+negative. Applying it from the other end with v and adding cancels
+the two unknown values of f, giving 2Kd(d−u−v) ≤ (b−a)d.
+This is the second branch of approxMotion after cancelling d.
+Reversing the pair gives the other direction.
+
+For f(z) = −Kz² choose interior stationary points p and q ≥ p,
+with a = 2Kp and b = 2Kq. Take s = p−u and t = q+v in the box.
+Both shortfalls and the upper displacement bound are attained.
+
+In Python, motion_window expects absolute regrets in priced units,
+so K = scale × 9/10. Each input triple contains the old contact,
+target minus old slope and old regret. Square roots of rational
+squares are exact, and other roots round outward. For instance,
+
+    from joint_distance import Q, motion_window, price_interval
+    h = Q(1, 10**6)
+    query = price_interval(2, 0, 1, -h, h)
+    quotes = [(s, -p, loss) for p in (-h, h) for s, loss in [query(p)]]
+    t, loss = query(0)
+    lo, hi = motion_window(0, 1, 1, loss, quotes)
+    assert lo <= t <= hi
+
+The regression checks nine target prices per positive-scale case
+on each segment against three cached quotes, for both the corrected
+query and a fresh search. The guarantee concerns contacts for the
+same offsets throughout. Independent changes in offsets would leave
+an extra term when adding the growth inequalities.

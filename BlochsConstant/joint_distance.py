@@ -304,6 +304,7 @@ def check_price_interval(i):
                           (Q(1, 3), Q(3, 4), -2, 1, 2), (0, 1, 0, 0, 1),
                           (Q(1, 2), Q(1, 2), -1, 1, 3)]:
         query = price_interval(i, l, r, a, b, k)
+        anchors = [(p, *query(p)) for p in (a, (a+b)/2, b)]
         for step in range(9):
             price = a+(b-a)*Q(step, 8)
             v, cap = query(price)
@@ -312,6 +313,12 @@ def check_price_interval(i):
                 assert cap < Q(1, 10**18)
             if k == 0:
                 assert cap == 0
+            else:
+                quotes = [(s, price-p, loss) for p, s, loss in anchors]
+                lo, hi = motion_window(l, r, k, cap, quotes)
+                assert lo <= v <= hi
+                lo, hi = motion_window(l, r, k, contact_regret(i, k), quotes)
+                assert lo <= priced_box(i, l, r, 0, price, k)[2] <= hi
             for x in offsets(i):
                 for y in offsets(i+1):
                     def value(t):
@@ -361,31 +368,67 @@ def weighted_radius(i, tolerance=NEAR_TOL):
     a = (4*gap_bound(i)+Q(1, 2**47))/(2*CURVATURE)
     if not eps:
         return a, Q(0)  # limiting weight
-    # Round sqrt(eps/C) up, retaining at least 80 relative bits.
-    x = eps/CURVATURE
+    b = _sqrt_upper(eps/CURVATURE)
+    return a+b, b/(a+b)
+
+
+def _sqrt_upper(x):
+    """Round a nonnegative rational square root up with 80 relative bits."""
+    if x < 0:
+        raise ValueError("negative squared radius")
+    if not x:
+        return Q(0)
+    num, den = isqrt(x.numerator), isqrt(x.denominator)
+    if num*num == x.numerator and den*den == x.denominator:
+        return Q(num, den)
     bits = 81+max(0, x.denominator.bit_length()-x.numerator.bit_length())//2
     scale = 1 << bits
     n = isqrt(x.numerator*scale**2 // x.denominator)
-    b = Q(n+(n*n < x*scale**2), scale)
-    return a+b, b/(a+b)
+    return Q(n+(n*n < x*scale**2), scale)
 
 
 def optimizer_window(i, low, high, scale, quotes):
     """Enclose the exact optimizer using (contact, target minus old price) pairs."""
-    k = Q(scale)
+    regret = contact_regret(i, scale)
+    return motion_window(low, high, scale, 0,
+                         ((s, delta, regret) for s, delta in quotes))
+
+
+def motion_window(low, high, scale, target_regret, quotes):
+    """Enclose any target contact with the given absolute regret.
+
+    Each quote is (contact, target slope minus old slope, old absolute
+    regret). All objectives must share the same box, penalty and scale.
+    """
+    low, high, k = map(Q, (low, high, scale))
     if k <= 0 or low > high:
         raise ValueError("expected positive scale and ordered interval")
-    radius, _ = weighted_radius(i, 0)
+    K = k*CURVATURE
+    target_radius = _sqrt_upper(Q(target_regret)/K)
     lo, hi = low, high
-    for contact, delta in quotes:
+    for quote in quotes:
+        contact, delta, regret = map(Q, quote)
         if not low <= contact <= high:
             raise ValueError("contact outside box")
-        shift = Q(delta)/(2*k*CURVATURE)
+        radius = target_radius + _sqrt_upper(regret/K)
+        shift = delta/(2*K)
         lo = max(lo, contact-radius+min(0, shift))
         hi = min(hi, contact+radius+max(0, shift))
         if lo > hi:
             raise ValueError("inconsistent contact windows")
     return lo, hi
+
+
+def check_motion():
+    # For -K*t² the unconstrained optimizers differ by delta/(2K).
+    K = CURVATURE
+    u, v, shift = Q(1, 13), Q(1, 17), Q(1, 5)
+    s = Q(1, 4)
+    t = s+u+shift+v
+    delta = 2*K*shift
+    assert motion_window(0, 1, 1, K*v*v, [(s, delta, K*u*u)])[1] == t
+    assert motion_window(0, 1, 1, K*u*u, [(t, -delta, K*v*v)])[0] == s
+    assert motion_window(0, 1, 1, 0, [(s, delta, 0), (s+shift, 0, 0)]) == (s+shift,)*2
 
 
 def check_contact(i, l, r, A, B, k, s):
@@ -499,6 +542,7 @@ def check_offsets(i):
 
 
 if __name__ == "__main__":
+    check_motion()
     print("left_urad floor_lower ceil_upper leaves (scale 10^10)")
     for i in range(len(GRID)-1):
         lo, hi, leaves = segment(i)

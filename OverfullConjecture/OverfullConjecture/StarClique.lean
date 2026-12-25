@@ -1,5 +1,5 @@
 module
-public import OverfullConjecture.StarRank
+public import OverfullConjecture.StarBaseClique
 
 @[expose] public section
 namespace OverfullConjecture.Quota.Star
@@ -207,15 +207,62 @@ inductive CliquePlan (k n : Nat) : Nat → Nat → Nat → Prop where
       (0 < v → v+1 ≤ w ∧ (v-1)*(2^(k+1)+1) < w*2^(k+1)) →
       CliquePlan k n m b z → CliquePlan k n (m+1) (b+v) (z+w)
 
+private inductive Intervals (pool : List I) (ms : List (List I)) (k n : Nat) :
+    Nat → Nat → Nat → Prop where
+  | nil : Intervals pool ms k n 0 0 0
+  | cons {m b z v w : Nat} (hw : w ≤ n)
+      (child : 0 < v → ∀ (g : Nat → I) (a : I → Bool),
+        (∀ i < w, ∀ j < w, g i = g j → i = j) →
+        (∀ i < w, a (g i) = true) →
+        (∀ i < w, ∀ j < w, i ≠ j → [g i,g j] ∈ ms ∨ [g j,g i] ∈ ms) →
+        Ranked pool ms k a v)
+      (tail : Intervals pool ms k n m b z) :
+      Intervals pool ms k n (m+1) (b+v) (z+w)
+
+private theorem positive {k n m b z : Nat} (p : CliquePlan k n m b z) :
+    Intervals pool ms (k+1) n m b z := by
+  induction p with
+  | nil => exact .nil
+  | @cons m b z v w hw hv _ ih =>
+    refine .cons hw ?_ ih
+    intro pos g a inj inside edges
+    obtain ⟨gap,h⟩ := hv pos
+    rw [← Nat.sub_add_cancel pos]
+    exact indexed g a (by omega) h inj inside edges
+
+private theorem baseIntervals {n m b e : Nat} (p : RowPlan 2 n m b e) :
+    Intervals pool ms 0 n m b (b+e) := by
+  induction p with
+  | nil => exact .nil
+  | @cons m b z v e hv hw _ ih =>
+    rw [show b+v+(z+e) = b+z+(v+e) by omega]
+    refine .cons hw ?_ ih
+    intro _ g a inj inside edges
+    apply Ranked.base_of_pairs a ((List.range (v+e)).map g)
+    · rw [List.Nodup, List.pairwise_map]
+      apply List.pairwise_lt_range.imp_of_mem
+      intro i j hi hj lt eq
+      have := inj i (List.mem_range.mp hi) j (List.mem_range.mp hj) eq
+      omega
+    · intro i hi
+      obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+      exact inside j (List.mem_range.mp hj)
+    · intro i hi j hj ne
+      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hi
+      obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hj
+      exact edges u (List.mem_range.mp hu) t (List.mem_range.mp ht) (fun h => ne (congrArg g h))
+    · simp only [List.length_map, List.length_range]
+      omega
+
 /-- Consecutive rows occupy a prefix of the infinite periodic enumeration.
 A discarded zero row still advances the cursor. -/
 private theorem pack {k n m b z : Nat} (f : Nat → I) (hn : 0 < n)
     (inj : ∀ i < n, ∀ j < n, f i = f j → i = j)
     (edges : ∀ i < n, ∀ j < n, i ≠ j → [f i,f j] ∈ ms ∨ [f j,f i] ∈ ms)
-    (plan : CliquePlan k n m b z) :
+    (plan : Intervals pool ms k n m b z) :
     ∃ (rows : List ((I → Bool) × Nat)) (l j : Nat),
       rows.length ≤ m ∧ (rows.map Prod.snd).sum = b ∧
-      (∀ x ∈ rows, Ranked pool ms (k+1) x.1 x.2) ∧
+      (∀ x ∈ rows, Ranked pool ms k x.1 x.2) ∧
       z = l*n+j ∧ j < n ∧
       ∀ i < n, (rows.filter fun x => x.1 (f i)).length ≤ l + if i < j then 1 else 0 := by
   induction plan with
@@ -247,10 +294,7 @@ private theorem pack {k n m b z : Nat} (f : Nat → I) (hn : 0 < n)
       · exact children x hx
       next ne =>
         rcases List.mem_cons.mp hx with rfl | hr
-        · obtain ⟨gap,h⟩ := hv (by omega)
-          change Ranked pool ms (k+1) a v
-          rw [← Nat.sub_add_cancel (show 1 ≤ v by omega)]
-          apply indexed (fun t => f (turn n j t)) a (by omega) h
+        · apply hv (by omega) (fun t => f (turn n j t)) a
           · intro t ht u hu h
             exact unique t ht u hu (inj _ (lt t ht) _ (lt u hu) h)
           · intro t ht
@@ -277,6 +321,32 @@ private theorem pack {k n m b z : Nat} (f : Nat → I) (hn : 0 < n)
       · rw [ite_eq_right hit] at inc
         unfold carry turn
         split at old <;> split <;> split <;> omega
+
+private theorem realize {k c b z d : Nat} (nd : pool.Nodup)
+    (lo : 2 ≤ pool.length)
+    (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms)
+    (p : Intervals pool ms k pool.length c b z) (hz : z ≤ pool.length*d) :
+    ∃ rows : List ((I → Bool) × Nat), rows.length ≤ c ∧
+      (rows.map Prod.snd).sum = b ∧
+      (∀ x ∈ rows, Ranked pool ms k x.1 x.2) ∧
+      ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ d := by
+  obtain ⟨f,onto,inj,edges⟩ := enumerate nd lo pairs
+  obtain ⟨rows,l,j,len,total,children,eq,_,cap⟩ :=
+    pack (pool := pool) f (by omega) inj edges p
+  refine ⟨rows,len,total,children,?_⟩
+  intro x hx
+  obtain ⟨i,hi,rfl⟩ := onto x hx
+  have load := cap i hi
+  rw [Nat.mul_comm pool.length d] at hz
+  by_cases h : l < d
+  · split at load <;> omega
+  have := Nat.mul_le_mul_right pool.length (show d ≤ l by omega)
+  have le : l ≤ d := by
+    apply Nat.le_of_not_gt
+    intro bad
+    have := Nat.mul_lt_mul_of_pos_right bad (show 0 < pool.length by omega)
+    omega
+  split at load <;> omega
 
 /-- On a robust clique, optimizing a positive-rank family with a row
 budget and a maximum load reduces exactly to integer widths and values. -/
@@ -313,22 +383,24 @@ theorem Ranked.clique_plan_iff (k m d b : Nat) (nd : pool.Nodup)
       · have eq : x.2-1+1 = x.2 := by omega
         exact Ranked.strict (q := x.2-1) rob (by rwa [eq])
   rintro ⟨c,hc,z,hz,p⟩
-  obtain ⟨f,onto,inj,edges⟩ := enumerate nd lo pairs
-  obtain ⟨rows,l,j,len,total,children,eq,_,cap⟩ :=
-    pack (pool := pool) f (by omega) inj edges p
-  refine ⟨rows,by omega,total,children,?_⟩
-  intro x hx
-  obtain ⟨i,hi,rfl⟩ := onto x hx
-  have load := cap i hi
-  rw [Nat.mul_comm pool.length d] at hz
-  by_cases h : l < d
-  · split at load <;> omega
-  have := Nat.mul_le_mul_right pool.length (show d ≤ l by omega)
-  have le : l ≤ d := by
-    apply Nat.le_of_not_gt
-    intro bad
-    have := Nat.mul_lt_mul_of_pos_right bad (show 0 < pool.length by omega)
-    omega
-  split at load <;> omega
+  obtain ⟨rows,len,rest⟩ := realize (pool := pool) nd lo pairs (positive p) hz
+  exact ⟨rows,Nat.le_trans len hc,rest⟩
+
+/-- For rank-zero children the density relaxation is exact, even with both
+a row limit and a per-index load limit. -/
+theorem Ranked.base_plan_iff (m d b : Nat) (nd : pool.Nodup)
+    (lo : 2 ≤ pool.length) (rob : Robust pool ms)
+    (pairs : ∀ i ∈ pool, ∀ j ∈ pool, i ≠ j → [i,j] ∈ ms ∨ [j,i] ∈ ms) :
+    (∃ rows : List ((I → Bool) × Nat), rows.length ≤ m ∧
+      (rows.map Prod.snd).sum = b ∧
+      (∀ x ∈ rows, Ranked pool ms 0 x.1 x.2) ∧
+      ∀ i ∈ pool, (rows.filter fun x => x.1 i).length ≤ d) ↔
+    ∃ c ≤ m, ∃ e, RowPlan 2 pool.length c b e ∧ b+e ≤ pool.length*d := by
+  constructor
+  · rintro ⟨rows,len,rfl,children,cap⟩
+    exact ⟨_,len,Ranked.row_plan rob children cap⟩
+  rintro ⟨c,hc,e,p,hz⟩
+  obtain ⟨rows,len,rest⟩ := realize (pool := pool) nd lo pairs (baseIntervals p) hz
+  exact ⟨rows,Nat.le_trans len hc,rest⟩
 
 end OverfullConjecture.Quota.Star

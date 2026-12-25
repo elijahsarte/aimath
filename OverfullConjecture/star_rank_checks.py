@@ -187,6 +187,38 @@ def spectrum_value(w, r):
     return min(max(0, w-1), (w*r+r)//(r+1))
 
 
+def closed_value(n, r, m, slots):
+    """Exact positive-rank optimum from the slopes of the allowance curve."""
+    peak = spectrum_value(n, r)
+    first = min(peak, 2*r)
+    best = min(m*peak, first*slots//(first+1))
+    if peak <= 2*r:
+        return best
+    q, tail = divmod(peak, r)
+    # The last rising segment starts at allowance q-1 with value q*r.
+    intercept = q*r - tail*(q-1)
+    return min(best, r*(slots+m)//(r+1),
+               (tail*slots + intercept*m)//(tail+1))
+
+
+def check_closed_value():
+    """Compare every slot budget with a DP using the raw strict row test."""
+    cases = 0
+    for r in (1, 2, 3, 4, 8, 16):
+        for n in range(2, 43):
+            rows = [(w, max(v for v in range(w)
+                            if (v-1)*(r+1) < w*r)) for w in range(1, n+1)]
+            best = [0]*(6*n+3)
+            for m in range(7):
+                for s, value in enumerate(best):
+                    assert closed_value(n, r, m, s) == value, (n, r, m, s)
+                    cases += 1
+                if m < 6:
+                    best = [max([old] + [best[s-w]+v for w, v in rows if w <= s])
+                            for s, old in enumerate(best)]
+    print(f"Checked {cases} closed-form clique budgets")
+
+
 def balanced_value(n, r, m, slots):
     """Optimize by equalizing overhead allowances across m rows."""
     peak = spectrum_value(n, r)
@@ -249,6 +281,7 @@ def check_prefixes():
 
 
 def run():
+    check_closed_value()
     check_exact_budgets()
     check_prefixes()
     check_row_budgets()

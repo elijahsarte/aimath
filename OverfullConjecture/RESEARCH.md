@@ -1525,4 +1525,79 @@ check_exact_budgets compared this algorithm with a width knapsack
 for n = 2..40, child ranks 1..4, d = 1..8 and m = 1..9. All 11,232
 cases agreed, with 4,135 strict gaps from the density relaxation.
 check_prefixes tests every five-width sequence for n = 2..7.
-The rank-zero child construction remains outside this Lean theorem.
+For rank-zero children see Ranked.base_plan_iff below.
+
+## Exact allowance test and a closed formula for clique budgets
+
+StarCapacity.lean proves CliquePlan.balanced_iff and
+Ranked.clique_capacity_iff. For a proposed total b <= S and m > 0,
+take z = S-b and divide z = am+c. Feasibility is equivalent to
+b <= C(z). The proof allows unused slots. A row given allowance e
+can attain every v from zero through G(e) at width min(n,v+e).
+For the upper bound use t = G(a+1)-G(a). Lean proves for every e
+
+    G(e) + ta <= G(a) + te.
+
+Summing this bound charges only actual overhead. The e = 0 case
+allows padding to m rows, and nonnegative slope allows using all z
+in the upper bound. Equality on the two adjacent allowances gives
+the matching construction by trimming row values. This removes the
+integer plan existential from the robust clique test.
+
+The following further simplification is on paper and in Python.
+Put P = F(n), L = min(P,2R). The piecewise linear interpolation of
+G on nonnegative reals is the minimum of the lines Lx and P when
+P <= 2R. Otherwise write P = qR+u, 0 <= u < R, and include also
+
+    R(x+1),     ux + qR - u(q-1).
+
+Indeed the first segment ends at 1, the slope R segment runs from
+1 to q-1, and the last segment rises from qR to P on [q-1,q].
+A zero-length middle segment and a horizontal last segment are fine.
+These slopes decrease weakly, so each extended line lies above the
+whole curve and at least one is tight everywhere.
+
+C(z) is m times this interpolation at z/m. Each line tx+h therefore
+imposes precisely (1+t)b <= tS+hm after substituting z = S-b.
+Taking the minimum of the integer quotients gives the optimum with
+at most four bounds, without a search. The first bound ensures b <= S.
+For m = 0 the constant line forces zero directly.
+
+star_rank_checks.check_closed_value compares this formula against a
+width knapsack using the original strict inequality, independently
+of the peak formula. It covers n = 2..42, R in {1,2,3,4,8,16},
+m = 0..6 and every S = 0..6n+2. The extra R values are arithmetic
+tests only. The ranked family equivalence assumes R = 2^(k+1).
+
+## Rank-zero clique rows and simultaneous loads
+
+Ranked.base_iff proves that an available clique of width w in a
+duplicate-free robust pool supports value b exactly when 3b <= 2w.
+The construction in StarBaseClique only needs the pair rows within
+the chosen list. Each triangle charges its three edges at load two,
+then removes its three vertices. An odd remaining unit uses one edge.
+Thus b costs exactly ceil(3b/2) vertices, including b = 0.
+
+Ranked.base_plan_iff in StarClique makes RowPlan 2 exact on a whole
+clique of order n >= 2. With at most m rows and load d, seek c <= m
+and e with RowPlan 2 n c b e and b+e <= nd. Necessity follows from
+Ranked.row_plan. For sufficiency, each row of value v and overhead u
+has 3v <= 2(v+u). The same cyclic placement proof now serves both
+rank regimes. Injectivity on each interval lets the triangle proof
+run locally, and the prefix invariant bounds all loads simultaneously.
+
+An explicit optimizer (Python and paper) sets S = nd, h = floor(n/3),
+T = min(hm, floor(S/3)). Fill T triangles in row order. If n mod 3 = 2
+then every row still fits an edge. Otherwise only m-floor(T/h) rows
+have space, and h is positive. Put one edge in each of the last E rows,
+where E is the smaller of that available count and floor((S-3T)/2).
+When T < hm the remainder has at most two slots and some row has
+room, so 2T+E reaches floor(2S/3). When T = hm and n mod 3 is 0
+or 1 the row bound 2hm is attained. In the remaining case each row
+of width w and value v satisfies 2v <= w+h because its minimum width
+is v+ceil(v/2) and v <= 2h+1. Summing gives the final upper bound
+floor((S+hm)/2), attained unless the row maximum binds first.
+
+star_base_clique_checks.py checks 3,510 schedules against an independent
+width knapsack for n = 2..40, m = 0..9, d = 0..8. In particular
+(n,m,d) = (4,3,2) needs two triangles and a spare edge for value five.

@@ -75,22 +75,32 @@ it. Lowering the floor to b adds (w-b) per rejection. The count comparison
 k <= m on the enlarged prefix preserves the inequality. At zero floor
 this gives the total reward claim. The all-reject plan initializes the
 existence proof, and Plan.feasible plus pack_suffixes packs the chosen
-starts. The theorem compares decision histories under Fits. The passage
-from arbitrary labelled menu assignments to such histories, the explicit
-gap sum identity and the heap implementation remain on paper.
+starts. The theorem compares decision histories under Fits. MenuCertificate.lean formalizes the gap sum for rejected
+reward. At floor b, a prefix ending at reward w adds (w-b) times
+its witnessed shortage. LossBound.sound proves that the accumulated
+sum plus b times the rejection count never exceeds actual loss.
+Plan.tight_bound attains equality using a saturated split whenever
+the count is positive. At floor zero, Plan.optimal_iff_certificate
+therefore certifies even a competing history with different ties.
+Subtracting this loss from total offered reward gives the displayed
+service formula. The conversion of arbitrary labelled allocations to
+histories and the implementation of the sweep remain outside Lean.
 
 ## Independent upper bound
 
-reward_certificate scans the signed events afresh for every prefix,
-returning a maximizing split for each positive deficiency. At any such
-split at least that many requests must fail, so even a nonmaximizing
-witness with the stated shortfall gives a valid reward upper bound.
-The checker recounts each witness directly from the original intervals,
-compares every prefix rank with owner enumeration and checks equality
-of the bound and realized reward. The certificate costs
-O(d(n+d) log(n+d+2)) operations and is separate from the fast allocator.
+reward_certificate maintains signed changes in demand minus depth.
+Compress all starts and interval events through H. A segment tree
+stores each block's total change, maximum nonempty prefix sum and
+earliest maximizing split. For adjacent blocks A and B the maximum
+is the larger of A's maximum and A's total plus B's maximum. Favor
+A on ties. Each new start through H increments one leaf, so each
+priority prefix costs logarithmic time after sorting. Clamp the root
+maximum at zero, using no witness for zero loss. Total time is
+O((n+d) log(n+d+2)) with linear space, independent of integer span.
 
-The coordinate sweep is tested in Python. The Python oracle
+The slow _scan_certificate recomputes all events for each prefix.
+Tests compare every witness and count with that scan, then recount
+positive shortages directly. The Python oracle
 enumerates purchase owners and compares both total reward and every
 prefix count. Applying this result to a graph product still requires
 jointly realizable purchases and additive service rewards.
@@ -99,5 +109,6 @@ After the builds in MenuPacking.md, run in PowerShell
 
     $env:LEAN_PATH = "."
     lean -o MenuDeficit.olean MenuDeficit.lean
-    lean MenuPriority.lean
+    lean -o MenuPriority.olean MenuPriority.lean
+    lean MenuCertificate.lean
     python -B menu_priority_checks.py

@@ -44,7 +44,7 @@ def priority_pack(points, e, t, requests):
     return result
 
 
-def reward_certificate(points, e, t, requests):
+def _scan_certificate(points, e, t, requests):
     """Return the optimum and (prefix size, peak split or None, loss count).
 
     Recompute the dual bound independently of the heap and menu assignment.
@@ -74,6 +74,61 @@ def reward_certificate(points, e, t, requests):
         rows.append((r, witness, peak))
         following = ordered[r][1] if r < len(ordered) else 0
         bound += (value - following) * (r - peak)
+    return bound, rows
+
+
+def reward_certificate(points, e, t, requests):
+    """Compute all prefix witnesses in O((n+d) log(n+d+2)) time."""
+    end = e + t
+    events = Counter()
+    for x, y in points:
+        left, right = e - y, x + t
+        if left <= min(right, end):
+            events[left] -= 1
+            if right < end:
+                events[right + 1] += 1
+    ordered = sorted(requests, key=lambda pair: -pair[1])
+    for start, _ in ordered:
+        if start <= end:
+            events[start] += 0
+
+    # Each node stores (total change, maximum nonempty prefix, first argmax).
+    # Pad on the right with zero changes, which cannot win a tie.
+    coords = sorted(events)
+    size = 1
+    while size < len(coords):
+        size *= 2
+    tree = [(0, 0, None)] * (2 * size)
+    leaf = {x: size + j for j, x in enumerate(coords)}
+
+    def pull(j):
+        a, p, x = tree[2 * j]
+        b, q, y = tree[2 * j + 1]
+        tree[j] = (a + b, p, x) if p >= a + q else (a + b, a + q, y)
+
+    for x, j in leaf.items():
+        tree[j] = (events[x], events[x], x)
+    for j in range(size - 1, 0, -1):
+        pull(j)
+
+    rows = []
+    bound = 0
+    for r, (start, value) in enumerate(ordered, 1):
+        if not isinstance(value, int) or value < 0:
+            raise ValueError("expected nonnegative integer rewards")
+        if start <= end:
+            j = leaf[start]
+            change = tree[j][0] + 1
+            tree[j] = (change, change, start)
+            j //= 2
+            while j:
+                pull(j)
+                j //= 2
+        _, peak, split = tree[1]
+        loss = max(0, peak)
+        rows.append((r, split if loss else None, loss))
+        following = ordered[r][1] if r < len(ordered) else 0
+        bound += (value - following) * (r - loss)
     return bound, rows
 
 
@@ -111,6 +166,7 @@ def check(points, e, t, requests):
             got += requests[j][1]
         assert count == ranks[p]
     bound, rows = reward_certificate(points, e, t, requests)
+    assert (bound, rows) == _scan_certificate(points, e, t, requests)
     assert got == best == bound
     for r, split, loss in rows:
         assert r - loss == ranks[r - 1]

@@ -2562,3 +2562,36 @@ the two neighbors therefore maximize s in O(log(1+m)) time for a
 group of m points, with constant auxiliary space. The exhaustive
 check compares every demand in a bounding box extended by one on
 each axis with direct allocations through and beyond stabilization.
+
+## Independent rates and gaps
+
+Let the two demands at budget k+r be p+ur and l+vr. For one
+coordinate write x for the supply at k, d for its slope and s=x-p
+for its signed slack. The constraint is (u-d)r ≤ s. When d>u this
+gives a lower bound -floor(s/(d-u)), when d<u an upper bound
+floor(s/(u-d)), and otherwise it requires s ≥ 0. Intersect both
+coordinate intervals with the nonnegative integers on each ray
+before taking the union (tracks_iff). Different rays cannot witness
+the two coordinates separately.
+
+For N ≥ 0 take one source vertex and a single width N+3. At k=0
+the demand (1+r,N+5+3r) always passes the sent test. The loss
+options N+5+2r and 4+4r pass exactly at r=0 and r≥N+1 respectively
+(tracks_gap). Thus even strictly subpeak rates permit N consecutive
+failures between successes. Binary search for the first failure
+using only endpoint feasibility can miss this entire gap.
+
+For u,v ≤ D and r ≥ max(cutoff-k,p,l), tracks_tail reduces the
+question to one peak ray meeting just the coordinates of rate D
+at k. Indeed an owner at k+r must be fastest, and each slower
+coordinate has gained at least r units of slack relative to demand.
+In particular two strictly slower rates guarantee eventual success.
+If either rate exceeds D every ray instead has a finite upper bound.
+
+window_checks.py sorts and merges the integer intervals, including
+adjacent ones. For M retained intercepts it takes O(M log(M+1))
+arithmetic operations and O(M) space independent of gap length.
+For exhaustive tests, one plus the largest absolute initial slack
+bounds all changes since nonzero relative speeds are integral.
+The test uses a conservative bound from the largest initial supplies
+and demands, then checks the infinite tail as well as finite endpoints.

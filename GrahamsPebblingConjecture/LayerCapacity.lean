@@ -3049,3 +3049,91 @@ theorem survives_forever (ds : Profiles) (k p l : Nat) :
     refine ⟨a,ha.1,?_,?_,Or.inl e⟩ <;> rw [e] <;> omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Feasibility along a demand path with independent sent and loss rates. -/
+def Tracks (ds : Profiles) (k p l u v r : Nat) : Prop :=
+  Pool false ds (k+r) (p+u*r) (l+v*r)
+
+/-- A faster supply has an entry time, a faster demand an exit time.
+At equal rates the initial comparison decides the whole half-line. -/
+def rateWindow (x d p u r : Nat) : Prop :=
+  if u < d then p-x ≤ (d-u)*r
+  else p ≤ x ∧ (u-d)*r ≤ x-p
+
+theorem rateWindow_iff (x d p u r : Nat) :
+    rateWindow x d p u r ↔ p+u*r ≤ x+d*r := by
+  unfold rateWindow
+  split
+  · have := Nat.mul_le_mul_right r (show u ≤ d by omega)
+    rw [Nat.sub_mul]
+    omega
+  · have := Nat.mul_le_mul_right r (show d ≤ u by omega)
+    rw [Nat.sub_mul]
+    omega
+
+theorem tracks_iff (ds : Profiles) (k p l u v r : Nat) :
+    Tracks ds k p l u v r ↔ ∃ a ∈ rays ds,
+      rateWindow (a.sent+a.step*k) a.step p u r ∧
+      rateWindow (a.loss+a.step*k) a.step l v r := by
+  unfold Tracks
+  rw [rays_iff]
+  simp only [rateWindow_iff, Nat.mul_add, Nat.add_assoc]
+
+/-- Once all owners are fastest, each strictly slower demand coordinate
+is automatic after at most its initial demand many jumps. -/
+theorem tracks_tail (ds : Profiles) (k p l u v r : Nat)
+    (hu : u ≤ (peak ds).step) (hv : v ≤ (peak ds).step)
+    (hc : cutoff ds ≤ k+r) (hp : p ≤ r) (hl : l ≤ r) :
+    Tracks ds k p l u v r ↔ ∃ a ∈ rays ds, a.step = (peak ds).step ∧
+      (u = a.step → p ≤ a.sent+a.step*k) ∧
+      (v = a.step → l ≤ a.loss+a.step*k) := by
+  constructor
+  · intro h
+    obtain ⟨a,ha,h₁,h₂⟩ := (pool_iff_owner ..).mp h
+    rw [Nat.mul_add] at h₁ h₂
+    refine ⟨a,ha.1,(cutoff_iff_owners ds _).mp hc a ha,?_,?_⟩
+    · intro e
+      rw [e] at h₁
+      omega
+    · intro e
+      rw [e] at h₂
+      omega
+  · rintro ⟨a,ha,e,h₁,h₂⟩
+    rw [← e] at hu hv
+    apply (tracks_iff ..).mpr
+    refine ⟨a,ha,?_,?_⟩
+    · unfold rateWindow
+      split
+      · have := Nat.mul_le_mul_right r (show 1 ≤ a.step-u by omega)
+        rw [Nat.one_mul] at this
+        omega
+      · have eq : u = a.step := by omega
+        simp [eq,h₁ eq]
+    · unfold rateWindow
+      split
+      · have := Nat.mul_le_mul_right r (show 1 ≤ a.step-v by omega)
+        rw [Nat.one_mul] at this
+        omega
+      · have eq : v = a.step := by omega
+        simp [eq,h₂ eq]
+
+end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Any prescribed finite gap can occur even with one donor. -/
+theorem tracks_gap (n r : Nat) :
+    Tracks [([n+3],0)] 0 1 (n+5) 1 3 r ↔ r = 0 ∨ n+1 ≤ r := by
+  unfold Tracks
+  rw [rays_iff]
+  change (∃ a ∈ ([(localRay [n+3] 0 0).join ⟨0,0,0⟩,
+    (localRay [n+3] 0 1).join ⟨0,0,0⟩] : List BudgetRay),
+    1+1*r ≤ a.sent+a.step*(0+r) ∧ n+5+3*r ≤ a.loss+a.step*(0+r)) ↔ _
+  simp only [List.mem_cons, List.not_mem_nil, or_false, or_and_right,
+    exists_or, exists_eq_left]
+  simp [BudgetRay.join, localRay, sentAt, paddingAt]
+  <;> omega
+
+end Pebbling.Layer

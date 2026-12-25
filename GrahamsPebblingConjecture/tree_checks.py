@@ -1,4 +1,4 @@
-"""Exact two-phase thresholds on rooted trees with identical chain fibers."""
+"""Exact two-phase thresholds on rooted trees with heterogeneous chain fibers."""
 
 from functools import cache
 from itertools import product
@@ -106,6 +106,42 @@ def unrestricted(parents):
     return best
 
 
+def check_splits():
+    """Full integer convolution oracle, including non-endpoint splits."""
+    cases = 0
+    for parents in [(0, 0, 1, 1, 2, 2), (0, 1, 2, 0, 4), (0, 0, 0, 0)]:
+        children = [[] for _ in range(len(parents) + 1)]
+        for i, p in enumerate(parents, 1):
+            children[p].append(i)
+        types = [((17, 24, 41), 3), ((), 1), ((60,), 4), ((2, 9), 2)]
+        for shift in range(len(types)):
+            fibers = [types[(i + shift) % len(types)] for i in range(len(children))]
+
+            @cache
+            def optimum(i, count, k):
+                if count == 0:
+                    widths, m = fibers[i]
+                    return rooted_number(widths, k + 1, m) - 1
+                c = children[i][count - 1]
+                return max(optimum(i, count - 1, k - j)
+                           + optimum(c, len(children[c]), 2*j + 1)
+                           for j in range(k + 1))
+
+            for q in range(1, 41):
+                threshold, caps = mixed_certificate(fibers, parents, q)
+                assert threshold == optimum(0, len(children[0]), q - 1) + 1
+                outputs = list(caps)
+                for i in reversed(range(1, len(outputs))):
+                    outputs[parents[i - 1]] += outputs[i] // 2
+                assert outputs[0] == q - 1
+                assert threshold == 1 + sum(
+                    rooted_number(ws, x + 1, m) - 1
+                    for (ws, m), x in zip(fibers, caps))
+                cases += 1
+            optimum.cache_clear()
+    print(f"{cases} mixed thresholds and allocations passed full split search")
+
+
 def check():
     switch = [((10, 10), 1), ((), 1)]
     assert mixed_certificate(switch, (0,), 4) == (37, (0, 7))
@@ -150,3 +186,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_splits()

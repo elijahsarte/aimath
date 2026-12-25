@@ -391,6 +391,36 @@ For a root with intermediate widths (10,10) and a child with none,
 both with source width one, B = 21 + 3 = 24. The child gain is 4k
 and the local gain is max(2k, 4k-8, 8k-14). At quota four the caps
 (0,7) give threshold 37. At quota five (4,1) give threshold 43.
-A fixed tallest-child rule would miss this switch. This extension
-is proved here and tested in Python. The Lean tree theorems use
-identical fibers.
+A fixed tallest-child rule would miss this switch. The switch is possible
+because a steep local line may have a low intercept.
+
+## Formal mixed-tree maximum
+
+In Lean, Mixed.T.graft a b attaches the root of b as one additional
+child of the root of a. Mixed.Plan records total mass and output,
+using the extremal local mass at each cap (extra = source width
+minus one). Mixed.maximum proves that cost t k is attained with
+output exactly k and dominates all such plans of output at most k.
+For actual local configurations the local extremal bound permits
+replacement by these maximal masses at fixed outputs.
+
+The proof avoids affine lines. If j units come from the new child,
+monotonicity permits its output to be raised to 2j+1. Write f for
+the old cost and g(j) for the new child's cost at 2j+1. Both are
+discretely convex, since taking every other term adds two successive
+first differences. Moving one unit from right to left changes the sum by
+
+    [f(x+1) - f(x)] - [g(j+1) - g(j)]
+
+at the split (x,j+1). This change increases weakly as x rises and j
+falls. Hence a nonnegative step can be continued to the left endpoint.
+Otherwise undoing the step improves the split and reduces x, giving
+Mixed.endpoint by induction. The maximum of the two endpoint costs
+is again convex, closing the tree induction. Either endpoint can be
+realized by grafting the corresponding sharp plans.
+
+Run python -B tree_checks.py to compare the line algorithm with full
+integer split enumeration for quotas 1 through 40 on three branching
+trees with four rotations of the fiber types. The check recomputes
+both delivered output and mass from the returned caps. The theorem
+concerns the two-phase model only.

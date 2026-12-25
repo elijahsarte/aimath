@@ -936,3 +936,116 @@ theorem sharp (t : Tree) (k : Nat) :
 end Tree
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer.Mixed
+
+def Convex (f : Nat → Nat) : Prop :=
+  ∀ i, 2 * f (i+1) ≤ f i + f (i+2)
+
+private theorem stride {f : Nat → Nat} (h : Convex f) :
+    Convex (fun i => f (2*i+1)) := by
+  intro i
+  have a := h (2*i+1)
+  have b := h (2*i+1+1)
+  have c := h (2*i+1+2)
+  rw [show 2*i+1+1+1 = 2*i+1+2 by omega,
+      show 2*i+1+1+2 = 2*i+1+2+1 by omega] at b
+  change 2 * f (2*(i+1)+1) ≤ f (2*i+1) + f (2*(i+2)+1)
+  rw [show 2*(i+1)+1 = 2*i+1+2 by omega,
+      show 2*(i+2)+1 = 2*i+1+2+2 by omega]
+  omega
+
+-- Once moving one unit to the left pays off, every subsequent move pays off.
+private theorem finishLeft {f g : Nat → Nat} (hf : Convex f) (hg : Convex g)
+    (x j : Nat) (h : f x + g (j+1) ≤ f (x+1) + g j) :
+    f (x+1) + g j ≤ f (x+1+j) + g 0 := by
+  induction j generalizing x with
+  | zero => exact Nat.le_refl _
+  | succ j ih =>
+    have a := hf x
+    have b := hg j
+    rw [show x+2 = x+1+1 by rfl] at a
+    rw [show j+2 = j+1+1 by rfl] at b
+    have c := ih (x+1) (by omega)
+    rw [show x+1+j.succ = x+1+1+j by omega]
+    omega
+
+theorem endpoint {f g : Nat → Nat} (hf : Convex f) (hg : Convex g)
+    (x j : Nat) :
+    f x + g j ≤ max (f (x+j) + g 0) (f 0 + g (x+j)) := by
+  induction x generalizing j with
+  | zero => rw [Nat.zero_add]; exact Nat.le_max_right _ _
+  | succ x ih =>
+    rcases Nat.le_total (f x + g (j+1)) (f (x+1) + g j) with h | h
+    · have := finishLeft hf hg x j h
+      omega
+    · have a := ih (j+1)
+      rw [show x.succ+j = x+(j+1) by omega]
+      omega
+
+inductive T where
+  | single (widths : List Nat) (extra : Nat)
+  | graft (a b : T)
+
+def cost : T → Nat → Nat
+  | .single ws e, k => extremal ws k + e
+  | .graft a b, k => max (cost a k + cost b 1) (cost a 0 + cost b (2*k+1))
+
+theorem convex (t : T) : Convex (cost t) := by
+  induction t with
+  | single ws e =>
+    intro k
+    have := convex_cost ws k
+    simp only [cost]
+    omega
+  | graft a b ia ib =>
+    intro k
+    have u := ia k
+    have v := stride ib k
+    dsimp only at v
+    simp only [cost]
+    omega
+
+theorem mono (t : T) {x y : Nat} (h : x ≤ y) : cost t x ≤ cost t y := by
+  induction t generalizing x y with
+  | single ws e =>
+    have := growth ws h
+    simp only [cost]
+    omega
+  | graft a b ia ib =>
+    have u := ia h
+    have v := ib (x := 2*x+1) (y := 2*y+1) (by omega)
+    simp only [cost]
+    omega
+
+inductive Plan : T → Nat → Nat → Prop where
+  | single (ws e k) : Plan (.single ws e) (extremal ws k + e) k
+  | graft {a b m n x y} : Plan a m x → Plan b n y →
+      Plan (.graft a b) (m+n) (x+y/2)
+
+theorem upper {t m d} (p : Plan t m d) : m ≤ cost t d := by
+  induction p with
+  | single => simp [cost]
+  | @graft a b m n x y _ _ ia ib =>
+    have u := mono b (x := y) (y := 2*(y/2)+1) (by omega)
+    have v := endpoint (convex a) (stride (convex b)) x (y/2)
+    simp only [cost, Nat.mul_zero, Nat.zero_add] at *
+    omega
+
+theorem sharp (t : T) (k : Nat) : Plan t (cost t k) k := by
+  induction t generalizing k with
+  | single ws e => exact .single ws e k
+  | graft a b ia ib =>
+    rw [cost]
+    rcases Nat.le_total (cost a k + cost b 1) (cost a 0 + cost b (2*k+1)) with h | h
+    · rw [Nat.max_eq_right h]
+      have p := Plan.graft (ia 0) (ib (2*k+1))
+      rwa [show 0+(2*k+1)/2 = k by omega] at p
+    · rw [Nat.max_eq_left h]
+      exact .graft (ia k) (ib 1)
+
+theorem maximum (t : T) (k : Nat) :
+    Plan t (cost t k) k ∧ ∀ m d, Plan t m d → d ≤ k → m ≤ cost t k :=
+  ⟨sharp t k, fun _ _ p h => Nat.le_trans (upper p) (mono t h)⟩
+
+end Pebbling.Layer.Mixed

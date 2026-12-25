@@ -595,3 +595,57 @@ theorem condition_inverse (xs ys : List (R × R)) (qs : List R)
 
 end
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+
+variable {R : Type} [CommRing R]
+
+/-- Evaluate the functional on a product of linear factors using one
+forward elimination per root. Only entries 0 through roots.length matter. -/
+def rootValue (m : Nat → R) : List R → R
+  | [] => m 0
+  | a :: rest => rootValue (fun k => a * m k - m (k+1)) rest
+
+theorem rootValue_eq (xs : List (R × R)) (f : R → R) (m : Nat → R)
+    (roots : List R)
+    (agree : ∀ k ≤ roots.length, m k = tower f k xs) :
+    rootValue m roots = moment (tilted f roots) xs := by
+  induction roots generalizing m f with
+  | nil =>
+    rw [rootValue, agree 0 (by omega)]
+    have h : (fun x : R => f x * x^0) = f := by funext x; grind
+    unfold tower
+    rw [h]
+    rfl
+  | cons a rest ih =>
+    rw [rootValue]
+    apply ih (fun x => f x * (a-x))
+    intro k hk
+    simp only [List.length_cons] at agree
+    rw [tilt_step, agree k (by omega), agree (k+1) (by omega)]
+
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- A negative signed value excludes any representation on nodes
+where the signed polynomial (including any density f) is nonnegative. -/
+theorem root_separator (xs : List (R × R)) (f : R → R) (m : Nat → R)
+    (roots : List R) (s : R)
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hs : ∀ z ∈ xs, 0 ≤ s * tilted f roots z.1)
+    (bad : s * rootValue m roots < 0) :
+    ¬ (∀ k ≤ roots.length, m k = tower f k xs) := by
+  intro agree
+  rw [rootValue_eq xs f m roots agree] at bad
+  suffices 0 ≤ s * moment (tilted f roots) xs by grind
+  clear agree bad
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hw hs
+    have h := ih hw.2 hs.2
+    have h' : 0 ≤ w * (s * tilted f roots x) := OrderedRing.mul_nonneg hw.1 hs.1
+    rw [moment]
+    grind
+
+end Goodman.MomentGap

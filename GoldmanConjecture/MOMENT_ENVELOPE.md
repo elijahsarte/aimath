@@ -498,3 +498,38 @@ rows. Its leading minors are nonsingular because each initial segment
 contains complete lower orders at every included pole. Clearing denominators
 gives polynomials of degree below the row count, independent by uniqueness
 of partial fractions, hence a basis on any equally sized node set.
+
+## Minimum-degree infeasibility certificates
+
+For a nonempty list of ordinary moments starting at degree zero,
+`separate_moments(p, data)` returns None for feasible data. Otherwise
+it returns a sign s and roots a encoding P(x) = s product (a-x).
+The independent `check_separator` tests P on every square and evaluates
+the claimed integral by replacing each row m with the shorter row
+a m_k - m_{k+1} for each root in turn. The last scalar times s must
+be negative. Lean's `rootValue_eq` proves the recurrence and
+`root_separator` proves soundness. Take f = 1 for ordinary moments
+or f = 1/D for the lifted moments above when D is positive on the grid.
+
+For example, (1,2,4) passes the continuous variance test with equality.
+On any square grid with p >= 2, (1-x)(4-x) is nonnegative but its
+claimed integral is 4 - 5*2 + 4 = -2. The first two entries alone are
+realized by masses 2/3 and 1/3 at 1 and 4, so degree two is necessary.
+
+To prove completeness, start with mass, using P = 1 if it is negative.
+Given feasible entries through degree d-1, compare entry d to the sharp
+interval from the two facet witnesses. Every intermediate value is
+feasible by convex mixing. For a violation use the corresponding monic
+root product for a lower violation and its negative for an upper one.
+It is nonnegative on the grid and integrates to zero on that witness.
+Since lower entries agree, its claimed integral is exactly the signed
+difference at degree d. For d >= p the first p entries determine a
+unique distribution by Vandermonde inversion. Use the full grid product
+times x^(d-p), choosing either sign as needed. This vanishes everywhere
+on the grid. In every case no smaller degree can separate, since the
+previous prefix has a witness. This completeness argument uses the
+facet result above and remains on paper.
+
+`verify_separation` compares against exact elimination through p = 5,
+checks rejection of reversed signs and tests both directions of a late
+inconsistency after two redundant moments.

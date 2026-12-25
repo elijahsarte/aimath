@@ -162,6 +162,37 @@ def power_witnesses(p, data):
     raise ValueError("infeasible moment data")
 
 
+def check_separator(p, data, certificate):
+    """Check (sign, roots) for sign * product(a-x), independently of the solver."""
+    sign, roots = certificate
+    if p < 1 or sign not in (-1, 1) or len(roots) >= len(data):
+        return False
+    roots = tuple(map(Q, roots))
+    if any(sign*prod(a-j*j for a in roots) < 0 for j in range(1, p+1)):
+        return False
+    row = list(map(Q, data[:len(roots)+1]))
+    for a in roots:
+        row = [a*x-y for x, y in zip(row, row[1:])]
+    return sign*row[0] < 0
+
+
+def separate_moments(p, data):
+    """Return a separator of minimum degree, or None for feasible data."""
+    data = tuple(map(Q, data))
+    if p < 1 or not data:
+        raise ValueError("require a nonempty grid and mass")
+    if data[0] < 0:
+        return 1, ()
+    for d in range(1, len(data)):
+        if d <= p:
+            pair = power_witnesses(p, data[:d])
+        for side, (indices, w) in zip((1, -1), pair):
+            if side*(data[d]-power(w, d)) < 0:
+                roots = tuple(i*i for i in indices) + (0,)*(d-len(indices))
+                return side*(-1)**d, roots
+    return None
+
+
 def adjusted(weights, poles):
     """Multiply masses by the full adjustment polynomial."""
     poles = tuple(poles)
@@ -378,6 +409,34 @@ def basic_witnesses(p, matrix, data):
         if min(w) >= 0:
             vertices.append(w)
     return vertices
+
+
+def verify_separation():
+    count = 0
+    for p in range(1, 6):
+        matrix = [[Q(j**(2*k)) for j in range(1, p+1)] for k in range(p+2)]
+        for d in range(1, p+3):
+            for raw in product((-1, 0, 1, 4), repeat=min(d, p)):
+                data = raw + (1,)*max(0, d-p)
+                vertices = basic_witnesses(p, matrix, data[:p])
+                feasible = any(all(power(w, k) == data[k] for k in range(p, d))
+                               for w in vertices)
+                cert = separate_moments(p, data)
+                assert (cert is None) == feasible
+                if cert:
+                    assert check_separator(p, data, cert)
+                    sign, roots = cert
+                    assert not check_separator(p, data, (-sign, roots))
+                    assert separate_moments(p, data[:len(roots)]) is None if roots else True
+                count += 1
+        w = tuple(Q(j, 7) for j in range(1, p+1))
+        data = tuple(power(w, k) for k in range(p+3))
+        assert separate_moments(p, data) is None
+        for delta in (-1, 1):
+            bad = data[:-1] + (data[-1]+delta,)
+            cert = separate_moments(p, bad)
+            assert len(cert[1]) == p+2 and check_separator(p, bad, cert)
+    print(f"{count} moment feasibility cases checked by elimination")
 
 
 def verify_conditioning():
@@ -648,3 +707,4 @@ if __name__ == "__main__":
     verify_slices()
     verify_prefixes()
     verify_conditioning()
+    verify_separation()

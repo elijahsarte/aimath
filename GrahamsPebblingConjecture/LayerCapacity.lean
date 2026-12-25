@@ -737,3 +737,93 @@ theorem universal_sharp (ws : List Nat) (extra n k : Nat) :
     omega
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Even allowing all edges among neighbors and backward moves, direct
+    collection attains the largest possible root pile. -/
+theorem universal_iff (us : List Nat) (u q : Nat) :
+    (∃ r v, Play [us, [u]] (r ++ [[v]]) ∧ q ≤ v) ↔ q ≤ u + pairs us := by
+  have h := play_threshold [] (by simp) us u q
+  simp only [List.nil_append, required] at h
+  rw [h]
+  omega
+
+theorem universal_play (root : Fiber ws extra) (others : List (Fiber ws extra))
+    (k : Nat)
+    (large : extremal ws 0 + extra + others.length * (extremal ws 1 + extra) +
+      extremal ws (2*k+1) <
+      root.mass + (others.map Fiber.mass).sum + extremal ws 1) :
+    ∃ u us r v, root.delivers u ∧ ParallelPlay others us ∧
+      Play [us, [u]] (r ++ [[v]]) ∧ k < v := by
+  obtain ⟨u,us,p,h,b⟩ := universal_collect root others k large
+  obtain ⟨r,v,m,l⟩ := (universal_iff us u (k+1)).mpr b
+  exact ⟨u,us,r,v,p,h,m,l⟩
+
+theorem universal_obstruction (ws : List Nat) (extra n k : Nat) :
+    ∃ us : List Nat, us.length = n+1 ∧
+      fiberCost ws extra us = n * (extremal ws 1 + extra) +
+        (extremal ws (2*k+1) + extra) ∧
+      ∀ r v, Play [us, [0]] (r ++ [[v]]) → v ≤ k := by
+  obtain ⟨us,l,p,c⟩ := universal_sharp ws extra n k
+  refine ⟨us,l,c,?_⟩
+  intro r v m
+  have := (universal_iff us 0 v).mp ⟨r,v,m,Nat.le_refl _⟩
+  omega
+
+/-- Discrete convexity survives both branches of the layer recurrence. -/
+theorem convex_cost (ws : List Nat) (k : Nat) :
+    2 * extremal ws (k+1) ≤ extremal ws k + extremal ws (k+2) := by
+  induction ws generalizing k with
+  | nil => simp only [extremal]; omega
+  | cons w ws ih =>
+    have := ih k
+    have a := ih (2*k+1)
+    have b := ih (2*k+1+1)
+    rw [show 2*k+1+1+1 = 2*k+1+2 by omega,
+        show 2*k+1+1+2 = 2*k+1+2+1 by omega] at b
+    have c := ih (2*k+1+2)
+    simp only [extremal]
+    rw [show 2*(k+1)+1 = 2*k+1+2 by omega,
+        show 2*(k+2)+1 = 2*k+1+2+2 by omega]
+    omega
+
+/-- Shifting a fixed block of output to a larger starting pile pays
+    at least as much additional mass. -/
+theorem block_gain (ws : List Nat) (a b d : Nat) (h : a ≤ b) :
+    extremal ws (a+d) + extremal ws b ≤
+      extremal ws a + extremal ws (b+d) := by
+  have unit (i j : Nat) (le : i ≤ j) :
+      extremal ws (i+1) + extremal ws j ≤
+        extremal ws i + extremal ws (j+1) := by
+    induction j with
+    | zero => have : i = 0 := by omega
+              rw [this, Nat.add_comm] <;> omega
+    | succ j ih =>
+      by_cases hj : i ≤ j
+      · have := ih hj
+        have cv := convex_cost ws j
+        rw [show j+2 = j+1+1 by omega] at cv
+        omega
+      · have : i = j+1 := by omega
+        rw [this, Nat.add_comm] <;> omega
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [← Nat.add_assoc, ← Nat.add_assoc b d 1]
+    have := unit (a+d) (b+d) (by omega)
+    omega
+
+/-- A deeper branch absorbs a shallower branch's budget.
+    Scales s and t represent powers of two minus one. -/
+theorem branch_merge (ws : List Nat) (s t x y : Nat) (h : s ≤ t) :
+    extremal ws (s + (s+1)*x) + extremal ws (t + (t+1)*y) ≤
+      extremal ws s + extremal ws (t + (t+1)*(x+y)) := by
+  have shift := block_gain ws s (t + (t+1)*y) ((s+1)*x) (by omega)
+  have le : (s+1)*x <= (t+1)*x := Nat.mul_le_mul_right x (Nat.succ_le_succ h)
+  rw [Nat.mul_add]
+  have := growth ws (a := t + (t+1)*y + (s+1)*x)
+    (b := t + ((t+1)*x + (t+1)*y)) (by omega)
+  omega
+
+end Pebbling.Layer

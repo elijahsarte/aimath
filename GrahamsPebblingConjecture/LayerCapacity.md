@@ -292,7 +292,68 @@ For failure u+s ≤ q-1. Equality in the resulting mass bound is
 attained with outputs zero at h, 2q-1 at one neighbor and one at
 each remaining neighbor, using independent sharp chain configurations.
 Lean proves the first-phase witnesses and pair budget in universal_collect
-and the extremizing neighbor vector in universal_sharp. The graph
-potential argument above remains informal. This threshold restricts
-when fibers can exchange pebbles and does not establish a lower
-bound for unrestricted product pebbling.
+and the extremizing neighbor vector in universal_sharp.
+Theorem universal_iff now proves the second-phase criterion in the
+complete neighbor row model. universal_play composes the two phases,
+and universal_obstruction bounds all plays from the sharp output vector.
+The upper bound on delivery also holds after deleting neighbor edges.
+Direct collection uses only edges to the root.
+
+### Arbitrary rooted trees in the second phase
+
+Use the same chain fiber at every vertex. Let h(v) be the greatest
+distance from v to a descendant, r the root, and n the order. Define
+
+    G(h,k) = C(2^h (k+1) - 1) - C(2^h - 1).
+
+The exact two-phase threshold for quota q ≥ 1 is
+
+    1 + n C(0) + Σ_{v ≠ r} G(h(v),1) + G(h(r),q-1).
+
+Here is a proof including the optimization over all output vectors.
+For outputs x define D(v) recursively as x(v) plus the sum of
+floor(D(c)/2) over children c. Postorder collection attains D(r).
+An upward move subtracts two from the child's value and adds one
+at its parent, leaving the parent's value unchanged. A downward move
+adds one at the child and subtracts two at the parent, so the parent
+loses at least one. Monotonicity propagates both bounds to r.
+
+Let F(v,k) maximize total initial mass below and including v subject
+to D(v) ≤ k, taking x to be the maximum independent fiber outputs.
+Equivalently maximize the sum of C(x) over output caps. Each cap
+has a sharp fiber witness and decreasing outputs preserves feasibility.
+We claim F(v,k) = F(v,0) + G(h(v),k). This holds at leaves.
+At an internal vertex assign u units to its own output and j_c
+to each child's pair contribution, with u + Σ j_c ≤ k. For fixed
+budgets the maximum is
+
+    C(u) + Σ F(c,2j_c+1).
+
+Its constant part is F(v,0) = C(0) + Σ [F(c,0) + G(h(c),1)].
+By induction each child's gain over that baseline is G(h(c)+1,j_c),
+by substitution. The local gain is G(0,u). For a ≤ b we have
+
+    G(a,x) + G(b,y) ≤ G(b,x+y).
+
+Indeed C is discretely convex since its recurrence takes pointwise
+maxima of convex sequences with affine index maps. Moving the first
+increment to the end of the second starts it farther right and
+increases its length. Lean proves these steps in convex_cost,
+block_gain and branch_merge with s = 2^a - 1 and t = 2^b - 1.
+Thus merging everything into a tallest child gives the claimed gain,
+attained by giving it all k units. Expanding the constant part proves
+the formula. The tree induction itself is informal.
+
+To realize failure, start the root with budget q-1. Each internal
+vertex of budget k keeps zero, passes budget 2k+1 to one tallest
+child and one to every other child. Leaves keep their budgets.
+For example, the width-five fiber on the tree with parents (0,0,1)
+has heights (2,1,0,0). For quota one the caps are (0,0,1,3),
+giving failing mass 6+6+8+15 = 35 and threshold 36.
+
+Run python -B tree_checks.py for an independent bidirectional move
+search on all parent-before-child trees through four vertices and
+quotas one through three. The script also reconstructs the individual
+fiber configurations. These thresholds apply only to separate phases.
+Exchanges away from the designated fiber roots can change the answer
+for unrestricted product pebbling.

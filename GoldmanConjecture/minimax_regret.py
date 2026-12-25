@@ -160,6 +160,56 @@ def interval_attack_slice(intervals, threshold=None):
     return value, (low, high), tuple(q)
 
 
+def best_attack(intervals, scores):
+    """Maximize scores.q among optimal rivals. Return score, threshold and q."""
+    _, a, width, forced, free, fixed = _attack_face(intervals)
+    s = tuple(map(Q, scores))
+    if len(s) != len(a):
+        raise ValueError("one score per interval required")
+    floor = max(a)
+    free.sort(key=s.__getitem__, reverse=True)
+    c = floor
+    if not fixed:
+        # At a prefix crossing, filled mass and score are affine in c-A.
+        mass = rate = reward = slope = Q(0)
+        best = None
+        for j, i in enumerate(forced + free, 1):
+            if not width[i]:
+                break  # This free coordinate absorbs all spare mass.
+            r = 1/width[i]
+            u = (floor-a[i])*r
+            mass += u
+            rate += r
+            reward += s[i]*u
+            slope += s[i]*r
+            if j < len(forced):
+                continue
+            if mass > 1:
+                break
+            rise = (1-mass)/rate
+            best = max(best or (), (reward+slope*rise, floor+rise))
+        if best is None:
+            raise ArithmeticError("infeasible forced capacities")
+        c = best[1]
+
+    def fill(level):
+        q = [Q(0)]*len(a)
+        for i in forced:
+            q[i] = (level-a[i])/width[i]
+        spare = 1-sum(q)
+        for i in free:
+            q[i] = min(spare, (level-a[i])/width[i]) if width[i] else spare
+            spare -= q[i]
+        if spare:
+            return None
+        return dot(s, q), level, tuple(q)
+
+    result = fill(c)
+    assert result is not None
+    boundary = fill(floor) if c != floor else None
+    return max(result, boundary) if boundary else result
+
+
 def interval_attacks(intervals):
     """Return value, dual threshold range and extreme optimal rival mixtures."""
     value, a, width, forced, free, fixed = _attack_face(intervals)
@@ -337,6 +387,11 @@ def _check_attacks(intervals, z, independent):
         assert dot(b, q)-c == z == value
         levels.append(c)
     assert span == (min(levels), max(levels))
+    scores = tuple((-1)**i*(i+1) for i in range(len(a)))
+    for direction in (scores, tuple(-s for s in scores)):
+        score, level, attack = best_attack(intervals, direction)
+        assert score == dot(direction, attack) == max(dot(direction, v) for v in vertices)
+        assert attack in vertices and level == dot(b, attack)-z
     for c in {span[0], span[1], sum(span)/2}:
         cost, projected, q = interval_attack_slice(intervals, c)
         assert (cost, projected) == (z, span)
@@ -350,6 +405,9 @@ def _check_attacks(intervals, z, independent):
 
 
 def verify_intervals():
+    large = [(0, 6)]*2 + [(1, 3)]*100
+    score, level, _ = best_attack(large, [0, 0]+[1]*50+[-1]*50)
+    assert level == 1+Q(4, 152) and score == 25*(level-1)
     richer = [(a, b) for b in range(4) for a in range(b+1)]
     for case in combinations_with_replacement(richer, 4):
         value, _, centers = interval_centers(case)

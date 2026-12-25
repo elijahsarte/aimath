@@ -2415,4 +2415,36 @@ theorem attack_threshold_iff (l : List I) (a b x lo hi : I → F) (t c : F)
     exact ⟨q,mq,hq,d,(interval_saddle_iff l a b x q t c mx mq hx hq tx d).mpr
       ⟨fun i hi => (ok i hi).2.2.1, fun i hi => (ok i hi).2.2.2⟩⟩
 
+/-- A filled cap gives an affine upper bound on reduced score.
+For a forced cap the reduced score may have either sign. -/
+theorem filled_score (u v r d z : F) (cap : v ≤ u + r*d)
+    (active : 0 ≤ z ∨ v = u + r*d) :
+    z*(v-u) ≤ (z*r)*d := by
+  rcases active with h | h
+  · have := OrderedRing.mul_nonneg h (show 0 ≤ u+r*d-v by grind)
+    grind
+  · rw [h]
+    have eq : z*(u+r*d-u) = (z*r)*d := by grind
+    rw [eq]
+    grind
+
+/-- Sum the local reduced-score bounds. The price cancels by mass
+balance, leaving just the slope times the threshold displacement. -/
+theorem attack_score_bound (l : List I) (q v s slope : I → F) (price d : F)
+    (mass : rowEval q (fun _ => 1) l = rowEval v (fun _ => 1) l)
+    (localBound : ∀ i ∈ l, (s i-price)*(v i-q i) ≤ slope i*d) :
+    rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d := by
+  suffices h : rowEval v s l - rowEval q s l ≤ rowEval slope (fun _ => 1) l*d +
+      price*(rowEval v (fun _ => 1) l - rowEval q (fun _ => 1) l) by
+    rw [mass] at h
+    grind
+  clear mass
+  induction l with
+  | nil => simp only [rowEval]; grind
+  | cons i l ih =>
+    have := localBound i (by simp)
+    specialize ih (by grind)
+    simp only [rowEval]
+    grind
+
 end Goodman.MomentGap

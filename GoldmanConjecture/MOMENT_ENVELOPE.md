@@ -1707,3 +1707,45 @@ center solve, counting rational operations. For two [0,6] and k
 copies of [1,3], k positive, the range is [1+4/(3k+2),3].
 There are 2^k distinct vertices since every free subset gives
 positive filled capacities and a distinct support.
+
+## Optimizing a secondary score over all optimal attacks
+
+Given signed scores s, best_attack maximizes s.q. Negating s also
+gives the minimum. For instance an indicator measures how much attack
+probability a specified group can receive without sacrificing optimality.
+
+At fixed c, fill forced capacities first and then free capacities in
+descending score order. Moving mass from a later free coordinate to
+an earlier unsaturated one preserves feasibility and weakly improves
+the score. A zero-width free coordinate absorbs all remaining mass.
+
+If c is fixed at A this finishes the solve. Otherwise start with the
+nonempty forced set and append free coordinates in score order. For
+each prefix including the forced set, track its mass and score as
+affine functions of c-A, adding intercept (A-a_i)/w_i and slope
+1/w_i for mass and multiplying both by s_i for score. Evaluate the
+score where the mass reaches one. Stop before a zero width or when
+the intercept exceeds one. All later finite crossings lie below A.
+
+These crossings and the feasible floor suffice. Each crossing gives
+a feasible full prefix. Between crossings the identity of the last
+partially filled coordinate stays fixed, so its mass and the total
+score are affine. The upper threshold is the forced crossing and the
+lower one is the full crossing or the floor. This proves completeness
+even with tied scores. Sorting takes O(p log p) comparisons and the
+scan and final reconstruction take O(p) rational operations.
+
+Lean proves a supporting inequality for this argument. Subtract a
+common price from every score. For the marginal coordinate's price
+its reduced score vanishes, and unused lower scores contribute
+nonpositively to any change. For filled coordinates filled_score
+bounds the change by reduced score times (c'-c)/w_i, allowing
+negative reduced scores on forced coordinates. attack_score_bound
+sums these inequalities and cancels the price. In particular a zero
+total slope certifies global optimality. The scan proof is on paper.
+
+Run python -B minimax_regret.py for signed comparisons in both
+directions against the enumerated vertices. With two [0,6] and
+100 copies of [1,3], score the first two zero and the next two
+groups of fifty +1 and -1. The maximizing threshold is 39/38
+and the score is 25/38, checked without listing the 2^100 vertices.

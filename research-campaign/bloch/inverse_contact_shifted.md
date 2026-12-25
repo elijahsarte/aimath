@@ -28,8 +28,8 @@ arithmetic as in inverse_contact_coupled.py.
 Run python3 -B inverse_contact_shifted.py for reconstruction.
 The exact eastern component on the previously validated input
 recomputed eight prices, transferred and joint prices and the
-partition at .45275246. This uses 46 ordinary, 24 midpoint, 31 earlier
-integrated, three second-arc and 498 coupled leaves. At .4527525
-a box survives near (.3899673,.9918606). The global .45275246
+partition at .45275247. This uses 46 ordinary, 23 midpoint, 34 earlier
+integrated, three second-arc and 732 coupled leaves. At .4527525
+a box survives near (.3899673,.9918606). The global .45275247
 comparison retains the assumptions and earlier western,
 interior, shifted and Hermite tests. No Lean promotion.

@@ -74,9 +74,9 @@ theorem sharp (C w b J : Int) (hc : 2 ≤ C) (hw : 2*C ≤ w) (hb : 2*C ≤ b) :
   constructor
   · intro h
     have full := (h w b (2*C) (2*C) (by omega) (by omega) (by omega)
-      hw hb le_rfl le_rfl le_rfl le_rfl).2.1
+      hw hb (Int.le_refl _) (Int.le_refl _) (Int.le_refl _) (Int.le_refl _)).2.1
     have mixed := (h C b (max 0 (3*C-w)) (2*C) (by omega) (by omega)
-      (by omega) (by omega) hb (by omega) le_rfl (by omega) le_rfl).2.2
+      (by omega) (by omega) hb (by omega) (Int.le_refl _) (by omega) (Int.le_refl _)).2.2
     unfold budget
     grind
   · intro h a d x y _

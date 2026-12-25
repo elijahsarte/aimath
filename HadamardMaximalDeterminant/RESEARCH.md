@@ -1953,7 +1953,69 @@ product update, reversal invariance, the closure identity under the
 two-probe invariant and the peak score arithmetic. Matrix derivations
 and the exhaustive enumeration remain outside Lean.
 
+## Thin spiders with arbitrary substitutions
+
+The same positive-score envelope through order 23 survives adding thin
+spiders to the preceding recursive class. A template has k body vertices
+forming a clique, each with one private foot. Substitute a nonempty child
+at every vertex. The cases k = 1,2 are a join and P4. For k >= 3 every
+position has a neighbour, so the exterior replacement argument above
+reduces all children to lower-chain vertices by induction on order.
+
+Let u indicate all vertices and v all body children. Subtract vv' from
+B = 6I + A to obtain a block diagonal matrix M indexed by legs. Record
+the coefficients
+
+    det(M + x uu' + y vv') = d + xe + yr + xyw,
+    t = u' adj(M) v.
+
+Restoring the body gives determinant d+r and numerator e+w. For one
+body (a,b) and foot (c,f), the update to their direct sum on the two
+child indicators has coefficient matrix [[-1,1],[1,0]]. Adding x to
+every entry and y to the top left, then taking the two-dimensional
+determinant lemma gives
+
+    (d,e,r,t,w) = (ac-bf-bc, bc+af-3bf, bc, b(c-f), bf).
+
+Here t follows by differentiating in the direction uv'+vu' and halving.
+For two disjoint shifted blocks p,q the determinants multiply. Each
+of e,r,t follows the product rule since the inverse pairings add.
+Using dw = er-t^2 from the two-probe determinant lemma gives
+
+    w = w_p d_q + d_p w_q + e_p r_q + r_p e_q - 2 t_p t_q.
+
+These polynomial identities extend to singular blocks by perturbing
+both diagonals by epsilon I. This matters even at order 11. Independent
+sets of sizes four and three as one body and foot give d = 0, yet with
+two singleton legs the restored pair is (156950784,177246144).
+
+Test positive definiteness after each whole leg. With previous restored
+determinant D and body numerator r, eliminating the previous graph and
+the new foot leaves the new body minus (r/D + f/c)J. Its positivity
+is equivalent to D(ac-bf)-rbc > 0, precisely the new restored determinant.
+Failed prefixes remain principal submatrices of every extension.
+
+The scan orders legs by size and then by child indices, allowing repeats.
+There are sum_i i(m-i) = binom(m+1,3) leg types of size m since each
+order i has i chain vertices through this range. Independent coefficient
+counts from the multiset generating function in tests/spiders.py agree
+for every order and leg count, including extensions of failed prefixes.
+Of 29498677 multisets, 6526323 fail positivity. Every survivor passes
+the exact chain inequalities. Full and bordered determinants independently
+check a maximizer for each order and leg count. At order 23 the best
+score for k >= 3 is **418569410400390625**, attained with singleton
+bodies and clique feet of sizes 3,3,4,4,4. The recursive maximum thus
+remains 505570220947265625.
+
+Spider.lean proves the arithmetic invariant, invariance under permutations,
+the Schur determinant identity, the obstruction from two singular blocks
+and the example and peak evaluations. The matrix interpretation and
+exhaustive upper bound remain outside Lean.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/Spider.lean
+    python -B tests/spiders.py
 
     python -B tests/rings.py  # x86-64 Clang or GCC with __int128
 

@@ -1380,4 +1380,40 @@ back from p decreases the curvature denominator. Python checks
 feasibility, the residual identity and the combined gain estimate
 exactly. The Lean lemmas prove the budget and slope contraction
 separately. vertexCorrectionInside proves feasibility given the
-local bound z ≤ 3d². The final combination remains on paper. At b = 64 the denominator exceeds 2^2322.
+local bound z ≤ 3d².
+
+### Keeping the curvature gained during clipping
+
+Write d = p−t. The step bound actually gives k ≥ 6Dh+3d ≥
+(6D+3)d. Together with z ≤ 3d² this yields
+
+    3(4D+2)² z ≤ 4k²,
+    3 M z ≤ K,    M = (4D+2)²−1 = (4P−3)(4P−1).
+
+This replaces 12D² above. The argument uses no division by d or z.
+Lean proves this sharpening in vertexSharpBudget. Given the Newton
+estimate 4Dz ≤ r, vertexCombinedSlope uses the residual identity
+and vertexContraction to prove 0 ≤ w and A w ≤ r for A = 4D M².
+
+For the height comparison let G = F(v+t)−F(v). Since P r ≤ e,
+multiplying P r ≤ e and (P−1)r ≤ e−r gives
+
+    P(P−1)r² ≤ e(e−r) ≤ 4(v+2t)G.
+
+With H covering F(v) and F(v+q), vertexNewtonCap bounds
+4(v+2q)(F(x)−H) by w² for all x ≥ 0. Using q ≥ t and G ≥ 0,
+vertexTransfer and vertexCorrectedRelative give
+
+    P(P−1)A² (F(x)−H) ≤ G.
+
+For the computed interval, take H equal to the best feasible height.
+The same comparison applies to the explicit allowance w²/(4(v+2q))
+by vertexTransfer with equality in its cap hypothesis. Restoring scale,
+
+    16 P (P−1)³ ((4P−3)(4P−1))⁴ (upper−lower) ≤ lower−F(v).
+
+The denominator lies between 2^2323 and 2^2324 at b = 64. Its ratio
+to the earlier denominator tends to 256/81. The Lean results are
+conditional on the local inequalities, including the Newton slope
+estimate and feasibility. Python checks their instantiation with
+exact rationals, including the normalized slope at the corrected point.

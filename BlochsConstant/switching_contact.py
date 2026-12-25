@@ -145,10 +145,13 @@ def _sample_peak(l, r, rate, depth):
             assert 16*precision*(precision-1)**3*error <= gain
             # vertexBudget and vertexContraction at the clipped sample.
             D = precision-1
-            M = 12*D**2
+            M = (4*D+2)**2-1
             k = v+3*refined
             K = 4*k*k-3*defect
-            assert 6*D*delta <= k and 3*M*defect <= 3*k*k <= K
+            travel = refined-offset
+            assert 0 <= defect <= 3*travel**2
+            assert (6*D+3)*travel <= k and 3*M*defect <= K
+            assert 4*D*defect <= rnorm
             q = refined-2*k*defect/K
             assert offset <= q <= refined
             corrected = probe+h*q
@@ -386,7 +389,8 @@ if __name__ == "__main__":
                     l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
                 j = sign*move
                 assert v < j < 1 and lo == j*(E-(j-v)**2)
-                assert (hi-lo)*16*12**4*2**192*(2**192-1)**11 <= lo-v*E
+                D = 2**192-1
+                assert (hi-lo)*16*2**192*D**3*((4*D+2)**2-1)**4 <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
 

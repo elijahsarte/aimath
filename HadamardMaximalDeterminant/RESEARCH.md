@@ -1461,7 +1461,43 @@ score could still be a square. Exhaustive comparison reproduces the
 same ordered list of 21,062 above-record descriptions and maximum
 502166381835937500. These are determinant candidates only.
 
+## Positive forest maxima reduce to clique partitions through order 23
+
+For each size n and exact flower count k retain the lower convex chain
+of pairs (a,b) from forest.py. For k = 0 use all clique partitions.
+Otherwise choose a flower size m, combine its chain with the state
+(n-m,k-1), pool all m and take the lower chain again. Ordered choices
+repeat some forests harmlessly. The disjoint product with (d,e) sends
+(a,b) to (ad,bd+ae), so maximizing S a - C b after this product uses
+coefficients (Sd-Ce,Cd) before it. The second stays nonnegative and
+the first may have either sign. Thus both factors can be compressed
+successively. ForestEnvelope.lean proves the score identities, coverage
+under products, pooling and successive reductions.
+
+Pooling all counts gives a stronger finite result. For every n from
+1 through 23, tests/forest_envelope.py checks that every pooled vertex
+outside the clique chain satisfies
+
+    0 < a < x,    xb >= ay,    (x,y) = 5^(n-1) (5+n,n).
+
+Here (x,y) is the single clique. For C >= 0 we have
+x(Sa-Cb) <= a(Sx-Cy), so any positive score at such a vertex loses
+strictly to the clique (positiveScore in Lean). Hence whenever the
+unrestricted forest maximum is positive, a balanced clique partition
+attains it. This applies also after fixing an external disjoint core.
+It does not preserve square scores or impose a minimum flower count.
+
+At n = 23 the pooled chain has 34 vertices. The chains for k = 0
+through 7 have respectively 23, 31, 26, 25, 21, 16, 10 and 4 vertices.
+The independent unordered scan checks every vertex occurs and every
+description lies on or above its chain by integer interpolation.
+The maximum of 4a-b is 505570220947265625 overall and 497969648437500000
+for at least two flowers. The enumeration and hull checks are outside Lean.
+
 ## Local checks
+
+    lean -j1 -DwarningAsError=true Hadamard/Bounds/ForestEnvelope.lean
+    python -B tests/forest_envelope.py
 
     lean -j1 -DwarningAsError=true Hadamard/Bounds/PendantExchange.lean
     python -B tests/pendant_exchange.py

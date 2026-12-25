@@ -296,4 +296,124 @@ theorem all_powers (xs ys : List (R × R)) (roots : List R) (f : R → R)
     rw [tower_step xs f a, tower_step ys f a, matchMom n (by omega)] at h
     grind
 
+/-- Successive adjustments, retaining the original nodes and weights. -/
+def tilted (f : R → R) (poles : List R) (x : R) :=
+  poles.foldl (fun v N => v * (N-x)) (f x)
+
+def orientation (poles : List R) : R :=
+  poles.foldr (fun _ s => -s) 1
+
+section
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+theorem tilt_step (xs : List (R × R)) (f : R → R) (N : R) (n : Nat) :
+    tower (fun x => f x * (N-x)) n xs = N*tower f n xs - tower f (n+1) xs := by
+  unfold tower
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, Lean.Grind.Semiring.pow_succ]
+    grind
+
+/-- A chain of m adjustments consumes m matching conditions. At the
+first unmatched degree only the leading coefficient survives. -/
+theorem tilt_difference (xs ys : List (R × R)) (poles : List R) (f : R → R) (n : Nat)
+    (agree : ∀ k < poles.length, tower f (n+k) xs = tower f (n+k) ys) :
+    tower (tilted f poles) n xs - tower (tilted f poles) n ys =
+      orientation poles * (tower f (n+poles.length) xs - tower f (n+poles.length) ys) := by
+  induction poles generalizing f with
+  | nil => simp [orientation, Lean.Grind.Semiring.one_mul]; rfl
+  | cons N ps ih =>
+    simp only [List.length_cons] at agree
+    let g := fun x => f x * (N-x)
+    have h := ih g (by
+      intro k hk
+      unfold g
+      rw [tilt_step, tilt_step, agree k (by omega), Nat.add_assoc,
+        agree (k+1) (by omega)])
+    change tower (tilted g ps) n xs - tower (tilted g ps) n ys = _
+    rw [h]
+    unfold g
+    rw [tilt_step, tilt_step, agree ps.length (by omega), Nat.add_assoc]
+    simp only [orientation, List.foldr_cons, List.length_cons]
+    grind
+
+/-- The determinant width is the common adjusted mass times the
+first unmatched moment difference, with alternating orientation. -/
+theorem determinant_transport (xs ys : List (R × R)) (poles : List R) (f : R → R)
+    (agree : ∀ k < poles.length + 2, tower f k xs = tower f k ys) :
+    let t := tilted f poles
+    tower t 0 xs * tower t 2 xs - tower t 1 xs * tower t 1 xs -
+      (tower t 0 ys * tower t 2 ys - tower t 1 ys * tower t 1 ys) =
+    tower t 0 xs * (orientation poles *
+      (tower f (2+poles.length) xs - tower f (2+poles.length) ys)) := by
+  dsimp only
+  have diff (n : Nat) (hn : n ≤ 2) :=
+    tilt_difference xs ys poles f n (by intro k hk; exact agree _ (by omega))
+  have same (n : Nat) (hn : n < 2) :
+      tower (tilted f poles) n xs = tower (tilted f poles) n ys := by
+    have h := diff n (by omega)
+    rw [agree (n+poles.length) (by omega)] at h
+    grind
+  rw [← same 0 (by decide), ← same 1 (by decide), ← diff 2 (by decide)]
+  grind
+
+end
+
+section
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+private theorem inverse_step (xs : List (R × R)) (f g : R → R) (N H : R)
+    (inv : ∀ z ∈ xs, (H-z.1)*g z.1 = 1) :
+    moment (fun x => f x * (N-x) * g x) xs =
+      moment f xs + (N-H)*moment (fun x => f x * g x) xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at inv
+    have eq : (N-x)*g x = 1+(N-H)*g x := by have := inv.1; grind
+    simp only [moment, ih inv.2]
+    rw [Lean.Grind.Semiring.mul_assoc (f x), eq]
+    grind
+
+/-- Transport an exterior reciprocal sum across any matched chain.
+Taking the poles to be facet roots also certifies the original
+reciprocal comparison by the sign of the tilted residual. -/
+theorem inverse_transport (xs ys : List (R × R)) (ps : List R) (f g : R → R) (H : R)
+    (ix : ∀ z ∈ xs, (H-z.1)*g z.1 = 1)
+    (iy : ∀ z ∈ ys, (H-z.1)*g z.1 = 1)
+    (agree : ∀ k < ps.length, tower f k xs = tower f k ys) :
+    moment (fun x => tilted f ps x * g x) xs -
+      moment (fun x => tilted f ps x * g x) ys =
+    tilted (fun _ => 1) ps H *
+      (moment (fun x => f x * g x) xs - moment (fun x => f x * g x) ys) := by
+  induction ps generalizing f with
+  | nil => simp [tilted, Lean.Grind.Semiring.one_mul]
+  | cons N ps ih =>
+    simp only [List.length_cons] at agree
+    have base := agree 0 (by omega)
+    simp only [tower, Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.mul_one] at base
+    have step := ih (fun x => f x * (N-x)) (by
+      intro k hk
+      rw [tilt_step, tilt_step, agree k (by omega), agree (k+1) (by omega)])
+    have factor : tilted (fun _ => (1 : R)) (N :: ps) H =
+        (N-H)*tilted (fun _ => 1) ps H := by
+      suffices ∀ (l : List R) (v : R),
+          l.foldl (fun u a => u * (a-H)) (v*(N-H)) =
+          (N-H)*l.foldl (fun u a => u * (a-H)) v from this ps 1
+      intro l
+      induction l with
+      | nil => intro v; simp; grind
+      | cons a l h =>
+        intro v
+        simp only [List.foldl_cons]
+        rw [show v*(N-H)*(a-H) = v*(a-H)*(N-H) by grind, h]
+    rw [inverse_step xs f g N H ix, inverse_step ys f g N H iy, base] at step
+    rw [factor]
+    simp only [tilted, List.foldl_cons] at step ⊢
+    grind
+
+end
 end Goodman.MomentGap

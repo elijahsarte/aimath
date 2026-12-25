@@ -2,7 +2,7 @@
 
 from fractions import Fraction as Q
 from itertools import combinations, product
-from math import isqrt
+from math import isqrt, prod
 
 
 def moments(weights):
@@ -162,6 +162,70 @@ def power_witnesses(p, data):
     raise ValueError("infeasible moment data")
 
 
+def adjusted(weights, poles):
+    """Multiply masses by the full adjustment polynomial."""
+    poles = tuple(poles)
+    return tuple(w*prod(n-j*j for n in poles)
+                 for j, w in enumerate(weights, 1))
+
+
+def chain_envelopes(p, data, poles, next_pole):
+    """Sharp next ratio gap and tilted reciprocal at next_pole.
+
+    Require exactly two more moments than adjustments. Both intervals
+    retain attaining weights in the original coordinates.
+    """
+    poles = tuple(map(Q, poles))
+    next_pole = Q(next_pole)
+    data = tuple(map(Q, data))
+    if len(data) != len(poles)+2 or data[0] <= 0:
+        raise ValueError("require positive mass and two extra moments")
+    if min((*poles, next_pole)) <= p*p:
+        raise ValueError("all poles must exceed the grid maximum")
+    pair = power_witnesses(p, data)
+    # Evaluate the weight polynomial on the prescribed moments.
+    row = data
+    for n in poles:
+        row = tuple(n*a-b for a, b in zip(row, row[1:]))
+    a, b = row
+    denominator = a*(next_pole*a-b)
+    gaps, sums = [], []
+    for _, w in pair:
+        v = adjusted(w, poles)
+        gaps.append(((a*power(v, 2)-b*b)/denominator, w))
+        sums.append((resolvent(v, next_pole), w))
+    if len(poles) % 2:
+        gaps.reverse()
+    if prod(n-next_pole for n in poles) < 0:
+        sums.reverse()
+    return tuple(gaps), tuple(sums)
+
+
+def verify_chain(w, data, pair):
+    p = len(w)
+    d = len(data)
+    h = Q(2*p*p+5, 2)
+    poles = tuple(p*p+1+i % 4 for i in range(d-2))
+    gaps, sums = chain_envelopes(p, data, poles, h)
+    left, right = (v for _, v in pair)
+    a, b, _ = moments(adjusted(w, poles))
+    assert (gaps[1][0]-gaps[0][0])*(h*a-b) == power(right, d)-power(left, d)
+    scale = prod(n-h for n in poles)
+    assert sums[1][0]-sums[0][0] == abs(scale)*(resolvent(right, h)-resolvent(left, h))
+    for v in (w, left, right):
+        t = adjusted(v, poles)
+        assert moments(t)[:2] == (a, b)
+        u, s, _ = moments(adjusted(t, (h,)))
+        for interval, value in ((gaps, b/a-s/u), (sums, resolvent(t, h))):
+            assert interval[0][0] <= value <= interval[1][0]
+            for bound, witness in interval:
+                assert (value == bound) == (v == witness)
+    if poles:
+        cancelled = (h, *poles[1:])
+        _, flat = chain_envelopes(p, data, cancelled, h)
+        assert flat[0][0] == flat[1][0] == sum(adjusted(w, poles[1:]))
+
+
 def verify_powers():
     count = 0
     for p in range(1, 8):
@@ -170,6 +234,8 @@ def verify_powers():
             data = tuple(power(w, k) for k in range(p+1))
             for d in range(1, p+1):
                 pair = power_witnesses(p, data[:d])
+                if d >= 2 and data[0]:
+                    verify_chain(w, data[:d], pair)
                 if d in (3, 4):
                     solver = cubic_envelope if d == 3 else quartic_envelope
                     assert tuple(v for _, v in pair) == tuple(

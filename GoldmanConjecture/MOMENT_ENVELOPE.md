@@ -258,3 +258,53 @@ Running python moment_envelope.py also sweeps all binary vectors
 weighted by j/3 for p through seven and every d <= p. It compares
 orders three and four with the specialized solvers and checks the
 error formula and equality criterion through degree d+6.
+
+## Sharp ratio gaps after an arbitrary chain
+
+Let W(x) be the product of m factors N_i-x with N_i > p², allowing
+repetitions. Fix d = m+2 moments starting at degree zero and assume
+positive mass. Write A,B,C for the first three moments after weighting
+by W. A and B are fixed since their integrands have degree below d.
+For any two feasible distributions let Δ denote their difference
+in the indicated quantity. The leading term of x²W gives
+
+    ΔC = (-1)^m ΔF_d
+    Δ(AC-B²) = A (-1)^m ΔF_d.
+
+For a further H > p² the drop in mean is
+
+    G = B/A - (HB-C)/(HA-B) = (AC-B²)/(A(HA-B)).
+
+Both denominators are positive by pointwise positivity. Thus the exact
+width of G is the width of F_d divided by HA-B. The minimizing witness
+for F_d minimizes G for even m and maximizes it for odd m. This holds
+simultaneously for every choice of exterior adjustments of that length.
+Lean proves the difference identities in tilt_difference and
+determinant_transport over commutative rings, without positivity or
+division. The ratio conclusion uses the positivity argument above.
+
+For the same two distributions and Z(H) as before,
+
+    Δ sum w_j W(x_j)/(H-x_j) = W(H) ΔZ(H).
+
+Indeed (N-x)/(H-x) = 1 + (N-H)/(H-x). Each step eliminates a
+matched mass and leaves one fewer matching condition. This needs
+only m matching moments and is formalized in inverse_transport.
+Taking the adjustments to be the d facet roots instead (the identity
+does not require exterior adjustments) cancels the common factor
+(-1)^d on both sides and yields
+
+    Q(H) (Z_w(H)-Z_v(H)) = sum w_j Q(x_j)/(H-x_j)
+
+for the corresponding root witness v. Hence Z has the same unique
+extremizers as F_d. For the adjusted sum they switch roles whenever
+H crosses a pole of odd multiplicity. At any pole the sum is fixed.
+For fixed W,H the joint range of G and the adjusted sum lies in the
+rectangle given by their individual intervals and contains the entire
+diagonal joining the two witness values, by linearity on mixtures.
+
+Run `python moment_envelope.py` to check chain_envelopes on the
+positive-mass binary sweep with d >= 2. The tests compare the direct
+difference of means and reciprocal sums with both witnesses, check
+the two width formulas, and replace one adjustment by H to force
+cancellation whenever m > 0.

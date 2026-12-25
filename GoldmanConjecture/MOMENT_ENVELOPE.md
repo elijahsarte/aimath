@@ -2731,3 +2731,34 @@ solver. This checks the entire interpolant under convexity. The chord
 minus the true value is concave and nonnegative between matching
 endpoints. If positive anywhere inside, interpolation with the
 opposite endpoint makes it positive at the midpoint too.
+
+## A nested optimal policy for every band length
+
+`attack_quota_band_policy` augments each vertex with the leftmost
+optimal start L(V(d)). For the three cuts above the starts are
+9/182, 0, 0, 0, 0. Interpolate triples between consecutive vertices.
+The first band expands both ways until its left endpoint reaches 0.
+
+To see why no extra placement knots are needed, consider a rising
+edge V(d) = a + b d. Its defining wall pair gives
+
+    x + p V = A,    x + d - q V = C,    p,q >= 0, p+q > 0.
+
+Indeed the width bound is tight, so every feasible start must
+attain both walls, even at a switch. Any competing start at the
+same length and budget W must satisfy the first relation with >=
+and the second with <=. Subtracting gives W >= V, with a unique
+start at equality (Lean band_pair_unique). Increasing d by D moves
+the left endpoint by -p D/(p+q) and the right by q D/(p+q)
+(band_pair_nested). On a constant edge the leftmost start is fixed.
+Thus the bands nest across the whole curve. A second traversal of
+the lower hull in increasing budget order recovers these starts
+within the original time and space bounds.
+
+`check_band_policy` assumes the adaptive window knots and checks
+the rest directly in O(P) operations per vertex. Feasibility and
+shared equalities interpolate by band_row_segment. A common tight
+constant row proves a flat edge. Otherwise the checker requires
+a common tight row on each side, allowing a domain wall. Both
+domain walls cannot persist together over distinct lengths.
+This rejects even feasible chords that skip a genuine corner.

@@ -495,7 +495,19 @@ def attack_quota_band_frontier(intervals, scores, labels, start, end):
     return _band_frontier(_quota_cuts(intervals, scores, labels, start, end))
 
 
+def attack_quota_band_policy(intervals, scores, labels, start, end):
+    """Nested optimal bands as (length, loss, left endpoint) vertices.
+
+    Linearly interpolate consecutive triples to implement any length.
+    """
+    return _band_policy(_quota_cuts(intervals, scores, labels, start, end))
+
+
 def _band_frontier(cuts):
+    return tuple((d, v) for d, v, _ in _band_policy(cuts))
+
+
+def _band_policy(cuts):
     cuts = tuple((Q(a), Q(b)) for a, b in cuts)
     lows = {(Q(0), Q(0))}
     highs = {(Q(1), Q(0))}
@@ -522,7 +534,55 @@ def _band_frontier(cuts):
     vertices = [(Q(0), max(a for a, _ in bounds))]
     vertices.extend((d, a+b*d) for d, a, b in hull[1:] if 0 < d < 1)
     vertices.append((Q(1), max(a+b for a, b in bounds)))
-    return tuple(vertices)
+    # Loss is nondecreasing, so recover all leftmost starts in one pass.
+    lower = _upper_hull(lows)
+    policy = []
+    i = 0
+    for d, v in vertices:
+        while i+1 < len(lower) and lower[i+1][0] <= v:
+            i += 1
+        _, a, b = lower[i]
+        policy.append((d, v, a+b*v))
+    return tuple(policy)
+
+
+def check_band_policy(cuts, policy):
+    """Certify nested optimality directly from knot rows, without inversion."""
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    policy = tuple((Q(d), Q(v), Q(x)) for d, v, x in policy)
+    if not cuts or not policy or policy[0][0] != 0 or policy[-1][0] != 1:
+        return False
+    knots = _window_frontier(cuts)
+    previous = None
+    for d, v, x in policy:
+        if v < 0 or x < 0 or x+d > 1:
+            return False
+        tight = {-1: set(), 0: set(), 1: set()}
+        if x == 0:
+            tight[1].add(None)
+        if x+d == 1:
+            tight[-1].add(None)
+        if v == 0:
+            tight[0].add(None)
+        for h, margin in knots:
+            for a, b in cuts:
+                endpoint = (1-h)*x if b >= 0 else (1-h)*(x+d)+h
+                slack = v+a+b*endpoint-margin
+                if slack < 0:
+                    return False
+                if not slack:
+                    sign = 0 if h == 1 or not b else (1 if b > 0 else -1)
+                    tight[sign].add((h, a, b))
+        if previous is not None:
+            e, y, active = previous
+            if not (e < d and x <= y and y+e <= x+d):
+                return False
+            # Shared tight rows remain tight throughout the segment.
+            if not (tight[0] & active[0] or
+                    (tight[1] & active[1] and tight[-1] & active[-1])):
+                return False
+        previous = d, x, tight
+    return True
 
 
 def _anchor_loss(cuts, length=0):
@@ -1234,12 +1294,19 @@ def _verify_band_frontier():
     assert _band_frontier(cuts) == (
         (0, Q(18, 91)), (Q(9, 56), Q(9, 14)), (Q(5, 14), Q(10, 7)),
         (Q(2, 3), Q(125, 42)), (1, Q(79, 14)))
+    policy = _band_policy(cuts)
+    # Deleting a genuine corner leaves feasible but suboptimal chords.
+    for i in range(1, len(policy)-1):
+        assert not check_band_policy(cuts, policy[:i]+policy[i+1:])
+    assert not check_band_policy(cuts, [(0, 0, 0), (1, 0, 0)])
     for rows in (cuts, [(2, 0)], [(0, 1)], [(0, 1), (1, -1)]):
         _check_anchor_budget(rows, _window_frontier(rows), *_anchor_loss(rows)[:2])
 
 
 def _check_anchor_budget(cuts, knots, loss, span):
     assert _anchor_budget(cuts, loss) == span
+    policy = _band_policy(cuts)
+    assert check_band_policy(cuts, policy)
     curve = _band_frontier(cuts)
     assert curve[0] == (0, loss) and curve[-1][0] == 1
     previous = -1

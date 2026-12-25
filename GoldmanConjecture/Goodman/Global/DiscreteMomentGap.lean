@@ -3754,3 +3754,54 @@ theorem band_inverse_row (c m a b d B : F) (hm : 0 < m)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Interpolate a feasible endpoint constraint, preserving tightness
+when the same row supports both vertices. Use the right endpoint for
+negative slopes and the left endpoint for positive slopes. -/
+theorem band_row_segment (a b x y v w t : F) (ht : 0 ≤ t) (hu : t ≤ 1)
+    (hx : a ≤ v+b*x) (hy : a ≤ w+b*y) :
+    a ≤ ((1-t)*v+t*w)+b*((1-t)*x+t*y) ∧
+    (a = v+b*x → a = w+b*y → a = ((1-t)*v+t*w)+b*((1-t)*x+t*y)) := by
+  have := OrderedRing.mul_nonneg (show 0 ≤ 1-t by grind)
+    (show 0 ≤ v+b*x-a by grind)
+  have := OrderedRing.mul_nonneg ht (show 0 ≤ w+b*y-a by grind)
+  constructor
+  · grind
+  · intro h k
+    have h₁ := congrArg (fun r => (1-t)*r) h
+    have h₂ := congrArg (fun r => t*r) k
+    grind
+
+/-- A common supporting wall on each side forces a unique optimum.
+Zero budget coefficients allow either wall to be a domain constraint. -/
+theorem band_pair_unique (x z v w p q : F)
+    (h : 0 < p+q) (lo : x+p*v ≤ z+p*w) (hi : z-q*w ≤ x-q*v) :
+    v ≤ w ∧ (w = v → z = x) := by
+  constructor
+  · by_cases lt : w < v
+    · have := OrderedRing.mul_pos h (show 0 < v-w by grind)
+      grind
+    · grind
+  · intro eq
+    grind
+
+/-- Two lengths supported by the same pair of walls give nested bands. -/
+theorem band_pair_nested (x y d e v w p q : F) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (de : d < e) (lo : x+p*v = y+p*w)
+    (hi : x+d-q*v = y+e-q*w) :
+    v < w ∧ y ≤ x ∧ x+d ≤ y+e := by
+  have vw : v < w := by
+    by_cases h : w ≤ v
+    · have := OrderedRing.mul_nonneg (show 0 ≤ p+q by grind)
+        (show 0 ≤ v-w by grind)
+      grind
+    · grind
+  have := OrderedRing.mul_nonneg hp (show 0 ≤ w-v by grind)
+  have := OrderedRing.mul_nonneg hq (show 0 ≤ w-v by grind)
+  grind
+
+end Goodman.MomentGap

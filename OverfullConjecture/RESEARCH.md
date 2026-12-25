@@ -1313,8 +1313,7 @@ the n vertices in cyclic order. Use each length-s window once.
 Every vertex occurs s times and n(s-1) > (n-2)s, proving n-1.
 Smaller positive certificates can be padded with one copy at cap one.
 Thus s advances to 2s-1, starting at three. Ranked.uniform formalizes
-the combination given the child proofs and load bounds. The cyclic
-construction itself is on paper and in Python.
+the combination given the child proofs and load bounds. StarClique.lean now formalizes the cyclic construction.
 
 Run python star_rank_checks.py. It checks the cyclic loads and rounding
 through n=513. On all 32,768 labelled six-vertex graphs, augmenting the
@@ -1323,3 +1322,38 @@ deletion recurrence with these clique proofs gives first exact counts
 graphs improve because five triangles of load three give four directly
 on the K5. K6 then uses six K5 rows of load five. The density theorem
 rules out a one-round proof for K6 even with arbitrary repeated rows.
+
+
+## Exact clique depth and shorter uniform schedules
+
+Ranked.clique works on an indexed subclique of an available mask. Each
+pair must occur as a two-element constraint in either order. At each
+step use s = min(n, 2^k + 1) for depth k > 0. Rotation is injective
+on the first s offsets. For a fixed vertex at position x, each window
+containing it starts at x-v modulo n for some offset v < s. Bounding
+the distinct starts by the length of this inverse list gives the load
+cap even when s = n and all masks coincide. Ranked.clique_iff combines
+this construction with the density obstruction. On a duplicate-free
+robust pool of n >= 2 vertices containing every pair, a Ranked proof
+of n-1 at depth k exists exactly when n <= 2^(k+1) + 1.
+
+A separate optimization (paper and Python) fixes the width s and
+child value s-1. Among m rows the peak load is at least ceil(ms/n)
+by counting incidences. Split the first ms entries of the periodic
+vertex sequence into consecutive chunks of length s. Each chunk is
+simple since s <= n, and every load is a floor or ceiling of ms/n.
+Thus the minimum row count is the first m satisfying
+
+    m(s-1) > (n-2) ceil(ms/n).
+
+The full orbit guarantees termination for n < 2s. At n = 2s-1
+no shortening is possible. If m < n and d = ceil(ms/n), then
+m <= 2d-1. For d < s the resulting total is at most
+(2d-1)(s-1) <= (2s-3)d. For d = s use m <= 2s-2 and s >= 2
+to get the same upper bound. This argument concerns uniform rows
+only and does not optimize mixed widths or recursive proof size.
+
+star_rank_checks.py independently enumerates multisets of rows through
+order six for every eligible width. At minimum depth, taking the largest
+allowed child width for each order 4 through 513 reduces the combined
+top-level row count from 131,835 to 30,288.

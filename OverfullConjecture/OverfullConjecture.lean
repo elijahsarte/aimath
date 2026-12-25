@@ -19,3 +19,4 @@ public import OverfullConjecture.StarBranchPacking
 public import OverfullConjecture.StarBlocks
 public import OverfullConjecture.StarLayers
 public import OverfullConjecture.StarRank
+public import OverfullConjecture.StarClique

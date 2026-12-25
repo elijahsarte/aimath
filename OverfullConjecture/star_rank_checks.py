@@ -27,7 +27,55 @@ def clique(n, depth):
     return n - 1
 
 
+def shortest_uniform(n, width):
+    """Minimum number of equal-width rows, allowing repeated supports."""
+    assert 2 <= width <= n < 2 * width
+    # Every schedule has peak load at least ceil(count * width / n).
+    # Consecutive chunks of one periodic stream attain this simultaneously.
+    for count in range(1, n + 1):
+        cap = (count * width + n - 1) // n
+        if count * (width - 1) > (n - 2) * cap:
+            return count
+    raise AssertionError("full cyclic orbit should suffice")
+
+
+def check_schedules():
+    # Exhaust all lists up to the first success on small instances.
+    from itertools import combinations_with_replacement
+
+    for n in range(2, 7):
+        for width in range(n // 2 + 1, n + 1):
+            rows = list(combinations(range(n), width))
+            for count in range(1, n + 1):
+                if any(count * (width - 1) > (n - 2) * max(
+                        Counter(v for row in pack for v in row).values())
+                       for pack in combinations_with_replacement(rows, count)):
+                    assert count == shortest_uniform(n, width)
+                    break
+            else:
+                raise AssertionError((n, width))
+
+    total = reduced = 0
+    for n in range(4, 514):
+        width = 1 + (1 << ((n - 2).bit_length() - 1))
+        count = shortest_uniform(n, width)
+        loads = Counter()
+        for start in range(0, count * width, width):
+            row = {(start + j) % n for j in range(width)}
+            assert len(row) == width
+            loads.update(row)
+        assert len(loads) == n
+        assert max(loads.values()) - min(loads.values()) <= 1
+        assert count * (width - 1) > (n - 2) * max(loads.values())
+        if n == 2 * width - 1:
+            assert count == n
+        total += n
+        reduced += count
+    print(f"Top-level rows for orders 4..513: {total} -> {reduced}")
+
+
 def run():
+    check_schedules()
     for n in range(2, 514):
         depth = max(0, (n - 2).bit_length() - 1)
         assert clique(n, depth) == n - 1

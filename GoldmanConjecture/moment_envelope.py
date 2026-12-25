@@ -1438,6 +1438,56 @@ def moment_circuits(nodes, powers):
                     yield tuple(direction)
 
 
+def conformal_decomposition(nodes, powers, delta):
+    """Return positive (scale, circuit) pairs summing without cancellation."""
+    nodes, powers = tuple(map(Q, nodes)), tuple(powers)
+    residual = tuple(map(Q, delta))
+    if len(nodes) != len(residual) or any(
+            sum(v*x**k for x, v in zip(nodes, residual)) for k in powers):
+        raise ValueError("expected a displacement preserving every observed row")
+    pieces = []
+    if not any(residual):
+        return pieces
+    # Supports only shrink and signs never change. A skipped circuit
+    # stays incompatible, and each used circuit loses a coordinate.
+    for c in moment_circuits(nodes, powers):
+        ratios = [v/a for v, a in zip(residual, c) if a]
+        if max(ratios) < 0:
+            c = tuple(-a for a in c)
+            step = -max(ratios)
+        elif min(ratios) > 0:
+            step = min(ratios)
+        else:
+            continue
+        pieces.append((step, c))
+        residual = tuple(v-step*a for v, a in zip(residual, c))
+        if not any(residual):
+            return pieces
+    raise AssertionError("nonzero kernel residual without a conformal circuit")
+
+
+def verify_decomposition():
+    nodes = (-2, -1, 0, 1, 2)
+    for powers in ((), (0,), (1,), (0, 1), (0, 2), (2, 4), (0, 1, 2)):
+        for delta in product(range(-2, 3), repeat=len(nodes)):
+            if any(sum(v*x**k for x, v in zip(nodes, delta)) for k in powers):
+                continue
+            pieces = conformal_decomposition(nodes, powers, delta)
+            assert len(pieces) <= sum(bool(v) for v in delta)
+            for t, c in pieces:
+                assert t > 0 and any(c)
+                assert all(sum(v*x**k for x, v in zip(nodes, c)) == 0 for k in powers)
+            for i, v in enumerate(delta):
+                assert sum(t*c[i] for t, c in pieces) == v
+                assert sum(t*abs(c[i]) for t, c in pieces) == abs(v)
+    for bad in ((1,), (1, 0, 0, 0, 0)):
+        try:
+            conformal_decomposition(nodes, (0,), bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted invalid displacement")
+
+
 def sharp_payoff_stability(nodes, data, payoff, result, *, upper=False):
     """Least L1 constant relative to the certified optimizer and a witness.
 
@@ -1530,6 +1580,7 @@ def verify_stability():
 
 
 if __name__ == "__main__":
+    verify_decomposition()
     verify_sharp_stability()
     verify_stability()
     verify()

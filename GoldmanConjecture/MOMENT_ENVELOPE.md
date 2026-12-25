@@ -969,8 +969,41 @@ add with the same positive coefficients. Applying the maximum bound
 termwise proves the claim, including for unbounded feasible sets.
 
 Lean proves the weighted summation and sharpness implications in
-`direction_bound` and `sharp_step`. Circuit decomposition and the
-enumeration argument above remain on paper. Enumeration is exponential.
+`direction_bound` and `sharp_step`. Enumeration is exponential.
 For small normalized grids the tests independently maximize over
 vertices. This comparison works because the norm is convex and the
 oriented gap is affine, so a bound on vertices extends to their hull.
+
+### Support induction and a constructive check
+
+Fix the signs of v and absorb them into the columns of A. In these
+coordinates x = |v| is a nonnegative kernel vector. Lean's
+`circuit_induction` avoids choosing a minimal conformal vector.
+If x is nonzero and not a circuit, take any nonzero kernel vector d
+on a strict subset of its support. Flip d if necessary so it has a
+positive entry. The lemma `blocking_step` produces the largest t > 0
+with y = x - t d nonnegative. Then y loses a coordinate and remains
+nonzero because d misses a positive coordinate of x. Apply the lemma
+again, this time subtracting u y from x. Both y and z = x - u y have
+strictly smaller support than x. The identity x = z + u y now gives
+induction for any property closed under positive recombination.
+
+In particular `circuit_slack` transfers nonnegativity of a linear
+functional from circuits to the entire nonnegative kernel. For stability
+use F(x) = C times the sign-adjusted cost minus the sum of coordinates.
+Every subdirection stays feasible for a short step from the optimizer
+because the fixed signs allow only increases at its zero coordinates.
+The Lean theorem takes kernel closure and linearity as hypotheses.
+The sign change for the moment matrix and completeness of the Python
+enumerator remain outside the formalization.
+
+For a concrete displacement, `conformal_decomposition(nodes, powers, delta)`
+returns positive scales and signed circuits. A single enumeration pass
+suffices. Every rejected orientation has a sign conflict or a nonzero
+entry at a residual zero. Both obstructions persist. Every accepted
+circuit loses a coordinate at the maximal step, ruling out reuse.
+Thus a nonzero final residual would contradict conformal circuit
+existence. There are at most as many pieces as initial nonzeros.
+The tests exhaust displacements in {-2,-1,0,1,2}^5 preserving each of
+seven row selections on a signed grid, checking both reconstruction
+and additivity of absolute values coordinate by coordinate.

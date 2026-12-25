@@ -1343,3 +1343,166 @@ theorem sharp_step {t len cost C B : K} (ht : 0 < t) (hp : 0 < cost)
   exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left hp).mp (by grind)
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K I : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Largest feasible subtraction along a signed vector with a positive entry.
+The auxiliary alternative handles prefixes with no blocking coordinate. -/
+theorem blocking_step (s : List I) (x d : I → K)
+    (hx : ∀ i ∈ s, 0 < x i) (hd : ∃ i ∈ s, 0 < d i) :
+    ∃ t : K, 0 < t ∧ (∀ i ∈ s, 0 ≤ x i - t*d i) ∧
+      ∃ i ∈ s, x i - t*d i = 0 := by
+  induction s with
+  | nil => simp at hd
+  | cons a s ih =>
+    have ha := hx a (by simp)
+    have free (i : I) (hi : 0 < x i) (h : ¬ 0 < d i) (t : K) (ht : 0 < t) :
+        0 ≤ x i - t*d i := by
+      have := OrderedRing.mul_nonneg (show 0 ≤ t by grind) (show 0 ≤ -d i by grind)
+      grind
+    by_cases b : ∃ i ∈ s, 0 < d i
+    · obtain ⟨t, ht, ok, i, hi, eq⟩ := ih (by grind) b
+      by_cases h : 0 ≤ x a - t*d a
+      · exact ⟨t, ht, by grind, i, by simp [hi], eq⟩
+      have p : 0 < d a := by
+        apply Classical.byContradiction
+        intro hn
+        exact h (free a ha hn t ht)
+      let u := x a / d a
+      have e : u*d a = x a := by unfold u; grind
+      have up : 0 < u := by
+        apply (Field.IsOrdered.mul_lt_mul_iff_of_pos_left p).mp
+        grind
+      have ut : u ≤ t := by
+        apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left p).mp
+        grind
+      refine ⟨u, up, ?_, a, by simp, by grind⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with rfl | hj
+      · grind
+      by_cases q : 0 < d j
+      · have := OrderedRing.mul_nonneg (show 0 ≤ t-u by grind) (show 0 ≤ d j by grind)
+        specialize ok j hj
+        grind
+      exact free j (hx j (by simp [hj])) q u up
+    · have p : 0 < d a := by grind
+      let u := x a / d a
+      have e : u*d a = x a := by unfold u; grind
+      have up : 0 < u := by
+        apply (Field.IsOrdered.mul_lt_mul_iff_of_pos_left p).mp
+        grind
+      refine ⟨u, up, ?_, a, by simp, by grind⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with rfl | hj
+      · grind
+      exact free j (hx j (by simp [hj])) (fun h => b ⟨j,hj,h⟩) u up
+
+private theorem nvZero : (0 : K) ≤ 0 := by grind
+private theorem irrZero : ¬ (0 : K) < 0 := by grind
+private theorem absent {a : K} (h : 0 ≤ a) (n : ¬ 0 < a) : a = 0 := by grind
+
+private theorem vanish (t : K) {a b : K} (h : a = 0) (e : b = 0) :
+    a - t*b = 0 := by grind
+
+omit [LE K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+private theorem stays {a b : K} (t : K) (h : 0 < a) (e : b = 0) :
+    0 < a - t*b := by grind
+
+private theorem pos_mem {p : Prop} {a : K} (h : ¬p → a = 0) :
+    (p ∧ 0 < a) ↔ 0 < a := by grind
+
+/-- Work in one orthant, absorbing signs into the kernel columns.
+Any property closed under positive recombination extends from circuits. -/
+theorem circuit_induction (ker P : (I → K) → Prop)
+    (sub : ∀ x d t, ker x → ker d → ker (fun i => x i - t*d i))
+    (join : ∀ x d (t : K), 0 < t → P d → P (fun i => x i - t*d i) → P x)
+    (zero : P (fun _ => 0))
+    (base : ∀ x, ker x → (∀ i, 0 ≤ x i) → (∃ i, 0 < x i) →
+      (∀ d, ker d → (∀ i, x i = 0 → d i = 0) → (∃ i, 0 < d i) →
+        ∀ i, 0 < x i → d i ≠ 0) → P x)
+    (s : List I) (x : I → K) (hk : ker x) (hn : ∀ i, 0 ≤ x i)
+    (hs : ∀ i, i ∈ s ↔ 0 < x i) : P x := by
+  classical
+  suffices aux : ∀ n : Nat, ∀ (l : List I) (v : I → K), l.length ≤ n →
+      ker v → (∀ i, 0 ≤ v i) → (∀ i, i ∈ l ↔ 0 < v i) → P v from
+    aux s.length s x (Nat.le_refl _) hk hn hs
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro l v hl kv nv sv
+    by_cases nz : ∃ i, 0 < v i
+    case neg =>
+      have e : v = fun _ => 0 := by
+        funext i
+        exact absent (nv i) (fun p => nz ⟨i,p⟩)
+      rw [e]; exact zero
+    by_cases minimal : ∀ d, ker d → (∀ i, v i = 0 → d i = 0) →
+        (∃ i, 0 < d i) → ∀ i, 0 < v i → d i ≠ 0
+    · exact base v kv nv nz minimal
+    have smaller (d : I → K) (kd : ker d) (sd : ∀ i, v i = 0 → d i = 0)
+        (pd : ∃ i, 0 < d i) :
+        ∃ t : K, 0 < t ∧ P (fun i => v i - t*d i) ∧
+          ∀ i, 0 ≤ v i - t*d i := by
+      obtain ⟨j,hj⟩ := pd
+      have vj : 0 < v j := by
+        apply Classical.byContradiction
+        intro h
+        have e := sd j (absent (nv j) h)
+        rw [e] at hj
+        exact irrZero hj
+      obtain ⟨t,ht,ok,a,ha,eq⟩ := blocking_step l v d
+        (fun i => (sv i).mp) ⟨j,(sv j).mpr vj,hj⟩
+      let y := fun i => v i - t*d i
+      have off (i) (h : i ∉ l) : y i = 0 := by
+        have e := absent (nv i) (fun p => h ((sv i).mpr p))
+        exact vanish t e (sd i e)
+      have ny (i) : 0 ≤ y i := by
+        by_cases h : i ∈ l
+        · exact ok i h
+        rw [off i h]; exact nvZero
+      let f := fun i => decide (0 < y i)
+      have lt : (l.filter f).length < n := by
+        have ne : (l.filter f).length ≠ l.length := by
+          intro e
+          have h := List.length_filter_eq_length_iff.mp e a ha
+          simp only [f,y,eq,decide_eq_true_eq] at h
+          exact irrZero h
+        have := List.length_filter_le f l
+        exact Nat.lt_of_lt_of_le (Nat.lt_of_le_of_ne this ne) hl
+      refine ⟨t, ht, ih _ lt (l.filter f) y (Nat.le_refl _) (sub v d t kv kd) ny ?_, ny⟩
+      intro i
+      simp only [List.mem_filter, f, decide_eq_true_eq]
+      exact pos_mem (off i)
+    apply Classical.byContradiction
+    intro bad
+    apply minimal
+    intro d kd sd pd a ha eq
+    obtain ⟨t,ht,py,ny⟩ := smaller d kd sd pd
+    have pos : 0 < v a - t*d a := stays t ha eq
+    obtain ⟨u,hu,pz,_⟩ := smaller _ (sub v d t kv kd)
+      (fun i h => vanish t h (sd i h)) ⟨a,pos⟩
+    exact bad (join v _ u hu py pz)
+
+/-- Apply the induction to a linear slack, for example C times oriented
+cost minus the signed sum representing L1 on the chosen orthant. -/
+theorem circuit_slack (ker : (I → K) → Prop) (F : (I → K) → K)
+    (sub : ∀ x d t, ker x → ker d → ker (fun i => x i - t*d i))
+    (linear : ∀ x d t, F (fun i => x i - t*d i) = F x - t*F d)
+    (base : ∀ x, ker x → (∀ i, 0 ≤ x i) → (∃ i, 0 < x i) →
+      (∀ d, ker d → (∀ i, x i = 0 → d i = 0) → (∃ i, 0 < d i) →
+        ∀ i, 0 < x i → d i ≠ 0) → 0 ≤ F x)
+    (s : List I) (x : I → K) (hk : ker x) (hn : ∀ i, 0 ≤ x i)
+    (hs : ∀ i, i ∈ s ↔ 0 < x i) : 0 ≤ F x := by
+  refine circuit_induction ker (fun v => 0 ≤ F v) sub ?_ ?_ base s x hk hn hs
+  · intro v d t ht hd hr
+    rw [linear] at hr
+    have := OrderedRing.mul_nonneg (show 0 ≤ t by grind) hd
+    grind
+  · have h := linear (fun _ => 0) (fun _ => 0) 1
+    have e : (fun _ : I => (0 : K) - 1*0) = (fun _ => 0) := by funext; grind
+    rw [e] at h
+    grind
+
+end Goodman.MomentGap

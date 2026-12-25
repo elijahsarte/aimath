@@ -1309,3 +1309,40 @@ integer square root precision. The tradeoff is larger rational
 operands after refinement. The dyadic construction remains outside
 Lean. The Python regressions check the strengthened gap on the
 collapsed examples above as well as the independent height test.
+
+### A clipped Newton correction after radical refinement
+
+Write F(x) = x(e−(x−v)²), k = v+3t, r = e−2vt−3t² and
+h = r/(2k). Suppose 0 ≤ r ≤ a e with 0 ≤ a < 1. The identity
+
+    k² + 3r = v² + 3e
+
+gives 3(1−a)r ≤ a k². Hence 6(1−a)h ≤ a k even when k is
+arbitrarily small (vertexStepScale). This controls the cost of
+dividing by the curvature a second time.
+
+Take p = min(t+h, 1−v). At t+h the derivative is −3h². If clipping
+occurs, the derivative at 1−v is e−(1−v)(3−v) < 0. Monotonicity
+therefore gives 0 ≤ z = −F′(v+p) ≤ 3h² in either case. Squaring
+the step bound after multiplying by h yields
+
+    16(1−a)² z² ≤ a² r².
+
+For H at least both F(v) and F(v+p), vertexRefinedCap proves
+
+    16(1−a)² · 4(v+2p) · (F(x)−H) ≤ a² r²    (x ≥ 0).
+
+Python retains the best feasible sample, including v+t, and adds
+z²/(4(v+2p)) in normalized units. Since p ≥ t, this allowance is
+at most a²/(16(1−a)²) times the previous one. Combining with the
+earlier gain estimate and putting P = 2^(3b) = 1/a gives
+
+    upper − lower ≤ (lower − F(v)) / (16 P (P−1)³).
+
+The same inequality holds after restoring the additive endpoint
+height and positive scale on both sides. This last combination is
+checked by exact arithmetic in Python. Lean takes the slope and
+clipping inequalities as hypotheses. At b = 64 the denominator
+is just below 2^772. Tests include a threshold deficit of 10^−300
+to exercise clipping after refinement, plus the exact peak at
+v = 1/4, e = 5/16, x = 1/2.

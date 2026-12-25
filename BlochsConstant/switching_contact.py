@@ -133,11 +133,18 @@ def _sample_peak(l, r, rate, depth):
             candidate = probe+h*offset
             assert 0 < offset < 1-v
             gain = value(candidate)-value(probe)
-            error = C*rnorm**2/(4*(v+2*offset))
             precision = 1 << (3*bits)
-            assert error*precision*(precision-1) <= gain
-            best = max(best, candidate, key=value)
-            vertex_cap = min(vertex_cap, value(candidate)+error)
+            # vertexRefinedCap: the clipped Newton sample loses at most
+            # 1/(16*(precision-1)^2) of the old error allowance.
+            delta = rnorm/(2*(v+3*offset))
+            refined = min(offset+delta, 1-v)
+            point = probe+h*refined
+            defect = -h*slope(point)/C
+            assert 0 <= defect <= 3*delta**2
+            error = C*defect**2/(4*(v+2*refined))
+            assert 16*precision*(precision-1)**3*error <= gain
+            best = max(best, candidate, point, key=value)
+            vertex_cap = min(vertex_cap, value(best)+error)
     upper = value(best)
     for left, right in zip(cuts, cuts[1:]):
         if slope(left) > 0 > slope(right):
@@ -365,9 +372,21 @@ if __name__ == "__main__":
                     l, r, lambda x: sign*(E-(sign*x-v)**2), 0)
                 j = sign*move
                 assert v < j < 1 and lo == j*(E-(j-v)**2)
-                assert (hi-lo)*2**192*(2**192-1) <= lo-v*E
+                assert (hi-lo)*16*2**192*(2**192-1)**3 <= lo-v*E
                 H = 27*hi-16*v**3-18*v*(E-v*v)
                 assert H > 0 and H**2 >= 4*(v*v+3*E)**3
+
+    # An exact stationary point and a Newton overshoot only visible
+    # within a few hundred decimal places of the clipping threshold.
+    v, E = Q(1, 4), Q(5, 16)
+    assert _sample_peak(Q(0), Q(1), lambda j: E-(j-v)**2, 0) == (
+        Q(1, 8), Q(1, 8), Q(1, 2))
+    v = Q(1, 3)
+    E = (1-v)*(3-v)-Q(1, 10**300)
+    t, r = _relative_trial(v, E, 64)
+    assert t < 1-v < t+r/(2*(v+3*t))
+    lo, hi, move = _sample_peak(Q(0), Q(1), lambda j: E-(j-v)**2, 0)
+    assert lo == move*(E-(move-v)**2) and 0 < hi-lo < Q(1, 10**600)
 
     # Check the cap independently against the depressed cubic height.
     for v in (Q(1, 9), Q(2, 3), Q(99, 100)):

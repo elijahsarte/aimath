@@ -231,6 +231,26 @@ NEAR_RADIUS = Q(319, 10**12)
 NEAR_TOL = Q(1, 10**25)  # per unit of positive scale
 
 
+def reprice_regret(i, low, high, contact, scale, delta_low, delta_high):
+    """Uniform regret at the original priced_box contact after changing B-A.
+
+    Keep the segment, box and scale fixed. Deltas are additive slope changes.
+    """
+    l, r, s, k, lo, hi = map(Q, (low, high, contact, scale, delta_low, delta_high))
+    if not 0 <= l <= s <= r <= 1 or k < 0 or lo > hi:
+        raise ValueError("invalid contact, box, scale or slope interval")
+    error = k*(4*gap_bound(i)+Q(1, 2**47))
+    curvature = k*CURVATURE
+
+    def gain(a, width):
+        if a <= 0:
+            return Q(0)
+        z = width if a >= 2*curvature*width else a/(2*curvature)
+        return z*(a-curvature*z)
+
+    return max(gain(error-lo, s-l), gain(error+hi, r-s))
+
+
 def near_radius_squared(i, tolerance=NEAR_TOL):
     """Best dyadic squared radius for objective shortfall <= scale*tolerance."""
     eps = Q(tolerance)
@@ -253,6 +273,15 @@ def check_contact(i, l, r, A, B, k, s):
     assert 0 <= budget <= k*REGRET_LIMIT
     uniform = (REGRET_LIMIT+256*NEAR_TOL)*256/(255*CURVATURE)
     assert near_radius_squared(i) <= uniform < NEAR_RADIUS**2
+    assert reprice_regret(i, l, r, s, k, 0, 0) <= budget
+    changes = {}
+    for lo, hi in [(-3, -1), (-NEAR_RADIUS, 2*NEAR_RADIUS), (0, 0), (1, 4)]:
+        cap = reprice_regret(i, l, r, s, k, lo, hi)
+        assert 0 <= cap <= budget+max(lo*(l-s), hi*(r-s))
+        for delta in (lo, (lo+hi)/2, hi):
+            changes[delta] = cap
+            if not k:
+                assert max((B-A+delta)*(t-s) for t in (l, r)) <= cap
     if not k:
         assert A+(B-A)*s == max(A+(B-A)*l, A+(B-A)*r)
         return
@@ -276,6 +305,11 @@ def check_contact(i, l, r, A, B, k, s):
             step = min(r-s, max(l-s, g/(2*k*CURVATURE)))
             gain = g*step-k*CURVATURE*step**2
             assert 0 <= gain <= budget
+
+            for delta, cap in changes.items():
+                slope = g+delta
+                move = min(r-s, max(l-s, slope/(2*k*CURVATURE)))
+                assert move*(slope-k*CURVATURE*move) <= cap
 
             # The derivative discrepancy is affine, so endpoints suffice.
             for t in (0, 1):

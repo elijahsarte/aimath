@@ -542,6 +542,45 @@ theorem contactProfile (p q : Node) (x y a b c d l r A B k t : Rat)
   rw [← sq] at tan
   grind
 
+-- A vertex or a supporting endpoint certifies the whole one-sided gain.
+def SupportsGain (a K w z : Rat) : Prop :=
+  (z = 0 ∧ a ≤ 0) ∨ a = 2*K*z ∨ (z = w ∧ 2*K*w ≤ a)
+
+theorem gainCap (a K w z d : Rat) (hd : 0 ≤ d ∧ d ≤ w)
+    (hz : SupportsGain a K w z) :
+    d*(a-K*d) + K*(d-z)^2 ≤ z*(a-K*z) := by
+  have h : 0 ≤ (2*K*z-a)*(d-z) := by
+    rcases hz with h | h | h
+    · rw [h.1]
+      exact Rat.mul_nonneg (by grind) (by grind)
+    · rw [← h]
+      grind
+    · rw [h.1]
+      have := Rat.mul_nonneg (show 0 ≤ a-2*K*w by grind) (show 0 ≤ w-d by grind)
+      grind
+  grind
+
+-- V and W are the original objective at t and s. A common price
+-- translation cancels, leaving only the change δ in price slope.
+theorem reprice (V W s t l r K E δ lo hi u v M : Rat)
+    (hk : 0 ≤ K) (ht : l ≤ t ∧ t ≤ r) (hδ : lo ≤ δ ∧ δ ≤ hi)
+    (profile : V + max (s-t) (t-s)*(K*max (s-t) (t-s)-E) ≤ W)
+    (left : SupportsGain (E-lo) K (s-l) u)
+    (right : SupportsGain (E+hi) K (r-s) v)
+    (hu : u*(E-lo-K*u) ≤ M) (hv : v*(E+hi-K*v) ≤ M) :
+    V + δ*t ≤ W + δ*s + M := by
+  by_cases h : t ≤ s
+  · rw [show max (s-t) (t-s) = s-t by grind] at profile
+    have := gainCap _ _ _ _ (s-t) (by grind) left
+    have := Rat.mul_nonneg hk (diffSq (s-t) u)
+    have := Rat.mul_nonneg (show 0 ≤ δ-lo by grind) (show 0 ≤ s-t by grind)
+    grind
+  · rw [show max (s-t) (t-s) = t-s by grind] at profile
+    have := gainCap _ _ _ _ (t-s) (by grind) right
+    have := Rat.mul_nonneg hk (diffSq (t-s) v)
+    have := Rat.mul_nonneg (show 0 ≤ hi-δ by grind) (show 0 ≤ t-s by grind)
+    grind
+
 theorem regretSquare (D E k : Rat) (hd : 0 ≤ D) (hk : 0 ≤ k)
     (he : E < (9/10)*(636/10^12)) :
     -(k*(910116/10^25)) ≤ k*D*((9/10)*D-E) := by

@@ -361,3 +361,42 @@ in the test boxes and offset corners, it evaluates the original squares
 at t and t + (s − t)/256. The latter improves the objective by more
 than kε. The outward derivative is negative at the boundary
 and concavity rules out the entire remaining tail.
+
+## Reusing a contact across a range of prices
+
+Keep the box [l,r], offsets and scale k fixed. Compute s once with
+`priced_box` at prices A,B. For new prices A′,B′ suppose
+
+    lo ≤ δ = (B′−A′) − (B−A) ≤ hi.
+
+The common shift A′−A cancels from comparisons with s. Put K = 9k/10
+and E = k(4 gapBound + 2⁻⁴⁷). By `contactProfile` the old gain at
+distance d is at most d(E−Kd). Changing prices adds −δd on the left
+and δd on the right. Thus one budget for the entire range is
+
+    M = max(G(E−lo,s−l), G(E+hi,r−s)),
+    G(a,w) = z(a−Kz).
+
+Choose z = 0 if a ≤ 0, z = w if a > 0 and a ≥ 2Kw, and z = a/(2K)
+otherwise. This handles k = 0 without division. The difference between
+G and the gain polynomial at any d in [0,w] is
+
+    K(d−z)² + (2Kz−a)(d−z).
+
+The last product is nonnegative in each case. Lean proves this in
+`gainCap` and combines the two directions in `reprice`. To apply it,
+take V,W to be the original values at t,s and distribute k in the
+profile inequality. The Python function `reprice_regret` returns M.
+Add M to an upper bound for the **new** value at s to bound the new
+maximum. The old lower bound shifted by A′−A+δs remains a lower bound.
+
+For example, on the full 84949–88941 segment at unit scale and zero
+initial prices, s is approximately 0.5000249146. For slope changes
+in [−10⁻⁶,2·10⁻⁶], M < 1.112·10⁻¹². Bounding the price change alone
+by its largest gain over the box would add about 10⁻⁶ to the original
+regret. This comparison concerns optimization loss only. Uncertainty
+in evaluating the penalty at s remains.
+
+The script checks against the clipped quadratic from the actual
+derivative at each offset corner for the endpoints and midpoint of
+each test range. At zero scale it checks affine endpoint gains directly.

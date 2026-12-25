@@ -105,6 +105,19 @@ theorem accuracy{angle} {args}
     (by decide +kernel) (by decide +kernel)
   exact Rat.le_trans (priced{angle} x y hx hy s l r A B k t hk hu hl hr ht)
     (capWidth _ _ _ _ _ _ _ _ _ _ hk hv (by decide +kernel) hg)"""
+        yield f"""
+theorem optimized{angle} {args}
+    (l r A B k t : Rat) (hk : 0 ≤ k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope {p} {q} z) l r
+    (l ≤ s ∧ s ≤ r) ∧
+      A+(B-A)*t+k*penalty {p} {q} x y t+k*(9/10)*(t-s)^2 ≤
+      A+(B-A)*s+k*penalty {p} {q} x y s+k*(143/10^12) := by
+  intro s
+  have h : (l ≤ s ∧ s ≤ r) ∧ residual {p} {q} s l r A B k ≤ k*(1/2^47) := by
+    unfold s residual upperSlope slope
+    exact cubicSearch _ _ _ l r A B k hl hr (Rat.le_trans ht.1 ht.2) hk (by decide +kernel)
+  exact ⟨h.1, accuracy{angle} x y hx hy s l r A B k t hk hl hr h.1 ht h.2⟩"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

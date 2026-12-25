@@ -208,8 +208,28 @@ admissible rational offsets and all t in the box
 
     V(t) + 0.9 k (t−s)² ≤ V(s) + k (143/10¹²).
 
-Python checks the surcharge exactly for each returned contact.
-Lean does not formalize the bisection algorithm. For k > 0,
+The optimized76962 through optimized100914 theorems now derive
+feasibility and this inequality directly for the output of search.
+The caller supplies a feasible comparison point t, which also
+witnesses that the interval is nonempty.
+
+The proof needs only a one-sided derivative estimate. For x ≤ y
+in the unit interval, the slope drop of the upper cubic is
+
+    (y−x)(−2c−3d(x+y)) ≤ 4(y−x).
+
+The second factor is bounded using c ≥ −2 and c+3d ≥ −2 with
+weights 2−x−y and x+y. The price difference cancels. Thus for
+the priced derivative g the drop is at most 4k(y−x). No root
+existence argument over the rationals is needed. The bracket
+lemma preserves g(u) ≥ 0 ≥ g(v) and 2ⁿ(v−u) = r−l. Applying
+the drop estimate on both halves at the midpoint gives
+|g(s)| ≤ 2k(v−u). For n = 48 this suffices for the surcharge
+bound since both endpoint distances are at most one. Endpoint
+exits follow directly from the sign test. Python additionally
+checks the bracket at every split and retains the r−l factor
+in its midpoint derivative check.
+ For k > 0,
 contactRadius implies |t−s| < 0.00001261 whenever V(t) ≥ V(s),
 including any maximizer if attained. This is in normalized segment
 coordinates. For k = 0 the value enclosure is exact and there is

@@ -191,13 +191,16 @@ def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
         s = r
     else:
         u, v = l, r
-        for _ in range(48):
+        for step in range(48):
             s = (u+v)/2
             if gradient(s) > 0:
                 u = s
             else:
                 v = s
+            assert gradient(u) > 0 >= gradient(v)
+            assert (v-u)*2**(step+1) == r-l
         s = (u+v)/2
+        assert abs(gradient(s)) <= k*(r-l)/2**47
     price = a+(b-a)*s
     g = gradient(s)
     surcharge = max(g*(l-s), g*(r-s))

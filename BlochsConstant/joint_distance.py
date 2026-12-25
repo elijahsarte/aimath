@@ -478,6 +478,101 @@ def offset_radius(i, contact):
     return (A+B*abs(1-2*s))/(2*CURVATURE*D-B)
 
 
+def _extreme_slopes(i, t):
+    """Return (slope, x, y) for both attained extrema over the offset box."""
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    D = max(m, n)*(h+max(error(i), error(i+1)))**2
+    w = h*(1-2*t)
+
+    def witnesses(j):
+        a, b = offsets(j)
+        return min(b, max(a, -w)), (a if a+b+2*w <= 0 else b)
+
+    def sample(x, y):
+        g = m*((h*(1-t))**2-(x+w)**2) + n*((y+w)**2-(h*t)**2)
+        return g/D, x, y
+
+    xn, xf = witnesses(i)
+    yn, yf = witnesses(i+1)
+    return sample(xf, yn), sample(xn, yf)
+
+
+def optimizer_hull(i, low=0, high=1, price=0, scale=1, bits=80):
+    """Bracket the smallest and largest true optimizer separately.
+
+    Price is right minus left. Each bracket has width at most box width / 2**bits.
+    """
+    l, r, a, k = map(Q, (low, high, price, scale))
+    if not (0 <= i < len(GRID)-1 and 0 <= l <= r <= 1 and k > 0
+            and isinstance(bits, int) and bits >= 0):
+        raise ValueError("expected segment, unit box, positive scale and nonnegative depth")
+
+    def bracket(side):
+        def derivative(t):
+            return a+k*_extreme_slopes(i, t)[side][0]
+
+        if derivative(l) <= 0:
+            return l, l
+        if derivative(r) >= 0:
+            return r, r
+        u, v = l, r
+        for _ in range(bits):
+            mid = (u+v)/2
+            g = derivative(mid)
+            if g == 0:
+                return mid, mid
+            if g > 0:
+                u = mid
+            else:
+                v = mid
+        return u, v
+
+    return bracket(0), bracket(1)
+
+
+def check_optimizer_hull(i):
+    (l, m), (r, n) = GRID[i:i+2]
+    h = Q(r-l, 10**6)
+    D = max(m, n)*(h+max(error(i), error(i+1)))**2
+
+    def derivative(t, x, y):
+        def value(z):
+            return ((1-z)*m*(h*z-x)**2+z*n*(h*(1-z)+y)**2)/D
+        return (value(t-2)-8*value(t-1)+8*value(t+1)-value(t+2))/12
+
+    # Force the extremizing offset strictly inside its interval.
+    for side, j in enumerate((i+1, i)):
+        center = sum(offsets(j))/2
+        t = (1+center/h)/2
+        g, x, y = _extreme_slopes(i, t)[side]
+        assert (y if side == 0 else x) == center
+        assert g == derivative(t, x, y)
+        corners = [derivative(t, u, v) for u in offsets(i) for v in offsets(i+1)]
+        assert (g < min(corners) if side == 0 else g > max(corners))
+        k = Q(7, 3)
+        u, v = optimizer_hull(i, price=-k*g, scale=k)[side]
+        assert u <= t <= v and v-u <= Q(1, 2**80)
+
+    for a in (-3, 3):
+        end = int(a > 0)
+        assert optimizer_hull(i, price=a) == ((end, end),)*2
+    assert optimizer_hull(i, Q(1, 3), Q(1, 3)) == ((Q(1, 3),)*2,)*2
+    (a, b), (c, d) = optimizer_hull(i)
+    assert a <= b < c <= d and d-a < Q(1336, 10**15)
+    if i == 2:
+        assert Q(500024914605045752, 10**18) < a
+        assert d < Q(500024914605048952, 10**18)
+    for side, pair in enumerate(((a, b), (c, d))):
+        for t, sign in zip(pair, (1, -1)):
+            g, x, y = _extreme_slopes(i, t)[side]
+            assert sign*g >= 0 and derivative(t, x, y) == g
+            for u in offsets(i):
+                for v in offsets(i+1):
+                    corner = derivative(t, u, v)
+                    assert (g <= corner if side == 0 else g >= corner)
+
+
 def check_offset_motion(i):
     """Construct exact stationary and boundary optima from the original squares."""
     (l, m), (r, n) = GRID[i:i+2]
@@ -510,7 +605,7 @@ def check_offset_motion(i):
 
 
 def check_motion():
-    # For -K*t² the unconstrained optimizers differ by delta/(2K).
+    # For -K*tÂ² the unconstrained optimizers differ by delta/(2K).
     K = CURVATURE
     u, v, shift = Q(1, 13), Q(1, 17), Q(1, 5)
     s = Q(1, 4)
@@ -643,6 +738,7 @@ if __name__ == "__main__":
     for i in range(len(GRID)-1):
         check_offsets(i)
         check_offset_motion(i)
+        check_optimizer_hull(i)
         check_boxes(i)
         check_price_interval(i)
         for eps in (NEAR_TOL, Q(1, 10**32), Q(1)):

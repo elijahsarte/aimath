@@ -905,6 +905,92 @@ theorem solveMotion (K A B s t u v : Rat)
   have := Rat.mul_pos pos (show 0 < t-s-w by grind)
   grind
 
+-- The shifted square can have an interior minimum in the offset box.
+def nearest (a b : Rat) := min b (max a 0)
+def farthest (a b : Rat) := if a+b ≤ 0 then a else b
+
+theorem squareRange (a b z : Rat) (hz : a ≤ z ∧ z ≤ b) :
+    (a ≤ nearest a b ∧ nearest a b ≤ b) ∧
+    (a ≤ farthest a b ∧ farthest a b ≤ b) ∧
+    (nearest a b)^2 ≤ z^2 ∧ z^2 ≤ (farthest a b)^2 := by
+  have := diffSq z 0
+  have low : 0 ≤ a → a^2 ≤ z^2 := by
+    intro h
+    have := Rat.mul_nonneg (show 0 ≤ z-a by grind) (show 0 ≤ z+a by grind)
+    grind
+  have high : b ≤ 0 → b^2 ≤ z^2 := by
+    intro h
+    have := Rat.mul_nonneg (show 0 ≤ b-z by grind) (show 0 ≤ -b-z by grind)
+    grind
+  have left : a+b ≤ 0 → z^2 ≤ a^2 := by
+    intro h
+    have := Rat.mul_nonneg (show 0 ≤ z-a by grind) (show 0 ≤ -a-z by grind)
+    grind
+  have right : 0 ≤ a+b → z^2 ≤ b^2 := by
+    intro h
+    have := Rat.mul_nonneg (show 0 ≤ b-z by grind) (show 0 ≤ b+z by grind)
+    grind
+  unfold nearest farthest
+  grind
+
+def shiftedSlope (m n h x y s : Rat) :=
+  m*((h*(1-s))^2-(x+h*(1-2*s))^2) +
+  n*((y+h*(1-2*s))^2-(h*s)^2)
+
+theorem slopeRange (m n h x y s a b c d : Rat)
+    (hm : 0 ≤ m) (hn : 0 ≤ n)
+    (hx : a ≤ x ∧ x ≤ b) (hy : c ≤ y ∧ y ≤ d) :
+    let w := h*(1-2*s)
+    shiftedSlope m n h (farthest (a+w) (b+w)-w) (nearest (c+w) (d+w)-w) s ≤
+      shiftedSlope m n h x y s ∧
+    shiftedSlope m n h x y s ≤
+      shiftedSlope m n h (nearest (a+w) (b+w)-w) (farthest (c+w) (d+w)-w) s := by
+  intro w
+  have X := (squareRange (a+w) (b+w) (x+w) (by grind)).2.2
+  have Y := (squareRange (c+w) (d+w) (y+w) (by grind)).2.2
+  have := Rat.mul_le_mul_of_nonneg_left X.1 hm
+  have := Rat.mul_le_mul_of_nonneg_left X.2 hm
+  have := Rat.mul_le_mul_of_nonneg_left Y.1 hn
+  have := Rat.mul_le_mul_of_nonneg_left Y.2 hn
+  unfold shiftedSlope
+  grind
+
+theorem shiftedTaylor (p q : Node) (x y s t : Rat) :
+    let m := p.weight / denom p q
+    let n := q.weight / denom p q
+    let h := width p q
+    penalty p q x y t - penalty p q x y s =
+      shiftedSlope m n h x y s * (t-s) +
+      (t-s)^2 * (m*(h*h+2*h*x)-2*n*(h*h+h*y)+(n-m)*h*h*(t+2*s)) := by
+  unfold penalty shiftedSlope
+  grind
+
+-- Exclude a strict improvement on the wrong side of a slope test.
+theorem slopeBarrier (g G c s t : Rat) (hc : c < 0)
+    (gain : 0 ≤ g*(t-s)+(t-s)^2*c) :
+    (G ≤ g → 0 ≤ G → s ≤ t) ∧ (g ≤ G → G ≤ 0 → t ≤ s) := by
+  have strict : s ≠ t → 0 < g*(t-s) := by
+    intro h
+    have sq : 0 < (t-s)^2 := by
+      by_cases ht : s < t
+      · have := Rat.mul_pos (show 0 < t-s by grind) (show 0 < t-s by grind)
+        grind
+      have := Rat.mul_pos (show 0 < s-t by grind) (show 0 < s-t by grind)
+      grind
+    have := Rat.mul_pos sq (show 0 < -c by grind)
+    grind
+  constructor
+  · intro h hg
+    by_cases ok : s ≤ t
+    · exact ok
+    have := Rat.mul_nonneg (show 0 ≤ g by grind) (show 0 ≤ s-t by grind)
+    grind
+  · intro h hg
+    by_cases ok : t ≤ s
+    · exact ok
+    have := Rat.mul_nonneg (show 0 ≤ -g by grind) (show 0 ≤ t-s by grind)
+    grind
+
 theorem sharpRadius (f : Rat → Rat) (l r t s k : Rat)
     (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)
     (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →

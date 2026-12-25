@@ -631,3 +631,50 @@ even for independent admissible offsets. The largest radius is about
 because it removes the term linear in the offset widths from H.
 These numerical bounds are Python checks. As before, for real
 optimizers the polynomial inequalities extend by continuity.
+
+## Exact range of optimizer locations over the offset rectangle
+
+For the winning segment with zero prices and the full unit box,
+the optimizer for every admissible offset pair lies in
+
+    [0.500024914605045752, 0.500024914605048952].
+
+The width before decimal rounding is about 3.19904 × 10⁻¹⁵.
+This measures uncertainty from varying the offsets. No old optimizer
+or contact is needed. The widest such range across the seven segments
+occurs at 92933 and has width about 1.33588 × 10⁻¹².
+
+To reproduce the two endpoint brackets use
+`optimizer_hull(2, 0, 1, price=0, scale=1, bits=80)`.
+For price difference a and scale k > 0 set M = m/D, N = n/D and
+w = h(1−2s). The true objective derivative at s is
+
+    a + k { M[h²(1−s)² − (x+w)²] + N[(y+w)² − h²s²] }.
+
+Minimize this expression by choosing x farthest from −w and y
+nearest to −w in their respective intervals. Reverse the choices
+to maximize it. Projection onto the interval matters here. The
+regression puts −w at each interval midpoint in turn and verifies
+that the corresponding extremum strictly beats all four corners.
+
+Both derivative envelopes are continuous by the square formulas.
+Each drops by at least 1.8k times the step because this holds for
+every fixed offset pair. Bisect each envelope separately, returning
+the appropriate box endpoint if its sign never changes. For the
+lower envelope, a nonnegative test means all optimizers are at or
+to the right of the probe. A nonpositive test gives some optimizer
+at or to its left, using offsets attaining the minimum there.
+The upper envelope gives the reversed quantifiers. In particular
+each clipped root is attained, even though its witnessing offsets
+can change between probes. Every intermediate position is attained
+as well, by continuity of the unique optimizer along the line joining
+the two witnesses (compactness and uniqueness force every convergent
+subsequence to have the same limit).
+
+Lean proves the square extrema and slope inequalities in squareRange
+and slopeRange, the exact expansion in shiftedTaylor, and the
+one-sided comparison in slopeBarrier given negative remainder
+coefficient. The real continuity argument and the numerical bisection
+are external. Python uses exact fractions, with final bracket widths
+at most (high−low)/2^bits, and cross-checks slopes by differentiating
+the original cubic via four samples.

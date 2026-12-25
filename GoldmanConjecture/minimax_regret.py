@@ -1,5 +1,6 @@
 """Exact minimax regret on a fixed-mass moment fiber, for small grids."""
 
+from bisect import bisect_left
 from fractions import Fraction as Q
 from heapq import merge
 from itertools import chain, combinations, combinations_with_replacement, product
@@ -422,6 +423,39 @@ def attack_quota_anchor(intervals, scores, labels, start, end):
     (width, adaptive margin, cut intercept, cut slope) rows.
     """
     return _anchor_loss(_quota_cuts(intervals, scores, labels, start, end))
+
+
+def attack_quota_anchor_budget(intervals, scores, labels, start, end, budget):
+    """Closed span of anchors with worst margin loss at most budget, or None."""
+    cuts = _quota_cuts(intervals, scores, labels, start, end)
+    return _anchor_budget(cuts, budget)
+
+
+def _anchor_budget(cuts, budget):
+    """Intersect one sharp bound per cut without solving the minimax problem."""
+    budget = Q(budget)
+    if budget < 0:
+        return None
+    cuts = tuple((Q(a), Q(b)) for a, b in cuts)
+    # Full width has zero loss. Negate the decreasing extrapolations
+    # to search for the first edge where normalized demand stops rising.
+    knots = _window_frontier(cuts)[:-1]
+    keys = [(v-w)*(1-h)/(k-h)-v
+            for (h, v), (k, w) in zip(knots, knots[1:])]
+    left, right = Q(0), Q(1)
+    for a, b in cuts:
+        if not b:  # Adaptive margin already respects constant ceilings.
+            continue
+        c = a + min(0, b) + budget
+        h, v = knots[bisect_left(keys, -c)]
+        demand = (v-c)/((1-h)*abs(b))
+        if b > 0:
+            left = max(left, demand)
+        else:
+            right = min(right, 1-demand)
+        if left > right:
+            return None
+    return left, right
 
 
 def attack_quota_tracking(intervals, scores, labels, start, end):
@@ -1028,6 +1062,7 @@ def _verify_anchor_search():
             for family in (rows, rows + ((center**2/2, 0),)):
                 loss, span, _ = _anchor_loss(family)
                 assert (loss, span) == _anchor_loss_reference(family)[:2]
+                _check_anchor_budget(family, _window_frontier(family), loss, span)
                 assert check_anchor_span(family, loss, span)
                 assert not check_anchor_span(family, loss+Q(1, 1000), span)
                 assert not check_anchor_span(family, loss-Q(1, 1000), span)
@@ -1142,8 +1177,20 @@ def _verify_sharp_anchor():
         previous, z = expected, 1/(1+z)
 
 
+def _check_anchor_budget(cuts, knots, loss, span):
+    assert _anchor_budget(cuts, loss) == span
+    assert _anchor_budget(cuts, loss-Q(1, 1000)) is None
+    for budget in (loss+Q(1, 1000), loss+1):
+        expected = _clip_unit(
+            (a+b*offset+budget-v, b*(1-h))
+            for h, v in knots for a, b in cuts for offset in (0, h))
+        assert _anchor_budget(cuts, budget) == expected
+        assert expected[0] <= span[0] <= span[1] <= expected[1]
+
+
 def _check_anchor(cuts, knots):
     loss, span, proof = _anchor_loss(cuts)
+    _check_anchor_budget(cuts, knots, loss, span)
     assert check_anchor_span(cuts, loss, span)
     assert (loss, span) == _anchor_loss_reference(cuts)[:2]
     error, anchors, bound = _tracking_bound(cuts)
@@ -1303,6 +1350,8 @@ def verify_partition():
     policy, proofs = attack_quota_windows(case, scores, labels, x, y)
     assert attack_quota_anchor(case, scores, labels, x, y)[:2] == (
         Q(4, 45), (Q(2, 9), Q(2, 9)))
+    assert attack_quota_anchor_budget(case, scores, labels, x, y, Q(1, 10)) == (
+        Q(1, 5), Q(1, 4))
     assert policy == ((0, -Q(1, 5), Q(2, 5)), (Q(3, 5), -Q(2, 5), 0),
                       (1, -Q(4, 5), 0))
     assert proofs[1][0] == (0, 1, 0, 0)

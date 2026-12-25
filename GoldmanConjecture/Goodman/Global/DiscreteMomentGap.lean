@@ -3614,4 +3614,52 @@ theorem anchor_span_certificate {I : Type} (a b : I → F) (l r y : F)
   obtain ⟨i, eq, alt⟩ := tight
   exact ⟨i, by grind⟩
 
+/-- Extrapolating successive frontier edges to width one preserves
+the descending order of slopes. Both edges pass through (h,v). -/
+theorem anchor_projection_order (h v s t : F) (hw : h ≤ 1) (hs : t ≤ s) :
+    v + t*(1-h) ≤ v + s*(1-h) := by
+  have := OrderedRing.mul_nonneg (show 0 ≤ s-t by grind) (show 0 ≤ 1-h by grind)
+  grind
+
+/-- The normalized demand rises exactly when the extrapolated edge
+clears the shifted intercept. The demand equations avoid division. -/
+theorem anchor_demand_step (h k v w s c u z : F)
+    (hk : h < k) (kw : k < 1) (edge : w-v = s*(k-h))
+    (first : u*(1-h) = v-c) (second : z*(1-k) = w-c) :
+    (u ≤ z ↔ c ≤ v+s*(1-h)) ∧ (z ≤ u ↔ v+s*(1-h) ≤ c) := by
+  have id : (z-u)*((1-h)*(1-k)) = (v+s*(1-h)-c)*(k-h) := by
+    calc
+      _ = (z*(1-k))*(1-h) - (u*(1-h))*(1-k) := by grind
+      _ = _ := by rw [second, first, show w = v+s*(k-h) by grind]; grind
+  have pos := OrderedRing.mul_pos (show 0 < 1-h by grind) (show 0 < 1-k by grind)
+  have step : 0 < k-h := by grind
+  have cancel (x y a b : F) (ha : 0 < a) (hb : 0 < b) (eq : x*a = y*b) :
+      0 ≤ x ↔ 0 ≤ y := by
+    constructor
+    · intro hx
+      by_cases bad : y < 0
+      · have := OrderedRing.mul_pos (show 0 < -y by grind) hb
+        have := OrderedRing.mul_nonneg hx (show 0 ≤ a by grind)
+        grind
+      grind
+    · intro hy
+      by_cases bad : x < 0
+      · have := OrderedRing.mul_pos (show 0 < -x by grind) ha
+        have := OrderedRing.mul_nonneg hy (show 0 ≤ b by grind)
+        grind
+      grind
+  have up := cancel _ _ _ _ pos step id
+  have down := cancel (u-z) (c-(v+s*(1-h))) _ _ pos step (by grind)
+  grind
+
+/-- A single peak demand implements all constraints on one wall. -/
+theorem anchor_budget_wall (d : Nat → F) (p n : Nat) (hp : p ≤ n)
+    (rise : ∀ j, j < p → d j ≤ d (j+1))
+    (fall : ∀ j, p ≤ j → j < n → d (j+1) ≤ d j)
+    (capacity : F) : d p ≤ capacity ↔ ∀ j, j ≤ n → d j ≤ capacity := by
+  have test := anchor_knot_floor (fun j => -d j) p n hp
+    (by intro j hj; have := rise j hj; grind)
+    (by intro j hj hn; have := fall j hj hn; grind) (-capacity)
+  grind
+
 end Goodman.MomentGap

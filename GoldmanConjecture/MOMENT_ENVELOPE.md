@@ -2616,3 +2616,40 @@ After building K knots the check takes O(N log(K+1)) rational
 operations for N cuts. The regression tests perturb the loss in
 both directions and try the full domain and both singleton endpoints
 to distinguish optimal points from the complete optimal interval.
+
+## Inverting a loss budget by projecting frontier edges
+
+For a prescribed absolute loss budget B, attack_quota_anchor_budget
+returns the entire feasible anchor interval or None. In the two-cut
+fixture with lines -2/5+t/2 and 1/5-t, the minimum loss 4/45 forces
+t=2/9. Allowing loss 1/10 expands this to [1/5,1/4].
+
+Write v(h) for the adaptive margin at width h. Negative budgets
+fail at full width, where every anchor has loss zero. For B >= 0
+discard that knot and all constant cuts. For a remaining cut (a,b)
+put c = a + min(0,b) + B and take x=t for b positive or x=1-t
+for b negative. The worse window endpoint gives exactly
+
+    |b| x >= d(h) = (v(h)-c)/(1-h).
+
+Checking knots suffices since the unnormalized slack is affine on
+each edge, including the final edge to width one. To maximize d,
+project each edge [h,k] with k<1 to width one. For slope s put
+P = v(h)+s(1-h). Then
+
+    (d(k)-d(h))(1-h)(1-k) = (P-c)(k-h).
+
+Adjacent projections are ordered because the lines share a knot
+and their slopes decrease. Thus the first edge with P <= c gives
+a maximizing left knot. With no such edge take the last retained
+knot. This includes a single retained knot and arbitrary ties.
+The same sorted array of -P works for both signs and every budget.
+After frontier construction the cost is O(K + N log(K+1)) rational
+operations and O(K) extra storage for projections.
+
+Lean proves projection order, the two weak comparisons including
+ties, and reduction to the peak in anchor_projection_order,
+anchor_demand_step and anchor_budget_wall. The frontier and binary
+search remain in Python. The regression suite checks the minimum
+budget against the minimax solver and larger budgets by directly
+clipping both endpoint constraints at every knot.

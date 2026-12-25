@@ -100,4 +100,46 @@ theorem gram_valid (cs : List α) (s : ι → α → Int) (is js : List ι)
   rw [expand]
   simp only [inner]
 
+/-- Bounds on individual profiles constrain the forced total even with repeats. -/
+theorem interval (cs : List α) (m : Moment α) (lo hi : Int)
+    (valid : Valid cs m) (bounds : ∀ c ∈ cs, lo ≤ m.value c ∧ m.value c ≤ hi) :
+    (cs.length : Int) * lo ≤ m.target ∧ m.target ≤ (cs.length : Int) * hi := by
+  unfold Valid at valid
+  rw [← valid]
+  clear valid
+  induction cs with
+  | nil => simp
+  | cons c cs ih =>
+    have head := bounds c (by simp)
+    have tail := ih fun d hd => bounds d (List.mem_cons_of_mem _ hd)
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Int.natCast_add,
+      Int.natCast_one, Int.add_mul, Int.one_mul]
+    omega
+
+/-- Sum a constant rectangle of a quadratic form via its two block sums. -/
+theorem rectangle (x : ι → Int) (u v : List ι) (a : Int) :
+    (u.map fun i => (v.map fun j => a * x i * x j).sum).sum =
+      a * (u.map x).sum * (v.map x).sum := by
+  induction u with
+  | nil => simp
+  | cons i u ih =>
+    have inner : (v.map fun j => a * x i * x j).sum = a * x i * (v.map x).sum := by
+      clear ih
+      induction v <;> simp_all [Int.mul_add]
+    simp only [List.map_cons, List.sum_cons, inner, ih, Int.mul_add, Int.add_mul]
+
+/-- Block expansion of the scaled adjugate correction. -/
+def correction (us : List (List ι)) (q : List ι → List ι → Int) (x : ι → Int) : Int :=
+  (us.map fun u => (us.map fun v =>
+    (u.map fun i => (v.map fun j => q u v * x i * x j).sum).sum).sum).sum
+
+theorem profile_equation (us : List (List ι)) (q : List ι → List ι → Int)
+    (x : ι → Int) (d adjForm : Int)
+    (decomp : 20 * adjForm = 23 * d + correction us q x)
+    (column : adjForm = d) :
+    3 * d + (us.map fun u => (us.map fun v =>
+      q u v * (u.map x).sum * (v.map x).sum).sum).sum = 0 := by
+  simp only [correction, rectangle] at decomp
+  omega
+
 end Hadamard.Forest

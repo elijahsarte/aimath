@@ -583,6 +583,60 @@ Forest.obstruction proves the modular certificate implication for
 arbitrary valid statistics. The graph enumeration, inverse reduction
 and individual certificate checks remain outside Lean.
 
+## One path of cliques with arbitrary disjoint cliques
+
+For binary K, replace the vertices of a path of length at least three
+by nonempty cliques, joining consecutive cliques completely. Allow any
+partition of the remaining vertices into isolated cliques. This family
+contains an induced four-vertex path and so escapes the sunflower scan.
+The exact computation in tests/path_blocks.py excludes this entire
+family above D, without using the coupled budget.
+
+Write B = (G+J)/4. On the path, B acts by 5 on within-block contrasts.
+On normalized block indicators its matrix A has diagonal 5+m for a
+block of size m and off-diagonal sqrt(lm) for consecutive sizes l,m.
+The all-ones vector has coordinates w_i = sqrt(m_i). For a prefix store
+d = det A, prev = the preceding determinant, b = d w' A^(-1) w and
+e = d (1 - sqrt(l) (A^(-1) w)_last). Start with (1,0,0,1) and l=0.
+Appending m gives
+
+    h = (5+m)d - lm prev
+    d_new = h,   prev_new = d
+    b_new = (bh + m e^2)/d,   e_new = h - m e.
+
+Indeed the last inverse diagonal is prev/d by cofactors. The new
+Schur pivot is h/d and the residual right hand side is sqrt(m)e/d.
+This gives both the quadratic increment and the new last solution
+coordinate sqrt(m)e/h. Stop at h <= 0 since h is affine in m with
+positive intercept and B must be positive definite. Reversal preserves
+the graph, so keep only the lexicographically smaller orientation or
+a palindrome. For tail pair (c,f) as in windmill.py and r path contrast
+dimensions, the determinant lemma gives
+
+    det G / 4^22 = 5^r ((4d-b)c - df).
+
+Of 7,253,021 configurations passing shifted positivity, 2,033,648
+exceed the squared threshold and 167 of these are squares. The script
+rechecks each square on the full G. For a column x of an invertible
+sign factor X with G = XX', X' G^(-1) X = I implies
+x' adj(G) x = det G. With L = det G, the matrix 20 adj(G) - L I
+annihilates every within-block contrast and is symmetric. Its entries
+are thus constant on block rectangles, checked explicitly in the scan.
+Writing Q for these constants and z for block sums gives
+
+    3L + z' Q z = 0.
+
+Sorting equal-sized tail blocks and flipping the column to make the
+first path sum nonnegative preserve this equation and all tested
+moments. The scan checks a full bordered determinant for each root.
+There are 33 cases without roots. For 112 more, some mixed total lies
+outside 23 times the range over roots. The remaining 22 give modular
+obstructions as in the forest scan. Forest.rectangle and
+Forest.profile_equation prove the compression given the adjugate
+decomposition and column identity. Forest.interval proves the range
+test. The matrix identities, enumeration and concrete witnesses remain
+outside Lean.
+
 ## Local checks
 
 Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
@@ -596,6 +650,7 @@ Run from this directory with Lean 4.37.0-rc1 and Python 3.12.
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Windmill.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Sunflower.lean
     lean -j1 -DwarningAsError=true Hadamard/Bounds/Forest.lean
+    python -B tests/path_blocks.py
     python -B tests/forest.py
     python -B tests/sunflower.py
     python -B tests/windmill.py

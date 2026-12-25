@@ -365,9 +365,9 @@ private theorem cappedMin (P : Nat → Prop) (k : Nat) :
     omega
 
 /-- Exact duality even for an uncovered split, by capping values at k. -/
-theorem price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat) :
+theorem monotone_price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat) :
     (∀ xs ⊆ ps, Covers e t xs → k ≤ price w xs) ↔
-    ∃ v, Potential ps w e t v ∧ v 0 = k := by
+    ∃ v, Potential ps w e t v ∧ v 0 = k ∧ ∀ i j, i ≤ j → v j ≤ v i := by
   constructor
   · intro lower
     let P := fun s n => ∃ xs ⊆ ps, Suffix e t s xs ∧ price w xs = n
@@ -375,7 +375,7 @@ theorem price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat
     let v := fun s => Classical.choose (ex s)
     have spec (s) : v s ≤ k ∧ (v s = k ∨ P s (v s)) ∧ ∀ m, P s m → v s ≤ m :=
       Classical.choose_spec (ex s)
-    refine ⟨v,⟨?_,?_⟩,?_⟩
+    refine ⟨v,⟨?_,?_⟩,?_,?_⟩
     · intro s done
       exact Nat.eq_zero_of_le_zero ((spec s).2.2 0
         ⟨[],by simp,fun i lo hi => by omega,rfl⟩)
@@ -393,7 +393,190 @@ theorem price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat
     · rcases (spec 0).2.1 with eq | ⟨xs,sub,cov,cost⟩
       · exact eq
       exact Nat.le_antisymm (spec 0).1 (cost ▸ lower xs sub cov)
+    · intro i j hij
+      rcases (spec i).2.1 with eq | ⟨xs,sub,cov,cost⟩
+      · rw [eq]; exact (spec j).1
+      exact (spec j).2.2 _ ⟨xs,sub,fun z lo hi => cov z (by omega) hi,cost⟩
+  · rintro ⟨v,hv,rfl,_⟩ xs sub cov
+    exact hv.bound sub (s := 0) cov
+
+theorem price_duality (ps : List Point) (w : Point → Nat) (e t : Int) (k : Nat) :
+    (∀ xs ⊆ ps, Covers e t xs → k ≤ price w xs) ↔
+    ∃ v, Potential ps w e t v ∧ v 0 = k := by
+  constructor
+  · intro h
+    obtain ⟨v,hv,eq,_⟩ := (monotone_price_duality ps w e t k).mp h
+    exact ⟨v,hv,eq⟩
   · rintro ⟨v,hv,rfl⟩ xs sub cov
     exact hv.bound sub (s := 0) cov
+
+end Pebbling.Layer.Stable
+
+namespace Pebbling.Layer.Stable
+
+def depth (e t s : Int) (xs : List Point) : Nat :=
+  price (fun a => if s ≤ a.1+t ∧ e ≤ a.2+s then 1 else 0) xs
+
+/-- Unspent price after charging the drops before s. -/
+def residual (w : Point → Nat) (v : Int → Nat) (t s : Int) (a : Point) :=
+  min (w a) (v s - v (a.1+t+1))
+
+theorem charge_step {ps w e t v} (hv : Potential ps w e t v)
+    (mono : ∀ i j, i ≤ j → v j ≤ v i) {s} (hs : s ≤ e+t)
+    {xs : List Point} (sub : xs ⊆ ps) :
+    depth e t s xs * (v s - v (s+1)) + price (residual w v t (s+1)) xs ≤
+      price (residual w v t s) xs := by
+  have dec := mono s (s+1) (by omega)
+  induction xs with
+  | nil => simp [depth, price]
+  | cons a xs ih =>
+    have tail := ih (fun _ h => sub (List.mem_cons_of_mem _ h))
+    simp only [depth, price, List.map_cons, List.sum_cons, Nat.add_mul] at tail ⊢
+    unfold residual at *
+    split
+    next hit =>
+      have h := hv.2 s hs a (sub (by simp)) hit.1 hit.2
+      have le := mono (s+1) (a.1+t+1) (by omega)
+      rw [Nat.one_mul]
+      omega
+    next =>
+      rw [Nat.zero_mul]
+      omega
+
+theorem charge_suffix {ps w e t v} (hv : Potential ps w e t v)
+    (mono : ∀ i j, i ≤ j → v j ≤ v i)
+    {xs : List Point} (sub : xs ⊆ ps) {d : Nat} {s : Int}
+    (multi : ∀ i, s ≤ i → i ≤ e+t → d ≤ depth e t i xs) :
+    d * v s ≤ price (residual w v t s) xs := by
+  by_cases done : e+t < s
+  · simp [hv.1 s done]
+  have tail := charge_suffix hv mono sub (s := s+1) (d := d)
+    (fun i lo hi => multi i (by omega) hi)
+  have step := charge_step hv mono (s := s) (by omega) sub
+  have bound := Nat.mul_le_mul_right (v s - v (s+1)) (multi s (by omega) (by omega))
+  have eq := congrArg (d * ·) (Nat.sub_add_cancel (mono s (s+1) (by omega)))
+  rw [Nat.mul_add] at eq
+  omega
+termination_by (e+t+1-s).toNat
+decreasing_by omega
+
+/-- Clearing denominators of a fractional cover preserves every integral lower bound. -/
+theorem multicover_bound {ps : List Point} {w e t k}
+    (lower : ∀ ys ⊆ ps, Covers e t ys → k ≤ price w ys)
+    {xs : List Point} (sub : xs ⊆ ps) {d : Nat}
+    (multi : ∀ i, 0 ≤ i → i ≤ e+t → d ≤ depth e t i xs) :
+    d * k ≤ price w xs := by
+  obtain ⟨v,hv,rfl,mono⟩ := (monotone_price_duality ps w e t k).mp lower
+  apply Nat.le_trans (charge_suffix hv mono sub multi)
+  clear multi sub
+  induction xs with
+  | nil => exact Nat.le_refl _
+  | cons a xs ih =>
+    simp only [price, List.map_cons, List.sum_cons] at ih ⊢
+    exact Nat.add_le_add (Nat.min_le_left _ _) ih
+
+/-- A single menu drawn from the given multicover costs at most its average. -/
+theorem round_multicover (xs : List Point) (w : Point → Nat) {e t : Int}
+    {d : Nat} (pos : 0 < d)
+    (multi : ∀ i, 0 ≤ i → i ≤ e+t → d ≤ depth e t i xs) :
+    ∃ ys ⊆ xs, Covers e t ys ∧ price w ys ≤ price w xs / d := by
+  apply Classical.byContradiction
+  intro fail
+  have lower : ∀ ys ⊆ xs, Covers e t ys → price w xs / d + 1 ≤ price w ys := by
+    intro ys sub cov
+    have h : ¬ price w ys ≤ price w xs / d := fun le => fail ⟨ys,sub,cov,le⟩
+    omega
+  have h := multicover_bound lower (xs := xs) (fun _ h => h) multi
+  rw [Nat.mul_comm] at h
+  have := (Nat.le_div_iff_mul_le pos).mpr h
+  omega
+
+end Pebbling.Layer.Stable
+
+namespace Pebbling.Layer.Stable
+
+/-- Cover precisely the obligations strictly before the start of a. -/
+def Before (e t : Int) (a : Point) (xs : List Point) : Prop :=
+  ∀ i : Int, 0 ≤ i → i ≤ e+t → i < e-a.2 →
+    ∃ b ∈ xs, i ≤ b.1+t ∧ e ≤ b.2+i
+
+private theorem split_price (w : Point → Nat) (p : Point → Bool) (xs : List Point) :
+    price w (xs.filter p) + price w (xs.filter (fun b => !p b)) = price w xs := by
+  induction xs with
+  | nil => rfl
+  | cons b xs ih =>
+    cases h : p b <;> simp [h, price] at ih ⊢ <;> omega
+
+/-- A mandatory point can be redundant. Otherwise a split private to it
+separates the remaining purchases into two disjoint lists. -/
+theorem mandatory_iff (ps : List Point) (w : Point → Nat) (e t : Int)
+    {a : Point} (ha : a ∈ ps) (budget : Nat) :
+    (∃ xs ⊆ ps, a ∈ xs ∧ Covers e t xs ∧ price w xs ≤ budget) ↔
+    (∃ xs ⊆ ps, Covers e t xs ∧ w a + price w xs ≤ budget) ∨
+    (∃ l ⊆ ps, ∃ r ⊆ ps, Before e t a l ∧ Suffix e t (a.1+t+1) r ∧
+      w a + price w l + price w r ≤ budget) := by
+  constructor
+  · rintro ⟨xs,sub,mem,cov,cost⟩
+    obtain ⟨us,vs,rfl⟩ := List.append_of_mem mem
+    let ys := us ++ vs
+    have rest : ys ⊆ ps := by
+      intro b hb
+      apply sub
+      simp [ys] at hb ⊢
+      exact hb.imp_right Or.inr
+    have paid : w a + price w ys ≤ budget := by
+      simp [ys, price] at cost ⊢
+      omega
+    by_cases full : Covers e t ys
+    · exact Or.inl ⟨ys,rest,full,paid⟩
+    have gap : ∃ s : Int, 0 ≤ s ∧ s ≤ e+t ∧
+        ¬ ∃ b ∈ ys, s ≤ b.1+t ∧ e ≤ b.2+s := by
+      apply Classical.byContradiction
+      intro no
+      apply full
+      intro s lo hi
+      exact Classical.byContradiction fun miss => no ⟨s,lo,hi,miss⟩
+    obtain ⟨s,lo,hi,miss⟩ := gap
+    have casesMem (b : Point) (h : b ∈ us ++ a :: vs) : b = a ∨ b ∈ ys := by
+      simp [ys] at h ⊢
+      exact h.elim (fun u => Or.inr (Or.inl u)) (Or.imp_right Or.inr)
+    obtain ⟨b,hb,x,y⟩ := cov s lo hi
+    rcases casesMem b hb with rfl | h
+    case inr => exact False.elim (miss ⟨b,h,x,y⟩)
+    let p := fun c : Point => decide (c.1+t < s)
+    right
+    refine ⟨ys.filter p, fun _ h => rest (List.mem_filter.mp h).1,
+      ys.filter (fun c => !p c), fun _ h => rest (List.mem_filter.mp h).1, ?_, ?_, ?_⟩
+    · intro i u v early
+      obtain ⟨c,hc,m,n⟩ := cov i u v
+      rcases casesMem c hc with eq | h
+      · subst c; omega
+      have lt : c.1+t < s := by
+        by_cases z : s ≤ c.1+t
+        · exact False.elim (miss ⟨c,h,z,by omega⟩)
+        omega
+      exact ⟨c,List.mem_filter.mpr ⟨h,by simp [p,lt]⟩,m,n⟩
+    · intro i u v
+      obtain ⟨c,hc,m,n⟩ := cov i (by omega) v
+      rcases casesMem c hc with eq | h
+      · subst c; omega
+      exact ⟨c,List.mem_filter.mpr ⟨h,by simp [p]; omega⟩,m,n⟩
+    · have := split_price w p ys
+      omega
+  · rintro (⟨xs,sub,cov,cost⟩ | ⟨l,sl,r,sr,left,right,cost⟩)
+    · refine ⟨a::xs,List.cons_subset.mpr ⟨ha,sub⟩,by simp,?_,by simpa [price]⟩
+      intro i lo hi
+      obtain ⟨b,hb,x,y⟩ := cov i lo hi
+      exact ⟨b,by simp [hb],x,y⟩
+    · refine ⟨a::(l++r),List.cons_subset.mpr ⟨ha,List.append_subset.mpr ⟨sl,sr⟩⟩,
+        by simp,?_,by simp [price] at cost ⊢; omega⟩
+      intro i lo hi
+      by_cases early : i < e-a.2
+      · obtain ⟨b,hb,x,y⟩ := left i lo hi early
+        exact ⟨b,by simp [hb],x,y⟩
+      by_cases late : a.1+t < i
+      · obtain ⟨b,hb,x,y⟩ := right i (by omega) hi
+        exact ⟨b,by simp [hb],x,y⟩
+      exact ⟨a,by simp,by omega,by omega⟩
 
 end Pebbling.Layer.Stable

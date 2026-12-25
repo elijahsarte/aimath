@@ -2955,3 +2955,73 @@ split suffices. Only nonnegative starts matter for the solver.
 To extend to negative starts in the Lean definition use zero there.
 The matching menu proves optimality without trusting heap operations.
 Prices measure menu selection only and do not change pebbling costs.
+
+### Fractional stable menus round at no extra cost
+
+Suppose each available point a receives a nonnegative rational
+coefficient c(a)/d, with d positive. Require total coefficient at
+least one on each split. Expand the numerators into a list xs with
+c(a) copies of a. Then StableMenu.lean (round_multicover) gives a
+cover using only points of positive coefficient, costing at most
+
+    floor(sum_a c(a) w(a) / d).
+
+Here prices are natural numbers. Rational prices work after scaling
+to common units before rounding. List inclusion restricts support,
+and repeated selections can be dropped since prices are nonnegative.
+
+The key refinement in monotone_price_duality is that later suffixes
+have fewer constraints. Their capped optimum v therefore decreases
+weakly. Put load v(i) - v(i+1) on split i. These loads sum to v(0).
+For a point covering [L,R] after clipping, its total load telescopes
+to v(L) - v(R+1), at most its price by the potential inequality at L.
+
+Lean implements this counting argument in charge_step by tracking
+the remaining charge for each copy at s as the smaller of its price
+and the truncated difference v(s) - v(x+t+1). This can only decrease.
+For a copy covering s it decreases by exactly the split load. Hence
+d copies per split force total price at least d times any integral
+lower bound. Taking the bound one above the displayed floor rules
+out failure of rounding, even for zero prices or an empty domain.
+
+The Python checker stores loads only at events where the value drops.
+Prefix sums over those sites check each original interval directly.
+For unit prices the positive-load sites in a feasible instance are
+pairwise incompatible splits, since no point can carry two units.
+Thus fractional selection alone cannot improve the stable menu size.
+This conclusion assumes the fixed interval model and says nothing
+about jointly paying for pebbling moves shared by different choices.
+
+### Which points can occur in an optimal stable menu?
+
+Let C be the minimum price of a feasible cover. For an available
+point a with nonempty clipped interval [L,R], write P(L) for the
+minimum cost of covering splits strictly before L and S(R+1) for
+the minimum cost strictly after R. The cheapest menu containing a costs
+
+    M(a) = w(a) + min(C, P(L) + S(R+1)).
+
+Thus M(a) - C is the exact extra budget needed to admit a. Equality
+M(a) = C tests membership in some optimum, including ties. An empty
+interval simply costs w(a) extra.
+
+StableMenu.lean proves the equivalent budget statement mandatory_iff.
+Remove one occurrence of a. If coverage survives, the remaining price
+is at least C. Otherwise some split s covered by a is now uncovered.
+Every remaining interval ends before s or starts after s (empty
+intervals can go on either side). Partition by whether the right
+endpoint is below s. The two lists cover the prefix and suffix
+respectively, with no double charge. Conversely, append a to a full
+cover or to the concatenation of the two partial covers.
+
+The C term matters even for nonempty intervals. On three splits take
+a free middle singleton and one full interval costing five. Requiring
+the singleton costs five in total, while separate side purchases would
+charge ten for the same interval.
+
+In weighted_menu_checks.py, mandatory_prices reflects i to e+t-i,
+which swaps the coordinates of every point. The reflected suffix
+starting at e+t+1-L is exactly the original prefix. Both queries are
+stored exclusive endpoints, so two sweeps give all prices in O(n log n)
+time and O(n) space for n points, counting arithmetic operations.
+The checker compares every entry against direct subset enumeration.

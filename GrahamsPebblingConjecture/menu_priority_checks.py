@@ -1,0 +1,146 @@
+"""Maximum-value disjoint suffix menus for nonnegative integer rewards."""
+from collections import Counter, defaultdict
+from heapq import heappop, heappush
+from itertools import combinations_with_replacement, product
+
+from menu_packing_checks import pack
+
+
+def priority_pack(points, e, t, requests):
+    """Requests are (start, reward). Return index menus or None per rejection."""
+    end = e + t
+    changes = Counter()
+    arrivals = defaultdict(list)
+    for x, y in points:
+        lo, hi = e-y, min(end, x+t)
+        if lo <= hi:
+            changes[lo] += 1
+            if hi < end:
+                changes[hi+1] -= 1
+    for j, (s, value) in enumerate(requests):
+        if not isinstance(value, int) or value < 0:
+            raise ValueError("expected nonnegative integer rewards")
+        if s <= end:
+            arrivals[s].append((value, -j))
+            changes[s] += 0
+
+    active = []
+    rejected = set()
+    capacity = 0
+    for i in sorted(changes):
+        capacity += changes[i]
+        for item in arrivals[i]:
+            heappush(active, item)
+        while len(active) > capacity:
+            _, neg_j = heappop(active)
+            rejected.add(-neg_j)
+
+    keep = [j for j in range(len(requests)) if j not in rejected]
+    menus, gap = pack(points, e, t, [requests[j][0] for j in keep])
+    assert gap is None
+    result = [None] * len(requests)
+    for j, menu in zip(keep, menus, strict=True):
+        result[j] = menu
+    return result
+
+
+def reward_certificate(points, e, t, requests):
+    """Return the optimum and (prefix size, peak split or None, loss count).
+
+    Recompute the dual bound independently of the heap and menu assignment.
+    """
+    end = e + t
+    changes = Counter()
+    for x, y in points:
+        lo, hi = e - y, min(end, x + t)
+        if lo <= hi:
+            changes[lo] -= 1
+            if hi < end:
+                changes[hi + 1] += 1
+    ordered = sorted(requests, key=lambda pair: -pair[1])
+    rows = []
+    bound = 0
+    for r, (start, value) in enumerate(ordered, 1):
+        if not isinstance(value, int) or value < 0:
+            raise ValueError("expected nonnegative integer rewards")
+        if start <= end:
+            changes[start] += 1
+        balance = peak = 0
+        witness = None
+        for split in sorted(changes):
+            balance += changes[split]
+            if balance > peak:
+                peak, witness = balance, split
+        rows.append((r, witness, peak))
+        following = ordered[r][1] if r < len(ordered) else 0
+        bound += (value - following) * (r - peak)
+    return bound, rows
+
+
+def check(points, e, t, requests):
+    menus = priority_pack(points, e, t, requests)
+    used = set()
+    for (s, _), menu in zip(requests, menus, strict=True):
+        if menu is None:
+            continue
+        for j in menu:
+            assert 0 <= j < len(points) and j not in used
+            used.add(j)
+        for i in range(s, e+t+1):
+            assert any(e-points[j][1] <= i <= points[j][0]+t for j in menu)
+
+    # Enumerate all purchase owners, ignoring the depth characterization.
+    order = sorted(range(len(requests)), key=lambda j: -requests[j][1])
+    got = best = 0
+    ranks = [0] * len(order)
+    for owners in product(order, repeat=len(points)):
+        count = value = 0
+        for p, j in enumerate(order):
+            s, reward = requests[j]
+            if all(any(owner == j and e-y <= i <= x+t
+                       for owner, (x, y) in zip(owners, points))
+                   for i in range(s, e+t+1)):
+                count += 1
+                value += reward
+            ranks[p] = max(ranks[p], count)
+        best = max(best, value)
+    count = 0
+    for p, j in enumerate(order):
+        if menus[j] is not None:
+            count += 1
+            got += requests[j][1]
+        assert count == ranks[p]
+    bound, rows = reward_certificate(points, e, t, requests)
+    assert got == best == bound
+    for r, split, loss in rows:
+        assert r - loss == ranks[r - 1]
+        assert (split is None) == (loss == 0)
+        if split is not None:
+            assert split <= e + t
+            demand = sum(requests[j][0] <= split for j in order[:r])
+            depth = sum(e - y <= split <= x + t for x, y in points)
+            assert demand - depth == loss
+
+
+if __name__ == "__main__":
+    cases = 0
+    for e, t in [(1, 0), (0, 1)]:
+        for n in range(4):
+            for points in combinations_with_replacement(
+                    [(r-t, e-l) for l, r in [(-1, 0), (0, 1), (1, 1),
+                                             (-1, 1), (1, 0)]], n):
+                for d in range(4):
+                    for requests in combinations_with_replacement(
+                            list(product(range(-1, 3), [0, 1, 4])), d):
+                        check(points, e, t, requests)
+                        cases += 1
+    # All priority permutations, including positive reward floors.
+    for requests in product([(0, 2), (1, 5), (2, 3), (0, 5)], repeat=4):
+        for floor in range(3):
+            shifted = [(s, w - floor) for s, w in requests]
+            check([(0, 2), (2, 1), (2, 0)], 2, 0, shifted)
+            cases += 1
+    big = 10**50
+    assert priority_pack([(big, big)], big, 0,
+                         [(big, 2), (0, big), (big+1, 0)]) == [None, [0], []]
+    print(f"{cases} exhaustive instances and large-coordinate test passed")

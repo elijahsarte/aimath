@@ -162,6 +162,25 @@ theorem near{angle} {args}
   unfold f
   grind"""
         yield f"""
+theorem sharpNear{angle} {args}
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope {p} {q} z) l r
+    let f := fun z => A+(B-A)*z+k*penalty {p} {q} x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized{angle} x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret{angle} x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted {p} {q} x y t s j hj hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind"""
+        yield f"""
 theorem blend{angle} {args}
     (l r a b k j t : Rat) (hk : 0 ≤ k) (hj : 0 ≤ j ∧ j ≤ 1)
     (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :

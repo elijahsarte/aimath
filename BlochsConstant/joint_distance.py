@@ -1,5 +1,6 @@
 """Rational Bernstein certificates for the shifted eastern grid."""
 from fractions import Fraction as Q
+from math import isqrt
 
 # Nominal microradians and mu numerators from inverse_contact_shifted.DATA.
 GRID = [(76962, 423779577360), (80956, 423391108000),
@@ -352,12 +353,31 @@ def near_radius_squared(i, tolerance=NEAR_TOL):
     return (budget+m*eps)*m/(CURVATURE*(m-1))
 
 
+def weighted_radius(i, tolerance=NEAR_TOL):
+    """Return a rational distance bound and the weight on the contact."""
+    eps = Q(tolerance)
+    if eps < 0:
+        raise ValueError("negative shortfall")
+    a = (4*gap_bound(i)+Q(1, 2**47))/(2*CURVATURE)
+    if not eps:
+        return a, Q(0)  # limiting weight
+    # Round sqrt(eps/C) up, retaining at least 80 relative bits.
+    x = eps/CURVATURE
+    bits = 81+max(0, x.denominator.bit_length()-x.numerator.bit_length())//2
+    scale = 1 << bits
+    n = isqrt(x.numerator*scale**2 // x.denominator)
+    b = Q(n+(n*n < x*scale**2), scale)
+    return a+b, b/(a+b)
+
+
 def check_contact(i, l, r, A, B, k, s):
     """Bracket the true optimum by differentiating the squared distances."""
     budget = contact_regret(i, k)
     assert 0 <= budget <= k*REGRET_LIMIT
     uniform = (REGRET_LIMIT+256*NEAR_TOL)*256/(255*CURVATURE)
     assert near_radius_squared(i) <= uniform < NEAR_RADIUS**2
+    radius, weight = weighted_radius(i)
+    assert radius <= Q(955, 3*10**12) < NEAR_RADIUS
     assert reprice_regret(i, l, r, s, k, 0, 0) <= budget
     changes = {}
     for lo, hi in [(-3, -1), (-NEAR_RADIUS, 2*NEAR_RADIUS), (0, 0), (1, 4)]:
@@ -406,10 +426,10 @@ def check_contact(i, l, r, A, B, k, s):
                 return A+(B-A)*t+k*cost/scale
 
             for direction in (-1, 1):
-                t = s+direction*NEAR_RADIUS
+                t = s+direction*radius
                 if l <= t <= r:
                     assert direction*(B-A+k*derivative(t)) < 0
-                    assert objective(t+(s-t)/256) > objective(t)+k*NEAR_TOL
+                    assert objective(t+weight*(s-t)) > objective(t)+k*NEAR_TOL
             if l <= s-CONTACT_RADIUS:
                 assert B-A+k*derivative(s-CONTACT_RADIUS) > 0
             if s+CONTACT_RADIUS <= r:
@@ -474,6 +494,13 @@ if __name__ == "__main__":
                           for m in (2**n for n in range(1, 32))]
             assert near_radius_squared(i, eps) == min(candidates)
             assert near_radius_squared(i, 0) < min(candidates)
+        assert weighted_radius(i, 0)[1] == 0
+        assert weighted_radius(i, 0)[0]**2 == near_radius_squared(i, 0)
+        for eps in (NEAR_TOL, Q(1, 10**150), Q(7, 11), Q(10**60)):
+            radius, j = weighted_radius(i, eps)
+            assert 0 < j < 1
+            assert eps/j+contact_regret(i)/(1-j) <= CURVATURE*radius**2
+            assert radius**2 < near_radius_squared(i, eps)
         lo, hi, _ = signed(i)
         bounds.append((lo, hi))
         print(GRID[i][0], int(lo*10**10), -(-hi*10**10 // 1))

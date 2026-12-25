@@ -744,6 +744,32 @@ theorem dyadicGrowth (f : Rat → Rat) (l r t K ε : Rat)
     rw [Rat.pow_succ, Rat.pow_succ (2 : Rat) n]
     grind
 
+/-- Two upper certificates at a single weighted test point suffice. -/
+theorem weightedRadius (f : Rat → Rat) (s t j K R E : Rat)
+    (hj : 0 ≤ j ∧ j ≤ 1)
+    (mix : (1-j)*f t+j*f s+K*j*(1-j)*(t-s)^2 ≤ f ((1-j)*t+j*s))
+    (near : f ((1-j)*t+j*s) ≤ f t+E)
+    (regret : f ((1-j)*t+j*s) ≤ f s+R) :
+    K*j*(1-j)*(t-s)^2 ≤ (1-j)*E+j*R := by
+  have := Rat.mul_le_mul_of_nonneg_left near (show 0 ≤ 1-j by grind)
+  have := Rat.mul_le_mul_of_nonneg_left regret hj.1
+  grind
+
+theorem sharpRadius (f : Rat → Rat) (l r t s k : Rat)
+    (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)
+    (mix : ∀ j : Rat, 0 ≤ j ∧ j ≤ 1 →
+      (1-j)*f t+j*f s+k*(9/10)*j*(1-j)*(t-s)^2 ≤ f ((1-j)*t+j*s))
+    (near : ∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25)
+    (regret : ∀ u, l ≤ u ∧ u ≤ r → f u ≤ f s+k*(910116/10^25)) :
+    (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  have hv : l ≤ (1-1/955)*t+(1/955)*s ∧ (1-1/955)*t+(1/955)*s ≤ r := by grind
+  have h := weightedRadius f s t (1/955) (k*(9/10)) _ _ (by decide +kernel)
+    (mix _ (by decide +kernel)) (near _ hv) (regret _ hv)
+  by_cases a : (t-s)^2 ≤ (955/(3*10^12))^2
+  · exact a
+  have := Rat.mul_pos hk (show 0 < (t-s)^2-(955/(3*10^12))^2 by grind)
+  grind
+
 theorem nearRadius (f : Rat → Rat) (l r t s k : Rat)
     (hk : 0 < k) (ht : l ≤ t ∧ t ≤ r) (hs : l ≤ s ∧ s ≤ r)
     (mid : ∀ u, l ≤ u ∧ u ≤ r →
@@ -914,6 +940,27 @@ theorem near76962 (x y : Rat)
   intro u hu
   have h := Rat.mul_le_mul_of_nonneg_left
     (midpoint node76962 node80956 x y t u hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
+theorem sharpNear76962 (x y : Rat)
+    (hx : node76962.low ≤ x ∧ x ≤ node76962.high)
+    (hy : node80956.low ≤ y ∧ y ≤ node80956.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node76962 node80956 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node76962 node80956 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized76962 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret76962 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node76962 node80956 x y t s j hj hx.2 hy.1 (by grind) (by grind)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind
@@ -1102,6 +1149,27 @@ theorem near80956 (x y : Rat)
   unfold f
   grind
 
+theorem sharpNear80956 (x y : Rat)
+    (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
+    (hy : node84949.low ≤ y ∧ y ≤ node84949.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node80956 node84949 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node80956 node84949 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized80956 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret80956 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node80956 node84949 x y t s j hj hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
 theorem blend80956 (x y : Rat)
     (hx : node80956.low ≤ x ∧ x ≤ node80956.high)
     (hy : node84949.low ≤ y ∧ y ≤ node84949.high)
@@ -1286,6 +1354,27 @@ theorem near84949 (x y : Rat)
   unfold f
   grind
 
+theorem sharpNear84949 (x y : Rat)
+    (hx : node84949.low ≤ x ∧ x ≤ node84949.high)
+    (hy : node88941.low ≤ y ∧ y ≤ node88941.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node84949 node88941 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node84949 node88941 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized84949 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret84949 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node84949 node88941 x y t s j hj hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
 theorem blend84949 (x y : Rat)
     (hx : node84949.low ≤ x ∧ x ≤ node84949.high)
     (hy : node88941.low ≤ y ∧ y ≤ node88941.high)
@@ -1457,6 +1546,27 @@ theorem near88941 (x y : Rat)
   intro u hu
   have h := Rat.mul_le_mul_of_nonneg_left
     (midpoint node88941 node92933 x y t u hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
+theorem sharpNear88941 (x y : Rat)
+    (hx : node88941.low ≤ x ∧ x ≤ node88941.high)
+    (hy : node92933.low ≤ y ∧ y ≤ node92933.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node88941 node92933 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node88941 node92933 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized88941 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret88941 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node88941 node92933 x y t s j hj hx.2 hy.1 (by grind) (by grind)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind
@@ -1645,6 +1755,27 @@ theorem near92933 (x y : Rat)
   unfold f
   grind
 
+theorem sharpNear92933 (x y : Rat)
+    (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
+    (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node92933 node96924 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node92933 node96924 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized92933 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret92933 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node92933 node96924 x y t s j hj hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
 theorem blend92933 (x y : Rat)
     (hx : node92933.low ≤ x ∧ x ≤ node92933.high)
     (hy : node96924.low ≤ y ∧ y ≤ node96924.high)
@@ -1829,6 +1960,27 @@ theorem near96924 (x y : Rat)
   unfold f
   grind
 
+theorem sharpNear96924 (x y : Rat)
+    (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
+    (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node96924 node100914 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node96924 node100914 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized96924 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret96924 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node96924 node100914 x y t s j hj hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
 theorem blend96924 (x y : Rat)
     (hx : node96924.low ≤ x ∧ x ≤ node96924.high)
     (hy : node100914.low ≤ y ∧ y ≤ node100914.high)
@@ -2009,6 +2161,27 @@ theorem near100914 (x y : Rat)
   intro u hu
   have h := Rat.mul_le_mul_of_nonneg_left
     (midpoint node100914 node104904 x y t u hx.2 hy.1 (by grind) (by grind)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
+  unfold f
+  grind
+
+theorem sharpNear100914 (x y : Rat)
+    (hx : node100914.low ≤ x ∧ x ≤ node100914.high)
+    (hy : node104904.low ≤ y ∧ y ≤ node104904.high)
+    (l r A B k t : Rat) (hk : 0 < k)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (ht : l ≤ t ∧ t ≤ r) :
+    let s := search 48 (fun z => B-A+k*upperSlope node100914 node104904 z) l r
+    let f := fun z => A+(B-A)*z+k*penalty node100914 node104904 x y z
+    (∀ u, l ≤ u ∧ u ≤ r → f u ≤ f t+k/10^25) →
+      (t-s)^2 ≤ (955/(3*10^12))^2 := by
+  intro s f near
+  have hk0 := Rat.le_of_lt hk
+  have hs := (optimized100914 x y hx hy l r A B k t hk0 hl hr ht).1
+  refine sharpRadius f l r t s k hk ht hs ?_ near
+    (fun u hu => regret100914 x y hx hy l r A B k u hk0 hl hr hu)
+  intro j hj
+  have h := Rat.mul_le_mul_of_nonneg_left
+    (weighted node100914 node104904 x y t s j hj hx.2 hy.1 (by grind) (by grind)
       (by decide +kernel) (by decide +kernel) (by decide +kernel)) hk0
   unfold f
   grind

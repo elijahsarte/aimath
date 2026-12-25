@@ -358,7 +358,7 @@ tolerance the resulting radii range from about 3.00 × 10⁻¹¹ to
 The script compares the stopping rule with 31 explicit depths at
 three tolerances. Independently, at each feasible radius boundary t
 in the test boxes and offset corners, it evaluates the original squares
-at t and t + (s − t)/256. The latter improves the objective by more
+at t and t + j(s − t) using the weighted radius and j derived below. The latter improves the objective by more
 than kε. The outward derivative is negative at the boundary
 and concavity rules out the entire remaining tail.
 
@@ -473,3 +473,36 @@ In the segment 2 example above the returned cap is about 4.4482·10⁻²¹.
 The regression requires a midpoint cap below 10⁻¹⁸ on every segment
 for this interval. This bounds optimization loss at fixed offsets,
 leaving uncertainty in the objective value unchanged.
+
+## Sharp localization from two regret certificates
+
+Fix the offsets and divide the priced objective by its positive scale.
+Let s be the search contact with regret at most R, and let t have
+regret at most ε on the same box. At v = (1−j)t + js, both bounds
+apply simultaneously. Multiply the bound from t by 1−j and the one
+from s by j, then subtract the weighted concavity lower bound.
+The objective values cancel, leaving Lean's "weightedRadius" inequality
+
+    C j(1−j)(t−s)² ≤ (1−j)ε + jR.
+
+For 0 < j < 1, the right side after division by j(1−j) is
+ε/j + R/(1−j). Its excess over (√ε + √R)² is exactly
+((1−j)√ε − j√R)² / (j(1−j)). Thus with a = √(R/C), b = √(ε/C)
+the optimal weight is b/(a+b) and the radius is a+b. This constant
+is sharp given only these hypotheses. On [0,a+b] use −C(z−a)²,
+s = 0 and t = a+b. Both regret bounds and the distance are attained.
+
+For the uniform R and ε above, a = 318/10¹² and b = 1/(3·10¹²).
+"sharpRadius" uses j = 1/955. The seven generated "sharpNear"
+theorems certify (t−s)² ≤ (955/(3·10¹²))² using rational arithmetic.
+They require neither a rational maximizer nor a limiting argument.
+
+Python's weighted_radius takes the exact square root of R/C from
+the slope error formula. It rounds b upward with integer square root
+and uses the enlarged tolerance Cb² consistently in both weight and
+radius. At ε = 0 the limiting weight zero is a sentinel. Taking
+arbitrarily small positive j gives the bound a in this case.
+For ε = 10⁻²⁵ the segment radii in grid order, in units of 10⁻¹²,
+are approximately 29.9337, 45.5985, 70.6398, 104.3691, 151.6096,
+224.1380 and 317.9703. These improve localization of near optimizers
+within the model and leave the absolute objective bounds unchanged.

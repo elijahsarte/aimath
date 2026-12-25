@@ -2373,3 +2373,43 @@ penalized inequality in anchor_slope_bound and the length equality
 criterion in anchor_slope_tight. The Python checks use b=k^2/(1-2k)
 for rational extremizers and test the radical bound by squaring
 after checking the sign.
+
+## Exact cap from the two wall heights
+
+Keep both intercepts. In the preceding normalization translate by a
+and write q = (c-a)/A in original units, where c is the falling
+cut's value at the right wall. The normalized cuts are x and
+q+b(r-x). For short and long feasible heights u,v put
+
+    N = (1+b)[br u + s(v-q-br)].
+
+The normalized obstruction is N/[(1+b)(br+s)]. At the long window
+we have (1+b)v <= q+br by combining the cuts. At the short window
+use both u <= s and (1+b)u <= q+bs. Substitution gives
+
+    N <= min{bs(r-q), bq(r-s)}.
+
+Thus only 0 < q < r can give positive loss. For such q the first
+branch divided by br+s increases in s and the second decreases.
+They meet at s=q. The exact cap in original units is therefore
+
+    A b q (r-q)/[(1+b)(br+q)].
+
+It grows strictly with r since the cross difference for R > r is
+q(1+b)(R-r). Hence use r=1. The Lean lemmas anchor_offset_branches,
+anchor_offset_peak and anchor_offset_growth prove these steps.
+
+For each opposite-slope pair orient the smaller wall height first,
+reflecting the domain and exchanging the slopes if necessary. The
+other orientation gives a nonpositive obstruction. Equal wall heights
+or q >= 1 give zero loss. Take the maximum with zero over pairs as
+in the finite obstruction formula. This requires only one pass over
+the pairs, with no frontier computation. For two cuts the bound is
+exact by the tent witnesses above. Additional cuts can reduce the
+loss, for example a constant below both cuts makes every anchor optimal.
+
+The offset also gives a computable improvement over the ordered
+slope bound. For 0 < q < 1 the saving is exactly
+A b (q-k)^2/[(1+b)(b+q)] by the preceding square identity.
+The Python verifier compares anchor_pair_cap with the exact solver
+on 270 oriented pairs and 810 three-cut extensions.

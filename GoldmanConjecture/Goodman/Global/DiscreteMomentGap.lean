@@ -3327,3 +3327,73 @@ theorem anchor_slope_tight (b s r k : F) (hb : 0 < b)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Keep the wall offset q after normalizing the rising cut to x.
+The two branches intersect at s = q. -/
+theorem anchor_offset_branches (b q s r y x u v N : F)
+    (hb : 0 ≤ b) (hs : 0 ≤ s) (hr : s ≤ r) (hy : y ≤ s)
+    (ul : u ≤ y) (ur : u ≤ q+b*(s-y))
+    (vl : v ≤ x) (vr : v ≤ q+b*(r-x))
+    (num : N = (1+b)*(b*r*u+s*(v-q-b*r))) :
+    N ≤ b*s*(r-q) ∧ N ≤ b*q*(r-s) := by
+  have br := OrderedRing.mul_nonneg hb (show 0 ≤ r by grind)
+  have long := OrderedRing.mul_nonneg hs (show 0 ≤ q+b*r-(1+b)*v by
+    have := OrderedRing.mul_nonneg hb (show 0 ≤ x-v by grind)
+    grind)
+  constructor
+  · have := OrderedRing.mul_nonneg br (show 0 ≤ (1+b)*(s-u) from
+      OrderedRing.mul_nonneg (by grind) (by grind))
+    grind
+  · have short : 0 ≤ q+b*s-(1+b)*u := by
+      have := OrderedRing.mul_nonneg hb (show 0 ≤ y-u by grind)
+      grind
+    have := OrderedRing.mul_nonneg br short
+    grind
+
+/-- At fixed long length r and interior offset q, the exact loss cap
+is attained only at the kink s = q. -/
+theorem anchor_offset_peak (b q s r N : F)
+    (hb : 0 < b) (hq : 0 < q) (hr : q < r)
+    (left : N ≤ b*s*(r-q)) (right : N ≤ b*q*(r-s)) :
+    (b*r+q)*N ≤ (b*r+s)*b*q*(r-q) ∧
+    ((b*r+q)*N = (b*r+s)*b*q*(r-q) → s = q) := by
+  have br := OrderedRing.mul_pos hb (show 0 < r by grind)
+  have w : 0 < b*r+q := by grind
+  have L := OrderedRing.mul_nonneg (show 0 ≤ b*r+q by grind)
+    (show 0 ≤ b*s*(r-q)-N by grind)
+  have R := OrderedRing.mul_nonneg (show 0 ≤ b*r+q by grind)
+    (show 0 ≤ b*q*(r-s)-N by grind)
+  by_cases h : s < q
+  · have := OrderedRing.mul_pos (OrderedRing.mul_pos br hb)
+      (OrderedRing.mul_pos (show 0 < r-q by grind) (show 0 < q-s by grind))
+    grind
+  by_cases k : q < s
+  · have := OrderedRing.mul_pos (OrderedRing.mul_pos hb hq)
+      (OrderedRing.mul_pos (show 0 < b*r+r by grind) (show 0 < s-q by grind))
+    grind
+  have eq : s = q := by grind
+  subst s
+  grind
+
+end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+open Std Lean.Grind
+variable {F : Type} [Field F] [LE F] [LT F] [LawfulOrderLT F]
+    [IsLinearOrder F] [OrderedRing F]
+
+/-- Strict growth of the peak factor (r-q)/(br+q), after clearing
+denominators. This also measures the cost of shortening the long window. -/
+theorem anchor_offset_growth (b q r R : F)
+    (hb : 0 ≤ b) (hq : 0 < q) (hr : r < R) :
+    (r-q)*(b*R+q) < (R-q)*(b*r+q) := by
+  have := OrderedRing.mul_pos hq (OrderedRing.mul_pos
+    (show 0 < 1+b by grind) (show 0 < R-r by grind))
+  grind
+
+end Goodman.MomentGap

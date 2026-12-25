@@ -847,6 +847,34 @@ def _check_attacks(intervals, z, independent):
         assert set(vertices) == _corner_centers(table, -z)
 
 
+def anchor_pair_cap(cuts):
+    """Sharp two-cut upper bound on anchor loss, using only wall heights."""
+    rising, falling = [], []
+    for a, m in cuts:
+        if m > 0:
+            rising.append((a, m))
+        elif m < 0:
+            falling.append((a+m, -m))
+    cap = Q(0)
+    for left, right in product(rising, falling):
+        (a, A), (c, B) = sorted((left, right))
+        q, b = Q(c-a, A), Q(B, A)
+        if 0 < q < 1:
+            cap = max(cap, A*b*q*(1-q)/((1+b)*(b+q)))
+    return cap
+
+
+def _verify_offset_cap():
+    for A, B, j in product((1, 2, 5), (1, 3, 5), range(-7, 8)):
+        c = Q(j, 3)
+        pair = ((Q(2), A), (2+c+B, -B))
+        for rows in (pair, tuple((a+m, -m) for a, m in pair)):
+            assert _anchor_loss(rows)[0] == anchor_pair_cap(rows)
+            for extra in ((Q(5, 2), 0), (Q(1), 3), (Q(4), -2)):
+                family = rows + (extra,)
+                assert _anchor_loss(family)[0] <= anchor_pair_cap(family)
+
+
 def _check_pair_bound(cuts, knots, loss):
     # Reflect the domain when the falling row has less unused length.
     # Each row is (unused length, absolute slope, deficit at its wall).
@@ -856,6 +884,7 @@ def _check_pair_bound(cuts, knots, loss):
             if b:
                 (rising if b > 0 else falling).append(
                     (1-h, abs(b), v-a-min(0, b)))
+    assert loss <= anchor_pair_cap(cuts)
     worst = Q(0)
     for left, right in product(rising, falling):
         (s, A, u), (r, B, v) = sorted((left, right))
@@ -1187,6 +1216,7 @@ def verify_intervals():
 
 
 def verify():
+    _verify_offset_cap()
     _verify_fixed_slopes()
     _verify_sharp_anchor()
     # Nested starts min(1-h,q). Approach sqrt(2)-1 rationally.

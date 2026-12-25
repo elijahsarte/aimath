@@ -157,3 +157,48 @@ gives existence, and the same midpoint and radius arguments then give
 uniqueness and strict localization. Together with segment separation
 this gives a unique global maximizing segment and parameter for each
 fixed admissible grid in this normalized model.
+
+## Simultaneous affine prices on arbitrary boxes
+
+For nominal endpoint prices A,B and nonnegative scale k, let
+
+    H(t) = A + (B−A)t + k P(t),    l ≤ t ≤ r.
+
+Use k = D K/(2 times the mu denominator) for the unnormalized
+application above. Prices still refer to t = 0,1 even on a subinterval.
+Write F for the signed upper cubic and G for H with P replaced by F.
+For any s in [0,1], set g = G′(s). Then
+
+    H(t) + 0.9 k (t−s)² ≤ G(s) + max(g(l−s), g(r−s)).
+
+Indeed c+d(t+2s) is a convex combination of c and c+3d with
+second weight (t+2s)/3. The Taylor identity gives the retained
+square, and the sign of g selects the larger tangent endpoint.
+Cubic.lean proves this in boxTangent and specializes it to the
+actual offsets in priced76962 through priced100914. The upper
+certificate needs no assumptions about how the contact was found.
+
+In Python, priced_box returns (lower, upper, s). The lower bound
+evaluates the signed lower polynomial with prices at s. Both bounds
+apply to the maximum for every admissible offset pair. If G′ has
+one sign, choose the maximizing endpoint so the tangent surcharge
+vanishes. Otherwise bisect the decreasing derivative 48 times and
+use the final midpoint. The grid checks give −2 ≤ F″/2 ≤ −0.9,
+so |g| ≤ 4k/2^49 and the surcharge is at most k/2^47. The largest
+Bernstein coefficient of the upper minus lower polynomial bounds
+their vertical gap. Adding 2^−47 to this coefficient gives less
+than 10^−9 on all seven segments. Consequently the enclosure width
+is at most k times 10^−9, independently of the prices. This width
+argument uses Python rational checks and is external to Lean.
+Zero scale and singleton boxes require no division.
+
+For example, run from this directory
+
+    from joint_distance import Q, priced_box
+    print(priced_box(2, Q(1,5), Q(2,3), 0, 1, 5))
+
+The contact is approximately 0.6000257962. The maximum lies in
+[1.7999774700, 1.7999774702], compared with the separate cap
+2/3 + 5(0.2499903234). The script cross-checks 126 cases by
+Bernstein subdivision of the priced upper cubic, including
+negative prices, endpoint contacts and degenerate intervals.

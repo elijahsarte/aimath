@@ -78,6 +78,21 @@ theorem peak{angle} {args}
     intro a b ha hb
     exact midpoint _ _ _ _ _ _ hx.2 hy.1 ha hb
       (by decide +kernel) (by decide +kernel) (by decide +kernel)"""
+        yield f"""
+theorem priced{angle} {args}
+    (s l r A B k t : Rat) (hk : 0 ≤ k) (hs : 0 ≤ s ∧ s ≤ 1)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (hb : l ≤ t ∧ t ≤ r) :
+    A+(B-A)*t+k*penalty {p} {q} x y t+k*(9/10)*(t-s)^2 ≤
+      boxCap {p} {q} s l r A B k := by
+  have ht := Rat.le_trans hl hb.1
+  have hu := Rat.le_trans hb.2 hr
+  have h := majorize {p} {q} x y t hx hy ht hu (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+  unfold boxCap upperSlope upper
+  unfold upper at h
+  dsimp only at h ⊢
+  rw [envelope] at h ⊢
+  exact boxTangent _ _ _ _ _ _ _ _ _ _ _ _ h hk ⟨ht, hu⟩ hs hb (by decide +kernel)"""
         if i != winner:
             yield f"""
 theorem belowWinner{angle} {args}

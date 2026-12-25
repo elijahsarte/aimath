@@ -153,6 +153,65 @@ def signed(i):
     return lower, upper, s
 
 
+def priced_box(i, low, high, left_price=0, right_price=0, scale=1):
+    """Return a uniform lower bound, upper bound and contact for the box maximum.
+
+    Prices are at the original nodes. Scale multiplies the normalized penalty.
+    """
+    l, r, a, b, k = map(Q, (low, high, left_price, right_price, scale))
+    if not 0 <= l <= r <= 1 or k < 0:
+        raise ValueError("need a subinterval of [0,1] and nonnegative scale")
+    p = envelope(i, True)
+    _, linear, c, d = p
+    assert max(c, c+3*d) <= -CURVATURE
+    assert min(c, c+3*d) >= -2
+
+    def gradient(t):
+        return b-a+k*(linear+2*c*t+3*d*t*t)
+
+    if gradient(l) <= 0:
+        s = l
+    elif gradient(r) >= 0:
+        s = r
+    else:
+        u, v = l, r
+        for _ in range(48):
+            s = (u+v)/2
+            if gradient(s) > 0:
+                u = s
+            else:
+                v = s
+        s = (u+v)/2
+    price = a+(b-a)*s
+    g = gradient(s)
+    lower_poly = envelope(i, False)
+    lower = price+k*power(lower_poly, s)
+    upper = price+k*power(p, s)+max(g*(l-s), g*(r-s))
+    # The Bernstein hull bounds the vertical gap on the unit interval.
+    u, v, w, z = (x-y for x, y in zip(p, lower_poly))
+    gap = max(u, u+v/3, u+(2*v+w)/3, u+v+w+z)
+    assert gap+Q(1, 2**47) < Q(1, 10**9)
+    assert 0 <= upper-lower <= k*(gap+Q(1, 2**47))
+    return lower, upper, s
+
+
+def check_boxes(i):
+    # Convert power to Bernstein independently of the tangent calculation.
+    a, b, c, d = envelope(i, True)
+    row = (a, a+b/3, a+(2*b+c)/3, a+b+c+d)
+    tol = Q(1, 10**13)
+    for l, r in [(0, 1), (Q(1, 5), Q(2, 3)), (Q(3, 4), Q(3, 4))]:
+        for A, B, k in [(1, -2, 1), (-2, 1, 1), (0, 1, 5), (2, 2, 0),
+                        (0, 0, 1), (-3, -2, 0)]:
+            lo, hi, s = priced_box(i, l, r, A, B, k)
+            coeff = restricted(tuple(k*x for x in row), l, r, A, B)
+            best, cap, _ = enclose(coeff, tol)
+            assert l <= s <= r and lo <= hi and best <= hi <= cap+tol
+            assert lo <= cap and hi-lo <= k*Q(1, 10**9)
+            if not k:
+                assert lo == hi == max(A+(B-A)*l, A+(B-A)*r)
+
+
 def check_offsets(i):
     """Compare both envelopes with direct distances, including node crossings."""
     (l, m), (r, n) = GRID[i:i+2]
@@ -183,6 +242,7 @@ if __name__ == "__main__":
     bounds = []
     for i in range(len(GRID)-1):
         check_offsets(i)
+        check_boxes(i)
         lo, hi, _ = signed(i)
         bounds.append((lo, hi))
         print(GRID[i][0], int(lo*10**10), -(-hi*10**10 // 1))

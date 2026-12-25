@@ -135,15 +135,42 @@ def check_multiple_sources():
     print(f"{cases} multi-source configurations and {moves} individual moves passed")
 
 
-def rooted_number(widths, quota):
-    """Least total guaranteeing quota at the singleton target."""
-    if quota < 1 or any(w < 1 for w in widths):
+def _winning_term(widths, quota, source_width):
+    if quota < 1 or source_width < 1 or any(w < 1 for w in widths):
         raise ValueError("positive quota and widths required")
-    best = prefix = 0
-    for remaining, width in enumerate(sorted(widths, reverse=True)):
-        best = max(best, prefix + (quota << (len(widths) + 1 - remaining)))
-        prefix += width
-    return max(best, prefix + 2 * quota)
+    order = sorted(range(len(widths)), key=widths.__getitem__, reverse=True)
+    power = quota << (len(widths) + 1)
+    best, count, prefix = power, 0, 0
+    for j, i in enumerate(order, 1):
+        prefix += widths[i]
+        if prefix + (power >> j) > best:
+            best, count = prefix + (power >> j), j
+    return best + source_width - 1, power >> count, set(order[:count])
+
+
+def rooted_number(widths, quota, source_width=1):
+    return _winning_term(widths, quota, source_width)[0]
+
+
+def quota_certificate(widths, quota, source_width=1):
+    """Return threshold and a failing configuration in source-to-root order."""
+    threshold, stack, full = _winning_term(widths, quota, source_width)
+    source = [stack - 1] + [1] * (source_width - 1)
+    layers = [[int(i in full)] * w for i, w in enumerate(widths)]
+    return threshold, [source, *layers, [0]]
+
+
+def product_obstruction(left, right, quota=1):
+    """Factor distance counts start at the root. Return a completion certificate."""
+    if any(not a or a[0] != 1 or min(a) < 1 for a in (left, right)):
+        raise ValueError("expected positive distance counts starting at one")
+    counts = [0] * (len(left) + len(right) - 1)
+    for i, x in enumerate(left):
+        for j, y in enumerate(right):
+            counts[i + j] += x * y
+    if len(counts) == 1:
+        return quota, [[quota - 1]]
+    return quota_certificate(counts[-2:0:-1], quota, counts[-1])
 
 
 def check_extremal():
@@ -157,7 +184,11 @@ def check_extremal():
     for depth in range(6):
         for widths in product((1, 3, 8, 19), repeat=depth):
             for quota in (1, 2, 5):
-                assert rooted_number(widths, quota) == bound(widths, quota - 1) + 1
+                threshold, rows = quota_certificate(widths, quota, 3)
+                assert rooted_number(widths, quota, 3) == threshold
+                assert threshold == bound(widths, quota - 1) + 3
+                assert sum(map(sum, rows)) == threshold - 1
+                assert capacity(rows[:-1], 0) == quota - 1
 
     def compositions(total, count):
         if count == 1:
@@ -168,12 +199,16 @@ def check_extremal():
                 yield (head, *tail)
 
     cases = 0
-    for widths, quota in [((), 3), ((5,), 1), ((2,), 2), ((1, 2), 1), ((2, 1), 1)]:
-        best = oracle(widths, reverse=True, cliques=True)
-        threshold = rooted_number(widths, quota)
+    for widths, quota, m in [
+        ((), 3, 1), ((5,), 1, 1), ((2,), 2, 1), ((1, 2), 1, 1), ((2, 1), 1, 1),
+        ((), 3, 4), ((2,), 2, 3), ((5,), 1, 2), ((1, 1), 1, 2),
+    ]:
+        best = oracle(widths, reverse=True, cliques=True, source_width=m)
+        threshold, rows = quota_certificate(widths, quota, m)
+        assert best(tuple(x for row in rows for x in row)) == quota - 1
         for total in (threshold - 1, threshold):
             minimum = quota
-            for state in compositions(total, sum(widths) + 2):
+            for state in compositions(total, sum(widths) + m + 1):
                 minimum = min(minimum, best(state))
                 cases += 1
             assert minimum == quota - (total < threshold), (widths, quota, total)
@@ -186,3 +221,12 @@ if __name__ == "__main__":
     check_cliques()
     check_multiple_sources()
     check_extremal()
+    for left, right, expected in [
+        ((1,), (1,), 1), ((1, 5, 1), (1, 5, 1), 49),
+        ((1, 2), (1, 3), 12), ((1, 1, 2), (1, 1), 9),
+    ]:
+        threshold, rows = product_obstruction(left, right)
+        assert threshold == expected
+        assert sum(map(len, rows)) == sum(left) * sum(right)
+        assert sum(map(sum, rows)) == threshold - 1
+        assert capacity(rows[:-1], 0) + rows[-1][0] == 0

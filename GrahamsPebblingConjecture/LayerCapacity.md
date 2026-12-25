@@ -171,3 +171,42 @@ no corresponding upper bound for Graham's conjecture.
 The Python suite compares the sorted formula with the recurrence on
 4,095 inputs and enumerates all configurations at both boundary totals
 for five small cases using the unrestricted move oracle.
+
+## Arbitrary farthest rows
+
+For m ≥ 1 source vertices and a singleton target at positive distance,
+the exact quota threshold becomes
+
+    m - 1 + max over 0 ≤ j ≤ d of W_j + q * 2^(d+1-j).
+
+In Lean, proxy_play identifies the reachable quotas of a source row X
+with those of a singleton carrying 2P(X)+1. The row has at most
+2P(X)+m pebbles. Thus a total at least extremal ws (q-1) + m
+forces the singleton configuration above the previous failure bound
+(wide_quota_play). For sharpness, keep the old source pile and put a
+single on every other source vertex. This preserves the pair count, so
+even backward and lateral moves cannot rescue the configuration
+(wide_quota_obstruction). The separate theorem extremal_perm proves
+order independence by expanding both recurrences at an adjacent swap.
+The two mixed branches exchange places.
+
+To construct a witness directly, choose a maximizing j. Put one pebble
+at each vertex in the j widest internal rows and leave other internal
+rows empty. Put q * 2^(d+1-j) - 1 on one source vertex and pad as above.
+A full row emits at most its input and an empty row halves it, rounding
+down. Together with the source division this bounds delivery by q-1.
+In fact each selected width is at least q * 2^(d+1-j) by comparison
+with candidate j-1 when j > 0. Thus every full row can pass its entire
+input and the bound is attained in the completion.
+
+For example, factor distance counts (1,1,2) and (1,1) convolve to
+(1,2,3,2). The three threshold candidates including padding are 9, 8
+and 8. A stack of seven and a separate single in the farthest row fail
+to reach the root even after completion. This gives a lower bound of
+nine on an eight-vertex product. product_obstruction returns this
+witness in farthest-first order. Assign its entries arbitrarily within
+each distance class. The graph-to-layer argument remains informal.
+
+The expanded tests compare the three-source formula and witnesses
+against the recurrence on all 4,095 inputs. Nine small shapes and
+quotas give 21,880 configurations across the two boundary totals.

@@ -442,3 +442,63 @@ theorem quota_play {r : Rows} (valid : [] ∉ r) (source target k : Nat)
   exact ⟨rows,target+n,p,enough⟩
 
 end Pebbling.Layer
+
+namespace Pebbling.Layer
+
+/-- Adjacent exchanges preserve the full quota profile. -/
+theorem extremal_perm {ws vs : List Nat} (h : ws.Perm vs) (k : Nat) :
+    extremal ws k = extremal vs k := by
+  induction h generalizing k with
+  | nil => rfl
+  | cons w _ ih => simp only [extremal, ih]
+  | swap => simp only [extremal]; omega
+  | trans _ _ ih jh => exact (ih k).trans (jh k)
+
+/-- Replace the outer row by an odd singleton with the same pair budget. -/
+def proxy (xs : List Nat) := 2 * pairs xs + 1
+
+theorem proxy_bound (xs : List Nat) :
+    xs.sum + 1 ≤ proxy xs + xs.length := by
+  unfold proxy
+  induction xs <;> simp only [List.sum_cons, List.sum_nil, List.length_cons,
+    List.length_nil, pairs] <;> omega
+
+theorem proxy_play (r : Rows) (valid : [] ∉ r) (xs : List Nat) (t g : Nat) :
+    (∃ rows u, Play (xs :: (r ++ [[t]])) (rows ++ [[u]]) ∧ g ≤ u) ↔
+    (∃ rows u, Play ([proxy xs] :: (r ++ [[t]])) (rows ++ [[u]]) ∧ g ≤ u) := by
+  rw [play_threshold r valid, play_threshold r valid]
+  simp only [proxy, pairs]
+  omega
+
+/-- With m outer vertices the threshold is extremal ws k + m for quota k+1. -/
+theorem wide_quota_play {r : Rows} (valid : [] ∉ r) (xs : List Nat) (t k : Nat)
+    (large : extremal (r.map List.length) k + xs.length ≤ xs.sum + stock r 0 + t) :
+    ∃ rows u, Play (xs :: (r.reverse ++ [[t]])) (rows ++ [[u]]) ∧ k < u := by
+  have split : stock r (proxy xs) = stock r 0 + proxy xs := by
+    clear large valid
+    induction r <;> simp_all [stock, Nat.add_assoc]
+  have bound := proxy_bound xs
+  apply (proxy_play r.reverse (by simpa using valid) xs t (k+1)).mpr
+  exact quota_play valid _ _ _ (by omega)
+
+/-- Pad the sharp singleton obstruction with one stranded single per extra vertex. -/
+theorem wide_quota_obstruction (ws : List Nat) (extra k : Nat) :
+    ∃ r xs, r.map List.length = ws ∧ xs.length = extra + 1 ∧
+      xs.sum + stock r 0 = extremal ws k + extra ∧
+      ∀ finalRows u, Play (xs :: (r.reverse ++ [[0]]))
+        (finalRows ++ [[u]]) → u ≤ k := by
+  obtain ⟨r,s,l,f,t⟩ := stock_sharp ws k
+  have split : stock r s = stock r 0 + s := by
+    clear l f t
+    induction r <;> simp_all [stock, Nat.add_assoc]
+  have pad : (List.replicate extra 1).sum = extra ∧ pairs (List.replicate extra 1) = 0 := by
+    induction extra <;> simp_all [List.replicate_succ, pairs, Nat.add_comm]
+  refine ⟨r,s :: List.replicate extra 1,l,by simp,?_,?_⟩
+  · rw [List.sum_cons, pad.1]; omega
+  intro finalRows u h
+  have b := necessary (layers := (s :: List.replicate extra 1) :: r.reverse) (b := 0) h
+  rw [required, ← inverse] at b
+  simp [capacity, pairs, pad.2] at b
+  exact f ▸ (flow_threshold r s u).mpr b
+
+end Pebbling.Layer

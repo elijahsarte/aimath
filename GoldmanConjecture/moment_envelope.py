@@ -29,7 +29,42 @@ def envelope(p, mass, first):
     return chord(k, k+1), chord(1, p)
 
 
+def third(weights):
+    return sum(w*j**6 for j, w in enumerate(weights, 1))
+
+
+def cubic_envelope(p, m, s, t):
+    """Sharp third moments on the square grid for fixed moments m,s,t."""
+    (lo, left), (hi, _) = envelope(p, m, s)
+    if (not m and t) or not lo <= m*t-s*s <= hi:
+        raise ValueError("infeasible second moment")
+    if p <= 2 or not m:
+        point = third(left), left
+        return point, point
+
+    def fan(endpoint, sign):
+        # Tilt by sign*(x-e), removing the endpoint from the grid.
+        e = endpoint**2
+        u, v = sign*(s-e*m), sign*(t-e*s)
+        w = [0]*p
+        if u:
+            k = min(p-1 if sign == 1 else p-2, isqrt(v // u))
+            a, b = k*k, (k+1)**2
+            w[k-1] = Q(b*u-v, (b-a)*sign*(a-e))
+            w[k] = Q(v-a*u, (b-a)*sign*(b-e))
+        w[endpoint-1] = m-sum(w)
+        return third(w), tuple(w)
+
+    return fan(1, 1), fan(p, -1)
+
+
 def verify():
+    for args in [(3, 0, 0, 1), (3, 1, 2, 5), (3, 1, 2, 12)]:
+        try:
+            cubic_envelope(*args)
+        except ValueError:
+            continue
+        raise AssertionError(args)
     count = 0
     for p in range(1, 8):
         for raw in product(range(3), repeat=p):
@@ -49,6 +84,15 @@ def verify():
             fraction = Q(det-lo, hi-lo) if hi > lo else Q(0)
             mix = [(1-fraction)*a + fraction*b for a, b in zip(left, right)]
             assert moments(mix) == (m, s, t)
+            (low, lower), (high, upper) = cubic_envelope(p, m, s, t)
+            r = third(weights)
+            assert low <= r <= high
+            for bound, witness in ((low, lower), (high, upper)):
+                assert min(witness) >= 0 and sum(map(bool, witness)) <= 3
+                assert moments(witness) == (m, s, t)
+                assert (bound == r) == (weights == witness)
+                tilted = [w*(n*n-j*j) for j, w in enumerate(witness, 1)]
+                assert moments(tilted) == (u, v, n*n*t-bound)
             if m and p >= 3:
                 k = min(p-1, isqrt(s // m))
                 a, b = k*k, (k+1)**2

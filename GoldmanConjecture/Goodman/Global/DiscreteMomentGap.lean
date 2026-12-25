@@ -65,4 +65,46 @@ theorem adjusted_gap (xs : List (R × R)) (a b N : R)
   rw [h1,h2]
   grind
 
+/-- The residual of the quadratic interpolant to x³ at e,a,b. -/
+def residual (e a b x : R) := (x-e)*((x-a)*(x-b))
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem cubic_identity (xs : List (R × R)) (e a b : R) :
+    moment (residual e a b) xs =
+      moment (fun x => x*x*x) xs - (e+a+b)*moment (fun x => x*x) xs +
+      (e*a+e*b+a*b)*moment id xs - e*a*b*moment (fun _ => 1) xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, id_eq, ih]
+    unfold residual
+    grind
+
+/-- Both facet inequalities, allowing different empty gaps at the two ends. -/
+theorem cubic_bounds (xs : List (R × R)) (l h a b c d : R)
+    (hab : a ≤ b) (hcd : c ≤ d)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧ l ≤ z.1 ∧ z.1 ≤ h ∧
+      (z.1 ≤ a ∨ b ≤ z.1) ∧ (z.1 ≤ c ∨ d ≤ z.1)) :
+    0 ≤ moment (residual l a b) xs ∧ moment (residual h c d) xs ≤ 0 := by
+  have quad (x u v : R) (hu : u ≤ v) (hx : x ≤ u ∨ v ≤ x) :
+      0 ≤ (x-u)*(x-v) := by
+    cases hx
+    · exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos (by grind) (by grind)
+    · exact OrderedRing.mul_nonneg (by grind) (by grind)
+  induction xs with
+  | nil => simp [moment]
+  | cons z xs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hs
+    obtain ⟨hw,hl,hh,ha,hc⟩ := hs.1
+    obtain ⟨low,high⟩ := ih hs.2
+    have pos := OrderedRing.mul_nonneg hw
+      (OrderedRing.mul_nonneg (show 0 ≤ x-l by grind) (quad x a b hab ha))
+    have neg := OrderedRing.mul_nonneg hw
+      (OrderedRing.mul_nonneg (show 0 ≤ h-x by grind) (quad x c d hcd hc))
+    simp only [moment]
+    unfold residual at low high ⊢
+    constructor <;> grind
+
 end Goodman.MomentGap

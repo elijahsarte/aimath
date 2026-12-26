@@ -3434,3 +3434,15 @@ placements surviving the profile tests, fraction-free elimination
 on G gives maximum 7596428859378814156800000000000 below the squared
 record. Nonpositive leading pivots exclude positive definiteness.
 Thus any improvement at this total must have zero penalty.
+
+### Closing T = 159
+
+For t=0 the same correction with numerator V+2P (P induced paths)
+and R=5831/1000 leaves 172 pairs with P<=16. Run tests/simple159.py.
+The components151 scan with 17 edges gives 31378 component signatures
+and 230909 distinct (V,P,normalized determinant) triples. Of these,
+1099 exceed the squared record after normalization by 2^44. None is
+a square by integer square root. A sign determinant is divisible by
+2^22 by subtracting the first row from all others. This excludes the
+remaining case and raises the necessary T to 167 under the preceding
+Gram reduction. The new enumeration is in Python only.

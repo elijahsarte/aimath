@@ -70,13 +70,17 @@ J=113, hence j=57.
 ToggleAll.necessary takes sorted splits and the indicated rows as
 hypotheses. ToggleAll.sufficient proves all three inequalities for
 arbitrary counts of raised entries in the two balanced blocks.
+In ToggleVertex.lean, ToggleAll.stability gives the loss bound,
+ToggleAll.budget_iff identifies the exact threshold, and
+ToggleAll.rounded_iff gives the least integral j.
 The Python checks compare the stability estimate against sorted prefix sums.
 Graph realizability and the unrestricted conjecture remain open.
 
 From this directory with LEAN_PATH set to the project directory run
 
     lean -o OverfullConjecture/ToggleBalance.olean OverfullConjecture/ToggleBalance.lean
-    lean OverfullConjecture/ToggleAll.lean
+    lean -o OverfullConjecture/ToggleAll.olean OverfullConjecture/ToggleAll.lean
+    lean OverfullConjecture/ToggleVertex.lean
     python -B toggle_all.py
 
 The script checks all subset sizes and tightness in 5,714 cases,

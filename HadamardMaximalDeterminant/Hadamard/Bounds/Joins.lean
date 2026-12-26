@@ -188,4 +188,119 @@ theorem feasible_perm {xs ys : List Pair} (h : xs.Perm ys)
   have hc : exceptions xs = exceptions ys := (h.filter _).length_eq
   rw [criterion xs valid, criterion ys vy, joined_perm h, hc]
 
+-- A regular extension of size n must pay at least n/5 in adj/deficit.
+def Priced (p : Pair) (n : Nat) : Prop :=
+  0 < p.det ∧ (n : Int) * p.det ≤ (5 + (n : Int)) * p.adj
+
+theorem priced_union (p q : Pair) (m n : Nat)
+    (hp : Priced p m) (hq : Priced q n) : Priced (union p q) (m+n) := by
+  obtain ⟨a, b⟩ := hp
+  obtain ⟨c, d⟩ := hq
+  have ep : 0 ≤ p.adj := by
+    apply Classical.byContradiction
+    intro hn
+    have h := Int.not_le.mp hn
+    have := Int.mul_neg_of_pos_of_neg (by omega : 0 < 5 + (m : Int)) h
+    have := Int.mul_nonneg (by omega : 0 ≤ (m : Int)) (Int.le_of_lt a)
+    omega
+  have eq : 0 ≤ q.adj := by
+    apply Classical.byContradiction
+    intro hn
+    have h := Int.not_le.mp hn
+    have := Int.mul_neg_of_pos_of_neg (by omega : 0 < 5 + (n : Int)) h
+    have := Int.mul_nonneg (by omega : 0 ≤ (n : Int)) (Int.le_of_lt c)
+    omega
+  refine ⟨Int.mul_pos a c, ?_⟩
+  simp only [union, Int.natCast_add]
+  have := Int.mul_le_mul_of_nonneg_right b (Int.le_of_lt c)
+  have := Int.mul_le_mul_of_nonneg_right d (Int.le_of_lt a)
+  have := Int.mul_nonneg (by omega : 0 ≤ (n : Int)) (Int.mul_nonneg ep (Int.le_of_lt c))
+  have := Int.mul_nonneg (by omega : 0 ≤ (m : Int)) (Int.mul_nonneg eq (Int.le_of_lt a))
+  grind
+
+def margin (q : Pair) (n : Nat) := 5*q.det + (n : Int)*deficit q
+
+theorem extension_bound (p q : Pair) (m n : Nat) (hp : Priced p m)
+    (hq : deficit q ≤ 0) :
+    margin (join p q) n ≤ deficit p * margin q (m+n) := by
+  have := Int.mul_nonpos_of_nonneg_of_nonpos (Int.sub_nonneg.mpr hp.2) hq
+  simp only [margin, Int.natCast_add]
+  simp only [join, deficit] at *
+  grind
+
+def clique (n : Nat) : Pair := ⟨5 + (n : Int), (n : Int)⟩
+
+theorem attainable (q : Pair) (n : Nat) :
+    (join (clique n) q).det = margin q n := by
+  simp only [join, clique, margin, deficit]
+  grind
+
+def regular : List (Pair × Nat) → Prop
+  | [] => True
+  | (p,m) :: xs => Priced p m ∧ 0 < deficit p ∧ regular xs
+
+-- Fold outward from the exceptional core.
+def extend (q : Pair) : List (Pair × Nat) → Pair
+  | [] => q
+  | (p,_) :: xs => extend (join p q) xs
+
+theorem compression (q : Pair) (xs : List (Pair × Nat))
+    (hq : deficit q ≤ 0) (hr : regular xs)
+    (h : 0 < (extend q xs).det) :
+    0 < (join (clique (xs.map Prod.snd).sum) q).det := by
+  rw [attainable]
+  induction xs generalizing q with
+  | nil =>
+    simp only [extend] at h
+    simp [margin]
+    omega
+  | cons e xs ih =>
+    obtain ⟨p,m⟩ := e
+    obtain ⟨hp, hd, ht⟩ := hr
+    have hw : deficit (join p q) ≤ 0 := by
+      change (join p q).det - (join p q).adj ≤ 0
+      rw [complement]
+      exact Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hd) hq
+    have hb := Int.lt_of_lt_of_le (ih _ hw ht h)
+      (extension_bound p q m (xs.map Prod.snd).sum hp hq)
+    simp only [List.map_cons, List.sum_cons]
+    apply Classical.byContradiction
+    intro hn
+    exact Int.not_le.mpr hb
+      (Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hd) (Int.not_lt.mp hn))
+
+theorem priced_cliques (ns : List Nat) :
+    Priced (combine (ns.map clique)) ns.sum := by
+  induction ns with
+  | nil => unfold Priced; decide
+  | cons n ns ih =>
+    apply priced_union _ _ n ns.sum _ ih
+    simp only [Priced, clique]
+    constructor
+    · omega
+    · rw [Int.mul_comm]
+      exact Int.le_refl _
+
+-- A response gap of at least 1/186 forces a strict cutoff.
+theorem cutoff (q : Pair) (xs : List (Pair × Nat))
+    (hd : 0 < q.det) (gap : q.det ≤ 186 * (q.adj - q.det))
+    (hr : regular xs) (h : 0 < (extend q xs).det) :
+    (xs.map Prod.snd).sum ≤ 929 := by
+  have hw : deficit q ≤ -1 := by unfold deficit; omega
+  have bound := compression q xs (by omega) hr h
+  rw [attainable, margin] at bound
+  apply Classical.byContradiction
+  intro hn
+  have step := Int.mul_nonpos_of_nonneg_of_nonpos
+    (by omega : 0 ≤ ((xs.map Prod.snd).sum : Int) - 930)
+    (by omega : deficit q ≤ 0)
+  rw [Int.sub_mul] at step
+  unfold deficit at *
+  omega
+
+theorem sharp :
+    0 < (join (clique 929) (union (clique 1) (clique 26))).det ∧
+    (join (clique 930) (union (clique 1) (clique 26))).det = 0 := by
+  decide
+
 end Hadamard.Joins

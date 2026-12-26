@@ -3355,3 +3355,7 @@ no bound on disjoint components or on the size of that part.
 
 Run python -B tests/join_capacity.py for the enumeration and a check
 of residual capacity on 55124 negative-deficit joins through size 19.
+
+Joins.priced_cliques, compression, cutoff and sharp formalize the
+integer argument and witness using reduced pairs. The finite response
+gap enumeration and matrix interpretation remain outside Lean.

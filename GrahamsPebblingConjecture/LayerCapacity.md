@@ -3064,3 +3064,20 @@ time and O(n²) space including reconstruction links. The oracle
 enumerates subsets and explicitly deletes each selected point.
 This model protects menu availability only. It assumes no change
 to the underlying donor capacities when a choice is lost.
+
+## Arbitrary deletion counts
+
+For f deletions require f+1 covers per position. Process intervals by
+increasing left endpoint. Retain the f+1 largest exclusive ends, padded
+with zeros. At the next left endpoint L discard states with minimum
+end below L since the missing copy at L-1 can never be supplied.
+Otherwise every earlier position is covered by induction, and beyond L
+only the retained ends matter. Acceptance requires all ends equal stop.
+
+Group by the largest f ends. Taking an interval extending beyond the
+minimum drops that minimum, so all such takes have identical successor
+within a group. If the cheapest valid state already has minimum at
+least the new end, skipping there dominates every take by nonnegative
+prices and coordinatewise comparison. This proves the heap rule for
+arbitrary f, including zero. With n intervals there are at most
+binomial(n+f,f) groups. The method is polynomial for fixed f.

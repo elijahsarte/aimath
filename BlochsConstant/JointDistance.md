@@ -1732,3 +1732,48 @@ slope by 10 max(m,n) h^2. Bisection and this bound certify the upper
 endpoint, and the lower corner at the same sample certifies the lower.
 The winning segment starts at 84949 microradians. Its normalized peak
 begins 0.2499903232984146628193692482642889233572.
+
+## Analytic strip for the conditional angular projection
+
+Use the definitions from BlochFresh/ConditionalShift59.lean at
+3be1735 on research/five-codex. Its radius_projection59 is an axiom.
+Here is a proof of a portion of that assertion independent of the
+shifted grid and of the other axioms there.
+
+Let f be holomorphic on the unit disk, f'(0)=1, with
+(1-|z|^2)|f'(z)|<=1. Set R=.59 and P(u)=Re(f(Ru) conjugate(u)).
+Suppose (P(u)+P(-u))/2 >= L=.4485705 for every unit u.
+For any three unit directions u_i with nonnegative weights summing
+to one and weighted mean zero, let M_j be their weighted jth power
+sum. Then
+
+    |M_3| <= 1/40000  implies  average P >= .44856406.
+
+Write e_j for elementary symmetric polynomials in the directions.
+Since e_2=e_3 conjugate(e_1), M_2=-e_2 and M_1=0, we get
+
+    sum M_j z^j = (1-e_1 z)/product(1-u_i z).
+
+Taking the odd part gives M_3 z^3 / product(1-u_i^2 z^2), where
+M_3=e_3(1-|e_1|^2). Hence |M_(2m+3)| <= binom(m+2,2)|M_3|.
+
+For f=sum a_n z^n, split the weighted projection into the odd-degree
+contribution H and the even-degree contribution J. The constant
+cancels by balance and H>=L by the antipodal assumption. Parseval
+on radius s=.84 bounds the sum of n^2 |a_n|^2 s^(2n-2) over n>=2
+by E=(1-s^2)^(-2)-1. Denote its odd and even parts by X and Y.
+Cauchy-Schwarz, with q=(R/s)^4, gives
+
+    (H-R)^2 <= X R^6/s^4 (1/9 + q/25 + q^2/(49(1-q))) = X A,
+    J^2 <= Y |M_3|^2 R^8/(16s^6) (1+q)/(1-q)^3 = Y |M_3|^2 B.
+
+The first line uses |M_j|<=1. In the second, degree two cancels
+and binom(m+2,2)/(2m+4)=(m+1)/4. If H<=.45 then Y<=E-.14^2/A
+and |J|<=.255/40000, within the margin. Otherwise use Y<=E.
+angular_strip.py verifies both rational comparisons.
+
+For the repository's directions rot times u(t), u(-t), -u(tv)
+with u(x)=(1+ix)/(1-ix), put c(x)=(1-x^2)/(1+x^2).
+Expanding |e_1|^2 gives |M_3|=4c(t)(c(tv)-c(t)) for
+0<=t<=3/5, |v|<=1. In particular 8t^2(1-v^2)<=1/40000
+suffices. The remaining triples still require an angular estimate.

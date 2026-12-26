@@ -1933,3 +1933,24 @@ Run python star_tail_checks.py for exhaustive small numerator and
 denominator tests and a separate comparison against legal-row DP.
 The arithmetic scan stops once the real-valued gap reaches L, which
 guarantees the rounded lead without using the residue criterion.
+
+## Exhaustive verification through order nine by augmentation
+
+Run python -B unlabeled.py. Delete any minimum-degree vertex of degree
+d. Every remaining degree is at least d-1 and all vertices now at d-1
+must be its neighbors. The generator tries exactly these necessary
+conditions on each parent representative, so induction covers every
+graph. The empty graph starts the induction.
+
+Refinement orders subcells by vectors of neighbor counts. Individualize
+each possible first vertex in the first unresolved cell and take the
+lexicographically smallest resulting adjacency tuple. Isomorphisms
+preserve all these choices up to relabeling. Skipped choices differ by
+a transposition preserving the graph and the current cells. Conversely
+equal terminal tuples give an explicit isomorphism.
+
+Orders seven, eight and nine give 1044, 12346 and 274668 classes.
+At eligible degree every odd-set obstruction precludes a coloring
+because each color contributes at most floor(size/2) edges. Every
+remaining eligible representative yielded an independently checked
+coloring with the maximum degree as palette size.

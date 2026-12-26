@@ -3025,3 +3025,42 @@ starting at e+t+1-L is exactly the original prefix. Both queries are
 stored exclusive endpoints, so two sweeps give all prices in O(n log n)
 time and O(n) space for n points, counting arithmetic operations.
 The checker compares every entry against direct subset enumeration.
+
+### Surviving loss of one reserve choice
+
+For distinct menu entries, surviving deletion of any one entry and
+covering initially is equivalent to covering every split at least
+twice. A split of depth one identifies a fatal deletion immediately.
+This requirement can cost more than twice the ordinary optimum.
+On splits 0 through 2 take a full interval priced 1 and three
+singletons priced 3 each. All four are necessary, costing 10.
+
+StableMenu.lean proves backup_iff. Read chosen points by decreasing y,
+so left endpoints increase weakly. Initially both exclusive ends l,h
+are zero. At split i the remaining demand is [l ≤ i] + [h ≤ i].
+If l is still in the domain and the next interval starts after l,
+no remaining choice can supply that split. Otherwise an interval
+ending just before r removes one unit on [l,r), possibly empty.
+The new ends are the largest two of l,h,r in increasing order.
+This proves the invariant even with ties and redundant entries.
+At termination the smaller end must exceed the last split.
+
+Run python -B backup_checks.py. The optimizer clips to the domain
+and processes each available point once. For each larger end h keep
+a heap of states keyed by cost. Skipping preserves a state. Before
+taking a point discard heap minima with l below its left endpoint,
+since all subsequent choices start too late. Only the cheapest
+remaining state per h needs a transition. If its l is below r,
+taking the point produces ends min(h,r), max(h,r) independently
+of l for every improving take. Otherwise skipping that cheapest
+state dominates every take in the group, since both ends are at
+least as large and prices are nonnegative. Larger ends can only
+help under future transitions. Stage all insertions until the
+point has been processed to prevent reusing it.
+
+With n points there are at most n+1 distinct larger ends and
+O(n²) insertions and removals overall, giving O(n² log(n+1))
+time and O(n²) space including reconstruction links. The oracle
+enumerates subsets and explicitly deletes each selected point.
+This model protects menu availability only. It assumes no change
+to the underlying donor capacities when a choice is lost.

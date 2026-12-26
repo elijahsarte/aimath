@@ -8,7 +8,7 @@ from itertools import chain, combinations, combinations_with_replacement, produc
 from moment_envelope import (
     _mode_section, _reduce_balances, _response, _section_support,
     basic_witnesses, certify_missing_grid, check_missing_grid, pool_band_ranges,
-    pool_group_budget, pool_group_profile, regret_curve,
+    pool_group_budget, pool_group_profile, pool_group_reserve, regret_curve,
 )
 
 
@@ -1322,6 +1322,18 @@ def _verify_pool_ranges():
                     for t, c in projected.items():
                         if x <= t <= y:
                             assert (c-v)*(y-x) == (w-v)*(t-x)
+                # Endpoint costs are affine within each quarter cell.
+                for step in range(len(projected)):
+                    width = Q(step, 4)
+                    budget, (lo, hi) = pool_group_reserve(profile, width)
+                    pairs = [(v, projected[x+width]) for x, v in sorted(projected.items())
+                             if x+width in projected]
+                    costs = [max(pair) for pair in pairs]
+                    for (a, b), (c, d) in zip(pairs, pairs[1:]):
+                        if (a-b)*(c-d) < 0:
+                            costs.append(a+(c-a)*(b-a)/(c-a-d+b))
+                    assert budget == min(costs) and lo <= hi
+                    assert pool_group_budget(profile, budget) == (lo, hi+width)
                 assert pool_group_budget(profile, loss-1) is None
                 for budget in (loss, loss+Q(1, 7), loss+4):
                     # Intersect every chord with the budget independently.

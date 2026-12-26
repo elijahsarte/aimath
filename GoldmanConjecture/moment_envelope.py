@@ -115,6 +115,27 @@ def pool_group_profile(policies, total, group):
     return tuple(knots)
 
 
+def pool_group_reserve(profile, width):
+    """Least budget and all starts supporting a whole interval of given width."""
+    width = Q(width)
+    a, b = profile[0][0], profile[-1][0]
+    if not 0 <= width <= b-a:
+        raise ValueError("width outside profile domain")
+    # At budget B each left/right constraint is intercept + rate*B.
+    left, right = [(a, 0)], [(b, 0)]
+    budget = min(v for _, v in profile)
+    for (x, v), (y, w) in pairwise(profile):
+        if v != w:
+            rate = Q(y-x)/(w-v)
+            (left if rate < 0 else right).append((x-v*rate, rate))
+    for x, u in left:
+        for y, z in right:
+            if z > u:
+                budget = max(budget, (x+width-y)/(z-u))
+    lo, hi = pool_group_budget(profile, budget)
+    return budget, (lo, hi-width)
+
+
 def pool_group_budget(profile, budget):
     """Sharp closed sublevel interval of a group profile, or None."""
     budget = Q(budget)

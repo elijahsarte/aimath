@@ -2968,3 +2968,13 @@ and each two-band group. At fixed quarter-grid group length each subpool
 again has quarter-grid vertices. The test compares the profile with
 these constrained minima and intersects all chords between projected
 minima with several budgets, including an excess of 1/7.
+
+## Minimum budget for a prescribed width
+
+For width h in the domain length, pool_group_reserve requires every
+left bound x+uB plus h to lie below every right bound y+zB.
+Include constant domain endpoints. Convexity makes these supporting
+line constraints sufficient for the entire interval. Apart from the
+constant pair, z-u is positive, so the least B is the maximum of the
+profile minimum and all (x+h-y)/(z-u). This also proves convexity in
+h. Subtract h from the right sublevel endpoint to obtain all starts.

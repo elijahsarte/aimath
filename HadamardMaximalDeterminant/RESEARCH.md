@@ -3311,3 +3311,47 @@ One has no admissible profile, three violate a block moment interval,
 and one fails the modular consistency test. Thus the computation
 excludes an improvement in this family. Counts refer to descriptions,
 not isomorphism classes. The finite search is outside Lean.
+
+## Sharp extension capacity for a negative deficit
+
+Let a feasible joined core have determinant H > 0 and deficit W < 0.
+The largest number of vertices that can be joined to it in regular
+parts (each a disjoint union of cliques with positive deficit) is
+
+    floor((5H - 1)/(-W)).
+
+Indeed, for a part of size m with pair (a,b), the response b/a is
+the sum of j/(5+j) over its clique sizes j. Replacing every denominator
+by 5+m gives b/a >= m/(5+m), hence 5b >= m(a-b). Write d = a-b.
+After adding the part the new pair of determinant and deficit is
+(dH+bW,dW). For any remaining size n,
+
+    5(dH+bW) + ndW <= d(5H + (m+n)W).
+
+Since d > 0, positivity propagates backwards. A single clique of size
+N realizes the resulting test 5H+NW > 0 exactly (omit a positive
+factor of 5^(N-1) for N positive). Zero deficit instead allows
+arbitrarily many universal vertices.
+
+For a negative core itself made of disjoint cliques, the sharp
+uniform maximum is **929 added vertices**. Write s = sum j/(5+j).
+The minimum s strictly above one is 187/186, from sizes (1,26).
+Here is the finite reduction used by tests/join_capacity.py.
+
+* Sort sizes increasingly and stop at the first strict crossing.
+  A first size at least 6 allows replacement by (6,6), since
+  one clique alone cannot cross.
+* At a nonempty prefix of response t < 1, the first integer j
+  giving a strict crossing is floor(5(1-t)/t)+1. Raise this to
+  the previous size if necessary. Larger choices are dominated
+  by that crossing. Recurse on every smaller allowed choice.
+* At equality append the smallest allowed size. Each summand
+  is at least 1/6, so seven entries suffice.
+
+The 81 candidates certify the gap. At (1,26) the reduced determinant
+is 186 and the deficit is -1, giving singularity at 930. This bounds
+only vertices outside the exceptional part in the join. It imposes
+no bound on disjoint components or on the size of that part.
+
+Run python -B tests/join_capacity.py for the enumeration and a check
+of residual capacity on 55124 negative-deficit joins through size 19.

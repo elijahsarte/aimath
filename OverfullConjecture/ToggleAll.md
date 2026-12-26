@@ -13,11 +13,25 @@ The least J is the maximum of
     M + (w−1)C − w²
     P(b) − C + max_{0 ≤ a ≤ w} [(q+C)a + min(a,r) − a²].
 
-Round up after dividing by two to get j. The last maximum takes two
-evaluations. On [0,r] clip floor((q+C+1)/2) to the interval. On [r,w]
-clip floor((q+C)/2). These maximize the respective integral quadratics
-by completing the square. Thus the number of arithmetic operations is
-independent of the block sizes.
+Round up after dividing by two to get j. The last maximum needs just one evaluation. With s=q+C take
+k=min(w, ceil(s/2)). In particular the location is independent of r.
+
+## Stability of the maximizing cut
+
+Let F(a)=a(s−a)+min(a,r). The forward difference at i is
+s−2i−1 plus the indicator of i<r. For i=k−t to the left (t≥1),
+s≥2k−1, so the gain is at least 2(t−1). For i=k+t to the right
+(t≥0), s≤2k whenever such a step exists, so the loss is at least
+2t. Summation gives
+
+    F(k) − F(a) ≥ d(d−1),    d = |a−k|.
+
+Thus a tie can only occur at a neighbor. Both neighbors cannot tie
+since the forward differences decrease by at least two. More generally,
+a shore row within L of the maximum must have d(d−1) ≤ L.
+For C=3 and w=4 we have
+q=2 and r=2. Then k=3 and F(3)=F(2)=8, so the adjacent tie
+really occurs.
 
 ## Necessity
 
@@ -56,7 +70,7 @@ J=113, hence j=57.
 ToggleAll.necessary takes sorted splits and the indicated rows as
 hypotheses. ToggleAll.sufficient proves all three inequalities for
 arbitrary counts of raised entries in the two balanced blocks.
-The two-evaluation optimization is derived above and tested in Python.
+The Python checks compare the stability estimate against sorted prefix sums.
 Graph realizability and the unrestricted conjecture remain open.
 
 From this directory with LEAN_PATH set to the project directory run

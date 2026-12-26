@@ -17,13 +17,9 @@ def minimum_budget(c, w, b):
     q, r = divmod(x, w)
     full = max(x+y-2*(w+b)+2, x+y+(w-1)*c-w*w)
 
-    # On each segment maximize slope*a - a² at a clipped integer vertex.
-    def peak(left, right, slope, offset):
-        a = min(right, max(left, slope//2))
-        return offset + a*(slope-a)
-
-    shore = (c+1)*b - 3*c + max(peak(0, r, q+c+1, 0),
-                                peak(r, w, q+c, r))
+    # The bonus min(a,r) has increments in {0,1}.
+    a = min(w, (q+c+1)//2)
+    shore = (c+1)*b - 3*c + a*(q+c-a) + min(a, r)
     return max(full, shore)
 
 
@@ -36,6 +32,12 @@ def check(c, w, b, replay):
     budget = minimum_budget(c, w, b)
     x, y = totals(c, w, b)
     left, right = weights(w, x), weights(b, y)
+    # Compute scores from actual sorted prefixes, independently of divmod.
+    k = min(w, (left[0]+c+1)//2)
+    scores = [sum(left[w-a:]) + a*(c-a) for a in range(w+1)]
+    for a, value in enumerate(scores):
+        distance = abs(a-k)
+        assert scores[k]-value >= distance*(distance-1), (c, w, b, a)
     assert min(left + right) >= 2
     # At j=0, negating the upper bound gives the required J offset.
     tight = False

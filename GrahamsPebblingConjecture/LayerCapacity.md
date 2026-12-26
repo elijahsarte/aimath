@@ -3116,3 +3116,71 @@ most one added per augmentation). Distances respect residual costs
 even after reversing the tight path. Each chosen interval therefore
 collects at least its price and each unused interval at most its
 price. Backward flow forces zero increment, giving equality.
+
+## Four factors with universal targets
+
+For the product of four stars rooted at their centers, of total order
+N, the rooted (k+1)-pebbling number is at most N+16k. In particular
+the one-pebble value is exactly N. The upper bound holds for arbitrary
+factors with universal targets by passing to spanning stars.
+
+Here is the missing even-quota argument for the three-factor donor of
+order n. Write C for the sum of rounded-up halves. We construct an
+inward delivery U with C <= n+8 floor(U/2). Vertices are indexed by
+their noncentral coordinates. Singles form the middle row, pairs are
+edges between singles, and each triple can send to its three edges.
+
+Send each triple pair to an odd pile if possible, otherwise arbitrarily.
+Let E be the total number sent, x the initial stocks on edges and y the
+resulting stocks. Put P=sum floor(y/2). The exact slack in bounding
+edge charge plus E by the number of edges plus 2P is
+
+    S = sum floor(x/2) + number of even y.
+
+Indeed y sums to the sum of x plus E. A move leaves at least one of
+its three options even. After two or more moves at least two edges are
+even. If all three last options were odd, an earlier even edge survives
+outside them. Otherwise at least two options finish even. Thus
+S >= min(E,2), and S<=1 implies P<=1.
+
+Form components on singles using edges with y>=2. For each component
+write s for order, M for middle stock, p for edge pairs and
+v=floor((M+p)/2). By the spanning tree routing above it delivers v.
+Define its saving as
+
+    B = s + 4v - C(middle component) - 2p.
+
+For s>=2 this is at least s-2+M, using C<=M. For singletons it is
+nonnegative and at least three when v>0. Write V=sum v. We need
+S+sum B >= 3 whenever V is odd.
+
+If S<=1, a component delivering positively has p<=1. For s>=2 and
+M>=2 the bound suffices when S=1. When S=0 we have p=0 and
+B >= s+M-2 >= 2, with M=2 giving B>=4 and M>=3 giving B>=3.
+The only remaining possibility M=p=1 gives B=s+1. If S>=3 we are done.
+
+Suppose S=2 and all savings vanish. Every nonsingleton then has s=2,
+M=0 and odd p. Positive delivery requires some p>=3. Its edge received
+an arrival since otherwise floor(x/2)>=3. All alternative edges for
+these arrivals are inactive, as each shares an endpoint with this edge.
+If any has a singleton, redirect one corresponding arrival there.
+The total P cannot drop and S cannot decrease. Otherwise all alternatives
+are empty. There are only two even edges available, so every arrival
+has the same two alternatives and floor(x/2)=0. Redirect two arrivals
+to the same alternative, preserving P and S. In either case the original
+edge remains active and the new component has order at least three.
+Recompute V and savings. The new S+sum B is at least three.
+
+With root stock t the charge is at most
+
+    n-1 + ceil(t/2) + 4V - 3 [V odd] <= n + 8 floor((t+V)/2).
+
+The first inequality uses the final routing and the triple charge bound
+of one per triple plus E. The second follows by parity. This proves the
+donor claim with U=t+V. Test the construction with four_stars.py.
+
+Finally pool floor(U/2) from each donor across the fourth star when
+their sum exceeds k. Otherwise sweep original pairs to the home fiber.
+The loss is at most N-n+8k by the donor claim, leaving at least n+8k
+there. Apply the three-star ordinary bound. The lower bound at k=0
+is the configuration of singletons everywhere except the target.

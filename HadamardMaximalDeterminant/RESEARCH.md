@@ -3359,3 +3359,13 @@ of residual capacity on 55124 negative-deficit joins through size 19.
 Joins.priced_cliques, compression, cutoff and sharp formalize the
 integer argument and witness using reduced pairs. The finite response
 gap enumeration and matrix interpretation remain outside Lean.
+
+## Sharp second capacity
+
+Exclude exactly the core (1,26). The only discarded branches of the
+frontier search that could depend on this exclusion are larger second
+entries after 1, and strict extensions of the winner. The former are
+bounded by (1,27), with capacity 479. The latter add at least 1/6 to
+the response, giving capacity below 30. The remaining frontier has
+maximum 629, attained at (2,13) since 2/7 + 13/18 = 127/126.
+Thus 630 added vertices force the exceptional clique union (1,26).

@@ -57,4 +57,9 @@ if __name__ == "__main__":
     best = max(map(capacity, candidates))
     assert best == 929
     assert [p for p in candidates if capacity(p) == best] == [(1, 26)]
+    # Only the winning prefix needs expansion to find the runner-up.
+    # Larger last entries start at 27. Any extra entry costs >= 1/6
+    # in response, hence leaves capacity at most 29.
+    others = [p for p in candidates if p != (1, 26)] + [(1, 27)]
+    assert max(map(capacity, others)) == capacity((2, 13)) == 629
     print(len(candidates), best, check(19))

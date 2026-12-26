@@ -3369,3 +3369,25 @@ bounded by (1,27), with capacity 479. The latter add at least 1/6 to
 the response, giving capacity below 30. The remaining frontier has
 maximum 629, attained at (2,13) since 2/7 + 13/18 = 127/126.
 Thus 630 added vertices force the exceptional clique union (1,26).
+
+## T = 159 forces t <= 1
+
+At s=17 the spectral frontier gives t<=6. Summing d^2>=3d-2 over
+integer degrees gives V>=56. At two distinguished endpoints use
+d^2>=8d-16 instead, obtaining V>=28+5(d_i+d_j). Thus the sparse
+charge from order151 applies with h=min(21,floor((V-28)/5)+2t).
+The local triple inequality is checked through penalty six.
+
+For C=6c apply Jensen to the eigenvalue and integration variables
+separately on each eighth [j/8,(j+1)/8] of the log integral. Under
+density 2v its mass is (2j+1)/64 and its conditional mean is
+(3j^2+3j+1)/(12(2j+1)). The eigenvalue mean with square weights
+is c/(2m). Multiply m/36 times each mass divided by one plus the
+product of these means. This lower bound decreases with c.
+
+tests/order159.py adds the inverse correction with an outward square
+root and uses the ninth Taylor lower bound for exp(0.5083). Even the
+correction alone excludes V>=500. Testing the largest allowed signed
+triangle count down to zero suffices for exclusion since negative
+counts increase loss. Only t=0 with V<=148 and t=1 with V<=124
+survive these necessary conditions.

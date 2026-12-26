@@ -3081,3 +3081,21 @@ least the new end, skipping there dominates every take by nonnegative
 prices and coordinatewise comparison. This proves the heap rule for
 arbitrary f, including zero. With n intervals there are at most
 binomial(n+f,f) groups. The method is polynomial for fixed f.
+
+## Polynomial time with the deletion count as input
+
+In flow_menu.py send k=f+1 units from zero to stop. Each distinct
+interval has a unit forward arc at its own price. Consecutive endpoints
+are joined backwards for free with capacity equal to the interval count.
+Across every elementary cut the selected interval count minus the
+backward flow equals k, exactly the coverage condition. Conversely set
+each backward flow to its coverage surplus. Subtracting consecutive
+cut equations gives conservation. This works also for fractional menus.
+
+An integral minimum follows by shortest residual augmentations. Starting
+from an optimum of value j there is no negative residual cycle. The
+difference to any integral competitor of value j+1 decomposes into a
+path and cycles, proving the cheapest path optimal. The same argument
+with fractional path weights shows no fractional saving. With n choices,
+reject k>n on a nonempty domain, then use O(k n^2) arithmetic operations
+and O(n) storage independently of coordinate magnitude.

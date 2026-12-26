@@ -1717,3 +1717,18 @@ D increases and the denominators grow. At fixed v>0, if the initial
 lower error is E, the two upper Newton steps give r error O(E^4)
 even with clipping. Hence l has error O(E^5) and its height allowance
 is O(E^10), compared with O(E^8) from the return alone.
+
+## Actual normalized peak to arbitrary precision
+
+actual_peak.py keeps the original full-segment denominator fixed and
+bounds each true displacement by the next alternating arctangent term.
+Outside [1/4,3/4] expand the squares and use t(1-t)<=3/16 and absolute
+offset below h/100. Even the lower midpoint beats this bound. Inside,
+both distances are positive, so opposite corners give pointwise upper
+and lower cubics. The upper derivative changes from positive to negative
+and is quadratic, hence has exactly one interior zero. Each distance is
+below 1.01h, so differentiating both weighted squares bounds the absolute
+slope by 10 max(m,n) h^2. Bisection and this bound certify the upper
+endpoint, and the lower corner at the same sample certifies the lower.
+The winning segment starts at 84949 microradians. Its normalized peak
+begins 0.2499903232984146628193692482642889233572.

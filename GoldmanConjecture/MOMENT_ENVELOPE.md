@@ -2978,3 +2978,23 @@ line constraints sufficient for the entire interval. Apart from the
 constant pair, z-u is positive, so the least B is the maximum of the
 profile minimum and all (x+h-y)/(z-u). This also proves convexity in
 h. Subtract h from the right sublevel endpoint to obtain all starts.
+
+## Uniform scale at every prefix length
+
+After the root shifts in error_rays.py the first k normalized entries
+are the first k ordinary moments of the outside probability law. At
+root a the load function is F(x)=c/(x-a), where c is the facet sign
+divided by the root polynomial derivative at a. For any k outside
+nodes with monic polynomial P, interpolation by L of degree below k gives
+
+    F(x)-L(x) = c P(x) / ((x-a) P(a)).
+
+Multiply by x-a and check the k nodes and a. Thus the sign test in
+prefix_scale.py certifies an upper polynomial on the whole outside
+grid. Its expectation is fixed by the prefix and attained by the
+nonnegative inverse moment law on those nodes. Such a basis exists
+even at boundary data by linear programming duality. The majorant
+polyhedron has no lines by Vandermonde rank, so an optimal vertex
+exists. Its tight nodes support a primal optimum and number exactly k
+by the remainder identity. Taking the least weight over positive
+maximal load gives the sharp common scale, with an attaining law.

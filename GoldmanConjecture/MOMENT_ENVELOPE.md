@@ -2998,3 +2998,47 @@ polyhedron has no lines by Vandermonde rank, so an optimal vertex
 exists. Its tight nodes support a primal optimum and number exactly k
 by the remainder identity. Taking the least weight over positive
 maximal load gives the sharp common scale, with an attaining law.
+
+## Goodman inequality for a two-parameter univalent composition family
+
+Here the target is Goodman.Core.Conjecture in the sense of the
+Goodman namespace in research/five-codex at 3be1735. Take complex
+a,b with |a|,|b|<=1, g(z)=z/((1-az)(1-bz)), and f=P(g) for any
+nonconstant polynomial of degree at most p. Cross multiplication
+reduces g(z)=g(w) to (z-w)(1-abzw)=0. Thus g is univalent on the
+open disk and f is at most p-valent there.
+
+Write A(n,j)=[z^n]g^j. Its first p rows and columns form a unit
+lower triangular matrix. By solving for the coefficients of P,
+the coefficient multiplying [z^k]f in [z^n]f, n>p, is the
+determinant obtained by replacing row k by row n. Move this row to
+the end and expand away the triangular prefix. The multiplier is
+(-1)^(p-k) times the minor with rows k+1,...,p,n and columns k,...,p.
+
+Every such minor has nonnegative coefficients in a,b. Use east
+and north lattice steps from (j,1-2j) to (n,0), weighting horizontal
+steps on odd levels by a and on even levels by b. Vertical steps
+have weight one. The path sum is A(n,j), since each of the 2j
+levels admits any number of horizontal steps. In the determinant
+expansion switch tails at the first shared vertex in topological
+order, using the least pair of source labels there. This cancels
+intersecting families. Disjoint paths preserve source order since
+the path from a larger index enters the smaller source's level
+strictly to its right and cannot cross it. Only positive terms remain.
+
+Consequently the absolute multiplier is bounded by its value in
+modulus at a=b=1. There A(n,j)=binom(n+j-1,2j-1), and inverse
+substitution gives B(j,k)=(-1)^(j-k) k/j binom(2j,j-k) by Lagrange
+inversion. Write D(p,k,n) for Goodman's weight
+
+    2k (n+p)! / ((p+k)! (p-k)! (n-p-1)! (n^2-k^2)).
+
+With D(k-1,k,n)=0, direct cancellation gives
+D(p,k,n)+D(p-1,k,n)=A(n,p)|B(p,k)|. Telescoping the signed
+matrix product proves the asserted weight exactly. Summing against
+the absolute input coefficients proves the conjectured inequality
+for this family. The weights are individually sharp by prescribing
+the first p coefficients to be a coordinate vector at a=b=1.
+
+two_pole.py checks 1496 polynomial rows by inverse substitution,
+also expanding the determinants independently through size six.

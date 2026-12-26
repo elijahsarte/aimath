@@ -3099,3 +3099,20 @@ path and cycles, proving the cheapest path optimal. The same argument
 with fractional path weights shows no fractional saving. With n choices,
 reject k>n on a nonempty domain, then use O(k n^2) arithmetic operations
 and O(n) storage independently of coordinate magnitude.
+
+### Independent certificate for a robust optimum
+
+For a nondecreasing endpoint potential D charge each elementary cut
+its potential increment. An interval [l,r) collects D(r)-D(l), so
+rebate max(0,D(r)-D(l)-price) once per available interval. Any
+fractional k-cover with individual weights at most one costs at least
+k times the total increment minus all rebates. The verifier checks
+this equality and coverage directly.
+
+Use distances just before the final augmentation. Reaching stop
+reaches all nodes by backward arcs, whose flow never exceeds n-1
+on an optimal partial flow produced here (initially zero and at
+most one added per augmentation). Distances respect residual costs
+even after reversing the tight path. Each chosen interval therefore
+collects at least its price and each unused interval at most its
+price. Backward flow forces zero increment, giving equality.

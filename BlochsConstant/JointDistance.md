@@ -1706,3 +1706,14 @@ qD(p)−pD(q) = (p−q)(3pq+e) ≥ 0 and qA(p) ≤ pA(q).
 Thus D(q)²/A(q) ≤ D(p)²/A(p). At q=0 the left deficit vanishes.
 The code still takes the minimum with the left Halley allowance.
 Only the local height error is compared here.
+
+## Closing the return bracket by a chord
+
+For the Python refinement let l = y - D(y)/(2v+3(y+r)).
+Convexity puts this chord zero between y and the stationary point.
+Exactly -D(l) = 3(l-y)(r-l), so the left allowance now uses a product
+of the two subinterval lengths. Both allowances weakly decrease since
+D increases and the denominators grow. At fixed v>0, if the initial
+lower error is E, the two upper Newton steps give r error O(E^4)
+even with clipping. Hence l has error O(E^5) and its height allowance
+is O(E^10), compared with O(E^8) from the return alone.

@@ -154,7 +154,7 @@ def _vertex_path(v, e, t, r, p, M, A, rounds):
         p, z, k, K, A, M = q, w, h, L, A*M*M, N
 
 
-def _bracket_cap(v, e, t, p):
+def _bracket_cap(v, e, t, p, *, chord=True):
     """Return paired Halley/Newton samples and a height allowance."""
     z = 2*v*p+3*p*p-e
     assert v > 0 and 0 <= t <= p and e >= 2*v*t+3*t*t and z >= 0
@@ -184,7 +184,13 @@ def _bracket_cap(v, e, t, p):
     assert 12*h*h <= defect
     allowance = 9*h**4/(4*(v+y+2*r))
     assert 8*allowance <= defect**2/(4*(v+y+2*q))
-    return y, r, min(tail**2/(4*(v+3*y)), allowance)
+    if not chord:
+        return y, r, min(tail**2/(4*(v+3*y)), allowance)
+    # Intersect the chord of D on [y,r] with zero.
+    lower = y+tail/(2*v+3*(y+r))
+    gap = 3*(lower-y)*(r-lower)
+    assert y <= lower <= r and e-2*v*lower-3*lower**2 == gap
+    return lower, r, min(gap**2/(4*(v+3*lower)), 9*h**4/(4*(v+lower+2*r)))
 
 
 def _sample_peak(l, r, rate, depth):
@@ -507,13 +513,15 @@ if __name__ == "__main__":
                     assert allowance < double
                     if v == Q(1, 4) and t == root-Q(1, 2**20) and p == root+Q(1, 2**80):
                         assert previous > 10**47*double
+                        u, _, previous_cap = _bracket_cap(v, e, t, p, chord=False)
+                        assert previous_cap > 10**100*allowance > 0
                         halley = min(z*z/(4*(v+u+2*p)),
                                      (e-2*v*u-3*u*u)**2/(4*(v+3*u)))
                         assert double > 10**200*halley
                         d = (e-2*v*u-3*u*u)/(2*(v+3*u))
                         paired = 9*d**4/(4*(v+u+2*min(p, u+d)))
                         assert halley > 10**300*paired > 0
-                        assert paired > 10**600*allowance > 0
+                        assert paired > 10**600*previous_cap > 0
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

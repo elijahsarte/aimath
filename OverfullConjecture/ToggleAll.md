@@ -86,3 +86,11 @@ From this directory with LEAN_PATH set to the project directory run
 The script checks all subset sizes and tightness in 5,714 cases,
 including C=10^12. In 443 small cases it also independently checks
 the rounded optimum and infeasibility one step lower by interval search.
+
+## Exact near-maximizers
+
+For integral loss L >= 0 set T = F(k)-L. The condition F(a) >= T
+requires both (2a-s)^2 <= s^2+4(r-T) and
+(2a-s-1)^2 <= (s+1)^2-4T. Both radicands are nonnegative since k
+qualifies. Integer square roots and intersection with [0,w] give the
+exact endpoints in shore_window, including ties and truncated peaks.

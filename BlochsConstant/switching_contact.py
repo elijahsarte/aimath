@@ -177,9 +177,14 @@ def _bracket_cap(v, e, t, p):
     q = min(p, y+d)
     defect = 2*v*q+3*q*q-e
     assert y <= q <= p and 0 <= defect <= 3*d*d
-    # Retain the old caps for wide brackets. The caller samples p as well.
-    return y, q, min(z*z/(4*(v+y+2*p)), tail**2/(4*(v+3*y)),
-                     9*d**4/(4*(v+y+2*q)))
+    # vertexReturnCap also covers q=p and exact stationary endpoints.
+    h = defect/(2*(v+3*q))
+    r = q-h
+    assert y <= r <= q and 2*v*r+3*r*r-e == 3*h*h
+    assert 12*h*h <= defect
+    allowance = 9*h**4/(4*(v+y+2*r))
+    assert 8*allowance <= defect**2/(4*(v+y+2*q))
+    return y, r, min(tail**2/(4*(v+3*y)), allowance)
 
 
 def _sample_peak(l, r, rate, depth):
@@ -505,7 +510,10 @@ if __name__ == "__main__":
                         halley = min(z*z/(4*(v+u+2*p)),
                                      (e-2*v*u-3*u*u)**2/(4*(v+3*u)))
                         assert double > 10**200*halley
-                        assert halley > 10**300*allowance > 0
+                        d = (e-2*v*u-3*u*u)/(2*(v+3*u))
+                        paired = 9*d**4/(4*(v+u+2*min(p, u+d)))
+                        assert halley > 10**300*paired > 0
+                        assert paired > 10**600*allowance > 0
     from common_contact import contact_certificate
 
     for sign in (-1, 1):

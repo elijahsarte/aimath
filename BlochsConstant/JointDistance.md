@@ -1677,3 +1677,32 @@ the new allowance is O(z²⁴(p−t)¹²). Keeping the minimum matters when
 T is large compared with a². The narrow bracket regression compares
 the allowances directly and checks a further factor above 10³⁰⁰.
 This estimate applies only to the local cubic maximization.
+
+### Returning from the upper witness
+
+Write D(s) = −R(s), A(s) = v+y+2s. Starting at the clipped q, take
+
+    h = D(q)/(2(v+3q)),    r = q−h.
+
+Theorem vertexReturnCap proves y ≤ r ≤ q, D(r) = 3h² and a global
+height bound using the two samples y,r with allowance
+
+    L = 9h⁴/(4A(r)).
+
+Indeed 2(v+3q)(r−y) = R(y)+3(q−y)². Also
+(v+3q)²−3D(q) = v²+3e > 0, so 6h ≤ v+3q.
+Consequently 4D(r) ≤ D(q) and A(q) ≤ 2A(r). Together these give
+
+    8L ≤ D(q)²/(4A(q)) ≤ 9d⁴/(4A(q)).
+
+The factor eight is sharp for this comparison with the actual q
+deficit as y=e=0 and q/v tends to infinity for general upper witnesses.
+For the clipped construction D(q) ≤ 3d² gives h ≤ 3d²/(2v), hence
+L = O(z⁴⁸(p−t)²⁴) at fixed positive v. The narrow example checks
+a further factor above 10⁶⁰⁰ against the paired allowance.
+
+The old p allowance is redundant. For p ≥ q > 0,
+qD(p)−pD(q) = (p−q)(3pq+e) ≥ 0 and qA(p) ≤ pA(q).
+Thus D(q)²/A(q) ≤ D(p)²/A(p). At q=0 the left deficit vanishes.
+The code still takes the minimum with the left Halley allowance.
+Only the local height error is compared here.

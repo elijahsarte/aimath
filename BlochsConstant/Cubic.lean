@@ -1616,6 +1616,46 @@ theorem vertexPairedCap (v e y p d q x H : Rat)
     (show 0 ≤ 3*d^2+(2*v*q+3*q^2-e) by grind)
   grind
 
+/-- Newton from the upper endpoint stays above the stationary point.
+The new deficit is at most one quarter of the old one, even on wide brackets. -/
+theorem vertexReturnCap (v e y q h r x H : Rat)
+    (hv : 0 < v) (hy : 0 ≤ y) (hq : y ≤ q) (hx : 0 ≤ x)
+    (left : 0 ≤ e-2*v*y-3*y^2) (right : e ≤ 2*v*q+3*q^2)
+    (step : 2*(v+3*q)*h = 2*v*q+3*q^2-e) (move : r = q-h)
+    (base : (v+y)*(e-y^2) ≤ H) (trial : (v+r)*(e-r^2) ≤ H) :
+    y ≤ r ∧ r ≤ q ∧ 2*v*r+3*r^2-e = 3*h^2 ∧
+    12*h^2 ≤ 2*v*q+3*q^2-e ∧ v+y+2*q ≤ 2*(v+y+2*r) ∧
+    4*(v+y+2*r)*(x*(e-(x-v)^2)-H) ≤ 9*h^4 := by
+  have pos : 0 < 2*(v+3*q) := by grind
+  have hh : 0 ≤ h := by
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos pos (show 0 < -h by grind)
+    grind
+  have lo : y ≤ r := by
+    apply Classical.byContradiction
+    intro bad
+    have neg := Rat.mul_pos pos (show 0 < y-r by grind)
+    have eq : 2*(v+3*q)*(y-r) = -(e-2*v*y-3*y^2)-3*((q-y)*(q-y)) := by
+      rw [move]
+      grind
+    rw [eq] at neg
+    have := Rat.mul_nonneg (show 0 ≤ q-y by grind) (show 0 ≤ q-y by grind)
+    grind
+  have small : 6*h ≤ v+3*q := by
+    apply Classical.byContradiction
+    intro bad
+    have := Rat.mul_pos pos (show 0 < 6*h-(v+3*q) by grind)
+    have := Rat.mul_nonneg hy hy
+    have := Rat.mul_nonneg (show 0 ≤ v by grind) hy
+    have := Rat.mul_pos hv hv
+    grind
+  have shrink := Rat.mul_nonneg hh (show 0 ≤ v+3*q-6*h by grind)
+  have cap := vertexBracketCap v e x y r H hv hx hy lo left base trial
+  have exactDefect : 2*v*r+3*r^2-e = 3*h^2 := by grind
+  rw [show e-2*v*r-3*r^2 = -(3*h^2) by grind] at cap
+  grind
+
 /-- One rational refinement of the left witness from a right deficit.
 The secant through t,p crosses zero on the left of the true root. -/
 theorem vertexSecantLeft (v e t p u : Rat)

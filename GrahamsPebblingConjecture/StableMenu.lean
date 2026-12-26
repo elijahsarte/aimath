@@ -579,4 +579,87 @@ theorem mandatory_iff (ps : List Point) (w : Point → Nat) (e t : Int)
         exact ⟨b,by simp [hb],x,y⟩
       exact ⟨a,by simp,by omega,by omega⟩
 
+/-- Two exclusive ends of coverage, with the shorter one first.
+Input choices are in decreasing order of second coordinate. -/
+def Backup (e t : Int) : List Point → Int → Int → Prop
+  | [], l, _ => e+t < l
+  | a :: xs, l, h =>
+    (e+t < l ∨ e ≤ a.2+l) ∧
+    Backup e t xs (min h (max l (a.1+t+1))) (max h (a.1+t+1))
+
+def outstanding (i l h : Int) : Nat :=
+  (if l ≤ i then 1 else 0) + (if h ≤ i then 1 else 0)
+
+private theorem update_ends (i l h r : Int) (ord : l ≤ h) (n : Nat) :
+    outstanding i (min h (max l r)) (max h r) ≤ n ↔
+    outstanding i l h ≤ (if l ≤ i ∧ i < r then 1 else 0) + n := by
+  unfold outstanding
+  repeat' split
+  all_goals omega
+
+theorem backup_spec (e t : Int) (xs : List Point)
+    (sorted : xs.Pairwise (fun a b => b.2 ≤ a.2)) (l h : Int)
+    (lo : 0 ≤ l) (ord : l ≤ h) :
+    Backup e t xs l h ↔
+      ∀ i : Int, 0 ≤ i → i ≤ e+t → outstanding i l h ≤ depth e t i xs := by
+  induction xs generalizing l h with
+  | nil =>
+    simp only [Backup, depth, price, List.map_nil, List.sum_nil]
+    constructor
+    · intro done i u v
+      simp [outstanding, show ¬ l ≤ i by omega, show ¬ h ≤ i by omega]
+    · intro ok
+      apply Classical.byContradiction
+      intro bad
+      have := ok l lo (by omega)
+      simp [outstanding] at this
+  | cons a xs ih =>
+    obtain ⟨first,rest⟩ := List.pairwise_cons.mp sorted
+    rw [Backup, ih rest _ _ (by omega) (by omega)]
+    simp only [update_ends _ _ _ _ ord]
+    have step (i : Int) : depth e t i (a::xs) =
+        (if i ≤ a.1+t ∧ e ≤ a.2+i then 1 else 0) + depth e t i xs := by
+      simp [depth, price]
+    constructor
+    · rintro ⟨gate,ok⟩ i u v
+      rw [step]
+      specialize ok i u v
+      split at ok <;> split <;> omega
+    · intro ok
+      constructor
+      · by_cases done : e+t < l
+        · exact Or.inl done
+        right
+        by_cases starts : e ≤ a.2+l
+        · exact starts
+        have zero : depth e t l (a::xs) = 0 := by
+          unfold depth price
+          have aux (ys : List Point) (all : ∀ b ∈ ys, b.2 ≤ a.2) :
+              (ys.map (fun b => if l ≤ b.1+t ∧ e ≤ b.2+l then (1:Nat) else 0)).sum = 0 := by
+            induction ys with
+            | nil => rfl
+            | cons b ys ind =>
+              have := all b (by simp)
+              simp [show ¬ e ≤ b.2+l by omega, ind (fun c hc => all c (by simp [hc]))]
+          apply aux
+          intro b hb
+          rcases List.mem_cons.mp hb with rfl | hb
+          · exact Int.le_refl _
+          · exact first b hb
+        have := ok l lo (by omega)
+        rw [zero] at this
+        simp [outstanding] at this
+      · intro i u v
+        specialize ok i u v
+        rw [step] at ok
+        by_cases early : i < l
+        · simp [outstanding, show ¬ l ≤ i by omega, show ¬ h ≤ i by omega]
+        split at ok <;> split <;> omega
+
+theorem backup_iff (e t : Int) (xs : List Point)
+    (sorted : xs.Pairwise (fun a b => b.2 ≤ a.2)) :
+    Backup e t xs 0 0 ↔ ∀ i : Int, 0 ≤ i → i ≤ e+t → 2 ≤ depth e t i xs := by
+  rw [backup_spec e t xs sorted 0 0 (by decide) (by decide)]
+  constructor <;> intro ok i u v <;> simpa [outstanding,u] using ok i u v
+
 end Pebbling.Layer.Stable

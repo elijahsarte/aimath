@@ -42,8 +42,11 @@ def minimum(n, e):
     return n*d*d+r*(2*d+1)
 
 
-def components(caps, budget):
+def components(caps, budget, *, adjacency=False):
     for n in range(1, 7):
+        if adjacency:
+            yield tuple((1 << n)-1-(1 << i) for i in range(n)), n*(n-1)//2, 0
+            continue
         yield n, n*(n-1)//2, n*(n-1)**2, 0, 5**(n-1)*(5+n), n*5**(n-1)
 
     seen = set()
@@ -55,7 +58,10 @@ def components(caps, budget):
             return
         seen.add(rows)
         if v+minimum(23-n, budget-e) <= caps[p]:
-            yield n, e, v, p, determinant(rows, 0), -determinant(rows, 1)
+            if adjacency:
+                yield rows, e, p
+            else:
+                yield n, e, v, p, determinant(rows, 0), -determinant(rows, 1)
         if p+1 == len(caps) or e == budget:
             return
         for mask in range(1, 1 << n):

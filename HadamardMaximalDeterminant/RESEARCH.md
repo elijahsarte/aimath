@@ -3391,3 +3391,46 @@ correction alone excludes V>=500. Testing the largest allowed signed
 triangle count down to zero suffices for exclusion since negative
 counts increase loss. Only t=0 with V<=148 and t=1 with V<=124
 survive these necessary conditions.
+
+### Fourth moment correction and elimination of the exceptional edge
+
+Write R >= sqrt(2m), A=C/(2m)=3c/m, and let lambda range over the
+eigenvalues of K with weights lambda^2/(2m). Before averaging over
+the integration variable z, expand 1/(1+x) around a=zA/6 with
+x=z lambda/6. Beyond the tangent the exact remainder is
+
+    (x-a)^2 / ((1+a)^2(1+x)).
+
+The tangent averages to 1/(1+a), to which the previous eight-interval
+bound applies. For c>=0 the remainder contributes at least
+
+    ||K^2-AK||_F^2 / (5184 (1+R/6) (1+c/(2m))^2)
+
+to the log loss, since the unnormalized integral uses z dz and
+integral z^3 dz = 1/4. Negative c is excluded for t=1 already at
+c=0. For t=0 retain the diagonal V and both orientations of every
+induced path in the numerator. Indeed on nonedges K^2 counts common
+neighbors and squared counts dominate counts.
+
+For t=1 write u for the signed degree sum at the exceptional endpoints.
+Their squared-row norms are their degrees plus two, so the diagonal
+alone gives V+4u+8. Balance the other 21 degrees at sum 34-u for a
+further necessary condition. For entry -1 a third vertex adjacent
+to exactly one endpoint contributes excess two to C over V-38,
+and one adjacent to both gives nonpositive excess. This costs at most
+2(u+2). For entry 2 only common neighbors give positive excess, two
+each, costing at most u-4. All ordinary triples have nonpositive excess.
+
+order159.py leaves 85 profiles, all with entry -1. Erasing it gives
+18 simple edges and squared degree sum V+2u+2. The triangle count
+increases by the common neighbor count h, so induced paths number
+
+    (V+2u-34)/2 - 3c - 3h <= 4.
+
+signed159.py generates components from cliques and induced paths by
+the same connected growth as components151.py. It retains adjacency
+to restore every possible missing edge with sign -1. Across 232
+placements surviving the profile tests, fraction-free elimination
+on G gives maximum 7596428859378814156800000000000 below the squared
+record. Nonpositive leading pivots exclude positive definiteness.
+Thus any improvement at this total must have zero penalty.

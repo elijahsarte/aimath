@@ -1560,4 +1560,41 @@ theorem recoverGap {T : Type} {E : T → T → Prop}
   · intro h
     exact False.elim (h.elim xa xd)
 
+theorem gapAdjacency {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    (zs : List T) (other : zs.Pairwise E) (localZ : ∀ y ∈ zs, Reach E a y)
+    (fullZ : ∀ y, Reach E a y → y ∉ zs → ¬ (y::zs).Pairwise E)
+    (different : ¬ ∀ x, x ∈ ys ↔ x ∈ zs) :
+    ∀ x y, Reach E a x → Reach E a y → x ≠ y →
+      (E x y ↔ (x ∈ ys ∧ y ∈ ys) ∨ (x ∈ zs ∧ y ∈ zs)) := by
+  intro x y rx ry ne
+  have h := intrinsicGapCliques one sym simple rd ad missing ys clique within full
+  have k := intrinsicGapCliques one sym simple rd ad missing zs other localZ fullZ
+  have gap := componentGap one sym rd ad missing rx ry (Ne.symm ne)
+  have test : E x y ↔ (x ≠ d ∧ y ≠ d) ∨ (x ≠ a ∧ y ≠ a) := by
+    constructor
+    · intro e
+      by_cases xd : x = d
+      · exact .inr ⟨fun xa => ad (xa.symm.trans xd),fun ya => gap.mpr (.inr ⟨xd,ya⟩) e⟩
+      by_cases yd : y = d
+      · exact .inr ⟨fun xa => gap.mpr (.inl ⟨xa,yd⟩) e,fun ya => ad (ya.symm.trans yd)⟩
+      exact .inl ⟨xd,yd⟩
+    · intro t
+      apply Classical.byContradiction
+      intro absent
+      rcases gap.mp absent with ⟨xa,yd⟩ | ⟨xd,ya⟩
+      · exact t.elim (fun p => p.2 yd) (fun p => p.1 xa)
+      · exact t.elim (fun p => p.1 xd) (fun p => p.2 ya)
+  rcases h with p | p <;> rcases k with q | q
+  · exact False.elim (different (fun t => (p t).trans (q t).symm))
+  · simp only [p,q,rx,ry,true_and]
+    exact test
+  · simp only [p,q,rx,ry,true_and]
+    exact test.trans or_comm
+  · exact False.elim (different (fun t => (p t).trans (q t).symm))
+
 end Inward23

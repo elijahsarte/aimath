@@ -496,6 +496,8 @@ def grid_witness(endpoint, unit):
                 cubic = base+num*(6*den**2+num*(3*den+num))
                 upper = min(upper, unit*base**2//cubic**2)
                 lower = max(lower, unit*precision*degree//(precision*degree+h*(ceil_root-precision)))
+                if upper-lower <= 1:
+                    break
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
                 # Put y = ceil_root/precision >= x^(-degree/h).
                 # For t = (y-1)/(y+1), bound the atanh series by
@@ -525,6 +527,8 @@ def grid_witness(endpoint, unit):
                 even_half = 960*denom**3 + 24*denom*loss**2
                 odd_half = 240*denom**2*loss + loss**3
                 lower = max(lower, unit*max(0, even_half-odd_half)**2//(even_half+odd_half)**2)
+                if upper-lower <= 1:
+                    break
                 # The even diagonal approximant bounds exp(-L)
                 # above: for P(t)=1680+840t+180t²+20t³+t⁴,
                 # (exp(t)*P(-t)/P(t))' = exp(t)*t^8/P(t)^2.

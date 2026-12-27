@@ -1928,4 +1928,28 @@ theorem crossPinConflict (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat
   · rintro ⟨x,hx,y,hy,bad⟩ h
     exact bad (restrict _ h x (List.mem_append.mpr (.inl hx)) y (List.mem_append.mpr (.inr hy)))
 
+/-- A single new pin can be rejected by one old pin, provided
+both sides are individually feasible. -/
+theorem insertionConflict (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (x : Nat × Nat) (old : realizable u v m ps) (single : realizable u v m [x]) :
+    ¬ realizable u v m (x::ps) ↔ ∃ y ∈ ps, ¬ realizable u v m [x,y] := by
+  simpa using crossPinConflict u v m [x] ps single old
+
+/-- Any repair by deletion must hit every conflicting pair. -/
+theorem deletionCover (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (keep : Nat × Nat → Bool) (ne : ps.filter keep ≠ []) :
+    realizable u v m (ps.filter keep) ↔
+    ∀ x ∈ ps, ∀ y ∈ ps, ¬ realizable u v m [x,y] → keep x = false ∨ keep y = false := by
+  rw [pinHelly u v m _ ne]
+  constructor
+  · intro h x hx y hy bad
+    cases a : keep x <;> cases b : keep y <;> simp
+    exact bad (h x (List.mem_filter.mpr ⟨hx,a⟩) y (List.mem_filter.mpr ⟨hy,b⟩))
+  · intro h x hx y hy
+    obtain ⟨px,kx⟩ := List.mem_filter.mp hx
+    obtain ⟨py,ky⟩ := List.mem_filter.mp hy
+    apply Classical.byContradiction
+    intro bad
+    simpa [kx,ky] using h x px y py bad
+
 end ExteriorHall

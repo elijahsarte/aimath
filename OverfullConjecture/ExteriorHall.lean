@@ -2280,4 +2280,32 @@ theorem greatestMultiRepair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat
     realizable u v m ((arrivals.flatten :: [b]).flatten ++ qs) ↔
       ∀ a ∈ arrivals, realizable u v m (a ++ (b ++ qs)))
 
+/-- Two independently feasible streams can be merged exactly
+when all cross pairs can coexist with the seed. -/
+theorem streamMerge (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    realizable u v m (arrivals.flatten ++ (bs.flatten ++ qs)) ↔
+      ∀ a ∈ arrivals, ∀ b ∈ bs, realizable u v m (a ++ (b ++ qs)) := by
+  obtain ⟨kept,_,good,test⟩ := greatestMultiRepair u v m qs seed bs arrivals old incoming
+  constructor
+  · rintro ⟨w,pins,rest⟩ a ha b hb
+    refine ⟨w,?_,rest⟩
+    intro x hx
+    apply pins
+    simp only [List.mem_append] at hx ⊢
+    exact hx.imp (fun h => List.mem_flatten.mpr ⟨a,ha,h⟩)
+      (fun h => h.imp_left fun t => List.mem_flatten.mpr ⟨b,hb,t⟩)
+  · intro pairs
+    obtain ⟨w,pins,rest⟩ := good
+    refine ⟨w,?_,rest⟩
+    intro x hx
+    apply pins
+    simp only [List.mem_append] at hx ⊢
+    refine hx.imp_right (fun h => h.imp_left ?_)
+    intro xb
+    obtain ⟨b,hb,hx⟩ := List.mem_flatten.mp xb
+    exact List.mem_flatten.mpr ⟨b,(test b hb).mpr (fun a ha => pairs a ha b hb),hx⟩
+
 end ExteriorHall

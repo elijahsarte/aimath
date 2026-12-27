@@ -3716,5 +3716,46 @@ theorem uniformSlack_iff (a b : List Nat) (slack : Nat) :
     rw [eq,Nat.mul_zero] at t
     omega
 
+/-- Exact worst loss at each fixed pile count, attained on equal piles. -/
+theorem fixedCountLoss (a b : List Nat) (n slack : Nat) :
+    (∀ ds : List Nat, ds.length = n →
+      layerCharge ds 0 a ≤ layerCharge ds 0 b + slack) ↔
+      n * prefixLoss a b ≤ slack := by
+  have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
+    simpa using layerCharge_bound [] 0 l
+  have copies (n x : Nat) (l : List Nat) :
+      layerCharge (List.replicate n x) 0 l = n * layerFloor x 0 l := by
+    induction n with
+    | zero => simp [zero]
+    | succ n ih =>
+      rw [List.replicate_succ, layerCharge_cons, ih, Nat.succ_mul, Nat.add_comm]
+  constructor
+  · intro bound
+    by_cases z : prefixLoss a b = 0
+    · simp [z]
+    have witness : ∃ x, layerFloor x 0 b + (prefixLoss a b - 1) < layerFloor x 0 a := by
+      apply Classical.byContradiction
+      intro none
+      have le := (prefixLoss_le a b (prefixLoss a b - 1)).mpr (by
+        intro ds
+        induction ds with
+        | nil => simp [zero]
+        | cons x xs ih =>
+          have t := Nat.le_of_not_gt (fun h => none ⟨x,h⟩)
+          rw [layerCharge_cons,layerCharge_cons,List.length_cons,Nat.succ_mul]
+          omega)
+      omega
+    obtain ⟨x,hx⟩ := witness
+    have t := bound (List.replicate n x) (by simp)
+    rw [copies,copies] at t
+    have le := Nat.mul_le_mul_left n (show layerFloor x 0 b + prefixLoss a b ≤
+        layerFloor x 0 a by omega)
+    rw [Nat.mul_add] at le
+    omega
+  · intro le ds len
+    have t := (prefixLoss_le a b _).mp (Nat.le_refl _) ds
+    rw [len] at t
+    omega
+
 end Branch
 end DepthTwo

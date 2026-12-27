@@ -91,10 +91,22 @@ def two_stars(d, cut, neighbors, joined):
     return answer
 
 
+def suffix_size(t, k):
+    """Minimize the sufficient exterior threshold over integral half sizes."""
+    from math import isqrt
+    root = isqrt(3*k)
+    for s in (root, root+1):
+        if s*(t-2*k-2*s-8) > 6*k:
+            b = k+s+1
+            assert t-2*b >= 2 and (s+4)*(t-2*b+2) > 2*(2*t-k)
+            return 2*b
+    return None
+
+
 def check_stars(rng):
     count = 0
     for k in range(4, 31):
-        t = 5*k+13
+        t = next(n for n in range(2*k, 5*k+14) if suffix_size(n, k))
         d = 2*t-k
         for x in range(t-k+1, d//2+1):
             for y in range(x, d-x+1):
@@ -121,6 +133,13 @@ def check_stars(rng):
 
 if __name__ == "__main__":
     rng = Random(19)
+    for k in range(4, 501):
+        for t in range(2*k, 5*k+14):
+            if suffix_size(t, k):
+                assert all(s*(t-1-2*k-2*s-8) <= 6*k for s in range(1, t))
+                break
+        else:
+            raise AssertionError(k)
     print(check_stars(rng), "two-star colorings verified")
     for b in range(2, 7):
         for _ in range(500):

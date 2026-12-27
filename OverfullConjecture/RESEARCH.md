@@ -2338,3 +2338,25 @@ start with the usual Hall coloring of the first star.
 The argument uses the same greedy and bipartite suffix steps
 as before. linearSuffix, linearPrefix and linearSecond verify the
 parameter inequalities only.
+
+### Optimizing the suffix size
+
+For any integer s>=1 set b=k+s+1 and h=t-2b. The same extension
+works under the single condition
+
+    t > 2k + 2s + 8 + 6k/s.
+
+Indeed this guarantees h>6 and (s+4)(h+2)>2d. The two largest
+suffix cut degrees therefore sum to at most s+3. In the prefix
+linearPrefix uses only t>=2k+3 and i+2k+6<=t. For s=1 the
+latter can fail by two vertices, but the small-z branch still
+works for z<=k+6 and the remaining proof only uses z>=3.
+At late indices with 2i>j the bound z<=4 also suffices.
+linearSecond uses only t>=2k+4. For the suffix replace five by
+s+3: the cross lists still have d-(s+3)-2h-2(b-1)=b colors.
+
+The threshold is minimized at one of the integers bracketing
+sqrt(3k) by differentiation. In particular s=5 gives
+5t>=16k+91 (wideSuffix). The script checks the first certified
+order against every possible smaller-order suffix size for
+4<=k<=500. This yields a sufficient threshold 2k+O(sqrt(k)).

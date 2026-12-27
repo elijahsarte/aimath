@@ -2156,3 +2156,8 @@ of the residual norm against new rows and then varying all nine rows.
 The largest sampling radius is .92. At Parseval radius .95, 170 terms
 suffice to certify .470575. The joint check covers [0,.1257] with
 s=.75 and F=.675. Only the rounded integer rows enter the proof.
+
+Three more directional searches followed by joint reoptimization
+give twelve active rows. The maximum sample radius remains .92.
+At Parseval radius .95 the 170-term rational bound exceeds .470586.
+With F=.674 and s=.75 the joint check covers [0,.12575].

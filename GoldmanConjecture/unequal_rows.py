@@ -484,6 +484,12 @@ def grid_witness(endpoint, unit):
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
                 lower = max(lower, unit*precision*degree//(precision*degree+h*(ceil_root-precision)))
+                # Convexity of exp gives x >= 1 + log(x).
+                # For y >= 1, log(y) <= (y-1/y)/2 by differentiation.
+                # Apply this to y = ceil_root/precision >= x^(-degree/h).
+                denom = 2*degree*precision*ceil_root
+                loss = h*(ceil_root**2-precision**2)
+                lower = max(lower, unit*(denom-loss)//denom)
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

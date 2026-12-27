@@ -1602,4 +1602,21 @@ theorem windowContainmentAfterPins (u v : Nat → Nat) (m i j : Nat) (ij : i ≤
   exact (List.mem_append.mp h).elim (fun a => (bounds x a).1)
     (fun b => Nat.le_trans ij (right x b))
 
+/-- Once a feasible cut value is fixed, only the suffix needs testing. -/
+theorem pinnedSuffix (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (past : realizable u v m ((i,t)::ps)) :
+    realizable u v m (((i,t)::ps) ++ qs) ↔ realizable u v m ((i,t)::qs) := by
+  exact (spliceCut u v m i t ps qs left right).trans
+    ⟨And.right,fun h => ⟨past,h⟩⟩
+
+theorem pinnedHistories (u v : Nat → Nat) (m i t : Nat)
+    (ps rs qs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (right : ∀ q ∈ qs, i ≤ q.1)
+    (hp : realizable u v m ((i,t)::ps)) (hr : realizable u v m ((i,t)::rs)) :
+    realizable u v m (((i,t)::ps) ++ qs) ↔ realizable u v m (((i,t)::rs) ++ qs) :=
+  (pinnedSuffix u v m i t ps qs lp right hp).trans
+    (pinnedSuffix u v m i t rs qs lr right hr).symm
+
 end ExteriorHall

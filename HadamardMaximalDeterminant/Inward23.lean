@@ -1190,4 +1190,25 @@ theorem pathBetweenNonneighbors {T : Type} {E : T → T → Prop}
   exact ⟨p.1,commonClique one sym simple (Ne.symm da) missing p.1 p.2 q.1 q.2
     (Ne.symm bc),sym _ _ q.2⟩
 
+/-- Every ordering of distinct interior vertices forms a clique
+between the endpoints of a missing edge. -/
+theorem gapInterior {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    xs.Pairwise E := by
+  induction xs with
+  | nil => exact .nil
+  | cons x xs ih =>
+    obtain ⟨fresh,rest⟩ := List.nodup_cons.mp distinct
+    refine .cons ?_ (ih rest (fun y h => inside y (List.mem_cons_of_mem _ h)))
+    intro y hy
+    have h := gapCommon one sym simple rd ad missing
+    have p := (h x).mpr (inside x (by simp))
+    have q := (h y).mpr (inside y (List.mem_cons_of_mem _ hy))
+    exact commonClique one sym simple ad missing p.1 p.2 q.1 q.2
+      (fun e => fresh (e ▸ hy))
+
 end Inward23

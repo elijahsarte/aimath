@@ -52,7 +52,10 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             u, v = u*x-v*y, u*y+v*x
             residual[j] += weight*u
         q = (r/s)**3
-        first = weight*q**terms
+        # sqrt(t) <= (1+t)/2 for both squared contraction norms.
+        phase = Q(unit**2+a*a+b*b, 2*unit**2)
+        amplitude = Q(unit**2+c*c+d*d, 2*unit**2)
+        first = weight*amplitude*(q*phase)**terms
         # Preserve cancellation at the first omitted index.
         peak += weight*(u*x-v*y)/s**(3*terms)
         tail += first*q/(1-q)

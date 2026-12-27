@@ -1261,5 +1261,20 @@ theorem tightHead (x y z k l : Nat) (xs ys zs : List Nat)
   simp only [walkDistance] at a b
   omega
 
+theorem tightCoordinate (xs ys zs : List Nat) (k l i x y z : Nat)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ys ≤ l)
+    (hx : xs[i]? = some x) (hy : ys[i]? = some y) (hz : zs[i]? = some z)
+    (tight : max (x-y) (y-x) = k+l) :
+    (z = x+k ∧ y = z+l) ∨ (x = z+k ∧ z = y+l) := by
+  induction i generalizing xs ys zs with
+  | zero =>
+    cases xs <;> cases ys <;> cases zs <;> simp at hx hy hz
+    subst_vars
+    exact tightHead _ _ _ _ _ _ _ _ a b tight
+  | succ i ih =>
+    cases xs <;> cases ys <;> cases zs <;> simp at hx hy hz
+    simp only [walkDistance] at a b
+    exact ih _ _ _ (by omega) (by omega) hx hy hz
+
 end Branch
 end DepthTwo

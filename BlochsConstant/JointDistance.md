@@ -2477,3 +2477,17 @@ Refining only the grid to G=10^18 gives numerator 470632002605205721.
 The next numerator fails the strict certificate with the same N=342
 penalty. Integer division by 1000 recovers the earlier numerator
 470632002605205 on the coarser grid.
+
+### Splitting the omitted indices by parity
+
+For a row Re(z w^k), the subsequence at k=2l+j has initial value
+z w^j and ratio w², for j=0,1. Apply the real energy formula above
+to each subsequence. For the integral row the corresponding squared
+bound is I² q^(2j)/(1−q^4). Let S_j be the sum of the upward-rounded
+norms of these restricted rows, including their prices.
+
+Minkowski bounds each restricted norm by S_j. The supports are
+disjoint, so S_0²+S_1² bounds the full squared norm. Before rounding,
+the triangle inequality in two dimensions shows that this is at
+most the square of the sum of unrestricted row norms. The checker
+retains both bounds because rounding can reverse that comparison.

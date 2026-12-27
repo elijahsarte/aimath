@@ -1954,3 +1954,43 @@ At eligible degree every odd-set obstruction precludes a coloring
 because each color contributes at most floor(size/2) edges. Every
 remaining eligible representative yielded an independently checked
 coloring with the maximum degree as palette size.
+
+## Order ten by saturation and tight-set contraction
+
+For n=10, d=4,...,9, enlarge a graph satisfying all odd-set bounds
+by adding edges while preserving those bounds and maximum degree d.
+A coloring restricts to the original. In a maximal graph, either
+all vertices below d form a clique, or some nonadjacent pair below
+d lies in a tight odd set S. Indeed only an odd set containing both
+ends can obstruct adding the missing edge.
+
+In the second case s=|S|>1 and s(s-1)>=d(s-1), hence s>=d+1.
+The average internal degree d(s-1)/s exceeds d-1, so S has maximum
+degree d. The order-nine verification gives an internal d-coloring.
+Each color misses exactly one vertex of S. The number of cut edges
+is at most d by summing degrees on S. Contract S, discarding loops
+and keeping multiplicities. An odd set containing the contracted
+vertex expands to an odd set gaining exactly d(s-1)/2 internal edges,
+so all odd-set bounds persist. Outside is simple on at most five
+vertices. saturated.py checks every such outside graph up to
+isomorphism and every admissible vector of incident multiplicities.
+The cut edges have distinct colors in the contracted coloring.
+At each vertex of S choose distinct missing colors for its cut
+edges, possible by the degree bound. These choices are globally
+distinct because each internal color misses just one vertex.
+Permute the contracted palette to match, giving the desired coloring.
+
+In the clique case prescribe the sorted degrees of the low vertices
+and process them first with the clique prefilled. All future eligible
+neighbors have prescribed degree d. Among those with identical
+neighborhoods in the processed prefix any permutation preserves the
+partial graph. Trying one initial segment of each possible length
+in each class is therefore exhaustive. The residual degree test uses
+the number of still available vertices. Every completed graph either
+exhibits an odd-set obstruction or has a checked d-coloring.
+
+Run python -B saturated.py after the through-nine verification.
+For d=4 through 9 the contracted counts passing the odd-set tests
+are 2470,194,301,8,9,0. The clique search checks respectively
+3575,5781,2451,266,12,1 completions, with possible repetitions.
+This proves the finite extension computationally, outside Lean.

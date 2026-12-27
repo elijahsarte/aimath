@@ -1433,7 +1433,7 @@ theorem chainClock (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
     (start : walkDistance xs (z 0) ≤ time 0)
-    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys) :
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys)
     (pos : time 0 < time n) :
     ∃ k x y : Nat, (z 0)[k]? = some x ∧ (z n)[k]? = some y ∧
       ∀ i, i ≤ n → ∃ v, (z i)[k]? = some v ∧
@@ -1443,12 +1443,11 @@ theorem chainClock (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
   obtain ⟨k,x,y,hx,hy,e⟩ := positiveWalkWitness (z 0) (z n) (by omega)
   refine ⟨k,x,y,hx,hy,?_⟩
   intro i hi
-  have hk := (List.getElem?_eq_some_iff.mp hx).choose
+  obtain ⟨hk,_⟩ := List.getElem?_eq_some_iff.mp hx
   have hv : k < (z i).length := by rw [len]; rw [len] at hk; exact hk
   have a := iso 0 i (Nat.zero_le i) hi
   have b := iso i n hi (Nat.le_refl n)
-  have h := List.getElem?_eq_some_iff.mpr (show ∃ h : k < (z i).length,
-    (z i)[k] = (z i)[k] from ⟨hv,rfl⟩)
+  have h : (z i)[k]? = some ((z i)[k]) := List.getElem?_eq_some_iff.mpr ⟨hv,rfl⟩
   refine ⟨_,h,?_⟩
   have t := tightCoordinate (z 0) (z n) (z i) (time i-time 0) (time n-time i)
     k x y _ (by omega) (by omega) hx hy h (by omega)

@@ -2960,7 +2960,7 @@ theorem peakCountAttained (ps : List ((Nat → Prop) × Nat)) (cap loss : Nat)
       have ne : x ≠ cap+1 := by unfold x; omega
       refine ⟨x::xs,.cons ⟨(head x).mpr (by unfold x; omega),by unfold x; omega⟩ ok,?_,?_⟩
       · rw [List.sum_cons,eq]; unfold x; omega
-      · simp only [List.count_cons,beq_iff_eq,ne,if_false,c]
+      · simp only [List.count_cons,beq_iff_eq,ne,ite_false,c]
         unfold x
         omega
     · have mono : (ps.map (fun q => min cap q.2)).sum ≤
@@ -2972,7 +2972,7 @@ theorem peakCountAttained (ps : List ((Nat → Prop) × Nat)) (cap loss : Nat)
       obtain ⟨xs,ok,eq,c⟩ := tail (loss-(cap+1)) (by omega)
       refine ⟨(cap+1)::xs,.cons ⟨(head _).mpr (by omega),Nat.le_refl _⟩ ok,?_,?_⟩
       · rw [List.sum_cons,eq]; omega
-      · simp only [List.count_cons,beq_iff_eq,if_true,c]
+      · simp only [List.count_cons,beq_iff_eq,ite_true,c]
         omega
 
 end Branch

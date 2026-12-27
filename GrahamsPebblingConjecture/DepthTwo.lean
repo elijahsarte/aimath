@@ -3614,5 +3614,37 @@ theorem boundedPileDominance {coarse fine : List Nat} {n : Nat}
     simp at lower
     exact (Nat.not_le_of_gt small) (Nat.le_trans lower (bounded x mem))
 
+/-- A uniform loss per pile is controlled exactly by distances from
+    coarse prefix sums to the preceding fine prefix sums. -/
+theorem layerCharge_loss_iff (coarse fine : List Nat) (loss : Nat) :
+    (∀ ds : List Nat, layerCharge ds 0 coarse ≤
+      layerCharge ds 0 fine + ds.length * loss) ↔
+    (∀ a b : List Nat, coarse = a ++ b →
+      ∃ c d : List Nat, fine = c ++ d ∧ c.sum ≤ a.sum ∧ a.sum ≤ c.sum + loss) := by
+  constructor
+  · intro dom a b eq
+    obtain ⟨c,d,e,h⟩ := layerFloor_reached a.sum 0 fine
+    have upper := layerFloor_bound a.sum 0 fine
+    have lower := layerFloor_mono_prefix a.sum 0 a (by simp) b
+    rw [← eq] at lower
+    have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
+      simpa using layerCharge_bound [] 0 l
+    have t := dom [a.sum]
+    simp only [layerCharge_cons, zero, List.length_singleton, Nat.one_mul] at t
+    exact ⟨c,d,e,by omega,by omega⟩
+  · intro approx ds
+    induction ds with
+    | nil =>
+      have t := layerCharge_bound [] 0 coarse
+      simp at t
+      simp [t]
+    | cons x xs ih =>
+      obtain ⟨a,b,e,h⟩ := layerFloor_reached x 0 coarse
+      obtain ⟨c,d,rfl,le,dist⟩ := approx a b e
+      have bound := layerFloor_bound x 0 coarse
+      have lower := layerFloor_mono_prefix x 0 c (by omega) d
+      rw [layerCharge_cons, layerCharge_cons, List.length_cons, Nat.succ_mul]
+      omega
+
 end Branch
 end DepthTwo

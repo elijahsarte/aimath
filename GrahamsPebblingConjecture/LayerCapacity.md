@@ -3244,3 +3244,59 @@ Disjoint initial stocks allow playback of all schedules in succession.
 universal_product.py constructs the base schedules and independently
 replays 13966 cases through eight factors. No edge between noncentral
 positions of a factor is used.
+
+## Star products at arbitrary targets
+
+Take any rooted graph of order at most n with the two sufficient
+thresholds (mass >= n for one, charge > n for two). Appending a
+star on h>=3 vertices with target a leaf preserves both properties
+with new parameter (h+1)n. Together with the universal case this
+gives the product bound for any number of stars at arbitrary targets.
+For two trees the ordinary Graham bound is already a theorem of
+[Moews](https://www.sciencedirect.com/science/article/pii/009589569290043W).
+Here both rooted thresholds propagate, and the initial graph need
+not be a tree.
+
+Let A be the target fiber, B the central fiber and the h-2 remaining
+copies donors. Set q=max(0,n-mass(A)). A full matching sweep from
+donors to B leaves each donor with its original charge as the total
+mass loss attributable to that fiber. A partial transfer of t pairs
+reduces the sum of donor charges by t. Their available pairs number
+at least their total charge minus (h-2)n.
+
+For one delivery assume q>0. Predict the resulting B after the full
+sweep. If its charge exceeds n, it supplies two at the center target,
+which send one to A. If it has q pairs, send those along the matching
+to A instead. If neither holds its predicted mass is at most n+q-1.
+The original sum of donor charges must therefore be at least
+
+    (h+1)n - (n-q) - (n+q-1) = (h-1)n+1.
+
+Transfer only enough pairs to bring B to mass n, at most n moves.
+Some donor still has charge above n. It supplies two at its own
+target, hence one to the center. B independently supplies the other.
+
+For two deliveries write a=C(A), b=C(B). If a>n we are done.
+Otherwise q<=n-a. If b>=3n-a, transfer q pairs from B to A.
+There are enough since B has at least b-n pairs, and its remaining
+charge still exceeds n. Finish with one delivery in A and two in B.
+
+Otherwise put T=3n-a-b>0. The sum of donor charges exceeds (h-2)n+T,
+so transfer T pairs to B, retaining a donor of charge above n.
+The mass at B is now at least b+T=3n-a, giving at least
+(3n-a-n)/2=n-a pairs. Transfer q pairs into A. The remaining mass
+at B is at least 3n-a-2q>=n. Thus A and B each supply one, and the
+retained donor supplies one more to B. Combining those at B completes
+the second delivery to A.
+
+The parameter h+1 for a single leaf-rooted star is exact: place
+three on one other leaf and one on each further nontarget leaf,
+leaving the center and target empty. There is only one possible
+pair move, and the resulting board has no pair. For h=2 use the
+universal threshold two. Consequently every product of stars has
+ordinary pebbling number at most the product of the individual
+pebbling numbers. The inward ancestry argument also gives the
+quota increments with d replaced by the sum of target eccentricities.
+
+leaf_product.py tests the leaf case recursively. Every matching
+transfer and final delivery is replayed against the original stock.

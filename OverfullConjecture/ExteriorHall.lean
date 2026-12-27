@@ -3661,4 +3661,53 @@ theorem exclusiveResidueRecover (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
       Nat.add_mod_right, Nat.mod_eq_of_lt hz]
   rw [cancel,eq]
 
+theorem retainedPartition {T : Type} (xs : List T) (v : T → Nat) (i j : T → Bool) :
+    retainedWeight xs v (fun x => i x && !(j x)) + retainedWeight xs v (fun x => i x && j x) =
+      retainedWeight xs v i := by
+  unfold retainedWeight
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons,List.sum_cons]
+    have part (a b : Bool) (n : Nat) :
+        (if a && !b then n else 0) + (if a && b then n else 0) =
+        (if a then n else 0) := by cases a <;> cases b <;> simp
+    rw [Nat.add_add_add_comm, part, ih]
+
+theorem highDeficitByResidues (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      ∀ step : Nat,
+      (score d c - score b a) + (score d c - score e f) < step →
+      let shift := score d c - score e f
+      score d c - score (fun x => b x || e x) (fun x => a x && f x) =
+        (newOnly f a % step + shift + step - oldOnly b e % step) % step := by
+  intro feasible w wt score b a d c first best optimal e f other oldOnly newOnly step width shift
+  have recovery : newOnly f a + shift = oldOnly b e +
+      ((newOnly f a % step + shift + step - oldOnly b e % step) % step) :=
+    exclusiveResidueRecover u v m qs seed bs arrivals old incoming w wt b a d c
+      first best optimal e f other step width
+  have p := retainedPartition bs w b e
+  have q := retainedPartition arrivals wt f a
+  rw [show (fun x => f x && a x) = (fun x => a x && f x) from
+    funext (fun x => Bool.and_comm _ _)] at q
+  have modular := weightModular bs w b e
+  have bound := optimal e f other
+  generalize (newOnly f a % step + shift + step - oldOnly b e % step) % step = r at recovery ⊢
+  unfold newOnly oldOnly shift score at recovery
+  unfold score at bound ⊢
+  omega
+
 end ExteriorHall

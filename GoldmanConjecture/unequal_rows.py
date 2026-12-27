@@ -722,22 +722,27 @@ def grid_witness(endpoint, unit):
             correction_term = (degree_index-1)**2*gap2
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
-            # L_n² is even with mean 1/(2n+1). Pairing X and -X
-            # replaces 1/(s-X) by s/(s²-X²) <= s/(s²-1).
-            # At this upper endpoint t of atanh(z)/d use the odd
-            # upper convergent t(15+t²)/(15+6t²) for tanh(t).
-            # At the lower endpoint retain the depth-two lower bound.
+            # Pair X and -X in the remainder. Under density 9 L_4²,
+            # E[X²] = 25/99 + 16/63 = 39/77 by orthogonality and
+            # X L_4 = (5 L_5 + 4 L_3)/9. For q=X², the convex function
+            # s/(s²-q) lies below its endpoint chord. Jensen gives
+            # the opposite bound at q=39/77. Apply the odd and even
+            # tanh convergents to the resulting upper and lower inputs.
             if degree_index == 4:
-                rem_num = (24*gap**4)**2*gap*total
-                rem_den = 9*(total-gap)*(total+gap)*v
+                mass = (24*gap**4)**2*gap
+                diff = total**2-gap2
+                rem_num = mass*(77*diff + 39*gap2)
+                rem_den = 9*77*total*diff*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
                 a3 = top*(15*bottom**2 + top**2)
                 b3 = bottom*(15*bottom**2 + 6*top**2)
                 lower_cell = candidate*(b3-a3)//(b3+a3)
-                scaled = root_degree*v
-                a2 = 3*u*scaled
-                b2 = 3*scaled*scaled + u*u
+                low_den = 9*(77*total**2-39*gap2)*v
+                low_num = u*low_den + mass*77*total
+                scaled = root_degree*v*low_den
+                a2 = 3*low_num*scaled
+                b2 = 3*scaled*scaled + low_num*low_num
                 upper_cell = candidate*(b2-a2)//(b2+a2)
                 if lower_cell == upper_cell:
                     return bracket(lower_cell)

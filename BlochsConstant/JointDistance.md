@@ -2214,7 +2214,11 @@ The even parameters are (z,w²,M,D²), the odd ones (zw,w²,MD,D²).
 Each subsequence can choose its own scale. Before rounding this is
 at least as sharp as using a common scale, since the two objectives
 at any common scale sum to the original objective. After rounding
-take the smaller of the two certified bounds.
+take the smaller of the two certified bounds. Repeat this split
+inside each parity class to obtain the four progressions modulo 4.
+For residue r the parameters are (z w^r,w^4,M D^r,D^4). Taking
+the minimum separately at each split also permits refining just
+one parity class if rounding makes the other refinement worse.
 For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group

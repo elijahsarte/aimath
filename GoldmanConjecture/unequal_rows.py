@@ -707,9 +707,14 @@ def grid_witness(endpoint, unit):
         numerator = gap*(square+correction+2*m*gap**2)
         denominator = total*(root_degree*square+correction)
         # Independent bound y = tanh(atanh(z)/d). Truncate the
-        # positive series for atanh after z^5. The ratio between
-        # consecutive terms from z^7/7 onward is at least 7z²/9.
-        # Add the geometric minorant 9z^7/(7(9-7z²)) before using
+        # positive series for atanh after z^5. The remainder is
+        # z^7 times the integral of x^6/(1-z²x²) on [0,1].
+        # With y=z² and D=1-18y/13+49y²/143, subtracting
+        # (1/7-71y/819)/D from this integral leaves exactly
+        # y^4/D² times the integral of x^6 P(x²)^2/(1-yx²),
+        # where P(t)=t²-18t/13+49/143 is orthogonal to 1,t
+        # for the measure x^6 dx, t=x². Thus the rational
+        # approximation is a lower bound. Now apply
         # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
         # In the cross-multiplied difference, the coefficient
         # of t^(2k+1) times (2k+1)! is
@@ -718,10 +723,10 @@ def grid_witness(endpoint, unit):
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
-        # Combine over 105*d*total^5*(9*total²-7*gap²).
-        tail_den = 9*t2-7*g2
-        u = 7*tail_den*u + 135*gap*g2**3
-        v *= 7*tail_den
+        # Clear denominators using 143*total^4*D and 819/3.
+        tail_den = 143*t2*t2 - 198*g2*t2 + 49*g2*g2
+        u = 273*tail_den*u + 715*gap*g2**3*(117*t2-71*g2)
+        v *= 273*tail_den
         u2, v2 = u*u, v*v
         num = u*v*(105*v2+10*u2)
         den = v2*(105*v2+45*u2)+u2*u2

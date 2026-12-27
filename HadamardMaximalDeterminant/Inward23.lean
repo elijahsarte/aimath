@@ -2752,4 +2752,53 @@ theorem wordIndependentTransport {T U : Type} {E : T → T → Prop} {D : U → 
     exact ⟨fun z => j (h (r z)),fun u v e => (rel _ _).mpr (homH _ _ (move u v e)),
       fun i => by simp only [eq,undo]⟩
 
+theorem wordTransportBijection {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ ms : List (U → U), (∀ h ∈ ms, h ∈ maps) →
+          let r := ms.foldr (fun h r x => h (r x)) (fun x => x)
+          ∀ ns : List (U → U), (∀ h ∈ ns, h ∈ maps) →
+          let t := ns.foldr (fun h t x => h (t x)) (fun x => x)
+          ∃ F G : (U → U) → (U → U),
+            (∀ h z, G (F h) z = h z) ∧ (∀ h z, F (G h) z = h z) ∧
+            (∀ h x, F h (r x) = t (h x)) ∧
+            (∀ h, (∀ u v, D u v → D (h u) (h v)) ↔
+              (∀ u v, D u v → D (F h u) (F h v))) := by
+  intro maps edges g witness missing ms sub r ns sub' t
+  have inv := wordRearrangementInverse one sym loopless rev a f hom onto
+    maps edges witness missing
+  obtain ⟨k,left,right,adj⟩ := inv ms sub
+  obtain ⟨j,other,forth,rel⟩ := inv ns sub'
+  have back : ∀ u, k (r u) = u := left
+  have undo : ∀ u, j (t u) = u := other
+  have move : ∀ u v, D u v → D (r u) (r v) := by
+    intro u v e
+    apply (adj _ _).mp
+    rwa [back,back]
+  have send : ∀ u v, D u v → D (t u) (t v) := by
+    intro u v e
+    apply (rel _ _).mp
+    rwa [undo,undo]
+  have rk : ∀ u, r (k u) = u := right
+  have tj : ∀ u, t (j u) = u := forth
+  refine ⟨fun h z => t (h (k z)),fun h z => r (h (j z)),?_,?_,?_,?_⟩
+  · intro h z
+    simp only [undo,rk]
+  · intro h z
+    simp only [back,tj]
+  · intro h x
+    simp only [back]
+  · intro h
+    constructor
+    · exact fun homH u v e => send _ _ (homH _ _ ((adj u v).mpr e))
+    · intro homF u v e
+      have a := (rel _ _).mpr (homF (r u) (r v) (move u v e))
+      simpa only [back,undo] using a
+
 end Inward23

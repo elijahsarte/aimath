@@ -3220,4 +3220,38 @@ theorem evenMergeExactGap (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     rw [split, Nat.mul_add] at lo
     omega
 
+theorem mergeGapAndDeficit (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+        ∀ n, 0 < step → budget = step * n →
+        ∃ cost gap, n = 2*cost + gap ∧
+          max low high + step*cost = score d c ∧
+          min low high + step*gap = max low high := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step hw ht n pos eq
+  obtain ⟨i,bound,lo,hi⟩ := mergeWeightPartition u v m qs seed bs arrivals old incoming
+    w wt b a d c first best optimal e f other step hw ht n pos eq
+  change low + step*i = score d c at lo
+  change high + step*(n-i) = score d c at hi
+  by_cases h : i ≤ n-i
+  · refine ⟨i,n-i-i,by omega,?_⟩
+    have split : n-i = i + (n-i-i) := by omega
+    rw [split, Nat.mul_add] at hi
+    omega
+  · refine ⟨n-i,i-(n-i),by omega,?_⟩
+    have split : i = (n-i) + (i-(n-i)) := by omega
+    rw [split, Nat.mul_add] at lo
+    omega
+
 end ExteriorHall

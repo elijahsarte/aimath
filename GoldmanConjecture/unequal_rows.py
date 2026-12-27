@@ -444,8 +444,14 @@ def grid_witness(endpoint, unit):
         return lo, lo+1, (k, n, lhs, rhs)
 
     target = rhs//b
-    if target == 0:
-        return bracket(0)
+    if degree == 1 or target == 0:
+        return bracket(target)
+    if degree == 2:
+        from math import isqrt
+        return bracket(isqrt(target))
+    # Every positive target below 2^degree has integer root one.
+    if target.bit_length() <= degree:
+        return bracket(1)
     # Integer Newton iteration from a strict upper bound. AM-GM
     # keeps each iterate at least the floor of the real root.
     bits = (target.bit_length()+degree-1)//degree

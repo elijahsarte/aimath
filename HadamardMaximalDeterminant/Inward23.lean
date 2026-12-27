@@ -770,4 +770,30 @@ theorem gapLabels {T : Type} [DecidableEq T] {E : T → T → Prop}
   exact (edges x y).symm.trans (deleteGapClique one sym simple h ne ac
     (stay x rx) (stay y ry) (out x).2 (out y).2)
 
+/-- A palette colors the component exactly when it admits distinct
+colors for the vertices remaining after deletion of one gap endpoint. -/
+theorem gapPalette {T C : Type} [DecidableEq T] {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c) :
+    (∃ g : T → C, ∀ x y, Reach E a x → Reach E a y → E x y → g x ≠ g y) ↔
+    (∃ g : T → C, ∀ x y, Reach E a x → Reach E a y →
+      x ≠ a → y ≠ a → x ≠ y → g x ≠ g y) := by
+  constructor
+  · rintro ⟨g,proper⟩
+    exact ⟨g,fun x y rx ry xa ya xy => proper x y rx ry
+      ((deleteGapClique one sym simple h ne ac rx ry xa ya).mpr xy)⟩
+  · rintro ⟨g,inj⟩
+    let f := fun z => if z = a then c else z
+    have stay : ∀ z, Reach E a z → Reach E a (f z) := by
+      intro z rz
+      unfold f
+      split
+      · exact h
+      · exact rz
+    have out := (gapFold one sym simple h ne ac).1
+    refine ⟨fun z => g (f z),fun x y rx ry edge => ?_⟩
+    exact inj _ _ (stay x rx) (stay y ry) (out x).2 (out y).2
+      ((gapLabels one sym simple h ne ac rx ry).mp edge)
+
 end Inward23

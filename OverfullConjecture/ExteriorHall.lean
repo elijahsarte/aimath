@@ -1136,4 +1136,34 @@ theorem joinPrescriptions (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Na
     · exact (g q j p i).2
     · exact f p i q j
 
+/-- For separated feasible blocks a single boundary comparison replaces
+all cross comparisons. -/
+theorem joinOrderedBlocks (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps ++ qs, p.1 ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs)
+    {a b : Nat × Nat} (ha : a ∈ ps) (hb : b ∈ qs)
+    (last : ∀ p ∈ ps, p.1 ≤ a.1) (first : ∀ q ∈ qs, b.1 ≤ q.1)
+    (sep : a.1 ≤ b.1) :
+    realizable u v m (ps ++ qs) ↔ a.2 ≤ b.2 ∧ b.2 ≤ a.2 + (b.1-a.1) := by
+  rw [joinPrescriptions u v m ps qs left right sorted inside hp hq]
+  constructor
+  · intro cross
+    have h := cross a ha b hb
+    omega
+  · intro bridge p i q j
+    have l := ((floorManyIff u v m ps left right sorted
+      (fun z hz => inside z (List.mem_append.mpr (.inl hz)))).mp hp).2.2
+    have r := ((floorManyIff u v m qs left right sorted
+      (fun z hz => inside z (List.mem_append.mpr (.inr hz)))).mp hq).2.2
+    have pa := l p i a ha
+    have ap := l a ha p i
+    have bq := r b hb q j
+    have qb := r q j b hb
+    have le := last p i
+    have ge := first q j
+    omega
+
 end ExteriorHall

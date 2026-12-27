@@ -168,7 +168,10 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]
     for j in range(order+1, order+4):
-        tails[j % 3 != 0] += 4*R**2*q**j/((j+1)**2*(1-q**3))
+        # Keep the first denominator exactly, then freeze the rest
+        # at the next member of this residue class.
+        tails[j % 3 != 0] += 4*R**2*q**j*(
+            Q(1, (j+1)**2) + q**3/((j+4)**2*(1-q**3)))
     if joint:
         for key, c in energies[1].items():
             energies[0][key] += c

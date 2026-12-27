@@ -922,5 +922,20 @@ theorem scheduleWalk (hi lo xs ys : List Nat) (k : Nat)
   exact scheduleCombine hi lo xs ys (fun a b => max (a-k) (min (a+k) b))
     (by intros; omega) (by omega) (by omega) x y
 
+/-- A walk of k steps followed by l steps toward the same schedule
+agrees with a single walk of k+l steps, even for unequal lengths. -/
+theorem walkAdd (xs ys : List Nat) (k l : Nat) :
+    let walk := fun n => List.zipWith (fun a b : Nat => max (a-n) (min (a+n) b))
+    walk l (walk k xs ys) ys = walk (k+l) xs ys := by
+  dsimp only
+  induction xs generalizing ys with
+  | nil => simp
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp
+    | cons y ys =>
+      simp only [List.zipWith, List.cons.injEq]
+      exact ⟨by omega,ih ys⟩
+
 end Branch
 end DepthTwo

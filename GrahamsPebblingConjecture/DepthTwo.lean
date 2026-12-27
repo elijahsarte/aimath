@@ -2941,5 +2941,39 @@ theorem LossAssignment.peakCount {ps : List ((Nat → Prop) × Nat)}
     simp only [List.map_cons,List.sum_cons,List.count_cons,beq_iff_eq]
     split <;> omega
 
+theorem peakCountAttained (ps : List ((Nat → Prop) × Nat)) (cap loss : Nat)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (fit : loss ≤ (ps.map (fun p => min (cap+1) p.2)).sum) :
+    ∃ xs, LossAssignment (cap+1) ps xs ∧ xs.sum = loss ∧
+      xs.count (cap+1) = loss - (ps.map (fun p => min cap p.2)).sum := by
+  induction ps generalizing loss with
+  | nil =>
+    simp at fit
+    exact ⟨[],.nil,by simp [fit],by simp [fit]⟩
+  | cons p ps ih =>
+    simp only [List.map_cons,List.sum_cons] at fit ⊢
+    have head := spec p (by simp)
+    have tail := fun n => ih n (fun q m => spec q (List.mem_cons_of_mem _ m))
+    by_cases h : loss ≤ min cap p.2 + (ps.map (fun q => min (cap+1) q.2)).sum
+    · let x := min loss (min cap p.2)
+      obtain ⟨xs,ok,eq,c⟩ := tail (loss-x) (by unfold x; omega)
+      have ne : x ≠ cap+1 := by unfold x; omega
+      refine ⟨x::xs,.cons ⟨(head x).mpr (by unfold x; omega),by unfold x; omega⟩ ok,?_,?_⟩
+      · rw [List.sum_cons,eq]; unfold x; omega
+      · simp only [List.count_cons,beq_iff_eq,ne,if_false,c]
+        unfold x
+        omega
+    · have mono : (ps.map (fun q => min cap q.2)).sum ≤
+          (ps.map (fun q => min (cap+1) q.2)).sum := by
+        clear tail ih fit h spec head
+        induction ps with
+        | nil => simp
+        | cons q qs H => simp only [List.map_cons,List.sum_cons]; omega
+      obtain ⟨xs,ok,eq,c⟩ := tail (loss-(cap+1)) (by omega)
+      refine ⟨(cap+1)::xs,.cons ⟨(head _).mpr (by omega),Nat.le_refl _⟩ ok,?_,?_⟩
+      · rw [List.sum_cons,eq]; omega
+      · simp only [List.count_cons,beq_iff_eq,if_true,c]
+        omega
+
 end Branch
 end DepthTwo

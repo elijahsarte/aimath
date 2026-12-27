@@ -312,33 +312,43 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 # A unit of negative amplitude costs n² units of the
                 # leading band to certify at zero. Spend on low n first,
                 # bounding any unpaid remainder by absolute value.
+                residual = dict(bands)
                 budget = bands[3]
                 bound = sum(bands.values())
                 for k in sorted(k for k, x in bands.items() if k and x < 0):
                     cost = (k//3)**2
                     paid = min(-bands[k], Q(budget, cost))
+                    residual[k] += paid
                     budget -= cost*paid
                     bound += 2*(-bands[k]-paid)
                 # For any pair k,2k maximize a*x+b*(2*x²-1) on
                 # [-1,1] with x=cos(k theta). Disjoint pairs can be
                 # bounded independently. Each doubling chain is a path,
                 # so choose a maximum saving by the matching recurrence.
-                separate = bands[0]+sum(abs(c) for k,c in bands.items() if k)
-                for root in bands:
-                    if not root or (root % 2 == 0 and root//2 in bands):
-                        continue
-                    k = root
-                    prev = best = 0
-                    while 2*k in bands:
-                        a, b = abs(bands[k]), bands[2*k]
-                        peak = a+b
-                        if b < 0 and a <= -4*b:
-                            peak = -b - a*a/(4*b)
-                        saving = a+abs(b)-peak
-                        prev, best = best, max(best, prev+saving)
-                        k *= 2
-                    separate -= best
-                bound = min(bound, separate)
+                def pair_saving(bands):
+                    saved = 0
+                    for root in bands:
+                        if not root or (root % 2 == 0 and root//2 in bands):
+                            continue
+                        k = root
+                        prev = best = 0
+                        while 2*k in bands:
+                            a, b = abs(bands[k]), bands[2*k]
+                            peak = a+b
+                            if b < 0 and a <= -4*b:
+                                peak = -b - a*a/(4*b)
+                            saving = a+abs(b)-peak
+                            prev, best = best, max(best, prev+saving)
+                            k *= 2
+                        saved += best
+                    return saved
+                separate = (bands[0]+sum(abs(c) for k,c in bands.items() if k)
+                            - pair_saving(bands))
+                # Combine cancellation by the first harmonic with a
+                # matching on the unpaid amplitudes. The paid polynomial
+                # peaks at zero, independently of the residual angles.
+                residual[3] = budget
+                bound = min(bound, separate, bound - pair_saving(residual))
                 return bound
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*outside[p-2]

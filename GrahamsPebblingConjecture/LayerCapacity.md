@@ -3343,3 +3343,12 @@ kn+n-t>=kn. There are enough pairs since child support is at most
 kn. Center mass now reaches n+2t, leaving n after the t transfers.
 Use the center and the retained child to send one directly as above.
 The filled A independently supplies the other. All moves are inward.
+
+DepthTwo.oneDeliveryBudget applies to pairs of original branch
+mass and branch cost in the no-direct-delivery case. The resulting
+allocation fits the positive mass excesses, each bounded by the
+swept pair count. Equality is allowed throughout this argument.
+For two deliveries sweepCapacity instead bounds the positive
+charge excess of a deep branch, leaving deepPlan for the branch
+identified by reservedAllocation. The graph moves and the fiber
+delivery properties remain separate from these arithmetic lemmas.

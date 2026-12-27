@@ -2170,3 +2170,33 @@ colorings in the original labeling. A search restart permutes
 vertex indices only. No case is discarded on a search budget,
 and the final attempt has no budget. The finite enumeration and
 the extension argument have not been formalized in Lean.
+
+### Boundary d=2t-1
+
+For t<=3 use the exterior Hall argument. For t>=4 follow the
+ordered construction above. When j<t we have d>=2j+1, so the
+same bounds apply. For j=t and 2i<=j, iz<=2j-1 for z=c_i+c_j.
+This implies z+i<=j+1 by earlyBoundary. For 2i>j we have
+jz<=2(2j-1), so failure requires i=j-1 and z=3 by lateBoundary.
+The last two cut degrees must be 2,1 since 3(t-1)>2t-1.
+The cut budget now forces every other cut degree to equal two.
+
+In this exceptional profile replace the entire greedy procedure
+by the following coloring of the complete exterior. Label vertices
+0,...,t-2,t with the single cut edge at 0. Color ij by i+j modulo
+2t-1. Incident colors are distinct. Reserve the following absent
+colors for crossing edges, permuting color names globally to agree
+with their previously assigned distinct colors.
+
+* Reserve v-1 at v=1,...,t-2 and v+t+1 at v=0,...,t-3.
+* Move color 0 from 1 to t-2 and put color t at 1 instead.
+* Reserve t-2 and t-1 at t.
+
+The initial two ranges are absent by subtraction of v modulo
+2t-1, which gives labels 2t-2 and t+1 outside the vertex set.
+At t-2 color 0 also requires label t+1. At 1 color t requires
+label t-1, and at t the final two require 2t-3 and 2t-2.
+All are absent for t>=4. The reserved colors partition the palette
+with the prescribed sizes. Restriction to the actual exterior
+finishes the proof. cyclic_exterior.py checks the construction
+through t=200. The Lean file verifies the two numerical bounds.

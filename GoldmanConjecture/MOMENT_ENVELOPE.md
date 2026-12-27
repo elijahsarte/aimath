@@ -3213,3 +3213,12 @@ The admissible routine keeps just the current column and the two
 symmetric arrays, using O(A+p) integer storage apart from the
 input. The test harness compares its decisions with the independent
 suffix expansion and direct convolution.
+
+### Locating the first successful index
+
+For g0=2p-S>0 start with H=ceil((2p-1)/g0). This is a successful
+index even after dropping the positive correction. Binary search
+on [1,H] applies because success persists. Reuse the last column's
+answer as the next upper endpoint. This takes O(p log(1+H)) ratio
+comparisons. The harness checks the preceding ratio fails whenever
+the reported cutoff exceeds one, using the factorial formula for D.

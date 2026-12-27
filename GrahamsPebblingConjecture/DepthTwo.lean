@@ -1699,5 +1699,33 @@ theorem detourBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
   have tri := walkTriangle (z p.1) (z (mid p)) (z p.2) (by simp only [len,Nat.le_refl])
   omega
 
+theorem returnBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ mid : Nat × Nat → Nat, (∀ p ∈ intervals, p.1 ≤ mid p ∧ mid p ≤ p.2) →
+      (∀ p ∈ intervals, z p.1 = z p.2) →
+      2 * (intervals.map (fun p => walkDistance (z p.1) (z (mid p)))).sum ≤ slack := by
+  intro intervals lo hl bounds sorted mid inside returns
+  apply Nat.le_trans _ (detourBudget xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted mid inside)
+  clear bounds sorted inside
+  have zero : ∀ v : List Nat, walkDistance v v = 0 := by
+    intro v
+    induction v with
+    | nil => rfl
+    | cons x xs ih => simp [walkDistance,ih]
+  induction intervals with
+  | nil => simp
+  | cons p ps ih =>
+    have tail := ih (fun q h => returns q (List.mem_cons_of_mem _ h))
+    simp only [List.map_cons,List.sum_cons]
+    rw [← returns p (by simp),zero,walkSymm (z (mid p)) (z p.1)]
+    omega
+
 end Branch
 end DepthTwo

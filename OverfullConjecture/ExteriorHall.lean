@@ -2109,4 +2109,24 @@ theorem batchIntersection (u v : Nat → Nat) (m : Nat) (old a b qs : List (Nat 
   · rintro ⟨p,q⟩ x hx y hy
     exact (List.mem_append.mp hy).elim (p x hx y) (q x hx y)
 
+/-- Pairwise compatibility with each arriving batch suffices for
+the whole stream, assuming the stream itself is feasible. -/
+theorem streamRepair (u v : Nat → Nat) (m : Nat) (old qs : List (Nat × Nat))
+    (left : realizable u v m old) (sub : ∀ x ∈ qs, x ∈ old)
+    (bs : List (List (Nat × Nat))) (joint : realizable u v m bs.flatten) :
+    realizable u v m (bs.flatten ++ qs) ↔ ∀ b ∈ bs, realizable u v m (b ++ qs) := by
+  induction bs with
+  | nil =>
+    obtain ⟨w,pins,rest⟩ := left
+    simp only [List.flatten_nil,List.nil_append]
+    exact iff_of_true ⟨w,fun x hx => pins x (sub x hx),rest⟩ (by simp)
+  | cons b bs ih =>
+    rw [List.flatten_cons] at joint ⊢
+    rw [batchIntersection u v m old b bs.flatten qs left joint sub]
+    obtain ⟨w,pins,rest⟩ := joint
+    have tail : realizable u v m bs.flatten :=
+      ⟨w,fun x hx => pins x (List.mem_append.mpr (.inr hx)),rest⟩
+    rw [ih tail]
+    simp
+
 end ExteriorHall

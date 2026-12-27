@@ -706,14 +706,24 @@ def grid_witness(endpoint, unit):
         correction = (m*gap)**2
         numerator = gap*(square+correction+2*m*gap**2)
         denominator = total*(root_degree*square+correction)
-        # Independent bound y = tanh(atanh(z)/d). Truncate the
-        # positive series for atanh after z^5. The remainder is
-        # z^7 times the integral of x^6/(1-z²x²) on [0,1].
-        # For y=z² use the quartic denominator D below and its
-        # reversal P(t)=t⁴ D(1/t). P is orthogonal to 1,t,t²,t³
-        # for t=x² with measure x^6 dx. Subtracting N(y)/D(y)
-        # leaves y^8/D(y)^2 times the integral of
-        # x^6 P(x²)^2/(1-yx²), hence a nonnegative remainder.
+        # Bound atanh(z) using the uniform measure on [-1,1].
+        # For s=1/z>1 and Legendre polynomial L_n, set
+        # B_n(s)=E[(L_n(s)-L_n(X))/(s-X)]. Orthogonality gives
+        # atanh(z)-B_n(s)/L_n(s)=E[L_n(X)^2/(s-X)]/L_n(s)^2 > 0.
+        # Indeed the divided difference has degree n-1 in X.
+        # B_0=0, B_1=1 and B follows the Legendre recurrence from
+        # n=2 since E[L_(n-1)]=0. Scale both by n! gap^n.
+        # Consecutive determinants are positive by the recurrence,
+        # so depth 24 improves every shallower Legendre bound.
+        prev_u, prev_v, u, v = 0, 1, gap, total
+        gap2 = gap*gap
+        for n in range(2, 25):
+            linear_term = (2*n-1)*total
+            correction_term = (n-1)**2*gap2
+            prev_u, u = u, linear_term*u - correction_term*prev_u
+            prev_v, v = v, linear_term*v - correction_term*prev_v
+        assert 0 < u and 0 < v
+        v *= root_degree
         # For t=u/v use the even convergents P_n/Q_n of tanh.
         # Both polynomials satisfy A_n=(2n-1)A_(n-1)+t²A_(n-2)
         # starting with (P_0,Q_0)=(0,1), (P_1,Q_1)=(t,1).
@@ -724,42 +734,6 @@ def grid_witness(endpoint, unit):
         # Thus every even depth gives a lower bound. Consecutive
         # determinants P_n Q_(n-1)-P_(n-1) Q_n are (-1)^(n-1)t^(2n-1),
         # so the even bounds increase strictly for positive t.
-        g2, t2 = gap*gap, total*total
-        u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
-        v = 15*root_degree*total*t2*t2
-        # Compared with the previous cubic pair (N3,D3), exact
-        # multiplication gives N*D3-N3*D = 2581818624*y^6.
-        # Both denominators have positive coefficients in 1-y,
-        # so the atanh lower bound increases strictly for 0<z<1.
-        # Clear total^8 in D and total^6 in N.
-        D = (((305540235*t2-756575820*g2)*t2+657026370*g2**2)*t2
-             -231891660*g2**3)*t2+27054027*g2**4
-        N = ((43648605*t2-74133345*g2)*t2+37573315*g2**2)*t2-5400975*g2**3
-        assert D > 0
-        # Normalize x^6 P(x²)^2 dx to a probability measure.
-        # Its mass is 1329759535104/23. For X=x², y=g2/t2, maximize
-        # E[2h-(1-yX)h²] over cubics h. Completing the square shows
-        # this bounds E[1/(1-yX)] from below. The residual 1-(1-yX)h
-        # is orthogonal to 1,X,X²,X³, hence equals Q(X)/Q(1/y)
-        # for the monic orthogonal quartic Q (use h=1 at y=0).
-        # The optimized value is E[h]. Its denominator is y^4 Q(1/y)
-        # and its numerator is the degree-three truncation of that
-        # denominator times sum E[X^k] y^k. Clear a common factor and
-        # homogenize both to degree four. Moments come from integrating
-        # every X^i in P² against x^(6+2k), giving 1/(7+2i+2k).
-        lead = 71511194625832321025275018189935
-        mean_scale = ((((lead*t2 - 151663495394294338001567807209500*g2)*t2
-                        + 104530463860784110643019179177370*g2**2)*t2
-                       - 25520355777280645279431412956060*g2**3)*t2
-                      + 1546048216462808784535907671343*g2**4)
-        mean_num = (((lead*t2 - 114205250590286931750233273871915*g2)*t2
-                     + 52867718571552263817430096752945*g2**2)*t2
-                    - 6566432373074587936023149522085*g2**3)*t2
-        assert mean_scale > 0
-        scale = 23*D*D*mean_scale
-        tail = 23*N*t2*D*mean_scale + 1329759535104*mean_num*g2**8
-        u = scale*u*t2 + 15*gap*g2**3*tail
-        v *= scale*t2
         # Store v^n times each polynomial to avoid rational arithmetic.
         prev_num, prev_den, num, den = 0, 1, u, v
         u2 = u*u

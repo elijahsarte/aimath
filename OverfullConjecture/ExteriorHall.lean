@@ -1634,4 +1634,22 @@ theorem adjacentPinStep (u v : Nat → Nat) (m i j a b : Nat)
   rw [swap qs, swap []]
   exact h
 
+/-- Test each consecutive pair and the terminal singleton. -/
+def adjacentTests (u v : Nat → Nat) (m : Nat) (p : Nat × Nat) :
+    List (Nat × Nat) → Prop
+  | [] => realizable u v m [p]
+  | q::qs => realizable u v m [p,q] ∧ adjacentTests u v m q qs
+
+theorem adjacentTestsExact (u v : Nat → Nat) (m : Nat) (p : Nat × Nat)
+    (qs : List (Nat × Nat))
+    (sorted : (p::qs).Pairwise (fun x y => x.1 ≤ y.1)) :
+    realizable u v m (p::qs) ↔ adjacentTests u v m p qs := by
+  induction qs generalizing p with
+  | nil => exact Iff.rfl
+  | cons q qs ih =>
+    obtain ⟨first,rest⟩ := List.pairwise_cons.mp sorted
+    have step := adjacentPinStep u v m p.1 q.1 p.2 q.2 qs
+      (first q (by simp)) (List.pairwise_cons.mp rest).1
+    exact step.trans (and_congr_right fun _ => ih q rest)
+
 end ExteriorHall

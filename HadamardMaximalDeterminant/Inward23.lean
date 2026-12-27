@@ -1223,4 +1223,28 @@ theorem gapCliqueCover {T : Type} {E : T → T → Prop}
   exact ⟨.cons (fun x hx => (both x hx).1) clique,
     .cons (fun x hx => (both x hx).2) clique⟩
 
+theorem gapCliqueBoundary {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    ∀ y, Reach E a y → y ∉ a::xs →
+      ((y::a::xs).Pairwise E ↔ y ≠ d) := by
+  intro y ry fresh
+  have ya : y ≠ a := fun e => fresh (by simp [e])
+  have outside : y ∉ xs := fun h => fresh (List.mem_cons_of_mem _ h)
+  constructor
+  · intro h e
+    have edge := (List.pairwise_cons.mp h).1 a (by simp)
+    subst y
+    exact missing (sym _ _ edge)
+  · intro yd
+    have h := gapCliqueCover one sym simple rd ad missing (y::xs)
+      (List.nodup_cons.mpr ⟨outside,distinct⟩)
+      (List.forall_mem_cons.mpr ⟨⟨ry,ya,yd⟩,inside⟩)
+    obtain ⟨edges,tail⟩ := List.pairwise_cons.mp h.1
+    refine .cons ?_ (gapCliqueCover one sym simple rd ad missing xs distinct inside).1
+    exact List.forall_mem_cons.mpr ⟨sym _ _ (edges y (by simp)),(List.pairwise_cons.mp tail).1⟩
+
 end Inward23

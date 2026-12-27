@@ -1520,11 +1520,11 @@ theorem maximalGapOverlap {T : Type} {E : T → T → Prop}
   · rw [p x,q x]
     by_cases e : x = a
     · subst x; simp [ad]
-    · simp [e]
+    · simp [e]; exact fun r _ => r
   · rw [p x,q x]
     by_cases e : x = d
     · subst x; simp [Ne.symm ad]
-    · simp [e]
+    · simp [e]; exact fun r _ => r
   · exact False.elim (different (fun t => (p t).trans (q t).symm))
 
 end Inward23

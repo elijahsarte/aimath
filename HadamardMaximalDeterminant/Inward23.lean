@@ -1886,4 +1886,27 @@ theorem uniqueComponentLift {T U : Type} {E : T → T → Prop} {D : U → U →
   obtain ⟨z,rz,hz⟩ := onto t
   exact ⟨z,rz,hz,fun w rw hw => (embed w z rw rz).2.mp (hw.trans hz.symm)⟩
 
+theorem componentInverse {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u)
+    {u v : U} (ne : u ≠ v) (gap : ¬ D u v) :
+    ∃ g : U → T, (∀ t, Reach E a (g t) ∧ f (g t) = t) ∧
+      (∀ z, Reach E a z → g (f z) = z) ∧
+      (∀ b c, E (g b) (g c) ↔ D b c) := by
+  have lifts := uniqueComponentLift one sym loopless rev a f hom onto ne gap
+  let g := fun t => Classical.choose (lifts t)
+  have spec : ∀ t, Reach E a (g t) ∧ f (g t) = t ∧
+      ∀ w, Reach E a w → f w = t → w = g t :=
+    fun t => Classical.choose_spec (lifts t)
+  refine ⟨g,fun t => ⟨(spec t).1,(spec t).2.1⟩,
+    fun z rz => ((spec (f z)).2.2 z rz rfl).symm,?_⟩
+  have embed := survivingGapEmbedding one sym loopless rev (spec u).1 (spec v).1 f hom
+    (by simpa only [(spec u).2.1,(spec v).2.1] using ne)
+    (by simpa only [(spec u).2.1,(spec v).2.1] using gap)
+  intro b c
+  simpa only [(spec b).2.1,(spec c).2.1] using
+    (embed _ _ (spec b).1 (spec c).1).1.symm
+
 end Inward23

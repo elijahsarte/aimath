@@ -104,6 +104,30 @@ def radial_exact(xs, scale, p):
     return best
 
 
+def equal_endpoint(d, p):
+    """Exact common radius with d unit inputs, without expanding the list."""
+    from math import comb
+    if d < 0 or p < 1:
+        raise ValueError("expected d >= 0, p >= 1")
+    best = (1, 1, 1, None, None)
+    for r in range(min(d, p)):
+        a = 1
+        while True:
+            k, n = p-r, p+a
+            degree = a+r
+            hook = comb(degree-1, r)*comb(d+a-1, degree)
+            rhs = bound(p, k, n)
+            num, den, power, _, _ = best
+            if rhs**power*den**degree < hook**power*num**degree:
+                best = rhs, hook, degree, k, n
+                num, den, power = best[:3]
+            divisor = 2*p+a+1-r
+            if ((d+a)*divisor)**power*num <= ((2*p+a)*divisor-r)**power*den:
+                break
+            a += 1
+    return best
+
+
 def hook_weights(xs, r):
     """Compute x_i e_r(x_{i+1},...) in a single backward pass."""
     elementary = [1]+[0]*r
@@ -269,3 +293,13 @@ if __name__ == "__main__":
         num, den, power, k, n = result
         assert den == comb(n-k-1, p-k)*comb(len(xs)+n-p-1, n-k)
     print(count, "unequal radius checks and 24 radial intervals passed")
+
+    for p in range(1, 13):
+        for d in range(3*p+1):
+            result = equal_endpoint(d, p)
+            num, den, power = result[:3]
+            a, b, m = radial_exact([1]*d, 1, p)[:3]
+            assert num**m*b**power == den**m*a**power
+            assert verify_endpoint([1]*d, 1, p, result)
+    assert equal_endpoint(10**12, 1) == (2, 10**12, 1, 1, 2)
+    print("equal-radius binomial checks passed")

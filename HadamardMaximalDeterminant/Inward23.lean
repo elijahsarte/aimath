@@ -2576,4 +2576,32 @@ theorem wordSurjectiveWithoutUniversalVertices {T U : Type} {E : T → T → Pro
   exact ((wordEndpointCriterion one sym loopless rev a f hom onto
     u v ne nonedge maps edges).mpr all).1
 
+theorem wordInverse {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∃ h : U → U, (∀ x, h (g x) = x) ∧ (∀ y, g (h y) = y) ∧
+          (∀ x y, D (h x) (h y) ↔ D x y) := by
+  intro maps edges g witness missing
+  have ontoG : ∀ u, ∃ x, g x = u :=
+    wordSurjectiveWithoutUniversalVertices one sym loopless rev a f hom onto
+      maps edges witness missing
+  let h := fun u => Classical.choose (ontoG u)
+  have right : ∀ u, g (h u) = u := fun u => Classical.choose_spec (ontoG u)
+  obtain ⟨v,ne,gap⟩ := missing (f a)
+  have covers := (wordNonedgeTest one sym loopless rev a f hom onto
+    (f a) v ne gap maps edges).mp witness
+  obtain ⟨inj,adj⟩ := (wordReflectsAdjacency one sym loopless rev a f hom onto
+    (f a) v ne gap maps edges).mpr covers
+  refine ⟨h,fun x => inj _ _ (right (g x)),right,?_⟩
+  intro x y
+  have eq : D (g (h x)) (g (h y)) ↔ D (h x) (h y) := adj _ _
+  rw [right, right] at eq
+  exact eq.symm
+
 end Inward23

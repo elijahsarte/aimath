@@ -285,4 +285,27 @@ theorem overlapFinite {k t L : Nat} (shape : t ≤ 2*k+2*L+3)
   have h := Nat.mul_le_mul_left L (by omega : 13 ≤ L+2)
   omega
 
+theorem shortPrefix {t k i z : Nat} (large : 6 ≤ k) (big : 2*k+4 ≤ t)
+    (row : 3 ≤ i) (room : i+2*k ≤ t+4) (budget : i*z ≤ 2*t-k) :
+    i+z+k ≤ t+2 := by
+  by_cases low : z+2 ≤ k
+  · omega
+  have extra := Nat.mul_le_mul_left (i-3) (by omega : 3 ≤ z)
+  have base := Nat.mul_le_mul_right z row
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  omega
+
+theorem shortPalette {k b h x y : Nat} (large : 6 ≤ k)
+    (within : x+y+k ≤ b+2) :
+    2*x+2*h+2*(b-2) < 2*(h+2*b)-k ∧
+    x+y+2*h+2*(b-1)+b ≤ 2*(h+2*b)-k := by omega
+
+theorem shortOverlap {k t L : Nat} (shape : t ≤ 2*k+2*L+3)
+    (overlap : k < 3*L+13) (cost : L*(L+8) ≤ 2*t-k+4) :
+    L ≤ 9 := by
+  apply Nat.le_of_not_gt
+  intro large
+  have h := Nat.mul_le_mul_left L (by omega : 18 ≤ L+8)
+  omega
+
 end ExteriorHall

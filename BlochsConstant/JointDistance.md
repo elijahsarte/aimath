@@ -2177,27 +2177,27 @@ and 10^-13 for prices. At Parseval radius .9795885 the 105-term
 certificate exceeds .470626345858. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k. For the integral term use the denominator
-3N+4 where N is the first omitted index. This bounds offsets k >= 1.
-At k=0 compute the exact signed residual P by advancing each complex
-power once more and scaling by s^(-3N). Start all geometric series at
-k=1. For a multiplier w with phase and amplitude contractions of squared
+3N+7 where N is the first omitted index. At offsets k=0,1
+compute signed residuals P and Q by advancing each complex power
+and scaling by s^(-3(N+k)). Start all geometric series at k=2.
+For a multiplier w with phase and amplitude contractions of squared
 norms t and u, put A=f(t) and B=f(u), where
 
     f(t) = (1+t)/2 - (1-t)^2/8.
 
 For 0 <= t <= 1 the AM-GM error is
 (1-t)^2/(2(1+sqrt(t))^2) >= (1-t)^2/8. Thus f(t) still bounds
-the norm from above and is at most one. For k >= 1 the row
-is bounded by M D^(k-1), with D=q A and M=w B D^(N+1).
-The integral row has M=R q^(N+1)/(3N+4) and D=q.
+the norm from above and is at most one. For k >= 2 the row
+is bounded by M D^(k-2), with D=q A and M=w B D^(N+2).
+The integral row has M=R q^(N+2)/(3N+7) and D=q.
 
-The absolute tail bound is |P| + sum M/(1-D). For the squared
-bound, retain offset one separately. In each group g of equal radii
-put C_g = sum M_i D_i and U_g = max D_i. At offset k >= 2 the group
+The absolute tail bound is |P| + |Q| + sum M/(1-D). For the squared
+bound, in each group g of equal radii
+put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group
 contributes at most C_g U_g^(k-2) because each D_i <= U_g. Summing
 the expanded square gives
 
-    T = P² + (sum M_i)² + sum_{g,h} C_g C_h/(1-U_g U_h).
+    T = P² + Q² + sum_{g,h} C_g C_h/(1-U_g U_h).
 
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75

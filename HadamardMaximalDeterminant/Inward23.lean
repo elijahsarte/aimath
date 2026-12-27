@@ -1271,7 +1271,7 @@ theorem gapMaximalMembership {T : Type} {E : T → T → Prop}
     (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
     (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
     (distinct : xs.Nodup)
-    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
     (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
     (y : T) : y ∈ a::xs ↔ Reach E a y ∧ y ≠ d := by
   have cover := (gapMaximalClique one sym simple rd ad missing xs distinct inside).mp maximal

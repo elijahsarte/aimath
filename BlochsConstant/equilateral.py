@@ -237,3 +237,25 @@ if __name__ == "__main__":
     assert same < Q(32242, 10**7)**2
     assert other < Q(16668, 10**6)**2
     assert lower+4*inner**2*(R-lower)-Q(198922, 10**7) > Q(22428203, 50000000)
+
+
+def angular_check(u, r, s, factor):
+    q = (R/s)**2
+    energy = (1-s*s)**-2-1
+    a = sum(R**2*q**j/(j+1)**2 for j in range(3, 40, 3))
+    a += R**2*q**40/(41**2*(1-q))
+    x = R-Q(4642, 10000)
+    t = x*x/a
+    same, off = angular_energy(u, r, q, factor)
+    assert 0 < factor <= 1 and 0 < t < energy
+    assert off*t < factor**2*a*(energy-t)
+    assert same*(energy-t) <= off*t
+    margin = R-factor*x-Q(22428203, 50000000)
+    first, second = same*t, off*(energy-t)
+    rest = margin**2-first-second
+    return margin > 0 and rest > 0 and rest**2 > 4*first*second
+
+
+if __name__ == "__main__":
+    u = Q(927, 10000)
+    assert angular_check(u, Q(94, 1000), Q(758, 1000), 1-4*u*u)

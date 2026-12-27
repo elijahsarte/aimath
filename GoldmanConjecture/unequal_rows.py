@@ -322,6 +322,30 @@ def grouped_hook(groups, a, r):
     return total
 
 
+def verify_grouped_crossing(groups, scale, p, bits, result):
+    """Verify a single row crosses its bound between consecutive dyadic points.
+
+    This checks the upper obstruction independently of the endpoint search.
+    Other rows may still obstruct the lower point.
+    """
+    lo, hi, witness = result
+    if bits < 0 or scale <= 0 or p < 1 or witness is None:
+        return False
+    if not (0 <= lo < hi <= 1 << bits and hi == lo+1):
+        return False
+    groups = list(groups)
+    if any(not 0 <= x <= scale or not isinstance(d, int) or d < 0 for x, d in groups):
+        return False
+    k, n, lhs, rhs = witness
+    if not 1 <= k <= p < n:
+        return False
+    degree = n-k
+    if rhs != (scale << bits)**degree*bound(p, k, n):
+        return False
+    hook = grouped_hook(groups, n-p, p-k)
+    return hook*lo**degree <= rhs < lhs == hook*hi**degree
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -513,3 +537,11 @@ if __name__ == "__main__":
             e, h = symmetric(xs, a+r)
             assert grouped_hook(groups, a, r) == sum(
                 (-1)**(r-j)*e[j]*h[a+r-j] for j in range(r+1))
+
+    for p in range(1, 11):
+        groups = [(2, 10**12), (3, 2*p)]
+        result = grouped_witness(groups, 3, p, 128)
+        assert verify_grouped_crossing(groups, 3, p, 128, result)
+        lo, hi, (k, n, lhs, rhs) = result
+        for a, b in ((lhs+1, rhs), (lhs, rhs-1)):
+            assert not verify_grouped_crossing(groups, 3, p, 128, (lo, hi, (k, n, a, b)))

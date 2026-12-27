@@ -581,9 +581,10 @@ theorem scheduleIff (lo hi qs : List Nat) (valid : Fits lo hi) :
     Schedule hi lo qs ↔ orderedTargets lo.sum hi.sum qs := by
   constructor
   · intro h
+    clear valid
     induction h with
     | done h => exact fitsSum h
-    | next h _ ih => exact ⟨fitsSum h, ih (h.trans valid)⟩
+    | next h _ ih => exact ⟨fitsSum h, ih⟩
   · intro h
     induction qs generalizing lo with
     | nil => exact .done valid

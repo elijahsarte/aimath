@@ -4316,4 +4316,57 @@ theorem mergeFamilyConservation (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
     rw [cost]
     omega
 
+theorem mergeDiscardedPerm (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      ∀ ys, xs.Perm ys → (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      discarded xs = discarded ys := by
+  intro feasible w wt score upper optimal xs ys perm all b a first start discarded
+  let P := (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)
+  let join := fun (p q : P) =>
+    ((fun x => p.1 x || q.1 x), (fun x => p.2 x && q.2 x))
+  have same (l r : List P) (h : l.Perm r) (p : P) :
+      l.foldl join p = r.foldl join p := by
+    induction h generalizing p with
+    | nil => rfl
+    | cons _ _ ih => exact ih _
+    | swap x y l =>
+      have swap : join (join p y) x = join (join p x) y := by
+        apply Prod.ext
+        · funext z
+          simp only [join, Bool.or_assoc, Bool.or_comm (y.1 z) (x.1 z)]
+        · funext z
+          simp only [join, Bool.and_assoc, Bool.and_comm (y.2 z) (x.2 z)]
+      simp only [List.foldl_cons, swap]
+    | trans _ _ ih jk => exact (ih p).trans (jk p)
+  have other : ∀ p ∈ ys, feasible p.1 p.2 := fun p hp => all p (perm.mem_iff.mpr hp)
+  have left := (mergeFamilyConservation u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs all b a first start).2
+  have right := (mergeFamilyConservation u v m qs seed bs arrivals old incoming w wt
+    upper optimal ys other b a first start).2
+  have invariant (l r : List Nat) (h : l.Perm r) : l.sum = r.sum := by
+    induction h with
+    | nil => rfl
+    | cons _ _ ih => simp only [List.sum_cons,ih]
+    | swap x y l => simp only [List.sum_cons]; omega
+    | trans _ _ ih jk => exact ih.trans jk
+  have sums := invariant _ _ (perm.map (fun (p : P) => upper - score p.1 p.2))
+  change upper - score (xs.foldl join (b,a)).1 (xs.foldl join (b,a)).2 + discarded xs =
+    start + (upper - score b a) + (xs.map (fun p => upper - score p.1 p.2)).sum at left
+  rw [same xs ys perm (b,a), sums] at left
+  exact Nat.add_left_cancel (left.trans right.symm)
+
 end ExteriorHall

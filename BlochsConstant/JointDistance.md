@@ -2219,10 +2219,14 @@ inside each parity class to obtain the four progressions modulo 4.
 For residue r the parameters are (z w^r,w^4,M D^r,D^4). Taking
 the minimum separately at each split also permits refining just
 one parity class if rounding makes the other refinement worse.
-At each modulo-four leaf with parameters (a,b,H,D), separate
-the exact first contribution |Re a|. The remaining series has
-parameters (ab,b,HD,D). Compare the sum of these two bounds with
-the bound for the whole leaf before combining the parity classes.
+For the absolute estimate, move the first projection of each of
+the four classes into the signed residual sum. At indices N+2
+through N+5 add the integral and all multiplier contributions
+before taking absolute values. This captures cancellation between
+rows by the triangle inequality. The geometric calculation above
+then starts at N+6, with the integral denominator 3(N+6)+1.
+The Parseval estimate continues to start its tail at N+2.
+
 For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group

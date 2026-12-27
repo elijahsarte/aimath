@@ -736,9 +736,13 @@ def grid_witness(endpoint, unit):
                 rem_den = 9*77*high*diff*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
-                a3 = top*(15*bottom**2 + top**2)
-                b3 = bottom*(15*bottom**2 + 6*top**2)
-                lower_cell = candidate*(b3-a3)//(b3+a3)
+                # The fifth convergent is an upper bound. Subtracting
+                # it from the third gives 9t^7 over the product of
+                # their positive denominators.
+                t2, b2 = top**2, bottom**2
+                a5 = top*(945*b2*b2 + 105*b2*t2 + t2*t2)
+                b5 = bottom*(945*b2*b2 + 420*b2*t2 + 15*t2*t2)
+                lower_cell = candidate*(b5-a5)//(b5+a5)
                 low = 845*total**2 - 643*gap2
                 low_den = 9*77*total*low*v
                 low_num = u*low_den + mass*(77*low + 39*845*gap2)

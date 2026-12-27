@@ -3280,4 +3280,28 @@ theorem mergeOptimalityThreshold (u v : Nat → Nat) (m : Nat) (qs : List (Nat �
   rw [split, Nat.mul_add, Nat.mul_left_comm step 2 cost, Nat.mul_left_comm step 2 k]
   omega
 
+theorem mergeDeficitIdentity (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      2 * (score d c - max low high) + (max low high - min low high) = budget := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left : low ≤ score d c := optimal _ _ h
+  have right : high ≤ score d c := optimal _ _ k
+  have total : (score d c - low) + (score d c - high) = budget :=
+    (mergeDeficitInterval u v m qs seed bs arrivals old incoming w wt
+      b a d c first best optimal e f other).1
+  omega
+
 end ExteriorHall

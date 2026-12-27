@@ -445,11 +445,12 @@ def grid_witness(endpoint, unit):
         assert b*lo**degree <= rhs < lhs
         return lo, lo+1, (k, n, lhs, rhs)
 
-    # For 0 < a/b < 1, the root lies below unit. Bernoulli gives
-    # (unit/(unit-1))^degree >= 1 + degree/(unit-1), so in this
-    # range the last grid cell is certified without root extraction.
-    if 0 < a < b and (b-a)*(unit-1) <= a*degree:
-        return bracket(unit-1)
+    # The first three binomial terms of (1 + 1/m)^degree
+    # certify the last grid cell whenever their sum reaches b/a.
+    if 0 < a < b:
+        m = unit-1
+        if 2*(b-a)*m*m <= a*degree*(2*m+degree-1):
+            return bracket(m)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

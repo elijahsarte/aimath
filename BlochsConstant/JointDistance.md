@@ -2174,7 +2174,7 @@ and F=.67 covers [0,.125934] with angular terms through degree 30.
 
 The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .97959 the 180-term
-certificate exceeds .4706263. The degree-30 joint check at s=.75
+certificate exceeds .4706263458. The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
 
 At either radial endpoint let t be three times the angle. The triangle
@@ -2183,7 +2183,7 @@ After squaring, a negative coefficient of cos(nt) can therefore gain
 at most n^2 times its absolute value times (1-cos(t)) relative to
 angle zero. If the cos(t) coefficient covers their sum, evaluate at
 zero exactly. Otherwise retain the absolute band bound. This check
-extends the fine certificate to [0,.1259425] at s=.75046 and F=.6698 through degree 36.
+extends the fine certificate to [0,.1259427] at s=.75046 and F=.6698 through degree 36.
 For j=37,38,39 separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

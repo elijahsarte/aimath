@@ -1001,5 +1001,22 @@ theorem walkTravel (xs ys : List Nat) (k : Nat) :
       simp only [List.zipWith,walkDistance,ih ys]
       omega
 
+/-- No route through an intermediate schedule can beat the direct
+maximum displacement, provided the intermediate list omits no targets. -/
+theorem walkTriangle (xs ys zs : List Nat) (len : xs.length ≤ ys.length) :
+    walkDistance xs zs ≤ walkDistance xs ys + walkDistance ys zs := by
+  induction xs generalizing ys zs with
+  | nil => simp [walkDistance]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at len
+    | cons y ys =>
+      cases zs with
+      | nil => simp [walkDistance]
+      | cons z zs =>
+        have h := ih ys zs (by simpa using len)
+        simp only [walkDistance]
+        omega
+
 end Branch
 end DepthTwo

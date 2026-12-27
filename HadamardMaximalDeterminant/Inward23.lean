@@ -897,4 +897,18 @@ theorem binaryGapLeaf {T : Type} {E : T → T → Prop}
       · exact sym _ _ ab
       · exact sym _ _ cb
 
+/-- In a triangle-free profile graph every vertex has at most two
+neighbors. Two distinct neighbors already exhaust its neighborhood. -/
+theorem binaryDegree {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b c : T} (ba : E b a) (bc : E b c) (ne : a ≠ c) :
+    ∀ x, E b x ↔ x = a ∨ x = c := by
+  have ab := sym _ _ ba
+  have h : Reach E a c := .step (.step .start ab) bc
+  have colors := (binaryComponent one sym simple a).mpr (free a)
+  obtain ⟨d,leaf,center⟩ := binaryGapLeaf one sym simple h ne (free b a c ba bc) colors
+  have eq := (leaf b).mp ab
+  exact eq.symm ▸ center
+
 end Inward23

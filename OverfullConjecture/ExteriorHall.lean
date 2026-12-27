@@ -1280,4 +1280,18 @@ theorem spliceCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
         · simpa [show j ≤ i by omega,show j+1 ≤ i by omega] using a
         · simpa [show ¬j ≤ i by omega,show ¬j+1 ≤ i by omega] using b
 
+/-- Two separated lists admit a common realization iff their attainable
+values at a separating index intersect. -/
+theorem cutIntersection (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1) :
+    realizable u v m (ps ++ qs) ↔
+      ∃ t, realizable u v m ((i,t)::ps) ∧ realizable u v m ((i,t)::qs) := by
+  constructor
+  · rintro ⟨z,h,b⟩
+    exact ⟨z i,(spliceCut u v m i _ ps qs left right).mp
+      ⟨z,List.forall_mem_cons.mpr ⟨rfl,h⟩,b⟩⟩
+  · rintro ⟨t,h⟩
+    obtain ⟨z,r,b⟩ := (spliceCut u v m i t ps qs left right).mpr h
+    exact ⟨z,fun p hp => r p (.tail _ hp),b⟩
+
 end ExteriorHall

@@ -153,11 +153,12 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*radius**(p-2)
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
-        # The angle-independent quadratic contributes constant curvature.
-        # If it dominates all adverse bands, convexity suffices.
-        if 2*poly.get((2, 0), 0) >= curvature:
-            return max(endpoint(inner), endpoint(radius))
-        return max(endpoint(inner), endpoint(radius))+curvature*(radius-inner)**2/8
+        # Positive radial terms attain minimum second derivative at inner.
+        # Only the residual negative curvature costs interpolation error.
+        credit = sum(c*p*(p-1)*inner**(p-2)
+                     for (p, k), c in poly.items() if p >= 2 and not k and c > 0)
+        deficit = max(0, curvature-credit)
+        return max(endpoint(inner), endpoint(radius))+deficit*(radius-inner)**2/8
     tail = 4*R**2*q**(order+1)/((order+2)**2*(1-q))
     if joint:
         for key, c in energies[1].items():

@@ -1066,4 +1066,27 @@ theorem windowUpdate (i l h j a : Nat) (ps : List (Nat × Nat)) :
     rw [← e]
     congr 1 <;> omega
 
+/-- Independently computed prescription windows combine by intersection,
+including when the intersection is empty. -/
+theorem windowMerge (i l h : Nat) (ps qs : List (Nat × Nat)) :
+    let w := floorWindow i l h
+    w (ps ++ qs) = (max (w ps).1 (w qs).1, min (w ps).2 (w qs).2) := by
+  dsimp only
+  induction ps with
+  | nil =>
+    simp only [List.nil_append, floorWindow]
+    induction qs with
+    | nil => simp [floorWindow]
+    | cons p qs ih =>
+      obtain ⟨j,a⟩ := p
+      rw [windowUpdate]
+      have h₁ := congrArg Prod.fst ih
+      have h₂ := congrArg Prod.snd ih
+      dsimp only at h₁ h₂
+      apply Prod.ext <;> dsimp only <;> omega
+  | cons p ps ih =>
+    obtain ⟨j,a⟩ := p
+    rw [List.cons_append, windowUpdate, windowUpdate, ih]
+    apply Prod.ext <;> dsimp only <;> omega
+
 end ExteriorHall

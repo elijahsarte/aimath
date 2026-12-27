@@ -872,5 +872,36 @@ theorem scheduleEnvelope (hi lo xs ys : List Nat) (len : xs.length = ys.length)
   simp only [Nat.min_self,Nat.max_self] at h
   exact ⟨(scheduleIff _ _ _ fit).mpr h.1,(scheduleIff _ _ _ fit).mpr h.2⟩
 
+/-- Any coordinatewise monotone operation fixing the two endpoint totals
+combines feasible schedules, truncating to the shorter target list. -/
+theorem scheduleCombine (hi lo xs ys : List Nat) (f : Nat → Nat → Nat)
+    (mono : ∀ a b c d, a ≤ c → b ≤ d → f a b ≤ f c d)
+    (lower : f lo.sum lo.sum = lo.sum) (upper : f hi.sum hi.sum = hi.sum)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) :
+    Schedule hi lo (List.zipWith f xs ys) := by
+  have bound : ∀ zs a, orderedTargets a hi.sum zs → a ≤ hi.sum := by
+    intro zs
+    induction zs with
+    | nil => exact fun _ h => h
+    | cons z zs ih => exact fun _ h => Nat.le_trans h.1 (ih z h.2)
+  have merge : ∀ us vs a b, orderedTargets a hi.sum us →
+      orderedTargets b hi.sum vs → orderedTargets (f a b) hi.sum (List.zipWith f us vs) := by
+    intro us
+    induction us with
+    | nil =>
+      intro vs a b ha hb
+      exact Nat.le_trans (mono a b _ _ ha (bound vs b hb)) (Nat.le_of_eq upper)
+    | cons p ps ih =>
+      intro vs a b ha hb
+      cases vs with
+      | nil =>
+        exact Nat.le_trans (mono a b _ _ (bound _ _ ha) hb) (Nat.le_of_eq upper)
+      | cons q qs =>
+        exact ⟨mono a b p q ha.1 hb.1, ih qs p q ha.2 hb.2⟩
+  obtain ⟨fit,hx⟩ := (scheduleExact lo hi xs).mp x
+  have h := merge xs ys _ _ hx ((scheduleExact lo hi ys).mp y).2
+  rw [lower] at h
+  exact (scheduleIff _ _ _ fit).mpr h
+
 end Branch
 end DepthTwo

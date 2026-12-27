@@ -694,4 +694,25 @@ theorem deleteGapClique {T : Type} {E : T → T → Prop}
     exact ((repeatedRow one sym simple h ne ac rx ry xy).mp eq).elim
       (fun p => xa p.1) (fun p => ya p.2)
 
+/-- In a component with a gap, every proper coloring separates all
+distinct vertices except possibly the two gap endpoints. -/
+theorem gapColoring {T C : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c) (f : T → C) :
+    (∀ x y, Reach E a x → Reach E a y → E x y → f x ≠ f y) ↔
+    (∀ x y, Reach E a x → Reach E a y → f x = f y →
+      x = y ∨ (x = a ∧ y = c) ∨ (x = c ∧ y = a)) := by
+  constructor
+  · intro proper x y rx ry eq
+    by_cases xy : x = y
+    · exact .inl xy
+    exact .inr ((componentGap one sym h ne ac rx ry (Ne.symm xy)).mp
+      (fun edge => proper x y rx ry edge eq))
+  · intro sep x y rx ry edge eq
+    rcases sep x y rx ry eq with rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact simple _ edge
+    · exact ac edge
+    · exact ac (sym _ _ edge)
+
 end Inward23

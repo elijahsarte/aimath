@@ -395,6 +395,9 @@ def separated_floors(endpoint, units):
     if not units or endpoint[3] is None:
         return units
     a, b, degree, _, _ = endpoint
+    # A rational endpoint requires no pairwise separation search.
+    if degree == 1:
+        return [a*u//b for u in units]
     scale = separation_scale(units)
     floor, _, _ = grid_witness(endpoint, scale)
     crossing = None

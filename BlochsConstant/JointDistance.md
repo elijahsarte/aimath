@@ -2008,3 +2008,16 @@ start b_4 at 1-u^2+r and b_5 at (2+r)(1-u^2), propagating both
 improvements through all later indices. On [.09,.091] this gives
 losses below .003106 and .016570 at s=.759. The projection is
 greater than .4642+4(.09)^2(.59-.4642)-.019676 > .44856406.
+
+### Opposite angular errors
+
+Put h=1-u^2 and c=cos(3 arg z). The two squared normalized
+moments at indices 4 and 5 are bounded respectively by
+
+    h^2+r^2+2hr c,     h^2(4+r^2-4r c)
+
+when the first expression increases in both arguments. For
+negative c the first need not increase in r. Instead, for each
+actual rho use h0=1-rho^2 and maximize the weighted sum over c
+first. With weights A=R^2 q^4/25 and B=R^2 q^5/36 this maximum
+is the larger of A(h0 +/- rho)^2 + B h0^2(2 -/+ rho)^2.

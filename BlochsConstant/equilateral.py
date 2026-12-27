@@ -118,6 +118,11 @@ def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inne
     x = R-lower
     left = energy-x*x/a
     off = radius**2*error(False)
+    if sixth and inner is not None:
+        # Fourth and fifth moments have opposite cosine terms.
+        h = 1-inner**2
+        off -= 4*radius**3*min(R**2*q**4*h/25, 2*R**2*q**5*h*h/36)
+        assert off > 0
     assert left > 0 and off*x*x < factor**2*a*a*left
     same = radius**2*error(True)
     if coupled:
@@ -186,3 +191,10 @@ if __name__ == "__main__":
     assert same < Q(3106, 10**6)**2
     assert other < Q(16570, 10**6)**2
     assert lower+4*inner**2*(R-lower)-Q(19676, 10**6) > Q(22428203, 50000000)
+
+    inner = Q(91, 1000)
+    same, other = split_motion(Q(92, 1000), Q(759, 1000), coupled=True,
+                               lower=lower, inner=inner, sixth=True)
+    assert same < Q(3175, 10**6)**2
+    assert other < Q(16539, 10**6)**2
+    assert lower+4*inner**2*(R-lower)-Q(19714, 10**6) > Q(22428203, 50000000)

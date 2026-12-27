@@ -488,4 +488,37 @@ theorem clippedMeet (v w : Nat → Nat) (m : Nat) :
     have f := d.2 i hi
     omega
 
+/-- Clipping is a projection onto the capped sequences with upward
+increments at most one. Downward jumps remain unrestricted. -/
+theorem clippedFixed (v : Nat → Nat) :
+    clipped v = v ↔ (∀ j, v j ≤ j/2) ∧
+      (∀ j, v (j+1) ≤ v j+1) := by
+  constructor
+  · intro h
+    have eq (j : Nat) := congrFun h j
+    constructor
+    · intro j
+      have cap := (clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)
+      rw [eq] at cap
+      exact cap.1
+    · intro j
+      have e := eq (j+1)
+      rw [clipped, eq j] at e
+      omega
+  · rintro ⟨cap,step⟩
+    funext j
+    have a := clippedGreatest v v j (fun _ _ => Nat.le_refl _)
+      (fun i _ => cap i) (fun i _ => step i) j (Nat.le_refl _)
+    have b := ((clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)).2 j (Nat.le_refl _)
+    omega
+
+theorem clippedIdempotent (v : Nat → Nat) : clipped (clipped v) = clipped v := by
+  apply (clippedFixed _).mpr
+  constructor
+  · intro j
+    exact ((clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)).1
+  · intro j
+    rw [clipped]
+    omega
+
 end ExteriorHall

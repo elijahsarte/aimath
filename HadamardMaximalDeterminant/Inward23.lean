@@ -409,4 +409,21 @@ theorem singleDifferenceIff {T : Type} {E : T → T → Prop}
       have h := gaps b c a d rc (Ne.symm cb) bc ra (.step .start bd) da ad
       exact h.elim (fun p => cd p.2.symm) (fun p => ca p.1.symm)
 
+theorem reachReverse {T : Type} {E : T → T → Prop}
+    (sym : ∀ x y, E x y → E y x) {a b : T} (r : Reach E a b) : Reach E b a := by
+  induction r with
+  | start => exact .start
+  | step _ edge ih => exact reachChain (.step .start (sym _ _ edge)) ih
+
+/-- An arbitrary root suffices to recognize both missing pairs. -/
+theorem rootedGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {r a c d e : T} (ra : Reach E r a) (rc : Reach E r c)
+    (rd : Reach E r d) (re : Reach E r e)
+    (ne : a ≠ c) (ac : ¬ E a c) (ed : e ≠ d) :
+    ¬ E d e ↔ (d = a ∧ e = c) ∨ (d = c ∧ e = a) := by
+  have ar := reachReverse sym ra
+  exact componentGap one sym (reachChain ar rc) ne ac
+    (reachChain ar rd) (reachChain ar re) ed
+
 end Inward23

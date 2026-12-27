@@ -602,5 +602,18 @@ theorem scheduleIff (lo hi qs : List Nat) (valid : Fits lo hi) :
       rw [show q :: qs = ys.sum :: qs by rw [eq]]
       exact .next a rest
 
+/-- No prior compatibility assumption on the quota vectors. -/
+theorem scheduleExact (lo hi qs : List Nat) :
+    Schedule hi lo qs ↔ Fits lo hi ∧ orderedTargets lo.sum hi.sum qs := by
+  constructor
+  · intro h
+    have valid : Fits lo hi := by
+      induction h with
+      | done a => exact a
+      | next a _ ih => exact a.trans ih
+    exact ⟨valid, (scheduleIff lo hi qs valid).mp h⟩
+  · rintro ⟨valid, targets⟩
+    exact (scheduleIff lo hi qs valid).mpr targets
+
 end Branch
 end DepthTwo

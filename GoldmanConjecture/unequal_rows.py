@@ -795,10 +795,14 @@ def grid_witness(endpoint, unit):
                 # with opposite sign in (1-y) E[H] = 1-y E[(1-q)H].
                 multiplier = cd*total**2*high
                 extra = mass*total*(md-mn)*cn*hd**2*gap2**3
-                # Apply Jensen to H under the squared-deviation weights
-                # (q-M)² using their exact normalized mean sn/sd.
+                # Compress multiplication by q to 1 and (q-M)/sqrt(V).
+                # Maximizing E[2p-(1-yq)p²] over their span gives
+                # 1/(1-yM-y²V/(1-yR)), R = sn/sd. This is a lower
+                # bound for E[H] by completing the square pointwise.
                 base = sd*total**2
                 multiplier *= base - sn*gap2
+                multiplier -= total**2*hd*sd*cn*gap2**2
+                assert multiplier > 0
                 extra *= base
                 rem_num = rem_num*multiplier - extra
                 rem_den *= multiplier
@@ -829,10 +833,14 @@ def grid_witness(endpoint, unit):
                 # by y E[q] to recover the untilted correction.
                 extra = mass*mn*vn*ld**2*gap2**3
                 multiplier = vd*total**2*low
-                # Apply Jensen to H under the squared-deviation weights
-                # (q-M)² using their exact normalized mean rn/rd.
+                # Compress multiplication by q to 1 and (q-M)/sqrt(V).
+                # Maximizing E[2p-(1-yq)p²] over their span gives
+                # 1/(1-yM-y²V/(1-yR)), R = rn/rd. This is a lower
+                # bound for E[H] by completing the square pointwise.
                 base = rd*total**2
                 multiplier *= base - rn*gap2
+                multiplier -= total**2*ld*rd*vn*gap2**2
+                assert multiplier > 0
                 extra *= base
                 low_num = low_num*multiplier + extra
                 low_den *= multiplier

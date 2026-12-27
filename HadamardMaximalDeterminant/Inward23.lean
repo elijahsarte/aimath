@@ -2787,11 +2787,13 @@ theorem wordTransportBijection {T U : Type} {E : T → T → Prop} {D : U → U 
     rwa [undo,undo]
   have rk : ∀ u, r (k u) = u := right
   have tj : ∀ u, t (j u) = u := forth
-  refine ⟨fun h z => t (h (k z)),fun h z => r (h (j z)),?_,?_,?_,?_⟩
+  refine ⟨fun h z => t (h (k z)),fun h z => j (h (r z)),?_,?_,?_,?_⟩
   · intro h z
-    simp only [undo,rk]
+    change j (t (h (k (r z)))) = h z
+    rw [undo,back]
   · intro h z
-    simp only [back,tj]
+    change t (j (h (r (k z)))) = h z
+    rw [tj,rk]
   · intro h x
     simp only [back]
   · intro h

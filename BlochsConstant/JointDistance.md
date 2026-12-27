@@ -2203,8 +2203,11 @@ the row bound sums to
 
 Both series converge since |w| <= D < 1 and D is positive.
 Call the two summands L and J. Replacing H_j by c H_j in the
-inequality gives cL + J/c for every positive c. Choosing
-c=(L+J)/(2L) saves (L-J)²/(2(L+J)) without taking a square root.
+inequality gives cL + J/c for every positive c. Its infimum is
+2 sqrt(LJ), including when J=0 by taking c to zero. Equivalently
+apply Cauchy-Schwarz with weights H_j. The code rounds sqrt(4LJ)
+up on the grid of spacing 2^(-160) using integer square root and
+an exact squared comparison, retaining L+J if smaller.
 For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group

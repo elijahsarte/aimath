@@ -3681,3 +3681,33 @@ contribute nine each. There can be at most two of them because
 21+8(3)>37. At equality with three large edges every other
 coordinate has magnitude one, so in particular the two rows of
 each large edge cannot share a positive entry outside the star.
+
+### Weighted trace bound for nonsign half-sums
+
+For n=w'w equal to 29 or 37, exactly k=(n-21)/8 coordinates
+have magnitude three and all others magnitude one. Let D have
+diagonal x on those k coordinates and y elsewhere. Use the
+positive test matrix P=D-zww'. Its determinant is
+
+    x^k y^(21-k) (1-z(9k/x+(21-k)/y)).
+
+The final factor is positive, so conjugation by the inverse
+square root of D proves positivity. Apply arithmetic-geometric
+mean to the eigenvalues of the positive matrix H^(1/2) P H^(1/2).
+If w'Hw >= nL, then
+
+    21 (h det P)^(1/21) <= tr(PH) <= 23(kx+(21-k)y)-znL.
+
+weighted_trace contradicts this inequality using rational powers
+after raising to 21. For k=1 use (x,y,z)=(.064,.047,.00117)
+and for k=2 use (.061,.046,.00093). The respective L bounds are
+57.5 and 56.75 for h>=.995V, and 59 and 58.1 for h>=.95V.
+Cauchy gives delta=2n/L. With the previous lambda<70 below
+.95V the lower tiers dominate the top recurrence by endpoint
+comparison. Thus use 116/115 at 29 and 296/227 at 37.
+
+The order 37,29,29 followed by an ordinary move exceeds U by
+noLargeTwoMedium. In particular among four disjoint exceptions
+a squared norm of 37 forces at least two sign vectors. Indeed
+no second 37 is possible and any two 29s could be moved next.
+The matrix argument is outside Lean.

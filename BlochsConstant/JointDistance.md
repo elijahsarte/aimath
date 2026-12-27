@@ -2181,8 +2181,13 @@ at offset k as c_i q_i^k. For the integral term use the denominator
 At k=0 compute the exact signed residual P by advancing each complex
 power once more and scaling by s^(-3N). Start all geometric series at
 k=1. For a multiplier w with phase and amplitude contractions of squared
-norms t and u, put A=(1+t)/2 and B=(1+u)/2. These dominate the
-respective norms by AM-GM and are at most one. For k >= 1 the row
+norms t and u, put A=f(t) and B=f(u), where
+
+    f(t) = (1+t)/2 - (1-t)^2/8.
+
+For 0 <= t <= 1 the AM-GM error is
+(1-t)^2/(2(1+sqrt(t))^2) >= (1-t)^2/8. Thus f(t) still bounds
+the norm from above and is at most one. For k >= 1 the row
 is bounded by M D^(k-1), with D=q A and M=w B D^(N+1).
 The integral row has M=R q^(N+1)/(3N+4) and D=q.
 

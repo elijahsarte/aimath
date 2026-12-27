@@ -91,7 +91,7 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def angular_energy(inner, radius, q, factor):
+def angular_energy(inner, radius, q, factor, joint=False):
     # Each key (a,b) represents z^a conjugate(z)^b after rotation.
     from collections import defaultdict
     moments = [{(0, 0): 1}, {}, {(0, 1): -1}]
@@ -129,6 +129,10 @@ def angular_energy(inner, radius, q, factor):
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
         return max(endpoint(inner), endpoint(radius))+curvature*(radius-inner)**2/8
     tail = 4*R**2*q**25/(26**2*(1-q))
+    if joint:
+        for key, c in energies[1].items():
+            energies[0][key] += c
+        return interpolated(energies[0])+tail
     return tuple(min(upper(poly), interpolated(poly))+tail for poly in energies)
 
 
@@ -278,3 +282,10 @@ if __name__ == "__main__":
 
     for i, j in ((956, 959), (959, 961), (961, 962)):
         assert angular_check(Q(i, 10000), Q(j, 10000), Q(379, 500), Q(19, 25))
+
+
+def joint_check(u, r, s, factor):
+    assert 0 <= u <= r < 1 and R < s < 1 and 0 <= factor <= 1
+    margin = R-factor*(R-Q(4642, 10000))-Q(22428203, 50000000)
+    error = angular_energy(u, r, (R/s)**2, factor, joint=True)
+    return margin > 0 and margin**2 > ((1-s*s)**-2-1)*error

@@ -814,5 +814,19 @@ theorem saturatedSuffix (hi lo xs ys : List Nat) :
   · rintro ⟨l,h⟩
     exact ⟨hi,rfl,l,(saturatedTargets hi ys).mpr h⟩
 
+/-- A scheduled lower-bound total forces all earlier totals to coincide. -/
+theorem initialPrefix (hi lo xs ys : List Nat) :
+    Schedule hi lo (xs ++ lo.sum :: ys) ↔
+      (∀ q ∈ xs, q = lo.sum) ∧ Schedule hi lo ys := by
+  rw [scheduleCut]
+  constructor
+  · rintro ⟨mid,eq,l,r⟩
+    have fit := ((scheduleExact lo mid xs).mp l).1
+    have e := fitsRigid fit eq.symm
+    subst mid
+    exact ⟨(saturatedTargets lo xs).mp l,r⟩
+  · rintro ⟨h,r⟩
+    exact ⟨lo,rfl,(saturatedTargets lo xs).mpr h,r⟩
+
 end Branch
 end DepthTwo

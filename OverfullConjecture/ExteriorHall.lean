@@ -954,4 +954,23 @@ theorem forcedFloor (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
     rw [eq] at a
     exact Nat.le_antisymm a.2 a.1
 
+/-- Adding feasible prescriptions can only narrow a conditional window. -/
+theorem windowSubset (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ qs, p.1 ≤ m) (hi : i ≤ m)
+    (sub : ∀ p ∈ ps, p ∈ qs) (base : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    (w ps).1 ≤ (w qs).1 ∧ (w qs).2 ≤ (w ps).2 := by
+  intro w
+  obtain ⟨_,lo,up⟩ := windowEndpoints u v m i qs left right sorted inside hi base
+  have restrict : ∀ t, realizable u v m ((i,t)::qs) →
+      (w ps).1 ≤ t ∧ t ≤ (w ps).2 := by
+    intro t r
+    have a := (floorWindowExact u v m i t qs left right sorted inside hi base).mp r
+    obtain ⟨l,h,f⟩ := (floorWindowSpec _ _ _ _ qs).mp a
+    exact (floorWindowSpec _ _ _ _ ps).mpr ⟨l,h,fun p hp => f p (sub p hp)⟩
+  exact ⟨(restrict _ lo).1,(restrict _ up).2⟩
+
 end ExteriorHall

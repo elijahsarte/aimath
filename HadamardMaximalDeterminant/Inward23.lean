@@ -633,4 +633,32 @@ theorem gapHub {T : Type} {E : T → T → Prop}
     · exact rd
     · exact .step rd de
 
+/-- Gap endpoints can be exchanged without changing any adjacency. -/
+theorem gapSwap {T : Type} [DecidableEq T] {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T} (h : Reach E a c)
+    (ac : ¬ E a c) (x y : T) :
+    let swap := fun z => if z = a then c else if z = c then a else z
+    E (swap x) (swap y) ↔ E x y := by
+  intro swap
+  have eq := gapNeighborhood one sym simple h ac
+  have fixed : ∀ z, E (swap z) = E z := by
+    intro z
+    unfold swap
+    split
+    · subst z; exact eq.symm
+    split
+    · subst z; exact eq
+    · rfl
+  rw [fixed x]
+  constructor
+  · intro edge
+    have rev := sym _ _ edge
+    rw [fixed y] at rev
+    exact sym _ _ rev
+  · intro edge
+    apply sym
+    rw [fixed y]
+    exact sym _ _ edge
+
 end Inward23

@@ -103,7 +103,7 @@ if __name__ == "__main__":
     assert Q(4633, 10000)-Q(1395, 100000) > Q(22428203, 50000000)
 
 if __name__ == "__main__":
-    same, other = split_motion(Q(3, 40), Q(19, 25))
-    assert same < Q(1542, 10**6)**2
-    assert other < Q(13433, 10**6)**2
-    assert Q(463300-1542-13433, 10**6) > Q(22428203, 50000000)
+    same, other = split_motion(Q(73, 1000), Q(19, 25))
+    assert same < Q(1459, 10**6)**2
+    assert other < Q(13067, 10**6)**2
+    assert Q(463300-1459-13067, 10**6) > Q(22428203, 50000000)

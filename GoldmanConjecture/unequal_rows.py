@@ -104,4 +104,12 @@ if __name__ == "__main__":
             for p in range(1, 7):
                 check(xs, 3, p)
                 count += 1
+    # The largest dependency diagonal can occur after column one.
+    assert cutoffs([84]*6, 100, 3) == [1, 2, 2]
+    assert admissible([84]*6, 100, 3)
+    for p in range(2, 11):
+        for x in (75, 80, 84, 86, 88, 90, 92):
+            for xs in ([x]*(2*p), [x-5, x+5]*p):
+                check(xs, 100, p)
+                count += 1
     print(count, "unequal radius checks passed")

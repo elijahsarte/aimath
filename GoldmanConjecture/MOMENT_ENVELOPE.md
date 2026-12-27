@@ -3234,3 +3234,8 @@ previous entry at a+1. This is the least upper index required by
 this recursion because tracing any terminal entry back r steps
 reaches h_(A_r+r). The separately computed elementary array
 through p remains sufficient even if E_0<p.
+
+For p=3 and six radii .84 the input passes, with A_1=A_2=2.
+Stopping the complete symmetric array at A_1+1=3 would omit
+h_4 from T(2,2). The dense-radius tests include this case and
+equal-sum alternating perturbations through p=10.

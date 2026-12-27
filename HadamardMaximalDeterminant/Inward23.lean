@@ -2560,4 +2560,20 @@ theorem wordAbsorptionRigidity {T U : Type} {E : T → T → Prop} {D : U → U 
     rw [fixes, fixes] at adj
     exact False.elim (miss adj)
 
+theorem wordSurjectiveWithoutUniversalVertices {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) → ∀ u, ∃ x, g x = u := by
+  intro maps edges g witness missing u
+  obtain ⟨v,ne,nonedge⟩ := missing u
+  have all := (wordNonedgeTest one sym loopless rev a f hom onto
+    u v ne nonedge maps edges).mp witness
+  exact ((wordEndpointCriterion one sym loopless rev a f hom onto
+    u v ne nonedge maps edges).mpr all).1
+
 end Inward23

@@ -767,7 +767,8 @@ theorem fitsRigid {a b : List Nat} (h : Fits a b) (eq : a.sum = b.sum) : a = b :
   | cons le rest ih =>
     have s := fitsSum rest
     simp only [List.sum_cons] at eq
-    exact congrArg2 List.cons (by omega) (ih (by omega))
+    rw [List.cons.injEq]
+    exact And.intro (by omega) (ih (by omega))
 
 theorem terminalRigid {hi mid : List Nat} (h : Schedule hi mid [hi.sum])
     (eq : mid.sum = hi.sum) : mid = hi :=

@@ -898,7 +898,11 @@ theorem floorWindowSpec (i l h t : Nat) (ps : List (Nat × Nat)) :
     obtain ⟨j,a⟩ := p
     rw [floorWindow, ih]
     simp only [List.forall_mem_cons]
-    omega
+    constructor
+    · rintro ⟨x,y,z⟩
+      exact ⟨by omega,by omega,⟨by omega,by omega⟩,z⟩
+    · rintro ⟨x,y,⟨a1,a2⟩,z⟩
+      exact ⟨by omega,by omega,z⟩
 
 theorem floorWindowExact (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
     (left : ∀ j, j < m → u j ≤ u (j+1))

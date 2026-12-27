@@ -607,12 +607,12 @@ def grid_witness(endpoint, unit):
     # Every positive target below 2^root_degree has integer root one.
     if target.bit_length() <= root_degree:
         return bracket(1)
-    # Integer Newton iteration from a strict upper bound. AM-GM
+    # Integer Halley iteration from a strict upper bound. The ratio bound
     # keeps each iterate at least the floor of the real root.
     bits = (target.bit_length()+root_degree-1)//root_degree
     hi = 1 << bits
     # Bisect until the relative uncertainty is at most 1/root_degree.
-    # This skips the slow initial Newton phase for high root_degrees.
+    # This skips the slow initial Halley phase for high root_degrees.
     lo = hi >> 1
     # Exact square-root reductions preserve the final floor. Intersect
     # the bit-length bracket with the original rational bounds.

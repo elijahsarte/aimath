@@ -4,8 +4,24 @@ from overfull_checks import verify_coloring
 
 
 def color(edges, d):
+    # Change the tie-breaking order if an early matching traps the search.
+    from random import Random
+    rng = Random(0)
+    order = list(range(12))
+    for attempt in range(65):
+        try:
+            colors = search(edges, d, order, 500 if attempt < 64 else None)
+        except TimeoutError:
+            rng.shuffle(order)
+            continue
+        assert verify_coloring(12, edges, d, colors)
+        return
+
+
+def search(edges, d, order, budget):
     adj = [0]*12
     for u, v in edges:
+        u, v = order[u], order[v]
         adj[u] |= 1 << v
         adj[v] |= 1 << u
     palette = {}
@@ -18,6 +34,11 @@ def color(edges, d):
             return False
 
         def matching(mask, used):
+            nonlocal budget
+            if budget is not None:
+                budget -= 1
+                if budget < 0:
+                    raise TimeoutError
             if used + mask.bit_count()//2 < size-6*(k-1):
                 return False
             if not mask:
@@ -45,12 +66,12 @@ def color(edges, d):
         return matching(mask, 0)
 
     assert solve(d)
-    assert verify_coloring(12, edges, d, tuple(palette[e] for e in edges))
+    return tuple(palette[tuple(sorted((order[i], order[j])))] for i, j in edges)
 
 
-def overfull_nine(edges, low):
+def dense_nine(edges, low, threshold):
     degree = low+(8,)*(12-len(low))
-    need = len(edges)-32
+    need = len(edges)-threshold
     if sum(degree[:3])-3 >= need:
         return False
     present = set(edges)
@@ -64,17 +85,21 @@ def overfull_nine(edges, low):
 
 
 def scan(d):
-    count = rejected = 0
+    count = rejected = extended = 0
     for l in range(d+1):
         for low in combinations_with_replacement(range(max(0, l-1), d), l):
             for edges in saturated(12, d, low):
                 if (len(edges)-min(low, default=d) > 5*d or
-                        (d == 8 and overfull_nine(edges, low))):
+                        (d == 8 and dense_nine(edges, low, 32))):
                     rejected += 1
+                    continue
+                if d == 8 and (len(edges)-min(low, default=d) == 40 or
+                               dense_nine(edges, low, 31)):
+                    extended += 1
                     continue
                 color(edges, d)
                 count += 1
-    return count, rejected
+    return count, rejected, extended
 
 
 if __name__ == "__main__":

@@ -711,10 +711,10 @@ theorem scheduleSublist {hi lo xs ys : List Nat}
     (sub : xs.Sublist ys) (plan : Schedule hi lo ys) : Schedule hi lo xs := by
   induction sub generalizing lo with
   | slnil => exact plan
-  | cons _ ih =>
+  | cons _ _ ih =>
     cases plan with
     | next h k => exact scheduleJoin (.done h) (ih k)
-  | cons_cons _ ih =>
+  | cons_cons _ _ ih =>
     cases plan with
     | next h k => exact .next h (ih k)
 

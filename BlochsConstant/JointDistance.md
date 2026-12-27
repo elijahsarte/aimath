@@ -1999,3 +1999,12 @@ Repeating the sixth-moment comparison on .088<=rho<=.09 with
 s=.759 bounds the two errors by .003039 and .016435. Hence the
 projection exceeds .4642+4(.088)^2(.59-.4642)-.019474, which
 still clears .44856406. This joins the preceding disk at .088.
+
+### Exact fourth and fifth moments
+
+With the same rotation M_4=z(1-rho^2)+conj(z)^2 and
+M_5=(z^2-2conj(z))(1-rho^2). On u<=rho<=r we may therefore
+start b_4 at 1-u^2+r and b_5 at (2+r)(1-u^2), propagating both
+improvements through all later indices. On [.09,.091] this gives
+losses below .003106 and .016570 at s=.759. The projection is
+greater than .4642+4(.09)^2(.59-.4642)-.019676 > .44856406.

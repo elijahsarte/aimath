@@ -3588,3 +3588,15 @@ In particular if the four positions are disjoint, a norm squared
 of 45 forces at least two of the other three vectors to consist
 entirely of signs. Two norms squared at least 37 force at least
 one of the remaining vectors to consist entirely of signs.
+
+### Two large pairs force both remaining vectors to be signs
+
+At h>=.971V use lambda<304/5 by the exact trace-product check
+in record_threshold. Otherwise use h<=.971V and lambda<70.
+For squared norm n the two deltas are 5n/152 and n/35. Starting
+from the actual record squared, the three successive lower bounds
+37,37,29 followed by an ordinary step exceed U in all eight cases
+(twoLargeOneMedium in Lean). Thus among four disjoint exceptions
+with two squared norms at least 37, both other half-sums must
+have squared norm 21. This improves the preceding one-vector
+conclusion. Disjointness ensures the norms survive earlier moves.

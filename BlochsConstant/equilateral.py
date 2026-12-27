@@ -63,13 +63,18 @@ if __name__ == "__main__":
     assert motion() < Q(551, 1000)**2
     assert Q(4633, 10000)-Q(551, 1000)*Q(26, 1000) > Q(22428203, 50000000)
 
-def majorants(radius):
+def majorants(radius, floor=0):
     # Majorize the two perturbation terms separately by residue class.
     b = [0, 0, 1]
     def moment(j):
         return 1 if j % 3 == 0 else min(1, radius*b[j])
     for j in range(3, 40):
-        b.append(b[j-3]+moment(j-1)+moment(j-2))
+        if floor and j == 4:
+            b.append(1-floor**2+radius)
+        elif floor and j == 5:
+            b.append((2+radius)*(1-floor**2))
+        else:
+            b.append(b[j-3]+moment(j-1)+moment(j-2))
     return b
 
 
@@ -89,7 +94,7 @@ if __name__ == "__main__":
 def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None, sixth=False):
     q = (R/s)**2
     energy = (1-s*s)**-2-1
-    b = majorants(radius)
+    b = majorants(radius, inner if sixth else 0)
     factor = 1
     if inner is not None:
         assert coupled and 0 <= inner <= radius < 1
@@ -174,3 +179,10 @@ if __name__ == "__main__":
     assert same < Q(3039, 10**6)**2
     assert other < Q(16435, 10**6)**2
     assert lower+4*inner**2*(R-lower)-Q(19474, 10**6) > Q(22428203, 50000000)
+
+    inner = Q(9, 100)
+    same, other = split_motion(Q(91, 1000), Q(759, 1000), coupled=True,
+                               lower=lower, inner=inner, sixth=True)
+    assert same < Q(3106, 10**6)**2
+    assert other < Q(16570, 10**6)**2
+    assert lower+4*inner**2*(R-lower)-Q(19676, 10**6) > Q(22428203, 50000000)

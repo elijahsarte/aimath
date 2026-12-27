@@ -413,6 +413,25 @@ def verify_grouped_endpoint(groups, scale, p, result):
     return tight
 
 
+def verify_refinement(groups, scale, p, endpoint, brackets):
+    """Certify several precisions from one exact positive-hook verification."""
+    groups = list(groups)
+    if not verify_grouped_endpoint(groups, scale, p, endpoint):
+        return False
+    a, b, power, k, n = endpoint
+    for bits, (lo, hi, row) in brackets:
+        if bits < 0:
+            return False
+        unit = 1 << bits
+        if a == b:
+            if (lo, hi, row) != (unit, unit, None):
+                return False
+        elif not (0 <= lo < hi <= unit and hi == lo+1 and row == (k, n)
+                  and b*lo**power <= a*unit**power < b*hi**power):
+            return False
+    return True
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -629,3 +648,12 @@ if __name__ == "__main__":
             assert verify_grouped_endpoint(groups, 3, p, result)
             a, b, power, k, n = result
             assert not verify_grouped_endpoint(groups, 3, p, (a, b+1, power, k, n))
+
+    for p in range(1, 10):
+        for d in (0, p, 10**12):
+            groups = [(1, p), (2, d)]
+            endpoint = grouped_endpoint(groups, 3, p)
+            brackets = [(i, grouped_interval(groups, 3, p, i)) for i in (0, 8, 64, 512)]
+            assert verify_refinement(groups, 3, p, endpoint, brackets)
+            bits, (lo, hi, row) = brackets[-1]
+            assert not verify_refinement(groups, 3, p, endpoint, [(bits, (lo+1, hi+1, row))])

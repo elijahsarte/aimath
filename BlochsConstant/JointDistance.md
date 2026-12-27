@@ -2314,6 +2314,22 @@ With the same scales, radii for the first sixteen samples, Parseval
 radius and truncation, the exact check exceeds .47062985 and extends
 the degree 60 joint interval to [0,.125957].
 
+For the rotated certificate, keep the first twelve contractions
+and all sample radii fixed. Vary the two phases in each remaining
+row by up to .045 radians and the Parseval radius s in [.979,.995].
+Refit all prices by the stationary formula after each change. For
+Z_ji = Y_i (X_i/s³)^j, with X_i including the cubed sample radius,
+the derivatives of the truncated objective in the X and Y angles are
+
+    w_i Σ_j j H_j Im Z_ji,
+    w_i (Σ_j H_j Im Z_ji − Im Y_i).
+
+These follow by differentiating at fixed prices since the price
+gradient vanishes at the stationary fit. The rounded candidate is
+checked independently of stationarity. At s=.98599930 with 221
+retained indices the rational bound exceeds .4706309479. The same
+degree 60 joint estimate now covers [0,.125962].
+
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

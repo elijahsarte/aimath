@@ -1771,7 +1771,7 @@ theorem excursionFrequency (xs ys : List Nat) (n slack : Nat) (z : Nat → List 
   | cons p ps ih =>
     have head := far p (by simp)
     have tail := ih (fun q h => far q (List.mem_cons_of_mem _ h))
-    simp only [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons]
+    rw [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons]
     omega
 
 end Branch

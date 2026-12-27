@@ -2604,4 +2604,30 @@ theorem wordInverse {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
   rw [right, right] at eq
   exact eq.symm
 
+theorem wordFactorInverse {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ h ∈ maps, ∃ k : U → U, (∀ x, k (h x) = x) ∧
+          (∀ y, h (k y) = y) ∧ (∀ x y, D (k x) (k y) ↔ D x y) := by
+  intro maps edges g witness missing h hh
+  obtain ⟨v,ne,gap⟩ := missing (f a)
+  have covers := (wordNonedgeTest one sym loopless rev a f hom onto
+    (f a) v ne gap maps edges).mp witness
+  have single : ∀ k ∈ [h], ∀ x y, D x y → D (k x) (k y) := by
+    simp only [List.mem_singleton]
+    rintro k rfl
+    exact edges k hh
+  have test := (wordNonedgeTest one sym loopless rev a f hom onto
+    (f a) v ne gap [h] single).mpr (by
+      intro k hk
+      have eq : k = h := List.mem_singleton.mp hk
+      exact eq.symm ▸ covers h hh)
+  exact wordInverse one sym loopless rev a f hom onto [h] single test missing
+
 end Inward23

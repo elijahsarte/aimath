@@ -2845,5 +2845,50 @@ theorem TravelChain.imbalanceSpectrum {time : Nat → Nat} {value : Nat → Opti
     · exact ⟨(loss+gap)/2,(loss-gap)/2,by omega,Or.inr (by omega),
         (L _).mpr (by omega),(R _).mpr (by omega)⟩
 
+/-- A common per-piece cap for three consecutive pieces is feasible
+    exactly when the sum of the truncated capacities covers the loss. -/
+theorem TravelChain.threeCaps {time : Nat → Nat} {value : Nat → Option Nat}
+    {i j k l u v w z a b c d e f p q r : Nat}
+    (first : TravelChain time value i u j v a b p)
+    (second : TravelChain time value j v k w c d q)
+    (third : TravelChain time value k w l z e f r) (loss cap : Nat) :
+    let A := min cap (time j - (time i + a + b))
+    let B := min cap (time k - (time j + c + d))
+    let C := min cap (time l - (time k + e + f))
+    (∃ x y t, loss = x+y+t ∧ x ≤ cap ∧ y ≤ cap ∧ t ≤ cap ∧
+      TravelChain time value i u j v a b x ∧ TravelChain time value j v k w c d y ∧
+      TravelChain time value k w l z e f t) ↔ loss ≤ A+B+C := by
+  intro A B C
+  have h := first.accounting
+  have g := second.accounting
+  have m := third.accounting
+  have ha : ∀ x, x ≤ A ↔ x ≤ cap ∧ TravelChain time value i u j v a b x := by
+    intro x
+    rw [first.lossSpectrum]
+    unfold A
+    omega
+  have hb : ∀ y, y ≤ B ↔ y ≤ cap ∧ TravelChain time value j v k w c d y := by
+    intro y
+    rw [second.lossSpectrum]
+    unfold B
+    omega
+  have hc : ∀ t, t ≤ C ↔ t ≤ cap ∧ TravelChain time value k w l z e f t := by
+    intro t
+    rw [third.lossSpectrum]
+    unfold C
+    omega
+  constructor
+  · rintro ⟨x,y,t,eq,hx,hy,ht,X,Y,T⟩
+    rw [eq]
+    exact Nat.add_le_add (Nat.add_le_add ((ha x).mpr ⟨hx,X⟩) ((hb y).mpr ⟨hy,Y⟩))
+      ((hc t).mpr ⟨ht,T⟩)
+  · intro fit
+    let x := min loss A
+    let y := min (loss-x) B
+    obtain ⟨hx,X⟩ := (ha x).mp (Nat.min_le_right _ _)
+    obtain ⟨hy,Y⟩ := (hb y).mp (Nat.min_le_right _ _)
+    obtain ⟨ht,T⟩ := (hc (loss-x-y)).mp (by unfold y x; omega)
+    exact ⟨x,y,loss-x-y,by unfold y x; omega,hx,hy,ht,X,Y,T⟩
+
 end Branch
 end DepthTwo

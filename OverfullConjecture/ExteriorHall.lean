@@ -3254,4 +3254,30 @@ theorem mergeGapAndDeficit (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
     rw [split, Nat.mul_add] at lo
     omega
 
+theorem mergeOptimalityThreshold (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+        ∀ n, 0 < step → budget = step * n →
+        ∀ k, (score d c ≤ max low high + step*k ↔
+          min low high + step*n ≤ max low high + step*(2*k)) := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step hw ht n pos eq k
+  obtain ⟨cost,gap,split,top,diff⟩ := mergeGapAndDeficit u v m qs seed bs arrivals old incoming
+    w wt b a d c first best optimal e f other step hw ht n pos eq
+  change max low high + step*cost = score d c at top
+  change min low high + step*gap = max low high at diff
+  rw [split, Nat.mul_add, Nat.mul_left_comm step 2 cost, Nat.mul_left_comm step 2 k]
+  omega
+
 end ExteriorHall

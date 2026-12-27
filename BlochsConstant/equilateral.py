@@ -437,24 +437,31 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # of 1-y+y²-... bounds 1/(1+y) above for all y >= 0.
         d = j+1+3*tail_terms
         odds = ratio/(1-ratio)
-        row = [Q(1, (d+3*k)**2) for k in range(5)]
+        row = [Q(1, (d+3*k)**2) for k in range(7)]
         moments = [row[0]]
-        best = partial = row[0]
-        for degree in range(1, 5):
+        for degree in range(1, 7):
             row = [b-a for a, b in zip(row, row[1:])]
             moments.append((-odds)**degree * row[0])
-            partial += (-1)**degree * moments[-1]
-            if degree % 2 == 0:
-                best = min(best, partial)
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
-        # from 1. Completing the square gives y*(2p-(1+y)*p²)
-        # for any p. Optimize over p = a+b*y by a 2x2 Gram solve.
-        m0, m1, m2, m3, m4 = moments
-        aa, ab, bb = m1+m2, m2+m3, m3+m4
-        det = aa*bb-ab*ab
-        if det > 0:
-            gain = (bb*m1*m1-2*ab*m1*m2+aa*m2*m2)/det
-            best = min(best, m0-gain)
+        # from 1. Completing the square gives y*(2p-(1+y)*p²).
+        # Optimize over quadratic p by successive Schur complements.
+        # The linear subspace already contains p=1 and p=1-y,
+        # reproducing the second and fourth order truncations.
+        best = moments[0]
+        rhs = moments[1:4]
+        gram = [[moments[i+k+1]+moments[i+k+2] for k in range(3)]
+                for i in range(3)]
+        for i in range(3):
+            pivot = gram[i][i]
+            if not pivot:  # ratio zero
+                break
+            assert pivot > 0
+            best -= rhs[i]**2/pivot
+            for k in range(i+1, 3):
+                mult = gram[k][i]/pivot
+                rhs[k] -= mult*rhs[i]
+                for l in range(i+1, 3):
+                    gram[k][l] -= mult*gram[i][l]
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

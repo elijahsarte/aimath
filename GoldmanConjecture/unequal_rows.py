@@ -528,6 +528,11 @@ def grid_witness(endpoint, unit):
                 even = 1680*den**4 + 180*den**2*t**2 + t**4
                 odd = 840*den**3*t + 20*den*t**3
                 upper = min(upper, unit*(even-odd)//(even+odd))
+                # Apply the same positive upper bound at L/2 and
+                # square before rounding back to the integer grid.
+                even = 1680*den**4 + 180*den**2*num**2 + num**4
+                odd = 840*den**3*num + 20*den*num**3
+                upper = min(upper, unit*(even-odd)**2//(even+odd)**2)
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

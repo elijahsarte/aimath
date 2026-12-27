@@ -88,7 +88,11 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             def split(a, b, x, y, rate, mass, depth):
                 whole = bound(a, b, x, y, rate, mass)
                 if not depth:
-                    return whole
+                    # Compare the geometric estimate with the same
+                    # estimate after extracting the first two terms.
+                    c, d = a*x-b*y, a*y+b*x
+                    rest = bound(c*x-d*y, c*y+d*x, x, y, rate, mass*rate**2)
+                    return min(whole, weight*(abs(a)+abs(c))+rest)
                 stride = (x*x-y*y, 2*x*y, rate**2)
                 even = split(a, b, *stride, mass, depth-1)
                 odd = split(a*x-b*y, a*y+b*x, *stride, mass*rate, depth-1)

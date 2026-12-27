@@ -1819,4 +1819,36 @@ theorem pinHelly (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     exact ⟨z,fun x hx => h x ((mem x).mpr hx),r⟩
   exact build _ sorted (fun _ => List.mem_mergeSort)
 
+/-- Each pair of blocks may use a different witness. -/
+theorem blockHelly (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)))
+    (ne : bs ≠ []) :
+    realizable u v m bs.flatten ↔
+      ∀ a ∈ bs, ∀ b ∈ bs, realizable u v m (a ++ b) := by
+  constructor
+  · rintro ⟨z,h,r⟩ a ha b hb
+    refine ⟨z,?_,r⟩
+    intro x hx
+    apply h
+    exact List.mem_flatten.mpr ((List.mem_append.mp hx).elim
+      (fun t => ⟨a,ha,t⟩) (fun t => ⟨b,hb,t⟩))
+  intro pairs
+  by_cases empty : bs.flatten = []
+  · rw [empty]
+    cases bs with
+    | nil => exact False.elim (ne rfl)
+    | cons a rest =>
+      obtain ⟨z,_,r⟩ := pairs a (by simp) a (by simp)
+      exact ⟨z,by simp,r⟩
+  apply (pinHelly u v m _ empty).mpr
+  intro x hx y hy
+  obtain ⟨a,ha,xa⟩ := List.mem_flatten.mp hx
+  obtain ⟨b,hb,yb⟩ := List.mem_flatten.mp hy
+  obtain ⟨z,h,r⟩ := pairs a ha b hb
+  refine ⟨z,?_,r⟩
+  intro t ht
+  simp at ht
+  rcases ht with rfl | rfl
+  · exact h _ (List.mem_append.mpr (.inl xa))
+  · exact h _ (List.mem_append.mpr (.inr yb))
+
 end ExteriorHall

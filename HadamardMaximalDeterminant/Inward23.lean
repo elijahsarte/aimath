@@ -1434,4 +1434,49 @@ theorem gapUniversalInterior {T : Type} {E : T → T → Prop}
   exact commonClique one sym simple ad missing p.1 p.2 q.1 q.2
     (fun e => fresh (e ▸ hy))
 
+theorem intrinsicGapCliques {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    : (∀ x, x ∈ ys ↔ Reach E a x ∧ x ≠ d) ∨
+      (∀ x, x ∈ ys ↔ Reach E a x ∧ x ≠ a) := by
+  have exclude : ∀ zs : List T, zs.Pairwise E → a ∈ zs → d ∉ zs := by
+    intro zs
+    induction zs with
+    | nil => simp
+    | cons z zs ih =>
+      intro h ha hd
+      obtain ⟨edges,rest⟩ := List.pairwise_cons.mp h
+      rcases List.mem_cons.mp ha with rfl | tailA
+      · exact missing (edges d ((List.mem_cons.mp hd).resolve_left (Ne.symm ad)))
+      rcases List.mem_cons.mp hd with rfl | tailD
+      · exact missing (sym _ _ (edges a tailA))
+      exact ih rest tailA tailD
+  have interior := gapUniversalInterior one sym simple rd ad missing ys clique within full
+  by_cases ha : a ∈ ys
+  · left
+    intro x
+    refine ⟨fun hx => ⟨within x hx,fun e => exclude ys clique ha (e ▸ hx)⟩,?_⟩
+    rintro ⟨rx,xd⟩
+    by_cases xa : x = a
+    · exact xa.symm ▸ ha
+    exact interior x rx xa xd
+  · have hd : d ∈ ys := by
+      apply Classical.byContradiction
+      intro fresh
+      apply full d rd fresh
+      refine .cons ?_ clique
+      intro x hx
+      exact ((gapCommon one sym simple rd ad missing x).mpr
+        ⟨within x hx,fun e => ha (e ▸ hx),fun e => fresh (e ▸ hx)⟩).2
+    right
+    intro x
+    refine ⟨fun hx => ⟨within x hx,fun e => ha (e ▸ hx)⟩,?_⟩
+    rintro ⟨rx,xa⟩
+    by_cases xd : x = d
+    · exact xd.symm ▸ hd
+    exact interior x rx xa xd
+
 end Inward23

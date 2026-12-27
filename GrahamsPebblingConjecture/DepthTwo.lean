@@ -1453,5 +1453,22 @@ theorem chainClock (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
     k x y _ (by omega) (by omega) hx hy h (by omega)
   omega
 
+theorem chainProjection (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys)
+    (pos : time 0 < time n) :
+    ∃ k : Nat, ∀ i j, i ≤ j → j ≤ n → ∃ a b,
+      (z i)[k]? = some a ∧ (z j)[k]? = some b ∧
+      max (a-b) (b-a) = walkDistance (z i) (z j) := by
+  obtain ⟨k,x,y,_,_,clock⟩ := chainClock xs ys n z time len step start finish pos
+  refine ⟨k,?_⟩
+  intro i j ij jn
+  obtain ⟨a,ha,p⟩ := clock i (Nat.le_trans ij jn)
+  obtain ⟨b,hb,q⟩ := clock j jn
+  have h := chainIsometry xs ys n z time len step start finish i j ij jn
+  exact ⟨a,b,ha,hb,by omega⟩
+
 end Branch
 end DepthTwo

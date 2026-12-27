@@ -20,7 +20,8 @@ def check(xs, scale, p):
     if p >= 2 and gap > 0:
         for r in range(1, p):
             a = 1
-            while (a+r+1)*(gap+(a-1)*drift) < (2*p-1)*scale:
+            correction = r*(2*p+1-2*r)*scale
+            while ((2*p-1)*scale-(a+r+1)*(gap+(a-1)*drift))*(2*p+a+1-r) > correction:
                 a += 1
             stops[r] = a
     nmax = p+max(max(stops)+3, 2*p+4)
@@ -43,6 +44,9 @@ def check(xs, scale, p):
             valid &= row <= scale**(n-k)*bound(p, k, n)
             if a <= stops[r]:
                 finite &= row <= scale**(n-k)*bound(p, k, n)
+            if gap > 0 and a >= stops[r] and r:
+                assert (sum(xs)+(a-1)*(scale-drift))*bound(p, k, n) <= (
+                    a*scale*bound(p, k, n+1))
             previous = row
     assert (first and finite) == valid
 

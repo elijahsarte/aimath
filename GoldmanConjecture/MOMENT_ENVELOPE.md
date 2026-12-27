@@ -3183,3 +3183,13 @@ Subtract S+(a-1)M and multiply by a+r+1. The result equals
 The last term is positive. The first term increases, so every
 later inequality follows once it reaches 2p-1. Column r=0 still
 needs just the first test by direct complete symmetric growth.
+
+### Exact propagation cutoff
+
+Keep the positive correction. Write b=a+r+1, d=2p+a+1-r,
+c=r(2p+1-2r), g=2p-S+(a-1)(1-M). Once bg+c/d >= 2p-1,
+we have bg >= 2p-1-c/d > r > c/d since c/d < r <= p-1.
+As b <= d, increasing a by one gains at least g in bg and
+loses only c/(d(d+1)) < g in the correction. Thus the very
+first successful exact ratio test suffices. The script also
+checks propagation directly against successive Goodman bounds.

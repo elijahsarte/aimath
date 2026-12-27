@@ -2422,3 +2422,12 @@ At degree 40 with s=.750469 and F=.669615, the paired checks in
 equilateral.py use the same lower bound and radius .125942741317.
 One explicit term per class fails the strict inequality there,
 while eight suffice. The default remains one for reproducibility.
+
+With the longer certificate .47063200260, degree 60 and eight tail
+terms, fix s=.75046745 and F=.66958409. Exact bisection on the
+10^−13 grid gives a successful test for [0,.1259671367213] and a
+failed test at .1259671367214. The failed inequality concerns only
+these parameters. For fixed parameters the polynomial endpoint
+calculations can share the two tables of radial powers through degree
+2N, since each recurrence step raises total degree by at most one
+and taking squared moduli at most doubles the degree.

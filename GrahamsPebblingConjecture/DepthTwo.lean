@@ -166,4 +166,47 @@ theorem realizedBudget (xs : List (Nat × Nat)) (pairs : List Nat)
   obtain ⟨ys, fit, total, witness⟩ := reservedAllocation xs n mass a support small heavy
   exact ⟨ys, fit.trans capacity, total, witness⟩
 
+structure DeepBranch (n : Nat) where
+  mass : Nat
+  charge : Nat
+  children : Nat
+  threshold : Nat
+  incoming : Nat
+  pairs : Nat
+  charged : charge ≤ mass
+  support : 2*charge ≤ mass+n
+  sweep : children ≤ threshold+incoming
+  swept : mass+incoming ≤ n+pairs
+
+def DeepBranch.entry {n : Nat} (x : DeepBranch n) :=
+  (x.charge+x.children, x.threshold+2*n)
+
+theorem deepCapacity {n : Nat} (xs : List (DeepBranch n)) :
+    Fits ((xs.map DeepBranch.entry).map excess) (xs.map DeepBranch.pairs) := by
+  induction xs with
+  | nil => exact .nil
+  | cons x xs ih =>
+    exact .cons (sweepCapacity x.charged x.sweep x.swept) ih
+
+theorem deepAllocation {n mass a : Nat} (xs : List (DeepBranch n))
+    (support : a ≤ mass) (small : a ≤ n)
+    (heavy : n + ((xs.map DeepBranch.entry).map Prod.snd).sum <
+      a + ((xs.map DeepBranch.entry).map Prod.fst).sum) :
+    ∃ ys : List Nat, Fits ys (xs.map DeepBranch.pairs) ∧ ys.sum = n-mass ∧
+      ∃ i : Nat, ∃ x ∈ xs, xs[i]? = some x ∧
+        (let t := ys[i]?.getD 0
+         (t ≤ x.mass-x.charge ∧ n < x.charge-t) ∨
+         ∃ take ≤ x.incoming, x.threshold < x.children-take ∧
+           n+2*t ≤ x.mass+take ∧ n ≤ x.mass+take-2*t) := by
+  obtain ⟨ys, fit, total, i, z, _, atIndex, limit, slack⟩ :=
+    realizedBudget _ _ n mass a (deepCapacity xs) support small heavy
+  rw [List.getElem?_map] at atIndex
+  cases hx : xs[i]? with
+  | none => simp [hx] at atIndex
+  | some x =>
+    simp [hx] at atIndex
+    subst z
+    refine ⟨ys, fit, total, i, x, List.mem_of_getElem? hx, hx, ?_⟩
+    exact deepPlan x.charged x.support x.sweep limit slack
+
 end DepthTwo

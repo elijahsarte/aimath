@@ -2715,3 +2715,12 @@ def check486(n):
 assert check486(12596713674462537990)
 assert not check486(12596713674462537991)
 ```
+
+### Higher-order check at omitted index 486
+
+Keep the inputs of check486 except for order=96 and tail_terms=16.
+Direct rational evaluation still passes at numerator
+12596713674462537990 and fails at 12596713674462537991 and
+12596713674462538000, all on the 10^20 grid. Thus this increase
+in both truncation parameters does not recover the next grid step
+at the fixed radius, factor and dual bound.

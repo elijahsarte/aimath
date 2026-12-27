@@ -2864,7 +2864,9 @@ theorem wordUniqueExtension {T U : Type} {E : T → T → Prop} {D : U → U →
   let target := solves (fun i => r (x i)) (fun i => t (y i))
   have reverse : ∀ k, target k ↔ solves x y (G k) := by
     intro k
-    rw [transport, show F (G k) = k from forth k]
+    have eq : solves x y (G k) ↔ target (F (G k)) := transport (G k)
+    rw [forth] at eq
+    exact eq.symm
   constructor
   · rintro ⟨h,ok,only⟩
     refine ⟨F h,(transport h).mp ok,?_⟩

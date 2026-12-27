@@ -1462,7 +1462,7 @@ theorem continuationIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Na
       intro xs
       have mem : ∀ p, p ∈ xs ++ [(i,t)] ↔ p ∈ (i,t)::xs := by
         intro p
-        simp only [List.mem_append,List.mem_singleton,List.mem_cons,or_comm]
+        simp [or_comm]
       unfold realizable
       constructor
       · rintro ⟨z,hz,b⟩

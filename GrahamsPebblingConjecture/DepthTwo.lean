@@ -3793,5 +3793,32 @@ theorem affineUniformLoss (a b : List Nat) (rate slack : Nat) :
     have t := (prefixLoss_le a b rate).mp le ds
     omega
 
+/-- The extremal penalty can be charged only to nonempty piles. -/
+theorem supportLoss (a b : List Nat) (n slack : Nat) :
+    (∀ ds : List Nat, (ds.filter (fun x => decide (0 < x))).length ≤ n →
+      layerCharge ds 0 a ≤ layerCharge ds 0 b + slack) ↔
+      n * prefixLoss a b ≤ slack := by
+  have drop (ds l : List Nat) : layerCharge (ds.filter (fun x => decide (0 < x))) 0 l =
+      layerCharge ds 0 l := by
+    induction ds with
+    | nil => rfl
+    | cons x xs ih =>
+      by_cases pos : 0 < x
+      · simp [List.filter_cons,pos,layerCharge_cons,ih]
+      · have t := layerFloor_bound x 0 l
+        have z : layerFloor x 0 l = 0 := by omega
+        simp [List.filter_cons,pos,layerCharge_cons,ih,z]
+  constructor
+  · intro h
+    apply (fixedCountLoss a b n slack).mp
+    intro ds len
+    exact h ds (Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_eq len))
+  · intro bound ds len
+    have h := (fixedCountLoss a b _ slack).mpr
+      (Nat.le_trans (Nat.mul_le_mul_right _ len) bound)
+      (ds.filter (fun x => decide (0 < x))) rfl
+    rw [drop,drop] at h
+    exact h
+
 end Branch
 end DepthTwo

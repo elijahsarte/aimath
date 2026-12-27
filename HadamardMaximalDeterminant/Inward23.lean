@@ -107,4 +107,10 @@ theorem heavyForcesSigns {p q r s t : Int} (hp : recordSq ≤ p)
   simp only [RecordStep, Step, recordSq, U, V] at *
   omega
 
+theorem noTwoLarge {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 37 30 p q) (i : Step 37 30 q r)
+    (j : Step 6 7 r s) (k : Step 6 7 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
 end Inward23

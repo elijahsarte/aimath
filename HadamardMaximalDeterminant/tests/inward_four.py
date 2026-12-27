@@ -162,3 +162,32 @@ def sign_bound():
 
 if __name__ == "__main__":
     sign_bound()
+
+
+def two_large():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    for lam, cap in [(60, 995), (61, 970), (62, 950)]:
+        assert 1000*lam*(483-lam)**20 < cap*v*20**20
+    for i in range(4900, 6100):
+        lo, hi = Q(i, 100), Q(i+1, 100)
+        b = (483-lo)/20
+        var = 21*23**2+1472-hi**2-(483-hi)**2/20
+        loss = max(0, var)/(2*b*b+Q(4, 3)*b*(hi-b))
+        assert 1000*lo*b**20 < 985*v*sum(loss**j/factorial(j) for j in range(6))
+
+    def step(p, d, cap=1000):
+        return p+4*(p-((20-d)**2-4)*v*Q(cap, 1000))/(18-d)
+
+    for p in (RECORD**2, u):
+        for d, cap in [(Q(74, 61), 995), (Q(74, 70), 970)]:
+            assert step(p, d, cap) >= step(p, Q(37, 30))
+        for d, cap in [(Q(21, 25), 985), (Q(42, 62), 970), (Q(3, 5), 950)]:
+            assert step(p, d, cap) >= step(p, Q(6, 7))
+    p = RECORD**2
+    for d in [Q(37, 30)]*2+[Q(6, 7)]*2:
+        p = step(p, d)
+    assert p > u
+
+
+if __name__ == "__main__":
+    two_large()

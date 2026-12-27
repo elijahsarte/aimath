@@ -1479,4 +1479,26 @@ theorem intrinsicGapCliques {T : Type} {E : T → T → Prop}
     · exact xd.symm ▸ hd
     exact interior x rx xa xd
 
+theorem intrinsicGapCliquesIff {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    : (∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    ↔ ((∀ x, x ∈ ys ↔ Reach E a x ∧ x ≠ d) ∨
+      (∀ x, x ∈ ys ↔ Reach E a x ∧ x ≠ a)) := by
+  constructor
+  · exact intrinsicGapCliques one sym simple rd ad missing ys clique within
+  intro shape x rx fresh larger
+  have edges := (List.pairwise_cons.mp larger).1
+  rcases shape with left | right
+  · have xd : x = d := Classical.byContradiction fun ne => fresh ((left x).mpr ⟨rx,ne⟩)
+    have ha := (left a).mpr ⟨reachChain rd (reachReverse sym rd),ad⟩
+    subst x
+    exact missing (sym _ _ (edges a ha))
+  · have xa : x = a := Classical.byContradiction fun ne => fresh ((right x).mpr ⟨rx,ne⟩)
+    have hd := (right d).mpr ⟨rd,Ne.symm ad⟩
+    subst x
+    exact missing (edges d hd)
+
 end Inward23

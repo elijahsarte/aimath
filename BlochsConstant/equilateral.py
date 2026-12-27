@@ -36,8 +36,8 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     s = Q(24, 25) if parseval_target is None else parseval_radius
     assert R < s < 1
     # Retain both signed corrections before summing geometric tails.
-    # Combine the four leading residue projections before taking absolute values.
-    stop = terms + (6 if parseval_target is None else 2)
+    # Combine two full rounds of residue projections before taking absolute values.
+    stop = terms + (14 if parseval_target is None else 2)
     residual = [R**(3*j+1)/(3*j+1) for j in range(stop)]
     q = (R/s)**3
     integral = R*q**stop/(3*stop+1)
@@ -88,11 +88,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             def split(a, b, x, y, rate, mass, depth):
                 whole = bound(a, b, x, y, rate, mass)
                 if not depth:
-                    # Compare the geometric estimate with the same
-                    # estimate after extracting the first two terms.
-                    c, d = a*x-b*y, a*y+b*x
-                    rest = bound(c*x-d*y, c*y+d*x, x, y, rate, mass*rate**2)
-                    return min(whole, weight*(abs(a)+abs(c))+rest)
+                    return whole
                 stride = (x*x-y*y, 2*x*y, rate**2)
                 even = split(a, b, *stride, mass, depth-1)
                 odd = split(a*x-b*y, a*y+b*x, *stride, mass*rate, depth-1)

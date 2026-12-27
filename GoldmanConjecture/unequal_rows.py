@@ -497,11 +497,12 @@ def grid_witness(endpoint, unit):
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
                 # Put y = ceil_root/precision >= x^(-degree/h).
                 # For t = (y-1)/(y+1), bound the atanh series by
-                # log(y) <= 2*(t + t^3/3 + t^5/(5*(1-t^2))).
+                # log(y) <= 2*(t + t^3/3 + t^5/5 + t^7/(7*(1-t^2))).
                 diff, total = ceil_root-precision, ceil_root+precision
                 gap_sq = 4*ceil_root*precision  # total^2 - diff^2
-                denom = 15*degree*total**3*gap_sq
-                loss = 2*h*diff*(5*gap_sq*(3*total**2+diff**2)+3*diff**4)
+                denom = 105*degree*total**5*gap_sq
+                prefix = 15*total**4 + 5*total**2*diff**2 + 3*diff**4
+                loss = 2*h*diff*(7*gap_sq*prefix + 15*diff**6)
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
                 # With U=loss/denom >= -log(x), Taylor at zero gives
                 # exp(-U/2) >= 1-U/2+U^2/8-U^3/48. Clip before squaring.

@@ -1851,4 +1851,26 @@ theorem blockHelly (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)))
   · exact h _ (List.mem_append.mpr (.inl xa))
   · exact h _ (List.mem_append.mpr (.inr yb))
 
+theorem extendBlocks (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)))
+    (ne : bs ≠ []) (old : realizable u v m bs.flatten) (p : List (Nat × Nat)) :
+    realizable u v m (p ++ bs.flatten) ↔
+      ∀ b ∈ bs, realizable u v m (p ++ b) := by
+  have h := blockHelly u v m (p::bs) (by simp)
+  change realizable u v m (p ++ bs.flatten) ↔ _ at h
+  rw [h]
+  constructor
+  · exact fun all b hb => all p (by simp) b (List.mem_cons_of_mem _ hb)
+  intro tests a ha b hb
+  rcases List.mem_cons.mp ha with rfl | ta
+  · rcases List.mem_cons.mp hb with rfl | tb
+    · obtain ⟨c,hc⟩ := List.exists_mem_of_ne_nil ne
+      obtain ⟨z,hz,r⟩ := tests c hc
+      exact ⟨z,fun x hx => hz x (List.mem_append.mpr (.inl
+        ((List.mem_append.mp hx).elim id id))),r⟩
+    · exact tests b tb
+  rcases List.mem_cons.mp hb with rfl | tb
+  · obtain ⟨z,hz,r⟩ := tests a ta
+    exact ⟨z,fun x hx => hz x (List.mem_append.mpr (List.mem_append.mp hx).symm),r⟩
+  exact (blockHelly u v m bs ne).mp old a ta b tb
+
 end ExteriorHall

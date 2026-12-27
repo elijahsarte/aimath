@@ -1393,12 +1393,13 @@ theorem chainShortcut (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
     (Nat.le_of_eq (len 0).symm) (Nat.le_of_eq ((len 0).trans (len n).symm)) start finish
   omega
 
-theorem chainIsometry (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
+theorem chainSlack (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
     (start : walkDistance xs (z 0) ≤ time 0)
-    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys) :
-    ∀ i j, i ≤ j → j ≤ n → walkDistance (z i) (z j) + time i = time j := by
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ i j, i ≤ j → j ≤ n → walkDistance (z i) (z j) + time i ≤ time j ∧
+      time j ≤ walkDistance (z i) (z j) + time i + slack := by
   have upper : ∀ j, j ≤ n → ∀ i, i ≤ j →
       walkDistance (z i) (z j) + time i ≤ time j := by
     have zero : ∀ v : List Nat, walkDistance v v = 0 := by
@@ -1426,7 +1427,18 @@ theorem chainIsometry (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
   have c := upper n (Nat.le_refl n) j jn
   have p := walkTriangle (z 0) (z i) (z n) (Nat.le_of_eq ((len 0).trans (len i).symm))
   have q := walkTriangle (z i) (z j) (z n) (Nat.le_of_eq ((len i).trans (len j).symm))
-  have t := chainShortcut xs ys n z time len step start finish
+  have r := walkTriangle xs (z 0) ys (Nat.le_of_eq (len 0).symm)
+  have t := walkTriangle (z 0) (z n) ys (Nat.le_of_eq ((len 0).trans (len n).symm))
+  omega
+
+theorem chainIsometry (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys) :
+    ∀ i j, i ≤ j → j ≤ n → walkDistance (z i) (z j) + time i = time j := by
+  intro i j ij jn
+  have h := chainSlack xs ys n 0 z time len step start finish i j ij jn
   omega
 
 theorem chainClock (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)

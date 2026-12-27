@@ -37,4 +37,15 @@ theorem lateRow {d t i j z : Nat} (large : 2*t ≤ d) (order : j ≤ t)
   rw [Nat.mul_sub_left_distrib j z 4] at extra
   omega
 
+theorem earlyRow {d i j z : Nat} (large : 2*j ≤ d)
+    (early : 2 ≤ i) (lt : i < j) (budget : i*z ≤ d) :
+    z+i+j ≤ d+2 := by
+  by_cases small : z ≤ 2
+  · omega
+  have extra : (i-2)*2 ≤ (i-2)*z :=
+    Nat.mul_le_mul_left _ (by omega)
+  have base := Nat.mul_le_mul_right z early
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  omega
+
 end ExteriorHall

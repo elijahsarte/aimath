@@ -2526,3 +2526,14 @@ rounded square to the squared sum of the suffix norm bounds.
 Keep the smaller of this and the unsplit class bound before
 combining classes. The resulting numerator on the 10^18 grid is
 470632002605269264, an increase of 58829.
+
+### Four signed terms per class
+
+Keep the four offsets j+8l for 0 ≤ l < 4 in each class. At each
+offset sum the signed contributions before squaring. Sum these four
+squares and round upward once on the 2^−384 grid. The remaining
+row starts at z w^(32+j) with stride w^8, and the squared integral
+bound becomes I² q^(2(32+j))/(1−q^16). The isolated coordinates
+are orthogonal to the suffix. With the same N=342 and prices,
+the resulting certificate is 470632002605354220/10^18, a gain
+of 84956 grid steps.

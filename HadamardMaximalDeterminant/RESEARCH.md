@@ -3621,3 +3621,25 @@ at 21/25. All four cases exceed U (heavyForcesSigns in Lean).
 Thus in a four-exception profile a pair of squared norm 45
 forces every disjoint exceptional half-sum to consist of signs.
 Only the first two pairs need be disjoint.
+
+### No two disjoint large pairs in the four-exception case
+
+For h>=.985V the sign-vector Rayleigh bound improves to 49.
+The squared off-diagonal sum under the contrary assumption is
+at least 42(49-23)+380=1472. Use the same nonnegative variance
+bound on intervals of width .01 from 49 to 61. The fifth-order
+log-loss certificate in two_large verifies all 1200 intervals.
+This gives delta=6/7, also valid for nonsign odd vectors since
+58/61>6/7. For h/V in [.97,.985), [.95,.97), and below .95
+use respectively 21/25, 42/62 and 3/5 with the upper endpoint
+as minor cap. The middle bound uses f(62)<.95V.
+
+For squared norm at least 37 use delta=74/60 at h>=.995V by
+f(60)<.995V. Below that use 74/61 down to .97V and 74/70
+thereafter. For each of the two rules, every lower-minor case
+dominates the first case by affine comparison at recordSq and U.
+Two steps at 37/30 followed by two at 6/7 exceed U by noTwoLarge.
+Thus any two exceptional pairs of squared norm at least 37 meet.
+In particular the graph of these pairs lies in a star or triangle:
+given edges ab,ac, any edge avoiding a has to be bc, after which
+every edge must lie in the triangle.

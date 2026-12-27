@@ -37,16 +37,18 @@ def cutoffs(xs, scale, p):
     return stops
 
 
-def admissible(xs, scale, p):
+def first_violation(xs, scale, p):
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
     e, _ = symmetric(xs, p)
-    if any(e[r+1] > scale**(r+1)*bound(p, p-r, p+1) for r in range(p)):
-        return False
+    for r in range(p):
+        rhs = scale**(r+1)*bound(p, p-r, p+1)
+        if e[r+1] > rhs:
+            return p-r, p+1, e[r+1], rhs
     stops = cutoffs(xs, scale, p)
     active = [r for r in range(1, p) if stops[r] > 1]
     if not active:
-        return True
+        return None
     # A cell (a,r) needs the preceding column only through a+1.
     ends = stops.copy()
     for r in reversed(active):
@@ -56,9 +58,14 @@ def admissible(xs, scale, p):
     for r in active:
         column = [0]+[e[r]*h[a]-column[a+1] for a in range(1, ends[r]+1)]
         for a in range(2, stops[r]+1):
-            if column[a] > scale**(a+r)*bound(p, p-r, p+a):
-                return False
-    return True
+            rhs = scale**(a+r)*bound(p, p-r, p+a)
+            if column[a] > rhs:
+                return p-r, p+a, column[a], rhs
+    return None
+
+
+def admissible(xs, scale, p):
+    return first_violation(xs, scale, p) is None
 
 
 def check(xs, scale, p):
@@ -94,7 +101,13 @@ def check(xs, scale, p):
                 assert (sum(xs)+(a-1)*(scale-drift))*bound(p, k, n) <= (
                     a*scale*bound(p, k, n+1))
             previous = row
-    assert (first and finite) == valid == admissible(xs, scale, p)
+    witness = first_violation(xs, scale, p)
+    assert (first and finite) == valid == (witness is None)
+    if witness is not None:
+        k, n, lhs, rhs = witness
+        r = p-k
+        assert lhs == sum((-1)**(r-j)*e[j]*h[n-k-j] for j in range(r+1))
+        assert lhs > rhs == scale**(n-k)*bound(p, k, n)
 
 
 if __name__ == "__main__":

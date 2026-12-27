@@ -3244,5 +3244,41 @@ theorem layerCharge_refine (ds : List Nat) (base d e : Nat) (a b : List Nat) :
   rw [band ds (base+a.sum+d), Nat.mul_add,Nat.add_mul]
   omega
 
+def layerFloor (n base : Nat) : List Nat → Nat
+  | [] => 0
+  | d :: rest => (if base+d ≤ n then d else 0) + layerFloor n (base+d) rest
+
+theorem layerCharge_cons (n : Nat) (ds : List Nat) (base : Nat) (steps : List Nat) :
+    layerCharge (n :: ds) base steps =
+      layerFloor n base steps + layerCharge ds base steps := by
+  induction steps generalizing base with
+  | nil => simp [layerCharge,layerFloor]
+  | cons d rest ih =>
+    by_cases hi : base+d ≤ n <;>
+      simp [layerCharge,layerFloor,hi,ih,Nat.mul_succ] <;> omega
+
+theorem layerFloor_bound (n base : Nat) (steps : List Nat) :
+    layerFloor n base steps ≤ n-base := by
+  induction steps generalizing base with
+  | nil => simp [layerFloor]
+  | cons d rest ih =>
+    have h := ih (base+d)
+    rw [layerFloor]
+    split <;> omega
+
+theorem layerCharge_sharp (ds : List Nat) (base : Nat) (steps : List Nat) :
+    layerCharge ds base steps = (ds.map (fun n => n-base)).sum ↔
+      ∀ n ∈ ds, layerFloor n base steps = n-base := by
+  induction ds with
+  | nil =>
+    have h := layerCharge_bound [] base steps
+    simp at h
+    simp [h]
+  | cons n ns ih =>
+    rw [layerCharge_cons,List.map_cons,List.sum_cons,List.forall_mem_cons,← ih]
+    have h := layerFloor_bound n base steps
+    have k := layerCharge_bound ns base steps
+    omega
+
 end Branch
 end DepthTwo

@@ -722,17 +722,19 @@ def grid_witness(endpoint, unit):
             correction_term = (degree_index-1)**2*gap2
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
-            # E[L_n²]=1/(2n+1). Replacing s-X by s-1 in the
-            # remainder gives an upper bound on atanh(z). Compare
-            # tanh(t) <= t at that upper endpoint with the depth-two
-            # lower convergent 3t/(3+t²) at the lower endpoint.
-            # If their integer updates agree, the root floor is exact.
+            # L_n² is even with mean 1/(2n+1). Pairing X and -X
+            # replaces 1/(s-X) by s/(s²-X²) <= s/(s²-1).
+            # At this upper endpoint t of atanh(z)/d use the odd
+            # upper convergent t(15+t²)/(15+6t²) for tanh(t).
+            # At the lower endpoint retain the depth-two lower bound.
             if degree_index == 4:
-                rem_num = (24*gap**4)**2*gap
-                rem_den = 9*(total-gap)*v
+                rem_num = (24*gap**4)**2*gap*total
+                rem_den = 9*(total-gap)*(total+gap)*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
-                lower_cell = candidate*(bottom-top)//(bottom+top)
+                a3 = top*(15*bottom**2 + top**2)
+                b3 = bottom*(15*bottom**2 + 6*top**2)
+                lower_cell = candidate*(b3-a3)//(b3+a3)
                 scaled = root_degree*v
                 a2 = 3*u*scaled
                 b2 = 3*scaled*scaled + u*u

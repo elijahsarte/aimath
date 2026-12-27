@@ -3193,3 +3193,23 @@ As b <= d, increasing a by one gains at least g in bg and
 loses only c/(d(d+1)) < g in the correction. Thus the very
 first successful exact ratio test suffices. The script also
 checks propagation directly against successive Goodman bounds.
+
+### Streaming the hook columns
+
+For fixed a the ratio D(p,k,n+1)/D(p,k,n) increases as r=p-k
+increases. Indeed (n^2-k^2)/((n+1)^2-k^2) decreases with k.
+The required growth bound is independent of r. Thus the stopping
+indices for r=1,...,p-1 are nonincreasing. After the first row
+passes we can stop computing columns as soon as one of these
+indices equals one.
+
+Write T(a,r) for the hook multiplier. Splitting off the final
+term in the alternating convolution gives
+
+    T(a,0)=h_a,   T(a,r)=e_r h_a - T(a+1,r-1).
+
+With A the largest stopping index, h through degree A+p-1 suffices.
+The admissible routine keeps just the current column and the two
+symmetric arrays, using O(A+p) integer storage apart from the
+input. The test harness compares its decisions with the independent
+suffix expansion and direct convolution.

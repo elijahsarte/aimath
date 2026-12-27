@@ -2635,4 +2635,33 @@ theorem monotonePathToOptimum (u v : Nat → Nat) (m : Nat) (qs : List (Nat × N
   have cap := optimal e f mid
   refine ⟨e,f,mid,?_,cap,?_,path⟩ <;> dsimp at avg <;> unfold score at * <;> omega
 
+theorem uniqueOptimumGain (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    let below := fun (b a d c : List (Nat × Nat) → Bool) =>
+      (∀ x, b x = true → d x = true) ∧ (∀ x, c x = true → a x = true)
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      (∀ e f, feasible e f → score e f = score d c → below e f d c ∧ below d c e f) →
+      ¬ below b a d c → ¬ below d c b a →
+      score b a + 2 ≤ score d c := by
+  intro feasible w wt score below b a d c first second optimal unique left right
+  obtain ⟨e,f,mid,avg,path⟩ := twoStepRepair u v m qs seed bs arrivals old incoming
+    w wt b a d c first second
+  have cap := optimal e f mid
+  have strict : score e f ≠ score d c := by
+    intro eq
+    have both := unique e f mid eq
+    unfold below at *
+    dsimp at path
+    grind
+  dsimp at avg
+  unfold score at *
+  omega
+
 end ExteriorHall

@@ -2307,5 +2307,43 @@ theorem parityChangeBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List 
   have vy := Option.some.inj (hv.symm.trans hy)
   exact ne (by rw [ux,vy,ex,ey])
 
+theorem orderedParityBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length →
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length →
+        ∃ k l u v, p.1 ≤ k ∧ k ≤ l ∧ l ≤ p.2 ∧
+          (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+          (u + time k) % 2 ≠ (v + time l) % 2) →
+      intervals.length ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty changes
+  apply Nat.le_of_not_gt
+  intro many
+  obtain ⟨p,hp,i,hi,clock⟩ := exactCoordinateOfManyIntervals xs ys n slack z time len step
+    start finish intervals lo hl bounds sorted nonempty many
+  obtain ⟨k,l,u,v,pk,kl,lp,hu,hv,ne⟩ := changes p hp i hi
+  obtain ⟨x,y,hx,hy,lower⟩ := clock k l pk kl lp
+  have ux := Option.some.inj (hu.symm.trans hx)
+  have vy := Option.some.inj (hv.symm.trans hy)
+  have last := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have upper := (chain k l kl (by omega)).1
+  have coord : ∀ (a b : List Nat) (i x y : Nat), a[i]? = some x → b[i]? = some y →
+      max (x-y) (y-x) ≤ walkDistance a b := by
+    intro a b i
+    induction i generalizing a b with
+    | zero =>
+      cases a <;> cases b <;> simp [walkDistance] <;> grind
+    | succ i ih =>
+      cases a <;> cases b <;> simp [walkDistance]
+      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (by omega)
+  have dist := coord _ _ i _ _ hu hv
+  omega
+
 end Branch
 end DepthTwo

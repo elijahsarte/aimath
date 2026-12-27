@@ -2259,4 +2259,32 @@ theorem classifyIdempotentImages {T U : Type} {E : T → T → Prop} {D : U → 
     have fixed := idem b
     grind
 
+theorem endomorphismCollision {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
+        (∃ x y, x ≠ y ∧ g x = g y) →
+        g b = g c ∧ (∀ x y, D x y ↔ g x ≠ g y) ∧
+        (∀ x y, g x ≠ g y → D (g x) (g y)) := by
+  intro b c bc gap g edge collision
+  obtain ⟨x,y,xy,same⟩ := collision
+  have miss : ¬ D x y := fun h => loopless (g y) (same ▸ edge x y h)
+  have pair := imageMissingPair one sym loopless rev a f hom onto b c x y bc xy gap miss
+  have eq : g b = g c := by grind
+  have adj : ∀ u v, D u v ↔ g u ≠ g v := by
+    intro u v
+    constructor
+    · intro h e
+      exact loopless (g v) (e ▸ edge u v h)
+    · intro ne
+      apply Classical.byContradiction
+      intro missing
+      have uv : u ≠ v := fun e => ne (congrArg g e)
+      have only := imageMissingPair one sym loopless rev a f hom onto b c u v bc uv gap missing
+      grind
+  exact ⟨eq,adj,fun u v h => edge u v ((adj u v).mpr h)⟩
+
 end Inward23

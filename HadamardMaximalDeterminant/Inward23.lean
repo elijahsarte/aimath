@@ -3414,4 +3414,26 @@ theorem extensionMixingCriterion {U I : Type} {D : U → U → Prop}
     unfold pick
     split <;> split <;> assumption
 
+/-- Pairwise compatibility suffices for arbitrary indexed choices,
+    including directed relations with loops. -/
+theorem familyMixingCriterion {U I J : Type} {D : U → U → Prop}
+    (x y : I → U) (h : J → U → U)
+    (edges : ∀ j u v, D u v → D (h j u) (h j v))
+    (fits : ∀ j i, h j (x i) = y i) :
+    (∀ choice : U → J, (∀ u v, D u v → D (h (choice u) u) (h (choice v) v)) ∧
+      ∀ i, h (choice (x i)) (x i) = y i) ↔
+    ∀ j k u v, u ≠ v → D u v → D (h j u) (h k v) := by
+  constructor
+  · classical
+    intro all j k u v ne edge
+    have p := (all (fun w => if w = u then j else k)).1 u v edge
+    simpa [Ne.symm ne] using p
+  · intro cross choice
+    refine ⟨?_,fun i => fits _ i⟩
+    intro u v edge
+    by_cases eq : u = v
+    · subst v
+      exact edges _ _ _ edge
+    exact cross _ _ _ _ eq edge
+
 end Inward23

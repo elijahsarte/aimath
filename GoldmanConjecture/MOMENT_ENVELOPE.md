@@ -3156,3 +3156,16 @@ This terminates by a=ceil((2p-1)(4p-1)/2), independently of d.
 From that point S+a-1<=a(n+p)/(a+1), proving propagation.
 unequal_rows.py compares this test against direct convolution
 and checks the growth inequalities using integer scaling.
+
+### Interior radii
+
+Set M=max x_i (zero for the empty list). The occurrence count
+uses only sum v_i y_i <= (a-1)M. Therefore the stopping test becomes
+
+    (a+1)(2p-S+(a-1)(1-M)) >= 2p-1.
+
+The left side is increasing after the first tests pass. For M<1
+the stopping index is at most ceil(sqrt(1+(2p-1)/(1-M))) even
+without using the positive lower bound for the gap. For example,
+p=10 and 39 half radii give S=19.5 and stopping index 6 instead
+of 37 (independently of whether the initial tests pass).

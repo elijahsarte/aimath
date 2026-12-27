@@ -2431,3 +2431,22 @@ these parameters. For fixed parameters the polynomial endpoint
 calculations can share the two tables of radial powers through degree
 2N, since each recurrence step raises total degree by at most one
 and taking squared moduli at most doubles the degree.
+
+### A second Parseval tail estimate
+
+Let N be the first omitted index. After division by s^(3N), let z
+be the first omitted complex sample before multiplying by its price,
+and w the complex ratio after division by s³. Since |w| < 1,
+
+    sum_{k≥0} Re(z w^k)²
+      = (|z|²/(1−|w|²) + Re(z²/(1−w²)))/2.
+
+This follows by expanding twice the square of the real part and
+summing both geometric series. Multiply each square by the square
+of its price. For the integral term use I²/(1−q²), where
+q=(R/s)³ and I=R q^N/(3N+1), by freezing the denominator at N.
+Round each resulting norm upward to a multiple of 2^−192 and sum.
+The triangle inequality in ℓ² bounds the tail norm by this sum.
+Squaring gives an independent upper bound, so the checker takes
+the minimum with the grouped geometric estimate. The two bounds
+retain different information about phase and decay rate.

@@ -3384,4 +3384,34 @@ theorem coverExtensionCube {U I : Type} {D : U → U → Prop}
       · simp [pick,eq]
       · simp [pick,same u eq]
 
+theorem extensionMixingCriterion {U I : Type} {D : U → U → Prop}
+    (x y : I → U)
+    (h g : U → U)
+    (he : ∀ u v, D u v → D (h u) (h v)) (hf : ∀ i, h (x i) = y i)
+    (ge : ∀ u v, D u v → D (g u) (g v)) (gf : ∀ i, g (x i) = y i) :
+    let pick := fun (b : U → Bool) u => if b u then h u else g u
+    (∀ b, (∀ u v, D u v → D (pick b u) (pick b v)) ∧ ∀ i, pick b (x i) = y i) ↔
+      ∀ u v, u ≠ v → D u v → D (h u) (g v) ∧ D (g u) (h v) := by
+  intro pick
+  constructor
+  · classical
+    intro all u v ne edge
+    have p := (all (fun w => decide (w = u))).1 u v edge
+    have q := (all (fun w => decide (w = v))).1 u v edge
+    exact ⟨by simpa [pick,Ne.symm ne] using p,by simpa [pick,ne] using q⟩
+  · intro cross b
+    refine ⟨?_,fun i => by simp [pick,hf,gf]⟩
+    intro u v edge
+    by_cases eq : u = v
+    · subst v
+      unfold pick
+      split
+      · exact he _ _ edge
+      · exact ge _ _ edge
+    obtain ⟨p,q⟩ := cross u v eq edge
+    have a := he _ _ edge
+    have c := ge _ _ edge
+    unfold pick
+    split <;> split <;> assumption
+
 end Inward23

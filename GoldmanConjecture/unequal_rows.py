@@ -714,13 +714,16 @@ def grid_witness(endpoint, unit):
         # for t=x² with measure x^6 dx. Subtracting N(y)/D(y)
         # leaves y^8/D(y)^2 times the integral of
         # x^6 P(x²)^2/(1-yx²), hence a nonnegative remainder.
-        # Apply monotonicity of tanh, then bound it below by
-        # t(10395+1260t²+21t⁴)/(10395+4725t²+210t⁴+t⁶).
-        # In denominator*sinh(t) - numerator*cosh(t), the coefficient
-        # of t^(2k+1) times (2k+1)! equals the product of 2k-2j
-        # for j=0,...,5 by expansion. It vanishes for k<6 and is
-        # positive thereafter. Cross multiplication against the old
-        # degree-four bound gives exactly 11t^9 in the difference.
+        # For t=u/v use the even convergents P_n/Q_n of tanh.
+        # Both polynomials satisfy A_n=(2n-1)A_(n-1)+t²A_(n-2)
+        # starting with (P_0,Q_0)=(0,1), (P_1,Q_1)=(t,1).
+        # For Q_n sinh - P_n cosh the coefficient of t^(2k+1)
+        # times (2k+1)! is (-1)^n times product(2k-2j, 0<=j<n).
+        # Indeed the shifted term multiplies the n-2 product at k-1
+        # by (2k+1)2k, leaving the factor 2k+1-(2n-1).
+        # Thus every even depth gives a lower bound. Consecutive
+        # determinants P_n Q_(n-1)-P_(n-1) Q_n are (-1)^(n-1)t^(2n-1),
+        # so the even bounds increase strictly for positive t.
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
@@ -757,9 +760,13 @@ def grid_witness(endpoint, unit):
         tail = 23*N*t2*D*mean_scale + 1329759535104*mean_num*g2**8
         u = scale*u*t2 + 15*gap*g2**3*tail
         v *= scale*t2
-        u2, v2 = u*u, v*v
-        num = u*v*((10395*v2+1260*u2)*v2+21*u2*u2)
-        den = ((10395*v2+4725*u2)*v2+210*u2*u2)*v2+u2**3
+        # Store v^n times each polynomial to avoid rational arithmetic.
+        prev_num, prev_den, num, den = 0, 1, u, v
+        u2 = u*u
+        for depth in range(2, 11):
+            factor = (2*depth-1)*v
+            prev_num, num = num, factor*num + u2*prev_num
+            prev_den, den = den, factor*den + u2*prev_den
         if num*denominator > numerator*den:
             numerator, denominator = num, den
         candidate = candidate*(denominator-numerator)//(denominator+numerator)

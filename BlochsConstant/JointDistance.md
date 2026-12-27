@@ -2601,3 +2601,17 @@ passes and 1259671367446068 and 1259671367446069 fail. The
 passing test extends the interval from zero by 7/10^16 over the
 previous displayed passing endpoint. The two failures concern
 only these fixed parameters and this sufficient inequality.
+
+### Moving the omitted index to 390
+
+Use dual(388) with the same 44 refitted rows, Parseval radius
+98856333/10^8, scales (10^8, 10^10, 10^14), certificate grid
+10^18 and target 470632002605378321/10^18. The resulting grid
+numerator is 470632002605382372, an increase of 4051. This keeps
+the eight signed terms per residue class and starts each remaining
+suffix at 454+j.
+
+With this new L and the preceding u, s, F, order and tail length,
+joint_check passes at 125967136744624/10^15 and fails at
+125967136744625/10^15. The passing endpoint extends the previous
+one by 173/10^16. The failure concerns this fixed certificate only.

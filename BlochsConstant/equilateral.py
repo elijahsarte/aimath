@@ -438,12 +438,23 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         d = j+1+3*tail_terms
         odds = ratio/(1-ratio)
         row = [Q(1, (d+3*k)**2) for k in range(5)]
+        moments = [row[0]]
         best = partial = row[0]
         for degree in range(1, 5):
             row = [b-a for a, b in zip(row, row[1:])]
-            partial += odds**degree * row[0]
+            moments.append((-odds)**degree * row[0])
+            partial += (-1)**degree * moments[-1]
             if degree % 2 == 0:
                 best = min(best, partial)
+        # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
+        # from 1. Completing the square gives y*(2p-(1+y)*p²)
+        # for any p. Optimize over p = a+b*y by a 2x2 Gram solve.
+        m0, m1, m2, m3, m4 = moments
+        aa, ab, bb = m1+m2, m2+m3, m3+m4
+        det = aa*bb-ab*ab
+        if det > 0:
+            gain = (bb*m1*m1-2*ab*m1*m2+aa*m2*m2)/det
+            best = min(best, m0-gain)
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

@@ -2890,12 +2890,17 @@ theorem TravelChain.threeCaps {time : Nat → Nat} {value : Nat → Option Nat}
     obtain ⟨ht,T⟩ := (hc (loss-x-y)).mp (by unfold y x; omega)
     exact ⟨x,y,loss-x-y,by unfold y x; omega,hx,hy,ht,X,Y,T⟩
 
+inductive LossAssignment (cap : Nat) : List ((Nat → Prop) × Nat) → List Nat → Prop where
+  | nil : LossAssignment cap [] []
+  | cons {p : (Nat → Prop) × Nat} {x ps xs} (ok : p.1 x ∧ x ≤ cap)
+      (rest : LossAssignment cap ps xs) : LossAssignment cap (p::ps) (x::xs)
+
 /-- Exact capped loss criterion for an arbitrary list of pieces.
     Each predicate describes the admissible losses on its own piece. -/
 theorem cappedAllocation (pieces : List ((Nat → Prop) × Nat)) (cap loss : Nat)
     (spectrum : ∀ p ∈ pieces, ∀ x, p.1 x ↔ x ≤ p.2) :
     (∃ xs : List Nat, xs.sum = loss ∧
-      List.Forall₂ (fun p x => p.1 x ∧ x ≤ cap) pieces xs) ↔
+      LossAssignment cap pieces xs) ↔
     loss ≤ (pieces.map (fun p => min cap p.2)).sum := by
   induction pieces generalizing loss with
   | nil =>
@@ -2904,7 +2909,7 @@ theorem cappedAllocation (pieces : List ((Nat → Prop) × Nat)) (cap loss : Nat
       cases h
       exact Nat.le_of_eq eq.symm
     · intro h
-      exact ⟨[],by simpa using (Nat.eq_zero_of_le_zero h).symm,.nil⟩
+      exact ⟨[],(Nat.eq_zero_of_le_zero h).symm,.nil⟩
   | cons p ps ih =>
     have tail := fun n => ih n (fun q mem => spectrum q (List.mem_cons_of_mem _ mem))
     have head := spectrum p (by simp)
@@ -2914,7 +2919,7 @@ theorem cappedAllocation (pieces : List ((Nat → Prop) × Nat)) (cap loss : Nat
       cases h with
       | cons hx rest =>
         rw [← eq, List.sum_cons]
-        exact Nat.add_le_add (Nat.le_min hx.2 ((head _).mp hx.1))
+        exact Nat.add_le_add (Nat.le_min.mpr ⟨hx.2,(head _).mp hx.1⟩)
           ((tail _).mp ⟨_,rfl,rest⟩)
     · intro h
       let x := min loss (min cap p.2)

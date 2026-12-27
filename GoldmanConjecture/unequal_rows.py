@@ -446,11 +446,14 @@ def grid_witness(endpoint, unit):
         assert b*lo**degree <= rhs < lhs
         return lo, lo+1, (k, n, lhs, rhs)
 
-    # Bernoulli bounds the scaled root above by unit*(1-(b-a)/(b*d)).
-    # Apply Bernoulli to the reciprocal for the lower bound
-    # unit*a*d/(b-a+a*d). Test two cells when the floors differ by one.
+    # For x=(a/b)^(1/d), (1-x^d)/(1+x^d) <= d*(1-x)/(1+x)
+    # by iterating (1-uv)/(1+uv) = (s+t)/(1+st), where
+    # s=(1-u)/(1+u), t=(1-v)/(1+v). Solve for an upper bound on x.
+    # Bernoulli applied to 1/x supplies the lower bound.
     if 0 < a < b:
-        upper = unit - ((b-a)*unit+b*degree-1)//(b*degree)
+        total = degree*(a+b)
+        gap = b-a
+        upper = unit*(total-gap)//(total+gap)
         lower = unit*a*degree//(b-a+a*degree)
         if upper == lower:
             return bracket(lower)

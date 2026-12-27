@@ -964,4 +964,16 @@ theorem binaryCenter {T : Type} {E : T → T → Prop}
   · exact ⟨a,.inl rfl,fun x y rx => star b a (sym _ _ ab) r x y
       (reachChain (.step .start (sym _ _ ab)) rx)⟩
 
+/-- Any two edges of a triangle-free profile component intersect. -/
+theorem binaryMatching {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b x y : T} (ab : E a b) (rx : Reach E a x) (xy : E x y) :
+    x = a ∨ x = b ∨ y = a ∨ y = b := by
+  obtain ⟨c,h,star⟩ := binaryCenter one sym simple free ab
+  have hit := star x y rx xy
+  rcases h with rfl | rfl
+  · exact hit.elim Or.inl (fun e => .inr (.inr (.inl e)))
+  · exact hit.elim (fun e => .inr (.inl e)) (fun e => .inr (.inr (.inr e)))
+
 end Inward23

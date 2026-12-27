@@ -1364,4 +1364,30 @@ theorem cutValues (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
   rw [spliceCut u v m i t ps qs left right,l,r]
   omega
 
+/-- A cut is feasible and forced exactly when the two windows
+intersect in a singleton. No joint feasibility assumption is needed. -/
+theorem uniqueCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    (∀ s, realizable u v m ((i,s)::(ps ++ qs)) ↔ s = t) ↔
+      max (w ps).1 (w qs).1 = t ∧ min (w ps).2 (w qs).2 = t := by
+  intro w
+  let l := max (w ps).1 (w qs).1
+  let r := min (w ps).2 (w qs).2
+  have test : ∀ s, realizable u v m ((i,s)::(ps ++ qs)) ↔ l ≤ s ∧ s ≤ r :=
+    fun s => cutValues u v m i s ps qs left right inc rise sorted inside hi hp hq
+  change _ ↔ l = t ∧ r = t
+  simp only [test]
+  constructor
+  · intro h
+    have ok := (h t).mpr rfl
+    exact ⟨(h l).mp (by omega),(h r).mp (by omega)⟩
+  · intro h s
+    omega
+
 end ExteriorHall

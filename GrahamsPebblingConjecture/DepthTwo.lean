@@ -1090,5 +1090,17 @@ theorem routeSplit (hi lo xs ys ks ls : List Nat)
     exact ⟨zs,z,e,(routeExact _ _ _ _ _ x z e).mp a,
       (routeExact _ _ _ _ _ z y (e.symm.trans len)).mp b⟩
 
+/-- On a tight route every intermediate schedule exhausts both budgets. -/
+theorem tightRoute (hi lo xs ys zs ks ls : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) (z : Schedule hi lo zs)
+    (e : xs.length = zs.length) (f : zs.length = ys.length)
+    (tight : walkDistance xs ys = ks.sum + ls.sum)
+    (a : budgetRoute hi lo zs ks xs) (b : budgetRoute hi lo ys ls zs) :
+    walkDistance xs zs = ks.sum ∧ walkDistance zs ys = ls.sum := by
+  have l := (routeExact hi lo xs zs ks x z e).mp a
+  have r := (routeExact hi lo zs ys ls z y f).mp b
+  have h := walkTriangle xs zs ys (Nat.le_of_eq e)
+  omega
+
 end Branch
 end DepthTwo

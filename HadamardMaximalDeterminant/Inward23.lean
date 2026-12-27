@@ -135,4 +135,10 @@ theorem leafLink {link rest : Int} (ordinary : link = -1 ∨ link = 3)
 theorem largeStarSize {leaves rest : Nat} (odd : 21 ≤ leaves + rest)
     (small : 9*leaves + rest ≤ 37) : leaves ≤ 2 := by omega
 
+theorem noLargeTwoMedium {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 296 227 p q) (i : Step 116 115 q r)
+    (j : Step 116 115 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
 end Inward23

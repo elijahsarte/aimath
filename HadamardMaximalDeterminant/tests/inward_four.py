@@ -219,3 +219,32 @@ def exclude_heavy():
 
 if __name__ == "__main__":
     exclude_heavy()
+
+
+def weighted_trace():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+
+    def gain(p, delta, cap):
+        return (p-((20-delta)**2-4)*cap*v)/(18-delta)
+
+    for k, a, b, c, top, middle in [
+            (1, 64, 47, 117, Q(115, 2), 59),
+            (2, 61, 46, 93, Q(227, 4), Q(581, 10))]:
+        n = 21+8*k
+        x, y, z = Q(a, 1000), Q(b, 1000), Q(c, 100000)
+        det = x**k*y**(21-k)*(1-z*(9*k/x+(21-k)/y))
+        assert det > 0
+        for cap, limit in [(Q(995, 1000), top), (Q(95, 100), middle)]:
+            trace = 23*(k*x+(21-k)*y)-z*n*limit
+            assert 0 < trace and trace**21 < 21**21*det*cap*v
+        for p in (RECORD**2, u):
+            for cap, limit in [(Q(995, 1000), middle), (Q(95, 100), 70)]:
+                assert gain(p, Q(2*n)/limit, cap) >= gain(p, 2*n/top, 1)
+    p = RECORD**2
+    for d in [Q(296, 227), Q(116, 115), Q(116, 115), Q(210, 241)]:
+        p += 4*gain(p, d, 1)
+    assert p > u
+
+
+if __name__ == "__main__":
+    weighted_trace()

@@ -383,8 +383,11 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         mid = (inner+radius)*Q(1, 2)
         # Integrate the two curvature bounds separately. At the
         # midpoint, the Green kernel has equal mass on both halves.
-        left = max(0, curvature_upper(inner, mid))
-        right = max(0, curvature_upper(mid, radius))
+        # A negative bound on -F'' certifies strict convexity.
+        # Retain its sign in the midpoint Green integral. Each
+        # convex segment still takes its maximum at an endpoint.
+        left = curvature_upper(inner, mid)
+        right = curvature_upper(mid, radius)
         a, b = endpoint(inside), endpoint(outside)
         half_bend = Q(1, 8)*(radius-inner)**2
         center = (a+b)/2 + (left+right)*half_bend/2
@@ -406,8 +409,8 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 return segment(x, y, bend*curvature)
             middle = (lo+hi)*Q(1, 2)
             bend /= 4
-            first = max(0, curvature_upper(lo, middle))
-            last = max(0, curvature_upper(middle, hi))
+            first = curvature_upper(lo, middle)
+            last = curvature_upper(middle, hi)
             z = min(endpoint(radial_powers(middle)), (x+y)/2 + (first+last)*bend/2)
             # Once the larger child bound is known, the other branch
             # needs no subdivision if its parabola is already below it.

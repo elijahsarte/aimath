@@ -3239,3 +3239,12 @@ For p=3 and six radii .84 the input passes, with A_1=A_2=2.
 Stopping the complete symmetric array at A_1+1=3 would omit
 h_4 from T(2,2). The dense-radius tests include this case and
 equal-sum alternating perturbations through p=10.
+
+### Exact rejection witnesses
+
+first_violation returns (k,n,L,D) on failure in traversal order.
+It checks the entire initial row first. L and D are the hook and
+Goodman bound multiplied by scale^(n-k), so L>D certifies the
+failed inequality with integers. The harness recomputes L directly
+by alternating convolution at every returned index. A successful
+test returns None by the propagation argument above.

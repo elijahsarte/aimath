@@ -2298,3 +2298,43 @@ largest two sum to at most one. For the prefix only four indices
 of room are needed by longPrefix. suffix_edges constructs the
 entire suffix coloring given the previously forbidden palettes,
 including the within-half edges. Its tests cover all five sizes.
+
+### A linear range of deficits
+
+Let k>=4, t>=5k+13 and d=2t-k. Assume as before that the tight
+odd set has a d-coloring and the graph obeys the degree and
+odd-set bounds. The coloring extends over all t outside vertices.
+
+Sort cut degrees as before. Reserve m=2k+6 vertices at the end,
+put b=k+3 and h=t-m. The first two cut degrees of this suffix
+sum to at most five: (h+2) times that sum is at most 2d and
+6(h+2)>2d. After the prefix, color within the two halves greedily.
+At most 5+2h+2(b-2)<d colors are blocked. Every remaining edge
+retains at least d-5-2h-2(b-1)=b colors, as required.
+
+In the ordered prefix consider ij with i>=2. If 2j<d the previous
+ordered bounds suffice. Otherwise put z=c_i+c_j. For i>=3
+and 2i>j, jz<=2d gives z<=4. For i>=3 and 2i<=j, iz<=d
+and linearPrefix gives i+z+k<=t+2. Either way z+i+j<=d+2.
+For i=2 the same inequality holds when z<=t-k. Otherwise
+2c_2+(j-2)c_j<=d forces c_2>t-k by linearSecond.
+
+When c_2>t-k handle both stars before the rest of the prefix.
+If edge 12 exists choose a color outside both cut palettes by
+the odd-set bound on adjoining both vertices. Let P consist of
+all colors outside both palettes excluding that choice. For
+star i with a_i edges to vertices beyond the first two, use
+as many colors as possible from the opposite cut palette.
+The excess e_i=max(0,a_i-c_(3-i)) is at most |P| by degree.
+Select e_i distinct colors from P for each star, allowing reuse
+between stars. Place these colors first. Each is forbidden at
+at most one outer endpoint by the cut and at most one more by
+the other star. Whenever e_i>0, at least a_i-e_i+1>2 edges
+remain at every placement. Fill the remaining edges with the
+opposite palette. These colors never conflict with the other
+star or with the cut at an outer endpoint. If c_2<=t-k simply
+start with the usual Hall coloring of the first star.
+
+The argument uses the same greedy and bipartite suffix steps
+as before. linearSuffix, linearPrefix and linearSecond verify the
+parameter inequalities only.

@@ -381,5 +381,38 @@ theorem jointLimit (x : Branch n) (t : Nat) :
   rw [slotsIff]
   omega
 
+def freePairs (x : Branch n) := min (pairs x) (slots x - 1)
+
+/-- Total transfers achievable while keeping a reserve on every branch. -/
+theorem simultaneous (xs : List (Branch n)) (q : Nat) :
+    (∃ ts : List Nat, ts.sum = q ∧ Fits ts (xs.map pairs) ∧
+      Fits (ts.map Nat.succ) (xs.map slots)) ↔
+    (∀ x ∈ xs, direct x) ∧ q ≤ (xs.map freePairs).sum := by
+  induction xs generalizing q with
+  | nil =>
+    constructor
+    · rintro ⟨ts, eq, h, _⟩
+      cases h
+      simp_all
+    · simp
+      intro h
+      exact ⟨[], by simp [h], .nil, .nil⟩
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons, List.forall_mem_cons, directSlots]
+    constructor
+    · rintro ⟨ts, eq, h, k⟩
+      cases h with
+      | cons a b =>
+        cases k with
+        | cons c d =>
+          obtain ⟨e, f⟩ := (ih _).mp ⟨_, rfl, b, d⟩
+          simp only [List.sum_cons] at eq
+          unfold freePairs at *
+          exact ⟨⟨by omega, e⟩, by omega⟩
+    · rintro ⟨⟨hx, hs⟩, hq⟩
+      obtain ⟨ts, eq, a, b⟩ := (ih (q - freePairs x)).mpr ⟨hs, by omega⟩
+      refine ⟨min q (freePairs x) :: ts, ?_, .cons ?_ a, .cons ?_ b⟩
+      all_goals simp only [List.sum_cons, freePairs] at * <;> omega
+
 end Branch
 end DepthTwo

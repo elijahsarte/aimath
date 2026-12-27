@@ -1853,4 +1853,20 @@ theorem survivingGapEmbedding {T U : Type} {E : T → T → Prop} {D : U → U �
     grind
   · exact False.elim (missing (clique x y rx ry xy).1)
 
+/-- Any homomorphic image that is not a clique is an induced
+copy of the component. The alternative allows collapsed vertices. -/
+theorem componentImageClassification {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w)) :
+    (∀ z w, Reach E a z → Reach E a w → f z ≠ f w → D (f z) (f w)) ∨
+    (∀ z w, Reach E a z → Reach E a w →
+      (D (f z) (f w) ↔ E z w) ∧ (f z = f w ↔ z = w)) := by
+  by_cases gap : ∃ x y, Reach E a x ∧ Reach E a y ∧ f x ≠ f y ∧ ¬ D (f x) (f y)
+  · obtain ⟨x,y,rx,ry,ne,missing⟩ := gap
+    exact .inr (survivingGapEmbedding one sym loopless rev rx ry f hom ne missing)
+  left
+  intro z w rz rw ne
+  exact Classical.byContradiction fun missing => gap ⟨z,w,rz,rw,ne,missing⟩
+
 end Inward23

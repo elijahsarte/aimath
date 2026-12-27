@@ -2225,4 +2225,37 @@ theorem batchInsertion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     · exact bad (h.2 a (by simp))
     · exact bad (h.1 a (by simp) b (by simp [hb]))
 
+/-- After an individually compatible arrival, retaining precisely
+the old batches compatible with it gives the greatest repair. -/
+theorem greatestStreamRepair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs)) (a : List (Nat × Nat))
+    (single : realizable u v m (a ++ qs)) :
+    ∃ kept : List (List (Nat × Nat)), kept.Sublist bs ∧
+      realizable u v m ((a :: kept).flatten ++ qs) ∧
+      ∀ ts : List (List (Nat × Nat)), (∀ b ∈ ts, b ∈ bs) →
+        (realizable u v m ((a :: ts).flatten ++ qs) ↔ ∀ b ∈ ts, b ∈ kept) := by
+  classical
+  let keep := fun b => decide (realizable u v m (a ++ b))
+  have test : ∀ ts : List (List (Nat × Nat)), (∀ b ∈ ts, b ∈ bs) →
+      (realizable u v m ((a :: ts).flatten ++ qs) ↔ ∀ b ∈ ts, b ∈ bs.filter keep) := by
+    intro ts sub
+    have prev := (streamCriterion u v m qs seed bs).mp old
+    have good := (streamCriterion u v m qs seed ts).mpr
+      ⟨fun x hx y hy => prev.1 x (sub x hx) y (sub y hy),fun x hx => prev.2 x (sub x hx)⟩
+    have reject := batchInsertion u v m qs seed ts good a
+    constructor
+    · intro h b hb
+      refine List.mem_filter.mpr ⟨sub b hb,?_⟩
+      apply decide_eq_true
+      exact Classical.byContradiction fun bad => reject.mpr (.inr ⟨b,hb,bad⟩) h
+    · intro h
+      apply Classical.byContradiction
+      intro bad
+      rcases reject.mp bad with impossible | ⟨b,hb,conflict⟩
+      · exact impossible single
+      · exact conflict (of_decide_eq_true (List.mem_filter.mp (h b hb)).2)
+  exact ⟨bs.filter keep,List.filter_sublist,
+    (test _ (fun _ h => (List.mem_filter.mp h).1)).mpr (fun _ h => h),test⟩
+
 end ExteriorHall

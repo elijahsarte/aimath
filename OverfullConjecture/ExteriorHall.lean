@@ -3124,4 +3124,34 @@ theorem mergeWeightPartition (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
   have rest : n-i = j := by omega
   exact ⟨i,by omega,by omega,by rw [rest]; omega⟩
 
+theorem oddMergeSeparation (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+        ∀ n, 0 < step → budget = step * (2*n+1) →
+          low + step ≤ high ∨ high + step ≤ low := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step hw ht n pos eq
+  obtain ⟨i,_,lo,hi⟩ := mergeWeightPartition u v m qs seed bs arrivals old incoming
+    w wt b a d c first best optimal e f other step hw ht (2*n+1) pos eq
+  change low + step*i = score d c at lo
+  change high + step*(2*n+1-i) = score d c at hi
+  by_cases h : i ≤ n
+  · have le := Nat.mul_le_mul_left step (show i+1 ≤ 2*n+1-i by omega)
+    rw [Nat.mul_succ] at le
+    exact Or.inr (by omega)
+  · have le := Nat.mul_le_mul_left step (show (2*n+1-i)+1 ≤ i by omega)
+    rw [Nat.mul_succ] at le
+    exact Or.inl (by omega)
+
 end ExteriorHall

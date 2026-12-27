@@ -2072,3 +2072,14 @@ There is just one geometric tail since the two index sets are
 disjoint. Use a single Cauchy-Schwarz estimate against the full
 nonconstant Parseval energy. With F=.71 and s=.752 this proves
 the projection bound on [.0962,.0964] by joint_check.
+
+### Repricing the derivative constraints
+
+Hold the ten contractions fixed and minimize the linear price
+penalty plus the Euclidean norm of the weighted residual times
+the square root of the Parseval budget. Numerical optimization
+suggests the integer prices in equilateral.py. The exact check
+uses s=.97 and 38 terms, including the geometric tail, to certify
+an equilateral projection above .464328 independently of the
+optimizer. At s=.752 and F=.71 the joint interpolation then
+covers [.0964,.0971] with the same .44856406 threshold.

@@ -18,14 +18,14 @@ DATA = (
 R = Q(59, 100)
 
 
-def dual(terms=24, *, parseval_target=None):
+def dual(terms=24, *, parseval_target=None, data=DATA):
     assert terms >= 2
     s = Q(24, 25) if parseval_target is None else Q(97, 100)
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
     tail = R*q**terms/((3*terms+1)*(1-q))
     base = R
-    for radius, a, b, c, d, multiplier in DATA:
+    for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, 100), Q(multiplier, 10**11)
         assert max(a*a+b*b, c*c+d*d) <= 10**12 and 0 < r < s and weight >= 0
         x, y = Q(a, 10**6)*r**3, Q(b, 10**6)*r**3
@@ -284,12 +284,20 @@ if __name__ == "__main__":
         assert angular_check(Q(i, 10000), Q(j, 10000), Q(379, 500), Q(19, 25))
 
 
-def joint_check(u, r, s, factor):
+def joint_check(u, r, s, factor, lower=Q(4642, 10000)):
     assert 0 <= u <= r < 1 and R < s < 1 and 0 <= factor <= 1
-    margin = R-factor*(R-Q(4642, 10000))-Q(22428203, 50000000)
+    margin = R-factor*(R-lower)-Q(22428203, 50000000)
     error = angular_energy(u, r, (R/s)**2, factor, joint=True)
     return margin > 0 and margin**2 > ((1-s*s)**-2-1)*error
 
 
 if __name__ == "__main__":
     assert joint_check(Q(962, 10000), Q(964, 10000), Q(752, 1000), Q(71, 100))
+
+
+if __name__ == "__main__":
+    prices = (194803038, 101897797, 387524537, 546421483, 39026452,
+              362528407, 1835331002, 0, 12850184223, 764809222)
+    data = tuple((*row[:-1], w) for row, w in zip(DATA, prices, strict=True))
+    lower = dual(38, parseval_target=Q(464328, 10**6), data=data)
+    assert joint_check(Q(964, 10000), Q(971, 10000), Q(752, 1000), Q(71, 100), lower)

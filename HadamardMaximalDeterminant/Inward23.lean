@@ -37,4 +37,16 @@ theorem noFive {p q r s t u : Int} (hp : recordSq ≤ p)
   simp only [Step, recordSq, U, V] at *
   omega
 
+/-- First move when the squared half-sum norm is at least 53.
+The smaller minor cap is cleared by multiplying through by 100. -/
+def SmallMinorStep (p q : Int) : Prop :=
+  100 * 35 * (18*35-53) * (q-p) ≥
+    4 * (100*35*35*p - ((20*35-53)*(20*35-53)-4*35*35)*97*V)
+
+theorem noHeavyPairInFour {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : Step 53 31 p q ∨ SmallMinorStep p q)
+    (i : Step 7 9 q r) (j : Step 7 9 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [SmallMinorStep, Step, U, V] at *
+  omega
+
 end Inward23

@@ -2149,3 +2149,24 @@ use decreasing distance from the last edge in the line graph
 after removing the two precolored edges. This graph is connected.
 The last edge itself sees a repeated color, so also has a choice.
 Restrict the resulting coloring to the actual exterior.
+
+### Order twelve at degree eight
+
+Saturate under the degree and odd-set bounds. A nonsingleton
+tight odd set has order nine or eleven. Use the order-eleven
+degree-eight check and the tight-nine check above for the internal
+coloring, then extend over one or three vertices respectively.
+Otherwise the deficient vertices form a clique. The sorted
+deficient degree scan in twelve_dense.py generates 127803 cases
+including repetitions. For a triple of deleted vertices the
+number of edges removed is the sum of its degrees minus its
+internal edges. This tests all nine-sets by comparison with 32.
+Deleting a minimum-degree vertex tests the eleven-sets against 40.
+
+Of the generated cases 27201 violate an odd-set bound and 85807
+have a tight nine or eleven without violating either bound. For
+the other 14795 the script constructs and independently verifies
+colorings in the original labeling. A search restart permutes
+vertex indices only. No case is discarded on a search budget,
+and the final attempt has no budget. The finite enumeration and
+the extension argument have not been formalized in Lean.

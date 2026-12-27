@@ -46,4 +46,24 @@ theorem allocate (xs : List Nat) (q : Nat) (h : q < xs.sum) :
       exact ⟨x :: ys, .cons (Nat.le_refl x) fit,
         by rw [List.sum_cons, total]; omega, i+1, by simpa using slack⟩
 
+/-- Each branch records its charge and its threshold. -/
+def excess (x : Nat × Nat) := x.1 - x.2
+
+theorem chargeBound (xs : List (Nat × Nat)) :
+    (xs.map Prod.fst).sum ≤ (xs.map Prod.snd).sum + (xs.map excess).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons, excess] at *
+    omega
+
+theorem twoDeliveryBudget (xs : List (Nat × Nat)) (n mass a : Nat)
+    (support : a ≤ mass) (small : a ≤ n)
+    (heavy : n + (xs.map Prod.snd).sum < a + (xs.map Prod.fst).sum) :
+    ∃ ys : List Nat, Fits ys (xs.map excess) ∧ ys.sum = n - mass ∧
+      ∃ i : Nat, ys[i]?.getD 0 < (xs.map excess)[i]?.getD 0 := by
+  apply allocate
+  have := chargeBound xs
+  omega
+
 end DepthTwo

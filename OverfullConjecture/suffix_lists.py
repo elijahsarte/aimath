@@ -46,9 +46,30 @@ def color_suffix(b, lists):
     return result
 
 
+def suffix_edges(m, forbidden, d):
+    """Extend the already colored prefix over the complete suffix."""
+    b = m//2
+    assert m == 2*b and len(forbidden) == m
+    used = [set(row) for row in forbidden]
+    palette = set(range(d))
+    answer = {}
+    for start in (0, b):
+        for i in range(start, start+b):
+            for j in range(i+1, start+b):
+                c = min(palette-used[i]-used[j])
+                answer[i, j] = c
+                used[i].add(c)
+                used[j].add(c)
+    lists = {(i, j): palette-used[i]-used[j+b]
+             for i in range(b) for j in range(b)}
+    for (i, j), c in color_suffix(b, lists).items():
+        answer[i, j+b] = c
+    return answer
+
+
 if __name__ == "__main__":
     rng = Random(19)
-    for b in range(2, 6):
+    for b in range(2, 7):
         for _ in range(500):
             lists = {(i, j): rng.sample(range(3*b), b)
                      for i in range(b) for j in range(b) if rng.randrange(5)}
@@ -57,4 +78,17 @@ if __name__ == "__main__":
             assert all(c in lists[e] for e, c in answer.items())
             for side in (0, 1):
                 assert len({(e[side], c) for e, c in answer.items()}) == len(lists)
-    print("2000 bipartite suffix colorings verified")
+    for t in range(16, 41):
+        d = 2*t-3
+        for b in range(3, 7):
+            m = 2*b
+            for _ in range(20):
+                cut = rng.randrange((b-1)//2+1)
+                sizes = [b-1-cut]+[cut]*(m-1)
+                forbidden = [set(rng.sample(range(d), t-m+c)) for c in sizes]
+                answer = suffix_edges(m, forbidden, d)
+                assert len(answer) == m*(m-1)//2
+                for i in range(m):
+                    colors = {c for e, c in answer.items() if i in e}
+                    assert len(colors) == m-1 and colors.isdisjoint(forbidden[i])
+    print("2500 bipartite and 2000 complete suffix colorings verified")

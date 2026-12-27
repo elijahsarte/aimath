@@ -2660,6 +2660,35 @@ theorem wordRearrangementInverse {T U : Type} {E : T → T → Prop} {D : U → 
       change h (r (j (k y))) = y
       exact (congrArg h (jr (k y))).trans (kr y)
 
+theorem wordSimultaneousTransport {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ ms : List (U → U), (∀ h ∈ ms, h ∈ maps) →
+          let r := ms.foldr (fun h r x => h (r x)) (fun x => x)
+          ∀ (I : Type) (x y : I → U), (∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ (∀ i, h (x i) = y i)) ↔
+            ∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ (∀ i, h (r (x i)) = r (y i)) := by
+  intro maps edges g witness missing ms sub r I x y
+  obtain ⟨k,left,_,adj⟩ := wordRearrangementInverse one sym loopless rev a f hom onto
+    maps edges witness missing ms sub
+  have back : ∀ u, k (r u) = u := left
+  have move : ∀ u v, D u v → D (r u) (r v) := by
+    intro u v e
+    apply (adj _ _).mp
+    rwa [back,back]
+  constructor
+  · rintro ⟨h,homH,eq⟩
+    exact ⟨fun z => r (h (k z)),fun u v e => move _ _ (homH _ _ ((adj u v).mpr e)),
+      fun i => by simp only [back,eq]⟩
+  · rintro ⟨h,homH,eq⟩
+    exact ⟨fun z => k (h (r z)),fun u v e => (adj _ _).mpr (homH _ _ (move u v e)),
+      fun i => by simp only [eq,back]⟩
+
 theorem wordConjugationOrbit {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
@@ -2674,19 +2703,14 @@ theorem wordConjugationOrbit {T U : Type} {E : T → T → Prop} {D : U → U �
           ∀ x y, (∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ h x = y) ↔
             ∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ h (r x) = r y := by
   intro maps edges g witness missing ms sub r x y
-  obtain ⟨k,left,_,adj⟩ := wordRearrangementInverse one sym loopless rev a f hom onto
-    maps edges witness missing ms sub
-  have back : ∀ u, k (r u) = u := left
-  have move : ∀ u v, D u v → D (r u) (r v) := by
-    intro u v e
-    apply (adj _ _).mp
-    rwa [back,back]
+  have transport := wordSimultaneousTransport one sym loopless rev a f hom onto
+    maps edges witness missing ms sub Unit (fun _ => x) (fun _ => y)
   constructor
   · rintro ⟨h,homH,eq⟩
-    exact ⟨fun z => r (h (k z)),fun u v e => move _ _ (homH _ _ ((adj u v).mpr e)),
-      by simp only [back,eq]⟩
+    obtain ⟨k,hk,e⟩ := transport.mp ⟨h,homH,fun _ => eq⟩
+    exact ⟨k,hk,e ()⟩
   · rintro ⟨h,homH,eq⟩
-    exact ⟨fun z => k (h (r z)),fun u v e => (adj _ _).mpr (homH _ _ (move u v e)),
-      by simp only [eq,back]⟩
+    obtain ⟨k,hk,e⟩ := transport.mpr ⟨h,homH,fun _ => eq⟩
+    exact ⟨k,hk,e ()⟩
 
 end Inward23

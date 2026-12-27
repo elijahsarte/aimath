@@ -16,11 +16,14 @@ def symmetric(xs, n):
 def check(xs, scale, p):
     gap = 2*p*scale-sum(xs)
     drift = scale-max(xs, default=0)
-    stop = 1
+    stops = [1]*p
     if p >= 2 and gap > 0:
-        while (stop+1)*(gap+(stop-1)*drift) < (2*p-1)*scale:
-            stop += 1
-    nmax = p+max(stop+3, 2*p+4)
+        for r in range(1, p):
+            a = 1
+            while (a+r+1)*(gap+(a-1)*drift) < (2*p-1)*scale:
+                a += 1
+            stops[r] = a
+    nmax = p+max(max(stops)+3, 2*p+4)
     e, h = symmetric(xs, nmax)
     first = all(e[p-k+1] <= scale**(p-k+1)*bound(p, k, p+1)
                 for k in range(1, p+1))
@@ -38,7 +41,7 @@ def check(xs, scale, p):
             if previous is not None:
                 assert (a-1)*row <= (sum(xs)+(a-2)*(scale-drift))*previous
             valid &= row <= scale**(n-k)*bound(p, k, n)
-            if a <= stop:
+            if a <= stops[r]:
                 finite &= row <= scale**(n-k)*bound(p, k, n)
             previous = row
     assert (first and finite) == valid

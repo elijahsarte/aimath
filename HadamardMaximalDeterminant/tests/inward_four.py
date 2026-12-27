@@ -88,15 +88,20 @@ if __name__ == "__main__":
 
 
 def disjoint_pairs():
-    from itertools import product
     v, u = (max(map(block, partitions(n))) for n in (21, 23))
-    for caps in product((62, 70), repeat=2):
+    for norms in [(45, 37), (37, 37, 37), (45, 29, 29, 29)]:
+        check_norms(v, u, norms)
+
+
+def check_norms(v, u, norms):
+    from itertools import product
+    for caps in product((62, 70), repeat=len(norms)):
         p = 399*v
-        for norm, lam in zip((45, 37), caps):
+        for norm, lam in zip(norms, caps):
             d = Q(2*norm, lam)
             cap = v if lam == 62 else Q(97, 100)*v
             p += 4*(p-((20-d)**2-4)*cap)/(18-d)
-        for _ in range(2):
+        for _ in range(4-len(norms)):
             d = Q(7, 9)
             p += 4*(p-((20-d)**2-4)*v)/(18-d)
         assert p > u

@@ -3563,3 +3563,12 @@ choosing L=62 or 70 separately at each step according to the minor.
 The next two ordinary steps exceed U in all four cases by
 disjointExclusion. The same argument works for intersecting pairs
 if the second squared norm is still at least 37 after the move.
+
+The same rational check over all minor-cap choices excludes
+three pairwise disjoint exceptional pairs of norms squared at
+least 37 in this four-exception case. Thus the graph of such
+pairs has matching number at most two. Moreover, if all four
+pairs are disjoint and one squared norm is 45, some other
+squared norm must equal 21. Otherwise the sorted lower bounds
+(45,29,29,29) force the determinant above U. At that pair every
+coordinate of the half-sum vector is a sign.

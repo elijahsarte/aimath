@@ -599,4 +599,20 @@ theorem commonClique {T : Type} {E : T → T → Prop}
   obtain ⟨re,_⟩ := (gapCommon one sym simple h ne ac e).mp ⟨ae,ce⟩
   exact (gapUniversal one sym .start h rd ne ac).mpr ⟨da,dc⟩ e re ed
 
+/-- Every external vertex sees both gap endpoints or neither. Thus
+a gap induces no path of length three starting at one endpoint
+and leaving its component through a common neighbor. -/
+theorem gapClosure {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c d e : T}
+    (ne : a ≠ c) (ac : ¬ E a c) (ad : E a d) (cd : E c d)
+    (ea : e ≠ a) (ec : e ≠ c) (ed : e ≠ d) :
+    E d e ↔ E a e ∧ E c e := by
+  have h : Reach E a c := .step (.step .start ad) (sym _ _ cd)
+  constructor
+  · intro de
+    exact (gapCommon one sym simple h ne ac e).mpr ⟨.step (.step .start ad) de,ea,ec⟩
+  · rintro ⟨ae,ce⟩
+    exact commonClique one sym simple ne ac ad cd ae ce ed
+
 end Inward23

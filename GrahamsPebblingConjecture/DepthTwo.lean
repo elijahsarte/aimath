@@ -774,5 +774,28 @@ theorem terminalRigid {hi mid : List Nat} (h : Schedule hi mid [hi.sum])
     (eq : mid.sum = hi.sum) : mid = hi :=
   fitsRigid ((scheduleExact mid hi _).mp h).1 eq
 
+/-- Once the full budget has been reached, every later checkpoint
+must repeat that total. -/
+theorem saturatedTargets (hi : List Nat) (qs : List Nat) :
+    Schedule hi hi qs ↔ ∀ q ∈ qs, q = hi.sum := by
+  have refl : Fits hi hi := by
+    induction hi with
+    | nil => exact .nil
+    | cons x _ ih => exact .cons (Nat.le_refl x) ih
+  induction qs with
+  | nil => exact ⟨fun _ _ h => by cases h, fun _ => .done refl⟩
+  | cons q qs ih =>
+    rw [List.forall_mem_cons]
+    constructor
+    · intro plan
+      cases plan with
+      | @next _ mid _ h rest =>
+        have back := ((scheduleExact mid hi qs).mp rest).1
+        have eq := fitsRigid h (Nat.le_antisymm (fitsSum h) (fitsSum back))
+        subst mid
+        exact ⟨rfl,ih.mp rest⟩
+    · rintro ⟨rfl,h⟩
+      exact .next refl (ih.mpr h)
+
 end Branch
 end DepthTwo

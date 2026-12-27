@@ -915,4 +915,25 @@ theorem floorWindowExact (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Na
   dsimp only
   rw [floorWindowSpec, extendFloors u v m i t ps left right sorted inside hi base]
 
+/-- Both computed bounds can be prescribed, even after fixing other positions. -/
+theorem windowEndpoints (u v : Nat → Nat) (m i : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (base : realizable u v m ps) :
+    let w := floorWindow i (leastFloor u i) (clipped v i) ps
+    w.1 ≤ w.2 ∧ realizable u v m ((i,w.1)::ps) ∧ realizable u v m ((i,w.2)::ps) := by
+  intro w
+  have test : ∀ t, realizable u v m ((i,t)::ps) ↔ w.1 ≤ t ∧ t ≤ w.2 :=
+    fun t => floorWindowExact u v m i t ps left right sorted inside hi base
+  obtain ⟨y,h,b,s⟩ := base
+  have r : realizable u v m ((i,y i)::ps) := by
+    refine ⟨y,?_,b,s⟩
+    simp only [List.forall_mem_cons]
+    exact ⟨rfl,h⟩
+  have a := (test _).mp r
+  have le := Nat.le_trans a.1 a.2
+  exact ⟨le,(test _).mpr ⟨Nat.le_refl _,le⟩,(test _).mpr ⟨le,Nat.le_refl _⟩⟩
+
 end ExteriorHall

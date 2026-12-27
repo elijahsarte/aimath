@@ -3041,5 +3041,26 @@ theorem LossAssignment.fullQuota {cap quota : Nat}
     have same : min cap x = min cap p.2 := by split at eq <;> omega
     rw [same]
 
+/-- Each unit of slack is either an unused peak slot or a unit
+    missing from a truncated piece. -/
+theorem LossAssignment.slackIdentity {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) :
+    (ps.map (fun p => min cap p.2)).sum + quota - xs.sum =
+      (quota - xs.count (cap+1)) +
+        (List.zipWith (fun p x => min cap p.2 - x) ps xs).sum := by
+  induction h generalizing quota with
+  | nil => simp
+  | @cons p x ps xs ok rest ih =>
+    have tail := fun q m => spec q (List.mem_cons_of_mem _ m)
+    have hx := (spec p (by simp) x).mp ok.1
+    have ht := rest.peakCount tail
+    simp only [List.map_cons,List.sum_cons,List.count_cons,beq_iff_eq,
+      List.zipWith_cons_cons] at limit ⊢
+    have eq := ih tail (show xs.count (cap+1) ≤ quota by omega)
+    split at limit <;> split <;> omega
+
 end Branch
 end DepthTwo

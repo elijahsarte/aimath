@@ -2150,3 +2150,9 @@ and F=.68 the joint test covers [0,.12526], including 1/8.
 Retuning the seven rows on the .95 Parseval circle gives adjusted.
 With 100 terms the exact projection exceeds .470491. The single
 interval check at s=.75 and F=.675 covers [0,.1253].
+
+Two further samples were selected by testing the directional derivative
+of the residual norm against new rows and then varying all nine rows.
+The largest sampling radius is .92. At Parseval radius .95, 170 terms
+suffice to certify .470575. The joint check covers [0,.1257] with
+s=.75 and F=.675. Only the rounded integer rows enter the proof.

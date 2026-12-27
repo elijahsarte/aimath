@@ -300,6 +300,28 @@ def grouped_witness(groups, scale, p, bits):
         hi = nxt
 
 
+def grouped_hook(groups, a, r):
+    """Positive hook coefficient via the multiplicity of the smallest entry."""
+    from math import comb
+    # Split into a corner group and the larger groups. In the corner
+    # group use the equal-input hook formula, then fill the remaining
+    # horizontal and vertical strips independently.
+    e, h = [1]+[0]*r, [1]+[0]*(a-1)
+    total = 0
+    for x, d in reversed(groups):
+        if not x or not d:
+            continue
+        for i in range(1, a+1):
+            for j in range(min(r+1, d)):
+                hook = comb(i+j-1, j)*comb(d+i-1, i+j)*x**(i+j)
+                total += hook*e[r-j]*h[a-i]
+        for seq, top in ((e, r), (h, a-1)):
+            weights = [comb(d if seq is e else d+k-1, k)*x**k for k in range(top+1)]
+            for i in range(top, 0, -1):
+                seq[i] += sum(weights[k]*seq[i-k] for k in range(1, i+1))
+    return total
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -481,3 +503,13 @@ if __name__ == "__main__":
             e, h = symmetric(xs, n-k)
             assert lhs == sum((-1)**(p-k-j)*e[j]*h[n-k-j] for j in range(p-k+1))
             assert lhs > rhs == (3 << bits)**(n-k)*bound(p, k, n)
+
+            assert lhs == grouped_hook([(2, 3*p), (3, 2*p)], n-p, p-k)*hi**(n-k)
+
+    for a in range(1, 7):
+        for r in range(6):
+            groups = [(2, 3), (5, 4), (7, 2)]
+            xs = [x for x, d in groups for _ in range(d)]
+            e, h = symmetric(xs, a+r)
+            assert grouped_hook(groups, a, r) == sum(
+                (-1)**(r-j)*e[j]*h[a+r-j] for j in range(r+1))

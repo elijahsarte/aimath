@@ -76,7 +76,7 @@ def radial_exact(xs, scale, p):
 
 
 def grouped_endpoint(groups, scale, p):
-    """Exact radial endpoint from (radius, multiplicity) pairs via Newton sums."""
+    """Exact radial endpoint from (radius, multiplicity) pairs via logarithmic derivatives."""
     groups = list(groups)
     if scale <= 0 or p < 1 or any(not 0 <= x <= scale or d < 0 or not isinstance(d, int)
                                   for x, d in groups):
@@ -98,9 +98,9 @@ def grouped_endpoint(groups, scale, p):
             a = b = 0
             for i in range(min(j, len(numerator))):
                 k = j-1-i
-                weight = numerator[i]-k*denominator[i+1]
+                weight = numerator[i]+k*denominator[i+1]
                 a += (-weight if i % 2 else weight)*e[k]
-                b += weight*h[k]
+                b += (numerator[i]-k*denominator[i+1])*h[k]
             assert a % j == b % j == 0
             e.append(a//j)
             h.append(b//j)

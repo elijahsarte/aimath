@@ -2492,4 +2492,27 @@ theorem wordReflectsAdjacency {T U : Type} {E : T → T → Prop} {D : U → U �
     exact endpointCoverageRigidity one sym loopless rev a f hom onto b c bc gap g
       (preserves maps edges) both.1 both.2
 
+theorem wordNonedgeTest {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        ((∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) ↔ ∀ h ∈ maps, covers h) := by
+  intro b c bc gap covers maps edges g
+  constructor
+  · rintro ⟨x,y,ne,missing⟩ h hh
+    apply Classical.byContradiction
+    intro miss
+    have clique := (wordCliqueCriterion one sym loopless rev a f hom onto b c bc gap
+      maps edges).mpr ⟨h,hh,miss⟩
+    exact missing (clique x y ne)
+  · intro all
+    obtain ⟨inj,adj⟩ := (wordReflectsAdjacency one sym loopless rev a f hom onto
+      b c bc gap maps edges).mpr all
+    exact ⟨b,c,fun e => bc (inj b c e),fun e => gap ((adj b c).mp e)⟩
+
 end Inward23

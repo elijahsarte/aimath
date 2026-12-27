@@ -91,6 +91,38 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
+def angular_energy(inner, radius, q, factor):
+    # Each key (a,b) represents z^a conjugate(z)^b after rotation.
+    from collections import defaultdict
+    moments = [{(0, 0): 1}, {}, {(0, 1): -1}]
+    for j in range(3, 25):
+        row = defaultdict(int, moments[j-3])
+        for (a, b), c in moments[j-1].items():
+            row[a+1, b] += c
+        for (a, b), c in moments[j-2].items():
+            row[a, b+1] -= c
+        moments.append({k: v for k, v in row.items() if v})
+    energies = [defaultdict(int), defaultdict(int)]
+    for j in range(2, 25):
+        row = moments[j]
+        if j % 3 == 0:
+            row[0, 0] -= factor
+        weight = R**2*q**j/(j+1)**2
+        for (a, b), c in row.items():
+            for (u, v), d in row.items():
+                energies[j % 3 != 0][a+b+u+v, abs(a-b-u+v)] += weight*c*d
+
+    def upper(poly):
+        bands = defaultdict(int)
+        for (power, freq), c in poly.items():
+            bands[freq] += c*inner**power
+        return (bands[0]+sum(abs(x) for k, x in bands.items() if k)
+                +sum(abs(c)*(radius**p-inner**p) for (p, k), c in poly.items()
+                     if k or c > 0))
+    tail = 4*R**2*q**25/(26**2*(1-q))
+    return tuple(upper(poly)+tail for poly in energies)
+
+
 def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None, sixth=False):
     q = (R/s)**2
     energy = (1-s*s)**-2-1

@@ -3493,4 +3493,35 @@ theorem extensionUniqueOnCover {T U : Type} {E : T → T → Prop} {D : U → U 
   · exact ne ((hf i).trans (gf i).symm)
   · exact diff ((hf i).trans (gf i).symm)
 
+theorem coverLocalObstruction {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i)) →
+    (∀ i j, x i = x j → y i = y j) →
+    (∀ i j, D (x i) (x j) → D (y i) (y j)) →
+    ∀ u, (∀ i, u ≠ x i) → ∀ r s, r ≠ s →
+      (∀ i, D u (x i) → D r (y i)) → (∀ i, D u (x i) → D s (y i)) →
+      ∃ v, (∀ i, v ≠ x i) ∧ ∀ t, ∃ i, D v (x i) ∧ ¬ D t (y i) := by
+  classical
+  intro missing I x y gap cover consistent pairs u miss r s ne hr hs
+  apply Classical.byContradiction
+  intro no
+  have outside (v : U) (hv : ∀ i, v ≠ x i) : ∃ t, ∀ i, D v (x i) → D t (y i) := by
+    apply Classical.byContradiction
+    intro bad
+    apply no
+    refine ⟨v,hv,fun t => ?_⟩
+    apply Classical.byContradiction
+    intro none
+    exact bad ⟨t,fun i e => Classical.byContradiction (fun fail => none ⟨i,e,fail⟩)⟩
+  obtain ⟨h,he,hf⟩ := (extensionCoverInclusion rev I x y cover).mpr ⟨consistent,pairs,outside⟩
+  have forced := (extensionCoverForced rev I x y cover h he hf).mp
+    (fun g ge gf => extensionUniqueOnCover one sym loopless rev a f hom onto missing I x y
+      gap cover g h ge gf he hf)
+  exact ne ((forced u miss r hr).trans (forced u miss s hs).symm)
+
 end Inward23

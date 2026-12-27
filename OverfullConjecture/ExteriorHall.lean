@@ -2382,7 +2382,7 @@ theorem weightModular {T : Type} (xs : List T) (w : T → Nat) (b d : T → Bool
       intro a c
       cases a <;> cases c <;> simp
     specialize point (b x) (d x)
-    omega
+    rw [Nat.add_add_add_comm,point,ih,Nat.add_add_add_comm]
 
 /-- Both lattice operations preserve maximum total retained weight. -/
 theorem weightedMergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))

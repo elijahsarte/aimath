@@ -1984,8 +1984,8 @@ theorem imageColorCriterion {T U C : Type} {E : T → T → Prop} {D : U → U �
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
     (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
     ∀ b c, b ≠ c → ¬ D b c →
-      (∃ color : U → C, ∀ x y, D x y → color x ≠ color y) ↔
-      ∃ label : {x : U // x ≠ b} → C, ∀ x y, label x = label y → x = y := by
+      ((∃ color : U → C, ∀ x y, D x y → color x ≠ color y) ↔
+      ∃ label : {x : U // x ≠ b} → C, ∀ x y, label x = label y → x = y) := by
   intro b c bc gap
   obtain ⟨g,fix,edge⟩ := imageRetraction one sym loopless rev a f hom onto b c bc gap
   constructor

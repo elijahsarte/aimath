@@ -649,7 +649,7 @@ def grid_witness(endpoint, unit):
             total = root_degree*(target+low_power)
             halley = lo*(total+excess)//(total-excess)
             # Write (lo+t)^d = lo^d + L*t + t²*C(t). All
-            # coefficients of C are nonnegative. At span = hi-lo
+            # coefficients of C are nonnegative. At span = nxt-lo
             # its value gives a quadratic majorant on the bracket.
             # Invert it for a lower bound using the two known powers.
             # The Halley estimate bounds the integer floor, so
@@ -662,18 +662,19 @@ def grid_witness(endpoint, unit):
                     return bracket(nxt)
             span = nxt-lo
             linear = root_degree*low_power//lo
-            curvature = high_power-low_power-linear*span
-            scale = span*span
-            slope = linear*scale
-            disc = slope*slope + 4*curvature*scale*excess
-            lower_step = (isqrt(disc)-slope)//(2*curvature)
+            # Every term left after removing the constant and
+            # linear terms contains span². Divide it out before
+            # forming the discriminant to keep the square root small.
+            curvature = (high_power-low_power-linear*span)//(span*span)
+            disc = linear*linear + 4*curvature*excess
+            lower_step = (isqrt(disc)-linear)//(2*curvature)
             certified = max(halley, lo + lower_step)
-            # With only two possible floors, test their common
-            # boundary in the reduced degree. If the upper candidate
-            # is a perfect root this selects it, including equality.
+            # high_power = nxt^d > target, so nxt-1 is already
+            # an upper bound. No additional power test is needed.
             if nxt == certified + 1:
-                return bracket(nxt if nxt**root_degree <= target else certified)
+                return bracket(certified)
             if nxt > certified:
+                nxt -= 1
                 # Conversely C(certified-lo) minorizes C at the
                 # root. Evaluate it exactly, including the limit at 0.
                 h = certified-lo

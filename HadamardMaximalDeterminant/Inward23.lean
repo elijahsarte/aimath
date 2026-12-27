@@ -3129,4 +3129,34 @@ theorem extensionSignatureCriterion {T U : Type} {E : T → T → Prop} {D : U �
     exact ⟨h,fun u v => compatible u v _ _ (sig u) (sig v),
       fun i => sep _ _ (fun j => (sig (x i) j).symm.trans (pairs i j))⟩
 
+theorem extensionEdgeWitnessCriterion {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (y i) ↔ D v (y i)) → u = v) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+      (∀ i j, D (x i) (x j) ↔ D (y i) (y j)) ∧
+      (∀ u, ∃ v, ∀ i, D u (x i) ↔ D v (y i)) ∧
+      (∀ u v, D u v → ∃ r s, D r s ∧
+        (∀ i, D u (x i) ↔ D r (y i)) ∧ (∀ i, D v (x i) ↔ D s (y i)))) := by
+  intro missing I x y gap sep
+  rw [extensionSignatureCriterion one sym loopless rev a f hom onto missing I x y gap sep]
+  constructor
+  · rintro ⟨pairs,vertices,edges⟩
+    refine ⟨pairs,vertices,?_⟩
+    intro u v edge
+    obtain ⟨r,hr⟩ := vertices u
+    obtain ⟨s,hs⟩ := vertices v
+    exact ⟨r,s,edges u v r s hr hs edge,hr,hs⟩
+  · rintro ⟨pairs,vertices,edges⟩
+    refine ⟨pairs,vertices,?_⟩
+    intro u v r s hr hs edge
+    obtain ⟨p,q,hpq,hp,hq⟩ := edges u v edge
+    rw [sep r p (fun i => (hr i).symm.trans (hp i)),
+        sep s q (fun i => (hs i).symm.trans (hq i))]
+    exact hpq
+
 end Inward23

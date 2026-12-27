@@ -254,7 +254,7 @@ def move_graphs():
     from itertools import combinations, combinations_with_replacement, permutations
     v, u = (max(map(block, partitions(n))) for n in (21, 23))
     edges = list(combinations(range(4), 2))
-    deltas = (Q(210, 241), Q(116, 115), Q(296, 227))
+    deltas = (Q(210, 241), Q(10568, 10000), Q(13507, 10000))
     survivors = {}
     for ns in combinations_with_replacement(range(3), 4):
         for mask in range(64):
@@ -277,10 +277,9 @@ def move_graphs():
             else:
                 survivors[ns] = survivors.get(ns, 0)+1
                 if 2 in ns:
-                    assert sum(ns)-len(links) <= 3
-                    if 0 not in ns:
-                        assert ns in ((1, 1, 1, 2), (1, 1, 2, 2))
-                        assert sum(ns)-2*len(links) == ns.count(1)-2
+                    assert ns.count(2) == 1
+                    assert sum(ns)-len(links) == 2
+                    assert all(3 in e for e in links)
     print(survivors)
 
 

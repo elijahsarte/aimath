@@ -161,4 +161,14 @@ theorem threeLargeForceSign {p q r s t : Int} {norm : Nat}
   · exact False.elim ((Int.not_lt_of_ge cap)
       (noLargeTwoMedium hp large next (safe h) ordinary))
 
+theorem tiltedExclusion {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 13507 10000 p q) (i : Step 10568 10000 q r)
+    (j : Step 210 241 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem afterLarge {before after loss : Nat}
+    (index : before = after+loss) (single : loss ≤ 1)
+    (sign : after = 0) : before ≤ 1 := by omega
+
 end Inward23

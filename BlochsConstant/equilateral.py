@@ -192,32 +192,42 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         for key, coefficient in bands.items():
             energies[j % 3 != 0][key] += weight*coefficient
 
+    # Each moment has total degree at most its index. All angular
+    # bands of the squared moments share the same radial powers.
+    def radial_powers(r):
+        values = [Q(1)]
+        for _ in range(2*order):
+            values.append(values[-1]*r)
+        return values
+
+    inside, outside = radial_powers(inner), radial_powers(radius)
+
     def upper(poly):
         bands = defaultdict(int)
         for (power, freq), c in poly.items():
-            bands[freq] += c*inner**power
+            bands[freq] += c*inside[power]
         return (bands[0]+sum(abs(x) for k, x in bands.items() if k)
-                +sum(abs(c)*(radius**p-inner**p) for (p, k), c in poly.items()
+                +sum(abs(c)*(outside[p]-inside[p]) for (p, k), c in poly.items()
                      if k or c > 0))
     def interpolated(poly):
-        def endpoint(r):
+        def endpoint(powers):
             bands = defaultdict(int)
             for (power, freq), c in poly.items():
-                bands[freq] += c*r**power
+                bands[freq] += c*powers[power]
             # 1-cos(n*t) <= n^2 (1-cos(t)). When the first harmonic
             # pays for every negative band, angle zero is a maximizer.
             if all(k % 3 == 0 for k in bands) and bands[3] >= sum(
                     -x*(k//3)**2 for k, x in bands.items() if k and x < 0):
                 return sum(bands.values())
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
-        curvature = sum(abs(c)*p*(p-1)*radius**(p-2)
+        curvature = sum(abs(c)*p*(p-1)*outside[p-2]
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
         # Positive radial terms attain minimum second derivative at inner.
         # Only the residual negative curvature costs interpolation error.
-        credit = sum(c*p*(p-1)*inner**(p-2)
+        credit = sum(c*p*(p-1)*inside[p-2]
                      for (p, k), c in poly.items() if p >= 2 and not k and c > 0)
         deficit = max(0, curvature-credit)
-        low, high = sorted((endpoint(inner), endpoint(radius)))
+        low, high = sorted((endpoint(inside), endpoint(outside)))
         # At normalized distance t from the higher endpoint the bound is
         # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].
         bend = Q(1, 2)*deficit*(radius-inner)**2

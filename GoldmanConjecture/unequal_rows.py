@@ -682,18 +682,19 @@ def grid_witness(endpoint, unit):
     curvature = (root_degree-1)*linear//(2*certified)
     disc = linear*linear + 4*curvature*(target-base_power)
     limit = (isqrt(disc)-linear)//(2*curvature)
-    # Evaluate the exact power at the quadratic upper
-    # bound. A tangent to x^d at x lies below the graph,
-    # so its intersection with the target bounds the root
-    # from above. Each failed power test removes at least
-    # one integer. Success certifies the floor immediately.
+    # Repeat the upper Halley inequality at the tighter endpoint.
+    # For P = x^d > T, the real decrement is
+    # 2x(P-T)/(d(P+T)+(P-T)). It exceeds the tangent decrement
+    # x(P-T)/(dP) since (d-1)(P-T) > 0. Rounding up removes
+    # at least one integer while preserving the floor.
     candidate = min(nxt-1, certified + limit)
     while candidate > certified:
         power_at = candidate**root_degree
         if power_at <= target:
             return bracket(candidate)
-        slope = root_degree*power_at//candidate
-        candidate -= (power_at-target+slope-1)//slope
+        gap = power_at-target
+        scale = root_degree*(power_at+target)
+        candidate = candidate*(scale-gap)//(scale+gap)
     return bracket(certified)
 
 

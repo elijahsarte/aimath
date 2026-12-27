@@ -3783,3 +3783,57 @@ after the first move. Each lost at most one index, so the original
 are at most two such links. The updated move_graphs check leaves
 just three sorted profiles containing a 2, each with a unique
 link graph. This supersedes the earlier multi-large cases.
+
+## Stability after the fourth move
+
+For an ordinary positive definite matrix with determinant P > 456.91 V,
+the graph of entries 3 is a union of cliques. Exact comparisons are
+in clone_stability.
+
+Delete a positive edge's endpoints, leaving H of determinant h <= V.
+Write A,B,c for the squared lengths and inner product of their
+external profiles x,y under the inverse of H. Put a,b=(A+B)/2 +/- c
+respectively. In the difference and sum basis the Schur formula gives
+P/h=(20-b)(26-a)-(A-B)^2/4, with both factors positive.
+Copying either external profile to the other endpoint gives determinants
+20h(26-2A) and 20h(26-2B). Each is at most U since a positive result
+has positive definite Schur complement. Their mean is at least
+20P/(20-b)-20bh >= P+b(P/(20-b)-20V), increasing in b.
+For m differing entries, b >= 8m/(20+3m) by Cauchy applied to x-y
+and the absolute row sum bound on its support in H.
+
+Above 459 V even m=1 makes the mean exceed U. Equal profiles on
+each edge force clique components, and only partition (3,4,4,4,4,4)
+qualifies. Above 458.42 V, m>=2 is impossible and m=1 forces both
+copies above 459 V. Their edge counts would differ by two despite
+having the same partition. Thus this range also forces cliques,
+all of size at least three by enumeration.
+
+Above 456.91 V, m>=3 is impossible and m=2 forces both copies above
+458.42 V. A vertex joined to the twins in only one copy belongs
+in the other to an external clique of size at least three. That
+whole clique changes adjacency to the twins, contradicting m=2.
+
+If a nonclique example remains, choose one maximizing P. An induced
+path A-B-C exhausts the mismatch allowance on both edges. Every
+outside vertex sees all three or none. Two common neighbors must
+be adjacent since otherwise the edge from A to one sees discrepancies
+at C and the other. No common neighbor can see a vertex missing
+the path, by the same argument. This component is a clique minus AC.
+Every other component is complete since cloning on a mismatched
+edge there strictly increases P for one choice while preserving the path.
+
+For defective size j remove the local all-ones term 4J before
+subtracting global J. The residual block has diagonal 20 and one
+symmetric pair -4, determinant 384 times 20^(j-2), and inverse
+entry sum w=1/8+(j-2)/20. Restoring 4J and subtracting global J
+by the determinant lemma gives the formula in defect. The maximum
+occurs at j=3 with five fours and is below 456.91 V, a contradiction.
+
+Four unlinked 29s exceed 458.42 V after the moves. A 37 moved first
+followed by three signs exceeds 456.91 V. In either case the former
+exceptional pairs are now nonedges between cliques with no common
+positive neighbor. Thus every original magnitude-three coordinate
+must disappear via a link (exceptional triangles were excluded).
+This excludes four unlinked 29s and requires both links at the 37,
+leaving only (0,1,1,2) among profiles containing a 2.

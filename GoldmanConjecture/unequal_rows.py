@@ -83,12 +83,24 @@ def grouped_endpoint(groups, scale, p):
         raise ValueError("invalid radius or multiplicity")
     groups = [(x, d) for x, d in groups if x and d]
 
+    # D(z) H'(z) = N(z) H(z), with N/D = sum d*x/(1-x*z).
+    # E(z) obeys the analogous equation with D(-z), N(-z).
+    denominator, numerator = [1], []
+    for x, d in groups:
+        numerator = [a-x*b+d*x*c for a, b, c in
+                     zip(numerator+[0], [0]+numerator, denominator)]
+        denominator = [a-x*b for a, b in zip(denominator+[0], [0]+denominator)]
+
+    e, h = [1], [1]
+
     def coefficients(n):
-        powers = [sum(d*x**j for x, d in groups) for j in range(1, n+1)]
-        e, h = [1], [1]
-        for j in range(1, n+1):
-            a = sum((-1)**i*powers[i]*e[j-1-i] for i in range(j))
-            b = sum(powers[i]*h[j-1-i] for i in range(j))
+        for j in range(len(h), n+1):
+            a = b = 0
+            for i in range(min(j, len(numerator))):
+                k = j-1-i
+                weight = numerator[i]-k*denominator[i+1]
+                a += (-weight if i % 2 else weight)*e[k]
+                b += weight*h[k]
             assert a % j == b % j == 0
             e.append(a//j)
             h.append(b//j)

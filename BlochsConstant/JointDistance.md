@@ -2127,3 +2127,11 @@ summed adverse bounds by exact rational comparison. The truncated
 energy is convex on each ray, so the larger of the two endpoint
 bounds suffices. Add the uniform tail afterwards. This replaces the
 two subdivisions above with one check using the same six rows.
+
+### Moving the six sampling points
+
+Allowing radii through .82 and reoptimizing both angular contractions
+and the prices gives the integer rows shifted in equilateral.py.
+At Parseval radius .95 the 64-term rational test certifies .469318.
+Using that projection with s=.75 and F=.68 covers [0,.1202] in
+one joint check. The optimization only supplies candidate rows.

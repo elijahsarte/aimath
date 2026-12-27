@@ -238,7 +238,10 @@ def verify_endpoint(xs, scale, p, result):
     limit = (2*p*scale)**power*den
     if mass > limit or (p >= 2 and mass == limit):
         return False
-    for k in range(1, p+1):
+    # A nonzero first-column product needs r+1 positive variables.
+    # Zero hooks cannot witness equality against the positive bound.
+    xs = [x for x in xs if x]
+    for k in range(max(1, p-len(xs)+1), p+1):
         r, a = p-k, 1
         weights = hook_weights(xs, r)
         suffix = [1]*len(xs)
@@ -416,3 +419,8 @@ if __name__ == "__main__":
         groups = [(2*unit, p+1), (3*unit, 2*p)]
         expanded = [x for x, d in groups for _ in range(d)]
         assert grouped_endpoint(groups, 3*unit, p) == radial_exact(expanded, 3*unit, p)
+
+    for p in (3, 16, 64, 128):
+        sparse = [0]*2000 + [1, 3]
+        assert verify_endpoint(sparse, 3, p, radial_exact([1, 3], 3, p))
+        assert not verify_endpoint(sparse, 3, p, (1, 1, p, 1, p+1))

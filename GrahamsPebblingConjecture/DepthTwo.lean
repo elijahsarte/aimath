@@ -544,7 +544,7 @@ theorem manyQuotas (lo hi : List Nat) (valid : Fits lo hi) (q : Nat) :
   · induction valid generalizing q with
     | nil =>
       intro h
-      exact ⟨[], .nil, .nil, by simp at h; omega⟩
+      exact ⟨[], .nil, .nil, by simp only [List.sum_nil] at h ⊢; omega⟩
     | @cons a b xs ys ab rest ih =>
       simp only [List.sum_cons]
       rintro ⟨l,u⟩

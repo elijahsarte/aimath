@@ -3580,5 +3580,39 @@ theorem firstMissingLayer_shape {coarse fine : List Nat} {n : Nat}
         omega
       omega
 
+
+theorem layerCharge_singleton_obstruction (ds coarse fine : List Nat)
+    (fails : layerCharge ds 0 fine < layerCharge ds 0 coarse) :
+    ∃ x ∈ ds, layerCharge [x] 0 fine < layerCharge [x] 0 coarse := by
+  have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
+    simpa using layerCharge_bound [] 0 l
+  induction ds with
+  | nil => simp [zero] at fails
+  | cons x xs ih =>
+    rw [layerCharge_cons, layerCharge_cons] at fails
+    by_cases bad : layerFloor x 0 fine < layerFloor x 0 coarse
+    · exact ⟨x, by simp, by simp [layerCharge_cons, zero, bad]⟩
+    obtain ⟨y, mem, hy⟩ := ih (by omega)
+    exact ⟨y, List.mem_cons_of_mem _ mem, hy⟩
+
+theorem boundedPileDominance {coarse fine : List Nat} {n : Nat}
+    (h : firstMissingLayer coarse fine = some n) (cap : Nat) :
+    (∀ ds : List Nat, (∀ x ∈ ds, x ≤ cap) →
+      layerCharge ds 0 coarse ≤ layerCharge ds 0 fine) ↔ cap < n := by
+  constructor
+  · intro dom
+    apply Nat.lt_of_not_ge
+    intro ge
+    have t := dom [n] (by simpa using ge)
+    have w := firstMissingLayer_witness h
+    omega
+  · intro small ds bounded
+    apply Nat.le_of_not_gt
+    intro fails
+    obtain ⟨x, mem, bad⟩ := layerCharge_singleton_obstruction ds coarse fine fails
+    have lower := firstMissingLayer_le_sum h [x] bad
+    simp at lower
+    exact (Nat.not_le_of_gt small) (Nat.le_trans lower (bounded x mem))
+
 end Branch
 end DepthTwo

@@ -378,6 +378,41 @@ def verify_grouped_interval(groups, scale, p, bits, result):
     return True
 
 
+def verify_grouped_endpoint(groups, scale, p, result):
+    """Check the exact algebraic radius by positive hooks, without expansion."""
+    groups = list(groups)
+    num, den, power, col, row = result
+    if not (0 < num <= den and power > 0 and scale > 0 and p > 0):
+        return False
+    if any(not 0 <= x <= scale or not isinstance(d, int) or d < 0 for x, d in groups):
+        return False
+    total = sum(x*d for x, d in groups)
+    peak = max((x for x, d in groups if d), default=0)
+    support = sum(d for x, d in groups if x)
+    mass = total**power*num
+    limit = (2*p*scale)**power*den
+    if mass > limit or (p >= 2 and mass == limit):
+        return False
+    tight = num == den and col is None and row is None
+    for r in range(min(p, support)):
+        k, a = p-r, 1
+        while True:
+            n = p+a
+            cap = bound(p, k, n)
+            lhs = grouped_hook(groups, a, r)**power*num**(a+r)
+            rhs = (scale**(a+r)*cap)**power*den**(a+r)
+            if lhs > rhs:
+                return False
+            if (col, row) == (k, n) and lhs == rhs:
+                tight = True
+            growth = (total+(a-1)*peak)*cap
+            target = a*scale*bound(p, k, n+1)
+            if not r or growth**power*num <= target**power*den:
+                break
+            a += 1
+    return tight
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -586,3 +621,11 @@ if __name__ == "__main__":
             assert verify_grouped_interval(groups, 3, p, 12, result)
             assert verify_grouped_interval(groups, 3, p, 12, (4096, 4096, None)) == (
                 result[2] is None)
+
+    for p in range(1, 13):
+        for d in (0, 1, p, 4*p, 10**12):
+            groups = [(1, d), (2, p), (3, d//2)]
+            result = grouped_endpoint(groups, 3, p)
+            assert verify_grouped_endpoint(groups, 3, p, result)
+            a, b, power, k, n = result
+            assert not verify_grouped_endpoint(groups, 3, p, (a, b+1, power, k, n))

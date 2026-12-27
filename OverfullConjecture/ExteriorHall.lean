@@ -2817,4 +2817,34 @@ theorem secondBestMergeScores (u v : Nat → Nat) (m : Nat) (qs : List (Nat × N
   unfold score at *
   omega
 
+theorem twoRunnerMergeScores (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      score b a < score d c →
+      (∀ e f, feasible e f → score e f < score d c → score e f ≤ score b a) →
+      ∀ e f, feasible e f → score e f = score b a →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      (low = score b a ∧ high = score b a) ∨
+      (low = score d c ∧ high + score d c = 2 * score b a) ∨
+      (high = score d c ∧ low + score d c = 2 * score b a) := by
+  intro feasible w wt score b a d c first _second optimal strict runner e f other same low high
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have h1 := optimal _ _ h
+  have h2 := optimal _ _ k
+  have h3 := runner _ _ h
+  have h4 := runner _ _ k
+  have p := weightModular bs w b e
+  have q := weightModular arrivals wt a f
+  unfold low high
+  unfold score at *
+  omega
+
 end ExteriorHall

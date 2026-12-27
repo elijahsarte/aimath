@@ -2424,4 +2424,37 @@ theorem wordEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U → U �
     · intro all
       exact ⟨tail.mpr (fun k hk => all k (List.mem_cons_of_mem _ hk)),all h (by simp)⟩
 
+theorem wordCliqueCriterion {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        ((∀ x y, g x ≠ g y → D (g x) (g y)) ↔ ∃ h ∈ maps, ¬ covers h) := by
+  intro b c bc gap covers maps edges g
+  have criterion := wordEndpointCriterion one sym loopless rev a f hom onto b c bc gap maps edges
+  constructor
+  · intro clique
+    apply Classical.byContradiction
+    intro none
+    have all : ∀ h ∈ maps, covers h := by
+      intro h hh
+      exact Classical.byContradiction fun bad => none ⟨h,hh,bad⟩
+    have both : covers g := criterion.mpr all
+    obtain ⟨⟨x,hx⟩,⟨y,hy⟩⟩ := both
+    exact gap (by rw [← hx,← hy]; exact clique x y (by rw [hx,hy]; exact bc))
+  · rintro ⟨h,hh,bad⟩ x y ne
+    apply Classical.byContradiction
+    intro missing
+    apply bad
+    apply (criterion.mp ?_) h hh
+    change covers g
+    rcases imageMissingPair one sym loopless rev a f hom onto b c (g x) (g y)
+      bc ne gap missing with ⟨u,v⟩ | ⟨u,v⟩
+    · exact ⟨⟨x,u⟩,⟨y,v⟩⟩
+    · exact ⟨⟨y,v⟩,⟨x,u⟩⟩
+
 end Inward23

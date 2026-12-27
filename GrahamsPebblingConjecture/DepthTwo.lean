@@ -2499,5 +2499,31 @@ theorem chainExcursionBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → Lis
   have second := j.bound
   exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
 
+theorem chainReversalBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      ∀ reversal : Nat × Nat → Nat,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l r u v w d e,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ r ∧ r ≤ p.2 ∧
+        (z k)[i]? = some u ∧ (z r)[i]? = some w ∧
+        DeficitChain time (fun j => (z j)[i]?) k u l v d ∧
+        DeficitChain time (fun j => (z j)[i]?) l v r w e ∧
+        cost p ≤ d + e ∧ reversal p ≤ min ((v-u)+(w-v)) ((u-v)+(v-w))) →
+      (intervals.map (fun p => cost p + 2 * reversal p)).sum ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost reversal slow
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+    bounds sorted nonempty
+  intro p hp i hi
+  obtain ⟨k,l,r,u,v,w,d,e,pk,kl,lr,rp,hu,hw,h,j,paid,turn⟩ := slow p hp i hi
+  have first := h.bound
+  have second := j.bound
+  exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
+
 end Branch
 end DepthTwo

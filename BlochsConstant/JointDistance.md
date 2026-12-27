@@ -2366,6 +2366,16 @@ the tail from 282 certifies .470631947 at that rational radius.
 With s=.75046858 and F=.66961488 the degree 60 joint estimate then
 covers [0,.12596689].
 
+Keeping the same 44 sample points, refit all prices by the stationary
+formula at each trial Parseval radius in [.986,.991]. The numerical
+search uses only indices 1 through 281. To certify the resulting
+candidate, take radius .98856333 and the integer prices in
+`refitted_prices` divided by 10^14. With the tail from 282 included,
+the rational check gives .470632002. Keeping s and F as above, the
+degree 60 joint estimate now covers [0,.12596712]. This certificate
+requires only feasibility of the rounded prices and no optimality
+assumption about the numerical search.
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

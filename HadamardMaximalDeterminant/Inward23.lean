@@ -2391,4 +2391,33 @@ theorem compositionEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U 
     · exact ⟨⟨x,(congrArg h hx).trans u⟩,⟨y,(congrArg h hy).trans v⟩⟩
     · exact ⟨⟨y,(congrArg h hy).trans v⟩,⟨x,(congrArg h hx).trans u⟩⟩
 
+theorem wordEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        covers (maps.foldr (fun h g x => h (g x)) (fun x => x)) ↔ ∀ h ∈ maps, covers h := by
+  intro b c bc gap covers maps
+  induction maps with
+  | nil =>
+    intro _
+    exact ⟨fun _ h hh => by cases hh,fun _ => ⟨⟨b,rfl⟩,⟨c,rfl⟩⟩⟩
+  | cons h maps ih =>
+    intro edges
+    have tail := ih (fun k hk => edges k (List.mem_cons_of_mem _ hk))
+    have step := compositionEndpointCriterion one sym loopless rev a f hom onto b c bc gap
+      (maps.foldr (fun h g x => h (g x)) (fun x => x)) h (edges h (by simp))
+    rw [List.foldr_cons]
+    refine Iff.trans step ?_
+    constructor
+    · rintro ⟨rest,head⟩ k hk
+      rcases List.mem_cons.mp hk with rfl | member
+      · exact head
+      · exact tail.mp rest k member
+    · intro all
+      exact ⟨tail.mpr (fun k hk => all k (List.mem_cons_of_mem _ hk)),all h (by simp)⟩
+
 end Inward23

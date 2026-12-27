@@ -2268,7 +2268,7 @@ Choose m=2b in {6,8,10,12} so the first two cut degrees of the
 last m vertices sum to at most b-1. If all choices fail, the
 four disjoint pairs contribute at least 6+5+4+3, and the first
 t-12 vertices each contribute at least three. This exceeds 2t-3
-(suffixMinusThree). For t>=27 one can always use m=12 by
+(suffixMinusThree). For t>=28 one can always use m=12 by
 twelveSuffix, since the first t-10 cut degrees have average at
 least half the sum of the last two of those degrees.
 

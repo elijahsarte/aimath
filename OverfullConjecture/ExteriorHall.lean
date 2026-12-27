@@ -98,7 +98,7 @@ theorem secondStar {t x y : Nat} (big : 11 ≤ t)
   have := Nat.mul_le_mul_right y (by omega : 3 ≤ t-2)
   omega
 
-theorem twelveSuffix {t z : Nat} (big : 27 ≤ t)
+theorem twelveSuffix {t z : Nat} (big : 28 ≤ t)
     (budget : (t-10)*z ≤ 2*(2*t-3)) : z ≤ 5 := by
   apply Nat.le_of_not_gt
   intro h

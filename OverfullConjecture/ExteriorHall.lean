@@ -2876,4 +2876,45 @@ theorem runnerClosureOfMissingScore (u v : Nat → Nat) (m : Nat) (qs : List (Na
   · exact False.elim (absent _ _ k bad)
   · exact False.elim (absent _ _ h bad)
 
+theorem mergeDeficitInterval (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      (score d c - low) + (score d c - high) = budget ∧
+      (∀ gap : Nat, (∀ i j, feasible i j → score i j < score d c →
+        gap + score i j ≤ score d c) → budget < 2 * gap →
+        low = score d c ∨ high = score d c) := by
+  intro feasible w wt score b a d c first _ optimal e f other low high budget
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left : low ≤ score d c := optimal _ _ h
+  have right : high ≤ score d c := optimal _ _ k
+  have total : low + high = score b a + score e f := by
+    have p := weightModular bs w b e
+    have q := weightModular arrivals wt a f
+    unfold low high score
+    omega
+  have x := optimal _ _ first
+  have y := optimal _ _ other
+  unfold budget
+  constructor
+  · omega
+  · intro gap sep small
+    by_cases l : low = score d c
+    · exact Or.inl l
+    by_cases r : high = score d c
+    · exact Or.inr r
+    have pl : gap + low ≤ score d c := sep _ _ h (Nat.lt_of_le_of_ne left l)
+    have pr : gap + high ≤ score d c := sep _ _ k (Nat.lt_of_le_of_ne right r)
+    omega
+
 end ExteriorHall

@@ -2330,6 +2330,23 @@ checked independently of stationarity. At s=.98599930 with 221
 retained indices the rational bound exceeds .4706309479. The same
 degree 60 joint estimate now covers [0,.125962].
 
+Keeping these angles fixed, vary the last twenty sample radii
+independently in [.95,.975] and refit the prices. For sample radius
+r_i the derivative of the truncated objective at a stationary fit is
+
+    −w_i (2 r_i/(1−r_i²)² + 3 Σ_j j H_j Re Z_ji / r_i).
+
+The first term differentiates the price penalty and the second uses
+the power r_i^(3j). The rounded radial grid and Parseval radius
+.98622331 certify .4706312832 with 221 retained indices. The joint
+check at degree 60 covers [0,.125963].
+
+For m grouped tail rows, the checker evaluates the upper triangle of
+the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
+to a multiple of 2^−192 before doubling off-diagonal terms. This
+increases the squared bound by less than m² 2^−192 for m positive
+and avoids a common denominator across all geometric series.
+
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

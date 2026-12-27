@@ -2954,4 +2954,31 @@ theorem extensionForcesInducedPattern {T U : Type} {E : T → T → Prop} {D : U
   · have pair := adj (y i) (y j)
     rwa [back,back] at pair
 
+theorem uniqueExtensionIffRigidSource {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    ∀ h : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      ((∀ g : U → U, (∀ u v, D u v → D (g u) (g v)) →
+          (∀ i, g (x i) = y i) → g = h) ↔
+       (∀ g : U → U, (∀ u v, D u v → D (g u) (g v)) →
+          (∀ i, g (x i) = x i) → ∀ u, g u = u)) := by
+  intro missing I x y gap h edges fits
+  obtain ⟨k,back,left,right,adj⟩ := extensionInverseOfNonedge one sym loopless rev a f hom onto
+    missing I x y gap h edges fits
+  constructor
+  · intro unique g ge fixed u
+    have eq := unique (fun z => h (g z)) (fun a b e => edges _ _ (ge a b e))
+      (fun i => (congrArg h (fixed i)).trans (fits i))
+    have atU : h (g u) = h u := congrFun eq u
+    exact (left _).symm.trans ((congrArg k atU).trans (left _))
+  · intro rigid g ge matchY
+    have eq := rigid (fun z => k (g z)) (fun a b e => (adj _ _).mpr (ge a b e))
+      (fun i => (congrArg k (matchY i)).trans (back i))
+    funext u
+    exact (right (g u)).symm.trans (congrArg h (eq u))
+
 end Inward23

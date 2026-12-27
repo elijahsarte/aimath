@@ -850,7 +850,7 @@ if __name__ == "__main__":
                        Q(66958402, 10**8), refitted_bound, order=60)
 
     # Keep the same prices and move the first omitted index to 342.
-    longer_bound = dual(340, certificate_grid=10**15, parseval_target=Q(47063200260520, 10**14), data=refitted_data,
+    longer_bound = dual(340, certificate_grid=10**18, parseval_target=Q(47063200260520, 10**14), data=refitted_data,
                         parseval_radius=Q(98856333, 10**8), scales=(10**8, 10**10, 10**14))
 
     def longer_check(endpoint):
@@ -861,6 +861,7 @@ if __name__ == "__main__":
     assert longer_check(1259671367213)
     assert not longer_check(1259671367214)
 
-    assert longer_bound >= Q(47063200260520, 10**14)
+    assert longer_bound >= Q(470632002605205, 10**15)
+    print("Parseval grid numerator at scale 10^18", longer_bound*10**18)
     assert joint_check(Q(0), Q(12596713674, 10**11), Q(75046745, 10**8),
                        Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)

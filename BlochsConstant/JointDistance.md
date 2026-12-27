@@ -2379,6 +2379,13 @@ size 10^-10. This certificate
 requires only feasibility of the rounded prices and no optimality
 assumption about the numerical search.
 
+At radius .1259671337, sample the degree 60 squared margin minus
+the energy penalty at F=.66961488 and F ± .00001. The vertex of
+the interpolating quadratic suggests F=.66958402. With s unchanged,
+direct rational evaluation at this new factor covers [0,.1259671340].
+The interpolation only selects a candidate, so the check remains
+valid even when the active angular bound changes between samples.
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

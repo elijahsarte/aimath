@@ -2633,3 +2633,19 @@ def passes(n):
 assert passes(12596713674462423)
 assert not passes(12596713674462424)
 ```
+
+### Sensitivity to truncation and interval splitting
+
+Keep the preceding L, s and F. At scale 10^17 the adjacent endpoint
+tests agree under both of the following changes to joint_check.
+
+| Lower endpoint | Order | Tail terms | Pass | Fail |
+| --- | --- | --- | --- | --- |
+| 0 | 108 | 16 | 12596713674462423 | 12596713674462424 |
+| 12596/100000 | 90 | 12 | 12596713674462423 | 12596713674462424 |
+
+For the split calculation the initial interval from zero through
+12596/100000 passes separately at order 60 with 12 tail terms.
+Thus a lower order suffices on the initial interval. Neither of
+these two changes certifies the next grid point. This comparison
+does not rule out other splits or a change in the dual prices.

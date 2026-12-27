@@ -3411,4 +3411,50 @@ theorem exactMergeGain {T : Type} (bs arrivals : List T)
   have q := test (H+1) (by omega)
   omega
 
+theorem optimalExclusiveBalance (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      score b a = score d c → score e f = score d c →
+        oldOnly b e = newOnly f a ∧ oldOnly e b = newOnly a f := by
+  intro feasible w wt score b a d c first _best optimal e f other oldOnly newOnly x y
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left := optimal _ _ h
+  have right := optimal _ _ k
+  have noGain := mergeGainByExclusiveWeights bs arrivals w wt b a e f 1
+  have balance : oldOnly b e + newOnly a f = oldOnly e b + newOnly f a := by
+    have diff (xs : List (List (Nat × Nat))) (v : List (Nat × Nat) → Nat)
+        (i j : List (Nat × Nat) → Bool) :
+        retainedWeight xs v (fun x => i x && !(j x)) + retainedWeight xs v j =
+        retainedWeight xs v (fun x => j x && !(i x)) + retainedWeight xs v i := by
+      unfold retainedWeight
+      induction xs with
+      | nil => simp
+      | cons z zs ih =>
+        have part (a b : Bool) (n : Nat) :
+            (if a && !b then n else 0) + (if b then n else 0) =
+            (if b && !a then n else 0) + (if a then n else 0) := by
+          cases a <;> cases b <;> simp
+        simp only [List.map_cons,List.sum_cons]
+        rw [Nat.add_add_add_comm, part (i z) (j z), ih, ← Nat.add_add_add_comm]
+    have p := diff bs w b e
+    have q := diff arrivals wt a f
+    unfold oldOnly newOnly
+    unfold score at x y
+    omega
+  unfold score at left right x y
+  unfold oldOnly newOnly at balance ⊢
+  omega
+
 end ExteriorHall

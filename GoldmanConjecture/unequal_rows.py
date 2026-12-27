@@ -796,6 +796,11 @@ def grid_witness(endpoint, unit):
                 upper_cell = candidate*(b4-a4)//(b4+a4)
                 if lower_cell == upper_cell:
                     return bracket(lower_cell)
+        # If the final enclosure crosses one grid edge, compare that
+        # edge directly. This also resolves exact powers, where strict
+        # rational upper and lower bounds can straddle the root forever.
+        if upper_cell == lower_cell + 1:
+            return bracket(upper_cell if upper_cell**root_degree <= target else lower_cell)
         assert 0 < u and 0 < v
         v *= root_degree
         # For t=u/v use the even convergents P_n/Q_n of tanh.

@@ -2459,3 +2459,16 @@ throughout the comparison. At the same truncation the target
 .47063200260520 gives coverage through .12596713674 at degree 60
 with eight explicit terms per residue class, s=.75046745 and
 F=.66958409. The earlier adjacent grid tests use .47063200260.
+
+### Strict grid certificate
+
+For fixed prices, radius and truncation let B be the base and P the
+nonnegative squared penalty including the tail. The test for k/G is
+k/G < B − √P. Write GB=n/d with d positive and set
+m=isqrt(floor((dG)²P)). Since n−dk is integral, the strict test is
+equivalent to n−dk ≥ m+1, even when the radical is integral.
+Thus the largest admissible numerator is floor((n−m−1)/d).
+The checker also tests this point and its successor by squaring.
+
+For the N=342 data above and G=10^15 the result is .470632002605205.
+Maximality here is relative to this grid and this penalty estimate.

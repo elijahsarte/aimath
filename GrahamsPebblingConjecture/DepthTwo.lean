@@ -1982,6 +1982,16 @@ theorem stalledIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List Na
     have b := (chain (k+1) p.2 kp pn).1
     omega
 
+private theorem coordinateDistanceBound : ∀ (a b : List Nat) (i x y : Nat), a[i]? = some x → b[i]? = some y →
+      max (x-y) (y-x) ≤ walkDistance a b := by
+    intro a b i
+    induction i generalizing a b with
+    | zero =>
+      cases a <;> cases b <;> simp [walkDistance] <;> grind
+    | succ i ih =>
+      cases a <;> cases b <;> simp [walkDistance]
+      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (by omega)
+
 /-- Each interval pays at least the smallest coordinate deficit.
 The slow subinterval may depend on the coordinate. -/
 theorem coordinateDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
@@ -1999,15 +2009,7 @@ theorem coordinateDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → 
       (intervals.map cost).sum ≤ slack := by
   intro intervals lo hl bounds sorted nonempty cost slow
   apply variableLossBudget xs ys n slack z time len step start finish intervals lo hl bounds sorted
-  have coord : ∀ (a b : List Nat) (i x y : Nat), a[i]? = some x → b[i]? = some y →
-      max (x-y) (y-x) ≤ walkDistance a b := by
-    intro a b i
-    induction i generalizing a b with
-    | zero =>
-      cases a <;> cases b <;> simp [walkDistance] <;> grind
-    | succ i ih =>
-      cases a <;> cases b <;> simp [walkDistance]
-      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (by omega)
+  have coord := coordinateDistanceBound
   intro p hp
   have pn := (bounds p hp).2.2
   have chain := chainSlack xs ys n slack z time len step start finish
@@ -2333,15 +2335,7 @@ theorem orderedParityBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List
   have last := (bounds p hp).2.2
   have chain := chainSlack xs ys n slack z time len step start finish
   have upper := (chain k l kl (by omega)).1
-  have coord : ∀ (a b : List Nat) (i x y : Nat), a[i]? = some x → b[i]? = some y →
-      max (x-y) (y-x) ≤ walkDistance a b := by
-    intro a b i
-    induction i generalizing a b with
-    | zero =>
-      cases a <;> cases b <;> simp [walkDistance] <;> grind
-    | succ i ih =>
-      cases a <;> cases b <;> simp [walkDistance]
-      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (by omega)
+  have coord := coordinateDistanceBound
   have dist := coord _ _ i _ _ hu hv
   omega
 

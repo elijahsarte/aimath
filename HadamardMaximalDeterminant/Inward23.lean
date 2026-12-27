@@ -1658,4 +1658,22 @@ theorem componentMissingPair {T : Type} {E : T → T → Prop}
   exact (componentGap one sym (reachChain back ry) xy h
     (reachChain back rz) (reachChain back rw) (Ne.symm zw)).mp k
 
+/-- Once a proper coloring repeats a color, all collisions have
+the same endpoints, even if the component is infinite. -/
+theorem componentColorCollision {T C : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a x y : T} (rx : Reach E a x) (ry : Reach E a y) (xy : x ≠ y)
+    (color : T → C) (proper : ∀ z w, Reach E a z → Reach E a w → E z w → color z ≠ color w)
+    (same : color x = color y) :
+    ∀ z w, Reach E a z → Reach E a w → color z = color w ↔
+      z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x) := by
+  intro z w rz rw
+  constructor
+  · intro equal
+    by_cases h : z = w
+    · exact .inl h
+    exact .inr (componentMissingPair one sym rx ry rz rw xy h
+      (fun e => proper x y rx ry e same) (fun e => proper z w rz rw e equal))
+  · grind
+
 end Inward23

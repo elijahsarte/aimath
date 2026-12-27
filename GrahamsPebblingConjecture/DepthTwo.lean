@@ -1612,5 +1612,23 @@ theorem tightIntervalExists (xs ys : List Nat) (n slack : Nat) (z : Nat → List
   have lower := (chainSlack xs ys n slack z time len step start finish p.1 p.2 ij jn).1
   exact ⟨p,hp,by omega⟩
 
+theorem lossFrequency (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ loss : Nat, (intervals.filter (fun p =>
+        decide (walkDistance (z p.1) (z p.2) + time p.1 + loss ≤ time p.2))).length * loss ≤ slack := by
+  intro intervals lo hl bounds sorted loss
+  apply countLossyIntervals xs ys n slack z time len step start finish _ lo hl
+  · intro p hp
+    exact bounds p (List.mem_filter.mp hp).1
+  · exact sorted.sublist (List.filter_sublist)
+  · intro p hp
+    exact of_decide_eq_true (List.mem_filter.mp hp).2
+
 end Branch
 end DepthTwo

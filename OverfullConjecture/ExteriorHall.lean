@@ -2014,4 +2014,37 @@ theorem repairDominance (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     · exact hx
     · exact extendsOld p hp
 
+/-- Greedily extend any feasible seed by a maximal subset of the candidates.
+A rejected pin stays impossible after later insertions. -/
+theorem extendRepair (u v : Nat → Nat) (m : Nat) (ps seed : List (Nat × Nat))
+    (ok : realizable u v m seed) :
+    ∃ qs, realizable u v m qs ∧ (∀ x ∈ seed, x ∈ qs) ∧
+      (∀ x ∈ qs, x ∈ seed ∨ x ∈ ps) ∧
+      ∀ x ∈ ps, x ∉ qs → ¬ realizable u v m (x :: qs) := by
+  induction ps generalizing seed with
+  | nil => exact ⟨seed,ok,fun _ h => h,fun _ h => .inl h,by simp⟩
+  | cons p ps ih =>
+    by_cases add : realizable u v m (p :: seed)
+    · obtain ⟨qs,h,inc,sub,maximal⟩ := ih _ add
+      refine ⟨qs,h,fun x hx => inc x (List.mem_cons_of_mem _ hx),?_,?_⟩
+      · intro x hx
+        specialize sub x hx
+        simp only [List.mem_cons] at sub ⊢
+        grind
+      · intro x hx absent
+        rcases List.mem_cons.mp hx with rfl | hmem
+        · exact False.elim (absent (inc _ (by simp)))
+        · exact maximal x hmem absent
+    · obtain ⟨qs,h,inc,sub,maximal⟩ := ih seed ok
+      refine ⟨qs,h,inc,fun x hx => (sub x hx).imp_right (List.mem_cons_of_mem _),?_⟩
+      intro x hx absent
+      rcases List.mem_cons.mp hx with rfl | hmem
+      · rintro ⟨y,pins,rest⟩
+        apply add
+        refine ⟨y,?_,rest⟩
+        intro t ht
+        apply pins
+        exact List.mem_cons.mpr ((List.mem_cons.mp ht).imp_right (inc t))
+      · exact maximal x hmem absent
+
 end ExteriorHall

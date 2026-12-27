@@ -313,3 +313,8 @@ if __name__ == "__main__":
     data = tuple((*row[:-1], w) for row, w in zip(DATA, prices, strict=True))
     lower = dual(38, parseval_target=Q(464328, 10**6), data=data)
     assert joint_check(Q(964, 10000), Q(971, 10000), Q(752, 1000), Q(71, 100), lower)
+
+    lower = dual(38, parseval_target=Q(46871, 100000), data=REFINED,
+                 scales=(10**7, 10**7, 10**12))
+    assert joint_check(Q(971, 10000), Q(115, 1000), Q(3, 4), Q(71, 100), lower)
+    assert joint_check(Q(115, 1000), Q(117, 1000), Q(3, 4), Q(66, 100), lower)

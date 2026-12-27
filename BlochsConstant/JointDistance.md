@@ -2083,3 +2083,16 @@ uses s=.97 and 38 terms, including the geometric tail, to certify
 an equilateral projection above .464328 independently of the
 optimizer. At s=.752 and F=.71 the joint interpolation then
 covers [.0964,.0971] with the same .44856406 threshold.
+
+### Seven constraints with variable sampling points
+
+Varying the sample radii and both contraction angles along with
+the prices yields the seven rows REFINED. Radii and contraction
+components are in units of 10^-7 and prices in units of 10^-12.
+The rational dual check bounds the two contraction norms in each
+row and verifies a projection above .46871 with s=.97 and 38
+terms. No optimality of the numerical search is required.
+
+With this lower bound the joint polynomial check at s=.75 works
+on [.0971,.115] with F=.71 and [.115,.117] with F=.66. Together
+with the preceding certificates this covers |e_1|<=.117.

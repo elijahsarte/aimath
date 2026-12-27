@@ -52,6 +52,15 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
         return n + (n*n*square.denominator < square.numerator*grid**2)
 
     norm_sum = norm_units(integral**2/(1-q*q)) if parseval_target is not None else 0
+    if parseval_target is not None:
+        parity_norms = [norm_units((integral*q**j)**2/(1-q**4)) for j in (0, 1)]
+
+    def real_energy(re, im, X, Y):
+        A, B = 1-X*X+Y*Y, 2*X*Y
+        oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
+        radial_sum = (re*re+im*im)/(1-X*X-Y*Y)
+        return (radial_sum+oscillating)/2
+
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -80,10 +89,13 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
             # |z|² |w|^(2k) and Re(z² w^(2k)).
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
-            A, B = 1-X*X+Y*Y, 2*X*Y
-            oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
-            radial_sum = (re*re+im*im)/(1-X*X-Y*Y)
-            norm_sum += norm_units(weight**2*(radial_sum+oscillating)/2)
+            norm_sum += norm_units(weight**2*real_energy(re, im, X, Y))
+            # Restrict to even and odd offsets before applying Minkowski.
+            stride = (X*X-Y*Y, 2*X*Y)
+            for j in (0, 1):
+                parity_norms[j] += norm_units(weight**2*real_energy(re, im, *stride))
+                if j == 0:
+                    re, im = re*X-im*Y, re*Y+im*X
         if parseval_target is None and first:
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
@@ -127,7 +139,8 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
                 term = c*d/(1-u*v)
                 units = -((-term.numerator*grid)//term.denominator)
                 tail_units += units if i == j else 2*units
-        squared += min(Q(tail_units, grid), Q(norm_sum, grid)**2)
+        split_energy = Q(sum(n*n for n in parity_norms), grid**2)
+        squared += min(Q(tail_units, grid), Q(norm_sum, grid)**2, split_energy)
         penalty = ((1-s*s)**-2-1)*squared
         assert margin > 0 and margin**2 > penalty
         if certificate_grid is not None:

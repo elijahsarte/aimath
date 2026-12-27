@@ -809,4 +809,33 @@ theorem floorManyIff (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     exact floorMany u v m ps left right sorted fails
       (fun p hp => ⟨inside p hp,valid p hp⟩) compat
 
+def realizable (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat)) :=
+  ∃ y : Nat → Nat, (∀ p ∈ ps, y p.1 = p.2) ∧
+    (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+    (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)
+
+/-- A failed prescription has a witness of size at most two. -/
+theorem floorHelly (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) :
+    realizable u v m ps ↔ realizable u v m [] ∧
+      ∀ p ∈ ps, ∀ q ∈ ps, realizable u v m [p,q] := by
+  constructor
+  · rintro ⟨y,h,b,s⟩
+    refine ⟨⟨y,by simp,b,s⟩,?_⟩
+    intro p hp q hq
+    exact ⟨y,by simp [h p hp,h q hq],b,s⟩
+  · rintro ⟨base,pairs⟩
+    have localPair := fun p hp q hq =>
+      (floorManyIff u v m [p,q] left right sorted
+        (by simp [inside p hp,inside q hq])).mp (pairs p hp q hq)
+    apply (floorManyIff u v m ps left right sorted inside).mpr
+    refine ⟨((floorManyIff u v m [] left right sorted (by simp)).mp base).1,?_,?_⟩
+    · intro p hp
+      exact (localPair p hp p hp).2.1 p (by simp)
+    · intro p hp q hq
+      exact (localPair p hp q hq).2.2 p (by simp) q (by simp)
+
 end ExteriorHall

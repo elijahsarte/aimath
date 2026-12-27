@@ -718,5 +718,22 @@ theorem scheduleSublist {hi lo xs ys : List Nat}
     cases plan with
     | next h k => exact .next h (ih k)
 
+/-- Duplicate consecutive targets can be erased or inserted. -/
+theorem scheduleDuplicate (hi lo xs ys : List Nat) (q : Nat) :
+    Schedule hi lo (xs ++ q :: q :: ys) ↔ Schedule hi lo (xs ++ q :: ys) := by
+  rw [scheduleCut hi lo xs (q :: ys) q, scheduleCut hi lo xs ys q]
+  apply exists_congr
+  intro mid
+  constructor
+  · rintro ⟨eq,l,r⟩
+    exact ⟨eq,l,scheduleSublist (List.Sublist.cons q (List.Sublist.refl ys)) r⟩
+  · rintro ⟨eq,l,r⟩
+    have h := (scheduleExact mid hi ys).mp r
+    apply And.intro eq
+    apply And.intro l
+    apply (scheduleIff mid hi _ h.1).mpr
+    simp only [orderedTargets, eq]
+    exact ⟨Nat.le_refl _, by rw [eq.symm]; exact h.2⟩
+
 end Branch
 end DepthTwo

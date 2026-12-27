@@ -535,4 +535,24 @@ theorem neighborhoodMultiplicity {T : Type} {E : T → T → Prop}
   have h := (componentGap one sym rc ne ac .start rd same).mp ad
   exact h.elim (fun p => .inr p.2) (fun p => .inl p.2)
 
+/-- A connected component is complete exactly when its open
+neighborhood map distinguishes all its vertices. -/
+theorem cliqueIffSeparated {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (r : T) :
+    (∀ a b, Reach E r a → Reach E r b → a ≠ b → E a b) ↔
+    (∀ a b, Reach E r a → Reach E r b → E a = E b → a = b) := by
+  constructor
+  · intro h a b ra rb eq
+    apply Classical.byContradiction
+    intro ne
+    have edge := h a b ra rb ne
+    rw [eq] at edge
+    exact simple b edge
+  · intro h a b ra rb ne
+    apply Classical.byContradiction
+    intro missing
+    exact ne (h a b ra rb (gapNeighborhood one sym simple
+      (reachChain (reachReverse sym ra) rb) missing))
+
 end Inward23

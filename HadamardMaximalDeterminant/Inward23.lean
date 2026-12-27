@@ -1527,4 +1527,37 @@ theorem maximalGapOverlap {T : Type} {E : T → T → Prop}
     · simp [e]; exact fun r _ => r
   · exact False.elim (different (fun t => (p t).trans (q t).symm))
 
+theorem recoverGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    (zs : List T) (other : zs.Pairwise E) (localZ : ∀ y ∈ zs, Reach E a y)
+    (fullZ : ∀ y, Reach E a y → y ∉ zs → ¬ (y::zs).Pairwise E)
+    (different : ¬ ∀ x, x ∈ ys ↔ x ∈ zs) :
+    ∀ x, ((x ∈ ys ∧ x ∉ zs) ∨ (x ∈ zs ∧ x ∉ ys)) ↔ x = a ∨ x = d := by
+  intro x
+  obtain ⟨both,either⟩ := maximalGapOverlap one sym simple rd ad missing
+    ys clique within full zs other localZ fullZ different x
+  have ra := reachChain rd (reachReverse sym rd)
+  by_cases xa : x = a
+  · subst x
+    have no := fun h => (both.mp h).2.1 rfl
+    rcases either.mpr ra with h | h
+    · exact iff_of_true (.inl ⟨h,fun k => no ⟨h,k⟩⟩) (.inl rfl)
+    · exact iff_of_true (.inr ⟨h,fun k => no ⟨k,h⟩⟩) (.inl rfl)
+  by_cases xd : x = d
+  · subst x
+    have no := fun h => (both.mp h).2.2 rfl
+    rcases either.mpr rd with h | h
+    · exact iff_of_true (.inl ⟨h,fun k => no ⟨h,k⟩⟩) (.inr rfl)
+    · exact iff_of_true (.inr ⟨h,fun k => no ⟨k,h⟩⟩) (.inr rfl)
+  constructor
+  · rintro (⟨h,k⟩ | ⟨h,k⟩)
+    · exact False.elim (k (both.mpr ⟨within x h,xa,xd⟩).2)
+    · exact False.elim (k (both.mpr ⟨localZ x h,xa,xd⟩).1)
+  · intro h
+    exact False.elim (h.elim xa xd)
+
 end Inward23

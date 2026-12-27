@@ -1500,5 +1500,47 @@ theorem disjointSlack (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
   have q := walkTriangle (z j) (z k) (z l) (Nat.le_of_eq ((len j).trans (len k).symm))
   omega
 
+/-- An ordered collection of disjoint intervals shares one
+slack budget, regardless of the number of intervals. -/
+theorem intervalSlack (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      (intervals.map (fun p => time p.2 - time p.1 -
+        walkDistance (z p.1) (z p.2))).sum ≤ slack := by
+  have h := chainSlack xs ys n slack z time len step start finish
+  have aux : ∀ ps : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ ps, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      ps.Pairwise (fun p q => p.2 ≤ q.1) →
+      (ps.map (fun p => time p.2 - time p.1 -
+        walkDistance (z p.1) (z p.2))).sum + time lo + walkDistance (z lo) (z n) ≤ time n := by
+    intro ps
+    induction ps with
+    | nil =>
+      intro lo hl _ _
+      simp only [List.map_nil,List.sum_nil]
+      have t := (h lo n hl (Nat.le_refl n)).1
+      omega
+    | cons p ps ih =>
+      intro lo hl bounds sorted
+      obtain ⟨a,b,c⟩ := bounds p (by simp)
+      obtain ⟨r,t⟩ := List.pairwise_cons.mp sorted
+      have u := ih p.2 c (fun q hq =>
+        ⟨r q hq,(bounds q (List.mem_cons_of_mem _ hq)).2⟩) t
+      have v := (h lo p.1 a (Nat.le_trans b c)).1
+      have w := (h p.1 p.2 b c).1
+      have x := walkTriangle (z lo) (z p.1) (z n) (Nat.le_of_eq ((len lo).trans (len p.1).symm))
+      have y := walkTriangle (z p.1) (z p.2) (z n) (Nat.le_of_eq ((len p.1).trans (len p.2).symm))
+      simp only [List.map_cons,List.sum_cons]
+      omega
+  intro ps lo hl bounds sorted
+  have u := aux ps lo hl bounds sorted
+  have v := (h lo n hl (Nat.le_refl n)).2
+  omega
+
 end Branch
 end DepthTwo

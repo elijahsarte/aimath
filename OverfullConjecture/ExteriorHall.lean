@@ -1893,4 +1893,39 @@ theorem mergeBlocks (u v : Nat → Nat) (m : Nat) (as' bs : List (List (Nat × N
     exact (swap _ _).mpr ((extendBlocks u v m as' na a y).mpr
       (fun x hx => (swap _ _).mp (test x hx y hy)))
 
+/-- A failed merge has a two-pin witness crossing the partition. -/
+theorem crossPinConflict (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat))
+    (p : realizable u v m ps) (q : realizable u v m qs) :
+    ¬ realizable u v m (ps ++ qs) ↔
+      ∃ x ∈ ps, ∃ y ∈ qs, ¬ realizable u v m [x,y] := by
+  have restrict : ∀ ts, realizable u v m ts → ∀ x ∈ ts, ∀ y ∈ ts,
+      realizable u v m [x,y] := by
+    intro ts ht x hx
+    exact (pinHelly u v m ts (by intro e; rw [e] at hx; simp at hx)).mp ht x hx
+  constructor
+  · intro bad
+    have ne : ps ++ qs ≠ [] := by
+      intro e
+      obtain ⟨a,b⟩ := List.append_eq_nil_iff.mp e
+      rw [e] at bad
+      exact bad (a ▸ p)
+    apply Classical.byContradiction
+    intro no
+    have cross : ∀ x ∈ ps, ∀ y ∈ qs, realizable u v m [x,y] :=
+      fun x hx y hy => Classical.byContradiction fun h => no ⟨x,hx,y,hy,h⟩
+    apply bad
+    apply (pinHelly u v m _ ne).mpr
+    intro x hx y hy
+    rcases List.mem_append.mp hx with a | a <;> rcases List.mem_append.mp hy with b | b
+    · exact restrict ps p x a y b
+    · exact cross x a y b
+    · obtain ⟨z,h,r⟩ := cross y b x a
+      refine ⟨z,?_,r⟩
+      intro t ht
+      apply h
+      simpa [or_comm] using ht
+    · exact restrict qs q x a y b
+  · rintro ⟨x,hx,y,hy,bad⟩ h
+    exact bad (restrict _ h x (List.mem_append.mpr (.inl hx)) y (List.mem_append.mpr (.inr hy)))
+
 end ExteriorHall

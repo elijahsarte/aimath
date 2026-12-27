@@ -483,6 +483,8 @@ def grid_witness(endpoint, unit):
                 scale = degree*(precision+direct)
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
+                if upper-lower <= 1:
+                    break
                 # Also bound -log(x) below by L = 2h(t+t^3/3+t^5/5+t^7/7)/degree,
                 # t=(precision-direct)/(precision+direct). Then
                 # Square the cubic lower Taylor bound for exp(L/2).
@@ -504,6 +506,8 @@ def grid_witness(endpoint, unit):
                 prefix = 15*total**4 + 5*total**2*diff**2 + 3*diff**4
                 loss = 2*h*diff*(7*gap_sq*prefix + 15*diff**6)
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
+                if upper-lower <= 1:
+                    break
                 # With U=loss/denom >= -log(x), Taylor at zero gives
                 # exp(-U/2) >= 1-U/2+U^2/8-U^3/48. Clip before squaring.
                 half_den = 2*denom

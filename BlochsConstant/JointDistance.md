@@ -1943,5 +1943,5 @@ giving a projection above .448597.
 Keeping the dual residuals through j=23 replaces the first omitted
 integration denominator 34 by 73 and each geometric numerator q^11
 by q^24. With unchanged contractions this gives a lower bound .46398.
-Recompute X using that bound. At s=.762 and r=.078 the coupled
-losses are below .001356 and .014150, giving projection >.448474.
+Recompute X using that bound. At s=.762 and r=.0775 the coupled
+losses are below .001338 and .014057, giving projection >.448585.

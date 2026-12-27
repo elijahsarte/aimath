@@ -123,7 +123,7 @@ if __name__ == "__main__":
 
     lower = Q(46398, 100000)
     assert dual() > lower
-    same, other = split_motion(Q(78, 1000), Q(381, 500), coupled=True, lower=lower)
-    assert same < Q(1356, 10**6)**2
-    assert other < Q(14150, 10**6)**2
-    assert lower-Q(15506, 10**6) > Q(22428203, 50000000)
+    same, other = split_motion(Q(775, 10000), Q(381, 500), coupled=True, lower=lower)
+    assert same < Q(1338, 10**6)**2
+    assert other < Q(14057, 10**6)**2
+    assert lower-Q(15395, 10**6) > Q(22428203, 50000000)

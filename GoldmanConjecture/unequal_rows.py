@@ -738,8 +738,13 @@ def grid_witness(endpoint, unit):
         # E[1/(1-yx²)] >= 1/(1-y E[x²]) for 0 <= y < 1.
         # After homogenizing, y^8/D(y)^2 becomes g2^8/D^2.
         mean_den = 21*t2 - 11*g2
-        scale = 23*D*D*mean_den
-        tail = 23*N*t2*D*mean_den + 1329759535104*21*t2*g2**8
+        # For X=x², m=E[X], the exact Jensen gap is
+        # y² E[(X-m)²/(1-yX)]/(1-ym)². Drop the denominator
+        # inside the expectation and use Var(X)=956/8379.
+        mean_scale = 8379*mean_den**2
+        mean_num = 21*8379*t2*mean_den + 441*956*g2**2
+        scale = 23*D*D*mean_scale
+        tail = 23*N*t2*D*mean_scale + 1329759535104*mean_num*g2**8
         u = scale*u*t2 + 15*gap*g2**3*tail
         v *= scale*t2
         u2, v2 = u*u, v*v

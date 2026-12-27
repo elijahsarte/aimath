@@ -473,4 +473,22 @@ theorem reachTwo {T : Type} {E : T → T → Prop}
     · exact .step .start edge
     · exact .step (.step .start ab) bc
 
+/-- A missing pair in a component has identical external neighborhoods.
+This also covers vertices outside the component. -/
+theorem gapTwins {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a c d : T} (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (da : d ≠ a) (dc : d ≠ c) : E a d ↔ E c d := by
+  constructor
+  · intro ad
+    apply Classical.byContradiction
+    intro cd
+    have gap := (componentGap one sym h ne ac h (.step .start ad) dc).mp cd
+    exact gap.elim (fun p => ne p.1.symm) (fun p => da p.2)
+  · intro cd
+    apply Classical.byContradiction
+    intro ad
+    have gap := (componentGap one sym h ne ac .start (.step h cd) da).mp ad
+    exact gap.elim (fun p => dc p.2) (fun p => ne p.1)
+
 end Inward23

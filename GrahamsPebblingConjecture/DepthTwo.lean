@@ -659,5 +659,15 @@ theorem scheduleTwoCuts {hi lo xs ys zs a b : List Nat}
   obtain ⟨first,rest⟩ := scheduleReplace plan l (m.trans u) rfl
   exact ⟨first, scheduleReplace rest m u rfl⟩
 
+/-- A checkpoint may be inserted precisely when its total separates
+the preceding and following targets and its vector respects the quotas. -/
+theorem insertCheckpoint (lo hi mid xs ys : List Nat) :
+    (Schedule mid lo xs ∧ Schedule hi mid ys) ↔
+      Fits lo mid ∧ Fits mid hi ∧
+      orderedTargets lo.sum mid.sum xs ∧ orderedTargets mid.sum hi.sum ys := by
+  rw [scheduleExact, scheduleExact]
+  exact ⟨fun h => ⟨h.1.1,h.2.1,h.1.2,h.2.2⟩,
+    fun h => ⟨⟨h.1,h.2.2.1⟩,⟨h.2.1,h.2.2.2⟩⟩⟩
+
 end Branch
 end DepthTwo

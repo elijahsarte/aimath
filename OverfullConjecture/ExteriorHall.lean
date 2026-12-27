@@ -630,4 +630,36 @@ theorem floorSandwich (u v y : Nat → Nat) (m : Nat)
     rw [leastFloor]
     omega
 
+/-- Every intermediate floor is realized by clamping a constant
+between the two extremal sequences. -/
+theorem floorRange (u v : Nat → Nat) (m i t : Nat) (hi : i ≤ m)
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (fails : ∀ j, j ≤ m → j ≤ u j + v j) :
+    (∃ y : Nat → Nat, y i = t ∧
+      (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)) ↔
+    leastFloor u i ≤ t ∧ t ≤ clipped v i := by
+  constructor
+  · rintro ⟨y,rfl,b,s⟩
+    exact floorSandwich u v y m b s i hi
+  · intro ht
+    have c := clippedSequence u v m left right sorted fails
+    obtain ⟨y,b,s⟩ := (suffixDiagonal u v m left right sorted).mpr fails
+    refine ⟨fun j => max (leastFloor u j) (min t (clipped v j)), ?_, ?_, ?_⟩
+    · dsimp; omega
+    · intro j hj
+      have a := floorSandwich u v y m b s j hj
+      have d := c j hj
+      have e := (leastFloorSpec u j _).mp (Nat.le_refl _) j (Nat.le_refl _)
+      dsimp
+      omega
+    · intro j hj
+      have a := leastFloorStep u j (left j hj)
+      have d : clipped v j ≤ clipped v (j+1) ∧ clipped v (j+1) ≤ clipped v j+1 :=
+        (c (j+1) hj).2.2.2
+      dsimp
+      omega
+
 end ExteriorHall

@@ -722,7 +722,15 @@ def grid_witness(endpoint, unit):
     # The harmonic mean of d-1 copies of hi and T/hi^(d-1)
     # bounds the same root from below.
     harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
-    lo = max(lo, harmonic)
+    # For z = gap/(P+T), write root/hi = (1-y)/(1+y),
+    # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
+    # atanh(z) by z + z^3/(3*(1-z^2)) using its positive series.
+    # Clearing denominators uses (P+T)^2-gap^2 = 4*P*T.
+    product = 12*high_power*target
+    num = gap*(product + gap*gap)
+    den = scale*product
+    log_lower = hi*(den-num)//(den+num)
+    lo = max(lo, harmonic, log_lower)
     if nxt == lo:
         return bracket(lo)
     low_power = lo**root_degree

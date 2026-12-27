@@ -2237,3 +2237,27 @@ degree at most b. Galvin's bipartite list edge-coloring theorem
 completes the extension. The Lean file checks the numerical
 reductions. The graph construction and application of the list
 theorem are outside Lean.
+
+### Constructive bipartite step
+
+Here is the needed special case of the list theorem directly.
+Index each side from 0 to b-1 and give edge ij rank (i+j) mod b.
+Ranks are distinct at each endpoint. Left vertices prefer lower
+ranks and right vertices higher ranks. Thus an edge of rank r
+has at most r plus b-1-r preferred neighbors in total.
+
+Take one available color and restrict to edges listing it.
+Run left-proposing deferred acceptance until no unmatched left
+vertex has an untried proposal. Each right vertex keeps its best
+proposal so far. Every unchosen eligible edge has a preferred
+chosen neighbor. Indeed either its left endpoint still has a
+better match, or the proposal was rejected in favor of a better
+match at the right endpoint, which can only improve thereafter.
+
+Assign this color to the chosen matching, delete those edges and
+erase the color from all lists. Each surviving edge that loses
+a color loses at least one preferred neighbor. Its list size
+therefore stays strictly larger than its preferred neighbor count.
+Lists never become empty and each round removes an edge. This
+proves termination and correctness. suffix_lists.py implements
+the argument and independently checks 2000 sampled instances.

@@ -309,9 +309,17 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                     for k in bands:
                         if k % 6 == 3:
                             bands[k] = -bands[k]
-                if bands[3] >= sum(-x*(k//3)**2 for k, x in bands.items()
-                                   if k and x < 0):
-                    return sum(bands.values())
+                # A unit of negative amplitude costs n² units of the
+                # leading band to certify at zero. Spend on low n first,
+                # bounding any unpaid remainder by absolute value.
+                budget = bands[3]
+                bound = sum(bands.values())
+                for k in sorted(k for k, x in bands.items() if k and x < 0):
+                    cost = (k//3)**2
+                    paid = min(-bands[k], Q(budget, cost))
+                    budget -= cost*paid
+                    bound += 2*(-bands[k]-paid)
+                return bound
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*outside[p-2]
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))

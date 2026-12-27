@@ -3902,13 +3902,13 @@ theorem optimalMergeByResidue (u v : Nat → Nat) (m : Nat) (qs : List (Nat × N
       (upper - score b a) + (upper - score e f) < step →
       let shift := upper - score e f
       let r := (newOnly f a % step + shift + step - oldOnly b e % step) % step
-      let low := score (fun x => b x && e x) (fun x => a x || f x)
-      let high := score (fun x => b x || e x) (fun x => a x && f x)
       (∃ i j, feasible i j ∧ score i j = upper ∧
         ((i = (fun x => b x && e x) ∧ j = (fun x => a x || f x)) ∨
          (i = (fun x => b x || e x) ∧ j = (fun x => a x && f x)))) ↔
       r = 0 ∨ r = (upper - score b a) + shift := by
-  intro feasible w wt score b a upper first optimal e f other oldOnly newOnly step width shift r low high
+  intro feasible w wt score b a upper first optimal e f other oldOnly newOnly step width shift r
+  let low := score (fun x => b x && e x) (fun x => a x || f x)
+  let high := score (fun x => b x || e x) (fun x => a x && f x)
   have recovered : high + r = upper ∧ low + ((upper - score b a) + shift - r) = upper ∧
       (high ≥ low ↔ 2*r ≤ (upper - score b a) + shift) :=
     mergeScoresFromUpperBound u v m qs seed bs arrivals old incoming w wt b a upper

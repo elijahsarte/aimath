@@ -1363,5 +1363,35 @@ theorem tightJoinTrans (xs ys zs ws vs : List Nat) (k l m : Nat)
   have upper := walkTriangle zs ws vs f
   omega
 
+/-- A chain of compatible stages cannot lose time on any shortcut. -/
+theorem chainShortcut (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys) :
+    walkDistance (z 0) (z n) + time 0 = time n := by
+  have upper : ∀ i, i ≤ n → walkDistance (z 0) (z i) + time 0 ≤ time i := by
+    intro i
+    induction i with
+    | zero =>
+      intro _
+      have zero : ∀ as' : List Nat, walkDistance as' as' = 0 := by
+        intro as'
+        induction as' with
+        | nil => rfl
+        | cons x tail ih => simp [walkDistance,ih]
+      simp [zero]
+    | succ i ih =>
+      intro h
+      have p := ih (by omega)
+      have q := step i h
+      have t := walkTriangle (z 0) (z i) (z (i+1))
+        (Nat.le_of_eq ((len 0).trans (len i).symm))
+      omega
+  have u := upper n (Nat.le_refl n)
+  have v := tightSeparation xs ys (z 0) (z n) (time 0) (time n)
+    (Nat.le_of_eq (len 0).symm) (Nat.le_of_eq ((len 0).trans (len n).symm)) start finish
+  omega
+
 end Branch
 end DepthTwo

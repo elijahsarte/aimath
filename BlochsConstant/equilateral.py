@@ -82,11 +82,17 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
                 if root**2*product.denominator < product.numerator*grid**2:
                     root += 1
                 return min(Q(root, grid), linear+reciprocal)
-            # Independent Cauchy scales on even and odd offsets.
-            stride = (X*X-Y*Y, 2*X*Y, ratio**2)
-            even = bound(re, im, *stride, first)
-            odd = bound(re*X-im*Y, re*Y+im*X, *stride, first*ratio)
-            tail += min(even+odd, bound(re, im, X, Y, ratio, first))
+            # Optimize each residue class separately, keeping the
+            # parent bound if upward rounding erases the improvement.
+            def split(a, b, x, y, rate, mass, depth):
+                whole = bound(a, b, x, y, rate, mass)
+                if not depth:
+                    return whole
+                stride = (x*x-y*y, 2*x*y, rate**2)
+                even = split(a, b, *stride, mass, depth-1)
+                odd = split(a*x-b*y, a*y+b*x, *stride, mass*rate, depth-1)
+                return min(whole, even+odd)
+            tail += split(re, im, X, Y, ratio, first, 2)
         mass, rate = rows.get(q, (0, 0))
         rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:

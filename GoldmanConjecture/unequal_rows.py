@@ -514,6 +514,14 @@ def grid_witness(endpoint, unit):
                 even = 120*denom**3 + 12*denom*loss**2
                 odd = 60*denom**2*loss + loss**3
                 lower = max(lower, unit*(even-odd)//(even+odd))
+                # The even diagonal approximant bounds exp(-L)
+                # above: for P(t)=1680+840t+180t²+20t³+t⁴,
+                # (exp(t)*P(-t)/P(t))' = exp(t)*t^8/P(t)^2.
+                # den was doubled for the earlier half-step.
+                t = 2*num
+                even = 1680*den**4 + 180*den**2*t**2 + t**4
+                odd = 840*den**3*t + 20*den*t**3
+                upper = min(upper, unit*(even-odd)//(even+odd))
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

@@ -1732,4 +1732,28 @@ theorem insertTwoPins (u v : Nat → Nat) (m i j k l a b c d : Nat)
     adjacentPinStep u v m k l c d qs kl right]
   simp only [p,q,true_and,and_true]
 
+/-- An arbitrary block between two fixed pins can be checked
+independently of both outer histories. -/
+theorem insertBlockExact (u v : Nat → Nat) (m i k a c : Nat)
+    (ps ts qs : List (Nat × Nat)) (ik : i ≤ k)
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, k ≤ q.1)
+    (mid : ∀ t ∈ ts, i ≤ t.1 ∧ t.1 ≤ k)
+    (old : realizable u v m ((i,a)::(ps ++ (k,c)::qs))) :
+    realizable u v m ((i,a)::(ps ++ (k,c)::(ts ++ qs))) ↔
+      realizable u v m ((k,c)::(i,a)::ts) := by
+  obtain ⟨l,_,r⟩ := (joinPinBlocks u v m i k a c ps qs ik left right).mp old
+  have after : ∀ x ∈ (k,c)::(ts ++ qs), i ≤ x.1 := by
+    refine List.forall_mem_cons.mpr ⟨ik,?_⟩
+    intro x hx
+    exact (List.mem_append.mp hx).elim (fun h => (mid x h).1)
+      (fun h => Nat.le_trans ik (right x h))
+  have before : ∀ x ∈ (i,a)::ts, x.1 ≤ k :=
+    List.forall_mem_cons.mpr ⟨ik,fun x h => (mid x h).2⟩
+  have swap : realizable u v m ((i,a)::(k,c)::(ts ++ qs)) ↔
+      realizable u v m ((k,c)::(((i,a)::ts) ++ qs)) := by
+    simp only [List.cons_append,realizable,List.forall_mem_cons]
+    constructor <;> rintro ⟨z,⟨x,y,h⟩,rest⟩ <;> exact ⟨z,⟨y,x,h⟩,rest⟩
+  rw [spliceCut u v m i a ps _ left after,swap,spliceCut u v m k c _ qs before right]
+  simp only [l,r,true_and,and_true]
+
 end ExteriorHall

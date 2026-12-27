@@ -1359,4 +1359,40 @@ theorem cliqueDichotomy {T : Type} {E : T → T → Prop}
       maximal y).mp (within y hy)
     exact (List.mem_cons.mp mem).resolve_left (fun e => ha (e ▸ hy))
 
+theorem maximalCliqueClassification {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
+    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E) :
+    (∀ y, y ∈ ys ↔ y ∈ a::xs) ∨ (∀ y, y ∈ ys ↔ y ∈ d::xs) := by
+  have edge : ∀ zs : List T, zs.Pairwise E → ∀ x ∈ zs, ∀ y ∈ zs, x ≠ y → E x y := by
+    intro zs
+    induction zs with
+    | nil => simp
+    | cons z zs ih =>
+      intro h x hx y hy ne
+      obtain ⟨p,q⟩ := List.pairwise_cons.mp h
+      rcases List.mem_cons.mp hx with rfl | tx
+      · exact p y ((List.mem_cons.mp hy).resolve_left (Ne.symm ne))
+      rcases List.mem_cons.mp hy with rfl | ty
+      · exact sym _ _ (p x tx)
+      exact ih q x tx y ty ne
+  have eq : ∀ zs : List T, zs.Pairwise E → (∀ x ∈ zs, Reach E a x) →
+      (∀ x ∈ ys, x ∈ zs) → ∀ x, x ∈ ys ↔ x ∈ zs := by
+    intro zs h r sub x
+    refine ⟨sub x,fun hx => ?_⟩
+    apply Classical.byContradiction
+    intro fresh
+    exact full x (r x hx) fresh (.cons (fun y hy =>
+      edge zs h x hx y (sub y hy) (fun e => fresh (e ▸ hy))) clique)
+  obtain ⟨p,q⟩ := gapCliqueCover one sym simple rd ad missing xs distinct inside
+  have rest := fun x hx => (inside x hx).1
+  exact (cliqueDichotomy one sym simple rd ad missing xs distinct inside maximal ys clique within).imp
+    (eq _ p (List.forall_mem_cons.mpr ⟨reachChain rd (reachReverse sym rd),rest⟩))
+    (eq _ q (List.forall_mem_cons.mpr ⟨rd,rest⟩))
+
 end Inward23

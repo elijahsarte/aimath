@@ -71,4 +71,29 @@ theorem lateBoundary {i j z : Nat} (early : 2 ≤ i) (lt : i < j)
     omega
   omega
 
+/-- Leave ten vertices for the bipartite list argument. -/
+theorem prefixTen {t i z : Nat} (big : 23 ≤ t)
+    (row : 3 ≤ i) (room : i+10 ≤ t) (budget : i*z ≤ 2*t-2) :
+    i+z ≤ t := by
+  by_cases small : z ≤ 10
+  · omega
+  have extra : (i-3)*11 ≤ (i-3)*z :=
+    Nat.mul_le_mul_left _ (by omega)
+  have base := Nat.mul_le_mul_right z row
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  omega
+
+theorem lastTen {t z : Nat} (big : 23 ≤ t)
+    (budget : (t-8)*z ≤ 2*(2*t-2)) : z ≤ 5 := by
+  apply Nat.le_of_not_gt
+  intro h
+  have := Nat.mul_le_mul_left (t-8) (by omega : 6 ≤ z)
+  omega
+
+theorem secondStar {t x y : Nat} (big : 23 ≤ t)
+    (budget : 2*x+(t-2)*y ≤ 2*t-2) (fail : t-2 < x+y) :
+    x = t-1 ∧ y = 0 := by
+  have := Nat.mul_le_mul_right y (by omega : 3 ≤ t-2)
+  omega
+
 end ExteriorHall

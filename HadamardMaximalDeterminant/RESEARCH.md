@@ -3643,3 +3643,22 @@ Thus any two exceptional pairs of squared norm at least 37 meet.
 In particular the graph of these pairs lies in a star or triangle:
 given edges ab,ac, any edge avoiding a has to be bc, after which
 every edge must lie in the triangle.
+
+### Every exceptional half-sum has squared norm at most 37
+
+For h>=.995V, lambda<60. For a sign vector with Rayleigh
+quotient at least 241/5, the off-diagonal squared sum is at
+least 42(241/5-23)+380. Using this expression in the previous
+variance proof on 1180 intervals of width .01 contradicts
+h>=.995V (exclude_heavy). Thus delta=210/241 works in this
+range by Cauchy, also for nonsign vectors since 58/60>210/241.
+For smaller minors use the previous tiers, starting with 6/7
+for .985V<=h<.995V. All dominate this new recurrence by the
+two endpoint comparisons.
+
+If any squared norm is at least 45, move that pair first.
+Use delta=90/60 at the top tier, 90/61 down to .97V and 90/70
+below it. Again the first recurrence works uniformly. Three
+ordinary steps at 210/241 now exceed U (noHeavy in Lean).
+Odd squares are one modulo eight, so only 21,29,37 remain.
+No disjointness assumption is needed.

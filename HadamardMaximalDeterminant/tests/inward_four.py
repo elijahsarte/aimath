@@ -198,7 +198,7 @@ def exclude_heavy():
     for i in range(4820, 6000):
         lo, hi = Q(i, 100), Q(i+1, 100)
         b = (483-lo)/20
-        var = 21*23**2+Q(7172, 5)-hi**2-(483-hi)**2/20
+        var = 21*23**2+42*(Q(241, 5)-23)+380-hi**2-(483-hi)**2/20
         loss = max(0, var)/(2*b*b+Q(4, 3)*b*(hi-b))
         assert 1000*lo*b**20 < 995*v*sum(loss**j/factorial(j) for j in range(6))
 

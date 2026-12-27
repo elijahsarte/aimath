@@ -520,5 +520,19 @@ theorem twoQuotas (xs ys : List (Branch n)) (q a b c d : Nat) :
       (boundedSplit xs ys q (max a (q-d)) (min b (q-c))).mpr ⟨ready, by omega⟩
     exact ⟨ts,us,by omega,by omega,by omega,by omega,eq,rest⟩
 
+/-- Feasible totals form the sum of the two capacity-truncated intervals. -/
+theorem quotaTotals (xs ys : List (Branch n)) (q a b c d : Nat) :
+    (∃ ts us : List Nat, a ≤ ts.sum ∧ ts.sum ≤ b ∧
+      c ≤ us.sum ∧ us.sum ≤ d ∧ ts.sum + us.sum = q ∧
+      Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
+      Fits us (ys.map pairs)) ↔
+    (∀ x ∈ xs, direct x) ∧
+      a ≤ min b (xs.map freePairs).sum ∧ c ≤ min d (ys.map pairs).sum ∧
+      a+c ≤ q ∧ q ≤ min b (xs.map freePairs).sum + min d (ys.map pairs).sum := by
+  rw [twoQuotas]
+  apply and_congr_right
+  intro _
+  omega
+
 end Branch
 end DepthTwo

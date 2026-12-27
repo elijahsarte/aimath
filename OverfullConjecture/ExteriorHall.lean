@@ -391,4 +391,37 @@ theorem clippedGreatest (v y : Nat → Nat) (m : Nat)
     have c := step j hj
     omega
 
+/-- Closed characterization of a clipped floor by all earlier ceilings. -/
+theorem clippedThreshold (v : Nat → Nat) (m t : Nat) :
+    t ≤ clipped v m ↔ t ≤ m/2 ∧
+      ∀ i, i ≤ m → t+i ≤ v i+m := by
+  induction m generalizing t with
+  | zero =>
+    simp only [clipped]
+    constructor
+    · intro h; exact ⟨by omega, fun i hi => by omega⟩
+    · intro h; omega
+  | succ m ih =>
+    rw [clipped]
+    constructor
+    · intro h
+      have prev := (ih (t-1)).mp (by omega)
+      refine ⟨by omega, ?_⟩
+      intro i hi
+      by_cases small : i ≤ m
+      · have b := prev.2 i small
+        omega
+      have eq : i = m+1 := by omega
+      subst i
+      omega
+    · rintro ⟨cap,all⟩
+      have last := all (m+1) (Nat.le_refl _)
+      have prev : t-1 ≤ clipped v m := by
+        apply (ih _).mpr
+        refine ⟨by omega, ?_⟩
+        intro i hi
+        have b := all i (by omega)
+        omega
+      omega
+
 end ExteriorHall

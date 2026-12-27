@@ -320,4 +320,18 @@ theorem uniqueGap {T : Type} {E : T → T → Prop}
     · exact k.2.1 h
     · exact k.2.2 h
 
+/-- Deleting either endpoint of the gap leaves a clique. -/
+theorem deleteGapEndpoint {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c d e : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (rd : Reach E b d) (re : Reach E b e) (ed : e ≠ d)
+    (keep : (d ≠ a ∧ e ≠ a) ∨ (d ≠ c ∧ e ≠ c)) : E d e := by
+  apply Classical.byContradiction
+  intro missing
+  have gap := (uniqueGap one sym ba bc ac ab cb ne rd re ed).mp missing
+  rcases gap with ⟨da,ec⟩ | ⟨dc,ea⟩
+  · exact keep.elim (fun h => h.1 da) (fun h => h.2 ec)
+  · exact keep.elim (fun h => h.2 ea) (fun h => h.1 dc)
+
 end Inward23

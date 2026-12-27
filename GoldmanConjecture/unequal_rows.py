@@ -436,6 +436,8 @@ def grid_witness(endpoint, unit):
     a, b, degree, k, n = endpoint
     if k is None:
         return unit, unit, None
+    if not isinstance(degree, int) or degree < 1:
+        raise ValueError("positive integer root degree required")
     rhs = a*unit**degree
 
     def bracket(lo):
@@ -877,6 +879,14 @@ if __name__ == "__main__":
         for p in range(1, 9):
             endpoint = grouped_endpoint([(2, p), (3, 5*p)], 3, p)
             assert separated_floors(endpoint, units) == grid_floors(endpoint, units)
+
+    for invalid in (0, -2, 1.5):
+        try:
+            grid_witness((1, 1, invalid, 1, 2), 3)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid root degree accepted")
 
     from fractions import Fraction
     for units in combinations_with_replacement(range(1, 14), 3):

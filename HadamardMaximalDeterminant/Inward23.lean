@@ -841,4 +841,31 @@ theorem binaryGap {T : Type} {E : T → T → Prop}
     subst y
     exact simple x xy
 
+/-- A two-colorable component with a missing pair consists of exactly
+the endpoints and one common neighbor. -/
+theorem binaryGapVertices {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (colors : ∃ g : T → Bool, ∀ x y, Reach E a x → Reach E a y → E x y → g x ≠ g y) :
+    ∃ b, E a b ∧ E c b ∧ ∀ x, Reach E a x ↔ x = a ∨ x = b ∨ x = c := by
+  rcases (reachTwo one sym a c).mp h with eq | edge | ⟨b,ab,bc⟩
+  · exact False.elim (ne eq)
+  · exact False.elim (ac edge)
+  have cb := sym _ _ bc
+  refine ⟨b,ab,cb,?_⟩
+  intro x
+  constructor
+  · intro rx
+    by_cases xa : x = a
+    · exact .inl xa
+    by_cases xc : x = c
+    · exact .inr (.inr xc)
+    obtain ⟨ax,cx⟩ := (gapCommon one sym simple h ne ac x).mpr ⟨rx,xa,xc⟩
+    exact .inr (.inl ((binaryGap one sym simple h ne ac).mp colors x b ax cx ab cb))
+  · rintro (rfl | rfl | rfl)
+    · exact .start
+    · exact .step .start ab
+    · exact h
+
 end Inward23

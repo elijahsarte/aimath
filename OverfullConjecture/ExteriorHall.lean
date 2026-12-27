@@ -1209,4 +1209,33 @@ theorem rightMemory (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
     (appendRight u v m i t [a] left right sorted dom hi single
       (List.mem_singleton_self a) (by simp) sep).symm
 
+/-- The rightmost prescription suffices for an arbitrary future block,
+even if that block is internally inconsistent or presented out of order. -/
+theorem futureMemory (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps ++ qs, p.1 ≤ m)
+    (hp : realizable u v m ps) {a : Nat × Nat} (ha : a ∈ ps)
+    (last : ∀ p ∈ ps, p.1 ≤ a.1) (future : ∀ q ∈ qs, a.1 ≤ q.1) :
+    realizable u v m (ps ++ qs) ↔ realizable u v m (a::qs) := by
+  constructor
+  · rintro ⟨z,h,b⟩
+    refine ⟨z,List.forall_mem_cons.mpr ⟨h a (List.mem_append.mpr (.inl ha)),?_⟩,b⟩
+    exact fun q j => h q (List.mem_append.mpr (.inr j))
+  · rintro ⟨z,h,b⟩
+    have hq : realizable u v m qs := ⟨z,fun q j => h q (.tail _ j),b⟩
+    apply (joinPrescriptions u v m ps qs left right sorted inside hp hq).mpr
+    intro p i q j
+    have dom : ∀ r ∈ ps, r.1 ≤ m :=
+      fun r hr => inside r (List.mem_append.mpr (.inl hr))
+    have qm := inside q (List.mem_append.mpr (.inr j))
+    have pair : realizable u v m [(q.1,q.2),a] := by
+      refine ⟨z,?_,b⟩
+      simp only [List.forall_mem_cons]
+      exact ⟨h q (.tail _ j),h a (.head _),by simp⟩
+    have ext := (rightMemory u v m q.1 q.2 ps left right sorted dom qm hp ha last
+      (future q j)).mpr pair
+    exact ((extendFloors u v m q.1 q.2 ps left right sorted dom qm hp).mp ext).2.2 p i
+
 end ExteriorHall

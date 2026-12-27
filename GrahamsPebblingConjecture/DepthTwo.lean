@@ -970,5 +970,23 @@ theorem walkStationary (xs ys : List Nat) (k : Nat) (len : xs.length = ys.length
       simp only [List.zipWith, List.cons.injEq, ih ys len]
       exact and_congr (by omega) Iff.rfl
 
+/-- Maximum remaining coordinate displacement on the common prefix. -/
+def walkDistance : List Nat → List Nat → Nat
+  | x::xs, y::ys => max (max (x-y) (y-x)) (walkDistance xs ys)
+  | _, _ => 0
+
+/-- Every step removes exactly one unit of remaining distance until arrival. -/
+theorem walkResidual (xs ys : List Nat) (k : Nat) :
+    walkDistance (List.zipWith (fun a b => max (a-k) (min (a+k) b)) xs ys) ys =
+      walkDistance xs ys - k := by
+  induction xs generalizing ys with
+  | nil => simp [walkDistance]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp [walkDistance]
+    | cons y ys =>
+      simp only [List.zipWith, walkDistance, ih ys]
+      omega
+
 end Branch
 end DepthTwo

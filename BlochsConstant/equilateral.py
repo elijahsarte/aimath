@@ -490,4 +490,4 @@ if __name__ == "__main__":
     )
     lower = dual(180, parseval_target=Q(4706263, 10**7), data=fine,
                  parseval_radius=Q(97959, 100000), scales=(10**8, 10**8, 10**13))
-    assert joint_check(Q(0), Q(1259424, 10**7), Q(75044, 100000), Q(67, 100), lower, order=30)
+    assert joint_check(Q(0), Q(12594249, 10**8), Q(75046, 100000), Q(6698, 10000), lower, order=34)

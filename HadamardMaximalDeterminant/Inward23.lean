@@ -2515,4 +2515,27 @@ theorem wordNonedgeTest {T U : Type} {E : T → T → Prop} {D : U → U → Pro
       b c bc gap maps edges).mpr all
     exact ⟨b,c,fun e => bc (inj b c e),fun e => gap ((adj b c).mp e)⟩
 
+theorem idempotentWordDichotomy {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∀ x, g (g x) = g x) →
+        (∀ x, g x = x) ∨ (∀ x y, g x ≠ g y → D (g x) (g y)) := by
+  intro b c bc gap covers maps edges g idem
+  by_cases h : ∀ h ∈ maps, covers h
+  · have inj := ((wordReflectsAdjacency one sym loopless rev a f hom onto
+      b c bc gap maps edges).mpr h).1
+    exact Or.inl (fun x => inj (g x) x (idem x))
+  · right
+    intro x y ne
+    apply Classical.byContradiction
+    intro miss
+    exact h ((wordNonedgeTest one sym loopless rev a f hom onto
+      b c bc gap maps edges).mp ⟨x,y,ne,miss⟩)
+
 end Inward23

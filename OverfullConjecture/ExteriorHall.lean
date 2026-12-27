@@ -3304,6 +3304,22 @@ theorem bestMergeDeficitAndSpread (u v : Nat → Nat) (m : Nat) (qs : List (Nat 
       b a d c first best optimal e f other).1
   omega
 
+theorem mergeSpreadGain {T : Type} (bs arrivals : List T)
+    (w wt : T → Nat) (b a e f : T → Bool) :
+    let score := fun i j => retainedWeight bs w i + retainedWeight arrivals wt j
+    let low := score (fun x => b x && e x) (fun x => a x || f x)
+    let high := score (fun x => b x || e x) (fun x => a x && f x)
+    ∀ gain : Nat, max (score b a) (score e f) + gain ≤ max low high ↔
+      max (score b a) (score e f) - min (score b a) (score e f) + 2*gain ≤
+        max low high - min low high := by
+  intro score low high gain
+  have total : low + high = score b a + score e f := by
+    have p := weightModular bs w b e
+    have q := weightModular arrivals wt a f
+    unfold low high score
+    omega
+  omega
+
 theorem strictMergeImprovement (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
     (old : realizable u v m (bs.flatten ++ qs))

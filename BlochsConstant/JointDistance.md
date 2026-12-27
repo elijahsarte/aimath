@@ -2740,3 +2740,21 @@ With this pair, u=0, order 90 and 12 tail terms, joint_check passes
 at 12596713674462537993/10^20 and fails at 12596713674462537994/10^20.
 This recovers three grid steps. The exact endpoint checks use the
 rounded parameters directly and require no interpolation assumption.
+
+### Finer grid after the joint refit
+
+Keeping the 486 retained indices and the jointly fitted pair,
+the order-90 test with 12 tail terms extends the passing interval
+by 6/10^21. The adjacent failure applies to the fixed parameters.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def refitted486(n):
+    return joint_check(Q(0), Q(n, 10**21), Q(750467453900486, 10**15),
+                       Q(669584086001629, 10**15), Q(4706320026053826362548, 10**22),
+                       order=90, tail_terms=12)
+
+assert refitted486(125967136744625379936)
+assert not refitted486(125967136744625379937)
+```

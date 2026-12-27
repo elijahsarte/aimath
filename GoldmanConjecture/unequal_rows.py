@@ -723,18 +723,21 @@ def grid_witness(endpoint, unit):
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
             # Pair X and -X. Under density (2n+1)L_n² write q=X²,
-            # y=(gap/total)² and H=1/(1-yq). For n=4,6 the first
-            # two q moments are (39/77,1929/5005) and (83/165,71/187)
+            # y=(gap/total)² and H=1/(1-yq). For n=4,6,8 the first
+            # two q moments are (39/77,1929/5005), (83/165,71/187)
+            # and (143/285,653/1729)
             # by integrating the squared Legendre polynomials.
             # Use Jensen under the q and (1-q) tilts with means
             # E[q²]/E[q] and E[q-q²]/E[1-q] respectively.
             # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
-            # gives the upper bound. Retry at six only if four fails.
-            if degree_index in (4, 6):
+            # gives the upper bound. Retry only for unresolved cells.
+            if degree_index in (4, 6, 8):
                 if degree_index == 4:
                     fact, mn, md, ln, ld, hn, hd = 24, 39, 77, 643, 845, 303, 1235
-                else:
+                elif degree_index == 6:
                     fact, mn, md, ln, ld, hn, hd = 720, 83, 165, 1065, 1411, 173, 697
+                else:
+                    fact, mn, md, ln, ld, hn, hd = 40320, 143, 285, 9795, 13013, 1609, 6461
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2

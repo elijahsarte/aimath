@@ -2909,4 +2909,28 @@ theorem wordExtensionEquiv {T U : Type} {E : T → T → Prop} {D : U → U → 
     fun h => ⟨G h.val,reverse _ h.property⟩,
     fun h => Subtype.ext (back h.val),fun h => Subtype.ext (forth h.val)⟩
 
+theorem extensionInverseOfNonedge {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    ∀ h : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      ∃ k : U → U, (∀ i, k (y i) = x i) ∧ (∀ u, k (h u) = u) ∧
+        (∀ u, h (k u) = u) ∧ (∀ u v, D (k u) (k v) ↔ D u v) := by
+  rintro missing I x y ⟨i,j,ne,gap⟩ h edges fits
+  have single : ∀ g ∈ [h], ∀ u v, D u v → D (g u) (g v) := by
+    simp only [List.mem_singleton]
+    rintro g rfl
+    exact edges
+  have witness : ∃ u v, h u ≠ h v ∧ ¬ D (h u) (h v) :=
+    ⟨x i,x j,by rw [fits,fits]; exact ⟨ne,gap⟩⟩
+  obtain ⟨k,left,right,adj⟩ := wordInverse one sym loopless rev a f hom onto
+    [h] single witness missing
+  refine ⟨k,?_,left,right,adj⟩
+  intro l
+  rw [← fits l]
+  exact left (x l)
+
 end Inward23

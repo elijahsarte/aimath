@@ -321,4 +321,23 @@ theorem suffixCost {t b j x y d : Nat} (half : 2*b ≤ t)
   exact ⟨Nat.le_trans (Nat.add_le_add_right a _) budget,
     Nat.le_trans (Nat.add_le_add_right c _) budget⟩
 
+/-- Minimum cost at a single failed suffix, with j = 2*q + r. -/
+theorem oneSuffixMinimum {a b x y q r : Nat} (bit : r ≤ 1)
+    (sorted : y ≤ x) (failed : 2*q+r ≤ x+y) :
+    min (a*(2*q+r)) (a*(q+r)+b*q) ≤ a*x+b*y := by
+  by_cases h : a ≤ b
+  · apply Nat.le_trans (Nat.min_le_left _ _)
+    have s := Nat.mul_le_mul_left a failed
+    rw [Nat.mul_add a x y] at s
+    exact Nat.le_trans s (Nat.add_le_add_left (Nat.mul_le_mul_right y h) _)
+  apply Nat.le_trans (Nat.min_le_right _ _)
+  have u : q+r ≤ x := by omega
+  have v := Nat.mul_le_mul_left b failed
+  have w := Nat.mul_le_mul_right (x-(q+r)) (by omega : b ≤ a)
+  rw [Nat.mul_sub, Nat.mul_sub] at w
+  have ha := Nat.mul_le_mul_left a u
+  have hb := Nat.mul_le_mul_left b u
+  rw [show 2*q+r = q+r+q by omega, Nat.mul_add, Nat.mul_add b x y] at v
+  omega
+
 end ExteriorHall

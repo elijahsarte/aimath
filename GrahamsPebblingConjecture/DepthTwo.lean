@@ -436,5 +436,20 @@ theorem reserveBudget (xs : List (Branch n)) (q : Nat) :
   rw [simultaneous, ← reserveCost xs]
   simp
 
+/-- Keep reserves on a chosen sublist and use unrestricted transfers elsewhere. -/
+theorem partialBudget (protectedXs rest : List (Branch n)) (q : Nat)
+    (ready : ∀ x ∈ protectedXs, direct x)
+    (budget : q + (protectedXs.map loss).sum ≤
+      (protectedXs.map pairs).sum + (rest.map pairs).sum) :
+    ∃ ts us : List Nat, ts.sum + us.sum = q ∧
+      Fits ts (protectedXs.map pairs) ∧ Fits (ts.map Nat.succ) (protectedXs.map slots) ∧
+      Fits us (rest.map pairs) := by
+  let r := min q (rest.map pairs).sum
+  obtain ⟨us, hu, eu⟩ := allocateExact (rest.map pairs) r (Nat.min_le_right _ _)
+  have h := reserveCost protectedXs
+  obtain ⟨ts, et, ht, hs⟩ := (reserveBudget protectedXs (q-r)).mpr
+    ⟨ready, by unfold r; omega⟩
+  exact ⟨ts, us, by unfold r at *; omega, ht, hs, hu⟩
+
 end Branch
 end DepthTwo

@@ -207,4 +207,20 @@ theorem noThreeMismatch {p x y : Int} (floor : 45691*V < 100*p)
   simp only [U, V] at *
   omega
 
+/-- Each positive edge has at most one external profile discrepancy. -/
+def singleDifference {T : Type} (E : T → T → Prop) :=
+  ∀ a b c d, E a b → c ≠ a → c ≠ b → d ≠ a → d ≠ b →
+    E a c → ¬ E b c → c ≠ d → (E a d ↔ E b d)
+
+/-- The middle vertex of an induced path has a closed neighborhood
+in which every external neighbor sees both endpoints. -/
+theorem pathNeighbors {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) {a b c d : T}
+    (ba : E b a) (bc : E b c) (ac : ¬ E a c) (ca : ¬ E c a)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (da : d ≠ a) (db : d ≠ b) (dc : d ≠ c) :
+    (E b d ↔ E a d) ∧ (E b d ↔ E c d) :=
+  ⟨one b a c d ba cb (Ne.symm ne) db da bc ac (Ne.symm dc),
+   one b c a d bc ab ne db dc ba ca (Ne.symm da)⟩
+
 end Inward23

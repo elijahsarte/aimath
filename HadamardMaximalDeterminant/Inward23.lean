@@ -3524,4 +3524,26 @@ theorem coverLocalObstruction {T U : Type} {E : T → T → Prop} {D : U → U �
       gap cover g h ge gf he hf)
   exact ne ((forced u miss r hr).trans (forced u miss s hs).symm)
 
+theorem coverSeparatesOutside {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x : I → U), (∃ i j, x i ≠ x j ∧ ¬ D (x i) (x j)) →
+    (∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i)) →
+    ∀ u, (∀ i, u ≠ x i) → ∀ v, u ≠ v →
+      ∃ i, D u (x i) ∧ ¬ D v (x i) := by
+  classical
+  intro missing I x gap cover u outside v ne
+  apply Classical.byContradiction
+  intro none
+  have incl (i : I) (edge : D u (x i)) : D v (x i) :=
+    Classical.byContradiction (fun bad => none ⟨i,edge,bad⟩)
+  obtain ⟨w,_,blocked⟩ := coverLocalObstruction one sym loopless rev a f hom onto
+    missing I x x gap cover (fun _ _ h => h) (fun _ _ h => h)
+    u outside u v ne (fun _ e => e) incl
+  obtain ⟨_,edge,absent⟩ := blocked w
+  exact absent edge
+
 end Inward23

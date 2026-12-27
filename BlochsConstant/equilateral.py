@@ -119,8 +119,17 @@ def angular_energy(inner, radius, q, factor):
         return (bands[0]+sum(abs(x) for k, x in bands.items() if k)
                 +sum(abs(c)*(radius**p-inner**p) for (p, k), c in poly.items()
                      if k or c > 0))
+    def interpolated(poly):
+        def endpoint(r):
+            bands = defaultdict(int)
+            for (power, freq), c in poly.items():
+                bands[freq] += c*r**power
+            return bands[0]+sum(abs(x) for k, x in bands.items() if k)
+        curvature = sum(abs(c)*p*(p-1)*radius**(p-2)
+                        for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
+        return max(endpoint(inner), endpoint(radius))+curvature*(radius-inner)**2/8
     tail = 4*R**2*q**25/(26**2*(1-q))
-    return tuple(upper(poly)+tail for poly in energies)
+    return tuple(min(upper(poly), interpolated(poly))+tail for poly in energies)
 
 
 def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None, sixth=False):

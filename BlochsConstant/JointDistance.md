@@ -2219,16 +2219,12 @@ inside each parity class to obtain the four progressions modulo 4.
 For residue r the parameters are (z w^r,w^4,M D^r,D^4). Taking
 the minimum separately at each split also permits refining just
 one parity class if rounding makes the other refinement worse.
-For the absolute estimate, move the first projection of each of
-the four classes into the signed residual sum. At indices N+2
-through N+5 add the integral and all multiplier contributions
-before taking absolute values. This captures cancellation between
-rows by the triangle inequality. The geometric calculation above
-then starts at N+6, with the integral denominator 3(N+6)+1.
-For each resulting modulo-four row (z,w,M,D), compare the whole
-bound with |Re z| + |Re(zw)| plus the bound for (zw²,w,M D²,D).
-Taking the smaller value preserves the original estimate even when
-rounding dominates the very small remainder. The Parseval estimate
+For the absolute estimate, combine three rounds of the four residue
+classes into the signed residual sum. At indices N+2 through N+13
+add the integral and all multiplier contributions before taking
+absolute values. This retains cancellation between rows. The geometric
+estimate then starts at N+14 with integral denominator 3(N+14)+1.
+The Parseval estimate
 continues to start its tail at N+2.
 
 For the squared

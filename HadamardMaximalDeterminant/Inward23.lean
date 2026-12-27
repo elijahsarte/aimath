@@ -141,4 +141,24 @@ theorem noLargeTwoMedium {p q r s t : Int} (hp : recordSq ≤ p)
   simp only [Step, recordSq, U, V] at *
   omega
 
+/-- At most one of three earlier moves can consume the unique
+non-sign coordinate of a norm-29 half-sum. -/
+theorem twoSafeMoves {a b c rest : Nat}
+    (odd : 18 ≤ rest) (positive : 1 ≤ a ∧ 1 ≤ b ∧ 1 ≤ c)
+    (gap : (a = 1 ∨ 9 ≤ a) ∧ (b = 1 ∨ 9 ≤ b) ∧ (c = 1 ∨ 9 ≤ c))
+    (norm : a+b+c+rest = 29) :
+    (a = 1 ∧ b = 1) ∨ (a = 1 ∧ c = 1) ∨ (b = 1 ∧ c = 1) := by
+  omega
+
+theorem threeLargeForceSign {p q r s t : Int} {norm : Nat}
+    (hp : recordSq ≤ p) (cap : t ≤ U)
+    (large : Step 296 227 p q) (next : Step 116 115 q r)
+    (ordinary : Step 210 241 s t)
+    (choices : norm = 21 ∨ norm = 29)
+    (safe : norm = 29 → Step 116 115 r s) : norm = 21 := by
+  rcases choices with h | h
+  · exact h
+  · exact False.elim ((Int.not_lt_of_ge cap)
+      (noLargeTwoMedium hp large next (safe h) ordinary))
+
 end Inward23

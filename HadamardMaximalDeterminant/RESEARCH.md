@@ -3711,3 +3711,23 @@ noLargeTwoMedium. In particular among four disjoint exceptions
 a squared norm of 37 forces at least two sign vectors. Indeed
 no second 37 is possible and any two 29s could be moved next.
 The matrix argument is outside Lean.
+
+### Three large pairs force the fourth half-sum to be a sign vector
+
+Let ab, ac, ad have squared norm 37. The remaining exceptional
+pair cannot also be large. Suppose its squared norm is 29.
+Choose two of the large edges whose moves preserve this norm.
+If the fourth edge avoids a, at least two large edges are disjoint
+from it because joining two leaves would create a triangle. If
+it contains a, its half-sum has just one coordinate of magnitude
+three. Choose two leaves whose coordinates have magnitude one.
+At each chosen leaf the entry from a is -5, so the other entry
+must be 3. Moving the large edge changes the half-sum coordinate
+from -1 to 1. The two changes affect distinct coordinates.
+
+Move the chosen edges first. Their successive squared norms are
+37 and 29 by the leaf-link rule. The fourth edge still has norm
+squared 29. Move it third and apply noLargeTwoMedium, a contradiction.
+Thus the fourth squared norm is 21 in every incidence pattern.
+The Lean lemmas twoSafeMoves and threeLargeForceSign cover the
+coordinate count and the conditional recurrence respectively.

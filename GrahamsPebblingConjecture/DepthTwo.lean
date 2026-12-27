@@ -2646,5 +2646,25 @@ theorem TravelChain.lossSpectrum {time : Nat → Nat} {value : Nat → Option Na
     obtain ⟨e,_,full,tight⟩ := chain.saturate
     exact full.weaken d (by omega)
 
+/-- Any affordable loss for the concatenation can be apportioned between
+    the two given pieces without changing their directional totals. -/
+theorem TravelChain.splitLoss {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f) (loss : Nat) :
+    TravelChain time value k u r w (a+c) (b+d) loss ↔
+      ∃ x y, loss = x+y ∧ TravelChain time value k u l v a b x ∧
+        TravelChain time value l v r w c d y := by
+  constructor
+  · intro h
+    have total := h.accounting
+    have first := left.accounting
+    have second := right.accounting
+    let x := min loss (time l - (time k + a + b))
+    refine ⟨x,loss-x,?_,(left.lossSpectrum _).mpr ?_,(right.lossSpectrum _).mpr ?_⟩
+    all_goals unfold x; omega
+  · rintro ⟨x,y,rfl,h,j⟩
+    exact .join h j
+
 end Branch
 end DepthTwo

@@ -2976,4 +2976,42 @@ theorem mergeDeficitCongruence (u v : Nat → Nat) (m : Nat) (qs : List (Nat × 
   exact (mergeDeficitInterval u v m qs seed bs arrivals old incoming w wt
     b a d c first best optimal e f other).1.symm
 
+theorem retainedWeightDivisible {T : Type} (xs : List T) (w : T → Nat) (step : Nat)
+    (grid : ∀ x ∈ xs, step ∣ w x) (keep : T → Bool) :
+    step ∣ retainedWeight xs w keep := by
+  induction xs with
+  | nil => simp [retainedWeight]
+  | cons x xs ih =>
+    simp only [retainedWeight, List.map_cons, List.sum_cons]
+    apply Nat.dvd_add
+    · split
+      · exact grid x (by simp)
+      · exact Nat.dvd_zero _
+    · exact ih (fun y hy => grid y (List.mem_cons_of_mem _ hy))
+
+theorem mergeDeficitOfWeightGrid (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+        ∃ p q : Nat, score d c - low = step * p ∧ score d c - high = step * q ∧
+          budget = step * (p + q) := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step hw ht
+  have grid : ∀ i j, step ∣ score i j := fun i j =>
+    Nat.dvd_add (retainedWeightDivisible bs w step hw i)
+      (retainedWeightDivisible arrivals wt step ht j)
+  exact mergeDeficitCongruence u v m qs seed bs arrivals old incoming w wt
+    b a d c first best optimal e f other step
+    (fun i j _ => Nat.dvd_sub (grid d c) (grid i j))
+
 end ExteriorHall

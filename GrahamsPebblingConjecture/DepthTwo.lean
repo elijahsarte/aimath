@@ -398,6 +398,7 @@ theorem simultaneous (xs : List (Branch n)) (q : Nat) :
       intro h
       exact ⟨[], by simp [h], .nil, .nil⟩
   | cons x xs ih =>
+    simp only [directSlots] at ih
     simp only [List.map_cons, List.sum_cons, List.forall_mem_cons, directSlots]
     constructor
     · rintro ⟨ts, eq, h, k⟩

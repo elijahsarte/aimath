@@ -2007,7 +2007,7 @@ theorem coordinateDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → 
       cases a <;> cases b <;> simp [walkDistance] <;> grind
     | succ i ih =>
       cases a <;> cases b <;> simp [walkDistance]
-      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (Nat.le_max_right _ _)
+      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (by omega)
   intro p hp
   have pn := (bounds p hp).2.2
   have chain := chainSlack xs ys n slack z time len step start finish

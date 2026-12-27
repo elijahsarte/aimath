@@ -3169,3 +3169,17 @@ the stopping index is at most ceil(sqrt(1+(2p-1)/(1-M))) even
 without using the positive lower bound for the gap. For example,
 p=10 and 39 half radii give S=19.5 and stopping index 6 instead
 of 37 (independently of whether the initial tests pass).
+
+For an individual column r=p-k>0, stop even earlier by replacing
+a+1 on the left by a+r+1. Indeed the exact scaled D ratio is
+
+    (a+r)/(a+r+1) * (2p+a-r/(2p+a+1-r)).
+
+Subtract S+(a-1)M and multiply by a+r+1. The result equals
+
+    (a+r+1)(2p-S+(a-1)(1-M)) - (2p-1)
+      + r(2p+1-2r)/(2p+a+1-r).
+
+The last term is positive. The first term increases, so every
+later inequality follows once it reaches 2p-1. Column r=0 still
+needs just the first test by direct complete symmetric growth.

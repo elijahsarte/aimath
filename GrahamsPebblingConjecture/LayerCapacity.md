@@ -3184,3 +3184,63 @@ their sum exceeds k. Otherwise sweep original pairs to the home fiber.
 The loss is at most N-n+8k by the donor claim, leaving at least n+8k
 there. Apply the three-star ordinary bound. The lower bound at k=0
 is the configuration of singletons everywhere except the target.
+
+## Arbitrarily many universal targets by partial transfers
+
+The four-factor restriction above can be dropped. For a Cartesian
+product of d>=1 graphs rooted at universal vertices, write N for its
+order and C for the sum of rounded-up halves. For all k>=0,
+
+    mass >= N + k 2^d       suffices for k+1 deliveries,
+    C > N + k 2^d           suffices for 2k+2 deliveries.
+
+The one-pebble value is exactly N. This applies at every target for
+products of complete graphs. For arbitrary universal-root factors it
+only asserts the conclusion at the specified root. If all factors have
+order at least two, the slope in mass is sharp by the far-corner stack.
+
+### Preserving both thresholds
+
+Adapt the partial transfer in Chung, Pebbling in Hypercubes (1989),
+Theorem 2, case (b3), to many donors. More generally let a rooted
+graph have one-pebble mass threshold n and two-pebble sufficient
+condition C>n. Adjoin a universal-root factor of order h. Split the
+board into a home copy and h-1 donor copies. We prove the two properties
+with threshold hn. The singleton starts the induction at n=1.
+
+At mass hn or above, a donor with C>n can send one to the product
+root by producing two at its own root. Otherwise sweep every donor
+pair home. The loss is exactly the sum of the original donor charges,
+at most (h-1)n, so home can finish.
+
+At charge above hn, if home has charge above n it can finish directly.
+Otherwise write m and c for home mass and charge. The sum of donor
+charges minus (h-1)n exceeds n-c, hence exceeds T=max(0,n-m).
+The available donor pairs number at least this excess, since on each
+copy the charge exceeds its pair count by at most the copy order.
+Here we use n at least the order, automatic for a one-pebble threshold
+by the all-singletons obstruction. Transfer exactly T pairs home along
+matching edges, from any donors. Home now has mass at least n. Each
+transfer decreases donor charge by exactly one. Thus some donor still
+has charge above n. Home delivers one and that donor supplies another.
+
+### From inward moves to all quotas
+
+Starting at a singleton, all these moves strictly decrease the number
+of noncentral coordinates. Extract the ancestry tree of just one
+delivered pebble, pairing its two parents at every noninitial node.
+It has height at most d, so its initial stock has mass at most 2^d
+and charge at most 2^(d-1). For the charge claim, at height one
+the two parents, if present, occupy the same vertex. At greater
+height apply subadditivity of rounded halves to the two subtrees.
+An initially present root pebble also satisfies the estimate.
+
+Reserve this initial stock, removing it from the working board.
+The decrease in charge is at most the charge reserved. Thus one
+can reserve k delivery trees under the mass hypothesis, or 2k under
+the charge hypothesis, before invoking the respective base threshold.
+Disjoint initial stocks allow playback of all schedules in succession.
+
+universal_product.py constructs the base schedules and independently
+replays 13966 cases through eight factors. No edge between noncentral
+positions of a factor is used.

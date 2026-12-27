@@ -2591,3 +2591,13 @@ rounding each vertex to the nearest 10^(-12). The fit uses order
 60 with eight tail terms only to select parameters. The order 90
 margin increases by more than 12 percent, though the next endpoint
 125967136744607/10^15 still fails with these parameters.
+
+### Refined endpoint with the refitted parameters
+
+With u=0, L=470632002605378321/10^18, s=750467453899/10^12
+and F=669584086243/10^12, evaluate joint_check at order 90
+with 12 tail terms. At scale 10^16 the numerator 1259671367446067
+passes and 1259671367446068 and 1259671367446069 fail. The
+passing test extends the interval from zero by 7/10^16 over the
+previous displayed passing endpoint. The two failures concern
+only these fixed parameters and this sufficient inequality.

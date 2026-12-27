@@ -1670,4 +1670,22 @@ theorem badNeighbor (u v : Nat → Nat) (m : Nat) (p q : Nat × Nat)
       exact ⟨p::l,a,b,t,congrArg (List.cons p) e,h⟩
     · exact ⟨[],p,q,r::rs,rfl,ok⟩
 
+theorem consecutiveExact (u v : Nat → Nat) (m : Nat) (p q : Nat × Nat)
+    (qs : List (Nat × Nat))
+    (sorted : (p::q::qs).Pairwise (fun x y => x.1 ≤ y.1)) :
+    realizable u v m (p::q::qs) ↔
+    ∀ left a b right, p::q::qs = left ++ a::b::right → realizable u v m [a,b] := by
+  constructor
+  · rintro ⟨z,h,r⟩ left a b right eq
+    rw [eq] at h
+    refine ⟨z,?_,r⟩
+    intro x hx
+    apply h
+    exact List.mem_append.mpr (.inr (by simp at hx; rcases hx with rfl | rfl <;> simp))
+  · intro localTest
+    apply Classical.byContradiction
+    intro bad
+    obtain ⟨l,a,b,t,e,h⟩ := badNeighbor u v m p q qs sorted bad
+    exact h (localTest l a b t e)
+
 end ExteriorHall

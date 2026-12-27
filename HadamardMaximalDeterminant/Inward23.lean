@@ -1266,4 +1266,23 @@ theorem gapMaximalClique {T : Type} {E : T → T → Prop}
     have ya : y ≠ a := fun e => fresh (by simp [e])
     exact fresh (List.mem_cons_of_mem _ (cover y ry ya ((boundary y ry fresh).mp clique)))
 
+theorem gapMaximalMembership {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
+    (y : T) : y ∈ a::xs ↔ Reach E a y ∧ y ≠ d := by
+  have cover := (gapMaximalClique one sym simple rd ad missing xs distinct inside).mp maximal
+  constructor
+  · intro h
+    rcases List.mem_cons.mp h with rfl | hy
+    · exact ⟨reachChain rd (reachReverse sym rd),ad⟩
+    · exact ⟨(inside y hy).1,(inside y hy).2.2⟩
+  · rintro ⟨ry,yd⟩
+    by_cases ya : y = a
+    · exact List.mem_cons.mpr (.inl ya)
+    · exact List.mem_cons.mpr (.inr (cover y ry ya yd))
+
 end Inward23

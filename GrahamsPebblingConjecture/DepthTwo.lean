@@ -1317,5 +1317,16 @@ theorem orientedTightCoordinate (xs ys : List Nat) (pos : 0 < walkDistance xs ys
   have h := tightCoordinate xs ys zs k l i x y z a b hx hy hz (e.trans budget.symm)
   omega
 
+/-- Two tight intermediate stages are separated by at least the
+difference of their elapsed budgets, even on different routes. -/
+theorem tightSeparation (xs ys zs ws : List Nat) (k l : Nat)
+    (e : xs.length ≤ zs.length) (f : zs.length ≤ ws.length)
+    (a : walkDistance xs zs ≤ k)
+    (b : walkDistance ws ys + l ≤ walkDistance xs ys) :
+    l - k ≤ walkDistance zs ws := by
+  have p := walkTriangle xs zs ys e
+  have q := walkTriangle zs ws ys f
+  omega
+
 end Branch
 end DepthTwo

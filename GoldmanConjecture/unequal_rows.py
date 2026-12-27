@@ -733,6 +733,13 @@ def grid_witness(endpoint, unit):
     gap2 = gap*gap
     num = gap*total*(15*square-13*gap2)
     den = root_degree*4*high_power*target*(15*square-3*gap2)
+    # At the upper argument t=num/den use the third convergent
+    # t*(15+t²)/(15+6t²). It is increasing since the derivative
+    # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the
+    # coefficient identity below, and is strictly smaller than t.
+    square_num, square_den = num*num, den*den
+    num *= 15*square_den + square_num
+    den *= 15*square_den + 6*square_num
     log_lower = hi*(den-num)//(den+num)
     lo = max(lo, harmonic, log_lower)
     if nxt == lo:

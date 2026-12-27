@@ -3757,5 +3757,41 @@ theorem fixedCountLoss (a b : List Nat) (n slack : Nat) :
     rw [len] at t
     omega
 
+/-- Exact criterion for an affine loss budget, simultaneously for all
+    distributions with at most n piles. -/
+theorem affineCountLoss (a b : List Nat) (n rate slack : Nat) :
+    (∀ ds : List Nat, ds.length ≤ n →
+      layerCharge ds 0 a ≤ layerCharge ds 0 b + ds.length * rate + slack) ↔
+      n * (prefixLoss a b - rate) ≤ slack := by
+  rw [Nat.mul_sub]
+  constructor
+  · intro h
+    have t := (fixedCountLoss a b n (n * rate + slack)).mp (by
+      intro ds len
+      have k := h ds (Nat.le_of_eq len)
+      rw [len] at k
+      omega)
+    omega
+  · intro bound ds len
+    have h := Nat.mul_le_mul_right (prefixLoss a b - rate) len
+    rw [Nat.mul_sub, Nat.mul_sub] at h
+    have t := (prefixLoss_le a b _).mp (Nat.le_refl _) ds
+    omega
+
+theorem affineUniformLoss (a b : List Nat) (rate slack : Nat) :
+    (∀ ds : List Nat, layerCharge ds 0 a ≤
+      layerCharge ds 0 b + ds.length * rate + slack) ↔ prefixLoss a b ≤ rate := by
+  constructor
+  · intro h
+    have t := (affineCountLoss a b (slack+1) rate slack).mp (fun ds _ => h ds)
+    apply Nat.le_of_not_gt
+    intro bad
+    have k := Nat.mul_le_mul_left (slack+1) (show 1 ≤ prefixLoss a b - rate by omega)
+    rw [Nat.mul_one] at k
+    omega
+  · intro le ds
+    have t := (prefixLoss_le a b rate).mp le ds
+    omega
+
 end Branch
 end DepthTwo

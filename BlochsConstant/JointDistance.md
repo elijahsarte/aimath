@@ -2146,3 +2146,7 @@ certifies [0,.1248] with s=.75 and F=.68.
 The seven active rows in seven use the .96 Parseval circle and
 100 terms. Their rational projection exceeds .470483. With s=.75
 and F=.68 the joint test covers [0,.12526], including 1/8.
+
+Retuning the seven rows on the .95 Parseval circle gives adjusted.
+With 100 terms the exact projection exceeds .470491. The single
+interval check at s=.75 and F=.675 covers [0,.1253].

@@ -2697,3 +2697,21 @@ order 90 and 12 tail terms, joint_check passes for endpoint
 125967136744625379/10^18 and fails for 125967136744625380/10^18.
 The passing interval extends by 63/10^18. The failure concerns
 only this choice of parameters and bound.
+
+### Refinement at fixed omitted index 486
+
+At grid scale 10^20 the two adjacent checks below improve the
+passing endpoint by 90/10^20. The second check concerns only
+the stated parameters and does not bound other certificates.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def check486(n):
+    return joint_check(Q(0), Q(n, 10**20), Q(750467453899, 10**12),
+                       Q(669584086243, 10**12), Q(4706320026053826362548, 10**22),
+                       order=90, tail_terms=12)
+
+assert check486(12596713674462537990)
+assert not check486(12596713674462537991)
+```

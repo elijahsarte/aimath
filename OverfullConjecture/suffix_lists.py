@@ -164,6 +164,56 @@ def failure_witness(t, k):
     return best
 
 
+def extended_failure(t, k):
+    """Return a minimum obstruction or None for the extended suffix test."""
+    from itertools import combinations_with_replacement
+    assert k >= 6 and t >= 2*k+4
+    d = 2*t-k
+    length = (t-2*k-2)//2
+    if failure_cost(t, k) > d:
+        return None
+    if k >= 3*length+13:
+        r = length+4
+        cost = r*(r+1)-(1-t%2)*r
+        if cost > d:
+            return None
+        cut = [v for v in range(r, 0, -1) for _ in range(2)]
+        if t % 2 == 0:
+            cut.pop(0)
+        return cut+[0]*(t-len(cut))
+    assert length <= 9
+    best = None
+    for ys in combinations_with_replacement(range(4), length+4):
+        cut = [0]*t
+        for j, y in enumerate(ys, 1):
+            b = k-3+j
+            cut[-b] = max(cut[-b], y)
+            cut[-2*b] = max(cut[-2*b], j-y)
+        for i in reversed(range(t-1)):
+            cut[i] = max(cut[i], cut[i+1])
+        if sum(cut) <= d and (best is None or sum(cut) < sum(best)):
+            best = cut
+    return best
+
+
+def check_extended():
+    improved = 0
+    for k in range(6, 501):
+        for t in range(2*k+4, 5*k+14):
+            cut = extended_failure(t, k)
+            if cut is None:
+                if failure_cost(t, k) <= 2*t-k:
+                    improved += 1
+                    if k <= 20:
+                        print(k, t, "extended")
+                break
+            assert sum(cut) <= 2*t-k and cut == sorted(cut, reverse=True)
+            assert all(cut[-2*b]+cut[-b] > b-k+2 for b in range(k-2, t//2+1))
+        else:
+            raise AssertionError(k)
+    print(improved, "improved first orders")
+
+
 def check_overlap():
     count = 0
     for length in range(1, 11):
@@ -267,6 +317,7 @@ if __name__ == "__main__":
                 break
         else:
             raise AssertionError(k)
+    check_extended()
     check_overlap()
     check_small_profiles()
     check_adaptive(rng)

@@ -2406,5 +2406,38 @@ theorem mixedParityDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat →
     omega
   · omega
 
+theorem twoStageDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      ∀ extra : Nat × Nat → Nat,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l r u v w,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ r ∧ r ≤ p.2 ∧
+        (z k)[i]? = some u ∧ (z l)[i]? = some v ∧ (z r)[i]? = some w ∧
+        max (u-v) (v-u) + time k + cost p ≤ time l ∧
+        max (v-w) (w-v) + time l + extra p ≤ time r) →
+      (intervals.map cost).sum + (intervals.map extra).sum ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost extra slow
+  have total : ∀ ps : List (Nat × Nat),
+      (ps.map (fun p => cost p + extra p)).sum =
+        (ps.map cost).sum + (ps.map extra).sum := by
+    intro ps
+    induction ps with
+    | nil => simp
+    | cons p ps ih =>
+      rw [List.map_cons,List.map_cons,List.map_cons,List.sum_cons,List.sum_cons,List.sum_cons,ih]
+      omega
+  rw [← total]
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+    bounds sorted nonempty
+  intro p hp i hi
+  obtain ⟨k,l,r,u,v,w,pk,kl,lr,rp,hu,_,hw,h,j⟩ := slow p hp i hi
+  exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
+
 end Branch
 end DepthTwo

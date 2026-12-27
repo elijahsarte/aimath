@@ -2335,4 +2335,31 @@ theorem surjectiveEndomorphismRigidity {T U : Type} {E : T → T → Prop} {D : 
   exact endpointCoverageRigidity one sym loopless rev a f hom onto b c bc gap g edge
     (surj b) (surj c)
 
+theorem endomorphismImageDichotomy {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
+        ((g b = b ∧ g c = c) ∨ (g b = c ∧ g c = b)) ∨
+        (∀ x y, g x ≠ g y → D (g x) (g y)) := by
+  intro b c bc gap g edge
+  by_cases covers : (∃ x, g x = b) ∧ (∃ y, g y = c)
+  · left
+    obtain ⟨inj,adj⟩ := endpointCoverageRigidity one sym loopless rev a f hom onto
+      b c bc gap g edge covers.1 covers.2
+    exact imageMissingPair one sym loopless rev a f hom onto b c (g b) (g c) bc
+      (fun h => bc (inj b c h)) gap (fun h => gap ((adj b c).mp h))
+  · right
+    intro x y ne
+    apply Classical.byContradiction
+    intro missing
+    have pair := imageMissingPair one sym loopless rev a f hom onto b c (g x) (g y)
+      bc ne gap missing
+    apply covers
+    rcases pair with ⟨h,k⟩ | ⟨h,k⟩
+    · exact ⟨⟨x,h⟩,⟨y,k⟩⟩
+    · exact ⟨⟨y,k⟩,⟨x,h⟩⟩
+
 end Inward23

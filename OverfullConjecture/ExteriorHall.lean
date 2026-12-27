@@ -713,4 +713,53 @@ theorem floorPair (u v : Nat → Nat) (m i k a b : Nat) (ik : i ≤ k) (km : k �
       dsimp [z]
       omega
 
+/-- Interpolate any finite list of compatible prescribed floors. -/
+theorem floorMany (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (fails : ∀ j, j ≤ m → j ≤ u j + v j)
+    (valid : ∀ p ∈ ps, p.1 ≤ m ∧ leastFloor u p.1 ≤ p.2 ∧ p.2 ≤ clipped v p.1)
+    (compat : ∀ p ∈ ps, ∀ q ∈ ps, p.2 ≤ q.2 + (p.1-q.1)) :
+    ∃ y : Nat → Nat, (∀ p ∈ ps, y p.1 = p.2) ∧
+      (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1) := by
+  induction ps with
+  | nil =>
+    obtain ⟨y,b,s⟩ := (suffixDiagonal u v m left right sorted).mpr fails
+    exact ⟨y,by simp,b,s⟩
+  | cons p ps ih =>
+    simp only [List.forall_mem_cons] at valid compat
+    obtain ⟨y,h,b,s⟩ := ih valid.2 (fun q hq => (compat.2 q hq).2)
+    let z := fun j => max (p.2-(p.1-j)) (min (y j) (p.2+(j-p.1)))
+    have low := (leastFloorSpec u p.1 p.2).mp valid.1.2.1
+    have high := (clippedThreshold v p.1 p.2).mp valid.1.2.2
+    have c := clippedSequence u v m left right sorted fails
+    let w := fun j => max (leastFloor u j) (min (z j) (clipped v j))
+    refine ⟨w, ?_, ?_, ?_⟩
+    · simp only [List.forall_mem_cons]
+      constructor
+      · dsimp [w,z]; omega
+      · intro q hq
+        have a := compat.1.2 q hq
+        have d := (compat.2 q hq).1
+        have e := valid.2 q hq
+        dsimp [w,z]
+        rw [h q hq]
+        omega
+    · intro j hj
+      have a := floorSandwich u v y m b s j hj
+      have d := c j hj
+      have e := (leastFloorSpec u j _).mp (Nat.le_refl _) j (Nat.le_refl _)
+      dsimp [w]
+      omega
+    · intro j hj
+      have a := leastFloorStep u j (left j hj)
+      have d : clipped v j ≤ clipped v (j+1) ∧ clipped v (j+1) ≤ clipped v j+1 :=
+        (c (j+1) hj).2.2.2
+      have e := s j hj
+      have f : z j ≤ z (j+1) ∧ z (j+1) ≤ z j+1 := by dsimp [z]; omega
+      dsimp [w]
+      omega
+
 end ExteriorHall

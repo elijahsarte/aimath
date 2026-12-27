@@ -684,5 +684,27 @@ theorem scheduleJoin {lo mid hi xs ys : List Nat}
     | cons q qs => exact ⟨Nat.le_trans le targets.1,targets.2⟩
   | next h _ ih => exact .next h ih
 
+theorem scheduleAppend (hi lo xs ys : List Nat) :
+    Schedule hi lo (xs ++ ys) ↔
+      ∃ mid, Schedule mid lo xs ∧ Schedule hi mid ys := by
+  constructor
+  · induction xs generalizing lo with
+    | nil =>
+      intro h
+      have refl : ∀ a : List Nat, Fits a a := by
+        intro a
+        induction a with
+        | nil => exact .nil
+        | cons x _ ih => exact .cons (Nat.le_refl x) ih
+      exact ⟨lo,.done (refl lo),h⟩
+    | cons x xs ih =>
+      intro h
+      cases h with
+      | next a b =>
+        obtain ⟨mid,l,r⟩ := ih _ b
+        exact ⟨mid,.next a l,r⟩
+  · rintro ⟨mid,l,r⟩
+    exact scheduleJoin l r
+
 end Branch
 end DepthTwo

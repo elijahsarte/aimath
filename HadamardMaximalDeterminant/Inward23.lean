@@ -508,4 +508,14 @@ theorem gapNeighborhood {T : Type} {E : T → T → Prop}
     exact iff_of_false ac (simple c)
   exact gapTwins one sym h ne ac da dc
 
+theorem gapNeighborhoodIff {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T} (h : Reach E a c) :
+    E a = E c ↔ ¬ E a c := by
+  constructor
+  · intro eq
+    rw [eq]
+    exact simple c
+  · exact gapNeighborhood one sym simple h
+
 end Inward23

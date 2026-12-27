@@ -2176,11 +2176,16 @@ The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .9795885 the 105-term
 certificate exceeds .470626345858. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
-at offset k as c_i q_i^k. Expand the square of their sum and sum
-each product over k >= 0. The omitted energy is bounded by
-T = sum_{i,j} c_i c_j/(1-q_i q_j), including both orders of each
-off-diagonal pair. This saves the sum over i<j of
-c_i c_j sum_{k>=0}(q_i^k-q_j^k)^2 compared with weighted Cauchy.
+at offset k as c_i q_i^k. For the integral term use the denominator
+3N+4 where N is the first omitted index. At k=0 alone this needs
+a correction D = R (R/s)^(3N) (1/(3N+1) - 1/(3N+4)).
+Writing C = sum c_i, the corrected omitted energy bound is
+
+    T = D(2C+D) + sum_{i,j} c_i c_j/(1-q_i q_j).
+
+Indeed, the first square changes from C² to (C+D)². Every later
+denominator is at least 3N+4 and the remaining products sum
+geometrically. Both orders of each off-diagonal pair are included.
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].

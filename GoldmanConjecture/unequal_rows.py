@@ -450,10 +450,11 @@ def _legendre_tilts(n):
                 cube[j] = cube.get(j, 0) + c*Q(weight, 2*k+1)
     sixth = sum(c*c*Q(2*n+1, 2*j+1) for j, c in cube.items())
     variance = sixth/mean - (fourth/mean)**2
+    complement = (fourth-sixth)/(1-mean) - ((mean-fourth)/(1-mean))**2
     return (factorial(n), *mean.as_integer_ratio(),
             *(fourth/mean).as_integer_ratio(),
             *((mean-fourth)/(1-mean)).as_integer_ratio(),
-            *variance.as_integer_ratio())
+            *variance.as_integer_ratio(), *complement.as_integer_ratio())
 
 
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
@@ -768,13 +769,19 @@ def grid_witness(endpoint, unit):
             # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
             # gives the upper bound. Retry only for unresolved cells.
             if degree_index in _TILTS:
-                fact, mn, md, ln, ld, hn, hd, vn, vd = _TILTS[degree_index]
+                fact, mn, md, ln, ld, hn, hd, vn, vd, cn, cd = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
                 high = hd*total**2 - hn*gap2
                 rem_num = mass*total*(md*high - (md-mn)*hd*gap2)
                 rem_den = norm*high*diff*v
+                # The complementary tilt has the same variance correction
+                # with opposite sign in (1-y) E[H] = 1-y E[(1-q)H].
+                multiplier = cd*total**2*high
+                extra = mass*total*(md-mn)*cn*hd**2*gap2**3
+                rem_num = rem_num*multiplier - extra
+                rem_den *= multiplier
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
                 # The fifth convergent is an upper bound. Subtracting

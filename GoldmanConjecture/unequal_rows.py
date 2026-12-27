@@ -640,9 +640,6 @@ def grid_witness(endpoint, unit):
         # The harmonic mean of d-1 copies of hi and T/hi^(d-1)
         # bounds the same root from below.
         harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
-        # Convexity puts the root above the inverse chord between
-        # lo and hi. The chord can certify a grid cell even when the
-        # harmonic estimate still falls short of its left endpoint.
         lo = max(lo, harmonic)
         if nxt > lo:
             low_power = lo**root_degree

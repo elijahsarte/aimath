@@ -693,8 +693,20 @@ def grid_witness(endpoint, unit):
         if power_at <= target:
             return bracket(candidate)
         gap = power_at-target
-        scale = root_degree*(power_at+target)
-        candidate = candidate*(scale-gap)//(scale+gap)
+        # Write d=2m+1, y=(x-root)/(x+root), z=(P-T)/(P+T).
+        # Then z=tanh(d atanh y). The bound tanh(m atanh y)
+        # <= m*y, followed by doubling and adding one angle, gives
+        # z/y <= (d+m^2*y^2)/(1+(m^2+2m)*y^2) for m*y <= 1.
+        # This ratio decreases, so substitute y0=z/d <= y.
+        # If m*y > 1 the same substituted bound holds because
+        # z/y < m and the ratio at 1/m equals m.
+        total = power_at+target
+        m = root_degree//2
+        square = (root_degree*total)**2
+        correction = (m*gap)**2
+        numerator = gap*(square+correction+2*m*gap**2)
+        denominator = total*(root_degree*square+correction)
+        candidate = candidate*(denominator-numerator)//(denominator+numerator)
     return bracket(certified)
 
 

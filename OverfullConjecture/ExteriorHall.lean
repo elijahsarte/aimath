@@ -25,4 +25,16 @@ theorem residualSize {d t m : Nat} (ht : 2 ≤ t) (large : 3*t ≤ d+5)
     exact Nat.le_trans (Nat.mul_le_mul_left m (by omega : t-1 ≤ d+4-2*t)) charge
   exact Nat.le_of_mul_le_mul_left h (by omega)
 
+/-- In the late rows, a failure forces the last pair at equality.
+The weighted cut bound j*(x+y) <= 2*d is supplied by sorting. -/
+theorem lateRow {d t i j z : Nat} (large : 2*t ≤ d) (order : j ≤ t)
+    (early : 2 ≤ i) (lt : i < j) (budget : j*z ≤ 2*d)
+    (fail : d+2 < z+i+j) :
+    d = 2*t ∧ j = t ∧ i+1 = j ∧ z = 4 := by
+  have lower : 4 ≤ z := by omega
+  have extra : 3*(z-4) ≤ j*(z-4) :=
+    Nat.mul_le_mul_right _ (by omega)
+  rw [Nat.mul_sub_left_distrib j z 4] at extra
+  omega
+
 end ExteriorHall

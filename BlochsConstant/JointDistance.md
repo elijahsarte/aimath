@@ -2649,3 +2649,19 @@ For the split calculation the initial interval from zero through
 Thus a lower order suffices on the initial interval. Neither of
 these two changes certifies the next grid point. This comparison
 does not rule out other splits or a change in the dual prices.
+
+### Moving the omitted index to 438
+
+Keep the 44 refitted rows and evaluate dual(436) with Parseval
+radius 98856333/10^8, scales (10^8, 10^10, 10^14), target
+470632002605382372/10^18 and certificate grid 10^20. The signed
+prefix now ends at index 501. The returned lower bound is
+47063200260538262147/10^20, exceeding the previous certificate
+by 24947/10^20.
+
+Use this L in joint_check with u=0, s=750467453899/10^12,
+F=669584086243/10^12, order 90 and 12 tail terms. At scale 10^16
+the numerators 1259671367446252 and 1259671367446253 pass while
+1259671367446254 fails. The larger passing endpoint increases the
+previous interval by 107/10^17. Failure refers only to the fixed
+test above.

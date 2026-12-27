@@ -53,7 +53,10 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
 
     norm_sum = norm_units(integral**2/(1-q*q)) if parseval_target is not None else 0
     if parseval_target is not None:
-        parity_norms = [norm_units((integral*q**j)**2/(1-q**4)) for j in (0, 1)]
+        # For the longest certificates also retain offsets modulo four.
+        widths = (2, 4) if stop >= 342 else (2,)
+        split_norms = {m: [norm_units((integral*q**j)**2/(1-q**(2*m)))
+                           for j in range(m)] for m in widths}
 
     def real_energy(re, im, X, Y):
         A, B = 1-X*X+Y*Y, 2*X*Y
@@ -90,12 +93,15 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
             norm_sum += norm_units(weight**2*real_energy(re, im, X, Y))
-            # Restrict to even and odd offsets before applying Minkowski.
-            stride = (X*X-Y*Y, 2*X*Y)
-            for j in (0, 1):
-                parity_norms[j] += norm_units(weight**2*real_energy(re, im, *stride))
-                if j == 0:
-                    re, im = re*X-im*Y, re*Y+im*X
+            # Repeated squaring gives the stride for each dyadic split.
+            A, B = X, Y
+            for m, norms in split_norms.items():
+                A, B = A*A-B*B, 2*A*B
+                rj, ij = re, im
+                for j in range(m):
+                    norms[j] += norm_units(weight**2*real_energy(rj, ij, A, B))
+                    if j+1 < m:
+                        rj, ij = rj*X-ij*Y, rj*Y+ij*X
         if parseval_target is None and first:
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
@@ -139,7 +145,7 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
                 term = c*d/(1-u*v)
                 units = -((-term.numerator*grid)//term.denominator)
                 tail_units += units if i == j else 2*units
-        split_energy = Q(sum(n*n for n in parity_norms), grid**2)
+        split_energy = Q(min(sum(n*n for n in row) for row in split_norms.values()), grid**2)
         squared += min(Q(tail_units, grid), Q(norm_sum, grid)**2, split_energy)
         penalty = ((1-s*s)**-2-1)*squared
         assert margin > 0 and margin**2 > penalty

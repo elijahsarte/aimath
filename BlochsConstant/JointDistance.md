@@ -2109,3 +2109,9 @@ on [.1176,.11763], giving coverage through .11763.
 Reoptimizing prices on the .95 Parseval circle gives zero weight
 to row five. The remaining six constraints with 64 terms give
 .468744 and certify [.11763,.11767] with s=.75 and F=.68.
+
+The six-row certificate alone covers the entire interval from zero.
+Use the .468744 lower bound in joint_check on [0,.115] with F=.71
+and [.115,.11767] with F=.68, both at s=.75. The first interval
+uses the polynomial endpoint at zero, where only constant terms
+survive. These two tests subsume the earlier subdivisions.

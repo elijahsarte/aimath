@@ -2877,4 +2877,36 @@ theorem wordUniqueExtension {T U : Type} {E : T → T → Prop} {D : U → U →
     intro h hh
     exact (back h).symm.trans (congrArg G (only _ ((transport h).mp hh)))
 
+theorem wordExtensionEquiv {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ ms : List (U → U), (∀ h ∈ ms, h ∈ maps) →
+          let r := ms.foldr (fun h r x => h (r x)) (fun x => x)
+          ∀ ns : List (U → U), (∀ h ∈ ns, h ∈ maps) →
+          let t := ns.foldr (fun h t x => h (t x)) (fun x => x)
+          ∀ (I : Type) (x y : I → U),
+          let solves := fun (a b : I → U) (h : U → U) =>
+            (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (a i) = b i
+          let S := {h // solves x y h}
+          let Tgt := {h // solves (fun i => r (x i)) (fun i => t (y i)) h}
+          ∃ f : S → Tgt, ∃ g : Tgt → S, (∀ h, g (f h) = h) ∧ (∀ h, f (g h) = h) := by
+  intro maps edges g witness missing ms sub r ns sub' t I x y solves
+  obtain ⟨F,G,back,forth,transport⟩ := wordExtensionBijection one sym loopless rev a f hom onto
+    maps edges witness missing ms sub ns sub' I x y
+  let target := solves (fun i => r (x i)) (fun i => t (y i))
+  have reverse : ∀ k, target k → solves x y (G k) := by
+    intro k hk
+    apply (transport (G k)).mpr
+    rw [forth]
+    exact hk
+  exact ⟨fun h => ⟨F h.val,(transport _).mp h.property⟩,
+    fun h => ⟨G h.val,reverse _ h.property⟩,
+    fun h => Subtype.ext (back h.val),fun h => Subtype.ext (forth h.val)⟩
+
 end Inward23

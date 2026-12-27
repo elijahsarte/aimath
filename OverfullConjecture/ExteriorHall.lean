@@ -98,4 +98,28 @@ theorem secondStar {t x y : Nat} (big : 11 ≤ t)
   have := Nat.mul_le_mul_right y (by omega : 3 ≤ t-2)
   omega
 
+theorem twelveSuffix {t z : Nat} (big : 27 ≤ t)
+    (budget : (t-10)*z ≤ 2*(2*t-3)) : z ≤ 5 := by
+  apply Nat.le_of_not_gt
+  intro h
+  have := Nat.mul_le_mul_left (t-10) (by omega : 6 ≤ z)
+  omega
+
+theorem longPrefix {t i z : Nat} (row : 3 ≤ i)
+    (room : i+12 ≤ t) (budget : i*z ≤ 2*t-3) :
+    i+z ≤ t-1 := by
+  by_cases small : z ≤ 11
+  · omega
+  have extra : (i-2)*12 ≤ (i-2)*z :=
+    Nat.mul_le_mul_left _ (by omega)
+  have base := Nat.mul_le_mul_right z (by omega : 2 ≤ i)
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  omega
+
+theorem twoStars {t x y : Nat} (big : 27 ≤ t)
+    (budget : 2*x+(t-2)*y ≤ 2*t-3) (fail : t-3 < x+y) :
+    x = t-2 ∧ y = 0 := by
+  have := Nat.mul_le_mul_right y (by omega : 4 ≤ t-2)
+  omega
+
 end ExteriorHall

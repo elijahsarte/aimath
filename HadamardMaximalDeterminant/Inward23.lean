@@ -3029,4 +3029,24 @@ theorem extensionDifference {T U : Type} {E : T → T → Prop} {D : U → U →
     funext u
     exact (left (q u)).symm.trans (congrArg k (eq u))
 
+theorem extensionReversible {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∃ i j, x i ≠ x j ∧ ¬ D (x i) (x j)) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+     (∃ k : U → U, (∀ u v, D u v → D (k u) (k v)) ∧ ∀ i, k (y i) = x i)) := by
+  intro missing I x y yg xg
+  have inv := extensionInverseOfNonedge one sym loopless rev a f hom onto missing I
+  constructor
+  · rintro ⟨h,edges,fits⟩
+    obtain ⟨k,back,_,_,adj⟩ := inv x y yg h edges fits
+    exact ⟨k,fun u v => (adj u v).mpr,back⟩
+  · rintro ⟨k,edges,fits⟩
+    obtain ⟨h,back,_,_,adj⟩ := inv y x xg k edges fits
+    exact ⟨h,fun u v => (adj u v).mpr,back⟩
+
 end Inward23

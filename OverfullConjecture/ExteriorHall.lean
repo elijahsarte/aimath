@@ -680,7 +680,11 @@ theorem floorPair (u v : Nat → Nat) (m i k a b : Nat) (ik : i ≤ k) (km : k �
     have h : ∀ j, i ≤ j → j ≤ m → y i ≤ y j ∧ y j+i ≤ y i+j := by
       intro j
       induction j with
-      | zero => intro l r; have e : i = 0 := by omega; subst i; omega
+      | zero =>
+        intro l _
+        have e : i = 0 := by omega
+        rw [e]
+        omega
       | succ j ih =>
         intro l r
         by_cases e : i = j+1

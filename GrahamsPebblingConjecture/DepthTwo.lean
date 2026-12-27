@@ -261,5 +261,47 @@ theorem allocation {mass a : Nat} (xs : List (Branch n))
     | leaf m b h => simp only [entry, reserve] at *; omega
     | deep x => exact deepPlan x.charged x.support x.sweep limit slack
 
+def original : Branch n → Nat
+  | .leaf m _ _ => m
+  | .deep x => x.mass+x.incoming+x.children
+
+def direct : Branch n → Prop
+  | .leaf _ b _ => n < b
+  | .deep x => ∃ take ≤ x.incoming,
+      n ≤ x.mass+take ∧ x.threshold < x.children-take
+
+theorem massCapacity (x : Branch n) (blocked : ¬ direct x) :
+    original x ≤ (entry x).2 + pairs x := by
+  cases x with
+  | leaf m b h => simp only [original, entry, pairs, direct] at *; omega
+  | deep x =>
+    simp only [direct] at blocked
+    simp only [original, entry, DeepBranch.entry, pairs]
+    have := x.swept
+    have := x.sweep
+    by_cases high : x.threshold+n < x.children
+    · exact False.elim (blocked ⟨n-x.mass, by omega, by omega, by omega⟩)
+    · omega
+
+theorem massSum (xs : List (Branch n)) (blocked : ∀ x ∈ xs, ¬ direct x) :
+    (xs.map original).sum ≤ ((xs.map entry).map Prod.snd).sum +
+      (xs.map pairs).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    have h := massCapacity x (blocked x (by simp))
+    have tail := ih (fun y hy => blocked y (by simp [hy]))
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
+theorem oneAllocation (xs : List (Branch n)) (mass : Nat)
+    (heavy : n + ((xs.map entry).map Prod.snd).sum ≤ mass + (xs.map original).sum) :
+    (∃ x ∈ xs, direct x) ∨
+      ∃ ys, Fits ys (xs.map pairs) ∧ ys.sum = n-mass := by
+  by_cases found : ∃ x ∈ xs, direct x
+  · exact Or.inl found
+  · have bound := massSum xs (fun x hx h => found ⟨x,hx,h⟩)
+    exact Or.inr (allocateExact _ _ (by omega))
+
 end Branch
 end DepthTwo

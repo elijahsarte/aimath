@@ -2097,3 +2097,8 @@ With this lower bound the joint polynomial check at s=.75 works
 on [.0971,.115] with F=.71 and [.115,.117] with F=.66. On the next
 two intervals [.117,.1175] and [.1175,.11752] the same s works with F=.68. Together
 with the preceding certificates this covers |e_1|<=.11752.
+
+Keeping the seven rows fixed, moving the Parseval circle to .954
+reduces the residual penalty. Taking 52 terms controls the larger
+geometric tail and certifies .468735. This extends the joint check
+through .1176 with s=.75 and F=.68 on [.11752,.1176].

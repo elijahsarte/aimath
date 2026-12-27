@@ -29,10 +29,11 @@ REFINED = (
 )
 
 
-def dual(terms=24, *, parseval_target=None, data=DATA, scales=(100, 10**6, 10**11)):
+def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100), scales=(100, 10**6, 10**11)):
     radial, unit, prices = scales
     assert terms >= 2
-    s = Q(24, 25) if parseval_target is None else Q(97, 100)
+    s = Q(24, 25) if parseval_target is None else parseval_radius
+    assert R < s < 1
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
     tail = R*q**terms/((3*terms+1)*(1-q))
@@ -320,3 +321,7 @@ if __name__ == "__main__":
     assert joint_check(Q(115, 1000), Q(117, 1000), Q(3, 4), Q(66, 100), lower)
     assert joint_check(Q(117, 1000), Q(1175, 10000), Q(3, 4), Q(68, 100), lower)
     assert joint_check(Q(1175, 10000), Q(11752, 100000), Q(3, 4), Q(68, 100), lower)
+
+    lower = dual(52, parseval_target=Q(468735, 10**6), data=REFINED,
+                 parseval_radius=Q(954, 1000), scales=(10**7, 10**7, 10**12))
+    assert joint_check(Q(11752, 100000), Q(1176, 10000), Q(3, 4), Q(68, 100), lower)

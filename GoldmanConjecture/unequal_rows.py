@@ -72,6 +72,33 @@ def radial_exact(xs, scale, p):
     """Return (numerator, denominator, degree, k, n) for the limiting root."""
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
+    return _radial(scale, p, sum(xs), max(xs, default=0), lambda n: symmetric(xs, n))
+
+
+def grouped_endpoint(groups, scale, p):
+    """Exact radial endpoint from (radius, multiplicity) pairs via Newton sums."""
+    groups = list(groups)
+    if scale <= 0 or p < 1 or any(not 0 <= x <= scale or d < 0 or not isinstance(d, int)
+                                  for x, d in groups):
+        raise ValueError("invalid radius or multiplicity")
+    groups = [(x, d) for x, d in groups if x and d]
+
+    def coefficients(n):
+        powers = [sum(d*x**j for x, d in groups) for j in range(1, n+1)]
+        e, h = [1], [1]
+        for j in range(1, n+1):
+            a = sum((-1)**i*powers[i]*e[j-1-i] for i in range(j))
+            b = sum(powers[i]*h[j-1-i] for i in range(j))
+            assert a % j == b % j == 0
+            e.append(a//j)
+            h.append(b//j)
+        return e, h
+
+    return _radial(scale, p, sum(x*d for x, d in groups),
+                   max((x for x, d in groups), default=0), coefficients)
+
+
+def _radial(scale, p, total, peak, coefficients):
     best = (1, 1, 1, None, None)
 
     def restrict(k, n, hook):
@@ -82,10 +109,9 @@ def radial_exact(xs, scale, p):
         if rhs**power*den**degree < hook**power*num**degree:
             best = rhs, hook, degree, k, n
 
-    e, _ = symmetric(xs, p)
+    e, _ = coefficients(p)
     for r in range(p):
         restrict(p-r, p+1, e[r+1])
-    total, peak = sum(xs), max(xs, default=0)
     h = [1]
     for r in range(1, p):
         k, a = p-r, 1
@@ -98,7 +124,7 @@ def radial_exact(xs, scale, p):
                 break
             a += 1
             if a+r >= len(h):
-                _, h = symmetric(xs, 2*(a+r))
+                _, h = coefficients(2*(a+r))
             hook = sum((-1)**(r-j)*e[j]*h[a+r-j] for j in range(r+1))
             restrict(k, p+a, hook)
     return best
@@ -334,3 +360,10 @@ if __name__ == "__main__":
     for p in range(1, 41):
         for d in (2*p-1, 2*p, 2*p+1, 10**12):
             assert equal_endpoint(d, p) == equal_by_growth(d, p)
+
+    for p in range(1, 10):
+        for d in range(3*p+1):
+            groups = [(1, d), (4, p), (5, d//2)]
+            xs = [x for x, m in groups for _ in range(m)]
+            assert grouped_endpoint(groups, 5, p) == radial_exact(xs, 5, p)
+        assert grouped_endpoint([(3, 10**12)], 5, p) == uniform_endpoint(10**12, p, 3, 5)

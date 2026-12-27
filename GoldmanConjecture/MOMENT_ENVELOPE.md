@@ -3042,3 +3042,50 @@ the first p coefficients to be a coordinate vector at a=b=1.
 
 two_pole.py checks 1496 polynomial rows by inverse substitution,
 also expanding the determinants independently through size six.
+
+## Sharp uniform denominator degree for rational rows
+
+Suppose f=P/Q, deg P<=p, Q(0)=1 and Q has no zeros in the open
+unit disk. The Goodman bound for every n>p holds uniformly over
+these fractions of denominator degree at most d precisely when
+
+    binom(d,p) <= D(p,1,p+1).
+
+This statement does not assume valency. In particular all nonconstant
+rational maps of degree at most p satisfy both the valency hypothesis
+and the conclusion, since P-wQ has at most p zeros. Above degree p
+the cutoff is for the full rational class only.
+
+Factor Q=product(1-a_i z), |a_i|<=1, padding with zero parameters.
+Subtract the constant term of f first. For prescribed input b_k the
+corresponding numerator is z^k times Q truncated after degree r=p-k.
+Thus with m=n-k the multiplier is the alternating sum of e_i h_(m-i)
+for i=0,...,r, where e and h are elementary and complete symmetric
+polynomials. In each monomial partition its multiset between i distinct
+marked indices and the remaining multiset. Toggle one occurrence of
+the least index between marked and unmarked. This cancels everything
+except terms with r marked indices excluding the least index. All have
+sign (-1)^r. Their absolute sum at all parameters one is
+
+    H = sum_j binom(d,j) binom(m-1,j-1) binom(j-1,r)
+      = binom(m-1,r) binom(d+m-r-1,m).
+
+Here j counts distinct indices and the second equality is Vandermonde.
+So H is the exact uniform multiplier norm. Taking n=p+1,k=1 gives
+the necessary cutoff, attained by truncating z(1-z)^d.
+
+For sufficiency p=1 gives H<=n directly. Otherwise we can increase
+d to at least p. The cutoff forces d<=2p-1 since
+
+    D(p,1,p+1)/binom(2p,p) = 2(2p+1)/((p+1)(p+2)) < 1.
+
+At fixed k the ratio H/D changes from n to n+1 by the factor
+
+    (d+n-p)(n+k+1) / ((n+p+1)(n+k)) <= 1.
+
+Indeed n+p-1 <= 2(n+k). At n=p+1 put c=2p-d. The ratio changes
+from k to k+1 by k(p+k+2)/((k+1)(p+k-c)). This is at most one
+exactly when k(c+1)<=p-c. Thus the maximum occurs at an endpoint,
+where the assumed cutoff and d/(2p)<=1 suffice respectively.
+rational_rows.py checks the first forty cutoffs and compares small
+rows to direct alternating convolution.

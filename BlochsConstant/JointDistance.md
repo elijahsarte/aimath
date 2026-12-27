@@ -2047,3 +2047,9 @@ coupled maximization. angular_check verifies both monotonicity
 conditions and compares the sum of square roots by squaring
 twice with positive margins. Using s=.758 on [.0927,.094] and
 three intervals of width .0002 extends the disk to .0946.
+
+The grouped polynomial estimate does not require F to match a
+particular low moment. The residual already includes the exact
+difference from F on each multiple. Use F=1-8u^2 on the intervals
+with endpoints .0946,.095,.0952,.0954,.0956. The same rational
+checks at s=.758 certify the projection through radius .0956.

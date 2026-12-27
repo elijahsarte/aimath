@@ -3352,3 +3352,12 @@ For two deliveries sweepCapacity instead bounds the positive
 charge excess of a deep branch, leaving deepPlan for the branch
 identified by reservedAllocation. The graph moves and the fiber
 delivery properties remain separate from these arithmetic lemmas.
+
+DepthTwo.Branch.allocation now permits a mixture of adjacent
+leaves and deep branches. A leaf of mass m and charge b offers
+m-b pairs. The support bound 2b<=m+n covers its positive excess
+over n, and strict slack after t transfers gives b-t>n. The
+inductive capacity proof combines this with the deep sweep.
+The selected index refers to the original mixed list and the
+same transfer vector. This proves the arithmetic allocation,
+conditional on the fiber data, without asserting graph reachability.

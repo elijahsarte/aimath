@@ -3248,3 +3248,16 @@ Goodman bound multiplied by scale^(n-k), so L>D certifies the
 failed inequality with integers. The harness recomputes L directly
 by alternating convolution at every returned index. A successful
 test returns None by the propagation argument above.
+
+### Bracketing a common dilation
+
+Every hook T(a,r) is homogeneous of degree a+r with nonnegative
+coefficients. Thus the admissible common factors in [0,1] form
+a closed initial interval. radial_interval brackets its endpoint
+on the grid of denominator 2^bits, testing a grid point j using
+integer numerators j*x_i and denominator scale*2^bits. A failed
+upper endpoint comes with the violated column, row and scaled
+integer values. For (1,.9,.8) repeated seven times and p=7 the
+endpoint lies between 2549020883 and 2549020884 in units of
+2^-32. The upper witness is k=1,n=8. If the full input passes,
+the returned interval is the singleton {1}.

@@ -262,3 +262,7 @@ if __name__ == "__main__":
     for i in (940, 942, 944):
         u = Q(i, 10000)
         assert angular_check(u, u+Q(2, 10000), Q(758, 1000), 1-4*u*u)
+
+    for i, j in ((946, 950), (950, 952), (952, 954), (954, 956)):
+        u = Q(i, 10000)
+        assert angular_check(u, Q(j, 10000), Q(758, 1000), 1-8*u*u)

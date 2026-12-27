@@ -2306,6 +2306,14 @@ starts at 222 and the certificate exceeds .47062763382250.
 The degree 60 joint check with angular radius .75046858 and
 F=.66961488 covers [0,.125948].
 
+For the next sixteen columns fix r=.969 and scan 1025 equally spaced
+angles in [0,π]. Refine the best angle by scalar minimization of the
+negative derivative within .004 radians, choose the amplitude as above,
+and recompute H after each price fit. All 32 final prices are positive.
+With the same scales, radii for the first sixteen samples, Parseval
+radius and truncation, the exact check exceeds .47062985 and extends
+the degree 60 joint interval to [0,.125957].
+
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

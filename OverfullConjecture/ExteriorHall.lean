@@ -2480,4 +2480,25 @@ theorem mergeRegretBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   unfold score at *
   omega
 
+theorem mergeWithOptimum (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat) (bound : Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    (∀ b a, feasible b a → score b a ≤ bound) →
+    ∀ b a d c, feasible b a → feasible d c →
+      score d c = bound →
+      score b a ≤ score (fun x => b x && d x) (fun x => a x || c x) ∧
+      score b a ≤ score (fun x => b x || d x) (fun x => a x && c x) := by
+  intro feasible w wt bound score upper b a d c first second optimal
+  have low := upper b a first
+  have h := mergeRegretBound u v m qs seed bs arrivals old incoming w wt bound upper
+    b a d c first second (bound - score b a) (by omega)
+  dsimp at h
+  unfold score at *
+  omega
+
 end ExteriorHall

@@ -2131,5 +2131,32 @@ theorem coordinateTimeInjection (xs ys : List Nat) (n slack : Nat) (z : Nat → 
   rw [hu,hv,Option.some.injEq]
   omega
 
+theorem coordinateBetweenness (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i : Nat, ∀ k l r, p.1 ≤ k → k ≤ l → l ≤ r → r ≤ p.2 →
+        ∀ u v w, (z k)[i]? = some u → (z l)[i]? = some v → (z r)[i]? = some w →
+          (u ≤ v ∧ v ≤ w) ∨ (w ≤ v ∧ v ≤ u) := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,i,x,y,_,_,tight⟩ := coordinateInterval xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted many positive
+  refine ⟨p,hp,i,?_⟩
+  intro k l r pk kl lr rp u v w hu hv hw
+  have last := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have a := (chain k l kl (by omega)).1
+  have b := (chain l r lr (by omega)).1
+  have c := tight k u pk (by omega) hu
+  have d := tight l v (by omega) (by omega) hv
+  have e := tight r w (by omega) rp hw
+  omega
+
 end Branch
 end DepthTwo

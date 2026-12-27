@@ -2078,4 +2078,32 @@ theorem imageColorFibers {T U C : Type} {E : T → T → Prop} {D : U → U → 
     grind
   · grind
 
+theorem imageColorFactorization {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ color : U → C,
+      (∀ t : C, ∃ x, x ≠ b ∧ color x = t) →
+      (∀ x y, D x y → color x ≠ color y) →
+      ∀ (V : Type) (g : U → V), g b = g c ↔
+        ∃ h : C → V, (∀ x, h (color x) = g x) ∧
+          ∀ j : C → V, (∀ x, j (color x) = g x) → j = h := by
+  intro b c bc gap color full proper V g
+  have fibers := imageColorFibers one sym loopless rev a f hom onto b c bc gap color full proper
+  constructor
+  · intro same
+    let rep := fun t => Classical.choose (full t)
+    have eq : ∀ t, color (rep t) = t := fun t => (Classical.choose_spec (full t)).2
+    refine ⟨fun t => g (rep t),?_,?_⟩
+    · intro x
+      have cases := (fibers (rep (color x)) x).mp (eq _)
+      grind
+    · intro j hj
+      funext t
+      exact (congrArg j (eq t)).symm.trans (hj (rep t))
+  · rintro ⟨h,hg,_⟩
+    rw [← hg b, ← hg c, (fibers b c).mpr (Or.inr (Or.inl ⟨rfl,rfl⟩))]
+
 end Inward23

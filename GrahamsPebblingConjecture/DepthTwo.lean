@@ -3172,5 +3172,46 @@ theorem LossAssignment.shortfallLayers {cap quota : Nat}
   apply Nat.add_le_add_left
   simpa using layerCharge_bound deficits 0 steps
 
+theorem unitLayerIdentity (ds : List Nat) (base height : Nat) :
+    layerCharge ds base (List.replicate height 1) +
+      (ds.map (fun n => n-(base+height))).sum = (ds.map (fun n => n-base)).sum := by
+  induction height generalizing base with
+  | zero => simp [layerCharge]
+  | succ h ih =>
+    rw [List.replicate_succ, layerCharge, Nat.add_assoc,
+        show base + h.succ = base + 1 + h by omega, ih (base+1)]
+    clear ih
+    induction ds with
+    | nil => simp
+    | cons n ns tail =>
+      by_cases hi : base+1 ≤ n <;> simp [hi] at tail ⊢ <;> omega
+
+theorem LossAssignment.shortfallExact {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) :
+    let deficits := List.zipWith (fun p x => min cap p.2 - x) ps xs
+    (quota - xs.count (cap+1)) + layerCharge deficits 0 (List.replicate cap 1) =
+      (ps.map (fun p => min cap p.2)).sum + quota - xs.sum := by
+  intro deficits
+  rw [h.slackIdentity spec limit]
+  have vanish (qs : List ((Nat → Prop) × Nat)) (ys : List Nat) :
+      ((List.zipWith (fun p x => min cap p.2 - x) qs ys).map (fun n => n-cap)).sum = 0 := by
+    induction qs generalizing ys with
+    | nil => simp
+    | cons p qs ih =>
+      cases ys with
+      | nil => simp
+      | cons x ys =>
+        change min cap p.2 - x - cap +
+          ((List.zipWith (fun p x => min cap p.2 - x) qs ys).map (fun n => n-cap)).sum = 0
+        rw [ih ys]
+        omega
+  have eq := unitLayerIdentity deficits 0 cap
+  have z : (deficits.map (fun n => n-cap)).sum = 0 := vanish ps xs
+  simp [z] at eq
+  exact congrArg _ eq
+
 end Branch
 end DepthTwo

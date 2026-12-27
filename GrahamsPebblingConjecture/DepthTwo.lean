@@ -955,5 +955,20 @@ theorem walkArrival (xs ys : List Nat) (k : Nat) (len : xs.length = ys.length) :
         List.forall_mem_cons, ih ys len]
       exact and_congr (by omega) Iff.rfl
 
+/-- Before arrival at least one coordinate moves at the next step. -/
+theorem walkStationary (xs ys : List Nat) (k : Nat) (len : xs.length = ys.length) :
+    let walk := fun n => List.zipWith (fun a b : Nat => max (a-n) (min (a+n) b)) xs ys
+    walk k = walk (k+1) ↔ walk k = ys := by
+  dsimp only
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at len
+    | cons y ys =>
+      simp only [List.length_cons, Nat.succ.injEq] at len
+      simp only [List.zipWith, List.cons.injEq, ih ys len]
+      exact and_congr (by omega) Iff.rfl
+
 end Branch
 end DepthTwo

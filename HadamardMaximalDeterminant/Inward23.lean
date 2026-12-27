@@ -821,4 +821,24 @@ theorem binaryComponent {T : Type} {E : T → T → Prop}
     have v := gapNeighborhood one sym simple ry (mt eq.mpr ax)
     exact ((quotientAdjacency one sym simple).mp xy).2 (u.symm.trans v)
 
+/-- In a component with a missing pair, two colors suffice exactly
+when the endpoints have at most one common neighbor. -/
+theorem binaryGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c) :
+    (∃ g : T → Bool, ∀ x y, Reach E a x → Reach E a y → E x y → g x ≠ g y) ↔
+      (∀ x y, E a x → E c x → E a y → E c y → x = y) := by
+  rw [binaryComponent one sym simple a]
+  constructor
+  · intro free x y ax cx ay cy
+    apply Classical.byContradiction
+    intro xy
+    exact free x y ax ay (commonClique one sym simple ne ac ax cx ay cy (Ne.symm xy))
+  · intro unique x y ax ay xy
+    have eq := gapNeighborhood one sym simple h ac
+    have e := unique x y ax (eq ▸ ax) ay (eq ▸ ay)
+    subst y
+    exact simple x xy
+
 end Inward23

@@ -1191,4 +1191,22 @@ theorem appendRight (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
     have le := last p j
     omega
 
+/-- Beyond the last prescription the entire feasible history can be
+replaced by that one entry, without changing any future one-point test. -/
+theorem rightMemory (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) {a : Nat × Nat} (ha : a ∈ ps)
+    (last : ∀ p ∈ ps, p.1 ≤ a.1) (sep : a.1 ≤ i) :
+    realizable u v m ((i,t)::ps) ↔ realizable u v m [(i,t),a] := by
+  have single : realizable u v m [a] := by
+    obtain ⟨z,h,b⟩ := hp
+    exact ⟨z,by simpa using h a ha,b⟩
+  have dom : ∀ p ∈ [a], p.1 ≤ m := by simpa using inside a ha
+  exact (appendRight u v m i t ps left right sorted inside hi hp ha last sep).trans
+    (appendRight u v m i t [a] left right sorted dom hi single
+      (List.mem_singleton_self a) (by simp) sep).symm
+
 end ExteriorHall

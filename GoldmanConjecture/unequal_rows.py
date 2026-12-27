@@ -446,29 +446,35 @@ def grid_witness(endpoint, unit):
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)
-    if degree == 2:
-        from math import isqrt
-        return bracket(isqrt(target))
-    # Every positive target below 2^degree has integer root one.
-    if target.bit_length() <= degree:
+    # Floor roots compose: m^d <= floor(sqrt(t)) iff m^(2d) <= t.
+    # Keep the original exponent for the final independent bracket.
+    from math import isqrt
+    root_degree = degree
+    while root_degree % 2 == 0:
+        target = isqrt(target)
+        root_degree //= 2
+    if root_degree == 1:
+        return bracket(target)
+    # Every positive target below 2^root_degree has integer root one.
+    if target.bit_length() <= root_degree:
         return bracket(1)
     # Integer Newton iteration from a strict upper bound. AM-GM
     # keeps each iterate at least the floor of the real root.
-    bits = (target.bit_length()+degree-1)//degree
+    bits = (target.bit_length()+root_degree-1)//root_degree
     hi = 1 << bits
-    # Bisect until the relative uncertainty is at most 1/degree.
-    # This skips the slow initial Newton phase for high degrees.
+    # Bisect until the relative uncertainty is at most 1/root_degree.
+    # This skips the slow initial Newton phase for high root_degrees.
     lo = hi >> 1
-    while hi-lo > 1 and degree*(hi-lo) > lo:
+    while hi-lo > 1 and root_degree*(hi-lo) > lo:
         mid = (lo+hi)//2
-        if mid**degree <= target:
+        if mid**root_degree <= target:
             lo = mid
         else:
             hi = mid
     if hi-lo == 1:
         return bracket(lo)
     while True:
-        nxt = ((degree-1)*hi + target//hi**(degree-1))//degree
+        nxt = ((root_degree-1)*hi + target//hi**(root_degree-1))//root_degree
         if nxt >= hi:
             return bracket(hi)
         hi = nxt

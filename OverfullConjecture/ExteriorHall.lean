@@ -2950,4 +2950,30 @@ theorem mergeGapBoundary (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   have pr : gap + high ≤ score d c := sep _ _ k (Nat.lt_of_le_of_ne right r)
   omega
 
+theorem mergeDeficitCongruence (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ i j, feasible i j → step ∣ score d c - score i j) →
+        ∃ p q : Nat, score d c - low = step * p ∧ score d c - high = step * q ∧
+          budget = step * (p + q) := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step grid
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  obtain ⟨p,hp⟩ := grid _ _ h
+  obtain ⟨q,hq⟩ := grid _ _ k
+  refine ⟨p,q,hp,hq,?_⟩
+  rw [Nat.mul_add, ← hp, ← hq]
+  exact (mergeDeficitInterval u v m qs seed bs arrivals old incoming w wt
+    b a d c first best optimal e f other).1.symm
+
 end ExteriorHall

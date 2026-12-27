@@ -2666,5 +2666,25 @@ theorem TravelChain.splitLoss {time : Nat → Nat} {value : Nat → Option Nat}
   · rintro ⟨x,y,rfl,h,j⟩
     exact .join h j
 
+/-- The possible left allocations form a closed integer interval. -/
+theorem TravelChain.allocationInterval {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f) (loss x : Nat) :
+    (∃ y, loss = x+y ∧ TravelChain time value k u l v a b x ∧
+      TravelChain time value l v r w c d y) ↔
+    loss - (time r - (time l + c + d)) ≤ x ∧
+      x ≤ min loss (time l - (time k + a + b)) := by
+  have first := left.accounting
+  have second := right.accounting
+  constructor
+  · rintro ⟨y,eq,h,j⟩
+    have hx := h.accounting
+    have hy := j.accounting
+    omega
+  · intro bounds
+    exact ⟨loss-x, by omega, (left.lossSpectrum x).mpr (by omega),
+      (right.lossSpectrum _).mpr (by omega)⟩
+
 end Branch
 end DepthTwo

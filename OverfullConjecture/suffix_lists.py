@@ -67,8 +67,61 @@ def suffix_edges(m, forbidden, d):
     return answer
 
 
+def two_stars(d, cut, neighbors, joined):
+    """Color the two dense stars, using labels 0 and 1 for their centers."""
+    palette = set(range(d))
+    spare = palette-cut[0]-cut[1]
+    answer = {}
+    if joined:
+        answer[0, 1] = spare.pop()
+    occupied = [row.copy() for row in cut]
+    for i in (0, 1):
+        pending = set(neighbors[i])
+        other = cut[1-i]
+        excess = max(0, len(pending)-len(other))
+        assert excess <= len(spare)
+        for color in sorted(spare)[:excess]:
+            j = next(j for j in pending if color not in occupied[j])
+            answer[i, j] = color
+            pending.remove(j)
+            occupied[j].add(color)
+        for j, color in zip(sorted(pending), sorted(other)):
+            answer[i, j] = color
+            occupied[j].add(color)
+    return answer
+
+
+def check_stars(rng):
+    count = 0
+    for k in range(4, 31):
+        t = 5*k+13
+        d = 2*t-k
+        for x in range(t-k+1, d//2+1):
+            for y in range(x, d-x+1):
+                for joined in (0, 1):
+                    if x+y+joined > d:
+                        continue
+                    cut = [set(range(y)), set(range(y, y+x))]+[set() for _ in range(t-2)]
+                    for color in range(x+y, d):
+                        cut[rng.randrange(2, t)].add(color)
+                    neighbors = [rng.sample(range(2, t), min(t-2, d-len(cut[i])-joined))
+                                 for i in (0, 1)]
+                    answer = two_stars(d, cut, neighbors, joined)
+                    expected = {(i, j) for i in (0, 1) for j in neighbors[i]}
+                    if joined:
+                        expected.add((0, 1))
+                    assert set(answer) == expected
+                    for (i, j), color in answer.items():
+                        assert 0 <= color < d and color not in cut[i] | cut[j]
+                        cut[i].add(color)
+                        cut[j].add(color)
+                    count += 1
+    return count
+
+
 if __name__ == "__main__":
     rng = Random(19)
+    print(check_stars(rng), "two-star colorings verified")
     for b in range(2, 7):
         for _ in range(500):
             lists = {(i, j): rng.sample(range(3*b), b)

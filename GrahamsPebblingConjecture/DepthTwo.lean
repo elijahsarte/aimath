@@ -2600,5 +2600,30 @@ theorem combinedTravelBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → Lis
   obtain ⟨kl,hu,hv⟩ := deficit.endpoints
   exact ⟨k,l,u,v,pk,kl,lp,hu,hv,deficit⟩
 
+theorem TravelChain.exactDeficit {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (chain : TravelChain time value k u l v up down loss)
+    (tight : time k + up + down + loss = time l) (d : Nat) :
+    DeficitChain time value k u l v d ↔ d ≤ loss + 2 * min up down := by
+  constructor
+  · intro deficit
+    have bound := deficit.bound
+    have balance := chain.accounting
+    omega
+  · exact chain.toDeficit
+
+/-- Absorb any unused time without changing either direction of travel. -/
+theorem TravelChain.saturate {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (chain : TravelChain time value k u l v up down loss) :
+    ∃ d, loss ≤ d ∧ TravelChain time value k u l v up down d ∧
+      time k + up + down + d = time l := by
+  induction chain with
+  | @single k l u v d order a b low =>
+    exact ⟨time l - (time k + (v-u) + (u-v)), by omega,
+      .single order a b (by omega), by omega⟩
+  | join _ _ ih jh =>
+    obtain ⟨d,hd,p,hp⟩ := ih
+    obtain ⟨e,he,q,hq⟩ := jh
+    exact ⟨d+e, by omega, .join p q, by omega⟩
+
 end Branch
 end DepthTwo

@@ -3300,3 +3300,46 @@ quota increments with d replaced by the sum of target eccentricities.
 
 leaf_product.py tests the leaf case recursively. Every matching
 transfer and final delivery is replayed against the original stock.
+
+## Arbitrarily many branches of depth two
+
+The same two thresholds propagate across any tree rooted at
+eccentricity two. Give the root cost one, each adjacent leaf cost
+one and each branch with a center and k>=1 children cost k+2.
+Multiply their sum by the old parameter n. This factor is sharp
+for the rooted tree alone. Put three on a selected child in each
+deep branch and one on every other child and adjacent leaf.
+No first arrival at the root is possible, since before that arrival
+each center can receive only one (and cannot send back).
+
+Write A for the root fiber. For one delivery, suppose the deficit
+q=n-mass(A) is positive. In each branch fully sweep the children
+to the center as in the single-star proof. Let p be the resulting
+number of center pairs. If the predicted center charge exceeds n
+we can deliver directly. Otherwise the original branch mass is at
+most (k+2)n+p unless we can deliver directly too. Indeed the swept
+center has mass at most n+p and the difference is the original
+child charge. If this exceeds (k+1)n, bring the center just to n
+(or leave it if already full), retaining a child of charge above n.
+Together these supply a pair at the center target. For adjacent
+leaves the analogous inequality is mass<=n+p unless charge>n.
+Thus in the remaining case summing gives at least q matching pairs.
+
+For two deliveries suppose a=charge(A)<=n. The sum of positive
+branch charge excesses over their costs times n exceeds n-a>=q,
+where now q=max(0,n-mass(A)). Every branch can transfer its excess
+by matching pairs. Indeed the swept mass is at least the original
+branch charge minus kn, and the swept pair count is at least this
+mass minus n. For adjacent leaves use k=0 here.
+
+Allocate q transfers within the excesses, leaving one branch with
+strict slack. If it transfers t<=n pairs, it can also send one
+directly to the root target. For an adjacent leaf its remaining
+charge exceeds n. For a deep branch of center charge b, if b>n+t
+transfer from the center alone and use its remaining charge.
+Otherwise first transfer n+2t-b child pairs to the center.
+Child charge exceeds (k+2)n+t-b, hence after this transfer exceeds
+kn+n-t>=kn. There are enough pairs since child support is at most
+kn. Center mass now reaches n+2t, leaving n after the t transfers.
+Use the center and the retained child to send one directly as above.
+The filled A independently supplies the other. All moves are inward.

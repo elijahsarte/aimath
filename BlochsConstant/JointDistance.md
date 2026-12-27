@@ -2278,6 +2278,15 @@ numerically at the previous endpoint. The checks use exact arithmetic.
 With the stronger Parseval target .47062635096282538 and the same
 degree and parameters, the interval reaches .125942741603 and the
 test fails at .125942741604.
+
+For each nonzero contraction pair (a,b) in the fine rows, replace each
+coordinate x by sign(x) floor(sqrt(10^32 x²/(a²+b²))) in units of
+10^-16. Rounding toward zero keeps the sum of squared coordinates
+at most one. With prices and sample radii unchanged, the Parseval
+radius .97958926 at N=140 gives a lower certificate .47062635096332950.
+At degree 60 with s=.75046858 and F=.66961488 the joint test now
+passes at .125942741605 and fails at .125942741606.
+
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

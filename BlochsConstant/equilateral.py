@@ -551,3 +551,17 @@ if __name__ == "__main__":
     assert not joint_check(Q(0), Q(125942741603, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)
     assert joint_check(Q(0), Q(125942741603, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), refined, order=60)
     assert not joint_check(Q(0), Q(125942741604, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), refined, order=60)
+
+    def normalize_pair(a, b):
+        """Round each coordinate of the unit direction toward zero."""
+        norm_sq = a*a + b*b
+        assert norm_sq > 0
+        return tuple((-1 if x < 0 else 1)*isqrt(x*x*10**32//norm_sq)
+                     for x in (a, b))
+
+    normalized = tuple((r, *normalize_pair(a, b), *normalize_pair(c, d), w)
+                       for r, a, b, c, d, w in fine)
+    improved = dual(140, parseval_target=Q(47062635096332950, 10**17), data=normalized,
+                    parseval_radius=Q(97958926, 10**8), scales=(10**8, 10**16, 10**13))
+    assert joint_check(Q(0), Q(125942741605, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), improved, order=60)
+    assert not joint_check(Q(0), Q(125942741606, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), improved, order=60)

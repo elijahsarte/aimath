@@ -1827,5 +1827,29 @@ theorem nestedDiameterBound (xs ys : List Nat) (n slack : Nat) (z : Nat → List
   rw [walkSymm (z p.2) (z j)] at b
   omega
 
+theorem geodesicInterval (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      ∃ p ∈ intervals, ∀ i k j, p.1 ≤ i → i ≤ k → k ≤ j → j ≤ p.2 →
+        walkDistance (z i) (z k) + walkDistance (z k) (z j) = walkDistance (z i) (z j) := by
+  intro intervals lo hl bounds sorted many
+  obtain ⟨p,hp,small⟩ := uniformIntervalExists xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted 1 (by simpa using many)
+  refine ⟨p,hp,?_⟩
+  intro i k j pi ik kj jp
+  have pn := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have left := (chain i k ik (by omega)).1
+  have right := (chain k j kj (by omega)).1
+  have upper := small i j pi (by omega) jp
+  have tri := walkTriangle (z i) (z k) (z j) (by simp only [len,Nat.le_refl])
+  omega
+
 end Branch
 end DepthTwo

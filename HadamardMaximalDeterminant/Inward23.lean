@@ -3629,4 +3629,22 @@ theorem imageMinimumDegreeTwo {T U : Type} {E : T → T → Prop} {D : U → U �
   · exact uz h.symm
   · exact gap (h.symm ▸ uv)
 
+theorem degreeTwoUniqueCenter {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ u v w, (∀ z, D u z → z = v ∨ z = w) →
+      ∀ x, D x v → D x w → x = u := by
+  classical
+  intro missing u v w only x xv xw
+  apply Classical.byContradiction
+  intro ne
+  obtain ⟨z,uz,xz⟩ := imageNeighborhoodAntichain one sym loopless rev a f hom onto
+    missing u x (Ne.symm ne)
+  rcases only z uz with rfl | rfl
+  · exact xz xv
+  · exact xz xw
+
 end Inward23

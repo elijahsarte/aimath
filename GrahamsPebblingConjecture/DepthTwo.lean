@@ -3674,5 +3674,47 @@ theorem prefixLoss_le (coarse fine : List Nat) (loss : Nat) :
     have t := layerFloor_mono_prefix n 0 c (by omega) d
     omega
 
+theorem prefixLoss_triangle (a b c : List Nat) :
+    prefixLoss a c ≤ prefixLoss a b + prefixLoss b c := by
+  apply (prefixLoss_le _ _ _).mpr
+  intro ds
+  have h := (prefixLoss_le a b _).mp (Nat.le_refl _) ds
+  have k := (prefixLoss_le b c _).mp (Nat.le_refl _) ds
+  rw [Nat.mul_add]
+  omega
+
+/-- An additive allowance independent of pile count cannot rescue
+    a failed comparison. Repeat the same distribution to amplify it. -/
+theorem uniformSlack_iff (a b : List Nat) (slack : Nat) :
+    (∀ ds, layerCharge ds 0 a ≤ layerCharge ds 0 b + slack) ↔
+      prefixLoss a b = 0 := by
+  have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
+    simpa using layerCharge_bound [] 0 l
+  have copies (n x : Nat) (l : List Nat) :
+      layerCharge (List.replicate n x) 0 l = n * layerFloor x 0 l := by
+    induction n with
+    | zero => simp [zero]
+    | succ n ih =>
+      rw [List.replicate_succ, layerCharge_cons, ih, Nat.succ_mul, Nat.add_comm]
+  constructor
+  · intro bound
+    apply Nat.eq_zero_of_le_zero
+    apply (prefixLoss_le _ _ _).mpr
+    intro ds
+    simp only [Nat.mul_zero, Nat.add_zero]
+    apply Nat.le_of_not_gt
+    intro fails
+    obtain ⟨x,_,bad⟩ := layerCharge_singleton_obstruction ds a b fails
+    simp only [layerCharge_cons, zero, Nat.add_zero] at bad
+    have h := bound (List.replicate (slack+1) x)
+    rw [copies,copies] at h
+    have gap := Nat.mul_le_mul_left (slack+1) (Nat.succ_le_of_lt bad)
+    rw [Nat.mul_succ] at gap
+    omega
+  · intro eq ds
+    have t := (prefixLoss_le a b _).mp (Nat.le_refl _) ds
+    rw [eq,Nat.mul_zero] at t
+    omega
+
 end Branch
 end DepthTwo

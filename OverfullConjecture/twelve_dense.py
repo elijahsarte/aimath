@@ -1,4 +1,4 @@
-from itertools import combinations_with_replacement
+from itertools import combinations, combinations_with_replacement
 from saturated import saturated
 from overfull_checks import verify_coloring
 
@@ -48,12 +48,28 @@ def color(edges, d):
     assert verify_coloring(12, edges, d, tuple(palette[e] for e in edges))
 
 
+def overfull_nine(edges, low):
+    degree = low+(8,)*(12-len(low))
+    need = len(edges)-32
+    if sum(degree[:3])-3 >= need:
+        return False
+    present = set(edges)
+    for i, j, k in combinations(range(12), 3):
+        removed = degree[i]+degree[j]+degree[k]
+        if removed-3 < need:
+            removed -= ((i,j) in present)+((j,k) in present)+((i,k) in present)
+            if removed < need:
+                return True
+    return False
+
+
 def scan(d):
     count = rejected = 0
     for l in range(d+1):
         for low in combinations_with_replacement(range(max(0, l-1), d), l):
             for edges in saturated(12, d, low):
-                if len(edges)-min(low, default=d) > 5*d:
+                if (len(edges)-min(low, default=d) > 5*d or
+                        (d == 8 and overfull_nine(edges, low))):
                     rejected += 1
                     continue
                 color(edges, d)
@@ -62,5 +78,5 @@ def scan(d):
 
 
 if __name__ == "__main__":
-    for d in (11, 10, 9):
+    for d in (11, 10, 9, 8):
         print(d, scan(d), flush=True)

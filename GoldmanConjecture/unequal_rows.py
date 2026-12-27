@@ -1,0 +1,52 @@
+"""Exact anisotropic reciprocal-root tests using a common integer scale."""
+from itertools import combinations_with_replacement
+from two_pole import bound
+
+
+def symmetric(xs, n):
+    e, h = ([1]+[0]*n for _ in range(2))
+    for x in xs:
+        for j in range(n, 0, -1):
+            e[j] += x*e[j-1]
+        for j in range(1, n+1):
+            h[j] += x*h[j-1]
+    return e, h
+
+
+def check(xs, scale, p):
+    gap = 2*p*scale-sum(xs)
+    stop = 1
+    if p >= 2 and gap > 0:
+        stop = max(1, ((2*p-1)*scale-1)//gap)
+    nmax = p+max(stop+3, 2*p+4)
+    e, h = symmetric(xs, nmax)
+    first = all(e[p-k+1] <= scale**(p-k+1)*bound(p, k, p+1)
+                for k in range(1, p+1))
+    suffix = [symmetric(xs[i:], nmax) for i in range(len(xs)+1)]
+    valid = finite = True
+    for k in range(1, p+1):
+        r = p-k
+        previous = None
+        for n in range(p+1, nmax+1):
+            a = n-p
+            row = sum(x*suffix[i+1][0][r]*suffix[i][1][a-1]
+                      for i, x in enumerate(xs))
+            direct = sum((-1)**(r-j)*e[j]*h[n-k-j] for j in range(r+1))
+            assert row == direct
+            if previous is not None:
+                assert (a-1)*row <= (sum(xs)+(a-2)*scale)*previous
+            valid &= row <= scale**(n-k)*bound(p, k, n)
+            if a <= stop:
+                finite &= row <= scale**(n-k)*bound(p, k, n)
+            previous = row
+    assert (first and finite) == valid
+
+
+if __name__ == "__main__":
+    count = 0
+    for d in range(1, 10):
+        for xs in combinations_with_replacement(range(4), d):
+            for p in range(1, 7):
+                check(xs, 3, p)
+                count += 1
+    print(count, "unequal radius checks passed")

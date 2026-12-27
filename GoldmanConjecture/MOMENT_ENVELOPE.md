@@ -3113,3 +3113,46 @@ The quadratic is convex and starts nonpositive at zero. Its linear
 coefficient when d=p is positive. Thus on positive k the signs can
 only pass from negative to positive, so the two endpoints suffice.
 This includes p=1, where they coincide.
+
+## Finite exact test for unequal reciprocal-root bounds
+
+Allow |t_i|<=x_i<=1 independently in Q=product(1-t_i z), with
+the same numerator hypothesis. Put S=sum x_i, a=n-p and r=p-k.
+The exact absolute multiplier after the earlier cancellation is
+
+    T_a = sum_i x_i e_r(x_(i+1),...,x_d) h_(a-1)(x_i,...,x_d).
+
+Indeed classify each surviving monomial by its least index i,
+remove one copy of that index and its r distinct marked indices,
+and allow arbitrary repetitions in the remaining multiset. All
+terms have the same sign, attained for t_i=x_i. Every test
+T_a<=D(p,k,p+a) is necessary by the truncated numerator example.
+
+First check a=1 for every k. Here T_1=e_(r+1), so S<=2p.
+For any suffix y of x count each degree-a monomial once per
+occurrence of each variable. This gives
+
+    a h_a(y) = sum_{|v|=a-1} y^v sum_i (1+v_i)y_i
+             <= (S+a-1) h_(a-1)(y).
+
+Consequently a T_(a+1) <= (S+a-1) T_a. Meanwhile
+
+    a D(p,k,n+1)/D(p,k,n)
+      = (n+p+1)(n^2-k^2)/((n+1)^2-k^2) >= a(n+p)/(a+1).
+
+The fraction decreases with k and equality holds at k=p.
+For k=p itself T_a=h_a(x), so the same occurrence count one
+degree higher proves propagation directly using S<=2p. This
+settles p=1. For p>=2 the first test at k=p-1 implies
+
+    S(S-1) <= 2 e_2 <= 2(p-1)(2p+1) = 2p(2p-1)-2,
+
+using sum x_i^2<=S. Hence (2p-S)(2p+S-1)>=2. Check all
+multipliers through the first positive a satisfying
+
+    (a+1)(2p-S) >= 2p-1.
+
+This terminates by a=ceil((2p-1)(4p-1)/2), independently of d.
+From that point S+a-1<=a(n+p)/(a+1), proving propagation.
+unequal_rows.py compares this test against direct convolution
+and checks the growth inequalities using integer scaling.

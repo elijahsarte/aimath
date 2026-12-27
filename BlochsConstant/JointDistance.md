@@ -2225,7 +2225,11 @@ through N+5 add the integral and all multiplier contributions
 before taking absolute values. This captures cancellation between
 rows by the triangle inequality. The geometric calculation above
 then starts at N+6, with the integral denominator 3(N+6)+1.
-The Parseval estimate continues to start its tail at N+2.
+For each resulting modulo-four row (z,w,M,D), compare the whole
+bound with |Re z| + |Re(zw)| plus the bound for (zw²,w,M D²,D).
+Taking the smaller value preserves the original estimate even when
+rounding dominates the very small remainder. The Parseval estimate
+continues to start its tail at N+2.
 
 For the squared
 bound, in each group g of equal radii

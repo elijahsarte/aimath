@@ -2450,3 +2450,12 @@ The triangle inequality in ℓ² bounds the tail norm by this sum.
 Squaring gives an independent upper bound, so the checker takes
 the minimum with the grouped geometric estimate. The two bounds
 retain different information about phase and decay rate.
+
+For N=342 and the 44 refitted prices at radius .98856333, the
+grouped estimate for the squared tail is approximately 2.818·10^−21.
+The sum of the individually rounded norms gives approximately
+1.343·10^−21 after squaring. The checker uses rational arithmetic
+throughout the comparison. At the same truncation the target
+.47063200260520 gives coverage through .12596713674 at degree 60
+with eight explicit terms per residue class, s=.75046745 and
+F=.66958409. The earlier adjacent grid tests use .47063200260.

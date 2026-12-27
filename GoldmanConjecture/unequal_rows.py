@@ -726,13 +726,21 @@ def grid_witness(endpoint, unit):
     # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
     # atanh(z) by integrating z/(1-z²x²) on [0,1]. Write
     # (1-z²)/(1-z²x²) = 1-z²*(1-x²)/(1-z²x²).
-    # Jensen under density 3(1-x²)/2, where E[x²]=1/5,
-    # gives the upper bound z*(15-13z²)/((1-z²)*(15-3z²)).
+    # Under density 3(1-x²)/2, q=x² has moments 1, 1/5, 3/35,
+    # 1/21. Bound E[1/(1-z²q)] below by maximizing
+    # E[2p-(1-z²q)p²] over linear p(q). Constants recover Jensen.
+    # Scale the Gram matrix by 105*total² and the RHS by 5.
     total = high_power + target
     square = total*total
     gap2 = gap*gap
-    num = gap*total*(15*square-13*gap2)
-    den = root_degree*4*high_power*target*(15*square-3*gap2)
+    aa = 105*square-21*gap2
+    ab = 21*square-9*gap2
+    bb = 9*square-5*gap2
+    det = aa*bb-ab*ab
+    assert det > 0
+    # The optimized lower bound is 21*total²*(25bb-10ab+aa)/(5*det).
+    num = gap*total*(5*det-14*gap2*(25*bb-10*ab+aa))
+    den = root_degree*4*high_power*target*5*det
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the

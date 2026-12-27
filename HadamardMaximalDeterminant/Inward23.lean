@@ -2195,7 +2195,7 @@ theorem canonicalCliqueRetraction {T U : Type} {E : T → T → Prop} {D : U →
   intro b c bc gap
   let r := fun x => if x = b then c else x
   have rb : r b = c := by simp [r]
-  have fix : ∀ x, x ≠ b → r x = x := fun x h => if_neg h
+  have fix : ∀ x, x ≠ b → r x = x := fun x h => by simp [r,h]
   have adj : ∀ x y, D x y ↔ r x ≠ r y := by
     intro x y
     constructor

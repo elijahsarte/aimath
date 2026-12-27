@@ -68,7 +68,8 @@ def factor(edges, d):
     colors = {}
 
     def solve(k):
-        if sum(x.bit_count() for x in graph) > 10*k:
+        total = sum(x.bit_count() for x in graph)
+        if total > 10*k:
             return False
         if not k:
             return True
@@ -92,7 +93,12 @@ def factor(edges, d):
                     return True
                 graph[i] ^= bit
                 graph[j] ^= 1 << i
-            return graph[i].bit_count() < k and matching(rest)
+            return total < 10*k and graph[i].bit_count() < k and matching(rest)
+        if total == 10*k:
+            # Each color misses one vertex. Permute a color missing
+            # the least-degree vertex to the front.
+            v = min(range(11), key=lambda j: graph[j].bit_count())
+            return matching(2047 ^ (1 << v))
         return matching(2047)
     assert solve(d)
     return tuple(colors[e] for e in edges)

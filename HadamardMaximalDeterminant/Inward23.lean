@@ -677,4 +677,21 @@ theorem repeatedRow {T : Type} {E : T → T → Prop}
     · exact gapNeighborhood one sym simple h ac
     · exact (gapNeighborhood one sym simple h ac).symm
 
+/-- Deleting one endpoint of a gap leaves a clique in its component. -/
+theorem deleteGapClique {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c x y : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (rx : Reach E a x) (ry : Reach E a y) (xa : x ≠ a) (ya : y ≠ a) :
+    E x y ↔ x ≠ y := by
+  constructor
+  · rintro edge rfl
+    exact simple _ edge
+  · intro xy
+    apply (quotientAdjacency one sym simple).mpr
+    refine ⟨reachChain (reachReverse sym rx) ry, ?_⟩
+    intro eq
+    exact ((repeatedRow one sym simple h ne ac rx ry xy).mp eq).elim
+      (fun p => xa p.1) (fun p => ya p.2)
+
 end Inward23

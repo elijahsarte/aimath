@@ -122,9 +122,16 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
         if j % 3 == 0:
             row[0, 0] -= factor
         weight = R**2*q**j/(j+1)**2
-        for (a, b), c in row.items():
-            for (u, v), d in row.items():
-                energies[j % 3 != 0][a+b+u+v, abs(a-b-u+v)] += weight*c*d
+        # Conjugate cross terms contribute to the same cosine band.
+        # Collect coefficients before applying the rational weight.
+        terms = list(row.items())
+        bands = defaultdict(int)
+        for i, ((a, b), c) in enumerate(terms):
+            bands[2*(a+b), 0] += c*c
+            for (u, v), d in terms[:i]:
+                bands[a+b+u+v, abs(a-b-u+v)] += 2*c*d
+        for key, coefficient in bands.items():
+            energies[j % 3 != 0][key] += weight*coefficient
 
     def upper(poly):
         bands = defaultdict(int)

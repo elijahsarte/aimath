@@ -1050,4 +1050,20 @@ theorem uniqueProfile (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     have fixed := (forcedFloor u v m i (w i).1 ps left right sorted inside hi base).mpr eq
     exact (fixed a ha).trans (fixed b hb).symm
 
+/-- Updating the window by one prescription costs two scalar comparisons
+once the original bounds are known. -/
+theorem windowUpdate (i l h j a : Nat) (ps : List (Nat × Nat)) :
+    let w := floorWindow i l h ps
+    floorWindow i l h ((j,a)::ps) =
+      (max w.1 (a-(j-i)), min w.2 (a+(i-j))) := by
+  induction ps generalizing l h with
+  | nil => rfl
+  | cons p ps ih =>
+    obtain ⟨k,b⟩ := p
+    dsimp only [floorWindow]
+    have e := ih (max l (b-(k-i))) (min h (b+(i-k)))
+    dsimp only [floorWindow] at e
+    rw [← e]
+    congr 1 <;> omega
+
 end ExteriorHall

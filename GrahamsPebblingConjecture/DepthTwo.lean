@@ -842,5 +842,35 @@ theorem constantBlock (hi lo xs ys zs : List Nat) (q : Nat) :
     rw [← e,initialPrefix]
     exact ⟨by rw [e]; exact h,r⟩
 
+/-- Feasibility survives coordinatewise interpolation of two target lists
+by taking their pointwise minimum and maximum. -/
+theorem scheduleEnvelope (hi lo xs ys : List Nat) (len : xs.length = ys.length)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) :
+    Schedule hi lo (List.zipWith min xs ys) ∧
+    Schedule hi lo (List.zipWith max xs ys) := by
+  have merge : ∀ (as bs : List Nat) (a b : Nat), as.length = bs.length →
+      orderedTargets a hi.sum as → orderedTargets b hi.sum bs →
+      orderedTargets (min a b) hi.sum (List.zipWith min as bs) ∧
+      orderedTargets (max a b) hi.sum (List.zipWith max as bs) := by
+    intro as
+    induction as with
+    | nil =>
+      intro bs a b l ha hb
+      cases bs <;> simp_all [orderedTargets] <;> omega
+    | cons p ps ih =>
+      intro bs a b l ha hb
+      cases bs with
+      | nil => simp at l
+      | cons q qs =>
+        simp only [List.length_cons, Nat.succ.injEq] at l
+        simp only [orderedTargets] at ha hb
+        obtain ⟨u,v⟩ := ih qs p q l ha.2 hb.2
+        simp only [List.zipWith, orderedTargets]
+        exact ⟨⟨by omega,u⟩,⟨by omega,v⟩⟩
+  obtain ⟨fit,hx⟩ := (scheduleExact lo hi xs).mp x
+  have h := merge xs ys _ _ len hx ((scheduleExact lo hi ys).mp y).2
+  simp only [Nat.min_self,Nat.max_self] at h
+  exact ⟨(scheduleIff _ _ _ fit).mpr h.1,(scheduleIff _ _ _ fit).mpr h.2⟩
+
 end Branch
 end DepthTwo

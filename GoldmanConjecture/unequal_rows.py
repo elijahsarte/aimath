@@ -403,7 +403,10 @@ def separated_floors(endpoint, units):
         lo, rem = divmod(floor*u, scale)
         if rem+u > scale:
             if crossing is None:
-                crossing = (lo+1, u, b*(lo+1)**degree <= a*u**degree)
+                from math import gcd
+                common = gcd(lo+1, u)
+                num, den = (lo+1)//common, u//common
+                crossing = (num, den, b*num**degree <= a*den**degree)
             num, den, take = crossing
             assert num*u == den*(lo+1)
             lo += int(take)

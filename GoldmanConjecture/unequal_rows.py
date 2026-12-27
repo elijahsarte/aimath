@@ -654,12 +654,15 @@ def grid_witness(endpoint, unit):
             chord = lo + (hi-lo)*excess//(high_power-low_power)
             certified = max(halley, chord)
             if low_power and nxt > certified:
-                # For t = floor(root)-lo, retain the cubic binomial
-                # term using t³ >= (certified-lo)t². This gives
-                # width*t² + 2*linear*t <= budget after clearing factors.
-                budget = 6*lo**3*excess//(root_degree*low_power)
-                width = (root_degree-1)*(3*lo + (root_degree-2)*(certified-lo))
-                linear = 3*lo*lo
+                # For t = floor(root)-lo and h = certified-lo,
+                # t^k >= h^(k-2) t^2 for k >= 2. Retain four
+                # binomial terms and clear 24 lo^4/(d lo^d).
+                # The fourth term vanishes for the cubic case.
+                h = certified-lo
+                d = root_degree
+                budget = 24*lo**4*excess//(d*low_power)
+                width = (d-1)*(12*lo**2 + (d-2)*h*(4*lo + (d-3)*h))
+                linear = 12*lo**3
                 limit = (isqrt(linear**2 + width*budget)-linear)//width
                 nxt = min(nxt, lo + limit)
             lo = certified

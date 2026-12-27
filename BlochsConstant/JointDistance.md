@@ -1822,3 +1822,63 @@ by |e_1| times the square root of
 
 The script certifies this square root below .551 using a geometric
 tail from j=40. Subtraction proves the claim.
+
+## Removing the geometric assumptions from the common-circle branch
+
+Here are paper proofs for the geometric reductions in VariableRadius47
+and its canonical representative step at 3be1735. Write P(u) for any
+continuous real function on the unit circle. Then
+
+    max_c min_u (P(u)-Re(c conjugate(u)))
+      = min balanced average of P on at most three directions.
+
+The left side is at most every such average by cancellation. The
+minimum as a function of c is Lipschitz and bounded above by
+max P - |c|, so a maximizer exists. At that center the compact set
+of minimizing directions must contain zero in its convex hull.
+Otherwise the closest point of its compact convex hull to zero
+gives a vector w with uniformly positive dot product on the set.
+The same holds on a neighborhood. Subtracting a small positive
+multiple of w from the center increases the minimum there, and
+on the compact complement the original strict gap absorbs the
+change. This contradicts maximality. Caratheodory in the plane now
+gives at most three minimizing directions balancing to zero, and
+their average realizes equality.
+
+Combine duplicates and drop zero weights. Two directions must be
+antipodal with equal weights, represented by t=v=0. For three distinct
+directions with positive weights all successive arc gaps are below pi.
+Choose a smallest gap 2 alpha, so alpha<=pi/3, and rotate its midpoint
+to one. Write the directions as exp(+/- i alpha), -exp(i beta).
+The other gaps pi-alpha +/- beta imply |beta|<=alpha and
+3 alpha+|beta|<=pi. Set t=tan(alpha/2), v=tan(beta/2)/t. Then
+t<=1/sqrt(3)<3/5, |v|<=1. Expanding the nonnegative cosine of
+(3 alpha+|beta|)/2 gives exactly
+
+    (3-t^2)t^2 |v| <= 1-3t^2.
+
+The real balance equation gives third weight
+w=cos(alpha)/(cos(alpha)+cos(beta)). The imaginary equation gives
+the first two weights' difference w v(1+t^2)/(1+t^2 v^2).
+These are precisely the parameters in jointProjection18. Conversely
+the displayed weights are nonnegative throughout the original box:
+cos(alpha)>0 and |beta|<=alpha<pi/2 imply
+cos(alpha)|sin(beta)|<=sin(alpha)cos(beta). This also justifies
+reparametrizing any original triple after dropping zero weights.
+
+canonical_cover.py checks all 49 historical rectangles by subdivision.
+On each elementary closed rectangle failing the canonical inequality
+at its lower left corner the inequality fails throughout, since
+t^2(3-t^2) increases in this range. This excludes 163 rectangles.
+Each of the other 539 lies in a single listed closed rectangle.
+
+Finally take P(u)=Re(f(Ru) conjugate(u)) for f holomorphic past the
+closed radius-R disk. If the balanced minimum is at least r>0, choose
+the maximizing c. For |w-c|<r the loop f(Ru)-w has strictly positive
+projection on u, so its segment homotopy to u avoids zero. Winding
+number one gives exactly one simple preimage inside by the argument
+principle. Local inverses agree by uniqueness, producing a single
+holomorphic inverse on the disk centered at c of radius r.
+The same argument works for translated source disks. This establishes
+the geometry and inverse implication independently of the remaining
+analytic projection estimates on the rectangles.

@@ -3647,4 +3647,25 @@ theorem degreeTwoUniqueCenter {T U : Type} {E : T → T → Prop} {D : U → U �
   · exact xz xv
   · exact xz xw
 
+theorem squareForcesExternalPair {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ u x v w, u ≠ x → ¬ D u x → D u v → D u w → D x v → D x w →
+      ∃ z t, z ≠ t ∧ D u z ∧ D x t ∧ ¬ D x z ∧ ¬ D u t ∧
+        (∀ r, r = z ∨ r = t → r ≠ u ∧ r ≠ x ∧ r ≠ v ∧ r ≠ w) := by
+  intro missing u x v w ne gap uv uw xv xw
+  obtain ⟨z,uz,xz⟩ := imageNeighborhoodAntichain one sym loopless rev a f hom onto
+    missing u x ne
+  obtain ⟨t,xt,ut⟩ := imageNeighborhoodAntichain one sym loopless rev a f hom onto
+    missing x u (Ne.symm ne)
+  refine ⟨z,t,fun e => xz (e.symm ▸ xt),uz,xt,xz,ut,?_⟩
+  rintro r (rfl | rfl)
+  · exact ⟨fun e => loopless u (e ▸ uz),fun e => gap (e ▸ uz),
+      fun e => xz (e.symm ▸ xv),fun e => xz (e.symm ▸ xw)⟩
+  · exact ⟨fun e => gap (rev _ _ (e ▸ xt)),fun e => loopless x (e ▸ xt),
+      fun e => ut (e.symm ▸ uv),fun e => ut (e.symm ▸ uw)⟩
+
 end Inward23

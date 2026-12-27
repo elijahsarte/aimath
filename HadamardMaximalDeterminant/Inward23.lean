@@ -347,4 +347,31 @@ theorem sameGap {T : Type} {E : T → T → Prop}
   rcases h with ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ <;>
     rcases k with ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ <;> simp
 
+theorem reachChain {T : Type} {E : T → T → Prop} {a b c : T}
+    (h : Reach E a b) (k : Reach E b c) : Reach E a c := by
+  induction k with
+  | start => exact h
+  | step _ edge ih => exact .step ih edge
+
+/-- A reachable nonneighbor forces a length-two path from the source. -/
+theorem gapPath {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a c : T} (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c) :
+    ∃ b, E b a ∧ E b c ∧ a ≠ b ∧ c ≠ b := by
+  induction h with
+  | start => exact False.elim (ne rfl)
+  | @step d e _ edge ih =>
+    by_cases ad : a = d
+    · subst d; exact False.elim (ac edge)
+    by_cases direct : E a d
+    · have ed : e ≠ d := fun eq => ac (eq.symm ▸ direct)
+      exact ⟨d,sym _ _ direct,edge,ad,ed⟩
+    obtain ⟨b,ba,bd,ab,db⟩ := ih ad direct
+    have re : Reach E b e := .step (.step .start bd) edge
+    have gap := (uniqueGap one sym ba bd direct ab db ad
+      (.step .start ba) re (Ne.symm ne)).mp ac
+    rcases gap with ⟨_,eq⟩ | ⟨eq,_⟩
+    · subst e; exact ⟨b,ba,bd,ab,db⟩
+    · exact False.elim (ad eq)
+
 end Inward23

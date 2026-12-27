@@ -449,4 +449,15 @@ theorem clippedShortfall (v : Nat → Nat) (m t : Nat) :
     · have b := cap.2 i hi
       omega
 
+/-- A clipped threshold is attained either at the half-size cap
+or at an earlier ceiling propagated by unit steps. -/
+theorem clippedAttained (v : Nat → Nat) (m : Nat) :
+    clipped v m = m/2 ∨ ∃ i, i ≤ m ∧ clipped v m+i = v i+m := by
+  have cap := (clippedThreshold v m (clipped v m)).mp (Nat.le_refl _)
+  have h := (clippedShortfall v m (clipped v m+1)).mp (Nat.lt_succ_self _)
+  rcases h with small | ⟨i,hi,bad⟩
+  · left; omega
+  · have b := cap.2 i hi
+    exact .inr ⟨i,hi,by omega⟩
+
 end ExteriorHall

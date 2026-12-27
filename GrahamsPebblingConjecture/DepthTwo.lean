@@ -554,5 +554,18 @@ theorem manyQuotas (lo hi : List Nat) (valid : Fits lo hi) (q : Nat) :
       refine ⟨x::ts, .cons ?_ lt, .cons ?_ ht, ?_⟩
       all_goals simp only [List.sum_cons, x] at * <;> omega
 
+/-- Every feasible allocation at the smaller target extends without
+withdrawing any transfers, up to the sum of the upper bounds. -/
+theorem nestedQuotas (lo hi : List Nat) (valid : Fits lo hi) (q r : Nat) :
+    (∃ xs ys, Fits lo xs ∧ Fits xs ys ∧ Fits ys hi ∧
+      xs.sum = q ∧ ys.sum = r) ↔ lo.sum ≤ q ∧ q ≤ r ∧ r ≤ hi.sum := by
+  constructor
+  · rintro ⟨xs,ys,a,b,c,rfl,rfl⟩
+    exact ⟨fitsSum a, fitsSum b, fitsSum c⟩
+  · rintro ⟨l,h,u⟩
+    obtain ⟨xs,a,b,eq⟩ := (manyQuotas lo hi valid q).mpr ⟨l,by omega⟩
+    obtain ⟨ys,c,d,er⟩ := (manyQuotas xs hi b r).mpr ⟨by omega,u⟩
+    exact ⟨xs,ys,a,c,d,eq,er⟩
+
 end Branch
 end DepthTwo

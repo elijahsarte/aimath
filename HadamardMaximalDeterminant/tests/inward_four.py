@@ -132,3 +132,34 @@ def record_threshold():
 
 if __name__ == "__main__":
     record_threshold()
+
+
+def sign_bound():
+    from itertools import product
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    threshold = Q(97, 100)*v
+    assert 61*422**20 < threshold*20**20
+    for i in range(500, 610):
+        lo, hi = Q(i, 10), Q(i+1, 10)
+        b = (483-lo)/20
+        var = 21*23**2+1514-hi**2-(483-hi)**2/20
+        assert var > 0
+        loss = var/(2*b*b+Q(4, 3)*b*(hi-b))
+        assert lo*b**20 < threshold*sum(loss**j/factorial(j) for j in range(6))
+
+    def step(p, d, cap):
+        return p+4*(p-((20-d)**2-4)*cap)/(18-d)
+
+    for p in (RECORD**2, u):
+        assert step(p, Q(3, 5), threshold) >= step(p, Q(21, 25), v)
+    for cases in product(((Q(304, 5), v), (70, Q(971, 1000)*v)), repeat=2):
+        p = RECORD**2
+        for n, (limit, cap) in zip((45, 29), cases):
+            p = step(p, 2*Q(n)/limit, cap)
+        for _ in range(2):
+            p = step(p, Q(21, 25), v)
+        assert p > u
+
+
+if __name__ == "__main__":
+    sign_bound()

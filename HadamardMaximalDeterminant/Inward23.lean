@@ -101,4 +101,10 @@ theorem twoLargeOneMedium {p q r s t : Int} (hp : recordSq ≤ p)
   simp only [RecordStep, Step, recordSq, U, V] at *
   omega
 
+theorem heavyForcesSigns {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : RecordStep 45 p q) (i : RecordStep 29 q r)
+    (j : Step 21 25 r s) (k : Step 21 25 s t) : U < t := by
+  simp only [RecordStep, Step, recordSq, U, V] at *
+  omega
+
 end Inward23

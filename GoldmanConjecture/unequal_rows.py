@@ -675,16 +675,16 @@ def grid_witness(endpoint, unit):
                 return bracket(certified)
             if nxt > certified:
                 nxt -= 1
-                # Conversely C(certified-lo) minorizes C at the
-                # root. Evaluate it exactly, including the limit at 0.
-                h = certified-lo
-                if h:
-                    curvature = (certified**root_degree-low_power-linear*h)//(h*h)
-                else:
-                    curvature = (root_degree-1)*linear//(2*lo)
-                disc = linear*linear + 4*curvature*excess
+                # Recenter the lower quadratic at the certified
+                # floor bound. For t >= 0, omitted terms in
+                # (certified+t)^d are nonnegative. This dominates
+                # freezing C at certified-lo in the old coordinates.
+                base_power = certified**root_degree if certified > lo else low_power
+                linear = root_degree*base_power//certified
+                curvature = (root_degree-1)*linear//(2*certified)
+                disc = linear*linear + 4*curvature*(target-base_power)
                 limit = (isqrt(disc)-linear)//(2*curvature)
-                nxt = min(nxt, lo + limit)
+                nxt = min(nxt, certified + limit)
             lo = certified
         if nxt == lo:
             return bracket(lo)

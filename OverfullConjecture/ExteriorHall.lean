@@ -614,4 +614,20 @@ theorem leastFloorStep (u : Nat → Nat) (j : Nat) (inc : u j ≤ u (j+1)) :
   rw [leastFloor]
   omega
 
+theorem floorSandwich (u v y : Nat → Nat) (m : Nat)
+    (bounds : ∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2)
+    (steps : ∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1) :
+    ∀ j, j ≤ m → leastFloor u j ≤ y j ∧ y j ≤ clipped v j := by
+  intro j hj
+  refine ⟨?_, clippedGreatest v y m (fun i h => (bounds i h).2.1)
+    (fun i h => (bounds i h).2.2) (fun i h => (steps i h).2) j hj⟩
+  induction j with
+  | zero => exact Nat.zero_le _
+  | succ j ih =>
+    have a := ih (by omega)
+    have b := (steps j hj).1
+    have c := (bounds _ hj).1
+    rw [leastFloor]
+    omega
+
 end ExteriorHall

@@ -3071,4 +3071,27 @@ theorem extensionRigidOnSeparatingSample {T U : Type} {E : T → T → Prop} {D 
     exact pair
   simpa only [fixed] using eq u
 
+theorem extensionRigidOnTarget {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (y i) ↔ D v (y i)) → u = v) →
+    ∀ h g : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) → h = g := by
+  intro missing I x y gap separates h g he hf ge gf
+  have inv := extensionInverseOfNonedge one sym loopless rev a f hom onto missing I x y gap
+  obtain ⟨k,ky,kh,_,ka⟩ := inv h he hf
+  obtain ⟨l,ly,lg,_,la⟩ := inv g ge gf
+  funext u
+  apply separates
+  intro i
+  have p := ka (h u) (y i)
+  have q := la (g u) (y i)
+  rw [kh,ky] at p
+  rw [lg,ly] at q
+  exact p.symm.trans q
+
 end Inward23

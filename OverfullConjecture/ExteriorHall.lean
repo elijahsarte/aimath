@@ -732,8 +732,6 @@ theorem floorMany (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     simp only [List.forall_mem_cons] at valid compat
     obtain ⟨y,h,b,s⟩ := ih valid.2 (fun q hq => (compat.2 q hq).2)
     let z := fun j => max (p.2-(p.1-j)) (min (y j) (p.2+(j-p.1)))
-    have low := (leastFloorSpec u p.1 p.2).mp valid.1.2.1
-    have high := (clippedThreshold v p.1 p.2).mp valid.1.2.2
     have c := clippedSequence u v m left right sorted fails
     let w := fun j => max (leastFloor u j) (min (z j) (clipped v j))
     refine ⟨w, ?_, ?_, ?_⟩

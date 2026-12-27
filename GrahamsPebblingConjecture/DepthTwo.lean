@@ -1677,5 +1677,27 @@ theorem nestedLossBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Na
   have b := walkTriangle (z (l p)) (z (r p)) (z p.2) (by simp only [len,Nat.le_refl])
   omega
 
+theorem detourBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ mid : Nat × Nat → Nat, (∀ p ∈ intervals, p.1 ≤ mid p ∧ mid p ≤ p.2) →
+      (intervals.map (fun p => walkDistance (z p.1) (z (mid p)) +
+        walkDistance (z (mid p)) (z p.2) - walkDistance (z p.1) (z p.2))).sum ≤ slack := by
+  intro intervals lo hl bounds sorted mid inside
+  apply variableLossBudget xs ys n slack z time len step start finish intervals lo hl bounds sorted
+  intro p hp
+  obtain ⟨a,b⟩ := inside p hp
+  have pn := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have left := (chain p.1 (mid p) a (by omega)).1
+  have right := (chain (mid p) p.2 b pn).1
+  have tri := walkTriangle (z p.1) (z (mid p)) (z p.2) (by simp only [len,Nat.le_refl])
+  omega
+
 end Branch
 end DepthTwo

@@ -2088,4 +2088,25 @@ theorem greatestBatchRepair (u v : Nat → Nat) (m : Nat) (old batch : List (Nat
     · intro h x hx
       exact of_decide_eq_true (List.mem_filter.mp (h x hx)).2
 
+/-- For jointly feasible arrivals the greatest retained set is the
+intersection of the two separate repairs. -/
+theorem batchIntersection (u v : Nat → Nat) (m : Nat) (old a b qs : List (Nat × Nat))
+    (left : realizable u v m old) (joint : realizable u v m (a ++ b))
+    (sub : ∀ x ∈ qs, x ∈ old) :
+    realizable u v m ((a ++ b) ++ qs) ↔
+      realizable u v m (a ++ qs) ∧ realizable u v m (b ++ qs) := by
+  obtain ⟨w,pins,rest⟩ := joint
+  have ha : realizable u v m a :=
+    ⟨w,fun x hx => pins x (List.mem_append.mpr (.inl hx)),rest⟩
+  have hb : realizable u v m b :=
+    ⟨w,fun x hx => pins x (List.mem_append.mpr (.inr hx)),rest⟩
+  rw [batchRepair u v m old _ left ⟨w,pins,rest⟩ qs sub,
+    batchRepair u v m old _ left ha qs sub,batchRepair u v m old _ left hb qs sub]
+  constructor
+  · intro h
+    exact ⟨fun x hx y hy => h x hx y (List.mem_append.mpr (.inl hy)),
+      fun x hx y hy => h x hx y (List.mem_append.mpr (.inr hy))⟩
+  · rintro ⟨p,q⟩ x hx y hy
+    exact (List.mem_append.mp hy).elim (p x hx y) (q x hx y)
+
 end ExteriorHall

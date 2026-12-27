@@ -1733,4 +1733,21 @@ theorem stableImage {T : Type} {E : T → T → Prop}
   rw [eq] at edge
   exact simple _ edge
 
+/-- After a collision, every further graph homomorphism preserves
+exactly the same equality classes on the original component. -/
+theorem imageKernel {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (xy : x ≠ y) (f : T → T) (hom : ∀ z w, E z w → E (f z) (f w))
+    (same : f x = f y) (g : T → U) (maps : ∀ z w, E z w → D (g z) (g w))
+    (loopless : ∀ u, ¬ D u u) :
+    ∀ z w, Reach E a z → Reach E a w →
+      (g (f z) = g (f w) ↔ z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x)) := by
+  apply componentColorCollision one sym rx ry xy (fun t => g (f t)) _ (congrArg g same)
+  intro z w _ _ edge eq
+  have bad := maps _ _ (hom z w edge)
+  change g (f z) = g (f w) at eq
+  rw [eq] at bad
+  exact loopless _ bad
+
 end Inward23

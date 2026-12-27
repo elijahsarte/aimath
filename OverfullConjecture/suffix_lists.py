@@ -104,9 +104,9 @@ def suffix_size(t, k):
 
 
 def failure_cost(t, k):
-    """Minimum cut mass forcing all suffix tests to fail in the separated range."""
+    """Minimum cut mass forcing all suffix tests to fail when the budget permits failure."""
     length = (t-2*k-2)//2
-    assert length >= 1 and k+3 >= 3*length
+    assert length >= 1 and k >= 4
     return length*(length+9)-(1-t%2)*(length+4)
 
 
@@ -134,8 +134,7 @@ def adaptive_suffix(degrees, k):
         m = 2*(k+s+1)
         if degrees[-m]+degrees[-m//2] <= s+3:
             return m
-    if k+3 >= 3*length:
-        assert failure_cost(t, k) <= 2*t-k
+    assert failure_cost(t, k) <= 2*t-k
     assert length**2+2*length-1 <= 2*t-k
     return None
 
@@ -163,6 +162,26 @@ def failure_witness(t, k):
         if sum(floor) <= d and (best is None or sum(floor) < sum(best)):
             best = floor
     return best
+
+
+def check_overlap():
+    count = 0
+    for length in range(1, 11):
+        for k in range(4, 3*length-3):
+            for parity in (0, 1):
+                t = 2*k+2+2*length+parity
+                d = 2*t-k
+                if length*(length+2)-1 > d:
+                    continue
+                witness = failure_witness(t, k)
+                cost = failure_cost(t, k)
+                if cost <= d:
+                    assert witness is not None and sum(witness) == cost
+                    assert adaptive_suffix(extremal_cut(t, k), k) is None
+                else:
+                    assert witness is None
+                count += 1
+    print(count, "overlapping parameter cases verified")
 
 
 def check_small_profiles():
@@ -199,8 +218,7 @@ def check_adaptive(rng):
                 example = extremal_cut(t, k)
                 if sum(example) <= d:
                     assert adaptive_suffix(example, k) is None
-            if (length**2+2*length-1 > d or
-                    (k+3 >= 3*length and failure_cost(t, k) > d)):
+            if failure_cost(t, k) > d:
                 break
             t += 1
         for _ in range(5):
@@ -249,6 +267,7 @@ if __name__ == "__main__":
                 break
         else:
             raise AssertionError(k)
+    check_overlap()
     check_small_profiles()
     check_adaptive(rng)
     print(check_stars(rng), "two-star colorings verified")

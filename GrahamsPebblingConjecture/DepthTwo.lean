@@ -567,5 +567,39 @@ theorem nestedQuotas (lo hi : List Nat) (valid : Fits lo hi) (q r : Nat) :
     obtain ⟨ys,c,d,er⟩ := (manyQuotas xs hi b r).mpr ⟨by omega,u⟩
     exact ⟨xs,ys,a,c,d,eq,er⟩
 
+/-- A sequence of allocations in which no transfer is withdrawn. -/
+inductive Schedule (hi : List Nat) : List Nat → List Nat → Prop where
+  | done {xs} : Fits xs hi → Schedule hi xs []
+  | next {xs ys qs} : Fits xs ys → Schedule hi ys qs →
+      Schedule hi xs (ys.sum :: qs)
+
+def orderedTargets (l u : Nat) : List Nat → Prop
+  | [] => l ≤ u
+  | q :: qs => l ≤ q ∧ orderedTargets q u qs
+
+theorem scheduleIff (lo hi qs : List Nat) (valid : Fits lo hi) :
+    Schedule hi lo qs ↔ orderedTargets lo.sum hi.sum qs := by
+  constructor
+  · intro h
+    induction h with
+    | done h => exact fitsSum h
+    | next h _ ih => exact ⟨fitsSum h, ih (h.trans valid)⟩
+  · intro h
+    induction qs generalizing lo with
+    | nil => exact .done valid
+    | cons q qs ih =>
+      have upper : ∀ ts l, orderedTargets l hi.sum ts → l ≤ hi.sum := by
+        intro ts
+        induction ts with
+        | nil => exact fun _ t => t
+        | cons x xs step =>
+          intro l t
+          exact Nat.le_trans t.1 (step x t.2)
+      obtain ⟨ys,a,b,eq⟩ := (manyQuotas lo hi valid q).mpr
+        ⟨h.1, upper qs q h.2⟩
+      have rest := ih ys b (by rw [eq]; exact h.2)
+      rw [show q :: qs = ys.sum :: qs by rw [eq]]
+      exact .next a rest
+
 end Branch
 end DepthTwo

@@ -384,4 +384,29 @@ theorem componentGap {T : Type} {E : T → T → Prop}
   have root : Reach E b a := .step .start ba
   exact uniqueGap one sym ba bc ac ab cb ne (reachChain root rd) (reachChain root re) ed
 
+/-- Local profile discrepancies characterize components missing at most one edge. -/
+theorem singleDifferenceIff {T : Type} {E : T → T → Prop}
+    (sym : ∀ x y, E x y → E y x) :
+    singleDifference E ↔
+      ∀ a c d e, Reach E a c → a ≠ c → ¬ E a c →
+        Reach E a d → Reach E a e → e ≠ d → ¬ E d e →
+        (d = a ∧ e = c) ∨ (d = c ∧ e = a) := by
+  constructor
+  · intro one a c d e h ne ac rd re ed de
+    exact (componentGap one sym h ne ac rd re ed).mp de
+  · intro gaps a b c d ab ca cb da db ac bc cd
+    have ra : Reach E b a := .step .start (sym a b ab)
+    have rc : Reach E b c := .step ra ac
+    constructor
+    · intro ad
+      apply Classical.byContradiction
+      intro bd
+      have h := gaps b c b d rc (Ne.symm cb) bc .start (.step ra ad) db bd
+      exact h.elim (fun p => cd p.2.symm) (fun p => cb p.1.symm)
+    · intro bd
+      apply Classical.byContradiction
+      intro ad
+      have h := gaps b c a d rc (Ne.symm cb) bc ra (.step .start bd) da ad
+      exact h.elim (fun p => cd p.2.symm) (fun p => ca p.1.symm)
+
 end Inward23

@@ -460,4 +460,32 @@ theorem clippedAttained (v : Nat → Nat) (m : Nat) :
   · have b := cap.2 i hi
     exact .inr ⟨i,hi,by omega⟩
 
+/-- Perturbing all ceilings by at most k changes the clipped floor by at most k. -/
+theorem clippedStability (v w : Nat → Nat) (m k : Nat)
+    (le : ∀ i, i ≤ m → v i ≤ w i+k) :
+    clipped v m ≤ clipped w m+k := by
+  have cap := (clippedThreshold v m (clipped v m)).mp (Nat.le_refl _)
+  rcases clippedAttained w m with h | ⟨i,hi,h⟩
+  · omega
+  · have a := cap.2 i hi
+    have b := le i hi
+    omega
+
+theorem clippedMeet (v w : Nat → Nat) (m : Nat) :
+    clipped (fun i => min (v i) (w i)) m = min (clipped v m) (clipped w m) := by
+  let z := fun i => min (v i) (w i)
+  have a := clippedStability z v m 0 (by intro i _; unfold z; omega)
+  have b := clippedStability z w m 0 (by intro i _; unfold z; omega)
+  have c := (clippedThreshold v m (clipped v m)).mp (Nat.le_refl _)
+  have d := (clippedThreshold w m (clipped w m)).mp (Nat.le_refl _)
+  apply Nat.le_antisymm
+  · change clipped z m ≤ _
+    omega
+  · apply (clippedThreshold _ _ _).mpr
+    refine ⟨by omega, ?_⟩
+    intro i hi
+    have e := c.2 i hi
+    have f := d.2 i hi
+    omega
+
 end ExteriorHall

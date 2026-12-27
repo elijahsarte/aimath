@@ -2262,11 +2262,11 @@ Lists never become empty and each round removes an edge. This
 proves termination and correctness. suffix_lists.py implements
 the argument and independently checks 2000 sampled instances.
 
-### Degree 2t-3 for t at least sixteen
+### Degree 2t-3 for t at least fourteen
 
-Choose m=2b in {6,8,10,12} so the first two cut degrees of the
+Choose m=2b in {4,6,8,10,12} so the first two cut degrees of the
 last m vertices sum to at most b-1. If all choices fail, the
-four disjoint pairs contribute at least 6+5+4+3, and the first
+five disjoint pairs contribute at least 6+5+4+3+2, and the first
 t-12 vertices each contribute at least three. This exceeds 2t-3
 (suffixMinusThree). For t>=28 one can always use m=12 by
 twelveSuffix, since the first t-10 cut degrees have average at
@@ -2291,3 +2291,10 @@ Inside each half of the suffix, at most b-1+2h+2(b-2) colors
 are forbidden. After these internal edges are colored, each
 cross edge retains at least d-(b-1)-2h-2(b-1)=b choices.
 The constructive bipartite step finishes the coloring.
+
+The limiting choice m=4 still leaves two vertices per half.
+Here the last four cut degrees sum to at most one because their
+largest two sum to at most one. For the prefix only four indices
+of room are needed by longPrefix. suffix_edges constructs the
+entire suffix coloring given the previously forbidden palettes,
+including the within-half edges. Its tests cover all five sizes.

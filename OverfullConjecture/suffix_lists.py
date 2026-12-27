@@ -78,9 +78,9 @@ if __name__ == "__main__":
             assert all(c in lists[e] for e, c in answer.items())
             for side in (0, 1):
                 assert len({(e[side], c) for e, c in answer.items()}) == len(lists)
-    for t in range(16, 41):
+    for t in range(14, 41):
         d = 2*t-3
-        for b in range(3, 7):
+        for b in range(2, 7):
             m = 2*b
             for _ in range(20):
                 cut = rng.randrange((b-1)//2+1)
@@ -91,4 +91,4 @@ if __name__ == "__main__":
                 for i in range(m):
                     colors = {c for e, c in answer.items() if i in e}
                     assert len(colors) == m-1 and colors.isdisjoint(forbidden[i])
-    print("2500 bipartite and 2000 complete suffix colorings verified")
+    print("2500 bipartite and 2700 complete suffix colorings verified")

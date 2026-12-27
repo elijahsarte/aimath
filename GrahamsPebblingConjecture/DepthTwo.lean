@@ -66,4 +66,28 @@ theorem twoDeliveryBudget (xs : List (Nat × Nat)) (n mass a : Nat)
   have := chargeBound xs
   omega
 
+/-- The reserved branch actually has charge above its cost plus its
+allocation. Every individual transfer count is bounded by n. -/
+theorem reserveWitness (xs : List (Nat × Nat)) (ys : List Nat) (n : Nat)
+    (budget : ys.sum ≤ n) (i : Nat)
+    (slack : ys[i]?.getD 0 < (xs.map excess)[i]?.getD 0) :
+    ∃ x ∈ xs, xs[i]? = some x ∧ ys[i]?.getD 0 ≤ n ∧
+      x.2 + ys[i]?.getD 0 < x.1 := by
+  induction xs generalizing ys i with
+  | nil => simp at slack
+  | cons x xs ih =>
+    cases i with
+    | zero =>
+      refine ⟨x, by simp, by simp, ?_⟩
+      cases ys <;> simp [excess] at slack budget ⊢ <;> omega
+    | succ i =>
+      cases ys with
+      | nil =>
+        obtain ⟨z, hz, rest⟩ := ih [] budget i (by simpa using slack)
+        exact ⟨z, List.mem_cons_of_mem _ hz, by simpa using rest⟩
+      | cons y ys =>
+        simp only [List.sum_cons] at budget
+        obtain ⟨z, hz, rest⟩ := ih ys (by omega) i (by simpa using slack)
+        exact ⟨z, List.mem_cons_of_mem _ hz, by simpa using rest⟩
+
 end DepthTwo

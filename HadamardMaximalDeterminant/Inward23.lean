@@ -49,4 +49,15 @@ theorem noHeavyPairInFour {p q r s t : Int} (hp : 399*V ≤ p)
   simp only [SmallMinorStep, Step, U, V] at *
   omega
 
+def ReducedCap (a p q : Int) : Prop :=
+  100 * 35 * (18*35-a) * (q-p) ≥
+    4 * (100*35*35*p - ((20*35-a)*(20*35-a)-4*35*35)*97*V)
+
+theorem disjointExclusion {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : Step 45 31 p q ∨ ReducedCap 45 p q)
+    (i : Step 37 31 q r ∨ ReducedCap 37 q r)
+    (j : Step 7 9 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [ReducedCap, Step, U, V] at *
+  omega
+
 end Inward23

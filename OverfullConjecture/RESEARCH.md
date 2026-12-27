@@ -2038,3 +2038,21 @@ graph each color misses one vertex, so any deficient vertex may
 be missed first by permuting colors. At every recursive step
 deleting i,j leaves m-d(i)-d(j)+1_{ij} edges, at most 4k in
 any k-colorable graph. This justifies the additional pruning.
+
+## Order twelve, degrees nine through eleven
+
+Saturate at degree d. A nonsingleton tight odd set must have size
+at least d+1, hence eleven. Its coloring from the order-eleven
+calculation extends to the last vertex. Every color misses exactly
+one vertex inside the set, so each neighbor has a missing color
+and these choices are distinct. For d=11 no such tight set exists.
+
+Without such a set the deficient vertices form a clique. Enumerate
+their sorted degrees and apply saturated(12,d,low). Deleting a
+minimum-degree vertex maximizes the induced eleven-set size in
+edges, giving the only required odd-set test. At d=9,10,11 this
+rejects 528,12,0 candidates and leaves 1823,9,1 respectively.
+twelve_dense.py checks all surviving colorings independently.
+When fewer than 6k edges remain, any deficient vertex misses a
+color. Permute that color first, and require its matching to leave
+at most 6(k-1) edges. This reduction applies at every recursion.

@@ -85,3 +85,22 @@ def four_row_constraint():
 
 if __name__ == "__main__":
     four_row_constraint()
+
+
+def disjoint_pairs():
+    from itertools import product
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    for caps in product((62, 70), repeat=2):
+        p = 399*v
+        for norm, lam in zip((45, 37), caps):
+            d = Q(2*norm, lam)
+            cap = v if lam == 62 else Q(97, 100)*v
+            p += 4*(p-((20-d)**2-4)*cap)/(18-d)
+        for _ in range(2):
+            d = Q(7, 9)
+            p += 4*(p-((20-d)**2-4)*v)/(18-d)
+        assert p > u
+
+
+if __name__ == "__main__":
+    disjoint_pairs()

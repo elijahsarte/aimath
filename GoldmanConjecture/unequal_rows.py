@@ -344,6 +344,32 @@ def grid_floors(endpoint, units):
     return result
 
 
+def separated_floors(endpoint, units):
+    """One root extraction and at most one additional exact power comparison."""
+    units = list(units)
+    if any(not isinstance(u, int) or u < 1 for u in units):
+        raise ValueError("positive integer denominators required")
+    if not units or endpoint[3] is None:
+        return units
+    a, b, degree, _, _ = endpoint
+    # Distinct grid points differ by at least 1/max(units)^2.
+    # The open interior of this bracket therefore meets at most one.
+    scale = max(units)**2
+    floor, _, _ = grid_witness(endpoint, scale)
+    crossing = None
+    result = []
+    for u in units:
+        lo, rem = divmod(floor*u, scale)
+        if rem+u > scale:
+            if crossing is None:
+                crossing = (lo+1, u, b*(lo+1)**degree <= a*u**degree)
+            num, den, take = crossing
+            assert num*u == den*(lo+1)
+            lo += int(take)
+        result.append(lo)
+    return result
+
+
 def _endpoint_witness(endpoint, bits):
     return grid_witness(endpoint, 1 << bits)
 
@@ -755,3 +781,8 @@ if __name__ == "__main__":
 
             assert grid_floors(endpoint, units) == [r[0] for r in mixed_grids(endpoint, units)]
     assert grid_floors((1, 4, 2, 1, 3), [1, 2, 3, 4, 5]) == [0, 1, 1, 2, 2]
+
+    units = list(range(1, 102)) + [99, 6, 3]
+    for endpoint in [(1, 3, 1, 1, 2), (1, 9, 2, 1, 3), (1, 1, 1, None, None)] + [
+            grouped_endpoint([(1, p), (3, 7*p)], 3, p) for p in range(1, 16)]:
+        assert separated_floors(endpoint, units) == grid_floors(endpoint, units)

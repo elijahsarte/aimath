@@ -1,0 +1,49 @@
+import Init
+
+namespace DepthTwo
+
+inductive Fits : List Nat → List Nat → Prop where
+  | nil : Fits [] []
+  | cons {a b : Nat} {as bs : List Nat} : a ≤ b → Fits as bs → Fits (a :: as) (b :: bs)
+
+/-- K is the total threshold of the child fibers. -/
+theorem directOrPairs {n K full children pairs : Nat}
+    (capacity : full ≤ n + pairs) (heavy : (K + 2*n) + pairs < full + children) :
+    K + n < children := by omega
+
+theorem reserveChild {n K b children t : Nat}
+    (small : b ≤ n + t) (limit : t ≤ n)
+    (heavy : K + 2*n + t < b + children) :
+    let take := n + 2*t - b
+    K + take < children ∧ n + 2*t ≤ b + take ∧
+      n ≤ b + take - 2*t := by
+  dsimp
+  omega
+
+theorem reserveCenter {n mass charge t : Nat}
+    (support : 2*charge ≤ mass + n) (large : n + t < charge) :
+    t ≤ mass - charge ∧ n < charge - t := by omega
+
+/-- Allocate the transfers greedily and keep a branch with strict slack. -/
+theorem allocate (xs : List Nat) (q : Nat) (h : q < xs.sum) :
+    ∃ ys : List Nat, Fits ys xs ∧ ys.sum = q ∧
+      ∃ i : Nat, ys[i]?.getD 0 < xs[i]?.getD 0 := by
+  induction xs generalizing q with
+  | nil => simp at h
+  | cons x xs ih =>
+    simp only [List.sum_cons] at h
+    by_cases lt : q < x
+    · have zero : Fits (xs.map fun _ => 0) xs ∧
+          (xs.map fun _ => (0 : Nat)).sum = 0 := by
+        clear ih h
+        induction xs with
+        | nil => exact ⟨.nil, rfl⟩
+        | cons a as step =>
+          exact ⟨.cons (Nat.zero_le a) step.1, by simp [step.2]⟩
+      exact ⟨q :: xs.map (fun _ => 0), .cons (Nat.le_of_lt lt) zero.1,
+        by simp [zero.2], 0, by simpa using lt⟩
+    · obtain ⟨ys, fit, total, i, slack⟩ := ih (q-x) (by omega)
+      exact ⟨x :: ys, .cons (Nat.le_refl x) fit,
+        by rw [List.sum_cons, total]; omega, i+1, by simpa using slack⟩
+
+end DepthTwo

@@ -2115,3 +2115,15 @@ Use the .468744 lower bound in joint_check on [0,.115] with F=.71
 and [.115,.11767] with F=.68, both at s=.75. The first interval
 uses the polynomial endpoint at zero, where only constant terms
 survive. These two tests subsume the earlier subdivisions.
+
+### Convexity on the full radial interval
+
+At fixed angle, a band c r^p cos(k theta) contributes at worst
+-|c| p(p-1) Rmax^(p-2) to the radial second derivative for p>=2.
+For k=0 only negative coefficients need this allowance. Retain the
+positive constant curvature from the frequency-zero quadratic.
+At Rmax=.11767, s=.75 and F=.68 this quadratic dominates the
+summed adverse bounds by exact rational comparison. The truncated
+energy is convex on each ray, so the larger of the two endpoint
+bounds suffices. Add the uniform tail afterwards. This replaces the
+two subdivisions above with one check using the same six rows.

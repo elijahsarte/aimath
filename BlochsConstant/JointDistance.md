@@ -2160,4 +2160,4 @@ s=.75 and F=.675. Only the rounded integer rows enter the proof.
 Three more directional searches followed by joint reoptimization
 give twelve active rows. The maximum sample radius remains .92.
 At Parseval radius .95 the 170-term rational bound exceeds .470586.
-With F=.674 and s=.75 the joint check covers [0,.12575].
+With F=.674 and s=.75 the joint check covers [0,.125751].

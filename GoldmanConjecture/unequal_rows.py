@@ -346,6 +346,38 @@ def verify_grouped_crossing(groups, scale, p, bits, result):
     return hook*lo**degree <= rhs < lhs == hook*hi**degree
 
 
+def verify_grouped_interval(groups, scale, p, bits, result):
+    """Verify both sides of a dyadic bracket using only positive hook sums."""
+    groups = list(groups)
+    lo, hi, witness = result
+    if bits < 0 or scale <= 0 or p < 1 or any(
+            not 0 <= x <= scale or not isinstance(d, int) or d < 0 for x, d in groups):
+        return False
+    if witness is None:
+        if not lo == hi == 1 << bits:
+            return False
+    elif not verify_grouped_crossing(groups, scale, p, bits, result):
+        return False
+
+    base = scale << bits
+    total = sum(x*d for x, d in groups)
+    peak = max((x for x, d in groups if d), default=0)
+    support = sum(d for x, d in groups if x)
+    if total*lo > 2*p*base or (p >= 2 and total*lo == 2*p*base):
+        return False
+    for r in range(min(p, support)):
+        k, a = p-r, 1
+        while True:
+            n = p+a
+            cap = bound(p, k, n)
+            if grouped_hook(groups, a, r)*lo**(a+r) > cap*base**(a+r):
+                return False
+            if not r or (total+(a-1)*peak)*lo*cap <= a*base*bound(p, k, n+1):
+                break
+            a += 1
+    return True
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -542,6 +574,15 @@ if __name__ == "__main__":
         groups = [(2, 10**12), (3, 2*p)]
         result = grouped_witness(groups, 3, p, 128)
         assert verify_grouped_crossing(groups, 3, p, 128, result)
+        assert verify_grouped_interval(groups, 3, p, 128, result)
         lo, hi, (k, n, lhs, rhs) = result
         for a, b in ((lhs+1, rhs), (lhs, rhs-1)):
             assert not verify_grouped_crossing(groups, 3, p, 128, (lo, hi, (k, n, a, b)))
+
+    for p in range(1, 9):
+        for d in range(3*p+1):
+            groups = [(1, d), (2, d//2), (3, p)]
+            result = grouped_witness(groups, 3, p, 12)
+            assert verify_grouped_interval(groups, 3, p, 12, result)
+            assert verify_grouped_interval(groups, 3, p, 12, (4096, 4096, None)) == (
+                result[2] is None)

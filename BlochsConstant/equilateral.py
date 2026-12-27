@@ -407,4 +407,4 @@ if __name__ == "__main__":
     )
     lower = dual(170, parseval_target=Q(470586, 10**6), data=twelve,
                  parseval_radius=Q(95, 100), scales=(10**7, 10**7, 10**12))
-    assert joint_check(Q(0), Q(12575, 100000), Q(3, 4), Q(674, 1000), lower)
+    assert joint_check(Q(0), Q(125751, 10**6), Q(3, 4), Q(674, 1000), lower)

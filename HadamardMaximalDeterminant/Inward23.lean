@@ -3436,4 +3436,40 @@ theorem familyMixingCriterion {U I J : Type} {D : U → U → Prop}
       exact edges _ _ _ edge
     exact cross _ _ _ _ eq edge
 
+theorem distinctExtensionsConflict {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    ∀ h g : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) →
+      ∀ u, h u ≠ g u → ∃ v, D u v ∧ ¬ D (g u) (h v) ∧ h v ≠ g v := by
+  classical
+  intro missing I x y gap h g he hf ge gf u ne
+  have inv := extensionInverseOfNonedge one sym loopless rev a f hom onto missing I x y gap
+  obtain ⟨k,_,_,right,_⟩ := inv h he hf
+  apply Classical.byContradiction
+  intro no
+  have mixed (v : U) (e : D u v) : D (g u) (h v) := by
+    apply Classical.byContradiction
+    intro fail
+    exact no ⟨v,e,fail,fun eq => fail (eq.symm ▸ ge u v e)⟩
+  let p := fun v => if v = u then g u else h v
+  have fits (i : I) : p (x i) = y i := by
+    have miss : x i ≠ u := fun eq => ne (eq ▸ (hf i).trans (gf i).symm)
+    simp [p,miss,hf]
+  have hom (v w : U) (e : D v w) : D (p v) (p w) := by
+    unfold p
+    split <;> split
+    · subst v; subst w; exact ge _ _ e
+    · subst v; exact mixed w e
+    · subst w; exact rev _ _ (mixed v (rev _ _ e))
+    · exact he _ _ e
+  obtain ⟨l,_,left,_,_⟩ := inv p hom fits
+  have diff : k (g u) ≠ u := fun eq => ne ((congrArg h eq).symm.trans (right _))
+  have clash : p (k (g u)) = p u := by simp [p,diff,right]
+  exact diff ((left _).symm.trans ((congrArg l clash).trans (left _)))
+
 end Inward23

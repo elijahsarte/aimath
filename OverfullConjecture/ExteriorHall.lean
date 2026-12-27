@@ -105,30 +105,33 @@ theorem twelveSuffix {t z : Nat} (big : 28 ≤ t)
   have := Nat.mul_le_mul_left (t-10) (by omega : 6 ≤ z)
   omega
 
-theorem longPrefix {t i z : Nat} (big : 16 ≤ t) (row : 3 ≤ i)
-    (room : i+6 ≤ t) (budget : i*z ≤ 2*t-3) :
+theorem longPrefix {t i z : Nat} (big : 14 ≤ t) (row : 3 ≤ i)
+    (room : i+4 ≤ t) (budget : i*z ≤ 2*t-3) :
     i+z ≤ t-1 := by
-  by_cases small : z ≤ 5
+  by_cases small : z ≤ 3
   · omega
   by_cases three : i = 3
   · subst i
     omega
-  have extra : (i-2)*6 ≤ (i-2)*z :=
+  by_cases four : i = 4
+  · subst i
+    omega
+  have extra : (i-2)*4 ≤ (i-2)*z :=
     Nat.mul_le_mul_left _ (by omega)
   have base := Nat.mul_le_mul_right z (by omega : 2 ≤ i)
   rw [Nat.sub_mul, Nat.sub_mul] at extra
   omega
 
-theorem twoStars {t x y : Nat} (big : 16 ≤ t)
+theorem twoStars {t x y : Nat} (big : 14 ≤ t)
     (budget : 2*x+(t-2)*y ≤ 2*t-3) (fail : t-3 < x+y) :
     x = t-2 ∧ y = 0 := by
   have := Nat.mul_le_mul_right y (by omega : 4 ≤ t-2)
   omega
 
-theorem suffixMinusThree {t a b c d e f g h : Nat} (big : 16 ≤ t)
+theorem suffixMinusThree {t a b c d e f g h j k : Nat} (big : 14 ≤ t)
     (order : b ≤ a)
-    (budget : (t-12)*a+a+b+c+d+e+f+g+h ≤ 2*t-3) :
-    a+b ≤ 5 ∨ c+d ≤ 4 ∨ e+f ≤ 3 ∨ g+h ≤ 2 := by
+    (budget : (t-12)*a+a+b+c+d+e+f+g+h+j+k ≤ 2*t-3) :
+    a+b ≤ 5 ∨ c+d ≤ 4 ∨ e+f ≤ 3 ∨ g+h ≤ 2 ∨ j+k ≤ 1 := by
   by_cases small : a+b ≤ 5
   · exact Or.inl small
   have := Nat.mul_le_mul_left (t-12) (by omega : 3 ≤ a)

@@ -2155,4 +2155,30 @@ theorem imageAdjacencyByColor {T U C : Type} {E : T → T → Prop} {D : U → U
   apply (imageColorFibers one sym loopless rev a f hom onto b c bc gap color full proper x y).mpr
   grind
 
+theorem imageCliqueRetraction {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ color : U → C,
+      (∀ t : C, ∃ x, x ≠ b ∧ color x = t) →
+      (∀ x y, D x y → color x ≠ color y) →
+      ∃ r : U → U, (∀ x, r x ≠ b) ∧ (∀ x, x ≠ b → r x = x) ∧
+        (∀ x y, D (r x) (r y) ↔ D x y) ∧ (∀ x, r (r x) = r x) := by
+  intro b c bc gap color full proper
+  let r := fun x => Classical.choose (full (color x))
+  have avoid : ∀ x, r x ≠ b := fun x => (Classical.choose_spec (full (color x))).1
+  have eq : ∀ x, color (r x) = color x := fun x => (Classical.choose_spec (full (color x))).2
+  have fix : ∀ x, x ≠ b → r x = x := by
+    intro x xb
+    have rb := avoid x
+    have cases := (imageColorFibers one sym loopless rev a f hom onto b c bc gap
+      color full proper (r x) x).mp (eq x)
+    grind
+  refine ⟨r,avoid,fix,?_,fun x => fix _ (avoid x)⟩
+  intro x y
+  have adj := imageAdjacencyByColor one sym loopless rev a f hom onto b c bc gap color full proper
+  rw [adj,adj,eq,eq]
+
 end Inward23

@@ -2552,4 +2552,37 @@ theorem directionalScoreBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × N
   unfold score at *
   omega
 
+theorem directionalImprovement (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a, feasible b a →
+      ∀ d c, feasible d c → ∀ gain : Nat, score b a + 2 * gain ≤ score d c + 1 →
+        ∃ e f, feasible e f ∧ score b a + gain ≤ score e f ∧
+          (((∀ x, e x = true → b x = true) ∧ (∀ x, a x = true → f x = true)) ∨
+           ((∀ x, b x = true → e x = true) ∧ (∀ x, f x = true → a x = true))) := by
+  intro feasible w wt score b a first d c second gain better
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  by_cases ok : score b a + gain ≤ score (fun x => b x && d x) (fun x => a x || c x)
+  · refine ⟨_,_,h,ok,Or.inl ⟨?_,?_⟩⟩
+    · intro x hx
+      simp only [Bool.and_eq_true] at hx
+      exact hx.1
+    · intro x hx
+      simp [hx]
+  · refine ⟨_,_,k,?_,Or.inr ⟨?_,?_⟩⟩
+    · have p := weightModular bs w b d
+      have q := weightModular arrivals wt a c
+      unfold score at *
+      omega
+    · intro x hx
+      simp [hx]
+    · intro x hx
+      simp only [Bool.and_eq_true] at hx
+      exact hx.1
+
 end ExteriorHall

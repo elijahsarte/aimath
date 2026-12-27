@@ -2216,5 +2216,43 @@ theorem coordinateEqualIncrements (xs ys : List Nat) (n slack : Nat) (z : Nat �
   have f := tight r w (by omega) rp hw
   omega
 
+theorem coordinateAffineClock (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i : Nat, i < xs.length ∧
+        ((∃ a b, ∀ k, p.1 ≤ k → k ≤ p.2 → ∃ v, (z k)[i]? = some v ∧ v + a = time k + b) ∨
+         (∃ a, ∀ k, p.1 ≤ k → k ≤ p.2 → ∃ v, (z k)[i]? = some v ∧ v + time k = a)) := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,i,x,y,hx,_,tight⟩ := coordinateInterval xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted many positive
+  have idx : i < (z p.1).length := (List.getElem?_eq_some_iff.mp hx).choose
+  rw [len] at idx
+  have valid : ∀ k, i < (z k).length := fun k => by rw [len]; exact idx
+  have last := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  refine ⟨p,hp,i,idx,?_⟩
+  by_cases forward : x < y
+  · left
+    refine ⟨time p.1,x,?_⟩
+    intro k pk kp
+    have h := List.getElem?_eq_getElem (valid k)
+    have t := tight k _ pk kp h
+    have a := (chain p.1 k pk (by omega)).1
+    exact ⟨_,h,by omega⟩
+  · right
+    refine ⟨x + time p.1,?_⟩
+    intro k pk kp
+    have h := List.getElem?_eq_getElem (valid k)
+    have t := tight k _ pk kp h
+    have a := (chain p.1 k pk (by omega)).1
+    exact ⟨_,h,by omega⟩
+
 end Branch
 end DepthTwo

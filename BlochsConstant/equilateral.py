@@ -820,5 +820,11 @@ if __name__ == "__main__":
     # Keep the same prices and move the first omitted index to 342.
     longer_bound = dual(340, parseval_target=Q(47063200260, 10**11), data=refitted_data,
                         parseval_radius=Q(98856333, 10**8), scales=(10**8, 10**10, 10**14))
-    assert joint_check(Q(0), Q(1259671365, 10**10), Q(75046745, 10**8),
-                       Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)
+
+    def longer_check(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**13), Q(75046745, 10**8),
+                           Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)
+
+    assert longer_check(1259671365000)
+    assert longer_check(1259671367213)
+    assert not longer_check(1259671367214)

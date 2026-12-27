@@ -487,11 +487,11 @@ def grid_witness(endpoint, unit):
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
                 # Put y = ceil_root/precision >= x^(-degree/h).
                 # For t = (y-1)/(y+1), bound the atanh series by
-                # log(y) <= 2*t + 2*t^3/(3*(1-t^2)).
+                # log(y) <= 2*(t + t^3/3 + t^5/(5*(1-t^2))).
                 diff, total = ceil_root-precision, ceil_root+precision
-                factor = 12*ceil_root*precision
-                denom = degree*total*factor
-                loss = 2*h*diff*(factor+diff**2)
+                gap_sq = 4*ceil_root*precision  # total^2 - diff^2
+                denom = 15*degree*total**3*gap_sq
+                loss = 2*h*diff*(5*gap_sq*(3*total**2+diff**2)+3*diff**4)
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
                 if upper-lower <= 1 or 2*h > degree:
                     break

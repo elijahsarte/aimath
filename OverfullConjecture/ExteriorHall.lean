@@ -1652,4 +1652,22 @@ theorem adjacentTestsExact (u v : Nat → Nat) (m : Nat) (p : Nat × Nat)
       (first q (by simp)) (List.pairwise_cons.mp rest).1
     exact step.trans (and_congr_right fun _ => ih q rest)
 
+/-- Every infeasible sorted list of length at least two has a
+consecutive infeasible pair, including when indices repeat. -/
+theorem badNeighbor (u v : Nat → Nat) (m : Nat) (p q : Nat × Nat)
+    (qs : List (Nat × Nat))
+    (sorted : (p::q::qs).Pairwise (fun x y => x.1 ≤ y.1))
+    (bad : ¬ realizable u v m (p::q::qs)) :
+    ∃ left a b right, p::q::qs = left ++ a::b::right ∧ ¬ realizable u v m [a,b] := by
+  induction qs generalizing p q with
+  | nil => exact ⟨[],p,q,[],rfl,bad⟩
+  | cons r rs ih =>
+    by_cases ok : realizable u v m [p,q]
+    · obtain ⟨first,rest⟩ := List.pairwise_cons.mp sorted
+      have step := adjacentPinStep u v m p.1 q.1 p.2 q.2 (r::rs)
+        (first q (by simp)) (List.pairwise_cons.mp rest).1
+      obtain ⟨l,a,b,t,e,h⟩ := ih q r rest (fun f => bad (step.mpr ⟨ok,f⟩))
+      exact ⟨p::l,a,b,t,congrArg (List.cons p) e,h⟩
+    · exact ⟨[],p,q,r::rs,rfl,ok⟩
+
 end ExteriorHall

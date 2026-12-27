@@ -1306,5 +1306,16 @@ theorem commonTightCoordinate (xs ys : List Nat) (pos : 0 < walkDistance xs ys) 
   intro zs k l z budget a b hz
   exact tightCoordinate xs ys zs k l i x y z a b hx hy hz (e.trans budget.symm)
 
+theorem orientedTightCoordinate (xs ys : List Nat) (pos : 0 < walkDistance xs ys) :
+    ∃ i x y : Nat, xs[i]? = some x ∧ ys[i]? = some y ∧
+      ∀ (zs : List Nat) (k l z : Nat), k+l = walkDistance xs ys →
+      walkDistance xs zs ≤ k → walkDistance zs ys ≤ l → zs[i]? = some z →
+      (x < y → z = x+k ∧ y = z+l) ∧ (y < x → x = z+k ∧ z = y+l) ∧ x ≠ y := by
+  obtain ⟨i,x,y,hx,hy,e⟩ := positiveWalkWitness xs ys pos
+  refine ⟨i,x,y,hx,hy,?_⟩
+  intro zs k l z budget a b hz
+  have h := tightCoordinate xs ys zs k l i x y z a b hx hy hz (e.trans budget.symm)
+  omega
+
 end Branch
 end DepthTwo

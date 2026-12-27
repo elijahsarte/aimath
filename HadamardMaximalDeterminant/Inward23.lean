@@ -1247,4 +1247,23 @@ theorem gapCliqueBoundary {T : Type} {E : T → T → Prop}
     refine .cons ?_ (gapCliqueCover one sym simple rd ad missing xs distinct inside).1
     exact List.forall_mem_cons.mpr ⟨sym _ _ (edges y (by simp)),(List.pairwise_cons.mp tail).1⟩
 
+theorem gapMaximalClique {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    (∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E) ↔
+    (∀ y, Reach E a y → y ≠ a → y ≠ d → y ∈ xs) := by
+  have boundary := gapCliqueBoundary one sym simple rd ad missing xs distinct inside
+  constructor
+  · intro maximal y ry ya yd
+    apply Classical.byContradiction
+    intro outside
+    have fresh : y ∉ a::xs := fun h => (List.mem_cons.mp h).elim ya outside
+    exact maximal y ry fresh ((boundary y ry fresh).mpr yd)
+  · intro cover y ry fresh clique
+    have ya : y ≠ a := fun e => fresh (by simp [e])
+    exact fresh (List.mem_cons_of_mem _ (cover y ry ya ((boundary y ry fresh).mp clique)))
+
 end Inward23

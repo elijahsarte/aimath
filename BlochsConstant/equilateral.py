@@ -55,6 +55,10 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         # sqrt(t) <= (1+t)/2 for both squared contraction norms.
         phase = Q(unit**2+a*a+b*b, 2*unit**2)
         amplitude = Q(unit**2+c*c+d*d, 2*unit**2)
+        # Subtract a certified part of the AM-GM error:
+        # (1+t)/2 - sqrt(t) = (1-t)^2/(2*(1+sqrt(t))^2) >= (1-t)^2/8.
+        phase -= (1-phase)**2/2
+        amplitude -= (1-amplitude)**2/2
         # The envelope is used only at offsets >= 1, so absorb one
         # extra phase factor while keeping equal radii grouped.
         first = weight*amplitude*phase*(q*phase)**terms

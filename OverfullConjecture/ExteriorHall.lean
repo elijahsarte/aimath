@@ -1863,7 +1863,7 @@ theorem extendBlocks (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)
   intro tests a ha b hb
   rcases List.mem_cons.mp ha with rfl | ta
   · rcases List.mem_cons.mp hb with rfl | tb
-    · obtain ⟨c,hc⟩ := List.exists_mem_of_ne_nil ne
+    · obtain ⟨c,hc⟩ := List.exists_mem_of_ne_nil bs ne
       obtain ⟨z,hz,r⟩ := tests c hc
       exact ⟨z,fun x hx => hz x (List.mem_append.mpr (.inl
         ((List.mem_append.mp hx).elim id id))),r⟩

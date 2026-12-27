@@ -36,7 +36,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     s = Q(24, 25) if parseval_target is None else parseval_radius
     assert R < s < 1
     # Retain both signed corrections before summing geometric tails.
-    # Combine two full rounds of residue projections before taking absolute values.
+    # Combine three full rounds of residue projections before taking absolute values.
     stop = terms + (14 if parseval_target is None else 2)
     residual = [R**(3*j+1)/(3*j+1) for j in range(stop)]
     q = (R/s)**3

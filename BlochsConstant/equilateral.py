@@ -289,3 +289,7 @@ def joint_check(u, r, s, factor):
     margin = R-factor*(R-Q(4642, 10000))-Q(22428203, 50000000)
     error = angular_energy(u, r, (R/s)**2, factor, joint=True)
     return margin > 0 and margin**2 > ((1-s*s)**-2-1)*error
+
+
+if __name__ == "__main__":
+    assert joint_check(Q(962, 10000), Q(964, 10000), Q(752, 1000), Q(71, 100))

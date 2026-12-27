@@ -2059,3 +2059,16 @@ fixed factor F=19/25. The exact residual includes the full
 constant offset 1-F in each positive multiple of three.
 The grouped angular checks with s=379/500 extend the projection
 certificate to |e_1|<=.0962.
+
+### Interpolating the joint squared error
+
+Sum the two weighted squared error polynomials before bounding
+their angular frequencies. At fixed angle the radial polynomial
+P has P'' >= -C, where C sums |c|p(p-1)r^(p-2) over terms
+of degree p>=2 with nonzero frequency or negative coefficient.
+Convexity of P(x)+Cx^2/2 bounds P by the larger endpoint bound
+plus C(r-u)^2/8. Group frequencies separately at the endpoints.
+There is just one geometric tail since the two index sets are
+disjoint. Use a single Cauchy-Schwarz estimate against the full
+nonconstant Parseval energy. With F=.71 and s=.752 this proves
+the projection bound on [.0962,.0964] by joint_check.

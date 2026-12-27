@@ -3252,4 +3252,36 @@ theorem extensionCoverInclusion {U : Type} {D : U → U → Prop}
     · rw [fits]
       exact (Classical.choose_spec (choices u)).2 i e
 
+theorem extensionCoverForced {U : Type} {D : U → U → Prop}
+    (rev : ∀ u v, D u v → D v u) (I : Type) (x y : I → U)
+    (cover : ∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i))
+    (h : U → U) (edges : ∀ u v, D u v → D (h u) (h v))
+    (fits : ∀ i, h (x i) = y i) :
+    (∀ g : U → U, (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) → g = h) ↔
+    (∀ u, (∀ i, u ≠ x i) → ∀ r, (∀ i, D u (x i) → D r (y i)) → r = h u) := by
+  constructor
+  · intro unique u miss r ok
+    classical
+    let g := fun v => if v = u then r else h v
+    have fixed (i : I) : g (x i) = y i := by simp [g,Ne.symm (miss i),fits]
+    have incident (v : U) (i : I) (e : D v (x i)) : D (g v) (g (x i)) := by
+      rw [fixed]
+      by_cases eq : v = u
+      · subst v
+        simpa [g] using ok i e
+      · simpa [g,eq,fits] using edges v (x i) e
+    have hom (v w : U) (e : D v w) : D (g v) (g w) := by
+      rcases cover v w e with ⟨i,rfl⟩ | ⟨i,rfl⟩
+      · exact rev _ _ (incident w i (rev _ _ e))
+      · exact incident v i e
+    simpa [g] using congrFun (unique g hom fixed) u
+  · intro forced g hom fixed
+    funext u
+    by_cases hit : ∃ i, u = x i
+    · obtain ⟨i,rfl⟩ := hit
+      rw [fixed,fits]
+    apply forced u (fun i e => hit ⟨i,e⟩)
+    intro i e
+    simpa only [fixed] using hom u (x i) e
+
 end Inward23

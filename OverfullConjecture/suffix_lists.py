@@ -103,6 +103,26 @@ def suffix_size(t, k):
     return None
 
 
+def failure_cost(t, k):
+    """Minimum cut mass forcing all suffix tests to fail in the separated range."""
+    length = (t-2*k-2)//2
+    assert length >= 1 and k+3 >= 3*length
+    return length*(length+9)-(1-t%2)*(length+4)
+
+
+def extremal_cut(t, k):
+    length = (t-2*k-2)//2
+    degrees = [s+4 for s in range(length, 0, -1) for _ in range(2)]
+    if t % 2 == 0:
+        degrees.pop(0)
+    degrees.extend([0]*(t-len(degrees)))
+    assert sum(degrees) == failure_cost(t, k)
+    for s in range(1, length+1):
+        m = 2*(k+s+1)
+        assert degrees[-m]+degrees[-m//2] == s+4
+    return degrees
+
+
 def adaptive_suffix(degrees, k):
     """Find the smallest even suffix passing the cut-degree test."""
     t = len(degrees)
@@ -115,7 +135,7 @@ def adaptive_suffix(degrees, k):
         if degrees[-m]+degrees[-m//2] <= s+3:
             return m
     if k+3 >= 3*length:
-        assert length*(length+8)-4 <= 2*t-k
+        assert failure_cost(t, k) <= 2*t-k
     assert length**2+2*length-1 <= 2*t-k
     return None
 
@@ -126,8 +146,12 @@ def check_adaptive(rng):
         while True:
             length = (t-2*k-2)//2
             d = 2*t-k
+            if k+3 >= 3*length:
+                example = extremal_cut(t, k)
+                if sum(example) <= d:
+                    assert adaptive_suffix(example, k) is None
             if (length**2+2*length-1 > d or
-                    (k+3 >= 3*length and length*(length+8)-4 > d)):
+                    (k+3 >= 3*length and failure_cost(t, k) > d)):
                 break
             t += 1
         for _ in range(5):

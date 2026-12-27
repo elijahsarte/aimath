@@ -2200,3 +2200,40 @@ All are absent for t>=4. The reserved colors partition the palette
 with the prescribed sizes. Restriction to the actual exterior
 finishes the proof. cyclic_exterior.py checks the construction
 through t=200. The Lean file verifies the two numerical bounds.
+
+### Degree 2t-2 for t at least eleven
+
+Continue with sorted cut degrees c_1 >= ... >= c_t and d=2t-2.
+There exists m in {4,6,8,10} with c_(t-m+1)+c_(t-m+2) <= m/2.
+Otherwise the four disjoint pairs, starting with m=10, contribute
+at least 6+5+4+3=18. Each of the first t-10 vertices contributes
+at least three, contradicting the cut budget (suffixChoice).
+
+Put h=t-m. Color edges with smaller endpoint index at most h by
+the star and ordered procedure. For i>=2 and j<t the previous
+earlyRow and lateRow apply since d>=2j. The lateRow equality
+obstruction requires j=t-1 and i=t-2, outside this prefix.
+For j=t and i>=3, put z=c_i+c_t. When 2i<=t we have iz<=d,
+so i+z<=t by prefixRow. When 2i>t we have tz<=2d, giving
+z<=3<=t-i. This is exactly the greedy bound.
+
+For i=2,j=t failure forces c_2=t-1 and c_t=0 by secondStar.
+Thus c_1=c_2=t-1 and all other cut degrees vanish. The edge
+12 is absent by the odd-set bound on adjoining both vertices.
+In this case color both stars first, each using distinct cut
+colors from the other star. Their edges cannot conflict. For
+h=1 only color the first star as usual.
+
+Split the remaining m vertices into equal halves of size b=m/2.
+For an edge inside a half, at most b cut colors and 2h prefix
+colors are forbidden, with at most 2(b-2) further conflicts from
+earlier edges within halves. This totals at most d-1, so color
+these edges greedily. Every remaining edge has a list of at least
+
+    d - b - 2h - 2(b-1) = b
+
+available colors. The remaining graph is bipartite of maximum
+degree at most b. Galvin's bipartite list edge-coloring theorem
+completes the extension. The Lean file checks the numerical
+reductions. The graph construction and application of the list
+theorem are outside Lean.

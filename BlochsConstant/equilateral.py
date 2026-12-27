@@ -662,3 +662,26 @@ if __name__ == "__main__":
                          parseval_radius=Q(98599930, 10**8), scales=(10**8, 10**10, 10**13))
     assert joint_check(Q(0), Q(125962, 10**6), Q(75046858, 10**8), Q(66961488, 10**8),
                        rotated_bound, order=60)
+
+    # Vary the twenty outer radii independently at the fitted angles.
+    radial_grid = (
+        96187940, 97088587, 96155837, 96352713, 96994138, 96966438,
+        96787119, 96874645, 97149669, 97041440, 97043994, 97385996,
+        96525710, 96802335, 96833191, 95066095, 95000000, 97160930,
+        97248827, 97223587,
+    )
+    radial_prices = (
+        11795070460, 18836220047, 30931965288, 64735030462, 215426266527, 2343453443971,
+        13769843079, 742436670, 52218958, 151845957, 28235212, 13446267,
+        2343690, 918831, 2631487, 1311064, 1205558, 2394434,
+        2661943, 692594, 808988, 617924, 738317, 705615,
+        823566, 613397, 546335, 3766720, 4874125, 474919,
+        777910, 722400,
+    )
+    radial_rows = rotated[:12] + tuple((r, *pair) for r, pair in
+                                       zip(radial_grid, rotations, strict=True))
+    radial_data = tuple((*row, w) for row, w in zip(radial_rows, radial_prices, strict=True))
+    radial_bound = dual(220, parseval_target=Q(4706312832, 10**10), data=radial_data,
+                        parseval_radius=Q(98622331, 10**8), scales=(10**8, 10**10, 10**13))
+    assert joint_check(Q(0), Q(125963, 10**6), Q(75046858, 10**8), Q(66961488, 10**8),
+                       radial_bound, order=60)

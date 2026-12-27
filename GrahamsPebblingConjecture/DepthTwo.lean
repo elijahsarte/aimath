@@ -3804,10 +3804,10 @@ theorem supportLoss (a b : List Nat) (n slack : Nat) :
     | nil => rfl
     | cons x xs ih =>
       by_cases pos : 0 < x
-      · simp [List.filter_cons,pos,layerCharge_cons,ih]
+      · simp [pos,layerCharge_cons,ih]
       · have t := layerFloor_bound x 0 l
         have z : layerFloor x 0 l = 0 := by omega
-        simp [List.filter_cons,pos,layerCharge_cons,ih,z]
+        simp [pos,layerCharge_cons,ih,z]
   constructor
   · intro h
     apply (fixedCountLoss a b n slack).mp

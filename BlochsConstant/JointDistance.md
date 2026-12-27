@@ -2724,3 +2724,19 @@ Direct rational evaluation still passes at numerator
 12596713674462538000, all on the 10^20 grid. Thus this increase
 in both truncation parameters does not recover the next grid step
 at the fixed radius, factor and dual bound.
+
+### Joint quadratic refit at omitted index 486
+
+At r=12596713674462537990/10^20 keep L=4706320026053826362548/10^22.
+Use the squared margin M defined above with order 60 and 12 tail
+terms. Starting at (s,F)=(750467453899,669584086243)/10^12,
+sample M at offsets (0,0), (±1,0), (0,±1), (1,1) in units of
+10^(-7). Fit a quadratic in both coordinates, including their
+product. The diagonal second differences are negative and the
+Hessian determinant is positive. Rounding the stationary point to
+the nearest 10^(-15) yields (750467453900486,669584086001629)/10^15.
+
+With this pair, u=0, order 90 and 12 tail terms, joint_check passes
+at 12596713674462537993/10^20 and fails at 12596713674462537994/10^20.
+This recovers three grid steps. The exact endpoint checks use the
+rounded parameters directly and require no interpolation assumption.

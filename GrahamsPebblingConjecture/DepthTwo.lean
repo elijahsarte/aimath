@@ -2975,5 +2975,20 @@ theorem peakCountAttained (ps : List ((Nat → Prop) × Nat)) (cap loss : Nat)
       · simp only [List.count_cons,beq_iff_eq,ite_true,c]
         omega
 
+/-- A limit on the number of peak pieces adds exactly one extra
+    capacity inequality to the uncoupled allocation problem. -/
+theorem peakQuota (ps : List ((Nat → Prop) × Nat)) (cap loss quota : Nat)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2) :
+    (∃ xs, LossAssignment (cap+1) ps xs ∧ xs.sum = loss ∧ xs.count (cap+1) ≤ quota) ↔
+      loss ≤ (ps.map (fun p => min (cap+1) p.2)).sum ∧
+      loss ≤ quota + (ps.map (fun p => min cap p.2)).sum := by
+  constructor
+  · rintro ⟨xs,h,eq,limit⟩
+    have bound := h.peakCount spec
+    exact ⟨(cappedAllocation ps (cap+1) loss spec).mp ⟨xs,eq,h⟩,by omega⟩
+  · rintro ⟨fit,bound⟩
+    obtain ⟨xs,h,eq,peaks⟩ := peakCountAttained ps cap loss spec fit
+    exact ⟨xs,h,eq,by omega⟩
+
 end Branch
 end DepthTwo

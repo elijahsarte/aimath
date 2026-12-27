@@ -2511,3 +2511,18 @@ and then for m=2. The two subclasses are disjoint. This permits a
 different depth in each class when upward rounding matters. Summing
 the resulting parity bounds gives a certified numerator of
 470632002605210435 on the 10^18 grid, a gain of 1592 steps.
+
+### Signed first terms in the eight residue classes
+
+At N=342, isolate offset j in each class j modulo eight. Sum the
+signed real sample contributions at j together with the exact
+integral term R q^(N+j)/(3(N+j)+1), where q=(R/s)^3. Square this
+sum before rounding upward on the 2^−384 grid. For the remaining
+indices the complex row starts at z w^(8+j) with stride w^8.
+The integral row has squared norm at most
+I² q^(2(8+j))/(1−q^16), with I=R q^N/(3N+1).
+The isolated term and suffix have disjoint supports, so add the
+rounded square to the squared sum of the suffix norm bounds.
+Keep the smaller of this and the unsplit class bound before
+combining classes. The resulting numerator on the 10^18 grid is
+470632002605269264, an increase of 58829.

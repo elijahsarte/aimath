@@ -647,23 +647,32 @@ def grid_witness(endpoint, unit):
         if nxt > lo:
             low_power = lo**root_degree
             # Apply the same ratio inequality to lo/T^(1/d).
-            # The lower Halley step and chord share both powers.
+            # The lower Halley step reuses the low endpoint power.
             excess = target-low_power
             total = root_degree*(target+low_power)
             halley = lo*(total+excess)//(total-excess)
-            chord = lo + (hi-lo)*excess//(high_power-low_power)
-            certified = max(halley, chord)
-            if low_power and nxt > certified:
-                # For t = floor(root)-lo and h = certified-lo,
-                # t^k >= h^(k-2) t^2 for k >= 2. Retain four
-                # binomial terms and clear 24 lo^4/(d lo^d).
-                # The fourth term vanishes for the cubic case.
+            # Write (lo+t)^d = lo^d + L*t + t²*C(t). All
+            # coefficients of C are nonnegative. At span = hi-lo
+            # its value gives a quadratic majorant on the bracket.
+            # Invert it for a lower bound using the two known powers.
+            span = hi-lo
+            linear = root_degree*low_power//lo
+            curvature = high_power-low_power-linear*span
+            scale = span*span
+            slope = linear*scale
+            disc = slope*slope + 4*curvature*scale*excess
+            lower_step = (isqrt(disc)-slope)//(2*curvature)
+            certified = max(halley, lo + lower_step)
+            if nxt > certified:
+                # Conversely C(certified-lo) minorizes C at the
+                # root. Evaluate it exactly, including the limit at 0.
                 h = certified-lo
-                d = root_degree
-                budget = 24*lo**4*excess//(d*low_power)
-                width = (d-1)*(12*lo**2 + (d-2)*h*(4*lo + (d-3)*h))
-                linear = 12*lo**3
-                limit = (isqrt(linear**2 + width*budget)-linear)//width
+                if h:
+                    curvature = (certified**root_degree-low_power-linear*h)//(h*h)
+                else:
+                    curvature = (root_degree-1)*linear//(2*lo)
+                disc = linear*linear + 4*curvature*excess
+                limit = (isqrt(disc)-linear)//(2*curvature)
                 nxt = min(nxt, lo + limit)
             lo = certified
         if nxt == lo:

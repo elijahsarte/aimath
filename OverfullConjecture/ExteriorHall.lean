@@ -2308,4 +2308,24 @@ theorem streamMerge (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     obtain ⟨b,hb,hx⟩ := List.mem_flatten.mp xb
     exact List.mem_flatten.mpr ⟨b,(test b hb).mpr (fun a ha => pairs a ha b hb),hx⟩
 
+theorem streamMergeCover (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    ∀ keepB keepA : List (Nat × Nat) → Bool,
+    realizable u v m ((arrivals.filter keepA).flatten ++ ((bs.filter keepB).flatten ++ qs)) ↔
+    ∀ a ∈ arrivals, ∀ b ∈ bs, ¬ realizable u v m (a ++ (b ++ qs)) →
+      keepA a = false ∨ keepB b = false := by
+  intro keepB keepA
+  have restrict : ∀ ts : List (List (Nat × Nat)), realizable u v m (ts.flatten ++ qs) →
+      ∀ keep : List (Nat × Nat) → Bool, realizable u v m ((ts.filter keep).flatten ++ qs) := by
+    intro ts good keep
+    obtain ⟨pairs,singles⟩ := (streamCriterion u v m qs seed ts).mp good
+    exact (streamCriterion u v m qs seed _).mpr
+      ⟨fun a ha b hb => pairs a (List.mem_filter.mp ha).1 b (List.mem_filter.mp hb).1,
+       fun b hb => singles b (List.mem_filter.mp hb).1⟩
+  rw [streamMerge u v m qs seed _ _ (restrict _ old keepB) (restrict _ incoming keepA)]
+  simp only [List.mem_filter]
+  grind
+
 end ExteriorHall

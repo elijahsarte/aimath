@@ -2181,4 +2181,17 @@ theorem streamCriterion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   · rintro ⟨pairs,singles⟩
     exact (repair (test.mpr pairs)).mpr singles
 
+/-- Deleting batches restores feasibility exactly when every
+incompatible pair and every batch conflicting with the seed is hit. -/
+theorem batchDeletion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (old : realizable u v m qs) (bs : List (List (Nat × Nat)))
+    (keep : List (Nat × Nat) → Bool) :
+    realizable u v m ((bs.filter keep).flatten ++ qs) ↔
+      (∀ a ∈ bs, ∀ b ∈ bs, ¬ realizable u v m (a ++ b) →
+        keep a = false ∨ keep b = false) ∧
+      (∀ b ∈ bs, ¬ realizable u v m (b ++ qs) → keep b = false) := by
+  rw [streamCriterion u v m qs old]
+  simp only [List.mem_filter]
+  grind
+
 end ExteriorHall

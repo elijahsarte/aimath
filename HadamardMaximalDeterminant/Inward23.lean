@@ -1810,4 +1810,21 @@ theorem filledGapImage {T U : Type} {E : T → T → Prop} {D : U → U → Prop
   rw [same] at edge
   exact loopless _ edge
 
+/-- On a component a homomorphism either reflects every edge
+or embeds all vertices into a clique. -/
+theorem componentMapDichotomy {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w)) :
+    (∀ z w, Reach E a z → Reach E a w → (D (f z) (f w) ↔ E z w)) ∨
+    (∀ z w, Reach E a z → Reach E a w → z ≠ w → D (f z) (f w) ∧ f z ≠ f w) := by
+  by_cases extra : ∃ x y, Reach E a x ∧ Reach E a y ∧ ¬ E x y ∧ D (f x) (f y)
+  · obtain ⟨x,y,rx,ry,gap,edge⟩ := extra
+    exact .inr (filledGapImage one sym loopless rev rx ry gap f hom edge)
+  left
+  intro z w rz rw
+  refine ⟨?_,hom z w⟩
+  intro edge
+  exact Classical.byContradiction fun gap => extra ⟨z,w,rz,rw,gap,edge⟩
+
 end Inward23

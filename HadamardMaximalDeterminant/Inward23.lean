@@ -3588,4 +3588,45 @@ theorem imageNeighborhoodAntichain {T U : Type} {E : T → T → Prop} {D : U �
     ⟨⟨w,hw⟩,⟨z,hz⟩,diff,gap⟩ cover u (fun i => Ne.symm i.property) v ne
   exact ⟨x i,h,k⟩
 
+theorem imageMinimumDegreeTwo {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ u, ∃ v w, D u v ∧ D u w ∧ v ≠ w := by
+  classical
+  intro missing u
+  have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+  obtain ⟨z,uz,gap⟩ := missing u
+  obtain ⟨v,uv,_⟩ := sep u z uz
+  apply Classical.byContradiction
+  intro bad
+  have leaf (w) (e : D u w) : w = v :=
+    Classical.byContradiction (fun ne => bad ⟨w,v,e,uv,ne⟩)
+  have back (w) (e : D v w) : w = u := by
+    apply Classical.byContradiction
+    intro ne
+    obtain ⟨t,ut,wt⟩ := sep u w (Ne.symm ne)
+    rw [leaf t ut] at wt
+    exact wt (rev _ _ e)
+  let pair := fun w => w = u ∨ w = v
+  have closed (x y) (e : D x y) : pair x → pair y := by
+    rintro (rfl | rfl)
+    · exact Or.inr (leaf _ e)
+    · exact Or.inl (back _ e)
+  have same (x) (hx : Reach E a x) : pair (f x) ↔ pair (f a) := by
+    induction hx with
+    | start => exact Iff.rfl
+    | step prev e ih =>
+      have d := hom _ _ e
+      exact ⟨fun h => ih.mp (closed _ _ (rev _ _ d) h),fun h => closed _ _ d (ih.mpr h)⟩
+  obtain ⟨b,hb,eb⟩ := onto u
+  obtain ⟨c,hc,ec⟩ := onto z
+  have hz := (same c hc).mpr ((same b hb).mp (Or.inl eb))
+  rw [ec] at hz
+  rcases hz with h | h
+  · exact uz h.symm
+  · exact gap (h.symm ▸ uv)
+
 end Inward23

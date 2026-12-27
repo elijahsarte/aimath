@@ -2181,4 +2181,47 @@ theorem imageCliqueRetraction {T U C : Type} {E : T → T → Prop} {D : U → U
   have adj := imageAdjacencyByColor one sym loopless rev a f hom onto b c bc gap color full proper
   rw [adj,adj,eq,eq]
 
+theorem canonicalCliqueRetraction {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∃ r : U → U, r b = c ∧ (∀ x, x ≠ b → r x = x) ∧
+        (∀ x y, D x y ↔ r x ≠ r y) ∧
+        ∀ g : U → U, (∀ x, g x ≠ b) → (∀ x, x ≠ b → g x = x) →
+          (∀ x y, D x y → D (g x) (g y)) → g = r := by
+  classical
+  intro b c bc gap
+  let r := fun x => if x = b then c else x
+  have rb : r b = c := by simp [r]
+  have fix : ∀ x, x ≠ b → r x = x := fun x h => if_neg h
+  have adj : ∀ x y, D x y ↔ r x ≠ r y := by
+    intro x y
+    constructor
+    · intro edge same
+      have xy : x ≠ y := fun h => loopless y (h ▸ edge)
+      have back := rev x y edge
+      unfold r at same
+      split at same <;> split at same <;> grind
+    · intro ne
+      apply Classical.byContradiction
+      intro missing
+      have xy : x ≠ y := fun h => ne (congrArg r h)
+      have pair := imageMissingPair one sym loopless rev a f hom onto b c x y bc xy gap missing
+      have rc := fix c bc.symm
+      grind
+  refine ⟨r,rb,fix,adj,?_⟩
+  intro g avoid fixed preserve
+  funext x
+  by_cases h : x = b
+  · subst x
+    apply Classical.byContradiction
+    intro ne
+    have edge := (adj b (g b)).mpr (by rw [fix _ (avoid b)]; exact Ne.symm ne)
+    have bad := preserve _ _ edge
+    rw [fixed _ (avoid b)] at bad
+    exact loopless _ bad
+  · exact (fixed x h).trans (fix x h).symm
+
 end Inward23

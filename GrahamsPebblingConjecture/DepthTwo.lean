@@ -2254,5 +2254,32 @@ theorem coordinateAffineClock (xs ys : List Nat) (n slack : Nat) (z : Nat → Li
     have a := (chain p.1 k pk (by omega)).1
     exact ⟨_,h,by omega⟩
 
+theorem coordinateParityClock (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i : Nat, i < xs.length ∧
+        ∃ phase : Nat, phase < 2 ∧ ∀ k, p.1 ≤ k → k ≤ p.2 →
+          ∃ v, (z k)[i]? = some v ∧ (v + time k) % 2 = phase := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,i,hi,clock⟩ := coordinateAffineClock xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted many positive
+  refine ⟨p,hp,i,hi,?_⟩
+  rcases clock with ⟨a,b,h⟩ | ⟨a,h⟩
+  · refine ⟨(a+b)%2,by omega,?_⟩
+    intro k pk kp
+    obtain ⟨v,hv,eq⟩ := h k pk kp
+    exact ⟨v,hv,by omega⟩
+  · refine ⟨a%2,by omega,?_⟩
+    intro k pk kp
+    obtain ⟨v,hv,eq⟩ := h k pk kp
+    exact ⟨v,hv,by omega⟩
+
 end Branch
 end DepthTwo

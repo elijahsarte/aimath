@@ -2585,4 +2585,33 @@ theorem directionalImprovement (u v : Nat → Nat) (m : Nat) (qs : List (Nat × 
       simp only [Bool.and_eq_true] at hx
       exact hx.1
 
+theorem twoStepRepair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    let below := fun (b a d c : List (Nat × Nat) → Bool) =>
+      (∀ x, b x = true → d x = true) ∧ (∀ x, c x = true → a x = true)
+    ∀ b a d c, feasible b a → feasible d c →
+      ∃ e f, feasible e f ∧ score b a + score d c ≤ 2 * score e f ∧
+        ((below e f b a ∧ below e f d c) ∨ (below b a e f ∧ below d c e f)) := by
+  intro feasible w wt score below b a d c first second
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  by_cases ok : score b a + score d c ≤ 2 * score (fun x => b x && d x) (fun x => a x || c x)
+  · refine ⟨_,_,h,ok,Or.inl ?_⟩
+    unfold below
+    simp only [Bool.and_eq_true,Bool.or_eq_true]
+    grind
+  · refine ⟨_,_,k,?_,Or.inr ?_⟩
+    · have p := weightModular bs w b d
+      have q := weightModular arrivals wt a c
+      unfold score at *
+      omega
+    · unfold below
+      simp only [Bool.and_eq_true,Bool.or_eq_true]
+      grind
+
 end ExteriorHall

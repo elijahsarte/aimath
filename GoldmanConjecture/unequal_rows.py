@@ -438,19 +438,19 @@ def grid_witness(endpoint, unit):
         return unit, unit, None
     if not isinstance(degree, int) or degree < 1:
         raise ValueError("positive integer root degree required")
-    rhs = a*unit**degree
+    power = unit**degree
+    rhs = a*power
 
     def bracket(lo):
         lhs = b*(lo+1)**degree
         assert b*lo**degree <= rhs < lhs
         return lo, lo+1, (k, n, lhs, rhs)
 
-    # The first three binomial terms of (1 + 1/m)^degree
-    # certify the last grid cell whenever their sum reaches b/a.
-    if 0 < a < b:
-        m = unit-1
-        if 2*(b-a)*m*m <= a*degree*(2*m+degree-1):
-            return bracket(m)
+    # Bernoulli gives (1-1/unit)^degree >= 1-degree/unit.
+    # Discard impossible last cells cheaply, then test the exact edge.
+    if 0 < a < b and (b-a)*unit <= b*degree:
+        if b*(unit-1)**degree <= rhs:
+            return unit-1, unit, (k, n, b*power, rhs)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

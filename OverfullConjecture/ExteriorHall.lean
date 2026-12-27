@@ -1294,4 +1294,29 @@ theorem cutIntersection (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Na
     obtain ⟨z,r,b⟩ := (spliceCut u v m i t ps qs left right).mpr h
     exact ⟨z,fun p hp => r p (.tail _ hp),b⟩
 
+/-- A constant-time compatibility test given the two cut windows. -/
+theorem cutWindowTest (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    realizable u v m (ps ++ qs) ↔
+      max (w ps).1 (w qs).1 ≤ min (w ps).2 (w qs).2 := by
+  intro w
+  have dom := fun p h => Nat.le_trans (left p h) hi
+  have l : ∀ t, realizable u v m ((i,t)::ps) ↔ (w ps).1 ≤ t ∧ t ≤ (w ps).2 :=
+    fun t => floorWindowExact u v m i t ps inc rise sorted dom hi hp
+  have r : ∀ t, realizable u v m ((i,t)::qs) ↔ (w qs).1 ≤ t ∧ t ≤ (w qs).2 :=
+    fun t => floorWindowExact u v m i t qs inc rise sorted inside hi hq
+  rw [cutIntersection u v m i ps qs left right]
+  simp only [l,r]
+  constructor
+  · rintro ⟨t,a,b⟩
+    omega
+  · intro h
+    exact ⟨max (w ps).1 (w qs).1,by omega⟩
+
 end ExteriorHall

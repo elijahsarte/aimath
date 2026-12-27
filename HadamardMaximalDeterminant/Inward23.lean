@@ -911,4 +911,19 @@ theorem binaryDegree {T : Type} {E : T → T → Prop}
   have eq := (leaf b).mp ab
   exact eq.symm ▸ center
 
+/-- A triangle-free profile graph has no simple path of length three. -/
+theorem binaryPath {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b c d : T} (ab : E a b) (bc : E b c) (cd : E c d) :
+    a = c ∨ b = d := by
+  by_cases ne : a = c
+  · exact .inl ne
+  have h : Reach E a c := .step (.step .start ab) bc
+  have ac := free b a c (sym _ _ ab) bc
+  obtain ⟨z,leaf,_⟩ := binaryGapLeaf one sym simple h ne ac
+    ((binaryComponent one sym simple a).mpr (free a))
+  rw [← gapNeighborhood one sym simple h ac] at cd
+  exact .inr (((leaf b).mp ab).trans ((leaf d).mp cd).symm)
+
 end Inward23

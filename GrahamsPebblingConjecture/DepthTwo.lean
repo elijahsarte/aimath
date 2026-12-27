@@ -1018,5 +1018,23 @@ theorem walkTriangle (xs ys zs : List Nat) (len : xs.length ≤ ys.length) :
         simp only [walkDistance]
         omega
 
+/-- Two displacement budgets admit a feasible intermediate schedule
+exactly when their sum covers the direct distance. -/
+theorem scheduleBudgets (hi lo xs ys : List Nat) (k l : Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) (len : xs.length = ys.length) :
+    (∃ zs, Schedule hi lo zs ∧ xs.length = zs.length ∧
+      walkDistance xs zs ≤ k ∧ walkDistance zs ys ≤ l) ↔
+      walkDistance xs ys ≤ k+l := by
+  constructor
+  · rintro ⟨zs,_,e,a,b⟩
+    have h := walkTriangle xs zs ys (Nat.le_of_eq e)
+    omega
+  · intro h
+    refine ⟨_,scheduleWalk hi lo xs ys k x y,by simp [len],?_,?_⟩
+    · rw [walkTravel]
+      omega
+    · rw [walkResidual]
+      omega
+
 end Branch
 end DepthTwo

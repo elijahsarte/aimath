@@ -4266,4 +4266,54 @@ theorem mergeFamilyDeficit (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
     simp only [List.map_cons, List.sum_cons]
     omega
 
+theorem mergeFamilyConservation (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a →
+      let merged := xs.foldl (fun (p : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) q =>
+        ((fun x => p.1 x || q.1 x), (fun x => p.2 x && q.2 x))) (b,a)
+      ∀ start : Nat,
+      let discarded := List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) xs
+      feasible merged.1 merged.2 ∧
+        upper - score merged.1 merged.2 + discarded.2 = start + (upper - score b a) +
+          (xs.map (fun p => upper - score p.1 p.2)).sum := by
+  intro feasible w wt score upper optimal xs
+  induction xs with
+  | nil => intro _ b a ok merged start discarded; exact ⟨ok,by simp [merged, discarded, Nat.add_comm]⟩
+  | cons p xs ih =>
+    rcases p with ⟨e,f⟩
+    intro all b a first merged start discarded
+    have other : feasible e f := all (e,f) (by simp)
+    obtain ⟨left,right⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+    let high := fun x => b x || e x
+    let common := fun x => a x && f x
+    let low := score (fun x => b x && e x) (fun x => a x || f x)
+    have cap : low ≤ upper := optimal _ _ left
+    have cap' : score high common ≤ upper := optimal _ _ right
+    have h₁ := optimal _ _ first
+    have h₂ := optimal _ _ other
+    have balance : score high common + low = score b a + score e f := by
+      have h := weightModular bs w b e
+      have k := weightModular arrivals wt a f
+      unfold high common low score
+      omega
+    obtain ⟨ok,cost⟩ := ih (fun q h => all q (List.mem_cons_of_mem _ h)) high common right (start + (upper - low))
+    refine ⟨ok, ?_⟩
+    unfold merged discarded
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [cost]
+    omega
+
 end ExteriorHall

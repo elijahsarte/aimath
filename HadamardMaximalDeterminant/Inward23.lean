@@ -2803,6 +2803,43 @@ theorem wordTransportBijection {T U : Type} {E : T → T → Prop} {D : U → U 
       have a := (rel _ _).mpr (homF (r u) (r v) (move u v e))
       simpa only [back,undo] using a
 
+theorem wordExtensionBijection {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ ms : List (U → U), (∀ h ∈ ms, h ∈ maps) →
+          let r := ms.foldr (fun h r x => h (r x)) (fun x => x)
+          ∀ ns : List (U → U), (∀ h ∈ ns, h ∈ maps) →
+          let t := ns.foldr (fun h t x => h (t x)) (fun x => x)
+          ∀ (I : Type) (x y : I → U),
+          let solves := fun (a b : I → U) (h : U → U) =>
+            (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (a i) = b i
+          ∃ F G : (U → U) → (U → U),
+            (∀ h, G (F h) = h) ∧ (∀ h, F (G h) = h) ∧
+            ∀ h, solves x y h ↔ solves (fun i => r (x i)) (fun i => t (y i)) (F h) := by
+  intro maps edges g witness missing ms sub r ns sub' t I x y solves
+  obtain ⟨F,G,back,forth,eval,adj⟩ := wordTransportBijection one sym loopless rev a f hom onto
+    maps edges witness missing ms sub ns sub'
+  obtain ⟨j,left,_,_⟩ := wordRearrangementInverse one sym loopless rev a f hom onto
+    maps edges witness missing ns sub'
+  let target := solves (fun i => r (x i)) (fun i => t (y i))
+  have transport : ∀ h, solves x y h ↔ target (F h) := by
+    intro h
+    constructor
+    · rintro ⟨homH,eq⟩
+      exact ⟨(adj h).mp homH,fun i => (eval h (x i)).trans (congrArg t (eq i))⟩
+    · rintro ⟨homH,eq⟩
+      refine ⟨(adj h).mpr homH,?_⟩
+      intro i
+      have e : t (h (x i)) = t (y i) := (eval h (x i)).symm.trans (eq i)
+      exact (left _).symm.trans ((congrArg j e).trans (left _))
+  exact ⟨F,G,fun h => funext (back h),fun h => funext (forth h),transport⟩
+
 theorem wordUniqueExtension {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
@@ -2822,32 +2859,20 @@ theorem wordUniqueExtension {T U : Type} {E : T → T → Prop} {D : U → U →
           let unique := fun a b => ∃ h, solves a b h ∧ ∀ k, solves a b k → k = h
           unique x y ↔ unique (fun i => r (x i)) (fun i => t (y i)) := by
   intro maps edges g witness missing ms sub r ns sub' t I x y solves unique
-  obtain ⟨F,G,back,forth,eval,adj⟩ := wordTransportBijection one sym loopless rev a f hom onto
-    maps edges witness missing ms sub ns sub'
-  obtain ⟨j,left,_,_⟩ := wordRearrangementInverse one sym loopless rev a f hom onto
-    maps edges witness missing ns sub'
+  obtain ⟨F,G,back,forth,transport⟩ := wordExtensionBijection one sym loopless rev a f hom onto
+    maps edges witness missing ms sub ns sub' I x y
   let target := solves (fun i => r (x i)) (fun i => t (y i))
-  have transport : ∀ h, solves x y h ↔ target (F h) := by
-    intro h
-    constructor
-    · rintro ⟨homH,eq⟩
-      exact ⟨(adj h).mp homH,fun i => (eval h (x i)).trans (congrArg t (eq i))⟩
-    · rintro ⟨homH,eq⟩
-      refine ⟨(adj h).mpr homH,?_⟩
-      intro i
-      have e : t (h (x i)) = t (y i) := (eval h (x i)).symm.trans (eq i)
-      exact (left _).symm.trans ((congrArg j e).trans (left _))
   have reverse : ∀ k, target k ↔ solves x y (G k) := by
     intro k
-    rw [transport, show F (G k) = k from funext (forth k)]
+    rw [transport, show F (G k) = k from forth k]
   constructor
   · rintro ⟨h,ok,only⟩
     refine ⟨F h,(transport h).mp ok,?_⟩
     intro k hk
-    exact (funext (forth k)).symm.trans (congrArg F (only _ ((reverse k).mp hk)))
+    exact (forth k).symm.trans (congrArg F (only _ ((reverse k).mp hk)))
   · rintro ⟨k,ok,only⟩
     refine ⟨G k,(reverse k).mp ok,?_⟩
     intro h hh
-    exact (funext (back h)).symm.trans (congrArg G (only _ ((transport h).mp hh)))
+    exact (back h).symm.trans (congrArg G (only _ ((transport h).mp hh)))
 
 end Inward23

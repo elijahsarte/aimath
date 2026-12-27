@@ -1803,9 +1803,12 @@ price b. Add the nonpositive expression
 
 to the value. This gives a lower bound with constant term
 R-sum b(1/(1-r^2)-Re u). The coefficients at j=1,...,10 nearly
-cancel. Use |h_j|<=.96^(-3j)/(1-.96^2) by Cauchy on each residual
-and sum the remaining geometric tails, retaining 3j+1>=34 in L_j.
-Exact arithmetic gives a lower bound strictly above .4633.
+cancel. Use |h_j| <= s^(-3j)/(1-s^2) by Cauchy on each residual.
+Every row radius and R must lie strictly below s < 1. For DATA
+at terms=24 the signed sum runs through j=37. With the geometric
+tail estimates below, choosing s=39/40 instead of 24/25 gives
+an equilateral lower bound strictly above .464028 by exact arithmetic.
+This choice does not change the separate Parseval certificates.
 
 For general balanced triples compare M_j to the equilateral moments
 N_j, equal to e_3^(j/3) on multiples of three and zero otherwise.

@@ -1176,4 +1176,18 @@ theorem pathThroughAdjacentPair {T : Type} {E : T → T → Prop}
   · exact .inl ⟨h.1,edge,h.2⟩
   · exact .inr ⟨h.1,sym _ _ edge,h.2⟩
 
+theorem pathBetweenNonneighbors {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    ¬ E a d → E a b ∧ E b c ∧ E c d := by
+  intro missing
+  have h := gapCommon one sym simple rd (Ne.symm da) missing
+  have p := (h b).mpr ⟨rb,ba,bd⟩
+  have q := (h c).mpr ⟨rc,ca,cd⟩
+  exact ⟨p.1,commonClique one sym simple (Ne.symm da) missing p.1 p.2 q.1 q.2
+    (Ne.symm bc),sym _ _ q.2⟩
+
 end Inward23

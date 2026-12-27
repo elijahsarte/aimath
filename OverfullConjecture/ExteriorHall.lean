@@ -1570,4 +1570,36 @@ theorem windowContainmentLater (u v : Nat → Nat) (m i j : Nat) (ij : i ≤ j) 
   exact continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr lo up qs
     (fun q h => Nat.le_trans ij (right q h))
 
+theorem windowContainmentAfterPins (u v : Nat → Nat) (m i j : Nat) (ij : i ≤ j) (jm : j ≤ m) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hr : realizable u v m rs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    let z := floorWindow j (leastFloor u j) (clipped v j)
+    (w rs).1 ≤ (w ps).1 → (w ps).2 ≤ (w rs).2 →
+    ∀ ts : List (Nat × Nat), (∀ t ∈ ts, i ≤ t.1 ∧ t.1 ≤ j) →
+    realizable u v m (ps ++ ts) →
+    realizable u v m (rs ++ ts) ∧
+    (z (rs ++ ts)).1 ≤ (z (ps ++ ts)).1 ∧
+    (z (ps ++ ts)).2 ≤ (z (rs ++ ts)).2 := by
+  intro w z lo up ts bounds feasible
+  have dom := continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr lo up
+  have other := dom ts (fun t h => (bounds t h).1) feasible
+  refine ⟨other,?_⟩
+  have left : ∀ xs : List (Nat × Nat), (∀ x ∈ xs, x.1 ≤ i) →
+      ∀ x ∈ xs ++ ts, x.1 ≤ j := by
+    intro xs hx x h
+    exact (List.mem_append.mp h).elim (fun a => Nat.le_trans (hx x a) ij)
+      (fun b => (bounds x b).2)
+  apply (continuationDominanceIff u v m j _ _ (left ps lp) (left rs lr)
+    inc rise sorted jm feasible other).mp
+  intro qs right
+  rw [List.append_assoc,List.append_assoc]
+  apply dom
+  intro x h
+  exact (List.mem_append.mp h).elim (fun a => (bounds x a).1)
+    (fun b => Nat.le_trans ij (right x b))
+
 end ExteriorHall

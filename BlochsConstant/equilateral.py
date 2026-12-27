@@ -39,7 +39,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     peak = R*q**terms/(3*terms+1)
     # Isolate offset zero before relaxing the integral denominator.
     later = R*q**terms/(3*terms+4)
-    tail = peak + later*q/(1-q)
+    tail = later*q/(1-q)
     rows = {q: later}
     base = R
     for radius, a, b, c, d, multiplier in data:
@@ -53,20 +53,22 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             residual[j] += weight*u
         q = (r/s)**3
         first = weight*q**terms
-        tail += first/(1-q)
+        # Preserve cancellation at the first omitted index.
+        peak += weight*(u*x-v*y)/s**(3*terms)
+        tail += first*q/(1-q)
         rows[q] = rows.get(q, 0) + first
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        # Only offset zero needs the larger integral coefficient.
+        # Replace the offset-zero envelope by the signed residual.
         envelope = sum(rows.values())
-        squared += (peak-later)*(2*envelope+peak-later)
+        squared += peak**2 - envelope**2
         squared += sum(c*d/(1-u*v) for u, c in rows.items()
                        for v, d in rows.items())
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))
-    return base-(error+tail)/(1-s*s)
+    return base-(error+abs(peak)+tail)/(1-s*s)
 
 
 def motion():

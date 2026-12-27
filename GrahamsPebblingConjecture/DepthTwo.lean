@@ -1251,5 +1251,15 @@ theorem routeDeficit (xs ys zs ws : List Nat) (k m l : Nat)
   have q := walkTriangle zs ws ys (Nat.le_of_eq f)
   omega
 
+/-- A tight route forces every intermediate coordinate attaining
+the endpoint distance to move at full speed in the same direction. -/
+theorem tightHead (x y z k l : Nat) (xs ys zs : List Nat)
+    (a : walkDistance (x::xs) (z::zs) ≤ k)
+    (b : walkDistance (z::zs) (y::ys) ≤ l)
+    (tight : max (x-y) (y-x) = k+l) :
+    (z = x+k ∧ y = z+l) ∨ (x = z+k ∧ z = y+l) := by
+  simp only [walkDistance] at a b
+  omega
+
 end Branch
 end DepthTwo

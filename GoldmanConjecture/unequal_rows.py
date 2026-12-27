@@ -468,24 +468,26 @@ def grid_witness(endpoint, unit):
             # Round sqrt(b/a) upward on the 1/unit grid. Bernoulli
             # then gives a second lower bound, useful when a/b is small.
             from math import isqrt
-            ceil_root = 1 + isqrt((b*unit*unit-1)//a)
-            # For each dyadic h <= degree, ceil_root/unit majorizes
+            # Keep a second grid digit through the nested radicals.
+            precision = unit*unit
+            ceil_root = 1 + isqrt((b*precision*precision-1)//a)
+            # For each dyadic h <= degree, ceil_root/precision majorizes
             # (b/a)^(1/h). Bernoulli with exponent degree/h bounds 1/x.
             # Also round x^(degree/h) upward. Its tangent at 1
-            # gives 1 + (degree/h)*(x-1) <= direct/unit.
-            direct = 1 + isqrt((a*unit*unit-1)//b)
+            # gives 1 + (degree/h)*(x-1) <= direct/precision.
+            direct = 1 + isqrt((a*precision*precision-1)//b)
             h = 2
             while True:
                 # tanh(t)/t decreases for t > 0. Taking t=-log(x)/2
-                # gives (1-x)/(1+x) >= h/degree * (1-direct/U)/(1+direct/U).
-                scale = degree*(unit+direct)
-                delta = h*(unit-direct)
+                # gives (1-x)/(1+x) >= h/degree * (1-direct/precision)/(1+direct/precision).
+                scale = degree*(precision+direct)
+                delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
-                lower = max(lower, unit*unit*degree//(unit*degree+h*(ceil_root-unit)))
+                lower = max(lower, unit*precision*degree//(precision*degree+h*(ceil_root-precision)))
                 if upper-lower <= 1 or 2*h > degree:
                     break
-                direct = 1 + isqrt(unit*direct-1)
-                ceil_root = 1 + isqrt(unit*ceil_root-1)
+                direct = 1 + isqrt(precision*direct-1)
+                ceil_root = 1 + isqrt(precision*ceil_root-1)
                 h *= 2
         if upper == lower:
             return bracket(lower)

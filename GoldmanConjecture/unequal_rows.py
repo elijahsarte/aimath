@@ -104,6 +104,17 @@ def radial_exact(xs, scale, p):
     return best
 
 
+def hook_weights(xs, r):
+    """Compute x_i e_r(x_{i+1},...) in a single backward pass."""
+    elementary = [1]+[0]*r
+    weights = [0]*len(xs)
+    for i in reversed(range(len(xs))):
+        weights[i] = xs[i]*elementary[r]
+        for j in range(min(r, len(xs)-i), 0, -1):
+            elementary[j] += xs[i]*elementary[j-1]
+    return weights
+
+
 def verify_endpoint(xs, scale, p, result):
     """Check the fixed candidate using positive suffix sums and ratio tests."""
     num, den, power, col, row = result
@@ -120,7 +131,7 @@ def verify_endpoint(xs, scale, p, result):
         return False
     for k in range(1, p+1):
         r, a = p-k, 1
-        weights = [x*symmetric(xs[i+1:], r)[0][r] for i, x in enumerate(xs)]
+        weights = hook_weights(xs, r)
         suffix = [1]*len(xs)
         while True:
             n = p+a
@@ -181,6 +192,7 @@ def check(xs, scale, p):
             a = stops[r]-1
             assert (sum(xs)+(a-1)*(scale-drift))*bound(p, k, p+a) > (
                 a*scale*bound(p, k, p+a+1))
+        assert hook_weights(xs, r) == [x*suffix[i+1][0][r] for i, x in enumerate(xs)]
         previous = None
         for n in range(p+1, nmax+1):
             a = n-p
@@ -248,4 +260,12 @@ if __name__ == "__main__":
     assert verify_endpoint(sample, 10, 7, (num, den, power, k, n))
     for bad in (num-1, num+1):
         assert not verify_endpoint(sample, 10, 7, (bad, den, power, k, n))
+    # At 4096 equal radii the first row can be checked using binomials.
+    from math import comb
+    for p in (2, 4, 8):
+        xs = [1]*4096
+        result = radial_exact(xs, 1, p)
+        assert verify_endpoint(xs, 1, p, result)
+        num, den, power, k, n = result
+        assert den == comb(n-k-1, p-k)*comb(len(xs)+n-p-1, n-k)
     print(count, "unequal radius checks and 24 radial intervals passed")

@@ -2683,3 +2683,17 @@ def check438(n):
 assert check438(125967136744625316)
 assert not check438(125967136744625317)
 ```
+
+### Moving the omitted index to 486
+
+With the same 44 refitted rows, dual(484) at Parseval radius
+98856333/10^8, scales (10^8, 10^10, 10^14), target
+47063200260538262147/10^20 and grid 10^22 returns
+L=4706320026053826362548/10^22. The gain is 147548/10^22.
+The eight signed terms in class j now end at 542+j.
+
+Keeping u=0, s=750467453899/10^12, F=669584086243/10^12,
+order 90 and 12 tail terms, joint_check passes for endpoint
+125967136744625379/10^18 and fails for 125967136744625380/10^18.
+The passing interval extends by 63/10^18. The failure concerns
+only this choice of parameters and bound.

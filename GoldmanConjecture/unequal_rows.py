@@ -722,6 +722,12 @@ def grid_witness(endpoint, unit):
         # If m*y > 1 the same substituted bound holds because
         # z/y < m and the ratio at 1/m equals m.
         total = power_at+target
+        # All following bounds depend only on z = gap/total.
+        # Remove shared grid factors before the degree-n recurrence
+        # raises them to the nth power in both coordinates.
+        from math import gcd
+        common = gcd(gap, total)
+        gap, total = gap//common, total//common
         m = root_degree//2
         square = (root_degree*total)**2
         correction = (m*gap)**2

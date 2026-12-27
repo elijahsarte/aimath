@@ -85,6 +85,18 @@ def grouped_endpoint(groups, scale, p):
     for x, d in groups:
         if x and d:
             counts[x] = counts.get(x, 0)+d
+    # Homogeneity lets us remove the common integer scale before
+    # constructing the logarithmic derivative polynomials.
+    from math import gcd
+    common = gcd(scale, *counts)
+    if common > 1 and counts:
+        reduced = [(x//common, d) for x, d in counts.items()]
+        result = grouped_endpoint(reduced, scale//common, p)
+        a, b, degree, k, n = result
+        if k is None:
+            return result
+        factor = common**degree
+        return a*factor, b*factor, degree, k, n
     groups = list(counts.items())
     if len(groups) == 1:
         x, d = groups[0]
@@ -392,3 +404,8 @@ if __name__ == "__main__":
         assert grouped_endpoint(split, 3, p) == uniform_endpoint(10**12, p, 2, 3)
         assert grouped_endpoint(split+[(3, 5)], 3, p) == grouped_endpoint(
             [(2, 10**12), (3, 5)], 3, p)
+
+        unit = 10**30
+        groups = [(2*unit, p+1), (3*unit, 2*p)]
+        expanded = [x for x, d in groups for _ in range(d)]
+        assert grouped_endpoint(groups, 3*unit, p) == radial_exact(expanded, 3*unit, p)

@@ -398,19 +398,29 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
             slope = bend - (high-low)
             return high if slope <= 0 else high + slope**2/(4*bend)
 
-        def refine(lo, hi, x, y, curvature):
-            # Subdivide only if the old parabola has an interior peak.
-            if half_bend*curvature <= abs(x-y):
+        def refine(lo, hi, x, y, curvature, bend, depth):
+            # Stop when the interpolating parabola peaks at an endpoint.
+            if bend*curvature <= abs(x-y):
                 return max(x, y)
+            if depth == 0:
+                return segment(x, y, bend*curvature)
             middle = (lo+hi)*Q(1, 2)
-            bend = half_bend/4
+            bend /= 4
             first = max(0, curvature_upper(lo, middle))
             last = max(0, curvature_upper(middle, hi))
             z = min(endpoint(radial_powers(middle)), (x+y)/2 + (first+last)*bend/2)
-            return max(segment(x, z, first*bend), segment(z, y, last*bend))
+            # Once the larger child bound is known, the other branch
+            # needs no subdivision if its parabola is already below it.
+            children = [(lo, middle, x, z, first), (middle, hi, z, y, last)]
+            best = max(x, y)
+            for child in sorted(children, key=lambda c: segment(c[2], c[3], c[4]*bend),
+                                reverse=True):
+                if segment(child[2], child[3], child[4]*bend) > best:
+                    best = max(best, refine(*child, bend, depth-1))
+            return best
 
-        return max(refine(inner, mid, a, center, left),
-                   refine(mid, radius, center, b, right))
+        return max(refine(inner, mid, a, center, left, half_bend, 2),
+                   refine(mid, radius, center, b, right, half_bend, 2))
     # Within each residue class successive majorants decrease by at
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]

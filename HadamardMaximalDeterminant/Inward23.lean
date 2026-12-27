@@ -491,4 +491,21 @@ theorem gapTwins {T : Type} {E : T → T → Prop}
     have gap := (componentGap one sym h ne ac .start (.step h cd) da).mp ad
     exact gap.elim (fun p => dc p.2) (fun p => ne p.1)
 
+/-- The gap endpoints have equal open neighborhoods in a loopless graph. -/
+theorem gapNeighborhood {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T} (h : Reach E a c)
+    (ac : ¬ E a c) : E a = E c := by
+  funext d
+  apply propext
+  by_cases ne : a = c
+  · rw [ne]
+  by_cases da : d = a
+  · subst d
+    exact iff_of_false (simple a) (fun ca => ac (sym _ _ ca))
+  by_cases dc : d = c
+  · subst d
+    exact iff_of_false ac (simple c)
+  exact gapTwins one sym h ne ac da dc
+
 end Inward23

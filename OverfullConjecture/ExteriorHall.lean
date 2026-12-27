@@ -662,4 +662,51 @@ theorem floorRange (u v : Nat → Nat) (m i t : Nat) (hi : i ≤ m)
       dsimp
       omega
 
+/-- Two individually feasible floors can be imposed together exactly
+when their difference respects the unit-step constraint. -/
+theorem floorPair (u v : Nat → Nat) (m i k a b : Nat) (ik : i ≤ k) (km : k ≤ m)
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (fails : ∀ j, j ≤ m → j ≤ u j + v j)
+    (first : leastFloor u i ≤ a ∧ a ≤ clipped v i)
+    (last : leastFloor u k ≤ b ∧ b ≤ clipped v k) :
+    (∃ y : Nat → Nat, y i = a ∧ y k = b ∧
+      (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)) ↔
+    a ≤ b ∧ b+i ≤ a+k := by
+  constructor
+  · rintro ⟨y,rfl,rfl,_,s⟩
+    have h : ∀ j, i ≤ j → j ≤ m → y i ≤ y j ∧ y j+i ≤ y i+j := by
+      intro j
+      induction j with
+      | zero => intro l r; have e : i = 0 := by omega; subst i; omega
+      | succ j ih =>
+        intro l r
+        by_cases e : i = j+1
+        · rw [e]; omega
+        have p := ih (by omega) (by omega)
+        have q := s j r
+        omega
+    exact h k ik km
+  · rintro ⟨ab,dist⟩
+    have c := clippedSequence u v m left right sorted fails
+    obtain ⟨y,bounds,steps⟩ := (suffixDiagonal u v m left right sorted).mpr fails
+    let z := fun j => min b (a+(j-i))
+    refine ⟨fun j => max (leastFloor u j) (min (z j) (clipped v j)), ?_, ?_, ?_, ?_⟩
+    · dsimp [z]; omega
+    · dsimp [z]; omega
+    · intro j hj
+      have p := floorSandwich u v y m bounds steps j hj
+      have q := c j hj
+      have e := (leastFloorSpec u j _).mp (Nat.le_refl _) j (Nat.le_refl _)
+      dsimp
+      omega
+    · intro j hj
+      have p := leastFloorStep u j (left j hj)
+      have q : clipped v j ≤ clipped v (j+1) ∧ clipped v (j+1) ≤ clipped v j+1 :=
+        (c (j+1) hj).2.2.2
+      dsimp [z]
+      omega
+
 end ExteriorHall

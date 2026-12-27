@@ -669,5 +669,20 @@ theorem insertCheckpoint (lo hi mid xs ys : List Nat) :
   exact ⟨fun h => ⟨h.1.1,h.2.1,h.1.2,h.2.2⟩,
     fun h => ⟨⟨h.1,h.2.2.1⟩,⟨h.2.1,h.2.2.2⟩⟩⟩
 
+/-- Consecutive schedules can be combined even if the intermediate
+quota total is omitted from the requested targets. -/
+theorem scheduleJoin {lo mid hi xs ys : List Nat}
+    (l : Schedule mid lo xs) (r : Schedule hi mid ys) :
+    Schedule hi lo (xs ++ ys) := by
+  induction l with
+  | done h =>
+    obtain ⟨valid,targets⟩ := (scheduleExact _ _ _).mp r
+    apply (scheduleIff _ _ _ (h.trans valid)).mpr
+    have le := fitsSum h
+    cases ys with
+    | nil => exact Nat.le_trans le targets
+    | cons q qs => exact ⟨Nat.le_trans le targets.1,targets.2⟩
+  | next h _ ih => exact .next h ih
+
 end Branch
 end DepthTwo

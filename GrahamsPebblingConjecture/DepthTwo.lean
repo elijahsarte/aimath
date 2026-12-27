@@ -2125,14 +2125,9 @@ theorem coordinateTimeInjection (xs ys : List Nat) (n slack : Nat) (z : Nat → 
   refine ⟨p,hp,i,?_⟩
   intro k l pk kl lp
   obtain ⟨u,v,hu,hv,h⟩ := speed k l pk kl lp
-  have mono : time k ≤ time l := by
-    have last := (bounds p hp).2.2
-    induction l, kl using Nat.le_induction with
-    | base => exact Nat.le_refl _
-    | succ l kl ih =>
-      have prev := ih (by omega)
-      have next := step l (by omega)
-      omega
+  have last := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have mono := (chain k l kl (by omega)).1
   rw [hu,hv,Option.some.injEq]
   omega
 

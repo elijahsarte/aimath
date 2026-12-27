@@ -2062,13 +2062,13 @@ theorem imageColorFibers {T U C : Type} {E : T → T → Prop} {D : U → U → 
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
     (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
     ∀ b c, b ≠ c → ¬ D b c →
-      ∀ color : U → C, (∀ x y, x ≠ b → y ≠ b → D x y → color x ≠ color y) →
+      ∀ color : U → C,
       (∀ t : C, ∃ x, x ≠ b ∧ color x = t) →
       (∀ x y, D x y → color x ≠ color y) →
       ∀ x y, color x = color y ↔ x = y ∨ (x = b ∧ y = c) ∨ (x = c ∧ y = b) := by
-  intro b c bc gap color partialColor full proper x y
+  intro b c bc gap color full proper x y
   have same := (imageSaturatedColor one sym loopless rev a f hom onto b c bc gap
-    color partialColor full).mp proper
+    color (fun x y _ _ => proper x y) full).mp proper
   constructor
   · intro eq
     by_cases xy : x = y

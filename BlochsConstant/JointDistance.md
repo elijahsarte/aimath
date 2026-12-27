@@ -2177,15 +2177,15 @@ and 10^-13 for prices. At Parseval radius .9795885 the 105-term
 certificate exceeds .470626345858. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k. For the integral term use the denominator
-3N+4 where N is the first omitted index. At k=0 alone this needs
-a correction D = R (R/s)^(3N) (1/(3N+1) - 1/(3N+4)).
-Writing C = sum c_i, the corrected omitted energy bound is
+3N+4 where N is the first omitted index. This bounds offsets k >= 1.
+At k=0 compute the exact signed residual P by advancing each complex
+power once more and scaling by s^(-3N). With C = sum c_i the bound is
 
-    T = D(2C+D) + sum_{i,j} c_i c_j/(1-q_i q_j).
+    T = P² - C² + sum_{i,j} c_i c_j/(1-q_i q_j).
 
-Indeed, the first square changes from C² to (C+D)². Every later
-denominator is at least 3N+4 and the remaining products sum
-geometrically. Both orders of each off-diagonal pair are included.
+The subtraction removes offset zero from the geometric series before
+inserting the exact square. In the absolute tail use |P| plus
+sum_i c_i q_i/(1-q_i). This preserves cancellation at index N.
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].

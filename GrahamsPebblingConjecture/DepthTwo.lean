@@ -2927,5 +2927,19 @@ theorem cappedAllocation (pieces : List ((Nat → Prop) × Nat)) (cap loss : Nat
       exact ⟨x::xs,by rw [List.sum_cons,eq]; unfold x; omega,
         .cons ⟨(head x).mpr (by unfold x; omega),by unfold x; omega⟩ rest⟩
 
+/-- Excess over the capacity at the preceding cap forces at least
+    that many pieces to attain the current cap. -/
+theorem LossAssignment.peakCount {ps : List ((Nat → Prop) × Nat)}
+    {xs : List Nat} {cap : Nat} (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2) :
+    xs.sum ≤ xs.count (cap+1) + (ps.map (fun p => min cap p.2)).sum := by
+  induction h with
+  | nil => simp
+  | @cons p x ps xs ok rest ih =>
+    have bound := (spec p (by simp) x).mp ok.1
+    have tail := ih (fun q m => spec q (List.mem_cons_of_mem _ m))
+    simp only [List.map_cons,List.sum_cons,List.count_cons,beq_iff_eq]
+    split <;> omega
+
 end Branch
 end DepthTwo

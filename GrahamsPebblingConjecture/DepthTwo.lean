@@ -3062,6 +3062,15 @@ theorem LossAssignment.slackIdentity {cap quota : Nat}
     have eq := ih tail (show xs.count (cap+1) ≤ quota by omega)
     split at limit <;> split <;> omega
 
+theorem thresholdRemainder (ds : List Nat) (d : Nat) :
+    ds.sum = d * (ds.filter (fun n => decide (d ≤ n))).length +
+      (ds.map (fun n => if d ≤ n then n-d else n)).sum := by
+  induction ds with
+  | nil => simp
+  | cons n ns ih =>
+    by_cases le : d ≤ n <;>
+      simp [List.filter_cons,le,Nat.mul_succ] <;> omega
+
 /-- Near saturation, count the pieces missing at least d units
     from their own capped baseline. -/
 theorem LossAssignment.shortfallCount {cap quota : Nat}
@@ -3073,19 +3082,10 @@ theorem LossAssignment.shortfallCount {cap quota : Nat}
     (quota - xs.count (cap+1)) + d * (deficits.filter (fun n => decide (d ≤ n))).length ≤
       (ps.map (fun p => min cap p.2)).sum + quota - xs.sum := by
   intro deficits
-  have count : ∀ ds : List Nat, d * (ds.filter (fun n => decide (d ≤ n))).length ≤ ds.sum := by
-    intro ds
-    induction ds with
-    | nil => simp
-    | cons n ns ih =>
-      by_cases le : d ≤ n
-      · simp only [List.filter_cons,le,decide_true,ite_true,List.length_cons,
-          Nat.mul_succ,List.sum_cons]
-        omega
-      · simp only [List.filter_cons,le,decide_false,Bool.false_eq_true,ite_false,List.sum_cons]
-        omega
   rw [h.slackIdentity spec limit]
-  exact Nat.add_le_add_left (count deficits) _
+  have eq := thresholdRemainder deficits d
+  exact Nat.add_le_add_left (by omega :
+    d * (deficits.filter (fun n => decide (d ≤ n))).length ≤ deficits.sum) _
 
 end Branch
 end DepthTwo

@@ -1851,5 +1851,35 @@ theorem geodesicInterval (xs ys : List Nat) (n slack : Nat) (z : Nat → List Na
   have tri := walkTriangle (z i) (z k) (z j) (by simp only [len,Nat.le_refl])
   omega
 
+theorem coordinateInterval (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i x y : Nat, (z p.1)[i]? = some x ∧ (z p.2)[i]? = some y ∧
+        ∀ k v, p.1 ≤ k → k ≤ p.2 → (z k)[i]? = some v →
+          (x < y → v = x + (time k - time p.1)) ∧
+          (y < x → x = v + (time k - time p.1)) ∧ x ≠ y := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,small⟩ := uniformIntervalExists xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted 1 (by simpa using many)
+  obtain ⟨i,x,y,hx,hy,tight⟩ := orientedTightCoordinate _ _ (positive p hp)
+  refine ⟨p,hp,i,x,y,hx,hy,?_⟩
+  intro k v pk kp hv
+  obtain ⟨_,order,pn⟩ := bounds p hp
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have a := (chain p.1 k pk (by omega)).1
+  have b := (chain k p.2 kp pn).1
+  have c := (chain p.1 p.2 order pn).1
+  have d := small p.1 p.2 (Nat.le_refl _) order (Nat.le_refl _)
+  have h := tight (z k) (time k - time p.1) (time p.2 - time k) v
+    (by omega) (by omega) (by omega) hv
+  exact ⟨fun e => (h.1 e).1,fun e => (h.2.1 e).1,h.2.2⟩
+
 end Branch
 end DepthTwo

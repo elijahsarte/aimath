@@ -2026,3 +2026,24 @@ positive terms and for propagation to higher moments. On
 At s=.758 the same angular estimate on [.092,.0927] bounds
 the two errors by .0032242 and .016668. The lower bound
 .4642+4(.092)^2(.59-.4642)-.0198922 exceeds .44856406.
+
+### Grouping angular frequencies through degree 24
+
+On each interval [u,r] use the constant comparison factor
+F=1-4u^2 on positive multiples of three. After rotation express
+each error M_j-F N_j as a polynomial in z and its conjugate by
+the cubic recurrence. Expand the weighted squared error separately
+on multiples and nonmultiples. A product of monomials indexed by
+(a,b) and (v,w), conjugating the second, has radial exponent
+a+b+v+w and angular frequency |a-b-v+w| after taking real parts.
+Group all contributions with equal exponents before bounding.
+
+At u keep the constant frequency and add absolute values of the
+other frequency coefficients. For a term c rho^p cos(k theta)
+the change is at most |c|(r^p-u^p), or zero if k=0 and c<0.
+From j=25 use |M_j-F N_j|<=2 and denominator at least 26^2.
+These bounds replace the two squared error coefficients in the
+coupled maximization. angular_check verifies both monotonicity
+conditions and compares the sum of square roots by squaring
+twice with positive margins. Using s=.758 on [.0927,.094] and
+three intervals of width .0002 extends the disk to .0946.

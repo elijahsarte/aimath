@@ -2208,6 +2208,13 @@ inequality gives cL + J/c for every positive c. Its infimum is
 apply Cauchy-Schwarz with weights H_j. The code rounds sqrt(4LJ)
 up on the grid of spacing 2^(-160) using integer square root and
 an exact squared comparison, retaining L+J if smaller.
+
+Apply the same estimate separately to the even and odd offsets.
+The even parameters are (z,w²,M,D²), the odd ones (zw,w²,MD,D²).
+Each subsequence can choose its own scale. Before rounding this is
+at least as sharp as using a common scale, since the two objectives
+at any common scale sum to the original objective. After rounding
+take the smaller of the two certified bounds.
 For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group

@@ -1345,11 +1345,11 @@ theorem cliqueDichotomy {T : Type} {E : T → T → Prop}
     | cons z zs ih =>
       intro h ha hd
       obtain ⟨edges,rest⟩ := List.pairwise_cons.mp h
-      rcases List.mem_cons.mp ha with rfl | ha
+      rcases List.mem_cons.mp ha with rfl | tailA
       · exact missing (edges d ((List.mem_cons.mp hd).resolve_left (Ne.symm ad)))
-      rcases List.mem_cons.mp hd with rfl | hd
-      · exact missing (sym _ _ (edges a ha))
-      exact ih rest ha hd
+      rcases List.mem_cons.mp hd with rfl | tailD
+      · exact missing (sym _ _ (edges a tailA))
+      exact ih rest tailA tailD
   by_cases ha : a ∈ ys
   · exact .inl (fun y hy => (gapMaximalMembership one sym simple rd ad missing xs
       distinct inside maximal y).mpr ⟨within y hy,fun e => exclude ys clique ha (e ▸ hy)⟩)

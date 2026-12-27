@@ -18,12 +18,22 @@ def cutoffs(xs, scale, p):
     drift = scale-max(xs, default=0)
     stops = [1]*p
     if p >= 2 and gap > 0:
+        # The first successful ratio stays successful. The next
+        # column can only move that boundary to the left.
+        hi = max(1, ((2*p-1)*scale+gap-1)//gap)
         for r in range(1, p):
-            a = 1
             correction = r*(2*p+1-2*r)*scale
-            while ((2*p-1)*scale-(a+r+1)*(gap+(a-1)*drift))*(2*p+a+1-r) > correction:
-                a += 1
-            stops[r] = a
+            lo = 1
+            while lo < hi:
+                a = (lo+hi)//2
+                loss = (2*p-1)*scale-(a+r+1)*(gap+(a-1)*drift)
+                if loss*(2*p+a+1-r) > correction:
+                    lo = a+1
+                else:
+                    hi = a
+            stops[r] = hi
+            if hi == 1:
+                break
     return stops
 
 
@@ -62,6 +72,10 @@ def check(xs, scale, p):
     valid = finite = True
     for k in range(1, p+1):
         r = p-k
+        if r and gap > 0 and stops[r] > 1:
+            a = stops[r]-1
+            assert (sum(xs)+(a-1)*(scale-drift))*bound(p, k, p+a) > (
+                a*scale*bound(p, k, p+a+1))
         previous = None
         for n in range(p+1, nmax+1):
             a = n-p

@@ -118,4 +118,32 @@ theorem reservedAllocation (xs : List (Nat × Nat)) (n mass a : Nat)
     twoDeliveryBudget xs n mass a support small heavy
   exact ⟨ys, fit, total, i, reserveWitness xs ys n (by omega) i slack⟩
 
+/-- A full sweep supplies the non-reserved transfers. -/
+theorem sweepCapacity {mass b children K incoming pairs n : Nat}
+    (charge : b ≤ mass) (sweep : children ≤ K + incoming)
+    (support : mass + incoming ≤ n + pairs) :
+    excess (b + children, K + 2*n) ≤ pairs := by
+  simp only [excess]
+  omega
+
+/-- For one delivery an exact allocation suffices, even when every
+branch must exhaust its available pairs. -/
+theorem allocateExact (xs : List Nat) (q : Nat) (h : q ≤ xs.sum) :
+    ∃ ys, Fits ys xs ∧ ys.sum = q := by
+  rcases Nat.eq_or_lt_of_le h with eq | lt
+  · refine ⟨xs, ?_, eq.symm⟩
+    clear h eq
+    induction xs with
+    | nil => exact .nil
+    | cons a as ih => exact .cons (Nat.le_refl a) ih
+  · obtain ⟨ys, fit, total, _⟩ := allocate xs q lt
+    exact ⟨ys, fit, total⟩
+
+theorem oneDeliveryBudget (xs : List (Nat × Nat)) (n mass : Nat)
+    (heavy : n + (xs.map Prod.snd).sum ≤ mass + (xs.map Prod.fst).sum) :
+    ∃ ys, Fits ys (xs.map excess) ∧ ys.sum = n-mass := by
+  apply allocateExact
+  have := chargeBound xs
+  omega
+
 end DepthTwo

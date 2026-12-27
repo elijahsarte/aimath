@@ -2388,7 +2388,7 @@ theorem compositionEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U 
     have pair := imageMissingPair one sym loopless rev a f hom onto b c (h b) (h c)
       bc (fun e => bc (inj _ _ e)) gap (fun e => gap ((adj _ _).mp e))
     rcases pair with ⟨u,v⟩ | ⟨u,v⟩
-    · exact ⟨⟨x,by rw [hx,u]⟩,⟨y,by rw [hy,v]⟩⟩
-    · exact ⟨⟨y,by rw [hy,v]⟩,⟨x,by rw [hx,u]⟩⟩
+    · exact ⟨⟨x,(congrArg h hx).trans u⟩,⟨y,(congrArg h hy).trans v⟩⟩
+    · exact ⟨⟨y,(congrArg h hy).trans v⟩,⟨x,(congrArg h hx).trans u⟩⟩
 
 end Inward23

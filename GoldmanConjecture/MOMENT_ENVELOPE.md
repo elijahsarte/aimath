@@ -3344,3 +3344,16 @@ proves the exact endpoint is the smaller of one and the p-th
 root of D(p,1,p+1)/binom(d,p), taking one when d<p. The
 equal_endpoint routine now computes just this row. The previous
 equal_by_growth algorithm provides an independent check.
+
+### Bounded recurrence for grouped radii
+
+For groups (x,d), form D(z)=prod(1-xz) with one factor per group
+and N(z)=D(z) sum d x/(1-xz). Multiplicities enter only in N.
+Then D H'=N H for the complete symmetric series and
+D(-z) E'=N(-z) E for the elementary series. For k=j-1-i the
+weights on h_k and e_k in the equations for j h_j and j e_j are
+respectively N_i-k D_(i+1) and (-1)^i (N_i+k D_(i+1)).
+The opposite derivative signs matter already at j=2.
+After quadratic setup in the group count, each further degree
+costs at most one pass over the groups in arithmetic operations.
+The endpoint routine retains both series across cutoff extensions.

@@ -2102,3 +2102,6 @@ Keeping the seven rows fixed, moving the Parseval circle to .954
 reduces the residual penalty. Taking 52 terms controls the larger
 geometric tail and certifies .468735. This extends the joint check
 through .1176 with s=.75 and F=.68 on [.11752,.1176].
+
+The same .468735 certificate with s=.75 and F=.68 also passes
+on [.1176,.11763], giving coverage through .11763.

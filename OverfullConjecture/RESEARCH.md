@@ -2474,3 +2474,13 @@ same monotone majorant enumeration to the r positions, requiring
 x_j>=j-y_j. For 6<=k<=500 the first guaranteed order decreases
 for 377 values of k. For example k=6 now reaches t=19. These
 are comparisons of sufficient tests, not graph counterexamples.
+
+### Restricting second floors to unit steps
+
+For any obstructing cut, write u_j,v_j for its entries at -2b,-b.
+Both increase weakly with j. Start y_0=0 and set
+y_j=min(v_j,y_(j-1)+1). By unitFloor, u_j+y_j>=j since
+u_j>=u_(j-1) and u_j+v_j>=j. The first step uses u_0=0.
+Thus the envelope forced by these binary increments lies below
+the original cut and still obstructs every suffix. In particular
+restricting the search to these increments preserves minimum cost.

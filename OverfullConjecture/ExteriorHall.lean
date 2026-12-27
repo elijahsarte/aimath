@@ -884,4 +884,31 @@ theorem conditionalInterval (u v : Nat → Nat) (m i a t b : Nat) (ps : List (Na
   have y := g p hp
   omega
 
+/-- Intersect the unrestricted floor interval with each prescription. -/
+def floorWindow (i l h : Nat) : List (Nat × Nat) → Nat × Nat
+  | [] => (l,h)
+  | (j,a)::ps => floorWindow i (max l (a-(j-i))) (min h (a+(i-j))) ps
+
+theorem floorWindowSpec (i l h t : Nat) (ps : List (Nat × Nat)) :
+    ((floorWindow i l h ps).1 ≤ t ∧ t ≤ (floorWindow i l h ps).2) ↔
+    l ≤ t ∧ t ≤ h ∧ ∀ p ∈ ps, p.2 ≤ t+(p.1-i) ∧ t ≤ p.2+(i-p.1) := by
+  induction ps generalizing l h with
+  | nil => simp [floorWindow]
+  | cons p ps ih =>
+    obtain ⟨j,a⟩ := p
+    rw [floorWindow, ih]
+    simp only [List.forall_mem_cons]
+    omega
+
+theorem floorWindowExact (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (base : realizable u v m ps) :
+    let w := floorWindow i (leastFloor u i) (clipped v i) ps
+    realizable u v m ((i,t)::ps) ↔ w.1 ≤ t ∧ t ≤ w.2 := by
+  dsimp only
+  rw [floorWindowSpec, extendFloors u v m i t ps left right sorted inside hi base]
+
 end ExteriorHall

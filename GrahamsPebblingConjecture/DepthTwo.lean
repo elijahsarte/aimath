@@ -760,5 +760,18 @@ theorem scheduleTerminal (hi lo qs : List Nat) :
       | cons x _ ih => exact .cons (Nat.le_refl x) ih
     exact scheduleJoin h (.next refl (.done refl))
 
+/-- Equal total mass forces every coordinate of a monotone allocation. -/
+theorem fitsRigid {a b : List Nat} (h : Fits a b) (eq : a.sum = b.sum) : a = b := by
+  induction h with
+  | nil => rfl
+  | cons le rest ih =>
+    have s := fitsSum rest
+    simp only [List.sum_cons] at eq
+    exact congrArg2 List.cons (by omega) (ih (by omega))
+
+theorem terminalRigid {hi mid : List Nat} (h : Schedule hi mid [hi.sum])
+    (eq : mid.sum = hi.sum) : mid = hi :=
+  fitsRigid ((scheduleExact mid hi _).mp h).1 eq
+
 end Branch
 end DepthTwo

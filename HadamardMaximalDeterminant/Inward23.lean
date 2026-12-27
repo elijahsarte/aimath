@@ -588,4 +588,15 @@ theorem gapCommon {T : Type} {E : T → T → Prop}
       exact gap.elim (fun p => dc p.2) (fun p => ne p.1)
     exact ⟨ad,(gapTwins one sym h ne ac da dc).mp ad⟩
 
+/-- The common neighborhood of a missing pair is a clique. -/
+theorem commonClique {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c d e : T}
+    (ne : a ≠ c) (ac : ¬ E a c) (ad : E a d) (cd : E c d)
+    (ae : E a e) (ce : E c e) (ed : e ≠ d) : E d e := by
+  have h : Reach E a c := .step (.step .start ad) (sym _ _ cd)
+  obtain ⟨rd,da,dc⟩ := (gapCommon one sym simple h ne ac d).mp ⟨ad,cd⟩
+  obtain ⟨re,_⟩ := (gapCommon one sym simple h ne ac e).mp ⟨ae,ce⟩
+  exact (gapUniversal one sym .start h rd ne ac).mpr ⟨da,dc⟩ e re ed
+
 end Inward23

@@ -2267,7 +2267,10 @@ extends the fine certificate to [0,.125942741316] at s=.750469 and
 F=.669615 through degree 40. At these fixed parameters the squared
 margin test fails at .125942741317. This locates a limit of this
 particular estimate without ruling out larger radii by other estimates.
-For j=41,42,43 separately, set A=1 off multiples of three and
+Keeping the same parameters and extending the sum through degree 60
+certifies [0,.125942741601]. The test fails at .125942741602.
+Degree 80 gives the same two outcomes on this grid.
+For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most
 

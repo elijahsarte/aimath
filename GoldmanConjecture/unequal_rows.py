@@ -780,6 +780,12 @@ def grid_witness(endpoint, unit):
                 # with opposite sign in (1-y) E[H] = 1-y E[(1-q)H].
                 multiplier = cd*total**2*high
                 extra = mass*total*(md-mn)*cn*hd**2*gap2**3
+                # For tilted mean M and variance V, Jensen with weights
+                # (q-M)² improves the remainder by H(V/M), since
+                # E[q(q-M)²] M >= E[q(q-M)]² = V².
+                base = cd*hn*total**2
+                multiplier *= base - cn*hd*gap2
+                extra *= base
                 rem_num = rem_num*multiplier - extra
                 rem_den *= multiplier
                 top = u*rem_den + rem_num
@@ -809,6 +815,12 @@ def grid_witness(endpoint, unit):
                 # by y E[q] to recover the untilted correction.
                 extra = mass*mn*vn*ld**2*gap2**3
                 multiplier = vd*total**2*low
+                # For tilted mean M and variance V, Jensen with weights
+                # (q-M)² improves the remainder by H(V/M), since
+                # E[q(q-M)²] M >= E[q(q-M)]² = V².
+                base = vd*ln*total**2
+                multiplier *= base - vn*ld*gap2
+                extra *= base
                 low_num = low_num*multiplier + extra
                 low_den *= multiplier
                 scaled = root_degree*v*low_den

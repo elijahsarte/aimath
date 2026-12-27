@@ -2053,3 +2053,9 @@ particular low moment. The residual already includes the exact
 difference from F on each multiple. Use F=1-8u^2 on the intervals
 with endpoints .0946,.095,.0952,.0954,.0956. The same rational
 checks at s=.758 certify the projection through radius .0956.
+
+On [.0956,.0959], [.0959,.0961] and [.0961,.0962] take the
+fixed factor F=19/25. The exact residual includes the full
+constant offset 1-F in each positive multiple of three.
+The grouped angular checks with s=379/500 extend the projection
+certificate to |e_1|<=.0962.

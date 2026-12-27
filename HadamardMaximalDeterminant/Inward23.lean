@@ -661,4 +661,20 @@ theorem gapSwap {T : Type} [DecidableEq T] {E : T → T → Prop}
     rw [fixed y]
     exact sym _ _ edge
 
+/-- A component containing a gap has at most one repeated adjacency row. -/
+theorem repeatedRow {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c x y : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (rx : Reach E a x) (ry : Reach E a y) (xy : x ≠ y) :
+    E x = E y ↔ (x = a ∧ y = c) ∨ (x = c ∧ y = a) := by
+  constructor
+  · intro eq
+    apply (componentGap one sym h ne ac rx ry (Ne.symm xy)).mp
+    rw [eq]
+    exact simple y
+  · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩)
+    · exact gapNeighborhood one sym simple h ac
+    · exact (gapNeighborhood one sym simple h ac).symm
+
 end Inward23

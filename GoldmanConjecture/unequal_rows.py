@@ -357,13 +357,17 @@ def separation_pair(units):
         raise ValueError("expected nonempty positive integer denominators")
     best = values[0]
     pair = (best, best)
-    common = gcd(*values)
+    # Every remaining pair shares the suffix gcd. For a fixed u the
+    # stronger bound gcd(u, suffix[j]) divides gcd(u, values[k]) for k >= j.
+    suffix = values.copy()
+    for i in range(len(values)-2, -1, -1):
+        suffix[i] = gcd(values[i], suffix[i+1])
     for i, u in enumerate(values):
-        if u*u <= best*common:
+        if i+1 == len(values) or u*values[i+1] <= best*suffix[i]:
             break
         for j in range(i+1, len(values)):
             v = values[j]
-            if u*v <= best*common:
+            if u*v <= best*gcd(u, suffix[j]):
                 break
             candidate = lcm(u, v)
             if candidate > best:

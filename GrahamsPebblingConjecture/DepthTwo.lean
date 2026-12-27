@@ -828,5 +828,19 @@ theorem initialPrefix (hi lo xs ys : List Nat) :
   · rintro ⟨h,r⟩
     exact ⟨lo,rfl,(saturatedTargets lo xs).mpr h,r⟩
 
+/-- Equal checkpoint totals force the same allocation throughout the block. -/
+theorem constantBlock (hi lo xs ys zs : List Nat) (q : Nat) :
+    Schedule hi lo (xs ++ q :: (ys ++ q :: zs)) ↔
+      Schedule hi lo (xs ++ q :: zs) ∧ ∀ t ∈ ys, t = q := by
+  rw [scheduleCut, scheduleCut hi lo xs zs q]
+  constructor
+  · rintro ⟨mid,e,l,r⟩
+    rw [← e,initialPrefix] at r
+    exact ⟨⟨mid,e,l,r.2⟩,by rw [← e]; exact r.1⟩
+  · rintro ⟨⟨mid,e,l,r⟩,h⟩
+    refine ⟨mid,e,l,?_⟩
+    rw [← e,initialPrefix]
+    exact ⟨by rw [e]; exact h,r⟩
+
 end Branch
 end DepthTwo

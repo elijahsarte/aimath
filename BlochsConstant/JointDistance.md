@@ -2537,3 +2537,25 @@ bound becomes I² q^(2(32+j))/(1−q^16). The isolated coordinates
 are orthogonal to the suffix. With the same N=342 and prices,
 the resulting certificate is 470632002605354220/10^18, a gain
 of 84956 grid steps.
+
+### Eight signed terms and separate suffix denominators
+
+At N=342 retain offsets j+8l for 0 ≤ l < 8 in class j, 0 ≤ j < 8.
+Round the sum of eight squares upward once per class as above.
+The remaining integral coefficients start at M=N+64+j. Since
+3(M+8k)+1 ≥ 3M+1 for k ≥ 0, summing the geometric series of squares
+gives the class bound (R q^M/(3M+1))²/(1−q^16), where q=(R/s)³.
+Thus even the denominator used for the suffix varies with j.
+
+With unchanged prices and radius, equilateral.py returns
+470632002605378321/10^18, gaining 24101 grid steps. For joint_check
+with u=0, s=75046745/10^8, factor=66958409/10^8, order=60 and
+tail_terms=8, the following adjacent r numerators at scale 10^15
+give a passing and failing test respectively.
+
+| Lower numerator at scale 10^18 | Pass | Fail |
+| --- | --- | --- |
+| 470632002605354220 | 125967136744493 | 125967136744494 |
+| 470632002605378321 | 125967136744597 | 125967136744598 |
+
+Failure only describes this sufficient test at the fixed parameters.

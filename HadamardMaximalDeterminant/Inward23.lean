@@ -1974,6 +1974,6 @@ theorem imageRetraction {T U : Type} {E : T → T → Prop} {D : U → U → Pro
     intro missing
     have pair := imageMissingPair one sym loopless rev a f hom onto b c x y bc
       (fun eq => ne (congrArg g eq)) gap missing
-    rcases pair with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [g,Ne.symm bc] at ne
+    rcases pair with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [g] at ne
 
 end Inward23

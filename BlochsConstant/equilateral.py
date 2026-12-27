@@ -764,8 +764,8 @@ if __name__ == "__main__":
     shell_bound = dual(220, parseval_target=Q(47063192227671939, 10**17), data=shell_data,
                        parseval_radius=Q(98626491, 10**8), scales=(10**8, 10**10, 10**13))
     def shell_check(endpoint):
-        return joint_check(Q(0), Q(endpoint, 10**10), Q(75046858, 10**8),
+        return joint_check(Q(0), Q(endpoint, 10**12), Q(75046858, 10**8),
                            Q(66961488, 10**8), shell_bound, order=60)
 
-    assert shell_check(1259667895)
-    assert not shell_check(1259667896)
+    assert shell_check(125966789560)
+    assert not shell_check(125966789561)

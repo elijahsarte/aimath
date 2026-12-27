@@ -107,6 +107,8 @@ def radial_exact(xs, scale, p):
 def verify_endpoint(xs, scale, p, result):
     """Check the fixed candidate using positive suffix sums and ratio tests."""
     num, den, power, col, row = result
+    if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
+        return False
     if not (0 < num <= den and power > 0):
         return False
     active = num == den and col is None and row is None
@@ -241,4 +243,9 @@ if __name__ == "__main__":
                 row = sum((-1)**(r-j)*e[j]*h[n-k-j] for j in range(r+1))
                 assert lhs == hi**(n-k)*row
                 assert rhs == (10 << 20)**(n-k)*bound(p, k, n)
+    sample = [10, 9, 8]*7
+    num, den, power, k, n = radial_exact(sample, 10, 7)
+    assert verify_endpoint(sample, 10, 7, (num, den, power, k, n))
+    for bad in (num-1, num+1):
+        assert not verify_endpoint(sample, 10, 7, (bad, den, power, k, n))
     print(count, "unequal radius checks and 24 radial intervals passed")

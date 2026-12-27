@@ -3280,3 +3280,16 @@ no further tests.
 
 For seven copies of (1,.9,.8) at p=7 the exact endpoint is
 (14300000000/551367688311)^(1/7), attained at k=1,n=8.
+
+### Checking an endpoint without replaying the minimization
+
+verify_endpoint fixes the proposed algebraic multiplier and
+checks every column by positive suffix sums. To advance h_j
+on every suffix, scan backwards accumulating x_i h_j(x_i,...).
+The accumulator at i equals h_(j+1)(x_i,...) by classifying
+monomials by least index. The ratio test stops the scan for
+each column at the fixed multiplier. Require equality at the
+claimed limiting row unless the interval ends at one. A strictly
+smaller multiplier passes feasibility but cannot supply equality,
+while a larger one violates a row. Tests perturb the numerator
+by one in both directions for the seven-copy example.

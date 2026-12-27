@@ -248,3 +248,40 @@ def weighted_trace():
 
 if __name__ == "__main__":
     weighted_trace()
+
+
+def move_graphs():
+    from itertools import combinations, combinations_with_replacement, permutations
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    edges = list(combinations(range(4), 2))
+    deltas = (Q(210, 241), Q(116, 115), Q(296, 227))
+    survivors = {}
+    for ns in combinations_with_replacement(range(3), 4):
+        for mask in range(64):
+            links = [e for i, e in enumerate(edges) if mask >> i & 1]
+            if any(sum(i in e for e in links) > ns[i] for i in range(4)):
+                continue
+            for order in permutations(range(4)):
+                p = Q(RECORD**2)
+                remaining = list(ns)
+                for i in order:
+                    d = deltas[remaining[i]]
+                    p += 4*(p-((20-d)**2-4)*v)/(18-d)
+                    for a, b in links:
+                        if i == a:
+                            remaining[b] -= 1
+                        if i == b:
+                            remaining[a] -= 1
+                if p > u:
+                    break
+            else:
+                survivors[ns] = survivors.get(ns, 0)+1
+                if 2 in ns:
+                    assert sum(ns)-len(links) <= 3
+                    if 0 not in ns:
+                        assert sorted(sum(i in e for e in links) for i in range(4)) == list(ns) or ns == (1, 1, 1, 2)
+    print(survivors)
+
+
+if __name__ == "__main__":
+    move_graphs()

@@ -3222,3 +3222,15 @@ on [1,H] applies because success persists. Reuse the last column's
 answer as the next upper endpoint. This takes O(p log(1+H)) ratio
 comparisons. The harness checks the preceding ratio fails whenever
 the reported cutoff exceeds one, using the factorial formula for D.
+
+### Exact truncation for the rolling recursion
+
+After the first row, discard columns with stopping index one.
+For the remaining columns, let A_r denote the stopping index.
+Work backwards with E_r=max(A_r,E_(r+1)+1), starting with
+E_last=A_last. Then E_0=max_r(A_r+r) suffices for the complete
+symmetric array. Indeed each update reads only h_a and the
+previous entry at a+1. This is the least upper index required by
+this recursion because tracing any terminal entry back r steps
+reaches h_(A_r+r). The separately computed elementary array
+through p remains sufficient even if E_0<p.

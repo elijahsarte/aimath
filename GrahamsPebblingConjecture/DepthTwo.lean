@@ -146,4 +146,24 @@ theorem oneDeliveryBudget (xs : List (Nat × Nat)) (n mass : Nat)
   have := chargeBound xs
   omega
 
+theorem Fits.trans {xs ys zs : List Nat} (a : Fits xs ys) (b : Fits ys zs) :
+    Fits xs zs := by
+  induction a generalizing zs with
+  | nil => cases b; exact .nil
+  | cons h _ ih =>
+    cases b with
+    | cons k rest => exact .cons (Nat.le_trans h k) (ih rest)
+
+/-- One common list of available pair counts realizes the required
+allocation. The strict case keeps the same reserved branch index. -/
+theorem realizedBudget (xs : List (Nat × Nat)) (pairs : List Nat)
+    (n mass a : Nat) (capacity : Fits (xs.map excess) pairs)
+    (support : a ≤ mass) (small : a ≤ n)
+    (heavy : n + (xs.map Prod.snd).sum < a + (xs.map Prod.fst).sum) :
+    ∃ ys : List Nat, Fits ys pairs ∧ ys.sum = n-mass ∧
+      ∃ i : Nat, ∃ x ∈ xs, xs[i]? = some x ∧ ys[i]?.getD 0 ≤ n ∧
+        x.2 + ys[i]?.getD 0 < x.1 := by
+  obtain ⟨ys, fit, total, witness⟩ := reservedAllocation xs n mass a support small heavy
+  exact ⟨ys, fit.trans capacity, total, witness⟩
+
 end DepthTwo

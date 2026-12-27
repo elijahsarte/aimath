@@ -484,9 +484,12 @@ def grid_witness(endpoint, unit):
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
                 # When h divides the degree, the rounded radical
-                # reduces an exact upper-edge test to degree/h.
+                # reduces both grid edge tests to degree/h.
                 if degree % h == 0:
                     exponent = degree//h
+                    # The inverse radical certifies the next lower grid point.
+                    if exponent <= 8 and (lower+1)**exponent * ceil_root <= unit**exponent * precision:
+                        lower += 1
                     if exponent <= 8 and (upper*unit)**exponent > direct*precision**(exponent-1):
                         upper -= 1
                 if upper-lower <= 1:

@@ -1343,4 +1343,24 @@ theorem cutSeparation (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat)
   rw [test]
   omega
 
+/-- With separated blocks the attainable cut values are exactly the
+intersection of the individual windows, even before joint feasibility
+has been established. -/
+theorem cutValues (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    realizable u v m ((i,t)::(ps ++ qs)) ↔
+      max (w ps).1 (w qs).1 ≤ t ∧ t ≤ min (w ps).2 (w qs).2 := by
+  dsimp only
+  have dom := fun p h => Nat.le_trans (left p h) hi
+  rw [spliceCut u v m i t ps qs left right,
+    floorWindowExact u v m i t ps inc rise sorted dom hi hp,
+    floorWindowExact u v m i t qs inc rise sorted inside hi hq]
+  omega
+
 end ExteriorHall

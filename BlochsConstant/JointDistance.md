@@ -2183,7 +2183,7 @@ After squaring, a negative coefficient of cos(nt) can therefore gain
 at most n^2 times its absolute value times (1-cos(t)) relative to
 angle zero. If the cos(t) coefficient covers their sum, evaluate at
 zero exactly. Otherwise retain the absolute band bound. This check
-extends the fine certificate to [0,.1259427] at s=.75046 and F=.6698 through degree 36.
+extends the fine certificate to [0,.125942713] at s=.75046 and F=.6697 through degree 36.
 For j=37,38,39 separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

@@ -942,4 +942,26 @@ theorem binaryLeafEdge {T : Type} {E : T → T → Prop}
   intro x ax
   exact (binaryPath one sym simple free (sym _ _ ax) ab byy).resolve_right (Ne.symm ne)
 
+/-- In a triangle-free component every edge meets a single center. -/
+theorem binaryCenter {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b : T} (ab : E a b) :
+    ∃ c, (c = a ∨ c = b) ∧ ∀ x y, Reach E a x → E x y → x = c ∨ y = c := by
+  have star : ∀ u v, E u v → (∀ z, E u z → z = v) →
+      ∀ x y, Reach E u x → E x y → x = v ∨ y = v := by
+    intro u v uv leaf x y rx xy
+    rcases (reachTwo one sym u x).mp rx with e | ux | ⟨z,uz,zx⟩
+    · subst x; exact .inr (leaf y xy)
+    · exact .inl (leaf x ux)
+    · have zv := leaf z uz
+      subst z
+      rcases binaryPath one sym simple free uv zx xy with e | e
+      · subst x; exact .inr (leaf y xy)
+      · exact .inr e.symm
+  rcases binaryLeafEdge one sym simple free ab with l | r
+  · exact ⟨b,.inr rfl,star a b ab l⟩
+  · exact ⟨a,.inl rfl,fun x y rx => star b a (sym _ _ ab) r x y
+      (reachChain (.step .start (sym _ _ ab)) rx)⟩
+
 end Inward23

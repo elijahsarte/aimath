@@ -1073,5 +1073,22 @@ theorem routeExact (hi lo xs ys ks : List Nat)
     · rintro ⟨zs,z,e,d,r⟩
       exact ⟨zs,z,e,d,(ih zs z (e.symm.trans len)).mpr r⟩
 
+/-- A route split at any stage can use a feasible intermediate schedule
+of the original length, even when one stage list is empty. -/
+theorem routeSplit (hi lo xs ys ks ls : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) (len : xs.length = ys.length) :
+    budgetRoute hi lo ys (ks ++ ls) xs ↔
+      ∃ zs, Schedule hi lo zs ∧ xs.length = zs.length ∧
+        budgetRoute hi lo zs ks xs ∧ budgetRoute hi lo ys ls zs := by
+  rw [routeExact hi lo xs ys _ x y len,List.sum_append,
+    ← scheduleBudgets hi lo xs ys ks.sum ls.sum x y len]
+  constructor
+  · rintro ⟨zs,z,e,a,b⟩
+    exact ⟨zs,z,e,(routeExact _ _ _ _ _ x z e).mpr a,
+      (routeExact _ _ _ _ _ z y (e.symm.trans len)).mpr b⟩
+  · rintro ⟨zs,z,e,a,b⟩
+    exact ⟨zs,z,e,(routeExact _ _ _ _ _ x z e).mp a,
+      (routeExact _ _ _ _ _ z y (e.symm.trans len)).mp b⟩
+
 end Branch
 end DepthTwo

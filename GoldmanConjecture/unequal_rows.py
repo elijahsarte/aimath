@@ -446,15 +446,19 @@ def grid_witness(endpoint, unit):
         assert b*lo**degree <= rhs < lhs
         return lo, lo+1, (k, n, lhs, rhs)
 
-    # Bernoulli gives (1-1/unit)^degree >= 1-degree/unit.
-    # Discard impossible last cells cheaply, then test the exact edge.
-    if 0 < a < b and (b-a)*unit <= 2*b*degree:
-        # Test the last two cells, sharing their common edge.
-        edge = b*(unit-1)**degree
-        if edge <= rhs:
-            return unit-1, unit, (k, n, b*power, rhs)
-        if unit >= 2 and b*(unit-2)**degree <= rhs:
-            return unit-2, unit-1, (k, n, edge, rhs)
+    # Bernoulli bounds the scaled root above by unit*(1-(b-a)/(b*d)).
+    # Apply Bernoulli to the reciprocal for the lower bound
+    # unit*a*d/(b-a+a*d). Test two cells when the floors differ by one.
+    if 0 < a < b:
+        upper = unit - ((b-a)*unit+b*degree-1)//(b*degree)
+        lower = unit*a*degree//(b-a+a*degree)
+        if upper == lower:
+            return bracket(lower)
+        if upper == lower+1:
+            edge = b*upper**degree
+            if edge <= rhs:
+                return upper, upper+1, (k, n, b*(upper+1)**degree, rhs)
+            return lower, upper, (k, n, edge, rhs)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

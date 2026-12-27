@@ -2118,23 +2118,34 @@ Consequently d>=3t-5 suffices for extension regardless of the
 outside graph. This gives a linear sufficient degree threshold
 in t even when the exterior has quadratically many edges.
 
-### Ordered exterior coloring for d >= 2t+1
+### Ordered exterior coloring for d >= 2t
 
 Sort the t outside vertices by nonincreasing cut degree c_i,
 starting at index 1. First color all exterior edges incident to
-vertex 1 by the preceding list Hall argument applied to just this
-star. Then color remaining edges ij with 2<=i<j lexicographically.
-At most i+j-3 previous exterior edges meet ij, so it suffices that
+vertex 1 by the list Hall argument applied to just this star.
+Then color remaining edges ij with 2<=i<j lexicographically.
+At most j-2 earlier exterior edges meet i and i-1 meet j.
+Thus it suffices that c_i+c_j <= d-i-j+2.
 
-    c_i+c_j <= d-i-j+2.
-
-Here is a proof using only the cut budget. Write x=c_i, y=c_j.
-Then x>=y and ix+(j-i)y<=d. If 2i<=j, then x+y<=d/i.
-
-At d=2j, the inequality d/i <= d-i-j+2 follows from
-(i-2)(j-i)>=0. It persists for larger d. If 2i>j, then
-j(x+y)<=2d by x>=y. At d=2j this gives x+y<=4, whereas
-d-i-j+2 can be as small as 3. To cover this last case use
-d>=2t+1 instead. At d=2j+1 the integer bound is 4 for j>=3
+Write x=c_i, y=c_j. Then x>=y and ix+(j-i)y<=d. If 2i<=j,
+then x+y<=d/i. At d=2j the inequality d/i <= d-i-j+2 follows
+from (i-2)(j-i)>=0, and it persists for larger d. If 2i>j,
+then j(x+y)<=2d. At d=2j+1 the integer bound is 4 for j>=3
 and d-i-j+2>=4. Increasing d by one increases the integer
-upper bound by at most one. This proves extension for d>=2t+1.
+upper bound by at most one.
+
+It remains to handle d=2j=2t and i=t-1, with x+y=4. Equality
+in the cut budget forces every cut degree to equal two. For
+t<=5 use the original Hall argument since binom(t,2)<=2t.
+Otherwise we may complete the exterior to K_t since we only
+need a coloring avoiding two distinct forbidden colors at each
+vertex, with disjoint forbidden pairs. Before greedy coloring
+assign edges (1,t-1) and (2,t) the same color avoiding all four
+endpoints, possible since 2t>8. Greedily color all other edges
+except (t-1,t) in any order. Each has at most 2t-4 adjacent
+exterior edges, so to guarantee a spare color choose the order
+so that every such edge has an uncolored neighbor. For example
+use decreasing distance from the last edge in the line graph
+after removing the two precolored edges. This graph is connected.
+The last edge itself sees a repeated color, so also has a choice.
+Restrict the resulting coloring to the actual exterior.

@@ -1415,4 +1415,23 @@ theorem cutEnumeration (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × N
   · rintro ⟨k,hk,e⟩
     omega
 
+/-- Exact count with a duplicate-free witness list. -/
+theorem cutCount (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    let l := max (w ps).1 (w qs).1
+    let r := min (w ps).2 (w qs).2
+    ∃ ts : List Nat, ts.Nodup ∧ ts.length = r+1-l ∧
+      ∀ t, t ∈ ts ↔ realizable u v m ((i,t)::(ps ++ qs)) := by
+  intro w l r
+  refine ⟨(List.range (r+1-l)).map (fun k => l+k),?_,by simp,?_⟩
+  · exact List.Nodup.map (fun _ _ e => Nat.add_left_cancel e) List.nodup_range
+  · intro t
+    exact (cutEnumeration u v m i t ps qs left right inc rise sorted inside hi hp hq).symm
+
 end ExteriorHall

@@ -50,8 +50,11 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         q = (r/s)**3
         tail += weight*q**terms/(1-q)
     if parseval_target is not None:
-        margin = base-tail/(1-s*s)-parseval_target
+        margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
+        # Disjoint index sets add in squared norm. The omitted
+        # residual has l2 norm at most its geometric l1 bound.
+        squared += tail**2
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))
@@ -488,6 +491,6 @@ if __name__ == "__main__":
         (94767597, -99724301, 7420488, -89377648, -44851263, 34489527),
         (94759732, -60621967, 79529723, 73881254, 67391098, 13356346),
     )
-    lower = dual(210, parseval_target=Q(470626345857, 10**12), data=fine,
+    lower = dual(140, parseval_target=Q(470626345858, 10**12), data=fine,
                  parseval_radius=Q(9795885, 10000000), scales=(10**8, 10**8, 10**13))
     assert joint_check(Q(0), Q(125942719, 10**9), Q(75047, 100000), Q(6696, 10000), lower, order=40)

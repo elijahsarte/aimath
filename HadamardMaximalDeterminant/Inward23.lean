@@ -1006,4 +1006,26 @@ theorem binarySize {T : Type} {E : T → T → Prop}
     exact .inr (.inl (Classical.byContradiction (fun ne => pair ⟨x,b,adj x rx e,ab,ne⟩)))
   exact ⟨a,a,fun x rx => .inl (Classical.byContradiction (fun ne => edge ⟨x,adj x rx ne⟩))⟩
 
+/-- A component containing two incident edges is exactly the path
+on their three endpoints in the triangle-free case. -/
+theorem binaryFork {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b c : T} (ba : E b a) (bc : E b c) (ne : a ≠ c) (x : T) :
+    Reach E b x ↔ x = a ∨ x = b ∨ x = c := by
+  rw [reachTwo one sym]
+  constructor
+  · rintro (eq | edge | ⟨z,bz,zx⟩)
+    · exact .inr (.inl eq.symm)
+    · exact ((binaryDegree one sym simple free ba bc ne x).mp edge).elim
+        Or.inl (fun e => .inr (.inr e))
+    · rcases (binaryDegree one sym simple free ba bc ne z).mp bz with rfl | rfl
+      · exact .inr (.inl ((binaryPath one sym simple free (sym _ _ bc) ba zx).resolve_left
+          (Ne.symm ne)).symm)
+      · exact .inr (.inl ((binaryPath one sym simple free (sym _ _ ba) bc zx).resolve_left ne).symm)
+  · rintro (rfl | rfl | rfl)
+    · exact .inr (.inl ba)
+    · exact .inl rfl
+    · exact .inr (.inl bc)
+
 end Inward23

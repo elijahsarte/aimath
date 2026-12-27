@@ -1137,5 +1137,31 @@ theorem forcedCoordinate (xs ys zs : List Nat) (k l i : Nat)
           exact ih xs ys zs (by omega) (by omega) (by simpa using ix)
             (by simpa using iy) (by simpa using iz) gap
 
+theorem walkSymm (xs ys : List Nat) : walkDistance xs ys = walkDistance ys xs := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> rfl
+  | cons x xs ih =>
+    cases ys with
+    | nil => rfl
+    | cons y ys =>
+      simp only [walkDistance,ih ys]
+      omega
+
+/-- A coordinate spanning the whole budget in either direction
+determines the intermediate value uniquely. -/
+theorem tightAgreement (xs ys zs ws : List Nat) (k l i : Nat)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ys ≤ l)
+    (c : walkDistance xs ws ≤ k) (d : walkDistance ws ys ≤ l)
+    (ix : i < xs.length) (iy : i < ys.length)
+    (iz : i < zs.length) (iw : i < ws.length)
+    (gap : xs[i] + k + l = ys[i] ∨ ys[i] + l + k = xs[i]) :
+    zs[i] = ws[i] := by
+  rcases gap with h | h
+  · exact (forcedCoordinate xs ys zs k l i a b ix iy iz h).trans
+      (forcedCoordinate xs ys ws k l i c d ix iy iw h).symm
+  · rw [walkSymm] at a b c d
+    exact (forcedCoordinate ys xs zs l k i b a iy ix iz h).trans
+      (forcedCoordinate ys xs ws l k i d c iy ix iw h).symm
+
 end Branch
 end DepthTwo

@@ -459,8 +459,11 @@ def grid_witness(endpoint, unit):
         # AM-GM gives sqrt(b/a) <= (a+b)/(4a) + b/(a+b).
         # Bernoulli with exponent d/2 >= 1 gives
         # sqrt(b/a) >= 1 + (d/2)*(1/x - 1).
-        scale = 2*a*total
-        lower = unit*scale//(scale + gap*(3*a+b))
+        # One further arithmetic-harmonic mean step improves the
+        # upper estimate on sqrt(b/a) from p/q to (a*p²+b*q²)/(2apq).
+        p, q = (a+b)**2 + 4*a*b, 4*a*(a+b)
+        scale = degree*a*p*q
+        lower = unit*scale//(scale + a*(p-q)**2 + gap*q*q)
         if upper == lower:
             return bracket(lower)
         # Even for wider bounds, retain the terminal-cell shortcut.

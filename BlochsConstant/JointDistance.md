@@ -2173,8 +2173,12 @@ samples up to .94 gives the twelve rows outer. At Parseval radius
 and F=.67 covers [0,.125934] with angular terms through degree 30.
 
 The fine rows use units of 10^-8 for sample radii and contractions
-and 10^-13 for prices. At Parseval radius .9795885 the 210-term
-certificate exceeds .470626345857. The degree-30 joint check at s=.75
+and 10^-13 for prices. At Parseval radius .9795885 the 140-term
+certificate exceeds .470626345858. For the scaled residual sequence
+let S be the retained sum of squares and T the geometric upper bound
+on the omitted absolute sum. The omitted sum of squares is at most
+T². Applying Cauchy–Schwarz once to all nonconstant indices bounds
+the squared error by ((1−s²)⁻²−1)(S+T²). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
 
 At either radial endpoint let t be three times the angle. The triangle

@@ -451,10 +451,24 @@ def _legendre_tilts(n):
     sixth = sum(c*c*Q(2*n+1, 2*j+1) for j, c in cube.items())
     variance = sixth/mean - (fourth/mean)**2
     complement = (fourth-sixth)/(1-mean) - ((mean-fourth)/(1-mean))**2
+    # The fourth multiplication supplies the third moment of each tilt.
+    quartic = {}
+    for k, c in cube.items():
+        for j, weight in ((k+1, k+1), (k-1, k)):
+            quartic[j] = quartic.get(j, 0) + c*Q(weight, 2*k+1)
+    eighth = sum(c*c*Q(2*n+1, 2*j+1) for j, c in quartic.items())
+
+    def residual_mean(m, second, third):
+        return (third - 2*m*second + m**3)/(second-m*m)
+
+    low_center = residual_mean(fourth/mean, sixth/mean, eighth/mean)
+    high_center = residual_mean((mean-fourth)/(1-mean), (fourth-sixth)/(1-mean),
+                                (sixth-eighth)/(1-mean))
     return (factorial(n), *mean.as_integer_ratio(),
             *(fourth/mean).as_integer_ratio(),
             *((mean-fourth)/(1-mean)).as_integer_ratio(),
-            *variance.as_integer_ratio(), *complement.as_integer_ratio())
+            *variance.as_integer_ratio(), *complement.as_integer_ratio(),
+            *low_center.as_integer_ratio(), *high_center.as_integer_ratio())
 
 
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
@@ -769,7 +783,8 @@ def grid_witness(endpoint, unit):
             # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
             # gives the upper bound. Retry only for unresolved cells.
             if degree_index in _TILTS:
-                fact, mn, md, ln, ld, hn, hd, vn, vd, cn, cd = _TILTS[degree_index]
+                (fact, mn, md, ln, ld, hn, hd, vn, vd, cn, cd,
+                 rn, rd, sn, sd) = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
@@ -780,11 +795,10 @@ def grid_witness(endpoint, unit):
                 # with opposite sign in (1-y) E[H] = 1-y E[(1-q)H].
                 multiplier = cd*total**2*high
                 extra = mass*total*(md-mn)*cn*hd**2*gap2**3
-                # For tilted mean M and variance V, Jensen with weights
-                # (q-M)² improves the remainder by H(V/M), since
-                # E[q(q-M)²] M >= E[q(q-M)]² = V².
-                base = cd*hn*total**2
-                multiplier *= base - cn*hd*gap2
+                # Apply Jensen to H under the squared-deviation weights
+                # (q-M)² using their exact normalized mean sn/sd.
+                base = sd*total**2
+                multiplier *= base - sn*gap2
                 extra *= base
                 rem_num = rem_num*multiplier - extra
                 rem_den *= multiplier
@@ -815,11 +829,10 @@ def grid_witness(endpoint, unit):
                 # by y E[q] to recover the untilted correction.
                 extra = mass*mn*vn*ld**2*gap2**3
                 multiplier = vd*total**2*low
-                # For tilted mean M and variance V, Jensen with weights
-                # (q-M)² improves the remainder by H(V/M), since
-                # E[q(q-M)²] M >= E[q(q-M)]² = V².
-                base = vd*ln*total**2
-                multiplier *= base - vn*ld*gap2
+                # Apply Jensen to H under the squared-deviation weights
+                # (q-M)² using their exact normalized mean rn/rd.
+                base = rd*total**2
+                multiplier *= base - rn*gap2
                 extra *= base
                 low_num = low_num*multiplier + extra
                 low_den *= multiplier

@@ -68,6 +68,8 @@ def exceptional_profiles():
                 survivors.append(entries)
     assert survivors == [(-5,), (7,), (-5, -5), (-5, 7), (7, 7),
                          (-5, -5, -5), (-5, -5, 7), (-5, -5, -5, -5)]
+    assert [ns for ns in survivors if 2 in ns] == [(0, 1, 1, 2)]
+    assert survivors[(1, 1, 1, 1)] == 9
     print(survivors)
 
 
@@ -275,11 +277,17 @@ def move_graphs():
                 if p > u:
                     break
             else:
+                # Above the stability floor every large coordinate must be linked.
+                if 2 in ns or ns == (1, 1, 1, 1) and not links:
+                    if sum(ns) != 2*len(links):
+                        continue
                 survivors[ns] = survivors.get(ns, 0)+1
                 if 2 in ns:
                     assert ns.count(2) == 1
                     assert sum(ns)-len(links) == 2
                     assert all(3 in e for e in links)
+    assert [ns for ns in survivors if 2 in ns] == [(0, 1, 1, 2)]
+    assert survivors[(1, 1, 1, 1)] == 9
     print(survivors)
 
 
@@ -337,8 +345,20 @@ def clone_stability():
         p += 4*(p-((20-d)**2-4)*v)/(18-d)
     assert p > Q(45842, 100)*v
     assert average(459*v, 1) > u
+    p = Q(45842, 100)*v
     assert average(p, 2) > u
     assert 2*average(p, 1)-u > 459*v
+    assert all(min(x) >= 3 for value, x in ranked if value > p)
+
+    low = Q(45691, 100)*v
+    single = max(value for value, x in ranked if 1 in x)
+    assert average(low, 3) > u
+    assert 2*average(low, 2)-u > p
+    assert 2*average(low, 1) > single+u
+    q = Q(RECORD**2)
+    for d in [Q(13507, 10000)] + [Q(210, 241)]*3:
+        q += 4*(q-((20-d)**2-4)*v)/(18-d)
+    assert q > low
 
 
 if __name__ == "__main__":

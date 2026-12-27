@@ -3341,4 +3341,47 @@ theorem extensionCoverProduct {U I : Type} {D : U → U → Prop}
     unfold lift
     rw [dite_eq_right miss] <;> rfl
 
+/-- Any Boolean selection between two extensions is again an extension.
+    Distinct selections are detectable wherever the maps disagree. -/
+theorem coverExtensionCube {U I : Type} {D : U → U → Prop}
+    (x y : I → U)
+    (cover : ∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i))
+    (h g : U → U)
+    (he : ∀ u v, D u v → D (h u) (h v)) (hf : ∀ i, h (x i) = y i)
+    (ge : ∀ u v, D u v → D (g u) (g v)) (gf : ∀ i, g (x i) = y i) :
+    let pick := fun (b : U → Bool) u => if b u then h u else g u
+    (∀ b, (∀ u v, D u v → D (pick b u) (pick b v)) ∧ ∀ i, pick b (x i) = y i) ∧
+    (∀ b c, pick b = pick c ↔ ∀ u, h u ≠ g u → b u = c u) := by
+  intro pick
+  have fit (b : U → Bool) (i : I) : pick b (x i) = y i := by simp [pick,hf,gf]
+  constructor
+  · intro b
+    refine ⟨?_,fit b⟩
+    intro u v edge
+    have p := he _ _ edge
+    have q := ge _ _ edge
+    rcases cover u v edge with ⟨i,rfl⟩ | ⟨i,rfl⟩
+    · rw [fit]
+      rw [hf] at p
+      rw [gf] at q
+      unfold pick
+      split <;> assumption
+    · rw [fit]
+      rw [hf] at p
+      rw [gf] at q
+      unfold pick
+      split <;> assumption
+  · intro b c
+    constructor
+    · intro eq u ne
+      have e := congrFun eq u
+      cases hb : b u <;> cases hc : c u <;> simp [pick,hb,hc] at e ⊢
+      · exact ne e.symm
+      · exact ne e
+    · intro same
+      funext u
+      by_cases eq : h u = g u
+      · simp [pick,eq]
+      · simp [pick,same u eq]
+
 end Inward23

@@ -369,8 +369,13 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         for (p, k), c in poly.items():
             if p >= 2:
                 curvature[p] += abs(c) if k else -c
-        deficit = max(0, sum(c*p*(p-1)*(outside if c > 0 else inside)[p-2]
-                             for p, c in curvature.items()))
+        # Horner interval evaluation keeps cancellation across degrees.
+        # A negative suffix upper bound is multiplied by the smaller
+        # radius because both endpoints are nonnegative.
+        deficit = 0
+        for p in range(max(curvature, default=1), 1, -1):
+            deficit = (radius if deficit > 0 else inner)*deficit + curvature[p]*p*(p-1)
+        deficit = max(0, deficit)
         low, high = sorted((endpoint(inside), endpoint(outside)))
         # At normalized distance t from the higher endpoint the bound is
         # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].

@@ -276,7 +276,28 @@ def grouped_witness(groups, scale, p, bits):
     """Dyadic endpoints and the limiting row, without expanding multiplicities."""
     if bits < 0:
         raise ValueError("negative precision")
-    a, b, degree, k, n = grouped_endpoint(groups, scale, p)
+    return _endpoint_witness(grouped_endpoint(groups, scale, p), bits)
+
+
+def grouped_refinements(groups, scale, p, precisions):
+    """One exact endpoint and one root extraction for all requested precisions."""
+    precisions = list(precisions)
+    if any(i < 0 for i in precisions):
+        raise ValueError("negative precision")
+    endpoint = grouped_endpoint(groups, scale, p)
+    top = max(precisions, default=0)
+    lo, _, witness = _endpoint_witness(endpoint, top)
+    row = None if witness is None else witness[:2]
+    brackets = []
+    for bits in precisions:
+        # floor(floor(x)/2^j) = floor(x/2^j), including exact dyadic roots.
+        left = lo >> (top-bits)
+        brackets.append((bits, (left, left+int(row is not None), row)))
+    return endpoint, brackets
+
+
+def _endpoint_witness(endpoint, bits):
+    a, b, degree, k, n = endpoint
     unit = 1 << bits
     if k is None:
         return unit, unit, None
@@ -657,3 +678,8 @@ if __name__ == "__main__":
             assert verify_refinement(groups, 3, p, endpoint, brackets)
             bits, (lo, hi, row) = brackets[-1]
             assert not verify_refinement(groups, 3, p, endpoint, [(bits, (lo+1, hi+1, row))])
+
+            levels = [512, 1, 64, 0, 64]
+            exact, batch = grouped_refinements(groups, 3, p, levels)
+            assert exact == endpoint and verify_refinement(groups, 3, p, exact, batch)
+            assert batch == [(i, grouped_interval(groups, 3, p, i)) for i in levels]

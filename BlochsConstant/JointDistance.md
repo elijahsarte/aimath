@@ -2165,4 +2165,4 @@ With F=.67 and s=.75 the joint check covers [0,.12576].
 Varying the Parseval radius jointly with the twelve rows gives
 variable_circle. At .97729 the maximum tail ratio is (.92/.97729)^3,
 so 104 terms suffice for the .470613 projection certificate. The
-joint test at s=.75 and F=.67 covers [0,.12587].
+joint test at s=.75 and F=.67 covers [0,.125876].

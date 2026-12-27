@@ -425,4 +425,4 @@ if __name__ == "__main__":
     )
     lower = dual(104, parseval_target=Q(470613, 10**6), data=variable_circle,
                  parseval_radius=Q(97729, 100000), scales=(10**7, 10**7, 10**12))
-    assert joint_check(Q(0), Q(12587, 100000), Q(3, 4), Q(67, 100), lower)
+    assert joint_check(Q(0), Q(125876, 10**6), Q(3, 4), Q(67, 100), lower)

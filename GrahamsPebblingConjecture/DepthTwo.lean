@@ -3213,5 +3213,36 @@ theorem LossAssignment.shortfallExact {cap quota : Nat}
   simp [z] at eq
   exact congrArg _ eq
 
+theorem layerCharge_append (ds : List Nat) (base : Nat) (a b : List Nat) :
+    layerCharge ds base (a ++ b) =
+      layerCharge ds base a + layerCharge ds (base+a.sum) b := by
+  induction a generalizing base with
+  | nil => simp [layerCharge]
+  | cons d rest ih =>
+    simp only [List.cons_append,List.sum_cons,layerCharge,ih,Nat.add_assoc]
+
+/-- Splitting a layer recovers exactly the contribution of the intermediate band. -/
+theorem layerCharge_refine (ds : List Nat) (base d e : Nat) (a b : List Nat) :
+    layerCharge ds base (a ++ d :: e :: b) =
+      layerCharge ds base (a ++ (d+e) :: b) +
+        d * (ds.filter (fun n => decide (base+a.sum+d ≤ n ∧ n < base+a.sum+d+e))).length := by
+  have band (xs : List Nat) (k : Nat) :
+      (xs.filter (fun n => decide (k ≤ n))).length =
+        (xs.filter (fun n => decide (k+e ≤ n))).length +
+        (xs.filter (fun n => decide (k ≤ n ∧ n < k+e))).length := by
+    induction xs with
+    | nil => simp
+    | cons n ns ih =>
+      by_cases hi : k+e ≤ n
+      · have lo : k ≤ n := by omega
+        simp [hi,lo,Nat.not_lt.mpr hi,ih]
+        omega
+      · have lt : n < k+e := by omega
+        by_cases lo : k ≤ n <;> simp [hi,lo,lt,ih] <;> omega
+  rw [layerCharge_append,layerCharge_append]
+  simp only [layerCharge,← Nat.add_assoc]
+  rw [band ds (base+a.sum+d), Nat.mul_add,Nat.add_mul]
+  omega
+
 end Branch
 end DepthTwo

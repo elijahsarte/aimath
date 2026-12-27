@@ -349,7 +349,18 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 # peaks at zero, independently of the residual angles.
                 residual[3] = budget
                 bound = min(bound, separate, bound - pair_saving(residual))
-                return bound
+                # Each positive harmonic k can pay for negative multiples
+                # mk at cost m² by the same cosine inequality. Allocate
+                # cheapest ratios first, then match the unused amplitudes.
+                remainder = dict(bands)
+                trial = bands[0]+sum(abs(c) for k,c in bands.items() if k)
+                for m, k in sorted((j//k, k) for k, a in bands.items() if k and a > 0
+                                   for j, b in bands.items() if j and b < 0 and j % k == 0):
+                    paid = min(-remainder[m*k], Q(remainder[k], m*m))
+                    remainder[k] -= m*m*paid
+                    remainder[m*k] += paid
+                    trial -= 2*paid
+                return min(bound, trial - pair_saving(remainder))
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*outside[p-2]
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))

@@ -2106,4 +2106,32 @@ theorem imageColorFactorization {T U C : Type} {E : T → T → Prop} {D : U →
   · rintro ⟨h,hg,_⟩
     rw [← hg b, ← hg c, (fibers b c).mpr (Or.inr (Or.inl ⟨rfl,rfl⟩))]
 
+theorem imageColorRelabeling {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ color : U → C,
+      (∀ t : C, ∃ x, x ≠ b ∧ color x = t) →
+      (∀ x y, D x y → color x ≠ color y) →
+      ∀ (V : Type) (g : U → V), (∀ t, ∃ x, x ≠ b ∧ g x = t) →
+        (∀ x y, D x y → g x ≠ g y) →
+        ∃ h : C → V, (∀ x, h (color x) = g x) ∧
+          (∀ x y, h x = h y → x = y) ∧ (∀ t, ∃ x, h x = t) := by
+  intro b c bc gap color full proper V g allG good
+  have left := imageColorFibers one sym loopless rev a f hom onto b c bc gap color full proper
+  have right := imageColorFibers one sym loopless rev a f hom onto b c bc gap g allG good
+  obtain ⟨h,eq,_⟩ := (imageColorFactorization one sym loopless rev a f hom onto b c bc gap
+    color full proper V g).mp ((right b c).mpr (Or.inr (Or.inl ⟨rfl,rfl⟩)))
+  refine ⟨h,eq,?_,?_⟩
+  · intro x y
+    obtain ⟨u,_,rfl⟩ := full x
+    obtain ⟨v,_,rfl⟩ := full y
+    rw [eq,eq]
+    exact fun e => (left u v).mpr ((right u v).mp e)
+  · intro t
+    obtain ⟨x,_,rfl⟩ := allG t
+    exact ⟨color x,eq x⟩
+
 end Inward23

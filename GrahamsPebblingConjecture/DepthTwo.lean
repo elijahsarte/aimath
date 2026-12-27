@@ -3322,5 +3322,52 @@ theorem layerCharge_prefix (ds steps : List Nat) :
   simp only [layerFloor_exact] at sharp
   simpa using sharp
 
+theorem layerCharge_dominates (coarse fine : List Nat) :
+    (∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine) ↔
+    (∀ a b : List Nat, coarse = a ++ b →
+      ∃ c d : List Nat, fine = c ++ d ∧ c.sum = a.sum) := by
+  constructor
+  · intro dom a b eq
+    have hit : layerCharge [a.sum] 0 coarse = [a.sum].sum :=
+      (layerCharge_prefix _ _).mpr (by simp only [List.mem_singleton]; rintro n rfl; exact ⟨a,b,eq,rfl⟩)
+    have bound := layerCharge_bound [a.sum] 0 fine
+    simp at bound
+    have h := dom [a.sum]
+    have full : layerCharge [a.sum] 0 fine = [a.sum].sum := by rw [hit] at h; simp at h ⊢; omega
+    exact (layerCharge_prefix _ _).mp full a.sum (by simp)
+  · intro inc ds
+    have reached (n base : Nat) (steps : List Nat) :
+        ∃ a b : List Nat, steps = a ++ b ∧ a.sum = layerFloor n base steps := by
+      induction steps generalizing base with
+      | nil => exact ⟨[],[],rfl,rfl⟩
+      | cons d rest ih =>
+        have bound := layerFloor_bound n (base+d) rest
+        rw [layerFloor]
+        split
+        · obtain ⟨a,b,e,h⟩ := ih (base+d)
+          exact ⟨d::a,b,by simp [e],by simp [h]⟩
+        · exact ⟨[],d::rest,rfl,by simp; omega⟩
+    have mono (n base : Nat) (steps : List Nat) (le : base+steps.sum ≤ n) (tail : List Nat) :
+        steps.sum ≤ layerFloor n base (steps ++ tail) := by
+      induction steps generalizing base with
+      | nil => simp
+      | cons d rest ih =>
+        rw [List.sum_cons] at le
+        have h := ih (base+d) (by omega)
+        have hd : base+d ≤ n := by omega
+        simp [layerFloor,hd,h]
+    induction ds with
+    | nil =>
+      have h := layerCharge_bound [] 0 coarse
+      simp at h
+      simp [h]
+    | cons n ns ih =>
+      obtain ⟨a,b,e,h⟩ := reached n 0 coarse
+      obtain ⟨c,d,rfl,k⟩ := inc a b e
+      have bound := layerFloor_bound n 0 coarse
+      have lower := mono n 0 c (by omega) d
+      rw [layerCharge_cons,layerCharge_cons]
+      omega
+
 end Branch
 end DepthTwo

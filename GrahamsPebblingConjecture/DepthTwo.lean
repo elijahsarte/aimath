@@ -2561,6 +2561,22 @@ theorem chainReversalBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List
   have h := chain.accounting
   exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
 
+theorem TravelChain.toDeficit {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (chain : TravelChain time value k u l v up down loss)
+    {cost : Nat} (paid : cost ≤ loss + 2 * min up down) :
+    DeficitChain time value k u l v cost := by
+  have ends : ∀ {value : Nat → Option Nat} {k l u v up down loss : Nat},
+      TravelChain time value k u l v up down loss →
+        k ≤ l ∧ value k = some u ∧ value l = some v := by
+    intro value k l u v up down loss h
+    induction h with
+    | single order a b _ => exact ⟨order,a,b⟩
+    | join _ _ first second =>
+      exact ⟨Nat.le_trans first.1 second.1,first.2.1,second.2.2⟩
+  obtain ⟨kl,hu,hv⟩ := ends chain
+  have h := chain.accounting
+  exact .single kl hu hv (by omega)
+
 theorem combinedTravelBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
@@ -2576,21 +2592,13 @@ theorem combinedTravelBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → Lis
         cost p ≤ loss + 2 * min up down) →
       (intervals.map cost).sum ≤ slack := by
   intro intervals lo hl bounds sorted nonempty cost slow
-  have ends : ∀ {value : Nat → Option Nat} {k l u v up down loss : Nat},
-      TravelChain time value k u l v up down loss →
-        k ≤ l ∧ value k = some u ∧ value l = some v := by
-    intro value k l u v up down loss h
-    induction h with
-    | single order a b _ => exact ⟨order,a,b⟩
-    | join _ _ first second =>
-      exact ⟨Nat.le_trans first.1 second.1,first.2.1,second.2.2⟩
-  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+  apply multiStageDeficitBudget xs ys n slack z time len step start finish intervals lo hl
     bounds sorted nonempty
   intro p hp i hi
   obtain ⟨k,l,u,v,up,down,loss,pk,lp,chain,paid⟩ := slow p hp i hi
-  obtain ⟨kl,hu,hv⟩ := ends chain
-  have h := chain.accounting
-  exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
+  have deficit := chain.toDeficit paid
+  obtain ⟨kl,hu,hv⟩ := deficit.endpoints
+  exact ⟨k,l,u,v,pk,kl,lp,hu,hv,deficit⟩
 
 end Branch
 end DepthTwo

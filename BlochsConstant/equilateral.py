@@ -388,6 +388,10 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         a, b = endpoint(inside), endpoint(outside)
         half_bend = Q(1, 8)*(radius-inner)**2
         center = (a+b)/2 + (left+right)*half_bend/2
+        # A direct angular bound at the midpoint can improve both
+        # interpolation segments when the curvature estimate is loose.
+        if center > min(a, b):
+            center = min(center, endpoint(radial_powers(mid)))
 
         def segment(x, y, curvature):
             low, high = sorted((x, y))

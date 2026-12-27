@@ -3546,4 +3546,46 @@ theorem coverSeparatesOutside {T U : Type} {E : T → T → Prop} {D : U → U �
   obtain ⟨_,edge,absent⟩ := blocked w
   exact absent edge
 
+theorem imageNeighborhoodAntichain {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ u v, u ≠ v → ∃ w, D u w ∧ ¬ D v w := by
+  classical
+  intro missing u v ne
+  have neighbor : ∃ w, D u w := by
+    apply Classical.byContradiction
+    intro isolated
+    have same (z : T) (hz : Reach E a z) : f z = u ↔ f a = u := by
+      induction hz with
+      | start => exact Iff.rfl
+      | step prev e ih =>
+        have d := hom _ _ e
+        constructor
+        · intro eq
+          rw [eq] at d
+          exact False.elim (isolated ⟨_,rev _ _ d⟩)
+        · intro eq
+          rw [ih.mpr eq] at d
+          exact False.elim (isolated ⟨_,d⟩)
+    obtain ⟨b,hb,eb⟩ := onto u
+    obtain ⟨c,hc,ec⟩ := onto v
+    exact ne (((same c hc).mpr ((same b hb).mp eb)).symm.trans ec)
+  obtain ⟨w,edge⟩ := neighbor
+  obtain ⟨z,diff,gap⟩ := missing w
+  let I := {i : U // i ≠ u}
+  let x : I → U := fun i => i.val
+  have cover (i j : U) (e : D i j) : (∃ k, i = x k) ∨ (∃ k, j = x k) := by
+    by_cases h : i = u
+    · subst i
+      exact Or.inr ⟨⟨j,fun eq => loopless u (eq ▸ e)⟩,rfl⟩
+    exact Or.inl ⟨⟨i,h⟩,rfl⟩
+  have hw : w ≠ u := by intro h; subst w; exact loopless u edge
+  have hz : z ≠ u := by intro h; subst z; exact gap (rev _ _ edge)
+  obtain ⟨i,h,k⟩ := coverSeparatesOutside one sym loopless rev a f hom onto missing I x
+    ⟨⟨w,hw⟩,⟨z,hz⟩,diff,gap⟩ cover u (fun i => Ne.symm i.property) v ne
+  exact ⟨x i,h,k⟩
+
 end Inward23

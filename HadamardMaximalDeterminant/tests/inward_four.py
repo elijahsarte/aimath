@@ -286,3 +286,36 @@ def move_graphs():
 
 if __name__ == "__main__":
     move_graphs()
+
+
+def tilted_trace():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+
+    def step(p, delta, cap):
+        return p+4*(p-((20-delta)**2-4)*cap*v)/(18-delta)
+
+    for k, a, b, c, t, levels in [
+            (1, 670, 344, 638, Q(584, 100), (10568, 10560, 10540, 10330, 10000)),
+            (2, 572, 359, 519, Q(478, 100), (13507, 13498, 13470, 13200, 12800))]:
+        x, y, z = Q(a, 10000), Q(b, 10000), Q(c, 10**6)
+        det = x**k*y**(21-k)*(1-z*(t*t*k/x+(21-k)/y))
+        assert det > 0
+        top = Q(levels[0], 10000)
+        hi = Q(1)
+        for lower, level in zip((9998, 9990, 9950, 9500, 9000), levels):
+            lo, delta = Q(lower, 10000), Q(level, 10000)
+            trace = 23*(k*x+(21-k)*y)-2*z*(3*t*k+21-k)**2/delta
+            assert 0 < trace and trace**21 < 21**21*det*lo*v
+            for p in (RECORD**2, u):
+                assert step(p, delta, hi) >= step(p, top, 1)
+            hi = lo
+        for p in (RECORD**2, u):
+            assert step(p, Q(21+8*k, 35), hi) >= step(p, top, 1)
+    p = RECORD**2
+    for d in [Q(13507, 10000), Q(10568, 10000), Q(210, 241), Q(210, 241)]:
+        p = step(p, d, 1)
+    assert p > u
+
+
+if __name__ == "__main__":
+    tilted_trace()

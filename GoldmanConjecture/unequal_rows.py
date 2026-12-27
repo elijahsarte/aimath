@@ -660,6 +660,11 @@ def grid_witness(endpoint, unit):
             disc = slope*slope + 4*curvature*scale*excess
             lower_step = (isqrt(disc)-slope)//(2*curvature)
             certified = max(halley, lo + lower_step)
+            # With only two possible floors, test their common
+            # boundary in the reduced degree. If the upper candidate
+            # is a perfect root this selects it, including equality.
+            if nxt == certified + 1:
+                return bracket(nxt if nxt**root_degree <= target else certified)
             if nxt > certified:
                 # Conversely C(certified-lo) minorizes C at the
                 # root. Evaluate it exactly, including the limit at 0.

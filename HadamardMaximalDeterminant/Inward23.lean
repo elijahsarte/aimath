@@ -1927,4 +1927,21 @@ theorem imageSingleDifference {T U : Type} {E : T → T → Prop} {D : U → U �
     (fun h => eb (inj _ _ h)) (fun h => ec (inj _ _ h))
     ((edges b d).mpr bd) (fun h => cd ((edges c d).mp h)) (fun h => de (inj _ _ h))
 
+theorem imageMissingPair {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c d e, b ≠ c → d ≠ e → ¬ D b c → ¬ D d e →
+      (d = b ∧ e = c) ∨ (d = c ∧ e = b) := by
+  intro b c d e bc de gap other
+  obtain ⟨g,h,_,edges⟩ := componentInverse one sym loopless rev a f hom onto bc gap
+  have inj : ∀ x y, g x = g y → x = y := by
+    intro x y eq
+    exact (h x).2.symm.trans ((congrArg f eq).trans (h y).2)
+  have pair := componentMissingPair one sym (h b).1 (h c).1 (h d).1 (h e).1
+    (fun eq => bc (inj _ _ eq)) (fun eq => de (inj _ _ eq))
+    (fun edge => gap ((edges b c).mp edge)) (fun edge => other ((edges d e).mp edge))
+  exact pair.imp (fun q => ⟨inj _ _ q.1,inj _ _ q.2⟩) (fun q => ⟨inj _ _ q.1,inj _ _ q.2⟩)
+
 end Inward23

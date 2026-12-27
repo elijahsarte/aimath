@@ -2759,5 +2759,33 @@ theorem TravelChain.symmetricExchange {time : Nat → Nat} {value : Nat → Opti
   exact ⟨lX.weaken _ bound, ry.weaken _ (by omega), lX.weaken _ (by omega),
     ry.weaken _ (by omega), by omega, by omega⟩
 
+/-- The smallest possible peak loss is the larger of the rounded
+    half-total and the loss forced onto either piece by the other. -/
+theorem TravelChain.peakThreshold {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f loss : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f)
+    (whole : TravelChain time value k u r w (a+c) (b+d) loss) (cap : Nat) :
+    let A := time l - (time k + a + b)
+    let B := time r - (time l + c + d)
+    (∃ x y, loss = x+y ∧ x ≤ cap ∧ y ≤ cap ∧
+      TravelChain time value k u l v a b x ∧ TravelChain time value l v r w c d y) ↔
+      max ((loss+1)/2) (loss - min A B) ≤ cap := by
+  intro A B
+  have fit : loss ≤ A+B := by
+    have h := whole.accounting
+    unfold A B
+    omega
+  constructor
+  · rintro ⟨x,y,eq,hx,hy,p,q⟩
+    have h : loss-B ≤ x ∧ x ≤ min loss A :=
+      (left.allocationInterval right loss x).mp ⟨y,eq,p,q⟩
+    omega
+  · intro h
+    let x := min cap (min loss A)
+    have ok : loss-B ≤ x ∧ x ≤ min loss A := by unfold x; omega
+    obtain ⟨y,eq,p,q⟩ := (left.allocationInterval right loss x).mpr ok
+    exact ⟨x,y,eq,by unfold x; omega,by unfold x at eq; omega,p,q⟩
+
 end Branch
 end DepthTwo

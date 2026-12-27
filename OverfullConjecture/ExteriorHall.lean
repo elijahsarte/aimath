@@ -2494,10 +2494,11 @@ theorem mergeWithOptimum (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
       score b a ≤ score (fun x => b x && d x) (fun x => a x || c x) ∧
       score b a ≤ score (fun x => b x || d x) (fun x => a x && c x) := by
   intro feasible w wt bound score upper b a d c first second optimal
-  have low := upper b a first
-  have h := mergeRegretBound u v m qs seed bs arrivals old incoming w wt bound upper
-    b a d c first second (bound - score b a) (by omega)
-  dsimp at h
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  have h1 := upper _ _ h
+  have h2 := upper _ _ k
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
   unfold score at *
   omega
 

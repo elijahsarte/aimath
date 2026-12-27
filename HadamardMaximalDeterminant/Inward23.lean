@@ -1412,4 +1412,26 @@ theorem enumeratedGapCliques {T : Type} {E : T → T → Prop}
   exact maximalCliqueClassification one sym simple rd ad missing xs distinct inside h
     ys clique within full
 
+theorem gapUniversalInterior {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    (x : T) (rx : Reach E a x) (xa : x ≠ a) (xd : x ≠ d) : x ∈ ys := by
+  apply Classical.byContradiction
+  intro fresh
+  apply full x rx fresh
+  refine .cons ?_ clique
+  intro y hy
+  have h := gapCommon one sym simple rd ad missing
+  have p := (h x).mpr ⟨rx,xa,xd⟩
+  by_cases ya : y = a
+  · exact ya.symm ▸ sym _ _ p.1
+  by_cases yd : y = d
+  · exact yd.symm ▸ sym _ _ p.2
+  have q := (h y).mpr ⟨within y hy,ya,yd⟩
+  exact commonClique one sym simple ad missing p.1 p.2 q.1 q.2
+    (fun e => fresh (e ▸ hy))
+
 end Inward23

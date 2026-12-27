@@ -1778,4 +1778,45 @@ theorem sortedInsertionTests (u v : Nat → Nat) (m i k a c : Nat)
   · rintro ⟨z,h,r⟩
     exact ⟨z,fun x hx => h x ((mem x).mp hx),r⟩
 
+/-- Two-pin Helly property, without an ordering assumption.
+The diagonal tests handle singleton lists. -/
+theorem pinHelly (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (ne : ps ≠ []) :
+    realizable u v m ps ↔ ∀ p ∈ ps, ∀ q ∈ ps, realizable u v m [p,q] := by
+  constructor
+  · rintro ⟨z,h,r⟩ p hp q hq
+    refine ⟨z,?_,r⟩
+    intro x hx
+    simp at hx
+    rcases hx with rfl | rfl
+    · exact h _ hp
+    · exact h _ hq
+  intro pairs
+  let cmp := fun x y : Nat × Nat => decide (x.1 ≤ y.1)
+  have sorted := List.pairwise_mergeSort (le := cmp)
+    (by intro a b c; simp [cmp]; omega)
+    (by intro a b; simp [cmp]; omega) ps
+  have build : ∀ xs : List (Nat × Nat), xs.Pairwise (fun x y => cmp x y = true) →
+      (∀ x, x ∈ xs ↔ x ∈ ps) → realizable u v m ps := by
+    intro xs order mem
+    have feasible : realizable u v m xs := by
+      cases xs with
+      | nil =>
+        cases ps with
+        | nil => exact False.elim (ne rfl)
+        | cons p ts => exact False.elim (by simpa using mem p)
+      | cons p ts =>
+        have hp := (mem p).mp (by simp)
+        cases ts with
+        | nil =>
+          obtain ⟨z,h,r⟩ := pairs p hp p hp
+          exact ⟨z,fun x hx => h x (List.mem_cons_of_mem _ hx),r⟩
+        | cons q qs =>
+          apply (consecutiveExact u v m p q qs (by simpa [cmp] using order)).mpr
+          intro l a b t eq
+          exact pairs a ((mem a).mp (by rw [eq]; simp)) b ((mem b).mp (by rw [eq]; simp))
+    obtain ⟨z,h,r⟩ := feasible
+    exact ⟨z,fun x hx => h x ((mem x).mpr hx),r⟩
+  exact build _ sorted (fun _ => List.mem_mergeSort)
+
 end ExteriorHall

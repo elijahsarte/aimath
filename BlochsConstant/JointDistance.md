@@ -2559,3 +2559,13 @@ give a passing and failing test respectively.
 | 470632002605378321 | 125967136744597 | 125967136744598 |
 
 Failure only describes this sufficient test at the fixed parameters.
+
+### Order comparison at fixed tail length
+
+Keep the preceding lower numerator 470632002605378321 and the
+same u, s and factor. With tail_terms=12, order 60 still passes
+125967136744597 and fails 125967136744598 at scale 10^15.
+Order 90 passes 125967136744606 and fails 125967136744607.
+Thus increasing the order alone at this tail length certifies
+nine additional grid steps between the displayed passing endpoints.
+These are local comparisons without a monotonicity assumption.

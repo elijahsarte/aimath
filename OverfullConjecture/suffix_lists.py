@@ -140,6 +140,55 @@ def adaptive_suffix(degrees, k):
     return None
 
 
+def failure_witness(t, k):
+    """Minimum-mass failed profile within the cut budget, or None."""
+    from itertools import combinations_with_replacement
+    length = (t-2*k-2)//2
+    assert k >= 4 and length >= 1
+    d = 2*t-k
+    if length*(length+2)-1 > d:
+        return None
+    if k+3 >= 3*length:
+        return extremal_cut(t, k) if failure_cost(t, k) <= d else None
+    best = None
+    # y_s is nondecreasing with s and takes values in {0,1,2,3}.
+    for ys in combinations_with_replacement(range(4), length):
+        floor = [0]*t
+        for s, y in enumerate(ys, 1):
+            b = k+s+1
+            floor[-b] = max(floor[-b], y)
+            floor[-2*b] = max(floor[-2*b], s+4-y)
+        for i in reversed(range(t-1)):
+            floor[i] = max(floor[i], floor[i+1])
+        if sum(floor) <= d and (best is None or sum(floor) < sum(best)):
+            best = floor
+    return best
+
+
+def check_small_profiles():
+    # Exhaustively compare the envelope with all budget-feasible partitions.
+    def partitions(t, budget, cap):
+        if not t or not budget:
+            yield [0]*t
+            return
+        for head in range(min(cap, budget)+1):
+            if not head:
+                yield [0]*t
+            else:
+                for tail in partitions(t-1, budget-head, head):
+                    yield [head]+tail
+
+    for k in (4, 5, 6):
+        for t in range(2*k+4, 2*k+10):
+            d = 2*t-k
+            exact = failure_witness(t, k)
+            if exact is not None:
+                assert adaptive_suffix(exact, k) is None
+            limit = d if exact is None else sum(exact)-1
+            for xs in partitions(t, limit, limit):
+                assert adaptive_suffix(xs, k) is not None
+
+
 def check_adaptive(rng):
     for k in range(4, 501):
         t = 2*k+4
@@ -200,6 +249,7 @@ if __name__ == "__main__":
                 break
         else:
             raise AssertionError(k)
+    check_small_profiles()
     check_adaptive(rng)
     print(check_stars(rng), "two-star colorings verified")
     for b in range(2, 7):

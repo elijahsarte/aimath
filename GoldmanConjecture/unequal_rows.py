@@ -44,15 +44,17 @@ def admissible(xs, scale, p):
     if any(e[r+1] > scale**(r+1)*bound(p, p-r, p+1) for r in range(p)):
         return False
     stops = cutoffs(xs, scale, p)
-    end = max(stops)
-    if end == 1:
+    active = [r for r in range(1, p) if stops[r] > 1]
+    if not active:
         return True
-    e, h = symmetric(xs, end+p-1)
+    # A cell (a,r) needs the preceding column only through a+1.
+    ends = stops.copy()
+    for r in reversed(active):
+        ends[r-1] = max(ends[r-1], ends[r]+1)
+    _, h = symmetric(xs, ends[0])
     column = h
-    for r in range(1, p):
-        if stops[r] == 1:
-            break
-        column = [0]+[e[r]*h[a]-column[a+1] for a in range(1, len(column)-1)]
+    for r in active:
+        column = [0]+[e[r]*h[a]-column[a+1] for a in range(1, ends[r]+1)]
         for a in range(2, stops[r]+1):
             if column[a] > scale**(a+r)*bound(p, p-r, p+a):
                 return False

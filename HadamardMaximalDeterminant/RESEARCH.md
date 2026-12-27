@@ -3600,3 +3600,24 @@ from the actual record squared, the three successive lower bounds
 with two squared norms at least 37, both other half-sums must
 have squared norm 21. This improves the preceding one-vector
 conclusion. Disjointness ensures the norms survive earlier moves.
+
+### A heavy pair forces signs at every disjoint exception
+
+Improve the large-minor sign-vector Rayleigh bound from 54 to 50.
+If the quotient reaches 50, the switched off-diagonal sum is at
+least 567 and the squared sum is at least 2(567)+380=1514.
+For h>=.97V the largest eigenvalue is below 61. Split [50,61)
+into tenths [l,u) and use b=(483-l)/20. The variance lower bound
+is max(0,21(23^2)+1514-u^2-(483-u)^2/20), since the subtracted
+expression increases above 23. The same log-loss argument with
+denominator 2b^2+4b(u-b)/3 gives h<.97V on all 110 intervals
+by sign_bound. Thus delta=42/50 works for signs, and 58/61
+suffices for all other odd vectors. The small-minor recurrence
+dominates the new delta=21/25 recurrence at both endpoints and
+therefore throughout the interval.
+
+Apply the preceding record steps at 45 and 29, then two steps
+at 21/25. All four cases exceed U (heavyForcesSigns in Lean).
+Thus in a four-exception profile a pair of squared norm 45
+forces every disjoint exceptional half-sum to consist of signs.
+Only the first two pairs need be disjoint.

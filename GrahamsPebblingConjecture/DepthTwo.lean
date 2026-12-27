@@ -1799,5 +1799,33 @@ theorem uniformExcursionBound (xs ys : List Nat) (n slack : Nat) (z : Nat → Li
   rw [walkSymm (z j) (z k)] at tri
   omega
 
+theorem nestedDiameterBound (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ radius, slack < intervals.length * (2 * radius) →
+      ∃ p ∈ intervals, ∀ i j, p.1 ≤ i → i ≤ j → j ≤ p.2 →
+        walkDistance (z i) (z j) < walkDistance (z p.1) (z p.2) + radius := by
+  intro intervals lo hl bounds sorted radius many
+  obtain ⟨p,hp,small⟩ := uniformIntervalExists xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted (2 * radius) many
+  refine ⟨p,hp,?_⟩
+  intro i j pi ij jp
+  obtain ⟨_,order,pn⟩ := bounds p hp
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have left := (chain p.1 i pi (by omega)).1
+  have mid := (chain i j ij (by omega)).1
+  have right := (chain j p.2 jp pn).1
+  have upper := small p.1 p.2 (Nat.le_refl _) order (Nat.le_refl _)
+  have a := walkTriangle (z i) (z p.1) (z j) (by simp only [len,Nat.le_refl])
+  have b := walkTriangle (z p.1) (z p.2) (z j) (by simp only [len,Nat.le_refl])
+  rw [walkSymm (z i) (z p.1)] at a
+  rw [walkSymm (z p.2) (z j)] at b
+  omega
+
 end Branch
 end DepthTwo

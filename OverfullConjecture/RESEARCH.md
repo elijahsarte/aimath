@@ -2427,3 +2427,27 @@ Then x_s=s+4 and y_s=0 for every s, so all tests fail. Its sum
 is L(L+9) for odd t and L(L+8)-4 for even t. extremal_cut checks
 the witnesses used in the parameter scan. The obstruction concerns
 the suffix selection rule only and implies no failure of coloring.
+
+### Overlap closes the remaining parameter range
+
+For k>=4, t>=2k+4, the parity-dependent failure cost above
+decides feasibility of a failed sorted cut profile even without
+the separation hypothesis. If it exceeds d every profile passes.
+Otherwise it is the minimum mass of a failed profile.
+
+Indeed if k+3<3L, any failure satisfies L(L+2)<=2t-k+1 by
+splitCost. Since t<=2k+2L+3, overlapFinite implies L<=10.
+These bounds leave 89 triples (k,L,t mod 2). In each triple,
+enumerate all nondecreasing sequences y_1,...,y_L in {0,1,2,3}.
+This suffices by midpoint and sorting. For each sequence impose
+lower bounds y_s at the second-half starts and s+4-y_s at
+the first-half starts. If positions coincide take the maximum.
+The suffix maxima of these floors give the least nonincreasing
+majorant. It fails every test even if some second-half degrees
+increased. Conversely each failed profile dominates the majorant
+for its own sequence. This proves completeness of failure_witness.
+
+check_overlap compares each minimum within budget to the formula
+and checks the explicit extremal profile whenever affordable.
+The finite enumeration is in Python. This concerns only the
+cut-degree criterion, not realizability by critical graphs.

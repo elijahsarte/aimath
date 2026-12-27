@@ -3280,5 +3280,47 @@ theorem layerCharge_sharp (ds : List Nat) (base : Nat) (steps : List Nat) :
     have k := layerCharge_bound ns base steps
     omega
 
+theorem layerFloor_exact (n base : Nat) (steps : List Nat) :
+    layerFloor n base steps = n-base ↔
+      ∃ a b : List Nat, steps = a ++ b ∧ a.sum = n-base := by
+  induction steps generalizing base with
+  | nil =>
+    constructor
+    · intro h
+      exact ⟨[],[],rfl,h⟩
+    · rintro ⟨a,b,e,h⟩
+      cases a with
+      | nil => exact h
+      | cons d ds => cases e
+  | cons d rest ih =>
+    rw [layerFloor]
+    have bound := layerFloor_bound n (base+d) rest
+    constructor
+    · intro h
+      by_cases le : base+d ≤ n
+      · simp only [le,ite_true] at h
+        obtain ⟨a,b,e,k⟩ := (ih (base+d)).mp (by omega)
+        exact ⟨d::a,b,by simp [e],by rw [List.sum_cons]; omega⟩
+      · simp only [le,ite_false] at h
+        exact ⟨[],d::rest,rfl,by simp; omega⟩
+    · rintro ⟨a,b,e,h⟩
+      cases a with
+      | nil =>
+        simp only [List.sum_nil] at h
+        split <;> omega
+      | cons c cs =>
+        simp only [List.cons_append,List.cons.injEq,List.sum_cons] at e h
+        obtain ⟨ec,eq⟩ := e
+        subst c
+        have t := (ih (base+d)).mpr ⟨cs,b,eq,by omega⟩
+        split <;> omega
+
+theorem layerCharge_prefix (ds steps : List Nat) :
+    layerCharge ds 0 steps = ds.sum ↔
+      ∀ n ∈ ds, ∃ a b : List Nat, steps = a ++ b ∧ a.sum = n := by
+  have sharp := layerCharge_sharp ds 0 steps
+  simp only [layerFloor_exact] at sharp
+  simpa using sharp
+
 end Branch
 end DepthTwo

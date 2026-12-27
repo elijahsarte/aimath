@@ -259,10 +259,16 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
     for j in range(2, order+1):
         row = moments[j]
         if j % 3 == 0:
-            row[0, 0] -= factor
+            # Clear the fitted constant's denominator before squaring.
+            # Every cross term then stays integral until bands are merged.
+            scale = factor.denominator
+            row = {key: scale*c for key, c in row.items()}
+            row[0, 0] -= factor.numerator
         weight = R**2*q**j/(j+1)**2
         # Conjugate cross terms contribute to the same cosine band.
         # Collect coefficients before applying the rational weight.
+        if j % 3 == 0:
+            weight /= scale**2
         terms = list(row.items())
         bands = defaultdict(int)
         for i, ((a, b), c) in enumerate(terms):

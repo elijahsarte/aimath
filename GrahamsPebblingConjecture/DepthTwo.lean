@@ -349,8 +349,7 @@ theorem directIff (x : Branch n) : direct x ↔ reserve 0 x := by
     · left; omega
     · exact Or.inr ⟨take, cap, full, by omega, by omega⟩
 
-theorem reserveDeficit (x : DeepBranch n) (t : Nat)
-    :
+theorem reserveDeficit (x : DeepBranch n) (t : Nat) :
     ∀ take : Nat, n ≤ x.mass+take-2*t → 0 < n → n+2*t-x.mass ≤ take := by
   intro take remaining positive
   omega

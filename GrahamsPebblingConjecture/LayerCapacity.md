@@ -3371,3 +3371,12 @@ support bound controls original mass by cost plus swept pairs.
 Branch.oneAllocation sums these alternatives over the mixed tree.
 The direct alternative is a numerical sufficient condition,
 with realization by graph moves still separate.
+
+For a deep branch, deepReserveIff removes the existential choice
+of child transfers. If the center alone cannot reserve a delivery,
+use exactly max(0,n+2t-mass) incoming transfers. This number must
+fit the incoming capacity and be strictly below child charge minus
+threshold. These two conditions also suffice. directIff identifies
+the zero-transfer case for both kinds of branches. reserveDeficit
+gives minimality from remaining mass alone when n is positive.
+These are statements about the specified inward transfer plans.

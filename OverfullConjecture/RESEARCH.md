@@ -2412,3 +2412,18 @@ least its size. Set r_s=min(s+4,x_s+y_s). The unpaired cost at
 x_L is at most L+4 after truncation, giving 2 sum r_s<=d+L+4.
 Apply separatedCost in order s=1,...,L. This counts cut degrees
 only once even when t is odd.
+
+### Exact failure budget in the separated range
+
+When k+3>=3L and t is odd, the position of x_L is two, so
+even this final degree has a predecessor. The previous accounting
+now gives 2 sum r_s<=d and the sufficient condition L(L+9)>d
+by oddSeparatedCost. For even t the unpaired cost remains L+4.
+
+These bounds are exact for the sorted cut-degree test alone.
+List L+4 twice, L+3 twice, and so on down to two copies of five.
+Remove the first entry for even t and pad to t entries with zeros.
+Then x_s=s+4 and y_s=0 for every s, so all tests fail. Its sum
+is L(L+9) for odd t and L(L+8)-4 for even t. extremal_cut checks
+the witnesses used in the parameter scan. The obstruction concerns
+the suffix selection rule only and implies no failure of coloring.

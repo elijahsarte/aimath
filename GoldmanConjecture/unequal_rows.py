@@ -628,21 +628,25 @@ def grid_witness(endpoint, unit):
     if hi-lo == 1:
         return bracket(lo)
     while True:
-        # The geometric mean of d-1 copies of hi and T/hi^(d-1)
-        # is the real root. Its harmonic and arithmetic bounds share
-        # one exponentiation. Stop when their integer floors agree.
-        divisor = hi**(root_degree-1)
-        nxt = ((root_degree-1)*hi + target//divisor)//root_degree
-        if nxt >= hi:
+        # Halley upper bound. For x = T^(1/d)/hi <= 1, addition
+        # of hyperbolic tangents gives (1-x^d)/(1+x^d) <=
+        # d*(1-x)/(1+x). Solve for x and round down on the grid.
+        high_power = hi**root_degree
+        gap = high_power-target
+        if gap <= 0:
             return bracket(hi)
-        harmonic = root_degree*hi*target//((root_degree-1)*target + hi*divisor)
+        scale = root_degree*(high_power+target)
+        nxt = hi*(scale-gap)//(scale+gap)
+        # The harmonic mean of d-1 copies of hi and T/hi^(d-1)
+        # bounds the same root from below.
+        harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
         # Convexity puts the root above the inverse chord between
         # lo and hi. The chord can certify a grid cell even when the
         # harmonic estimate still falls short of its left endpoint.
         lo = max(lo, harmonic)
         if nxt > lo:
             low_power = lo**root_degree
-            lo += (hi-lo)*(target-low_power)//(hi*divisor-low_power)
+            lo += (hi-lo)*(target-low_power)//(high_power-low_power)
         if nxt == lo:
             return bracket(lo)
         hi = nxt

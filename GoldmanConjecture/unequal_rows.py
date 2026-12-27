@@ -722,18 +722,25 @@ def grid_witness(endpoint, unit):
             correction_term = (degree_index-1)**2*gap2
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
-            # Pair X and -X and put q=X², y=(gap/total)², H=1/(1-yq).
-            # Under density 9 L_4², integrating the polynomial gives
-            # E[q]=39/77 and E[q²]=1929/5005. The q and (1-q) tilted
-            # means are 643/845 and 303/1235. Apply Jensen to H under
-            # each tilt. H=1+yqH gives the lower bound, while
-            # (1-y)H=1-y(1-q)H gives the upper bound.
-            if degree_index == 4:
-                mass = (24*gap**4)**2*gap
+            # Pair X and -X. Under density (2n+1)L_n² write q=X²,
+            # y=(gap/total)² and H=1/(1-yq). For n=4,6 the first
+            # two q moments are (39/77,1929/5005) and (83/165,71/187)
+            # by integrating the squared Legendre polynomials.
+            # Use Jensen under the q and (1-q) tilts with means
+            # E[q²]/E[q] and E[q-q²]/E[1-q] respectively.
+            # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
+            # gives the upper bound. Retry at six only if four fails.
+            if degree_index in (4, 6):
+                if degree_index == 4:
+                    fact, mn, md, ln, ld, hn, hd = 24, 39, 77, 643, 845, 303, 1235
+                else:
+                    fact, mn, md, ln, ld, hn, hd = 720, 83, 165, 1065, 1411, 173, 697
+                mass = (fact*gap**degree_index)**2*gap
+                norm = (2*degree_index+1)*md
                 diff = total**2-gap2
-                high = 1235*total**2 - 303*gap2
-                rem_num = mass*total*(77*high - 38*1235*gap2)
-                rem_den = 9*77*high*diff*v
+                high = hd*total**2 - hn*gap2
+                rem_num = mass*total*(md*high - (md-mn)*hd*gap2)
+                rem_den = norm*high*diff*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
                 # The fifth convergent is an upper bound. Subtracting
@@ -743,9 +750,9 @@ def grid_witness(endpoint, unit):
                 a5 = top*(945*b2*b2 + 105*b2*t2 + t2*t2)
                 b5 = bottom*(945*b2*b2 + 420*b2*t2 + 15*t2*t2)
                 lower_cell = candidate*(b5-a5)//(b5+a5)
-                low = 845*total**2 - 643*gap2
-                low_den = 9*77*total*low*v
-                low_num = u*low_den + mass*(77*low + 39*845*gap2)
+                low = ld*total**2 - ln*gap2
+                low_den = norm*total*low*v
+                low_num = u*low_den + mass*(md*low + mn*ld*gap2)
                 scaled = root_degree*v*low_den
                 # At the lower input the fourth convergent improves
                 # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))

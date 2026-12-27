@@ -748,9 +748,17 @@ def grid_witness(endpoint, unit):
         # b=1-y*tilted_mean and off-diagonal -y*sqrt(Var(X)).
         # Maximizing E[2h-(1-yX)h²] over affine h gives b/(ab-y²Var).
         # Completing the square bounds this by E[1/(1-yX)].
-        # The old two Jensen terms truncate its geometric expansion.
-        mean_scale = 8379*mean_den*tilted_den - 21*2474367*956*g2**2
-        mean_num = 21*8379*t2*tilted_den
+        # Extend the maximization to quadratics. The third basis vector
+        # is proportional to H=(X-m)(X-tilted_mean)-Var(X). Orthogonality
+        # makes the matrix tridiagonal. Integrating monomials gives
+        # w=E[H²]/Var(X) and c=E[X H²]/E[H²] below. Eliminate the third
+        # coordinate by replacing b with b-y²w/(1-yc) in the affine bound.
+        wn, wd = 6885164883632, 122658089042715
+        cn, cd = 42408456161611979, 79677156698042717
+        last = wd*(cd*t2-cn*g2)
+        reduced = tilted_den*last - 2474367*wn*cd*g2**2
+        mean_scale = 8379*mean_den*reduced - 21*2474367*956*g2**2*last
+        mean_num = 21*8379*t2*reduced
         assert mean_scale > 0
         scale = 23*D*D*mean_scale
         tail = 23*N*t2*D*mean_scale + 1329759535104*mean_num*g2**8

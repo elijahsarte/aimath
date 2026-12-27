@@ -2186,5 +2186,35 @@ theorem coordinateMidpoint (xs ys : List Nat) (n slack : Nat) (z : Nat → List 
   have f := tight r w (by omega) rp hw
   omega
 
+theorem coordinateEqualIncrements (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i : Nat, ∀ k l m r, p.1 ≤ k → k ≤ l → l ≤ m → m ≤ r → r ≤ p.2 →
+        ∀ u v q w, (z k)[i]? = some u → (z l)[i]? = some v → (z m)[i]? = some q → (z r)[i]? = some w →
+          (u + w = v + q ↔ time k + time r = time l + time m) := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,i,x,y,_,_,tight⟩ := coordinateInterval xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted many positive
+  refine ⟨p,hp,i,?_⟩
+  intro k l m r pk kl lm mr rp u v q w hu hv hq hw
+  have last := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have a := (chain p.1 k pk (by omega)).1
+  have b := (chain p.1 l (by omega) (by omega)).1
+  have c := (chain p.1 r (by omega) (by omega)).1
+  have d := tight k u pk (by omega) hu
+  have e := tight l v (by omega) (by omega) hv
+  have mid := (chain p.1 m (by omega) (by omega)).1
+  have val := tight m q (by omega) (by omega) hq
+  have f := tight r w (by omega) rp hw
+  omega
+
 end Branch
 end DepthTwo

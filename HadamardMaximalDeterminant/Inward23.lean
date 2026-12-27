@@ -2134,4 +2134,25 @@ theorem imageColorRelabeling {T U C : Type} {E : T → T → Prop} {D : U → U 
     obtain ⟨x,_,rfl⟩ := allG t
     exact ⟨color x,eq x⟩
 
+theorem imageAdjacencyByColor {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ color : U → C,
+      (∀ t : C, ∃ x, x ≠ b ∧ color x = t) →
+      (∀ x y, D x y → color x ≠ color y) →
+      ∀ x y, D x y ↔ color x ≠ color y := by
+  intro b c bc gap color full proper x y
+  refine ⟨proper x y, ?_⟩
+  intro distinct
+  apply Classical.byContradiction
+  intro missing
+  have xy : x ≠ y := fun e => distinct (congrArg color e)
+  have pair := imageMissingPair one sym loopless rev a f hom onto b c x y bc xy gap missing
+  apply distinct
+  apply (imageColorFibers one sym loopless rev a f hom onto b c bc gap color full proper x y).mpr
+  grind
+
 end Inward23

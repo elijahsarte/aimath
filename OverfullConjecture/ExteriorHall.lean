@@ -2527,4 +2527,29 @@ theorem localOptimumIsGlobal (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
   unfold score at *
   omega
 
+theorem directionalScoreBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat) (lowerSide upperSide : Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a, feasible b a →
+      (∀ d c, feasible d c → (∀ x, d x = true → b x = true) →
+        (∀ x, a x = true → c x = true) → score d c ≤ lowerSide) →
+      (∀ d c, feasible d c → (∀ x, b x = true → d x = true) →
+        (∀ x, c x = true → a x = true) → score d c ≤ upperSide) →
+      ∀ d c, feasible d c → score d c + score b a ≤ lowerSide + upperSide := by
+  intro feasible w wt lowerSide upperSide score b a first down up d c second
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  have h1 := down _ _ h (by intro x hx; simp only [Bool.and_eq_true] at hx; exact hx.1)
+    (by intro x hx; simp [hx])
+  have h2 := up _ _ k (by intro x hx; simp [hx])
+    (by intro x hx; simp only [Bool.and_eq_true] at hx; exact hx.1)
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
+  unfold score at *
+  omega
+
 end ExteriorHall

@@ -1991,4 +1991,27 @@ theorem maximalRepair (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     exact (insertionConflict u v m _ x old single).mpr
       ⟨y,List.mem_filter.mpr ⟨hy,k⟩,bad⟩ added
 
+/-- Any competing feasible selection containing all retained pins
+is contained in a maximal repair. -/
+theorem repairDominance (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (keep : Nat × Nat → Bool)
+    (maximal : ∀ x ∈ ps, keep x = false → ¬ realizable u v m (x :: ps.filter keep))
+    (qs : List (Nat × Nat)) (feasible : realizable u v m qs)
+    (within : ∀ x ∈ qs, x ∈ ps) (extendsOld : ∀ x ∈ ps.filter keep, x ∈ qs) :
+    ∀ x ∈ qs, x ∈ ps.filter keep := by
+  intro x hx
+  refine List.mem_filter.mpr ⟨within x hx,?_⟩
+  cases k : keep x with
+  | true => rfl
+  | false =>
+    apply False.elim
+    apply maximal x (within x hx) k
+    obtain ⟨y,pins,rest⟩ := feasible
+    refine ⟨y,?_,rest⟩
+    intro p hp
+    apply pins
+    rcases List.mem_cons.mp hp with rfl | hp
+    · exact hx
+    · exact extendsOld p hp
+
 end ExteriorHall

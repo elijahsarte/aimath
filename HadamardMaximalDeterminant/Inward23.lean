@@ -1647,4 +1647,15 @@ theorem gapIndependentTriple {T : Type} {E : T → T → Prop}
   have hz := (cover z).2.mpr rz
   grind
 
+/-- The complement within a component has matching number at most one. -/
+theorem componentMissingPair {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a x y z w : T} (rx : Reach E a x) (ry : Reach E a y)
+    (rz : Reach E a z) (rw : Reach E a w)
+    (xy : x ≠ y) (zw : z ≠ w) (h : ¬ E x y) (k : ¬ E z w) :
+    (z = x ∧ w = y) ∨ (z = y ∧ w = x) := by
+  have back := reachReverse sym rx
+  exact (componentGap one sym (reachChain back ry) xy h
+    (reachChain back rz) (reachChain back rw) (Ne.symm zw)).mp k
+
 end Inward23

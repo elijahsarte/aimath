@@ -2453,6 +2453,26 @@ theorem DeficitChain.bound {time : Nat → Nat} {value : Nat → Option Nat} {k 
   | single _ _ _ loss => exact loss
   | join _ _ ih jh => omega
 
+theorem DeficitChain.endpoints {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v d : Nat} (h : DeficitChain time value k u l v d) :
+    k ≤ l ∧ value k = some u ∧ value l = some v := by
+  induction h with
+  | single order a b _ => exact ⟨order,a,b⟩
+  | join _ _ first second =>
+    exact ⟨Nat.le_trans first.1 second.1,first.2.1,second.2.2⟩
+
+/-- Joining at v recovers twice its distance outside the interval spanned by u and w. -/
+theorem DeficitChain.joinWithTurn {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w d e : Nat} (a : DeficitChain time value k u l v d)
+    (b : DeficitChain time value l v r w e) :
+    DeficitChain time value k u r w
+      (d + e + 2 * ((v - max u w) + (min u w - v))) := by
+  obtain ⟨order,left,right⟩ := (a.join b).endpoints
+  apply DeficitChain.single order left right
+  have ha := a.bound
+  have hb := b.bound
+  omega
+
 theorem multiStageDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))

@@ -769,3 +769,9 @@ if __name__ == "__main__":
 
     assert shell_check(125966789560)
     assert not shell_check(125966789561)
+
+    # Optimize the Parseval radius again with the 44 prices fixed.
+    fixed_price_bound = dual(220, parseval_target=Q(470631948, 10**9), data=shell_data,
+                             parseval_radius=Q(98691368, 10**8), scales=(10**8, 10**10, 10**13))
+    assert joint_check(Q(0), Q(12596689, 10**8), Q(75046858, 10**8), Q(66961488, 10**8),
+                       fixed_price_bound, order=60)

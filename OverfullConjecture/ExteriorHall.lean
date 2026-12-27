@@ -936,4 +936,22 @@ theorem windowEndpoints (u v : Nat → Nat) (m i : Nat) (ps : List (Nat × Nat))
   have le := Nat.le_trans a.1 a.2
   exact ⟨le,(test _).mpr ⟨Nat.le_refl _,le⟩,(test _).mpr ⟨le,Nat.le_refl _⟩⟩
 
+/-- A prescribed value is forced precisely when the computed window collapses. -/
+theorem forcedFloor (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (base : realizable u v m ps) :
+    (∀ x, realizable u v m ((i,x)::ps) → x = t) ↔
+      floorWindow i (leastFloor u i) (clipped v i) ps = (t,t) := by
+  constructor
+  · intro h
+    obtain ⟨_,lo,up⟩ := windowEndpoints u v m i ps left right sorted inside hi base
+    exact Prod.ext (h _ lo) (h _ up)
+  · intro eq x hx
+    have a := (floorWindowExact u v m i x ps left right sorted inside hi base).mp hx
+    rw [eq] at a
+    exact Nat.le_antisymm a.2 a.1
+
 end ExteriorHall

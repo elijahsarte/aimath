@@ -800,5 +800,19 @@ theorem saturatedTargets (hi : List Nat) (qs : List Nat) :
     · rintro ⟨rfl,h⟩
       exact ⟨Nat.le_refl _,ih.mpr h⟩
 
+/-- The first full-budget checkpoint determines the entire suffix. -/
+theorem saturatedSuffix (hi lo xs ys : List Nat) :
+    Schedule hi lo (xs ++ hi.sum :: ys) ↔
+      Schedule hi lo xs ∧ ∀ q ∈ ys, q = hi.sum := by
+  rw [scheduleCut]
+  constructor
+  · rintro ⟨mid,eq,l,r⟩
+    have fit := ((scheduleExact mid hi ys).mp r).1
+    have e := fitsRigid fit eq
+    subst mid
+    exact ⟨l,(saturatedTargets hi ys).mp r⟩
+  · rintro ⟨l,h⟩
+    exact ⟨hi,rfl,l,(saturatedTargets hi ys).mpr h⟩
+
 end Branch
 end DepthTwo

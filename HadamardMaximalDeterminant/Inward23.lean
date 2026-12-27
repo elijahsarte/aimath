@@ -615,4 +615,22 @@ theorem gapClosure {T : Type} {E : T → T → Prop}
   · rintro ⟨ae,ce⟩
     exact commonClique one sym simple ne ac ad cd ae ce ed
 
+/-- Every common neighbor of the missing endpoints has a closed
+neighborhood exactly equal to their component. -/
+theorem gapHub {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c d : T}
+    (ne : a ≠ c) (ac : ¬ E a c) (ad : E a d) (cd : E c d) (e : T) :
+    Reach E a e ↔ e = d ∨ E d e := by
+  have h : Reach E a c := .step (.step .start ad) (sym _ _ cd)
+  obtain ⟨rd,da,dc⟩ := (gapCommon one sym simple h ne ac d).mp ⟨ad,cd⟩
+  constructor
+  · intro re
+    by_cases ed : e = d
+    · exact .inl ed
+    exact .inr ((gapUniversal one sym .start h rd ne ac).mpr ⟨da,dc⟩ e re ed)
+  · rintro (rfl | de)
+    · exact rd
+    · exact .step rd de
+
 end Inward23

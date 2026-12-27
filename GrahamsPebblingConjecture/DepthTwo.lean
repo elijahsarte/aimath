@@ -3322,6 +3322,27 @@ theorem layerCharge_prefix (ds steps : List Nat) :
   simp only [layerFloor_exact] at sharp
   simpa using sharp
 
+theorem layerFloor_reached (n base : Nat) (steps : List Nat) :
+    ∃ a b : List Nat, steps = a ++ b ∧ a.sum = layerFloor n base steps := by
+  induction steps generalizing base with
+  | nil => exact ⟨[],[],rfl,rfl⟩
+  | cons d rest ih =>
+    have bound := layerFloor_bound n (base+d) rest
+    rw [layerFloor]
+    split
+    · obtain ⟨a,b,e,h⟩ := ih (base+d)
+      exact ⟨d::a,b,by simp [e],by simp [h]⟩
+    · exact ⟨[],d::rest,rfl,by simp; omega⟩
+theorem layerFloor_mono_prefix (n base : Nat) (steps : List Nat) (le : base+steps.sum ≤ n) (tail : List Nat) :
+    steps.sum ≤ layerFloor n base (steps ++ tail) := by
+  induction steps generalizing base with
+  | nil => simp
+  | cons d rest ih =>
+    rw [List.sum_cons] at le
+    have h := ih (base+d) (by omega)
+    have hd : base+d ≤ n := by omega
+    simp [layerFloor,hd,h]
+
 theorem layerCharge_dominates (coarse fine : List Nat) :
     (∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine) ↔
     (∀ a b : List Nat, coarse = a ++ b →
@@ -3336,36 +3357,16 @@ theorem layerCharge_dominates (coarse fine : List Nat) :
     have full : layerCharge [a.sum] 0 fine = [a.sum].sum := by rw [hit] at h; simp at h ⊢; omega
     exact (layerCharge_prefix _ _).mp full a.sum (by simp)
   · intro inc ds
-    have reached (n base : Nat) (steps : List Nat) :
-        ∃ a b : List Nat, steps = a ++ b ∧ a.sum = layerFloor n base steps := by
-      induction steps generalizing base with
-      | nil => exact ⟨[],[],rfl,rfl⟩
-      | cons d rest ih =>
-        have bound := layerFloor_bound n (base+d) rest
-        rw [layerFloor]
-        split
-        · obtain ⟨a,b,e,h⟩ := ih (base+d)
-          exact ⟨d::a,b,by simp [e],by simp [h]⟩
-        · exact ⟨[],d::rest,rfl,by simp; omega⟩
-    have mono (n base : Nat) (steps : List Nat) (le : base+steps.sum ≤ n) (tail : List Nat) :
-        steps.sum ≤ layerFloor n base (steps ++ tail) := by
-      induction steps generalizing base with
-      | nil => simp
-      | cons d rest ih =>
-        rw [List.sum_cons] at le
-        have h := ih (base+d) (by omega)
-        have hd : base+d ≤ n := by omega
-        simp [layerFloor,hd,h]
     induction ds with
     | nil =>
       have h := layerCharge_bound [] 0 coarse
       simp at h
       simp [h]
     | cons n ns ih =>
-      obtain ⟨a,b,e,h⟩ := reached n 0 coarse
+      obtain ⟨a,b,e,h⟩ := layerFloor_reached n 0 coarse
       obtain ⟨c,d,rfl,k⟩ := inc a b e
       have bound := layerFloor_bound n 0 coarse
-      have lower := mono n 0 c (by omega) d
+      have lower := layerFloor_mono_prefix n 0 c (by omega) d
       rw [layerCharge_cons,layerCharge_cons]
       omega
 
@@ -3498,6 +3499,31 @@ theorem firstMissingLayer_minimal {coarse fine : List Nat} {n : Nat}
           simpa [bad] using good
         exact ih _ found m mem lt
   exact aux coarse 0 h
+
+/-- The first missing prefix minimizes total mass among all counterexamples. -/
+theorem firstMissingLayer_le_sum {coarse fine : List Nat} {n : Nat}
+    (h : firstMissingLayer coarse fine = some n) (ds : List Nat)
+    (fails : layerCharge ds 0 fine < layerCharge ds 0 coarse) : n ≤ ds.sum := by
+  induction ds with
+  | nil =>
+    have b := layerCharge_bound [] 0 coarse
+    simp at b
+    omega
+  | cons x xs ih =>
+    rw [layerCharge_cons,layerCharge_cons] at fails
+    rw [List.sum_cons]
+    by_cases small : x < n
+    · obtain ⟨a,b,e,k⟩ := layerFloor_reached x 0 coarse
+      have bound := layerFloor_bound x 0 coarse
+      have mem : a.sum ∈ layerPrefixes 0 coarse :=
+        (mem_layerPrefixes _ _ _).mpr ⟨a,b,e,by simp⟩
+      obtain ⟨c,d,eq,sum⟩ := (mem_layerPrefixes _ _ _).mp
+        (firstMissingLayer_minimal h a.sum mem (by omega))
+      have lower := layerFloor_mono_prefix x 0 c (by omega) d
+      rw [← eq] at lower
+      have tail := ih (by omega)
+      omega
+    · omega
 
 end Branch
 end DepthTwo

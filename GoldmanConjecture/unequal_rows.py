@@ -464,11 +464,34 @@ def _legendre_tilts(n):
     low_center = residual_mean(fourth/mean, sixth/mean, eighth/mean)
     high_center = residual_mean((mean-fourth)/(1-mean), (fourth-sixth)/(1-mean),
                                 (sixth-eighth)/(1-mean))
+    moments = [Q(1), mean, fourth, sixth, eighth]
+    row = quartic
+    for _ in range(2):
+        nxt = {}
+        for k, c in row.items():
+            for j, weight in ((k+1, k+1), (k-1, k)):
+                if weight:
+                    nxt[j] = nxt.get(j, 0) + c*Q(weight, 2*k+1)
+        row = nxt
+        moments.append(sum(c*c*Q(2*n+1, 2*j+1) for j, c in row.items()))
+
+    def quadratic(mu, center, var):
+        # Monic P2=(q-center)(q-mu1)-var is orthogonal to 1 and q.
+        coeff = (center*mu[1]-var, -center-mu[1], Q(1))
+        def norm(k):
+            return sum(a*b*mu[i+j+k] for i, a in enumerate(coeff)
+                       for j, b in enumerate(coeff))
+        return norm(0)/var, norm(1)/norm(0)
+
+    lower_pair = quadratic([x/mean for x in moments[1:]], low_center, variance)
+    upper_pair = quadratic([(a-b)/(1-mean) for a,b in zip(moments,moments[1:])],
+                           high_center, complement)
     return (factorial(n), *mean.as_integer_ratio(),
             *(fourth/mean).as_integer_ratio(),
             *((mean-fourth)/(1-mean)).as_integer_ratio(),
             *variance.as_integer_ratio(), *complement.as_integer_ratio(),
-            *low_center.as_integer_ratio(), *high_center.as_integer_ratio())
+            *low_center.as_integer_ratio(), *high_center.as_integer_ratio(),
+            *(z.as_integer_ratio() for z in lower_pair+upper_pair))
 
 
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
@@ -784,18 +807,23 @@ def grid_witness(endpoint, unit):
             # gives the upper bound. Retry only for unresolved cells.
             if degree_index in _TILTS:
                 (fact, mn, md, ln, ld, hn, hd, vn, vd, cn, cd,
-                 rn, rd, sn, sd) = _TILTS[degree_index]
+                 rn, rd, sn, sd, lw, lz, hw, hz) = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
-                # On the tilted law compress multiplication by q to
-                # 1 and (q-M)/sqrt(V). Maximizing E[2p-(1-yq)p²]
-                # on this span bounds E[H] below by
-                # (1-yR)/((1-yM)(1-yR)-y²V). Clear denominators
-                # directly to avoid carrying a redundant (1-yM).
-                # For the complementary tilt (1-y)H = 1-y(1-q)H.
-                tail = sd*total**2 - sn*gap2
-                high = cd*(hd*total**2 - hn*gap2)*tail - hd*sd*cn*gap2**2
+                # Maximize E[2p-(1-yq)p²] over quadratics. Completing
+                # the square bounds E[H] below. The tridiagonal matrix
+                # in the orthonormal basis has diagonal M,R,Z and
+                # squared couplings V,W. Eliminate its last row first.
+                def trailing(rn, rd, w, z):
+                    wn, wd = w
+                    zn, zd = z
+                    scale = wd*(zd*total**2-zn*gap2)
+                    return (scale*(rd*total**2-rn*gap2)-rd*zd*wn*gap2**2,
+                            scale)
+
+                tail, scale = trailing(sn, sd, hw, hz)
+                high = cd*(hd*total**2 - hn*gap2)*tail - hd*sd*cn*gap2**2*scale
                 assert high > 0
                 rem_num = mass*total*(md*high - (md-mn)*hd*cd*gap2*tail)
                 rem_den = norm*high*diff*v
@@ -819,8 +847,8 @@ def grid_witness(endpoint, unit):
                         b4h, b5 = b5, mult*b5 + t2*b4h
                 lower_cell = candidate*(b5-a5)//(b5+a5)
                 # For the q tilt use H = 1+yqH.
-                tail = rd*total**2 - rn*gap2
-                low = vd*(ld*total**2 - ln*gap2)*tail - ld*rd*vn*gap2**2
+                tail, scale = trailing(rn, rd, lw, lz)
+                low = vd*(ld*total**2 - ln*gap2)*tail - ld*rd*vn*gap2**2*scale
                 assert low > 0
                 low_den = norm*total*low*v
                 low_num = u*low_den + mass*(md*low + mn*ld*vd*gap2*tail)

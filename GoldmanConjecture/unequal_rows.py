@@ -724,11 +724,15 @@ def grid_witness(endpoint, unit):
     harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
     # For z = gap/(P+T), write root/hi = (1-y)/(1+y),
     # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
-    # atanh(z) by z + z^3/(3*(1-z^2)) using its positive series.
-    # Clearing denominators uses (P+T)^2-gap^2 = 4*P*T.
-    product = 12*high_power*target
-    num = gap*(product + gap*gap)
-    den = scale*product
+    # atanh(z) by integrating z/(1-z²x²) on [0,1]. Write
+    # (1-z²)/(1-z²x²) = 1-z²*(1-x²)/(1-z²x²).
+    # Jensen under density 3(1-x²)/2, where E[x²]=1/5,
+    # gives the upper bound z*(15-13z²)/((1-z²)*(15-3z²)).
+    total = high_power + target
+    square = total*total
+    gap2 = gap*gap
+    num = gap*total*(15*square-13*gap2)
+    den = root_degree*4*high_power*target*(15*square-3*gap2)
     log_lower = hi*(den-num)//(den+num)
     lo = max(lo, harmonic, log_lower)
     if nxt == lo:

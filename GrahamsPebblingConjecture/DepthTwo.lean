@@ -323,5 +323,37 @@ theorem reserveDirect {x : Branch n} {t : Nat} (h : reserve t x) : direct x := b
     · left; omega
     · exact Or.inr ⟨take, cap, by omega, left⟩
 
+/-- Eliminate the child transfer variable, retaining a canonical
+minimum transfer whenever the center alone cannot deliver. -/
+theorem deepReserveIff (x : DeepBranch n) (t : Nat) :
+    reserve t (.deep x) ↔
+    (t ≤ x.mass-x.charge ∧ n+t < x.charge) ∨
+    (n+2*t-x.mass ≤ x.incoming ∧
+     x.threshold+(n+2*t-x.mass) < x.children) := by
+  simp only [reserve]
+  constructor
+  · rintro (h | ⟨take, cap, left, full, rem⟩)
+    · left; omega
+    · right; omega
+  · rintro (h | h)
+    · left; omega
+    · exact Or.inr ⟨n+2*t-x.mass, by omega, by omega, by omega, by omega⟩
+
+theorem directIff (x : Branch n) : direct x ↔ reserve 0 x := by
+  refine ⟨?_, reserveDirect⟩
+  cases x with
+  | leaf m b h => simp [direct, reserve]
+  | deep x =>
+    simp only [direct, reserve]
+    rintro (h | ⟨take, cap, left, full⟩)
+    · left; omega
+    · exact Or.inr ⟨take, cap, full, by omega, by omega⟩
+
+theorem reserveDeficit (x : DeepBranch n) (t : Nat)
+    :
+    ∀ take : Nat, n ≤ x.mass+take-2*t → 0 < n → n+2*t-x.mass ≤ take := by
+  intro take remaining positive
+  omega
+
 end Branch
 end DepthTwo

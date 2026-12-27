@@ -2805,3 +2805,11 @@ def order102(n):
 assert order102(12596713674462537993892)
 assert not order102(12596713674462537993893)
 ```
+
+### Higher-order check on the adjacent pair
+
+Keep the dual bound and both refitted parameters in order102.
+At order 108 with 20 tail terms the numerator 12596713674462537993892
+still passes and 12596713674462537993893 still fails at scale 10^23.
+Thus increasing the order by six and retaining four additional
+tail terms alone does not certify the next grid point.

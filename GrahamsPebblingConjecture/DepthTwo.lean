@@ -1198,5 +1198,22 @@ theorem routeCheckpoint (hi lo xs ys zs ws ks ls ms ns : List Nat)
     ((routeExact _ _ _ _ _ x z ex).mp a)
     ((routeExact _ _ _ _ _ z y ey.symm).mp b) u v ex ey ew gap
 
+/-- On a tight route the displacement between two checkpoints equals
+the sum of the intervening budgets. -/
+theorem tightSegment (hi lo xs ys zs ws ks ms ls : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys)
+    (z : Schedule hi lo zs) (w : Schedule hi lo ws)
+    (e : xs.length = zs.length) (f : zs.length = ws.length) (g : ws.length = ys.length)
+    (a : budgetRoute hi lo zs ks xs) (b : budgetRoute hi lo ws ms zs)
+    (c : budgetRoute hi lo ys ls ws)
+    (tight : walkDistance xs ys = ks.sum + ms.sum + ls.sum) :
+    walkDistance zs ws = ms.sum := by
+  have l := (routeExact _ _ _ _ _ x z e).mp a
+  have m := (routeExact _ _ _ _ _ z w f).mp b
+  have r := (routeExact _ _ _ _ _ w y g).mp c
+  have p := walkTriangle xs zs ys (Nat.le_of_eq e)
+  have q := walkTriangle zs ws ys (Nat.le_of_eq f)
+  omega
+
 end Branch
 end DepthTwo

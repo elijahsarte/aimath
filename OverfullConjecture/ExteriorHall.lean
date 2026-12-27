@@ -1474,4 +1474,33 @@ theorem continuationIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Na
     rw [cutIntersection u v m i ps qs lp right,cutIntersection u v m i rs qs lr right]
     simp only [h]
 
+/-- The two window endpoints completely classify feasible histories
+by their admissible continuations. -/
+theorem continuationWindow (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hr : realizable u v m rs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    (∀ qs : List (Nat × Nat), (∀ q ∈ qs, i ≤ q.1) →
+      (realizable u v m (ps ++ qs) ↔ realizable u v m (rs ++ qs))) ↔ w ps = w rs := by
+  intro w
+  have dp := fun p h => Nat.le_trans (lp p h) hi
+  have dr := fun p h => Nat.le_trans (lr p h) hi
+  have ptest : ∀ t, realizable u v m ((i,t)::ps) ↔ (w ps).1 ≤ t ∧ t ≤ (w ps).2 :=
+    fun t => floorWindowExact u v m i t ps inc rise sorted dp hi hp
+  have rtest : ∀ t, realizable u v m ((i,t)::rs) ↔ (w rs).1 ≤ t ∧ t ≤ (w rs).2 :=
+    fun t => floorWindowExact u v m i t rs inc rise sorted dr hi hr
+  rw [continuationIff u v m i ps rs lp lr]
+  constructor
+  · intro h
+    obtain ⟨_,pl,pu⟩ := windowEndpoints u v m i ps inc rise sorted dp hi hp
+    obtain ⟨_,rl,ru⟩ := windowEndpoints u v m i rs inc rise sorted dr hi hr
+    exact Prod.ext
+      (Nat.le_antisymm ((ptest _).mp ((h _).mpr rl)).1 ((rtest _).mp ((h _).mp pl)).1)
+      (Nat.le_antisymm ((rtest _).mp ((h _).mp pu)).2 ((ptest _).mp ((h _).mpr ru)).2)
+  · intro eq t
+    rw [ptest,rtest,eq]
+
 end ExteriorHall

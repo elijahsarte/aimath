@@ -1078,4 +1078,28 @@ theorem rootedFourTriangle {T : Type} {E : T → T → Prop}
     · exact .inr (.inl (missing c b d rc rb rd ca ba da (Ne.symm bc) cd bd ac))
   · exact .inr (.inr (missing b c d rb rc rd ba ca da bc bd cd ab))
 
+/-- With four distinct vertices in the component every edge lies
+on a triangle using one of the other two vertices. -/
+theorem edgeFourTriangle {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (ab : E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ca : c ≠ a) (da : d ≠ a) (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    (E a c ∧ E b c) ∨ (E a d ∧ E b d) := by
+  have rb : Reach E a b := .step .start ab
+  have ba : b ≠ a := by rintro rfl; exact simple _ ab
+  by_cases ac : E a c
+  · by_cases edge : E b c
+    · exact .inl ⟨ac,edge⟩
+    have back := reachReverse sym rb
+    have p := (gapCommon one sym simple (reachChain back rc) bc edge d).mpr
+      ⟨reachChain back rd,Ne.symm bd,Ne.symm cd⟩
+    exact .inr ⟨commonClique one sym simple bc edge (sym _ _ ab) (sym _ _ ac)
+      p.1 p.2 da,p.1⟩
+  · have p := (gapCommon one sym simple rc (Ne.symm ca) ac d).mpr
+      ⟨rd,da,Ne.symm cd⟩
+    have q := (gapCommon one sym simple rc (Ne.symm ca) ac b).mpr ⟨rb,ba,bc⟩
+    exact .inr ⟨p.1,commonClique one sym simple (Ne.symm ca) ac q.1 q.2
+      p.1 p.2 (Ne.symm bd)⟩
+
 end Inward23

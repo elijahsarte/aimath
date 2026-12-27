@@ -464,6 +464,12 @@ def grid_witness(endpoint, unit):
         p, q = (a+b)**2 + 4*a*b, 4*a*(a+b)
         scale = degree*a*p*q
         lower = unit*scale//(scale + a*(p-q)**2 + gap*q*q)
+        if upper-lower > 1:
+            # Round sqrt(b/a) upward on the 1/unit grid. Bernoulli
+            # then gives a second lower bound, useful when a/b is small.
+            from math import isqrt
+            ceil_root = 1 + isqrt((b*unit*unit-1)//a)
+            lower = max(lower, unit*unit*degree//(unit*degree+2*(ceil_root-unit)))
         if upper == lower:
             return bracket(lower)
         # Even for wider bounds, retain the terminal-cell shortcut.

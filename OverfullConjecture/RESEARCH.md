@@ -2376,3 +2376,25 @@ the successful pair inequality. This gives an explicit sufficient
 threshold t=2k+sqrt(24k)+O(1), improving the previous leading
 square-root coefficient. adaptive_suffix checks the actual cut
 and can also succeed below this sufficient threshold.
+
+### Using the largest degree in each half
+
+Keep the suffix in sorted order. For b=k+s+1, h=t-2b let
+x=c_(h+1), y=c_(h+b+1). Only x+y cut colors can obstruct a
+cross edge. Thus x+y<=s+3 suffices. Inside a half use the
+coarser bound 2x, since 2x+2h+2(b-2)<d for k>=4. The cross
+lists still have size at least b (splitPalette).
+
+For L=floor((t-2k-2)/2), it now suffices that L(L+2)>d+1.
+Indeed (h+b+1)y<=d forces y<=3 by midpoint. Failure at s
+requires x>=s+1. The positions h+1 for s=1,...,L are two apart.
+Each except the leftmost has a distinct preceding vertex of at
+least that degree. Hence failure costs at least
+
+    2 sum_(s=1)^L (s+1) - (L+1) = L(L+2)-1.
+
+Equivalently apply splitCost to the list min(x,s+1), indexed by
+s-1. This yields the sufficient threshold t=2k+sqrt(12k)+O(1).
+The script tests sorted cuts at the new threshold and constructs
+408 additional suffix colorings with different palette sizes in
+the two halves.

@@ -3361,3 +3361,13 @@ inductive capacity proof combines this with the deep sweep.
 The selected index refers to the original mixed list and the
 same transfer vector. This proves the arithmetic allocation,
 conditional on the fiber data, without asserting graph reachability.
+
+For one delivery Branch.original reconstructs the branch mass
+before sweeping as center mass plus incoming pairs plus child
+charge. This uses the decomposition of child mass into charge
+and pair count. If child charge exceeds threshold+n, taking the
+center deficit leaves a strict reserve. Otherwise the swept
+support bound controls original mass by cost plus swept pairs.
+Branch.oneAllocation sums these alternatives over the mixed tree.
+The direct alternative is a numerical sufficient condition,
+with realization by graph moves still separate.

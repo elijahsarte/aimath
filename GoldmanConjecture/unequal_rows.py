@@ -68,6 +68,42 @@ def admissible(xs, scale, p):
     return first_violation(xs, scale, p) is None
 
 
+def radial_exact(xs, scale, p):
+    """Return (numerator, denominator, degree, k, n) for the limiting root."""
+    if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
+        raise ValueError("expected p >= 1 and radii in [0, scale]")
+    best = (1, 1, 1, None, None)
+
+    def restrict(k, n, hook):
+        nonlocal best
+        degree = n-k
+        rhs = scale**degree*bound(p, k, n)
+        num, den, power, _, _ = best
+        if rhs**power*den**degree < hook**power*num**degree:
+            best = rhs, hook, degree, k, n
+
+    e, _ = symmetric(xs, p)
+    for r in range(p):
+        restrict(p-r, p+1, e[r+1])
+    total, peak = sum(xs), max(xs, default=0)
+    h = [1]
+    for r in range(1, p):
+        k, a = p-r, 1
+        while True:
+            n = p+a
+            num, den, power, _, _ = best
+            left = (total+(a-1)*peak)*bound(p, k, n)
+            right = a*scale*bound(p, k, n+1)
+            if left**power*num <= right**power*den:
+                break
+            a += 1
+            if a+r >= len(h):
+                _, h = symmetric(xs, 2*(a+r))
+            hook = sum((-1)**(r-j)*e[j]*h[a+r-j] for j in range(r+1))
+            restrict(k, p+a, hook)
+    return best
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -149,6 +185,12 @@ if __name__ == "__main__":
     for p in range(1, 9):
         for xs in ([10]*(2*p), [10, 9, 8]*p, [1, 3, 5]*p):
             lo, hi, witness = radial_interval(xs, 10, p, 20)
+            num, den, power, col, row_index = radial_exact(xs, 10, p)
+            assert lo**power*den <= num*(1 << 20)**power <= hi**power*den
+            if col is not None:
+                assert power == row_index-col
+                assert num == 10**power*bound(p, col, row_index)
+                assert num*(1 << 20)**power < hi**power*den
             assert admissible([lo*x for x in xs], 10 << 20, p)
             if witness is None:
                 assert lo == hi == 1 << 20

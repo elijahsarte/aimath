@@ -137,4 +137,32 @@ theorem suffixMinusThree {t a b c d e f g h j k : Nat} (big : 14 ≤ t)
   have := Nat.mul_le_mul_left (t-12) (by omega : 3 ≤ a)
   omega
 
+/-- A suffix of size 2k+6 works at degree 2t-k. -/
+theorem linearSuffix {t k z : Nat} (big : 5*k+13 ≤ t)
+    (budget : (t-(2*k+4))*z ≤ 2*(2*t-k)) : z ≤ 5 := by
+  apply Nat.le_of_not_gt
+  intro h
+  have := Nat.mul_le_mul_left (t-(2*k+4)) (by omega : 6 ≤ z)
+  omega
+
+theorem linearPrefix {t k i z : Nat} (big : 5*k+13 ≤ t)
+    (row : 3 ≤ i) (room : i+2*k+6 ≤ t) (budget : i*z ≤ 2*t-k) :
+    i+z+k ≤ t+2 := by
+  by_cases small : z ≤ k+8
+  · omega
+  have extra := Nat.mul_le_mul_left (i-3) (by omega : 3 ≤ z)
+  have base := Nat.mul_le_mul_right z row
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  omega
+
+theorem linearSecond {t k j x y : Nat} (big : 5*k+13 ≤ t)
+    (late : 2*t-k ≤ 2*j) (budget : 2*x+(j-2)*y ≤ 2*t-k)
+    (fail : t-k < x+y) : t-k < x ∧ y = 0 := by
+  by_cases zero : y = 0
+  · omega
+  have extra := Nat.mul_le_mul_left (j-4) (by omega : 1 ≤ y)
+  have eq : j-2 = j-4+2 := by omega
+  rw [eq, Nat.add_mul] at budget
+  omega
+
 end ExteriorHall

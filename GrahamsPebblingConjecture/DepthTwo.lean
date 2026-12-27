@@ -2787,5 +2787,27 @@ theorem TravelChain.peakThreshold {time : Nat → Nat} {value : Nat → Option N
     obtain ⟨y,eq,p,q⟩ := (left.allocationInterval right loss x).mpr ok
     exact ⟨x,y,eq,by unfold x; omega,by unfold x at eq; omega,p,q⟩
 
+theorem TravelChain.imbalanceThreshold {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f loss : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f)
+    (whole : TravelChain time value k u r w (a+c) (b+d) loss) (gap : Nat) :
+    let A := time l - (time k + a + b)
+    let B := time r - (time l + c + d)
+    (∃ x y, loss = x+y ∧ x ≤ y+gap ∧ y ≤ x+gap ∧
+      TravelChain time value k u l v a b x ∧ TravelChain time value l v r w c d y) ↔
+      max (loss % 2) (loss - 2 * min A B) ≤ gap := by
+  intro A B
+  have peak := left.peakThreshold right whole ((loss+gap)/2)
+  constructor
+  · rintro ⟨x,y,h,p,q,lx,ry⟩
+    have bound : max ((loss+1)/2) (loss - min A B) ≤ (loss+gap)/2 :=
+      peak.mp ⟨x,y,h,by omega,by omega,lx,ry⟩
+    omega
+  · intro h
+    have bound : max ((loss+1)/2) (loss - min A B) ≤ (loss+gap)/2 := by omega
+    obtain ⟨x,y,eq,hx,hy,lx,ry⟩ := peak.mpr bound
+    exact ⟨x,y,eq,by omega,by omega,lx,ry⟩
+
 end Branch
 end DepthTwo

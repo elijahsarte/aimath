@@ -3327,3 +3327,20 @@ r>=d vanish. equal_endpoint uses only integer powers and
 binomials, with no array of size d. The script compares exact
 roots with the general solver for p through 12 and d through
 3p and checks a trillion inputs at p=1.
+
+### A single sharp uniform test
+
+In the two-endpoint criterion the mass test is redundant.
+If d<=2p it is automatic. Otherwise
+
+    binom(d,p) (2p/d)^p >= binom(2p,p),
+
+since each factor 1-j/d increases with d. Meanwhile
+
+    D(p,1,p+1)/binom(2p,p) = 2(2p+1)/((p+1)(p+2)) <= 1
+
+by p(p-1)>=0. Thus the first test forces rho<=2p/d. This
+proves the exact endpoint is the smaller of one and the p-th
+root of D(p,1,p+1)/binom(d,p), taking one when d<p. The
+equal_endpoint routine now computes just this row. The previous
+equal_by_growth algorithm provides an independent check.

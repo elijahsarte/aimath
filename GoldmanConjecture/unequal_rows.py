@@ -105,6 +105,16 @@ def radial_exact(xs, scale, p):
 
 
 def equal_endpoint(d, p):
+    """Exact radius from the k=1, n=p+1 row alone."""
+    from math import comb
+    if d < 0 or p < 1:
+        raise ValueError("expected d >= 0, p >= 1")
+    hook = comb(d, p)
+    rhs = bound(p, 1, p+1)
+    return (rhs, hook, p, 1, p+1) if hook > rhs else (1, 1, 1, None, None)
+
+
+def equal_by_growth(d, p):
     """Exact common radius with d unit inputs, without expanding the list."""
     from math import comb
     if d < 0 or p < 1:
@@ -297,9 +307,14 @@ if __name__ == "__main__":
     for p in range(1, 13):
         for d in range(3*p+1):
             result = equal_endpoint(d, p)
+            assert result == equal_by_growth(d, p)
             num, den, power = result[:3]
             a, b, m = radial_exact([1]*d, 1, p)[:3]
             assert num**m*b**power == den**m*a**power
             assert verify_endpoint([1]*d, 1, p, result)
     assert equal_endpoint(10**12, 1) == (2, 10**12, 1, 1, 2)
     print("equal-radius binomial checks passed")
+
+    for p in range(1, 41):
+        for d in (2*p-1, 2*p, 2*p+1, 10**12):
+            assert equal_endpoint(d, p) == equal_by_growth(d, p)

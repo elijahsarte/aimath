@@ -988,5 +988,18 @@ theorem walkResidual (xs ys : List Nat) (k : Nat) :
       simp only [List.zipWith, walkDistance, ih ys]
       omega
 
+/-- The canonical walk travels exactly the elapsed distance up to arrival. -/
+theorem walkTravel (xs ys : List Nat) (k : Nat) :
+    walkDistance xs (List.zipWith (fun a b => max (a-k) (min (a+k) b)) xs ys) =
+      min k (walkDistance xs ys) := by
+  induction xs generalizing ys with
+  | nil => simp [walkDistance]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp [walkDistance]
+    | cons y ys =>
+      simp only [List.zipWith,walkDistance,ih ys]
+      omega
+
 end Branch
 end DepthTwo

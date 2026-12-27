@@ -868,4 +868,33 @@ theorem binaryGapVertices {T : Type} {E : T → T → Prop}
     · exact .step .start ab
     · exact h
 
+/-- Every neighbor of a gap endpoint in a bipartite component is the
+unique middle vertex of the three-vertex path. -/
+theorem binaryGapLeaf {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (colors : ∃ g : T → Bool, ∀ x y, Reach E a x → Reach E a y → E x y → g x ≠ g y) :
+    ∃ b, (∀ x, E a x ↔ x = b) ∧ (∀ x, E b x ↔ x = a ∨ x = c) := by
+  obtain ⟨b,ab,cb,vertices⟩ := binaryGapVertices one sym simple h ne ac colors
+  refine ⟨b,?_,?_⟩
+  · intro x
+    constructor
+    · intro ax
+      have cx := ax
+      rw [gapNeighborhood one sym simple h ac] at cx
+      exact (binaryGap one sym simple h ne ac).mp colors x b ax cx ab cb
+    · rintro rfl
+      exact ab
+  · intro x
+    constructor
+    · intro bx
+      rcases (vertices x).mp (.step (.step .start ab) bx) with eq | eq | eq
+      · exact .inl eq
+      · subst x; exact False.elim (simple b bx)
+      · exact .inr eq
+    · rintro (rfl | rfl)
+      · exact sym _ _ ab
+      · exact sym _ _ cb
+
 end Inward23

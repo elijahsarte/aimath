@@ -1238,4 +1238,42 @@ theorem futureMemory (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat))
       (future q j)).mpr pair
     exact ((extendFloors u v m q.1 q.2 ps left right sorted dom qm hp).mp ext).2.2 p i
 
+/-- Conditional feasibility factors at any prescribed cut, without
+monotonicity assumptions on the two envelopes. -/
+theorem spliceCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1) :
+    realizable u v m ((i,t)::(ps ++ qs)) ↔
+      realizable u v m ((i,t)::ps) ∧ realizable u v m ((i,t)::qs) := by
+  constructor
+  · rintro ⟨z,h,b⟩
+    simp only [List.forall_mem_cons,List.mem_append] at h
+    exact ⟨⟨z,List.forall_mem_cons.mpr ⟨h.1,fun p hp => h.2 p (.inl hp)⟩,b⟩,
+      ⟨z,List.forall_mem_cons.mpr ⟨h.1,fun q hq => h.2 q (.inr hq)⟩,b⟩⟩
+  · rintro ⟨⟨x,hx,bx,sx⟩,⟨y,hy,byy,sy⟩⟩
+    simp only [List.forall_mem_cons] at hx hy
+    have e : x i = y i := hx.1.trans hy.1.symm
+    refine ⟨fun j => if j ≤ i then x j else y j,?_,?_,?_⟩
+    · rw [List.forall_mem_cons]
+      refine ⟨by simpa using hx.1,?_⟩
+      intro p hp
+      rcases List.mem_append.mp hp with l | r
+      · simpa [left p l] using hx.2 p l
+      · have ge := right p r
+        split
+        · have eq : p.1 = i := by omega
+          rw [eq,e,← eq]
+          exact hy.2 p r
+        · exact hy.2 p r
+    · intro j hj
+      split
+      · exact bx j hj
+      · exact byy j hj
+    · intro j hj
+      have a := sx j hj
+      have b := sy j hj
+      by_cases eq : j = i
+      · subst j
+        simp [e,b]
+      · split_ifs <;> first | exact a | exact b | omega
+
 end ExteriorHall

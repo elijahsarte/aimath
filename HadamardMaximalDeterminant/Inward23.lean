@@ -2368,11 +2368,11 @@ theorem compositionEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U 
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
     (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
     ∀ b c, b ≠ c → ¬ D b c →
-      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
+      ∀ g : U → U,
       ∀ h : U → U, (∀ x y, D x y → D (h x) (h y)) →
         let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
         covers (fun x => h (g x)) ↔ covers g ∧ covers h := by
-  intro b c bc gap g _eg h eh covers
+  intro b c bc gap g h eh covers
   constructor
   · rintro ⟨⟨x,hx⟩,⟨y,hy⟩⟩
     refine ⟨?_,⟨⟨g x,hx⟩,⟨g y,hy⟩⟩⟩

@@ -302,9 +302,16 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 bands[freq] += c*powers[power]
             # 1-cos(n*t) <= n^2 (1-cos(t)). When the first harmonic
             # pays for every negative band, angle zero is a maximizer.
-            if all(k % 3 == 0 for k in bands) and bands[3] >= sum(
-                    -x*(k//3)**2 for k, x in bands.items() if k and x < 0):
-                return sum(bands.values())
+            if all(k % 3 == 0 for k in bands):
+                # A shift by pi/3 reverses odd harmonics of 3*theta.
+                # Choose the origin making the leading coefficient positive.
+                if bands[3] < 0:
+                    for k in bands:
+                        if k % 6 == 3:
+                            bands[k] = -bands[k]
+                if bands[3] >= sum(-x*(k//3)**2 for k, x in bands.items()
+                                   if k and x < 0):
+                    return sum(bands.values())
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*outside[p-2]
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))

@@ -3572,3 +3572,19 @@ pairs are disjoint and one squared norm is 45, some other
 squared norm must equal 21. Otherwise the sorted lower bounds
 (45,29,29,29) force the determinant above U. At that pair every
 coordinate of the half-sum vector is a sign.
+
+### Sharper large-minor cap
+
+The exact inequality 61(422/20)^20 < .97V improves the large
+minor eigenvalue bound to 61 by the same monotonicity argument.
+Use delta=2n/61 at squared half-sum norm at least n in that case,
+retaining delta=2n/70 and the .97V cap for small minors. For four
+negative fives the patterns (45,29,29) and (37,37,29,29) of
+successive lower bounds now both force the determinant above U.
+For the shorter pattern use the ordinary final step. SharpStep
+formalizes the resulting disjunction in Inward23.lean.
+
+In particular if the four positions are disjoint, a norm squared
+of 45 forces at least two of the other three vectors to consist
+entirely of signs. Two norms squared at least 37 force at least
+one of the remaining vectors to consist entirely of signs.

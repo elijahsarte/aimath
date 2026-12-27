@@ -1994,3 +1994,8 @@ Use F=1-4u^2 in the previous maximization at s=.764. The errors
 are below .002899 and .016086 and hence the projection exceeds
 
     .4642 + 4u^2(.59-.4642) - .018985 > .44856406.
+
+Repeating the sixth-moment comparison on .088<=rho<=.09 with
+s=.759 bounds the two errors by .003039 and .016435. Hence the
+projection exceeds .4642+4(.088)^2(.59-.4642)-.019474, which
+still clears .44856406. This joins the preceding disk at .088.

@@ -1,0 +1,40 @@
+import Init
+
+namespace Inward23
+
+abbrev V : Int := 19351404648857600000000000000
+abbrev U : Int := 8894085385420800000000000000000
+abbrev recordSq : Int := 7725327271241711616000000000000
+
+/-- Cleared recurrence with delta = a/b. -/
+def Step (a b p q : Int) : Prop :=
+  b * (18*b-a) * (q-p) ≥ 4 * (b*b*p - ((20*b-a)*(20*b-a)-4*b*b)*V)
+
+theorem noLargeNegative {p q r : Int} (hp : recordSq ≤ p)
+    (h : Step 23 5 p q) (i : Step 7 9 q r) : U < r := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noLargePositive {p q : Int} (hp : recordSq ≤ p)
+    (h : Step 6 1 p q) : U < q := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noTwoSevensAndThird {p q r s : Int} (hp : recordSq ≤ p)
+    (h : Step 2 1 p q) (i : Step 2 1 q r) (j : Step 7 9 r s) : U < s := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noSevenAndThree {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 2 1 p q) (i : Step 7 9 q r) (j : Step 7 9 r s)
+    (k : Step 7 9 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noFive {p q r s t u : Int} (hp : recordSq ≤ p)
+    (h : Step 7 9 p q) (i : Step 7 9 q r) (j : Step 7 9 r s)
+    (k : Step 7 9 s t) (l : Step 7 9 t u) : U < u := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+end Inward23

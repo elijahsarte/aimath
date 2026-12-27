@@ -46,3 +46,29 @@ def verify():
 
 if __name__ == "__main__":
     verify()
+
+def exceptional_profiles():
+    from itertools import combinations_with_replacement
+
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+
+    def step(p, d):
+        return p+4*(p-((20-d)**2-4)*v)/(18-d)
+
+    survivors = []
+    for count in range(1, 5):
+        for entries in combinations_with_replacement((-9, -5, 7, 11), count):
+            # Move the most restrictive entries first.
+            costs = {11: (6, 2), -9: (Q(23, 5), Q(7, 9)), -5: (Q(7, 9),), 7: (2,)}
+            p = Q(RECORD**2)
+            for d in sorted((d for z in entries for d in costs[z]), reverse=True):
+                p = step(p, d)
+            if p <= u:
+                survivors.append(entries)
+    assert survivors == [(-5,), (7,), (-5, -5), (-5, 7), (7, 7),
+                         (-5, -5, -5), (-5, -5, 7), (-5, -5, -5, -5)]
+    print(survivors)
+
+
+if __name__ == "__main__":
+    exceptional_profiles()

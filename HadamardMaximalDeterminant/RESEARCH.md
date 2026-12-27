@@ -3519,3 +3519,24 @@ the formula at delta=7/9 and h=V throughout the record-to-U interval
 by the two endpoint checks. The latter formula therefore works
 uniformly. Five iterations exceed U, proving that at most four steps
 are possible. This bound does not require any final-row enumeration.
+
+### Exceptional entry profiles
+
+Write D=(A+B)/2. For positive exceptions q=z-5-c, so D+q>=z-5.
+For negative ones q=|z|-5+c gives D+q>=|z|-5+3/5.
+Thus the same recurrence works with delta 2 for z>=7, 6 for
+z>=11 and 23/5 for z<=-9, using h<=V directly in these cases.
+The squaring step is valid since 23-delta+q>=23-D>0.
+
+Choose the order of inward moves freely. An entry >=11 already
+exceeds U after one move. An entry <=-9 allows a second move at
+the same position, exceeding U by then. With only -5 and 7 left,
+move all sevens first. Two sevens exclude any third exception,
+and even one excludes a fourth. Thus the only four-exception
+profile is four negative fives. Count unordered positions here.
+
+Inward23.lean proves the five integer recurrence contradictions
+conditional on the step inequalities and numerical bounds.
+The spectral derivation and partition maxima remain outside Lean.
+tests/inward_four.py also lists the surviving nonempty profiles,
+using -9 and 11 to represent the two extreme ranges.

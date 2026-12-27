@@ -3094,4 +3094,39 @@ theorem extensionRigidOnTarget {T U : Type} {E : T → T → Prop} {D : U → U 
   rw [lg,ly] at q
   exact p.symm.trans q
 
+theorem extensionSignatureCriterion {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (y i) ↔ D v (y i)) → u = v) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+      (∀ i j, D (x i) (x j) ↔ D (y i) (y j)) ∧
+      (∀ u, ∃ v, ∀ i, D u (x i) ↔ D v (y i)) ∧
+      (∀ u v r s, (∀ i, D u (x i) ↔ D r (y i)) →
+        (∀ i, D v (x i) ↔ D s (y i)) → D u v → D r s)) := by
+  intro missing I x y gap sep
+  constructor
+  · rintro ⟨h,he,hf⟩
+    obtain ⟨k,ky,kh,_,ka⟩ :=
+      extensionInverseOfNonedge one sym loopless rev a f hom onto missing I x y gap h he hf
+    have sig (u : U) (i : I) : D u (x i) ↔ D (h u) (y i) := by
+      have p := ka (h u) (y i)
+      rw [kh,ky] at p
+      exact p
+    refine ⟨fun i j => ?_,fun u => ⟨h u,sig u⟩,?_⟩
+    · simpa only [hf] using sig (x i) j
+    · intro u v r s hr hs edge
+      rw [sep r (h u) (fun i => (hr i).symm.trans (sig u i)),
+          sep s (h v) (fun i => (hs i).symm.trans (sig v i))]
+      exact he u v edge
+  · rintro ⟨pairs,existsSig,compatible⟩
+    let h := fun u => Classical.choose (existsSig u)
+    have sig (u : U) : ∀ i, D u (x i) ↔ D (h u) (y i) :=
+      Classical.choose_spec (existsSig u)
+    exact ⟨h,fun u v => compatible u v _ _ (sig u) (sig v),
+      fun i => sep _ _ (fun j => (sig (x i) j).symm.trans (pairs i j))⟩
+
 end Inward23

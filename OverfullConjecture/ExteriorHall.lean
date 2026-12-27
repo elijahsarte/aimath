@@ -4227,4 +4227,43 @@ theorem mergeFromComplementaryBounds (u v : Nat → Nat) (m : Nat) (qs : List (N
   exact mergeResidueOnSubinterval u v m qs seed bs arrivals old incoming w wt b a upper
     first optimal e f other start stop step lo hi width
 
+theorem mergeFamilyDeficit (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a →
+      let merged := xs.foldl (fun (p : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) q =>
+        ((fun x => p.1 x || q.1 x), (fun x => p.2 x && q.2 x))) (b,a)
+      feasible merged.1 merged.2 ∧
+        upper - score merged.1 merged.2 ≤ upper - score b a +
+          (xs.map (fun p => upper - score p.1 p.2)).sum := by
+  intro feasible w wt score upper optimal xs
+  induction xs with
+  | nil => intro _ b a ok; exact ⟨ok, Nat.le_refl _⟩
+  | cons p xs ih =>
+    rcases p with ⟨e,f⟩
+    intro all b a first
+    have other : feasible e f := all (e,f) (by simp)
+    obtain ⟨left,right⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+    let high := fun x => b x || e x
+    let common := fun x => a x && f x
+    have bound : upper - score high common ≤ upper - score b a + (upper - score e f) := by
+      have cap : score (fun x => b x && e x) (fun x => a x || f x) ≤ upper := optimal _ _ left
+      have h := weightModular bs w b e
+      have k := weightModular arrivals wt a f
+      unfold high common score
+      unfold score at cap
+      omega
+    obtain ⟨ok,cost⟩ := ih (fun q h => all q (List.mem_cons_of_mem _ h)) high common right
+    refine ⟨ok, Nat.le_trans cost ?_⟩
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
 end ExteriorHall

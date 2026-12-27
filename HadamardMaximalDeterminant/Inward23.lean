@@ -1501,4 +1501,30 @@ theorem intrinsicGapCliquesIff {T : Type} {E : T → T → Prop}
     subst x
     exact missing (edges d hd)
 
+theorem maximalGapOverlap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    (zs : List T) (other : zs.Pairwise E) (localZ : ∀ y ∈ zs, Reach E a y)
+    (fullZ : ∀ y, Reach E a y → y ∉ zs → ¬ (y::zs).Pairwise E)
+    (different : ¬ ∀ x, x ∈ ys ↔ x ∈ zs) :
+    ∀ x, (x ∈ ys ∧ x ∈ zs ↔ Reach E a x ∧ x ≠ a ∧ x ≠ d) ∧
+      (x ∈ ys ∨ x ∈ zs ↔ Reach E a x) := by
+  have h := intrinsicGapCliques one sym simple rd ad missing ys clique within full
+  have k := intrinsicGapCliques one sym simple rd ad missing zs other localZ fullZ
+  intro x
+  rcases h with p | p <;> rcases k with q | q
+  · exact False.elim (different (fun t => (p t).trans (q t).symm))
+  · rw [p x,q x]
+    by_cases e : x = a
+    · subst x; simp [ad]
+    · simp [e]
+  · rw [p x,q x]
+    by_cases e : x = d
+    · subst x; simp [Ne.symm ad]
+    · simp [e]
+  · exact False.elim (different (fun t => (p t).trans (q t).symm))
+
 end Inward23

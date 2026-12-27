@@ -30,10 +30,10 @@ REFINED = (
 )
 
 
-def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100), scales=(100, 10**6, 10**11)):
+def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, parseval_radius=Q(97, 100), scales=(100, 10**6, 10**11)):
     radial, unit, prices = scales
     assert terms >= 2
-    s = Q(24, 25) if parseval_target is None else parseval_radius
+    s = cauchy_radius if parseval_target is None else parseval_radius
     assert R < s < 1
     # Retain both signed corrections before summing geometric tails.
     # Combine three full rounds of residue projections before taking absolute values.
@@ -121,7 +121,7 @@ def motion():
 
 if __name__ == "__main__":
     print(float(dual()), float(motion()))
-    assert dual() > Q(4633, 10000)
+    assert dual() > Q(464028, 10**6) > dual(cauchy_radius=Q(24, 25))
     assert motion() < Q(551, 1000)**2
     assert Q(4633, 10000)-Q(551, 1000)*Q(26, 1000) > Q(22428203, 50000000)
 

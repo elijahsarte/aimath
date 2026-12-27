@@ -1482,5 +1482,23 @@ theorem chainProjection (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
   have h := chainIsometry xs ys n z time len step start finish i j ij jn
   exact ⟨a,b,ha,hb,by omega⟩
 
+theorem disjointSlack (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ i j k l, i ≤ j → j ≤ k → k ≤ l → l ≤ n →
+      (time j - time i - walkDistance (z i) (z j)) +
+      (time l - time k - walkDistance (z k) (z l)) ≤ slack := by
+  intro i j k l ij jk kl ln
+  have h := chainSlack xs ys n slack z time len step start finish
+  have a := h i j ij (by omega)
+  have b := h j k jk (by omega)
+  have c := h k l kl ln
+  have d := h i l (by omega) ln
+  have p := walkTriangle (z i) (z j) (z l) (Nat.le_of_eq ((len i).trans (len j).symm))
+  have q := walkTriangle (z j) (z k) (z l) (Nat.le_of_eq ((len j).trans (len k).symm))
+  omega
+
 end Branch
 end DepthTwo

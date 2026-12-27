@@ -1873,4 +1873,24 @@ theorem extendBlocks (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)
     exact ⟨z,fun x hx => hz x (List.mem_append.mpr (List.mem_append.mp hx).symm),r⟩
   exact (blockHelly u v m bs ne).mp old a ta b tb
 
+/-- Two internally feasible families merge exactly when all
+cross-family pairs are feasible. -/
+theorem mergeBlocks (u v : Nat → Nat) (m : Nat) (as' bs : List (List (Nat × Nat)))
+    (na : as' ≠ []) (nb : bs ≠ [])
+    (a : realizable u v m as'.flatten) (b : realizable u v m bs.flatten) :
+    realizable u v m (as'.flatten ++ bs.flatten) ↔
+      ∀ x ∈ as', ∀ y ∈ bs, realizable u v m (x ++ y) := by
+  have swap : ∀ x y, realizable u v m (x ++ y) ↔ realizable u v m (y ++ x) := by
+    intro x y
+    constructor <;> rintro ⟨z,h,r⟩ <;>
+      exact ⟨z,fun t ht => h t (List.mem_append.mpr (List.mem_append.mp ht).symm),r⟩
+  rw [extendBlocks u v m bs nb b]
+  constructor
+  · intro test x hx y hy
+    have h := (extendBlocks u v m as' na a y).mp ((swap _ _).mp (test y hy))
+    exact (swap _ _).mp (h x hx)
+  · intro test y hy
+    exact (swap _ _).mpr ((extendBlocks u v m as' na a y).mpr
+      (fun x hx => (swap _ _).mp (test x hx y hy)))
+
 end ExteriorHall

@@ -483,12 +483,12 @@ def grid_witness(endpoint, unit):
                 scale = degree*(precision+direct)
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
-                # Also bound -log(x) below by L = 2h(t+t^3/3+t^5/5)/degree,
+                # Also bound -log(x) below by L = 2h(t+t^3/3+t^5/5+t^7/7)/degree,
                 # t=(precision-direct)/(precision+direct). Then
                 # Square the cubic lower Taylor bound for exp(L/2).
                 p, q = precision-direct, precision+direct
-                num = 2*h*p*(15*q**4+5*p*p*q*q+3*p**4)
-                den = 15*degree*q**5
+                num = 2*h*p*(105*q**6+35*p**2*q**4+21*p**4*q**2+15*p**6)
+                den = 105*degree*q**7
                 den *= 2
                 base = 6*den**3
                 cubic = base+num*(6*den**2+num*(3*den+num))

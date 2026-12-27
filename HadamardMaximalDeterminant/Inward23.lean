@@ -267,4 +267,30 @@ theorem pathComponent {T : Type} {E : T → T → Prop}
   · subst e; simp [sym _ _ (h.2.mp bd), bc, da, dc]
   simp [da, dc, pathTwins one sym ba bc ac ab cb ne da db dc bd ea eb ec ed]
 
+inductive Reach {T : Type} (E : T → T → Prop) (b : T) : T → Prop where
+  | start : Reach E b b
+  | step {d e} : Reach E b d → E d e → Reach E b e
+
+theorem pathReach {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c e : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c) :
+    Reach E b e ↔ e = b ∨ E b e := by
+  constructor
+  · intro h
+    induction h with
+    | start => exact .inl rfl
+    | @step d e _ edge ih =>
+      by_cases eb : e = b
+      · exact .inl eb
+      by_cases ed : e = d
+      · subst e; exact ih
+      by_cases db : d = b
+      · subst d; exact .inr edge
+      have bd := ih.resolve_left db
+      exact .inr (((pathComponent one sym ba bc ac ab cb ne db bd eb ed).mp edge).1)
+  · rintro (rfl | h)
+    · exact .start
+    · exact .step .start h
+
 end Inward23

@@ -487,5 +487,20 @@ theorem splitBudget (xs ys : List (Branch n)) (q r : Nat) :
     obtain ⟨us, hu, eu⟩ := allocateExact (ys.map pairs) (q-r) (by omega)
     exact ⟨ts, us, hr, by omega, ht, hs, hu⟩
 
+theorem boundedSplit (xs ys : List (Branch n)) (q lo hi : Nat) :
+    (∃ ts us : List Nat, lo ≤ ts.sum ∧ ts.sum ≤ hi ∧ ts.sum + us.sum = q ∧
+      Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
+      Fits us (ys.map pairs)) ↔
+    (∀ x ∈ xs, direct x) ∧ max lo (q - (ys.map pairs).sum) ≤
+      min hi (min q (xs.map freePairs).sum) := by
+  constructor
+  · rintro ⟨ts,us,l,h,eq,ht,hs,hu⟩
+    obtain ⟨ready,a,b⟩ := (splitBudget xs ys q ts.sum).mp ⟨ts,us,rfl,eq,ht,hs,hu⟩
+    exact ⟨ready, by omega⟩
+  · rintro ⟨ready,cap⟩
+    obtain ⟨ts,us,eq,rest⟩ := (splitBudget xs ys q (max lo (q-(ys.map pairs).sum))).mpr
+      ⟨ready, by omega⟩
+    exact ⟨ts,us,by omega,by omega,rest⟩
+
 end Branch
 end DepthTwo

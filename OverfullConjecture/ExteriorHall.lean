@@ -354,4 +354,24 @@ theorem sortedUnitFloor {x y u v j : Nat} (prev : j ≤ x+y)
   dsimp
   omega
 
+def clipped (v : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | j+1 => min (min (v (j+1)) (clipped v j+1)) ((j+1)/2)
+
+theorem clippedSequence (u v : Nat → Nat) (m : Nat)
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (fails : ∀ j, j ≤ m → j ≤ u j + v j)
+    (j : Nat) (hj : j ≤ m) :
+    clipped v j ≤ v j ∧ clipped v j ≤ j/2 ∧ j ≤ u j + clipped v j ∧
+    clipped v (j-1) ≤ clipped v j ∧ clipped v j ≤ clipped v (j-1)+1 := by
+  induction j with
+  | zero => simp [clipped]
+  | succ j ih =>
+    obtain ⟨a,b,c,_⟩ := ih (by omega)
+    have h := sortedUnitFloor c b (left j hj)
+      (Nat.le_trans a (right j hj)) (sorted _ hj) (fails _ hj)
+    exact ⟨h.2.1,h.2.2.2.1,h.2.2.2.2,h.1,h.2.2.1⟩
+
 end ExteriorHall

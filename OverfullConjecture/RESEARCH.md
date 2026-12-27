@@ -2096,3 +2096,24 @@ set leaves at least one color. In particular for t outside
 vertices the extension is automatic whenever t(t-1)/2 <= d.
 The bound on the outside edge count concerns only induced
 edges and places no extra restriction on the cut.
+
+### Reducing to a smaller exterior graph
+
+In the Hall argument it suffices that at most d exterior edges
+remain after repeatedly deleting an exterior edge uv whose current
+degrees (including cut edges) sum to at most d+1. Color the reduced
+graph by Hall, then restore edges in reverse. At restoration at
+most deg(u)+deg(v)-2 colors are forbidden, using degrees just after
+restoration. This proof works in any deletion order.
+
+In particular let t be the outside order and c(v) the cut degree.
+When d>=2t-3 every edge with c(u)+c(v)<=d-2t+3 can be deleted
+immediately. The number of other edges is at most
+
+    floor((t-1)d/(d-2t+4))
+
+since the sum of endpoint cut degrees over exterior edges is at
+most (t-1) times the cut size, which is at most d by tightness.
+Consequently d>=3t-5 suffices for extension regardless of the
+outside graph. This gives a linear sufficient degree threshold
+in t even when the exterior has quadratically many edges.

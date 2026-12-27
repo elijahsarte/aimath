@@ -931,7 +931,7 @@ theorem windowEndpoints (u v : Nat → Nat) (m i : Nat) (ps : List (Nat × Nat))
   have r : realizable u v m ((i,y i)::ps) := by
     refine ⟨y,?_,b,s⟩
     simp only [List.forall_mem_cons]
-    exact ⟨rfl,h⟩
+    exact ⟨trivial,h⟩
   have a := (test _).mp r
   have le := Nat.le_trans a.1 a.2
   exact ⟨le,(test _).mpr ⟨Nat.le_refl _,le⟩,(test _).mpr ⟨le,Nat.le_refl _⟩⟩

@@ -1737,7 +1737,7 @@ theorem stableImage {T : Type} {E : T → T → Prop}
 exactly the same equality classes on the original component. -/
 theorem imageKernel {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
-    (simple : ∀ x, ¬ E x x) {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
     (xy : x ≠ y) (f : T → T) (hom : ∀ z w, E z w → E (f z) (f w))
     (same : f x = f y) (g : T → U) (maps : ∀ z w, E z w → D (g z) (g w))
     (loopless : ∀ u, ¬ D u u) :

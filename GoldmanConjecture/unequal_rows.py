@@ -628,9 +628,17 @@ def grid_witness(endpoint, unit):
     if hi-lo == 1:
         return bracket(lo)
     while True:
-        nxt = ((root_degree-1)*hi + target//hi**(root_degree-1))//root_degree
+        # The geometric mean of d-1 copies of hi and T/hi^(d-1)
+        # is the real root. Its harmonic and arithmetic bounds share
+        # one exponentiation. Stop when their integer floors agree.
+        divisor = hi**(root_degree-1)
+        nxt = ((root_degree-1)*hi + target//divisor)//root_degree
         if nxt >= hi:
             return bracket(hi)
+        harmonic = root_degree*hi*target//((root_degree-1)*target + hi*divisor)
+        lo = max(lo, harmonic)
+        if nxt == lo:
+            return bracket(lo)
         hi = nxt
 
 

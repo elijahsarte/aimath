@@ -422,8 +422,8 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                     best = max(best, refine(*child, bend, depth-1))
             return best
 
-        return max(refine(inner, mid, a, center, left, half_bend, 2),
-                   refine(mid, radius, center, b, right, half_bend, 2))
+        return max(refine(inner, mid, a, center, left, half_bend, 3),
+                   refine(mid, radius, center, b, right, half_bend, 3))
     # Within each residue class successive majorants decrease by at
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]

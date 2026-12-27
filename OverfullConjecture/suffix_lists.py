@@ -112,9 +112,9 @@ def adaptive_suffix(degrees, k):
     length = (t-2*k-2)//2
     for s in range(1, length+1):
         m = 2*(k+s+1)
-        if degrees[-m]+degrees[1-m] <= s+3:
+        if degrees[-m]+degrees[-m//2] <= s+3:
             return m
-    assert length*(length+9) <= 2*(2*t-k)
+    assert length**2+2*length-1 <= 2*t-k
     return None
 
 
@@ -124,7 +124,7 @@ def check_adaptive(rng):
         while True:
             length = (t-2*k-2)//2
             d = 2*t-k
-            if length*(length+9) > 2*d:
+            if length**2+2*length-1 > d:
                 break
             t += 1
         for _ in range(5):
@@ -133,7 +133,7 @@ def check_adaptive(rng):
                 cut[rng.randrange(t)] += 1
             cut.sort(reverse=True)
             m = adaptive_suffix(cut, k)
-            assert m is not None and cut[-m]+cut[1-m] <= m//2-k+2
+            assert m is not None and cut[-m]+cut[-m//2] <= m//2-k+2
 
 
 def check_stars(rng):
@@ -197,4 +197,17 @@ if __name__ == "__main__":
                 for i in range(m):
                     colors = {c for e, c in answer.items() if i in e}
                     assert len(colors) == m-1 and colors.isdisjoint(forbidden[i])
+    for k in range(4, 21):
+        for s in range(1, 7):
+            b = k+s+1
+            h = rng.randrange(2, 20)
+            d = 2*(h+2*b)-k
+            for mid in range(4):
+                sizes = [s+3-mid]*b+[mid]*b
+                forbidden = [set(rng.sample(range(d), h+c)) for c in sizes]
+                answer = suffix_edges(2*b, forbidden, d)
+                for i in range(2*b):
+                    colors = {c for e, c in answer.items() if i in e}
+                    assert len(colors) == 2*b-1 and colors.isdisjoint(forbidden[i])
+    print("408 split-palette suffixes verified")
     print("2500 bipartite and 2700 complete suffix colorings verified")

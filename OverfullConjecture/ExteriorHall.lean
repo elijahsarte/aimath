@@ -221,4 +221,31 @@ theorem adaptiveSuffix (rs : List Nat) (d : Nat)
   rw [show 2*5+rs.length-1 = rs.length+9 by omega] at h
   omega
 
+theorem splitPalette {k s h x y : Nat} (large : 4 ≤ k)
+    (within : x+y ≤ s+3) :
+    2*x+2*h+2*(k+s+1-2) < 2*(h+2*(k+s+1))-k ∧
+    x+y+2*h+2*(k+s)+(k+s+1) ≤ 2*(h+2*(k+s+1))-k := by omega
+
+theorem midpoint {k h s c : Nat} (positive : 1 ≤ k)
+    (budget : (h+(k+s+1)+1)*c ≤ 2*(h+2*(k+s+1))-k) :
+    c ≤ 3 := by
+  apply Nat.le_of_not_gt
+  intro gt
+  have := Nat.mul_le_mul_left (h+(k+s+1)+1) (by omega : 4 ≤ c)
+  omega
+
+theorem splitCost (rs : List Nat) (d : Nat)
+    (cut : 2*rs.sum ≤ d+rs.length+1)
+    (size : d+1 < rs.length*(rs.length+2)) :
+    ∃ i : Nat, i < rs.length ∧ rs[i]?.getD 0 ≤ i+1 := by
+  apply Classical.byContradiction
+  intro bad
+  have h := failedCost rs 2 (by
+    intro i hi
+    have no : ¬ rs[i]?.getD 0 ≤ i+1 := fun le => bad ⟨i,hi,le⟩
+    omega)
+  rw [show 2*2+rs.length-1 = rs.length+2+1 by omega,
+      Nat.mul_add rs.length _ 1, Nat.mul_one] at h
+  omega
+
 end ExteriorHall

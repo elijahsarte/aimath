@@ -3646,5 +3646,33 @@ theorem layerCharge_loss_iff (coarse fine : List Nat) (loss : Nat) :
       rw [layerCharge_cons, layerCharge_cons, List.length_cons, Nat.succ_mul]
       omega
 
+/-- Scan all coarse prefix sums to compute the least uniform loss. -/
+def prefixLoss (coarse fine : List Nat) : Nat :=
+  (layerPrefixes 0 coarse).foldr (fun n acc => max (n - layerFloor n 0 fine) acc) 0
+
+theorem prefixLoss_le (coarse fine : List Nat) (loss : Nat) :
+    prefixLoss coarse fine ≤ loss ↔
+      ∀ ds : List Nat, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine + ds.length * loss := by
+  have scan (xs : List Nat) :
+      xs.foldr (fun n acc => max (n - layerFloor n 0 fine) acc) 0 ≤ loss ↔
+        ∀ n ∈ xs, n ≤ layerFloor n 0 fine + loss := by
+    induction xs with
+    | nil => simp
+    | cons x xs ih =>
+      rw [List.foldr_cons, Nat.max_le, ih, List.forall_mem_cons]
+      exact and_congr (by omega) Iff.rfl
+  rw [prefixLoss, scan, layerCharge_loss_iff]
+  constructor
+  · intro bound a b eq
+    have h := bound a.sum ((mem_layerPrefixes _ _ _).mpr ⟨a,b,eq,by simp⟩)
+    obtain ⟨c,d,e,k⟩ := layerFloor_reached a.sum 0 fine
+    have t := layerFloor_bound a.sum 0 fine
+    exact ⟨c,d,e,by omega,by omega⟩
+  · intro approx n mem
+    obtain ⟨a,b,eq,h⟩ := (mem_layerPrefixes _ _ _).mp mem
+    obtain ⟨c,d,rfl,le,k⟩ := approx a b eq
+    have t := layerFloor_mono_prefix n 0 c (by omega) d
+    omega
+
 end Branch
 end DepthTwo

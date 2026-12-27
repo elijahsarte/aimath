@@ -2022,3 +2022,7 @@ terms, after multiplying by rho^2, total at least
 positive terms and for propagation to higher moments. On
 [.091,.092] at s=.759 this gives errors below .003175 and
 .016550, sufficient for the same projection threshold.
+
+At s=.758 the same angular estimate on [.092,.0927] bounds
+the two errors by .0032242 and .016668. The lower bound
+.4642+4(.092)^2(.59-.4642)-.0198922 exceeds .44856406.

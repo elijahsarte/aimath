@@ -2261,3 +2261,33 @@ therefore stays strictly larger than its preferred neighbor count.
 Lists never become empty and each round removes an edge. This
 proves termination and correctness. suffix_lists.py implements
 the argument and independently checks 2000 sampled instances.
+
+### Degree 2t-3 for t at least sixteen
+
+Choose m=2b in {6,8,10,12} so the first two cut degrees of the
+last m vertices sum to at most b-1. If all choices fail, the
+four disjoint pairs contribute at least 6+5+4+3, and the first
+t-12 vertices each contribute at least three. This exceeds 2t-3
+(suffixMinusThree). For t>=27 one can always use m=12 by
+twelveSuffix, since the first t-10 cut degrees have average at
+least half the sum of the last two of those degrees.
+
+Use the greedy prefix through h=t-m. For j<=t-2 use the old
+bounds at d>=2j+1. For j=t-1 use the 2j-1 boundary argument,
+whose exceptional row i=j-1 lies outside the prefix. For j=t
+and i>=3 write z=c_i+c_t. If 2i<=t, iz<=2t-3 and longPrefix
+gives i+z<=t-1. Otherwise tz<=2d implies z<=3, again enough.
+
+Failure at i=2,j=t requires c_2=t-2 by twoStars. In this case
+color the first two stars together before continuing the prefix.
+Each star has at most t-2 edges going beyond the first two
+vertices, so give them distinct colors from the other vertex's
+cut palette. These cut colors occur nowhere else on the cut.
+If edge 12 exists, the odd bound on adjoining both endpoints
+leaves a color unused by either palette. Give it to edge 12.
+This handles either possible value of c_1.
+
+Inside each half of the suffix, at most b-1+2h+2(b-2) colors
+are forbidden. After these internal edges are colored, each
+cross edge retains at least d-(b-1)-2h-2(b-1)=b choices.
+The constructive bipartite step finishes the coloring.

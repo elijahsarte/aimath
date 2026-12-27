@@ -146,9 +146,9 @@ theorem linearSuffix {t k z : Nat} (big : 5*k+13 ≤ t)
   omega
 
 theorem linearPrefix {t k i z : Nat} (big : 2*k+3 ≤ t)
-    (row : 3 ≤ i) (room : i+2*k+6 ≤ t) (budget : i*z ≤ 2*t-k) :
+    (row : 3 ≤ i) (room : i+2*k+4 ≤ t) (budget : i*z ≤ 2*t-k) :
     i+z+k ≤ t+2 := by
-  by_cases small : z ≤ k+8
+  by_cases small : z ≤ k+6
   · omega
   have extra := Nat.mul_le_mul_left (i-3) (by omega : 3 ≤ z)
   have base := Nat.mul_le_mul_right z row
@@ -170,6 +170,23 @@ theorem wideSuffix {t k z : Nat} (big : 16*k+91 ≤ 5*t)
   apply Nat.le_of_not_gt
   intro h
   have := Nat.mul_le_mul_left (t-(2*k+10)) (by omega : 9 ≤ z)
+  omega
+
+theorem variableSuffix {s k h z : Nat}
+    (size : 6*k < s*(h-6))
+    (budget : (h+2)*z ≤ 2*(2*(h+2*(k+s+1))-k)) :
+    z ≤ s+3 := by
+  have room : 6 < h := by
+    apply Nat.lt_of_not_ge
+    intro le
+    rw [Nat.sub_eq_zero_of_le le, Nat.mul_zero] at size
+    omega
+  have base := Nat.mul_le_mul_left s (Nat.le_of_lt room)
+  rw [Nat.mul_sub_left_distrib] at size
+  apply Nat.le_of_not_gt
+  intro large
+  have bad := Nat.mul_le_mul_left (h+2) (by omega : s+4 ≤ z)
+  rw [Nat.mul_add, Nat.add_mul, Nat.mul_comm h s] at bad
   omega
 
 end ExteriorHall

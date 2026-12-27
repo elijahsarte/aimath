@@ -2348,9 +2348,9 @@ works under the single condition
 
 Indeed this guarantees h>6 and (s+4)(h+2)>2d. The two largest
 suffix cut degrees therefore sum to at most s+3. In the prefix
-linearPrefix uses only t>=2k+3 and i+2k+6<=t. For s=1 the
-latter can fail by two vertices, but the small-z branch still
-works for z<=k+6 and the remaining proof only uses z>=3.
+linearPrefix uses only t>=2k+3 and i+2k+4<=t. Both follow
+from the size condition and i<=h. The cut bound is formalized
+in variableSuffix using the equivalent inequality s(h-6)>6k.
 At late indices with 2i>j the bound z<=4 also suffices.
 linearSecond uses only t>=2k+4. For the suffix replace five by
 s+3: the cross lists still have d-(s+3)-2h-2(b-1)=b colors.

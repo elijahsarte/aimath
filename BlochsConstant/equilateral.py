@@ -18,11 +18,12 @@ DATA = (
 R = Q(59, 100)
 
 
-def dual():
+def dual(terms=24):
+    assert terms >= 2
     s = Q(24, 25)
-    residual = [R**(3*j+1)/(3*j+1) for j in range(11)]
+    residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
-    tail = R*q**11/(34*(1-q))
+    tail = R*q**terms/((3*terms+1)*(1-q))
     base = R
     for radius, a, b, c, d, multiplier in DATA:
         r, weight = Q(radius, 100), Q(multiplier, 10**11)
@@ -30,12 +31,12 @@ def dual():
         x, y = Q(a, 10**6)*r**3, Q(b, 10**6)*r**3
         u, v = Q(c, 10**6), Q(d, 10**6)
         base -= weight*(1/(1-r*r)-u)
-        for j in range(1, 11):
+        for j in range(1, terms):
             u, v = u*x-v*y, u*y+v*x
             residual[j] += weight*u
         q = (r/s)**3
-        tail += weight*q**11/(1-q)
-    error = sum(abs(residual[j])/s**(3*j) for j in range(1, 11))
+        tail += weight*q**terms/(1-q)
+    error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))
     return base-(error+tail)/(1-s*s)
 
 
@@ -80,7 +81,7 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def split_motion(radius, s=Q(3, 4), *, coupled=False):
+def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000)):
     q = (R/s)**2
     energy = (1-s*s)**-2-1
     b = majorants(radius)
@@ -89,7 +90,7 @@ def split_motion(radius, s=Q(3, 4), *, coupled=False):
     def error(multiples):
         return sum(R**2*q**j*b[j]**2/(j+1)**2 for j in range(2, 40)
                    if (j % 3 == 0) == multiples)+4*tail/9
-    x = R-Q(4633, 10000)
+    x = R-lower
     left = energy-x*x/a
     off = radius**2*error(False)
     assert left > 0 and off*x*x < a*a*left
@@ -119,3 +120,10 @@ if __name__ == "__main__":
     assert same < Q(1270, 10**6)**2
     assert other < Q(13433, 10**6)**2
     assert Q(463300-1270-13433, 10**6) > Q(22428203, 50000000)
+
+    lower = Q(46398, 100000)
+    assert dual() > lower
+    same, other = split_motion(Q(78, 1000), Q(381, 500), coupled=True, lower=lower)
+    assert same < Q(1356, 10**6)**2
+    assert other < Q(14150, 10**6)**2
+    assert lower-Q(15506, 10**6) > Q(22428203, 50000000)

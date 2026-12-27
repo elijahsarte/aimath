@@ -469,7 +469,15 @@ def grid_witness(endpoint, unit):
             # then gives a second lower bound, useful when a/b is small.
             from math import isqrt
             ceil_root = 1 + isqrt((b*unit*unit-1)//a)
-            lower = max(lower, unit*unit*degree//(unit*degree+2*(ceil_root-unit)))
+            # For each dyadic h <= degree, ceil_root/unit majorizes
+            # (b/a)^(1/h). Bernoulli with exponent degree/h bounds 1/x.
+            h = 2
+            while True:
+                lower = max(lower, unit*unit*degree//(unit*degree+h*(ceil_root-unit)))
+                if upper-lower <= 1 or 2*h > degree:
+                    break
+                ceil_root = 1 + isqrt(unit*ceil_root-1)
+                h *= 2
         if upper == lower:
             return bracket(lower)
         # Even for wider bounds, retain the terminal-cell shortcut.

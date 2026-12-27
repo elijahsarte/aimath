@@ -1503,4 +1503,25 @@ theorem continuationWindow (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat ×
   · intro eq t
     rw [ptest,rtest,eq]
 
+/-- Window containment suffices for pruning: every continuation of the
+narrower history is also feasible after the wider one. -/
+theorem continuationDominance (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hr : realizable u v m rs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    (w rs).1 ≤ (w ps).1 → (w ps).2 ≤ (w rs).2 →
+    ∀ qs : List (Nat × Nat), (∀ q ∈ qs, i ≤ q.1) →
+      realizable u v m (ps ++ qs) → realizable u v m (rs ++ qs) := by
+  intro w lo up qs right h
+  obtain ⟨t,p,q⟩ := (cutIntersection u v m i ps qs lp right).mp h
+  have dp := fun x hx => Nat.le_trans (lp x hx) hi
+  have dr := fun x hx => Nat.le_trans (lr x hx) hi
+  obtain ⟨a,b⟩ := (floorWindowExact u v m i t ps inc rise sorted dp hi hp).mp p
+  refine (cutIntersection u v m i rs qs lr right).mpr ⟨t,?_,q⟩
+  exact (floorWindowExact u v m i t rs inc rise sorted dr hi hr).mpr
+    ⟨Nat.le_trans lo a,Nat.le_trans b up⟩
+
 end ExteriorHall

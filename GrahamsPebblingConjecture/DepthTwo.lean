@@ -1215,5 +1215,17 @@ theorem tightSegment (hi lo xs ys zs ws ks ms ls : List Nat)
   have q := walkTriangle zs ws ys (Nat.le_of_eq f)
   omega
 
+/-- If the endpoints are short of saturation by at most s, then the
+middle segment also loses at most s units of its allowance. -/
+theorem segmentSlack (xs ys zs ws : List Nat) (k m l s : Nat)
+    (e : xs.length = zs.length) (f : zs.length = ws.length)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ws ≤ m)
+    (c : walkDistance ws ys ≤ l)
+    (near : k + m + l ≤ walkDistance xs ys + s) :
+    m - s ≤ walkDistance zs ws ∧ walkDistance zs ws ≤ m := by
+  have p := walkTriangle xs zs ys (Nat.le_of_eq e)
+  have q := walkTriangle zs ws ys (Nat.le_of_eq f)
+  omega
+
 end Branch
 end DepthTwo

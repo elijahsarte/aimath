@@ -1102,4 +1102,23 @@ theorem edgeFourTriangle {T : Type} {E : T → T → Prop}
     exact .inr ⟨p.1,commonClique one sym simple (Ne.symm ca) ac q.1 q.2
       p.1 p.2 (Ne.symm bd)⟩
 
+/-- At least two of any three further vertices in the component
+complete a given edge to a triangle. -/
+theorem edgeFiveTriangles {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d e : T}
+    (ab : E a b) (rc : Reach E a c) (rd : Reach E a d) (re : Reach E a e)
+    (ca : c ≠ a) (da : d ≠ a) (ea : e ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (be : b ≠ e)
+    (cd : c ≠ d) (ce : c ≠ e) (de : d ≠ e) :
+    let p := fun x => E a x ∧ E b x
+    (p c ∧ p d) ∨ (p c ∧ p e) ∨ (p d ∧ p e) := by
+  intro p
+  have h := edgeFourTriangle one sym simple ab rc rd ca da bc bd cd
+  have k := edgeFourTriangle one sym simple ab rc re ca ea bc be ce
+  have l := edgeFourTriangle one sym simple ab rd re da ea bd be de
+  by_cases pc : p c
+  · exact l.elim (fun pd => .inl ⟨pc,pd⟩) (fun pe => .inr (.inl ⟨pc,pe⟩))
+  · exact .inr (.inr ⟨h.resolve_left pc,k.resolve_left pc⟩)
+
 end Inward23

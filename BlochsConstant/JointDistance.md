@@ -2173,7 +2173,7 @@ samples up to .94 gives the twelve rows outer. At Parseval radius
 and F=.67 covers [0,.125934] with angular terms through degree 30.
 
 The fine rows use units of 10^-8 for sample radii and contractions
-and 10^-13 for prices. At Parseval radius .9795885 the 110-term
+and 10^-13 for prices. At Parseval radius .9795885 the 105-term
 certificate exceeds .470626345858. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k and put P = sum c_i. Weighted Cauchy gives

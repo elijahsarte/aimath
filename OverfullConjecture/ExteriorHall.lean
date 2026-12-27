@@ -3348,4 +3348,41 @@ theorem strictMergeImprovement (u v : Nat → Nat) (m : Nat) (qs : List (Nat × 
   have y := optimal _ _ other
   omega
 
+theorem mergeGainByExclusiveWeights {T : Type} (bs arrivals : List T)
+    (w wt : T → Nat) (b a e f : T → Bool) :
+    let score := fun i j => retainedWeight bs w i + retainedWeight arrivals wt j
+    let low := score (fun x => b x && e x) (fun x => a x || f x)
+    let high := score (fun x => b x || e x) (fun x => a x && f x)
+    let oldOnly := fun i j : T → Bool => retainedWeight bs w (fun x => i x && !(j x))
+    let newOnly := fun i j : T → Bool => retainedWeight arrivals wt (fun x => i x && !(j x))
+    ∀ gain, max (score b a) (score e f) + gain ≤ max low high ↔
+      (oldOnly b e + gain ≤ newOnly f a ∧ oldOnly e b + gain ≤ newOnly a f) ∨
+      (newOnly a f + gain ≤ oldOnly e b ∧ newOnly f a + gain ≤ oldOnly b e) := by
+  intro score low high oldOnly newOnly gain
+  have diff (xs : List T) (v : T → Nat) (i j : T → Bool) :
+      retainedWeight xs v (fun x => i x && !(j x)) + retainedWeight xs v (fun x => i x && j x) =
+        retainedWeight xs v i := by
+    unfold retainedWeight
+    induction xs with
+    | nil => simp
+    | cons x xs ih =>
+      simp only [List.map_cons,List.sum_cons]
+      have part (a b : Bool) (n : Nat) :
+          (if a && !b then n else 0) + (if a && b then n else 0) =
+          (if a then n else 0) := by cases a <;> cases b <;> simp
+      have hx := part (i x) (j x) (v x)
+      omega
+  have p := diff bs w b e
+  have q := diff bs w e b
+  have r := diff arrivals wt a f
+  have t := diff arrivals wt f a
+  rw [show (fun x => e x && b x) = (fun x => b x && e x) from
+    funext (fun x => Bool.and_comm _ _)] at q
+  rw [show (fun x => f x && a x) = (fun x => a x && f x) from
+    funext (fun x => Bool.and_comm _ _)] at t
+  have m := weightModular bs w b e
+  have n := weightModular arrivals wt a f
+  unfold low high score oldOnly newOnly
+  omega
+
 end ExteriorHall

@@ -429,6 +429,27 @@ def _endpoint_witness(endpoint, bits):
     return grid_witness(endpoint, 1 << bits)
 
 
+def _legendre_tilts(n):
+    """Return exact moment ratios for density (2n+1)L_n² on uniform [-1,1]."""
+    from fractions import Fraction as Q
+    from math import factorial
+
+    # Apply x L_n = ((n+1)L_(n+1) + n L_(n-1))/(2n+1) twice.
+    # Orthogonality gives the second and fourth moments as squared norms.
+    up, down = Q(n+1, 2*n+1), Q(n, 2*n+1)
+    mean = up*Q(n+1, 2*n+3) + down*Q(n, 2*n-1)
+    upper = up*Q(n+2, 2*n+3)
+    lower = down*Q(n-1, 2*n-1)
+    fourth = (mean**2 + upper**2*Q(2*n+1, 2*n+5)
+              + lower**2*Q(2*n+1, 2*n-3))
+    return (factorial(n), *mean.as_integer_ratio(),
+            *(fourth/mean).as_integer_ratio(),
+            *((mean-fourth)/(1-mean)).as_integer_ratio())
+
+
+_TILTS = {n: _legendre_tilts(n) for n in range(4, 17, 2)}
+
+
 def grid_witness(endpoint, unit):
     """Bracket an exact endpoint on the grid of spacing 1/unit."""
     if not isinstance(unit, int) or unit < 1:
@@ -723,21 +744,13 @@ def grid_witness(endpoint, unit):
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
             # Pair X and -X. Under density (2n+1)L_n² write q=X²,
-            # y=(gap/total)² and H=1/(1-yq). For n=4,6,8 the first
-            # two q moments are (39/77,1929/5005), (83/165,71/187)
-            # and (143/285,653/1729)
-            # by integrating the squared Legendre polynomials.
+            # y=(gap/total)² and H=1/(1-yq).
             # Use Jensen under the q and (1-q) tilts with means
             # E[q²]/E[q] and E[q-q²]/E[1-q] respectively.
             # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
             # gives the upper bound. Retry only for unresolved cells.
-            if degree_index in (4, 6, 8):
-                if degree_index == 4:
-                    fact, mn, md, ln, ld, hn, hd = 24, 39, 77, 643, 845, 303, 1235
-                elif degree_index == 6:
-                    fact, mn, md, ln, ld, hn, hd = 720, 83, 165, 1065, 1411, 173, 697
-                else:
-                    fact, mn, md, ln, ld, hn, hd = 40320, 143, 285, 9795, 13013, 1609, 6461
+            if degree_index in _TILTS:
+                fact, mn, md, ln, ld, hn, hd = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2

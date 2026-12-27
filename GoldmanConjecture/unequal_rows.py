@@ -429,7 +429,7 @@ def _endpoint_witness(endpoint, bits):
     return grid_witness(endpoint, 1 << bits)
 
 
-def _legendre_tilts(n, degree_limit=7):
+def _legendre_tilts(n, degree_limit=8):
     """Return exact moment ratios for density (2n+1)L_n² on uniform [-1,1]."""
     from fractions import Fraction as Q
     from math import factorial

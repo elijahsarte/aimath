@@ -3755,3 +3755,31 @@ If also no n_i vanishes, the sorted vector is (1,1,1,2) or
 (1,1,2,2). In the latter case every degree equals its index and
 the links form a four-vertex path. In the former there is just
 one unused magnitude-three coordinate across the four vectors.
+
+### A different test direction forces uniqueness at 37
+
+In the weighted trace proof use a vector v with the signs of w,
+magnitude t on its k exceptional coordinates and one elsewhere.
+Take P=D-zvv' with the same two diagonal classes as before.
+Then det P=x^k y^(21-k)(1-z(kt^2/x+(21-k)/y)) and
+v'w=3kt+21-k. If 2w'H^(-1)w <= delta, Cauchy gives
+
+    v'Hv >= 2(3kt+21-k)^2/delta.
+
+Subtract z times this quantity from tr(DH) for an upper bound on
+tr(PH). Compare its 21st power with 21^21 det(P)h. The script
+tilted_trace uses (x,y,z,t)=(.067,.0344,.000638,5.84) at 29
+and (.0572,.0359,.000519,4.78) at 37. It checks the minor
+tiers beginning at .9998, .999, .995, .95 and .90 times V and
+uses lambda<70 below them. The affine endpoint comparisons give
+uniform deltas 1.0568 and 1.3507 respectively.
+
+In a four-exception profile, move a norm-37 pair first. If any
+remaining half-sum has squared norm 29, moving it next gives
+tiltedExclusion. A remaining squared norm 37 is already excluded
+by noTwoLarge. Thus all remaining vectors are signs immediately
+after the first move. Each lost at most one index, so the original
+37 is unique and every original 29 must be linked to it. There
+are at most two such links. The updated move_graphs check leaves
+just three sorted profiles containing a 2, each with a unique
+link graph. This supersedes the earlier multi-large cases.

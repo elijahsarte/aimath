@@ -3380,3 +3380,13 @@ threshold. These two conditions also suffice. directIff identifies
 the zero-transfer case for both kinds of branches. reserveDeficit
 gives minimality from remaining mass alone when n is positive.
 These are statements about the specified inward transfer plans.
+
+Branch.slots counts all nonnegative transfer counts admitting a
+reserve. The center contribution is min(m-b+1,b-n) with natural
+subtraction. The child plan may spend at most the smaller of
+incoming pairs and child charge minus threshold minus one.
+When child charge exceeds threshold and the resulting mass reaches
+n, the number of possible counts is one plus half the spare mass
+rounded down. Otherwise it is zero. Both sets are initial segments,
+so their union uses the maximum count. slotsIff, directSlots and
+jointLimit prove the exact tests, including zero-capacity cases.

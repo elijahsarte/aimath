@@ -733,32 +733,24 @@ def grid_witness(endpoint, unit):
         N = ((43648605*t2-74133345*g2)*t2+37573315*g2**2)*t2-5400975*g2**3
         assert D > 0
         # Normalize x^6 P(x²)^2 dx to a probability measure.
-        # Its mass before normalization is 1329759535104/23 and E[x²]=11/21,
-        # obtained by integrating each monomial. Jensen gives
-        # E[1/(1-yx²)] >= 1/(1-y E[x²]) for 0 <= y < 1.
-        # After homogenizing, y^8/D(y)^2 becomes g2^8/D^2.
-        mean_den = 21*t2 - 11*g2
-        # For X=x², m=E[X], the exact Jensen gap is
-        # y² E[(X-m)²/(1-yX)]/(1-ym)². Apply Jensen again
-        # under the density (X-m)²/Var(X). Its mean is 1301477/2474367
-        # by the first three moments, and Var(X)=956/8379.
-        tilted_den = 2474367*t2 - 1301477*g2
-        # Compress multiplication by 1-yX to the orthonormal basis
-        # 1, (X-m)/sqrt(Var(X)). Its matrix has diagonal a=1-ym,
-        # b=1-y*tilted_mean and off-diagonal -y*sqrt(Var(X)).
-        # Maximizing E[2h-(1-yX)h²] over affine h gives b/(ab-y²Var).
-        # Completing the square bounds this by E[1/(1-yX)].
-        # Extend the maximization to quadratics. The third basis vector
-        # is proportional to H=(X-m)(X-tilted_mean)-Var(X). Orthogonality
-        # makes the matrix tridiagonal. Integrating monomials gives
-        # w=E[H²]/Var(X) and c=E[X H²]/E[H²] below. Eliminate the third
-        # coordinate by replacing b with b-y²w/(1-yc) in the affine bound.
-        wn, wd = 6885164883632, 122658089042715
-        cn, cd = 42408456161611979, 79677156698042717
-        last = wd*(cd*t2-cn*g2)
-        reduced = tilted_den*last - 2474367*wn*cd*g2**2
-        mean_scale = 8379*mean_den*reduced - 21*2474367*956*g2**2*last
-        mean_num = 21*8379*t2*reduced
+        # Its mass is 1329759535104/23. For X=x², y=g2/t2, maximize
+        # E[2h-(1-yX)h²] over cubics h. Completing the square shows
+        # this bounds E[1/(1-yX)] from below. The residual 1-(1-yX)h
+        # is orthogonal to 1,X,X²,X³, hence equals Q(X)/Q(1/y)
+        # for the monic orthogonal quartic Q (use h=1 at y=0).
+        # The optimized value is E[h]. Its denominator is y^4 Q(1/y)
+        # and its numerator is the degree-three truncation of that
+        # denominator times sum E[X^k] y^k. Clear a common factor and
+        # homogenize both to degree four. Moments come from integrating
+        # every X^i in P² against x^(6+2k), giving 1/(7+2i+2k).
+        lead = 71511194625832321025275018189935
+        mean_scale = ((((lead*t2 - 151663495394294338001567807209500*g2)*t2
+                        + 104530463860784110643019179177370*g2**2)*t2
+                       - 25520355777280645279431412956060*g2**3)*t2
+                      + 1546048216462808784535907671343*g2**4)
+        mean_num = (((lead*t2 - 114205250590286931750233273871915*g2)*t2
+                     + 52867718571552263817430096752945*g2**2)*t2
+                    - 6566432373074587936023149522085*g2**3)*t2
         assert mean_scale > 0
         scale = 23*D*D*mean_scale
         tail = 23*N*t2*D*mean_scale + 1329759535104*mean_num*g2**8

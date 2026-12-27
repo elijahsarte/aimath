@@ -2503,3 +2503,11 @@ the parity split by separating each parity into two disjoint classes.
 The checker keeps the smaller estimate after upward rounding.
 At N=342 the certified numerator on the same 10^18 grid increases
 by 2027 to 470632002605208843.
+
+For N=342 the checker also splits offsets modulo eight. If B(m,j)
+bounds squared energy on offsets congruent to j modulo m, replace
+it by the minimum of itself and B(2m,j)+B(2m,j+m), first for m=4
+and then for m=2. The two subclasses are disjoint. This permits a
+different depth in each class when upward rounding matters. Summing
+the resulting parity bounds gives a certified numerator of
+470632002605210435 on the 10^18 grid, a gain of 1592 steps.

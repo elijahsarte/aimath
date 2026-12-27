@@ -1768,7 +1768,7 @@ theorem sortedInsertionTests (u v : Nat → Nat) (m i k a c : Nat)
     ← adjacentTestsExact u v m (i,a) _ sorted]
   have mem : ∀ x, x ∈ (k,c)::(i,a)::ts ↔ x ∈ (i,a)::(ts ++ [(k,c)]) := by
     intro x
-    simp only [List.mem_cons,List.mem_append,List.mem_singleton]
+    simp only [List.mem_cons,List.mem_append,List.not_mem_nil,or_false]
     exact ⟨fun h => h.elim (fun e => .inr (.inr e))
       (fun r => r.imp_right Or.inl),fun h => h.elim (fun e => .inr (.inl e))
       (fun r => r.elim (fun e => .inr (.inr e)) Or.inl)⟩

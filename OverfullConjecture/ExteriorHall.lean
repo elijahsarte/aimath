@@ -1430,7 +1430,9 @@ theorem cutCount (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
       ∀ t, t ∈ ts ↔ realizable u v m ((i,t)::(ps ++ qs)) := by
   intro w l r
   refine ⟨(List.range (r+1-l)).map (fun k => l+k),?_,by simp,?_⟩
-  · exact List.Nodup.map (fun _ _ e => Nat.add_left_cancel e) List.nodup_range
+  · unfold List.Nodup
+    rw [List.pairwise_map]
+    exact List.Pairwise.imp (fun h e => h (Nat.add_left_cancel e)) List.nodup_range
   · intro t
     exact (cutEnumeration u v m i t ps qs left right inc rise sorted inside hi hp hq).symm
 

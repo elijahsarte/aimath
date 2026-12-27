@@ -1982,5 +1982,49 @@ theorem stalledIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List Na
     have b := (chain (k+1) p.2 kp pn).1
     omega
 
+/-- Each interval pays at least the smallest coordinate deficit.
+The slow subinterval may depend on the coordinate. -/
+theorem coordinateDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l u v,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ p.2 ∧ (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+        max (u-v) (v-u) + time k + cost p ≤ time l) →
+      (intervals.map cost).sum ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost slow
+  apply variableLossBudget xs ys n slack z time len step start finish intervals lo hl bounds sorted
+  have coord : ∀ (a b : List Nat) (i x y : Nat), a[i]? = some x → b[i]? = some y →
+      max (x-y) (y-x) ≤ walkDistance a b := by
+    intro a b i
+    induction i generalizing a b with
+    | zero =>
+      cases a <;> cases b <;> simp [walkDistance] <;> grind
+    | succ i ih =>
+      cases a <;> cases b <;> simp [walkDistance]
+      exact fun x y hx hy => Nat.le_trans (ih _ _ x y hx hy) (Nat.le_max_right _ _)
+  intro p hp
+  have pn := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  by_cases pos : 0 < walkDistance (z p.1) (z p.2)
+  · obtain ⟨i,x,y,hx,hy,eq⟩ := positiveWalkWitness _ _ pos
+    have idx := (List.getElem?_eq_some_iff.mp hx).choose
+    rw [len] at idx
+    obtain ⟨k,l,u,v,pk,kl,lp,hu,hv,h⟩ := slow p hp i idx
+    have a := (chain p.1 k pk (by omega)).1
+    have b := (chain l p.2 lp pn).1
+    have c := coord _ _ i _ _ hx hu
+    have d := coord _ _ i _ _ hv hy
+    omega
+  · obtain ⟨k,l,u,v,pk,kl,lp,_,_,h⟩ := slow p hp 0 nonempty
+    have a := (chain p.1 k pk (by omega)).1
+    have b := (chain l p.2 lp pn).1
+    omega
+
 end Branch
 end DepthTwo

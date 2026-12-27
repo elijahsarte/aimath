@@ -99,8 +99,18 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, stop))
-        squared += sum(c*d/(1-u*v) for c, u in rows.values()
-                       for d, v in rows.values())
+        # The geometric tail is a symmetric quadratic form. Round
+        # each nonnegative entry up on one common dyadic grid to
+        # avoid accumulating unrelated geometric denominators.
+        grid = 1 << 192
+        entries = list(rows.values())
+        tail_units = 0
+        for i, (c, u) in enumerate(entries):
+            for j, (d, v) in enumerate(entries[:i+1]):
+                term = c*d/(1-u*v)
+                units = -((-term.numerator*grid)//term.denominator)
+                tail_units += units if i == j else 2*units
+        squared += Q(tail_units, grid)
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, stop))

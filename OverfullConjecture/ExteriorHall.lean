@@ -583,4 +583,35 @@ theorem suffixDiagonal (u v : Nat → Nat) (m : Nat)
       have a := b (j+1) hj
       exact a.2.2.2
 
+def leastFloor (u : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | j+1 => max (leastFloor u j) (j+1-u (j+1))
+
+theorem leastFloorSpec (u : Nat → Nat) (m t : Nat) :
+    leastFloor u m ≤ t ↔ ∀ i, i ≤ m → i ≤ u i+t := by
+  induction m with
+  | zero =>
+    simp only [leastFloor]
+    exact ⟨fun _ i h => by omega, fun _ => Nat.zero_le _⟩
+  | succ j ih =>
+    rw [leastFloor]
+    constructor
+    · intro h i hi
+      by_cases small : i ≤ j
+      · exact ih.mp (by omega) i small
+      have eq : i = j+1 := by omega
+      subst i
+      omega
+    · intro h
+      have last := h (j+1) (Nat.le_refl _)
+      have prev := ih.mpr (fun i hi => h i (by omega))
+      omega
+
+theorem leastFloorStep (u : Nat → Nat) (j : Nat) (inc : u j ≤ u (j+1)) :
+    leastFloor u j ≤ leastFloor u (j+1) ∧
+    leastFloor u (j+1) ≤ leastFloor u j + 1 := by
+  have h := (leastFloorSpec u j _).mp (Nat.le_refl _) j (Nat.le_refl _)
+  rw [leastFloor]
+  omega
+
 end ExteriorHall

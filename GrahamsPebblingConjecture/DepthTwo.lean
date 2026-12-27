@@ -652,5 +652,12 @@ theorem scheduleReplace {hi lo qs rs mid : List Nat} {q : Nat}
   exact ⟨(scheduleIff lo mid qs a).mpr (by rw [eq]; exact left),
     (scheduleIff mid hi rs b).mpr (by rw [eq]; exact right)⟩
 
+theorem scheduleTwoCuts {hi lo xs ys zs a b : List Nat}
+    (plan : Schedule hi lo (xs ++ a.sum :: (ys ++ b.sum :: zs)))
+    (l : Fits lo a) (m : Fits a b) (u : Fits b hi) :
+    Schedule a lo xs ∧ Schedule b a ys ∧ Schedule hi b zs := by
+  obtain ⟨first,rest⟩ := scheduleReplace plan l (m.trans u) rfl
+  exact ⟨first, scheduleReplace rest m u rfl⟩
+
 end Branch
 end DepthTwo

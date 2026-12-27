@@ -456,4 +456,21 @@ theorem inducedProfiles {T S : Type} {E : T → T → Prop}
   exact one _ _ _ _ ab (fun h => ca (inj h)) (fun h => cb (inj h))
     (fun h => da (inj h)) (fun h => db (inj h)) ac bc (fun h => cd (inj h))
 
+/-- Reachability in the positive graph needs at most two edges. -/
+theorem reachTwo {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x) (a c : T) :
+    Reach E a c ↔ a = c ∨ E a c ∨ ∃ b, E a b ∧ E b c := by
+  constructor
+  · intro h
+    by_cases ne : a = c
+    · exact .inl ne
+    by_cases ac : E a c
+    · exact .inr (.inl ac)
+    obtain ⟨b,ba,bc,_⟩ := gapPath one sym h ne ac
+    exact .inr (.inr ⟨b,sym _ _ ba,bc⟩)
+  · rintro (rfl | edge | ⟨b,ab,bc⟩)
+    · exact .start
+    · exact .step .start edge
+    · exact .step (.step .start ab) bc
+
 end Inward23

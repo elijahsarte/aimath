@@ -798,3 +798,8 @@ if __name__ == "__main__":
     for order in (60, 90):
         assert refitted_check(1259671336, order)
         assert not refitted_check(1259671337, order)
+
+    # Fit a parabola to the squared margin at F and F ± 10^-5.
+    # The exact check is independent of the interpolation model.
+    assert joint_check(Q(0), Q(125967134, 10**9), Q(75046858, 10**8),
+                       Q(66958402, 10**8), refitted_bound, order=60)

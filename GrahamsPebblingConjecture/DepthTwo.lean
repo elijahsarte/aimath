@@ -3433,7 +3433,7 @@ def prefixTest (coarse fine : List Nat) : Bool :=
 theorem prefixTest_correct (coarse fine : List Nat) :
     prefixTest coarse fine = true ↔ ∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine := by
   rw [layerCharge_dominates]
-  simp only [prefixTest,List.all_eq_true,List.contains_iff_mem,beq_iff_eq,mem_layerPrefixes,Nat.zero_add]
+  simp only [prefixTest,List.all_eq_true,List.contains_iff_mem,mem_layerPrefixes,Nat.zero_add]
   constructor
   · intro h a b eq
     exact h a.sum ⟨a,b,eq,rfl⟩

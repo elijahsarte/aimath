@@ -90,4 +90,32 @@ theorem reserveWitness (xs : List (Nat × Nat)) (ys : List Nat) (n : Nat)
         obtain ⟨z, hz, rest⟩ := ih ys (by omega) i (by simpa using slack)
         exact ⟨z, List.mem_cons_of_mem _ hz, by simpa using rest⟩
 
+/-- Realize a strict deep-branch budget. The first alternative
+uses only center pairs. In the second the child transfers fit
+within available pairs and leave a child reserve. -/
+theorem deepPlan {n K mass b children pairs t : Nat}
+    (charge : b ≤ mass) (support : 2*b ≤ mass+n)
+    (available : children ≤ K+pairs) (limit : t ≤ n)
+    (heavy : K+2*n+t < b+children) :
+    (t ≤ mass-b ∧ n < b-t) ∨
+    ∃ take ≤ pairs, K < children-take ∧ n+2*t ≤ mass+take ∧
+      n ≤ mass+take-2*t := by
+  by_cases large : n+t < b
+  · exact Or.inl (reserveCenter support large)
+  · have h := reserveChild (Nat.le_of_not_gt large) limit heavy
+    right
+    refine ⟨n+2*t-b, ?_⟩
+    dsimp at h
+    omega
+
+theorem reservedAllocation (xs : List (Nat × Nat)) (n mass a : Nat)
+    (support : a ≤ mass) (small : a ≤ n)
+    (heavy : n + (xs.map Prod.snd).sum < a + (xs.map Prod.fst).sum) :
+    ∃ ys : List Nat, Fits ys (xs.map excess) ∧ ys.sum = n-mass ∧
+      ∃ i : Nat, ∃ x ∈ xs, xs[i]? = some x ∧ ys[i]?.getD 0 ≤ n ∧
+        x.2 + ys[i]?.getD 0 < x.1 := by
+  obtain ⟨ys, fit, total, i, slack⟩ :=
+    twoDeliveryBudget xs n mass a support small heavy
+  exact ⟨ys, fit, total, i, reserveWitness xs ys n (by omega) i slack⟩
+
 end DepthTwo

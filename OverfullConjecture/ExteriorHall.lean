@@ -2376,7 +2376,13 @@ theorem weightModular {T : Type} (xs : List T) (w : T → Nat) (b d : T → Bool
   | nil => rfl
   | cons x xs ih =>
     simp only [List.map_cons,List.sum_cons]
-    cases hb : b x <;> cases hd : d x <;> simp only [hb,hd] <;> omega
+    have point : ∀ a c : Bool,
+        (if a && c then w x else 0) + (if a || c then w x else 0) =
+        (if a then w x else 0) + (if c then w x else 0) := by
+      intro a c
+      cases a <;> cases c <;> simp
+    specialize point (b x) (d x)
+    omega
 
 /-- Both lattice operations preserve maximum total retained weight. -/
 theorem weightedMergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))

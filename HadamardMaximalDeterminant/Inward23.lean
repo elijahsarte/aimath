@@ -1976,4 +1976,31 @@ theorem imageRetraction {T U : Type} {E : T → T → Prop} {D : U → U → Pro
       (fun eq => ne (congrArg g eq)) gap missing
     rcases pair with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [g] at ne
 
+/-- A palette colors this image exactly when it can label the
+vertices remaining after one gap endpoint is removed injectively. -/
+theorem imageColorCriterion {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    [DecidableEq U] (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      (∃ color : U → C, ∀ x y, D x y → color x ≠ color y) ↔
+      ∃ label : {x : U // x ≠ b} → C, ∀ x y, label x = label y → x = y := by
+  intro b c bc gap
+  obtain ⟨g,fix,edge⟩ := imageRetraction one sym loopless rev a f hom onto b c bc gap
+  constructor
+  · rintro ⟨color,proper⟩
+    refine ⟨fun x => color x.val,?_⟩
+    intro x y eq
+    apply Subtype.ext
+    apply Classical.byContradiction
+    intro ne
+    apply proper x.val y.val _ eq
+    rw [edge,(fix _).2 x.property,(fix _).2 y.property]
+    exact ne
+  · rintro ⟨label,inj⟩
+    refine ⟨fun x => label ⟨g x,(fix x).1⟩,?_⟩
+    intro x y adj same
+    exact (edge x y).mp adj (congrArg Subtype.val (inj _ _ same))
+
 end Inward23

@@ -2026,5 +2026,36 @@ theorem coordinateDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → 
     have b := (chain l p.2 lp pn).1
     omega
 
+/-- A large total requested deficit forces one coordinate to
+track elapsed time on every subinterval of one selected interval. -/
+theorem uniformCoordinateDeficit (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      slack < (intervals.map cost).sum →
+      ∃ p ∈ intervals, ∃ i : Nat, i < xs.length ∧ ∀ k l, p.1 ≤ k → k ≤ l → l ≤ p.2 →
+        ∃ u v, (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+          time l < max (u-v) (v-u) + time k + cost p := by
+  intro intervals lo hl bounds sorted nonempty cost large
+  apply Classical.byContradiction
+  intro none
+  apply Nat.not_le.mpr large
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted nonempty cost
+  intro p hp i hi
+  apply Classical.byContradiction
+  intro noPair
+  refine none ⟨p,hp,i,hi,?_⟩
+  intro k l pk kl lp
+  have valid : ∀ t, i < (z t).length := fun t => by rw [len]; exact hi
+  refine ⟨_,_,List.getElem?_eq_getElem (valid k),List.getElem?_eq_getElem (valid l),?_⟩
+  exact Nat.lt_of_not_ge fun bad => noPair ⟨k,l,_,_,pk,kl,lp,
+    List.getElem?_eq_getElem (valid k),List.getElem?_eq_getElem (valid l),bad⟩
+
 end Branch
 end DepthTwo

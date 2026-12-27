@@ -354,5 +354,32 @@ theorem reserveDeficit (x : DeepBranch n) (t : Nat) :
   intro take remaining positive
   omega
 
+/-- Number of nonnegative transfer counts preserving direct delivery. -/
+def slots : Branch n → Nat
+  | .leaf m b _ => min (m-b+1) (b-n)
+  | .deep x =>
+    let center := min (x.mass-x.charge+1) (x.charge-n)
+    let usable := min x.incoming (x.children-x.threshold-1)
+    let child := if x.threshold < x.children ∧ n ≤ x.mass+usable
+      then (x.mass+usable-n)/2+1 else 0
+    max center child
+
+theorem slotsIff (x : Branch n) (t : Nat) :
+    reserve t x ↔ t < slots x := by
+  cases x with
+  | leaf m b h => simp only [reserve, slots]; omega
+  | deep x =>
+    rw [deepReserveIff]
+    simp only [slots]
+    split <;> omega
+
+theorem directSlots (x : Branch n) : direct x ↔ 0 < slots x := by
+  rw [directIff, slotsIff]
+
+theorem jointLimit (x : Branch n) (t : Nat) :
+    (t ≤ pairs x ∧ reserve t x) ↔ t < min (pairs x+1) (slots x) := by
+  rw [slotsIff]
+  omega
+
 end Branch
 end DepthTwo

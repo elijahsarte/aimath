@@ -2365,4 +2365,41 @@ theorem mergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   constructor <;> rw [cover] <;> intro x hx y hy bad <;>
     specialize first x hx y hy bad <;> specialize second x hx y hy bad <;> grind
 
+def retainedWeight {T : Type} (xs : List T) (w : T → Nat) (keep : T → Bool) :=
+  (xs.map (fun x => if keep x then w x else 0)).sum
+
+theorem weightModular {T : Type} (xs : List T) (w : T → Nat) (b d : T → Bool) :
+    retainedWeight xs w (fun x => b x && d x) + retainedWeight xs w (fun x => b x || d x) =
+    retainedWeight xs w b + retainedWeight xs w d := by
+  unfold retainedWeight
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons,List.sum_cons]
+    cases hb : b x <;> cases hd : d x <;> simp only [hb,hd] <;> omega
+
+/-- Both lattice operations preserve maximum total retained weight. -/
+theorem weightedMergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat) (bound : Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    let optimal := fun b a => feasible b a ∧ score b a = bound
+    (∀ b a, feasible b a → score b a ≤ bound) →
+    ∀ b a d c, optimal b a → optimal d c →
+      optimal (fun x => b x && d x) (fun x => a x || c x) ∧
+      optimal (fun x => b x || d x) (fun x => a x && c x) := by
+  intro feasible w wt bound score optimal upper b a d c first second
+  obtain ⟨fb,sb⟩ := first
+  obtain ⟨fd,sd⟩ := second
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c fb fd
+  have h1 := upper _ _ h
+  have h2 := upper _ _ k
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
+  refine ⟨⟨h,?_⟩,⟨k,?_⟩⟩ <;> unfold score at * <;> omega
+
 end ExteriorHall

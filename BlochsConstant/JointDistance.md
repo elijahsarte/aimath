@@ -2176,10 +2176,13 @@ The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .9795885 the 105-term
 certificate exceeds .470626345858. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
-at offset k as c_i q_i^k and put P = sum c_i. Weighted Cauchy gives
-(sum c_i q_i^k)² ≤ P sum c_i q_i^(2k). Summing over k ≥ 0 bounds
-the omitted sum of squares by PT with T = sum c_i/(1−q_i²). Applying Cauchy–Schwarz once to all nonconstant indices bounds
-the squared error by ((1−s²)⁻²−1)(S+PT). The degree-30 joint check at s=.75
+at offset k as c_i q_i^k. Expand the square of their sum and sum
+each product over k >= 0. The omitted energy is bounded by
+T = sum_{i,j} c_i c_j/(1-q_i q_j), including both orders of each
+off-diagonal pair. This saves the sum over i<j of
+c_i c_j sum_{k>=0}(q_i^k-q_j^k)^2 compared with weighted Cauchy.
+Applying Cauchy–Schwarz once to all nonconstant indices bounds
+the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
 
 At either radial endpoint let t be three times the angle. The triangle

@@ -38,7 +38,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     q = (R/s)**3
     peak = R*q**terms/(3*terms+1)
     tail = peak/(1-q)
-    energy = peak/(1-q*q)
+    rows = {q: peak}
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -51,15 +51,14 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             residual[j] += weight*u
         q = (r/s)**3
         first = weight*q**terms
-        peak += first
         tail += first/(1-q)
-        energy += first/(1-q*q)
+        rows[q] = rows.get(q, 0) + first
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        # Weighted Cauchy on the geometric majorants at offset k:
-        # (sum c_i q_i^k)^2 <= peak * sum c_i q_i^(2k).
-        squared += peak*energy
+        # Sum the squared envelope over all omitted offsets.
+        squared += sum(c*d/(1-u*v) for u, c in rows.items()
+                       for v, d in rows.items())
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))

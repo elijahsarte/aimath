@@ -471,11 +471,16 @@ def grid_witness(endpoint, unit):
             ceil_root = 1 + isqrt((b*unit*unit-1)//a)
             # For each dyadic h <= degree, ceil_root/unit majorizes
             # (b/a)^(1/h). Bernoulli with exponent degree/h bounds 1/x.
+            # Also round x^(degree/h) upward. Its tangent at 1
+            # gives 1 + (degree/h)*(x-1) <= direct/unit.
+            direct = 1 + isqrt((a*unit*unit-1)//b)
             h = 2
             while True:
+                upper = min(upper, unit - (h*(unit-direct)+degree-1)//degree)
                 lower = max(lower, unit*unit*degree//(unit*degree+h*(ceil_root-unit)))
                 if upper-lower <= 1 or 2*h > degree:
                     break
+                direct = 1 + isqrt(unit*direct-1)
                 ceil_root = 1 + isqrt(unit*ceil_root-1)
                 h *= 2
         if upper == lower:

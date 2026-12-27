@@ -2129,4 +2129,35 @@ theorem streamRepair (u v : Nat → Nat) (m : Nat) (old qs : List (Nat × Nat))
     rw [ih tail]
     simp
 
+/-- Lift the two-pin criterion to batches. Diagonal tests include
+individual feasibility, and the base case covers empty batches. -/
+theorem batchHelly (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)))
+    (base : realizable u v m []) :
+    realizable u v m bs.flatten ↔
+      ∀ a ∈ bs, ∀ b ∈ bs, realizable u v m (a ++ b) := by
+  constructor
+  · rintro ⟨w,pins,rest⟩ a ha b hb
+    refine ⟨w,?_,rest⟩
+    intro x hx
+    apply pins
+    rcases List.mem_append.mp hx with h | h
+    · exact List.mem_flatten.mpr ⟨a,ha,h⟩
+    · exact List.mem_flatten.mpr ⟨b,hb,h⟩
+  · intro pairs
+    by_cases empty : bs.flatten = []
+    · rw [empty]
+      exact base
+    apply (pinHelly u v m _ empty).mpr
+    intro x hx y hy
+    obtain ⟨a,ha,xa⟩ := List.mem_flatten.mp hx
+    obtain ⟨b,hb,yb⟩ := List.mem_flatten.mp hy
+    obtain ⟨w,pins,rest⟩ := pairs a ha b hb
+    refine ⟨w,?_,rest⟩
+    intro z hz
+    rcases List.mem_cons.mp hz with rfl | hz
+    · exact pins _ (List.mem_append.mpr (.inl xa))
+    · have eq := List.mem_singleton.mp hz
+      subst z
+      exact pins _ (List.mem_append.mpr (.inr yb))
+
 end ExteriorHall

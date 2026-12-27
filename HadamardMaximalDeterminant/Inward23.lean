@@ -1760,4 +1760,30 @@ theorem imageKernel {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
       (g (f z) = g (f w) ↔ z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x)) := by
   exact imageKernelBetween one sym rx ry xy f hom same g maps loopless
 
+/-- A homomorphism into a loopless graph which identifies two
+vertices of a component reflects adjacency throughout that component. -/
+theorem collisionReflects {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (xy : x ≠ y) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (same : f x = f y) :
+    ∀ z w, Reach E a z → Reach E a w → (D (f z) (f w) ↔ E z w) := by
+  intro z w rz rw
+  refine ⟨?_,hom z w⟩
+  intro edge
+  have gap : ¬ E x y := by
+    intro h
+    have bad := hom x y h
+    rw [same] at bad
+    exact loopless _ bad
+  have ne : f z ≠ f w := by
+    intro h
+    rw [h] at edge
+    exact loopless _ edge
+  apply Classical.byContradiction
+  intro missing
+  have := componentMissingPair one sym rx ry rz rw xy
+    (fun h => ne (congrArg f h)) gap missing
+  grind
+
 end Inward23

@@ -2495,3 +2495,11 @@ retains both bounds because rounding can reverse that comparison.
 At N=342 with the same prices and radius, the parity split raises
 the certified numerator on the 10^18 grid from 470632002605205721
 to 470632002605206816, an increase of 1095 grid steps.
+
+For offsets modulo four, the jth row starts at z w^j and has
+ratio w^4. Its integral contribution to the squared bound is at most
+I² q^(2j)/(1−q^8). Summing the four squared norm bounds refines
+the parity split by separating each parity into two disjoint classes.
+The checker keeps the smaller estimate after upward rounding.
+At N=342 the certified numerator on the same 10^18 grid increases
+by 2027 to 470632002605208843.

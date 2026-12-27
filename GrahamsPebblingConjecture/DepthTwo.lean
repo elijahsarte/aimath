@@ -3115,5 +3115,30 @@ theorem LossAssignment.shortfallCount_eq_iff {cap quota : Nat}
   rw [h.slackIdentity spec limit, Nat.add_left_cancel_iff]
   exact thresholdSharp deficits d
 
+theorem LossAssignment.shortfallTwoLevels {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) (d e : Nat) :
+    let deficits := List.zipWith (fun p x => min cap p.2 - x) ps xs
+    (quota - xs.count (cap+1)) + d * (deficits.filter (fun n => decide (d ≤ n))).length +
+      e * (deficits.filter (fun n => decide (d + e ≤ n))).length ≤
+      (ps.map (fun p => min cap p.2)).sum + quota - xs.sum := by
+  intro deficits
+  rw [h.slackIdentity spec limit]
+  have layers (ds : List Nat) :
+      d * (ds.filter (fun n => decide (d ≤ n))).length +
+      e * (ds.filter (fun n => decide (d + e ≤ n))).length ≤ ds.sum := by
+    induction ds with
+    | nil => simp
+    | cons n ns ih =>
+      by_cases hi : d + e ≤ n
+      · have lo : d ≤ n := by omega
+        simp [hi,lo,Nat.mul_succ]
+        omega
+      · by_cases lo : d ≤ n <;> simp [hi,lo,Nat.mul_succ] <;> omega
+  rw [Nat.add_assoc]
+  exact Nat.add_le_add_left (layers deficits) _
+
 end Branch
 end DepthTwo

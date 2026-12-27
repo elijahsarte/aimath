@@ -1098,6 +1098,16 @@ if __name__ == "__main__":
             endpoint = grouped_endpoint([(2, p), (3, 5*p)], 3, p)
             assert separated_floors(endpoint, units) == grid_floors(endpoint, units)
 
+    # Test the change of floor at a perfect power, including
+    # degrees reduced to an odd exponent by repeated square roots.
+    unit = 2**127 + 1
+    center = 3*unit//5
+    for d in (3, 5, 11, 12, 20, 44):
+        for offset in (-1, 0, 1):
+            endpoint = (center**d + offset, unit**d, d, 1, d+1)
+            lo, hi, _ = grid_witness(endpoint, unit)
+            assert lo == center - (offset < 0) and hi == lo + 1
+
     for invalid in (0, -2, 1.5):
         try:
             grid_witness((1, 1, invalid, 1, 2), 3)

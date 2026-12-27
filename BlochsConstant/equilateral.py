@@ -761,11 +761,11 @@ if __name__ == "__main__":
     )
     shell_data = tuple((*row, w) for row, w in
                        zip(samples[:12] + joint_outer + shell, shell_prices, strict=True))
-    shell_bound = dual(220, parseval_target=Q(47063192, 10**8), data=shell_data,
+    shell_bound = dual(220, parseval_target=Q(47063192227671939, 10**17), data=shell_data,
                        parseval_radius=Q(98626491, 10**8), scales=(10**8, 10**10, 10**13))
     def shell_check(endpoint):
         return joint_check(Q(0), Q(endpoint, 10**8), Q(75046858, 10**8),
                            Q(66961488, 10**8), shell_bound, order=60)
 
-    assert shell_check(12596677)
-    assert not shell_check(12596678)
+    assert shell_check(12596678)
+    assert not shell_check(12596679)

@@ -2341,6 +2341,16 @@ the power r_i^(3j). The rounded radial grid and Parseval radius
 .98622331 certify .4706312832 with 221 retained indices. The joint
 check at degree 60 covers [0,.125963].
 
+Starting from this radial grid, jointly vary the outer twenty radii
+in [.948,.976], both phases by at most .03 radians from the rotated
+fit and the Parseval radius in [.982,.99]. The stationary price fit
+and the two derivative formulas above allow all 61 variables to move
+in the same numerical search. The first twelve samples remain fixed
+while all 32 prices are recomputed. The rounded joint_data rows at
+Parseval radius .98626491 give an exact lower certificate .4706313626
+with 221 retained indices. At s=.75046858 and F=.66961488 the degree
+60 joint check covers [0,.125964].
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

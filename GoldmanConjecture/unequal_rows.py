@@ -650,15 +650,16 @@ def grid_witness(endpoint, unit):
             # The lower Halley step and chord share both powers.
             excess = target-low_power
             total = root_degree*(target+low_power)
-            # Convexity also puts the root below the intersection
-            # of the tangent at lo with height target. This can beat
-            # the upper Halley step when lo nearly hits a perfect power.
-            if low_power:
-                tangent = lo + lo*excess//(root_degree*low_power)
-                nxt = min(nxt, tangent)
             halley = lo*(total+excess)//(total-excess)
             chord = lo + (hi-lo)*excess//(high_power-low_power)
-            lo = max(halley, chord)
+            certified = max(halley, chord)
+            if low_power:
+                # For the real root lo+t, t >= certified-lo. Keep
+                # the quadratic binomial term and use t² >= t*(certified-lo).
+                # This recovers the tangent bound when certified == lo.
+                slope = root_degree*low_power*(2*lo + (root_degree-1)*(certified-lo))
+                nxt = min(nxt, lo + 2*lo*lo*excess//slope)
+            lo = certified
         if nxt == lo:
             return bracket(lo)
         hi = nxt

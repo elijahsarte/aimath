@@ -248,4 +248,19 @@ theorem splitCost (rs : List Nat) (d : Nat)
       Nat.mul_add rs.length _ 1, Nat.mul_one] at h
   omega
 
+/-- Charge both halves to disjoint blocks of the cut. -/
+theorem separatedCost (rs : List Nat) (d : Nat)
+    (cut : 2*rs.sum ≤ d+rs.length+4)
+    (size : d+4 < rs.length*(rs.length+8)) :
+    ∃ i : Nat, i < rs.length ∧ rs[i]?.getD 0 ≤ i+4 := by
+  apply Classical.byContradiction
+  intro bad
+  have h := failedCost rs 5 (by
+    intro i hi
+    have no : ¬ rs[i]?.getD 0 ≤ i+4 := fun le => bad ⟨i,hi,le⟩
+    omega)
+  rw [show 2*5+rs.length-1 = rs.length+8+1 by omega,
+      Nat.mul_add rs.length _ 1, Nat.mul_one] at h
+  omega
+
 end ExteriorHall

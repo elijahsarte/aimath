@@ -2398,3 +2398,17 @@ s-1. This yields the sufficient threshold t=2k+sqrt(12k)+O(1).
 The script tests sorted cuts at the new threshold and constructs
 408 additional suffix colorings with different palette sizes in
 the two halves.
+
+### Disjoint accounting of both maxima
+
+Let L=floor((t-2k-2)/2). When k+3>=3L the threshold improves
+to L(L+8)>d+4. Write x_s,y_s for the first degrees of the two
+halves. The last x position in sorted order is x_1 at t-2k-3.
+The earliest y is y_L at t-k-L, leaving k+3-L>=2L positions
+after x_1 through y_L inclusive. These positions all dominate
+every y_s, so they pay twice their sum. The x positions are
+two apart and each except x_L has a distinct predecessor of at
+least its size. Set r_s=min(s+4,x_s+y_s). The unpaired cost at
+x_L is at most L+4 after truncation, giving 2 sum r_s<=d+L+4.
+Apply separatedCost in order s=1,...,L. This counts cut degrees
+only once even when t is odd.

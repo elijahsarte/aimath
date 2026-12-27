@@ -114,6 +114,8 @@ def adaptive_suffix(degrees, k):
         m = 2*(k+s+1)
         if degrees[-m]+degrees[-m//2] <= s+3:
             return m
+    if k+3 >= 3*length:
+        assert length*(length+8)-4 <= 2*t-k
     assert length**2+2*length-1 <= 2*t-k
     return None
 
@@ -124,7 +126,8 @@ def check_adaptive(rng):
         while True:
             length = (t-2*k-2)//2
             d = 2*t-k
-            if length**2+2*length-1 > d:
+            if (length**2+2*length-1 > d or
+                    (k+3 >= 3*length and length*(length+8)-4 > d)):
                 break
             t += 1
         for _ in range(5):

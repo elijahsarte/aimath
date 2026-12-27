@@ -2813,3 +2813,42 @@ At order 108 with 20 tail terms the numerator 12596713674462537993892
 still passes and 12596713674462537993893 still fails at scale 10^23.
 Thus increasing the order by six and retaining four additional
 tail terms alone does not certify the next grid point.
+
+### Direct coefficient formula for the rotated moments
+
+Write $x=z$, $y=\bar z$ and let $M_j$ be the moment before subtracting
+the fitted factor in angular_energy. The three initial values $1,0,-y$
+and the recurrence give
+$$
+\sum_{j\ge0} M_j t^j
+=\frac{1-xt}{1-xt+yt^2-t^3}
+=1+\sum_{m\ge1}\frac{(t^3-yt^2)^m}{(1-xt)^m}.
+$$
+For $j>0$ the coefficient of $x^a y^b$ vanishes unless
+$c=(j-a-2b)/3$ is a nonnegative integer and $b+c>0$.
+In that case the unique summand has $m=b+c$, and the coefficient is
+$$
+(-1)^b\binom{b+c}{b}\binom{a+b+c-1}{a}.
+$$
+This gives random access to each row, including the unit constant
+when $3\mid j$. It also proves $a-b\equiv j\pmod 3$, so every
+frequency of the squared modulus is divisible by three even after
+the constant adjustment at multiples of three.
+
+Direct dictionary equality with the recurrence holds through order
+108 (38,386 nonzero entries including the initial unit). The direct
+row used for each positive index was
+
+```python
+from math import comb
+
+def moment_row(j):
+    assert j > 0
+    row = {}
+    for c in range(j//3 + 1):
+        for b in range((j-3*c)//2 + 1):
+            a = j-3*c-2*b
+            if b+c:
+                row[a, b] = (-1)**b * comb(b+c, b) * comb(a+b+c-1, a)
+    return row
+```

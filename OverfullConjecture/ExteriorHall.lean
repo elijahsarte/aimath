@@ -2258,4 +2258,26 @@ theorem greatestStreamRepair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
   exact ⟨bs.filter keep,List.filter_sublist,
     (test _ (fun _ h => (List.mem_filter.mp h).1)).mpr (fun _ h => h),test⟩
 
+/-- A whole feasible incoming stream can be repaired in one step.
+The greatest retained set is determined by tests against single arrivals. -/
+theorem greatestMultiRepair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    ∃ kept : List (List (Nat × Nat)), kept.Sublist bs ∧
+      realizable u v m (arrivals.flatten ++ (kept.flatten ++ qs)) ∧
+      ∀ b ∈ bs, (b ∈ kept ↔ ∀ a ∈ arrivals, realizable u v m (a ++ (b ++ qs))) := by
+  obtain ⟨kept,sub,good,test⟩ := greatestStreamRepair u v m qs seed bs old _ incoming
+  refine ⟨kept,sub,by simpa using good,?_⟩
+  intro b hb
+  have single := (streamCriterion u v m qs seed bs).mp old |>.2 b hb
+  have joint : realizable u v m arrivals.flatten := by
+    obtain ⟨w,pins,rest⟩ := incoming
+    exact ⟨w,fun x hx => pins x (List.mem_append.mpr (.inl hx)),rest⟩
+  have h := test [b] (by simpa using hb)
+  have stream := streamRepair u v m (b ++ qs) (b ++ qs) single (fun _ h => h) arrivals joint
+  simpa [List.append_assoc] using h.symm.trans (by simpa [List.append_assoc] using stream :
+    realizable u v m ((arrivals.flatten :: [b]).flatten ++ qs) ↔
+      ∀ a ∈ arrivals, realizable u v m (a ++ (b ++ qs)))
+
 end ExteriorHall

@@ -1869,4 +1869,21 @@ theorem componentImageClassification {T U : Type} {E : T → T → Prop} {D : U 
   intro z w rz rw ne
   exact Classical.byContradiction fun missing => gap ⟨z,w,rz,rw,ne,missing⟩
 
+/-- Surjectivity onto a noncomplete target forces a unique lift
+of every target vertex in the source component. -/
+theorem uniqueComponentLift {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u)
+    {u v : U} (ne : u ≠ v) (gap : ¬ D u v) :
+    ∀ t, ∃ z, Reach E a z ∧ f z = t ∧ ∀ w, Reach E a w → f w = t → w = z := by
+  obtain ⟨x,rx,hx⟩ := onto u
+  obtain ⟨y,ry,hy⟩ := onto v
+  have embed := survivingGapEmbedding one sym loopless rev rx ry f hom
+    (by simpa [hx,hy] using ne) (by simpa [hx,hy] using gap)
+  intro t
+  obtain ⟨z,rz,hz⟩ := onto t
+  exact ⟨z,rz,hz,fun w rw hw => (embed w z rw rz).2.mp (hw.trans hz.symm)⟩
+
 end Inward23

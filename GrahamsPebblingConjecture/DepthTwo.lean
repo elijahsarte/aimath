@@ -3140,5 +3140,37 @@ theorem LossAssignment.shortfallTwoLevels {cap quota : Nat}
   rw [Nat.add_assoc]
   exact Nat.add_le_add_left (layers deficits) _
 
+def layerCharge (ds : List Nat) (base : Nat) : List Nat → Nat
+  | [] => 0
+  | d :: rest => d * (ds.filter (fun n => decide (base+d ≤ n))).length +
+      layerCharge ds (base+d) rest
+
+theorem layerCharge_bound (ds : List Nat) (base : Nat) (steps : List Nat) :
+    layerCharge ds base steps ≤ (ds.map (fun n => n-base)).sum := by
+  induction steps generalizing base with
+  | nil => simp [layerCharge]
+  | cons d rest ih =>
+    have splitBound (xs : List Nat) :
+        d * (xs.filter (fun n => decide (base+d ≤ n))).length +
+          (xs.map (fun n => n-(base+d))).sum ≤ (xs.map (fun n => n-base)).sum := by
+      induction xs with
+      | nil => simp
+      | cons n ns tail =>
+        by_cases hi : base+d ≤ n <;> simp [hi,Nat.mul_succ] <;> omega
+    exact Nat.le_trans (Nat.add_le_add_left (ih (base+d)) _) (splitBound ds)
+
+theorem LossAssignment.shortfallLayers {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) (steps : List Nat) :
+    let deficits := List.zipWith (fun p x => min cap p.2 - x) ps xs
+    (quota - xs.count (cap+1)) + layerCharge deficits 0 steps ≤
+      (ps.map (fun p => min cap p.2)).sum + quota - xs.sum := by
+  intro deficits
+  rw [h.slackIdentity spec limit]
+  apply Nat.add_le_add_left
+  simpa using layerCharge_bound deficits 0 steps
+
 end Branch
 end DepthTwo

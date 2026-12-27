@@ -442,9 +442,18 @@ def _legendre_tilts(n):
     lower = down*Q(n-1, 2*n-1)
     fourth = (mean**2 + upper**2*Q(2*n+1, 2*n+5)
               + lower**2*Q(2*n+1, 2*n-3))
+    # Multiply x² L_n by x once more and square the orthogonal norm.
+    cube = {}
+    for k, c in ((n+2, upper), (n, mean), (n-2, lower)):
+        for j, weight in ((k+1, k+1), (k-1, k)):
+            if weight:
+                cube[j] = cube.get(j, 0) + c*Q(weight, 2*k+1)
+    sixth = sum(c*c*Q(2*n+1, 2*j+1) for j, c in cube.items())
+    variance = sixth/mean - (fourth/mean)**2
     return (factorial(n), *mean.as_integer_ratio(),
             *(fourth/mean).as_integer_ratio(),
-            *((mean-fourth)/(1-mean)).as_integer_ratio())
+            *((mean-fourth)/(1-mean)).as_integer_ratio(),
+            *variance.as_integer_ratio())
 
 
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
@@ -759,7 +768,7 @@ def grid_witness(endpoint, unit):
             # H=1+yqH gives the lower bound and (1-y)H=1-y(1-q)H
             # gives the upper bound. Retry only for unresolved cells.
             if degree_index in _TILTS:
-                fact, mn, md, ln, ld, hn, hd = _TILTS[degree_index]
+                fact, mn, md, ln, ld, hn, hd, vn, vd = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
@@ -788,6 +797,13 @@ def grid_witness(endpoint, unit):
                 low = ld*total**2 - ln*gap2
                 low_den = norm*total*low*v
                 low_num = u*low_den + mass*(md*low + mn*ld*gap2)
+                # Under the q tilt with mean L, the exact Jensen remainder
+                # is y² E[(q-L)² H]/(1-yL)². Use H >= 1, then multiply
+                # by y E[q] to recover the untilted correction.
+                extra = mass*mn*vn*ld**2*gap2**3
+                multiplier = vd*total**2*low
+                low_num = low_num*multiplier + extra
+                low_den *= multiplier
                 scaled = root_degree*v*low_den
                 # At the lower input the fourth convergent improves
                 # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))

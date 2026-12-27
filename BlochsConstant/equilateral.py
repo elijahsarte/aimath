@@ -56,3 +56,21 @@ if __name__ == "__main__":
     assert dual() > Q(4633, 10000)
     assert motion() < Q(551, 1000)**2
     assert Q(4633, 10000)-Q(551, 1000)*Q(26, 1000) > Q(22428203, 50000000)
+
+def local_motion(radius, s):
+    # Majorize the two perturbation terms separately by residue class.
+    b = [0, 0, 1]
+    def moment(j):
+        return 1 if j % 3 == 0 else min(1, radius*b[j])
+    for j in range(3, 40):
+        b.append(b[j-3]+moment(j-1)+moment(j-2))
+    q = (R/s)**2
+    series = sum(q**j*Q(x*x, (j+1)**2) for j, x in enumerate(b))
+    series += Q(4, 9)*q**40/(1-q)
+    return R**2*((1-s*s)**-2-1)*series
+
+
+if __name__ == "__main__":
+    r = Q(44, 1000)
+    assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
+    assert dual()-r*Q(33, 100) > Q(22428203, 50000000)

@@ -1882,3 +1882,18 @@ holomorphic inverse on the disk centered at c of radius r.
 The same argument works for translated source disks. This establishes
 the geometry and inverse implication independently of the remaining
 analytic projection estimates on the rectangles.
+
+## Enlarging the equilateral neighborhood to 0.044
+
+Keep the same hypotheses, comparison triangle and radius R=.59.
+For |e_1|<=r=.044 define c_0=c_1=0, c_2=1 and recursively
+
+    u_j = 1 if 3 divides j, otherwise min(1,r c_j),
+    c_j = c_(j-3) + u_(j-1) + u_(j-2)   (j>=3).
+
+Inductively |M_j-N_j|<=c_j |e_1| by the cubic recurrence, since
+|M_i|<=1 by convexity and N_i vanishes off multiples of three.
+Also c_j<=b_j, so the old geometric tail still works. Applying
+Parseval at s=.81 with E=(1-s^2)^(-2)-1 gives a motion constant
+below .33 by local_motion in equilateral.py. The projection thus
+exceeds .4633-.044*.33=.44878 throughout this larger region.

@@ -112,3 +112,23 @@ def check_norms(v, u, norms, large=62):
 
 if __name__ == "__main__":
     disjoint_pairs()
+
+
+def record_threshold():
+    from itertools import product
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    lam = Q(304, 5)
+    cap = Q(971, 1000)*v
+    assert lam*((483-lam)/20)**20 < cap
+    for cases in product(((lam, v), (70, cap)), repeat=3):
+        p = RECORD**2
+        for n, (limit, ceiling) in zip((37, 37, 29), cases):
+            d = 2*Q(n)/limit
+            p += 4*(p-((20-d)**2-4)*ceiling)/(18-d)
+        d = Q(7, 9)
+        p += 4*(p-((20-d)**2-4)*v)/(18-d)
+        assert p > u
+
+
+if __name__ == "__main__":
+    record_threshold()

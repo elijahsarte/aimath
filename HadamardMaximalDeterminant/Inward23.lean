@@ -90,4 +90,15 @@ theorem twoLargeTwoMedium {p q r s t : Int} (hp : 399*V ≤ p)
   simp only [SharpStep, ReducedCap, Step, U, V] at *
   omega
 
+def RecordStep (n p q : Int) : Prop :=
+  Step (5*n) 152 p q ∨
+  1000 * 35 * (18*35-n) * (q-p) ≥
+    4 * (1000*35*35*p - ((20*35-n)*(20*35-n)-4*35*35)*971*V)
+
+theorem twoLargeOneMedium {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : RecordStep 37 p q) (i : RecordStep 37 q r)
+    (j : RecordStep 29 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [RecordStep, Step, recordSq, U, V] at *
+  omega
+
 end Inward23

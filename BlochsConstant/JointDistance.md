@@ -2191,7 +2191,8 @@ uses rounded nonnegative prices and includes the omitted tail.
 
 The fine rows use units of 10^-8 for sample radii, 10^-12 for contractions
 and 10^-13 for prices. At Parseval radius .9795885 the certificate with
-N=140 exceeds .47062635096250. The exact squared comparison includes
+N=140 exceeds .47062635096282538. The earlier endpoint comparisons
+use the weaker target .47062635096250. The exact squared comparison includes
 indices 1 through 141 before the geometric tail starts at 142. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k. For the integral term use the denominator
@@ -2274,6 +2275,9 @@ At degree 60, changing s to .75046858 and F to .66961488 certifies
 [0,.125942741602] and fails at .125942741603. These rational choices
 come from minimizing the squared error minus the squared margin
 numerically at the previous endpoint. The checks use exact arithmetic.
+With the stronger Parseval target .47062635096282538 and the same
+degree and parameters, the interval reaches .125942741603 and the
+test fails at .125942741604.
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

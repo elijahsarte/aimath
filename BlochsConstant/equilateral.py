@@ -537,11 +537,17 @@ if __name__ == "__main__":
         (94767597, -997243017374, 74204880548, -893776490961, -448512635500, 34489445),
         (94759732, -606219678383, 795297240998, 738812548043, 673910987336, 13356044),
     )
-    lower = dual(140, parseval_target=Q(47062635096250, 10**14), data=fine,
+    lower = dual(140, parseval_target=Q(47062635096282538, 10**17), data=fine,
                  parseval_radius=Q(9795885, 10000000), scales=(10**8, 10**12, 10**13))
+    # Keep the previous target for the historical endpoint comparisons.
+    refined = lower
+    lower = Q(47062635096250, 10**14)
+    assert refined > lower
     assert joint_check(Q(0), Q(125942741316, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
     assert not joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
     assert joint_check(Q(0), Q(125942741601, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert not joint_check(Q(0), Q(125942741602, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert joint_check(Q(0), Q(125942741602, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)
     assert not joint_check(Q(0), Q(125942741603, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)
+    assert joint_check(Q(0), Q(125942741603, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), refined, order=60)
+    assert not joint_check(Q(0), Q(125942741604, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), refined, order=60)

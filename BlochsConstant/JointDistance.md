@@ -2094,5 +2094,6 @@ row and verifies a projection above .46871 with s=.97 and 38
 terms. No optimality of the numerical search is required.
 
 With this lower bound the joint polynomial check at s=.75 works
-on [.0971,.115] with F=.71 and [.115,.117] with F=.66. Together
-with the preceding certificates this covers |e_1|<=.117.
+on [.0971,.115] with F=.71 and [.115,.117] with F=.66. On the next
+interval [.117,.1175] the same s works with F=.68. Together
+with the preceding certificates this covers |e_1|<=.1175.

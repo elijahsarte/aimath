@@ -318,3 +318,4 @@ if __name__ == "__main__":
                  scales=(10**7, 10**7, 10**12))
     assert joint_check(Q(971, 10000), Q(115, 1000), Q(3, 4), Q(71, 100), lower)
     assert joint_check(Q(115, 1000), Q(117, 1000), Q(3, 4), Q(66, 100), lower)
+    assert joint_check(Q(117, 1000), Q(1175, 10000), Q(3, 4), Q(68, 100), lower)

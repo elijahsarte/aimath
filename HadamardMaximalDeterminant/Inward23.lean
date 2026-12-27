@@ -1140,4 +1140,28 @@ theorem fourMatching {T : Type} {E : T → T → Prop}
     exact .inr ⟨((h c).mpr ⟨rc,ca,Ne.symm bc⟩).1,
       ((h d).mpr ⟨rd,da,Ne.symm bd⟩).2⟩
 
+theorem twoFourMatchings {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    let x := E a b ∧ E c d
+    let y := E a c ∧ E b d
+    let z := E a d ∧ E b c
+    (x ∧ y) ∨ (x ∧ z) ∨ (y ∧ z) := by
+  intro x y z
+  have xy := fourMatching one sym simple rb rc rd ba ca da bc bd cd
+  have xz : x ∨ z := by
+    rcases fourMatching one sym simple rb rd rc ba da ca bd bc (Ne.symm cd) with h | h
+    · exact .inl ⟨h.1,sym _ _ h.2⟩
+    · exact .inr h
+  have yz : y ∨ z := by
+    rcases fourMatching one sym simple rc rd rb ca da ba cd (Ne.symm bc) (Ne.symm bd) with h | h
+    · exact .inl ⟨h.1,sym _ _ h.2⟩
+    · exact .inr ⟨h.1,sym _ _ h.2⟩
+  by_cases hx : x
+  · exact yz.elim (fun hy => .inl ⟨hx,hy⟩) (fun hz => .inr (.inl ⟨hx,hz⟩))
+  · exact .inr (.inr ⟨xy.resolve_left hx,xz.resolve_left hx⟩)
+
 end Inward23

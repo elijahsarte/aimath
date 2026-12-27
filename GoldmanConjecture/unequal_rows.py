@@ -447,7 +447,7 @@ def _legendre_tilts(n):
             *((mean-fourth)/(1-mean)).as_integer_ratio())
 
 
-_TILTS = {n: _legendre_tilts(n) for n in range(4, 25, 2)}
+_TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
 
 
 def grid_witness(endpoint, unit):
@@ -737,7 +737,7 @@ def grid_witness(endpoint, unit):
         # Consecutive determinants are positive by the recurrence,
         # so depth 24 improves every shallower Legendre bound.
         # Intersect all enclosures with the established integer bracket.
-        # A single remaining grid edge can be tested at any depth.
+        # Test up to four cells directly, starting at degree two.
         cell_lo, cell_hi = certified, candidate-1
         prev_u, prev_v, u, v = 0, 1, gap, total
         gap2 = gap*gap

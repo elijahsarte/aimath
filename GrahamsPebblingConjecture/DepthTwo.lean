@@ -3087,5 +3087,20 @@ theorem LossAssignment.shortfallCount {cap quota : Nat}
   exact Nat.add_le_add_left (by omega :
     d * (deficits.filter (fun n => decide (d ≤ n))).length ≤ deficits.sum) _
 
+theorem thresholdSharp (ds : List Nat) (d : Nat) :
+    d * (ds.filter (fun n => decide (d ≤ n))).length = ds.sum ↔
+      ∀ n ∈ ds, n = 0 ∨ n = d := by
+  induction ds with
+  | nil => simp
+  | cons n ns ih =>
+    have bound := thresholdRemainder ns d
+    rw [List.forall_mem_cons, ← ih]
+    by_cases le : d ≤ n
+    · simp only [List.filter_cons,le,decide_true,ite_true,List.length_cons,
+        Nat.mul_succ,List.sum_cons]
+      omega
+    · simp only [List.filter_cons,le,decide_false,Bool.false_eq_true,ite_false,List.sum_cons]
+      omega
+
 end Branch
 end DepthTwo

@@ -2809,5 +2809,41 @@ theorem TravelChain.imbalanceThreshold {time : Nat → Nat} {value : Nat → Opt
     obtain ⟨x,y,eq,hx,hy,lx,ry⟩ := peak.mpr bound
     exact ⟨x,y,eq,by omega,by omega,lx,ry⟩
 
+theorem TravelChain.imbalanceSpectrum {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f loss : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f)
+    (loss gap : Nat) :
+    let A := time l - (time k + a + b)
+    let B := time r - (time l + c + d)
+    (∃ x y, loss = x+y ∧ (x+gap = y ∨ y+gap = x) ∧
+      TravelChain time value k u l v a b x ∧ TravelChain time value l v r w c d y) ↔
+      gap ≤ loss ∧ gap % 2 = loss % 2 ∧
+      loss ≤ 2 * min A B + gap ∧ loss + gap ≤ 2 * max A B := by
+  intro A B
+  have first := left.accounting
+  have second := right.accounting
+  have L : ∀ x, TravelChain time value k u l v a b x ↔ x ≤ A := by
+    intro x
+    rw [left.lossSpectrum]
+    unfold A
+    omega
+  have R : ∀ y, TravelChain time value l v r w c d y ↔ y ≤ B := by
+    intro y
+    rw [right.lossSpectrum]
+    unfold B
+    omega
+  constructor
+  · rintro ⟨x,y,eq,dist,h,j⟩
+    have hx := (L x).mp h
+    have hy := (R y).mp j
+    omega
+  · intro bounds
+    by_cases h : A ≤ B
+    · exact ⟨(loss-gap)/2,(loss+gap)/2,by omega,Or.inl (by omega),
+        (L _).mpr (by omega),(R _).mpr (by omega)⟩
+    · exact ⟨(loss+gap)/2,(loss-gap)/2,by omega,Or.inr (by omega),
+        (L _).mpr (by omega),(R _).mpr (by omega)⟩
+
 end Branch
 end DepthTwo

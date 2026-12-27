@@ -732,12 +732,14 @@ def grid_witness(endpoint, unit):
              -231891660*g2**3)*t2+27054027*g2**4
         N = ((43648605*t2-74133345*g2)*t2+37573315*g2**2)*t2-5400975*g2**3
         assert D > 0
-        # In the positive remainder replace 1/(1-yx²) by 1.
-        # The integral of x^6 P(x²)^2 equals the leading coefficient
-        # times the fourth moment of P by orthogonality.
+        # Normalize x^6 P(x²)^2 dx to a probability measure.
+        # Its mass before normalization is 1329759535104/23 and E[x²]=11/21,
+        # obtained by integrating each monomial. Jensen gives
+        # E[1/(1-yx²)] >= 1/(1-y E[x²]) for 0 <= y < 1.
         # After homogenizing, y^8/D(y)^2 becomes g2^8/D^2.
-        scale = 23*D*D
-        tail = 23*N*t2*D + 1329759535104*g2**8
+        mean_den = 21*t2 - 11*g2
+        scale = 23*D*D*mean_den
+        tail = 23*N*t2*D*mean_den + 1329759535104*21*t2*g2**8
         u = scale*u*t2 + 15*gap*g2**3*tail
         v *= scale*t2
         u2, v2 = u*u, v*v

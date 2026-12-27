@@ -2399,7 +2399,7 @@ theorem wordEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U → U �
     ∀ b c, b ≠ c → ¬ D b c →
       let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
       ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
-        covers (maps.foldr (fun h g x => h (g x)) (fun x => x)) ↔ ∀ h ∈ maps, covers h := by
+        (covers (maps.foldr (fun h g x => h (g x)) (fun x => x)) ↔ ∀ h ∈ maps, covers h) := by
   intro b c bc gap covers maps
   induction maps with
   | nil =>

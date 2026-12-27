@@ -3392,5 +3392,53 @@ theorem layerCharge_finite_test (coarse fine : List Nat) :
       omega
     exact (layerCharge_prefix _ _).mp hit a.sum (by simp)
 
+/-- Enumerate the cumulative thresholds, including the initial level. -/
+def layerPrefixes (base : Nat) : List Nat → List Nat
+  | [] => [base]
+  | x :: xs => base :: layerPrefixes (base+x) xs
+
+theorem mem_layerPrefixes (n base : Nat) (steps : List Nat) :
+    n ∈ layerPrefixes base steps ↔
+      ∃ a b : List Nat, steps = a ++ b ∧ base+a.sum = n := by
+  induction steps generalizing base with
+  | nil =>
+    constructor
+    · intro h
+      simp [layerPrefixes] at h
+      exact ⟨[],[],rfl,by simp [h]⟩
+    · rintro ⟨a,b,e,h⟩
+      cases a with
+      | nil => simp [layerPrefixes,← h]
+      | cons => cases e
+  | cons x xs ih =>
+    rw [layerPrefixes,List.mem_cons]
+    constructor
+    · rintro (eq | mem)
+      · exact ⟨[],x::xs,rfl,by simp [eq]⟩
+      · obtain ⟨a,b,e,h⟩ := (ih (base+x)).mp mem
+        exact ⟨x::a,b,by simp [e],by rw [List.sum_cons,← Nat.add_assoc,h]⟩
+    · rintro ⟨a,b,e,h⟩
+      cases a with
+      | nil => exact Or.inl (by simpa using h.symm)
+      | cons y ys =>
+        simp only [List.cons_append,List.cons.injEq] at e
+        obtain ⟨eq,tail⟩ := e
+        subst y
+        exact Or.inr ((ih (base+x)).mpr ⟨ys,b,tail,by simpa [Nat.add_assoc] using h⟩)
+
+/-- Test only prefix sums, regardless of the sizes of the increments. -/
+def prefixTest (coarse fine : List Nat) : Bool :=
+  (layerPrefixes 0 coarse).all (fun n => (layerPrefixes 0 fine).contains n)
+
+theorem prefixTest_correct (coarse fine : List Nat) :
+    prefixTest coarse fine = true ↔ ∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine := by
+  rw [layerCharge_dominates]
+  simp only [prefixTest,List.all_eq_true,List.contains_iff_mem,beq_iff_eq,mem_layerPrefixes,Nat.zero_add]
+  constructor
+  · intro h a b eq
+    exact h a.sum ⟨a,b,eq,rfl⟩
+  · rintro h n ⟨a,b,eq,rfl⟩
+    exact h a b eq
+
 end Branch
 end DepthTwo

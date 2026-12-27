@@ -34,3 +34,19 @@ if __name__ == "__main__":
                               for i in range(p-k+1))
                     assert row == (-1)**(p-k)*h
     print("40 sharp degree cutoffs passed")
+
+def check_radius(p, d, a, b):
+    endpoints = (a**p*comb(d, p) <= b**p*bound(p, 1, p+1)
+                 and a*d <= b*2*p)
+    rows = all(a**(n-k)*hook(p, k, n, d) <= b**(n-k)*bound(p, k, n)
+               for n in range(p+1, 2*p+6) for k in range(1, p+1))
+    assert endpoints == rows
+
+
+if __name__ == "__main__":
+    for p in range(1, 16):
+        for d in range(1, 5*p+1):
+            for a in range(11):
+                check_radius(p, d, a, 10)
+            check_radius(p, d, min(d, 2*p), d)
+    print("7200 pole radius checks passed")

@@ -3089,3 +3089,27 @@ exactly when k(c+1)<=p-c. Thus the maximum occurs at an endpoint,
 where the assumed cutoff and d/(2p)<=1 suffice respectively.
 rational_rows.py checks the first forty cutoffs and compares small
 rows to direct alternating convolution.
+
+## Sharp pole radius for every denominator degree
+
+Allow arbitrary d and require every reciprocal root to have modulus
+at most rho in [0,1]. The exact uniform test is
+
+    rho^p binom(d,p) <= D(p,1,p+1),     rho d <= 2p.
+
+Indeed the hook multiplier acquires the factor rho^(n-k) by
+homogeneity, with equality for coincident reciprocal roots rho.
+Both endpoint tests are therefore necessary. For d<p enlarge to p,
+where both tests still hold. Take rho positive, as zero is trivial.
+
+At fixed k the successive ratio in n above, including rho, is
+largest over k at k=p and there equals rho(d+n-p)/(n+p).
+This is at most one by the second test and rho<=1.
+At n=p+1 the successive ratio in k is at least one precisely when
+
+    k(p+k+2) - rho(k+1)(d-p+k) >= 0.
+
+The quadratic is convex and starts nonpositive at zero. Its linear
+coefficient when d=p is positive. Thus on positive k the signs can
+only pass from negative to positive, so the two endpoints suffice.
+This includes p=1, where they coincide.

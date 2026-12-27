@@ -1,0 +1,58 @@
+"""Rational derivative dual around equilateral triples."""
+from fractions import Fraction as Q
+
+# Radius in hundredths, two complex contractions in millionths,
+# and the nonnegative multiplier in units of 10^-11.
+DATA = (
+    (80, 999999, 0, -999134, -41580, 81108738),
+    (80, 955335, 295519, -801142, 598471, 388208993),
+    (80, 900446, 434965, -504845, 863208, 199953996),
+    (80, 621609, 783326, 267498, 963557, 519438937),
+    (75, 219006, 975722, 621609, 783326, 432711350),
+    (80, 219006, 975722, 621609, 783326, 198693179),
+    (70, -227201, 973846, 877581, 479425, 1615870873),
+    (80, -628172, 778072, 995003, 99833, 13848673),
+    (55, -830052, 557683, 995003, 99833, 13045616170),
+    (55, -904071, 427379, 995003, 99833, 591951507),
+)
+R = Q(59, 100)
+
+
+def dual():
+    s = Q(24, 25)
+    residual = [R**(3*j+1)/(3*j+1) for j in range(11)]
+    q = (R/s)**3
+    tail = R*q**11/(34*(1-q))
+    base = R
+    for radius, a, b, c, d, multiplier in DATA:
+        r, weight = Q(radius, 100), Q(multiplier, 10**11)
+        assert max(a*a+b*b, c*c+d*d) <= 10**12 and 0 < r < s and weight >= 0
+        x, y = Q(a, 10**6)*r**3, Q(b, 10**6)*r**3
+        u, v = Q(c, 10**6), Q(d, 10**6)
+        base -= weight*(1/(1-r*r)-u)
+        for j in range(1, 11):
+            u, v = u*x-v*y, u*y+v*x
+            residual[j] += weight*u
+        q = (r/s)**3
+        tail += weight*q**11/(1-q)
+    error = sum(abs(residual[j])/s**(3*j) for j in range(1, 11))
+    return base-(error+tail)/(1-s*s)
+
+
+def motion():
+    s = Q(21, 25)
+    q = (R/s)**2
+    # M_j differs from its equilateral value by at most b[j]*|e1|.
+    b = [0, 0, 1]
+    for j in range(3, 40):
+        b.append(b[j-3]+2)
+    series = sum(q**j*Q(x*x, (j+1)**2) for j, x in enumerate(b))
+    series += Q(4, 9)*q**40/(1-q)
+    return R**2*((1-s*s)**-2-1)*series
+
+
+if __name__ == "__main__":
+    print(float(dual()), float(motion()))
+    assert dual() > Q(4633, 10000)
+    assert motion() < Q(551, 1000)**2
+    assert Q(4633, 10000)-Q(551, 1000)*Q(26, 1000) > Q(22428203, 50000000)

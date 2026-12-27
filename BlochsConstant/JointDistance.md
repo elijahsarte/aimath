@@ -1777,3 +1777,48 @@ with u(x)=(1+ix)/(1-ix), put c(x)=(1-x^2)/(1+x^2).
 Expanding |e_1|^2 gives |M_3|=4c(t)(c(tv)-c(t)) for
 0<=t<=3/5, |v|<=1. In particular 8t^2(1-v^2)<=1/40000
 suffices. The remaining triples still require an angular estimate.
+
+## Equilateral neighborhood without the antipodal assumption
+
+Keep the notation of the angular strip. Whenever |e_1|<=.026 the
+projection exceeds .44856406 using just Bloch normalization.
+This covers the opposite end |M_3|>=.999324 of the canonical triples,
+where M_3/e_3 is nonnegative.
+
+Rotate the equilateral comparison triangle to the three cube roots
+of e_3. Its weights are equal. For f'(z)=sum d_k z^k define
+
+    H(w) = sum Re(d_(3j) e_3^j) w^j = sum h_j w^j.
+
+Then |H(w)| <= 1/(1-r^2) for |w|<=r^3. Indeed before taking real
+coefficients this is the average of f' at the three cube roots of
+e_3 w. Symmetrizing with the conjugate polynomial series preserves
+the estimate. The desired equilateral value is sum L_j h_j with
+L_j=R^(3j+1)/(3j+1).
+
+Each row of equilateral.py gives a radius r, contractions a,u and
+price b. Add the nonpositive expression
+
+    b (Re(u H(r^3 a)) - 1/(1-r^2))
+
+to the value. This gives a lower bound with constant term
+R-sum b(1/(1-r^2)-Re u). The coefficients at j=1,...,10 nearly
+cancel. Use |h_j|<=.96^(-3j)/(1-.96^2) by Cauchy on each residual
+and sum the remaining geometric tails, retaining 3j+1>=34 in L_j.
+Exact arithmetic gives a lower bound strictly above .4633.
+
+For general balanced triples compare M_j to the equilateral moments
+N_j, equal to e_3^(j/3) on multiples of three and zero otherwise.
+The cubic recurrence gives
+
+    M_j-N_j = e_3(M_(j-3)-N_(j-3)) + e_1 M_(j-1) - e_2 M_(j-2).
+
+Since |e_2|=|e_1|, we have |M_j-N_j|<=b_j |e_1| for b_0=b_1=0,
+b_2=1 and b_j=b_(j-3)+2. In particular b_j<=2j/3. Cauchy-Schwarz
+with the previous Parseval estimate bounds the projection difference
+by |e_1| times the square root of
+
+    R^2 E sum (R/.84)^(2j) b_j^2/(j+1)^2.
+
+The script certifies this square root below .551 using a geometric
+tail from j=40. Subtraction proves the claim.

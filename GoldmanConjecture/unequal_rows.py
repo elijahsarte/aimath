@@ -352,9 +352,13 @@ def separated_floors(endpoint, units):
     if not units or endpoint[3] is None:
         return units
     a, b, degree, _, _ = endpoint
-    # Distinct grid points differ by at least 1/max(units)^2.
-    # The open interior of this bracket therefore meets at most one.
-    scale = max(units)**2
+    # Distinct points on grids u,v differ by at least 1/lcm(u,v).
+    # Bound the lcm using the two largest distinct denominators and
+    # their shared global divisor. Nested grids need only the largest.
+    from math import gcd
+    top = max(units)
+    second = max((u for u in units if u != top), default=1)
+    scale = top if all(top % u == 0 for u in units) else top*(second//gcd(*units))
     floor, _, _ = grid_witness(endpoint, scale)
     crossing = None
     result = []
@@ -786,3 +790,8 @@ if __name__ == "__main__":
     for endpoint in [(1, 3, 1, 1, 2), (1, 9, 2, 1, 3), (1, 1, 1, None, None)] + [
             grouped_endpoint([(1, p), (3, 7*p)], 3, p) for p in range(1, 16)]:
         assert separated_floors(endpoint, units) == grid_floors(endpoint, units)
+
+    for units in ([6, 12, 24, 24], [12, 18, 24, 24], [7], [7, 7], [30, 45, 75]):
+        for a in range(1, 60):
+            endpoint = (a, 60, 1, 1, 2)
+            assert separated_floors(endpoint, units) == [a*u//60 for u in units]

@@ -3004,4 +3004,29 @@ theorem extensionStabilizerBijection {T U : Type} {E : T → T → Prop} {D : U 
   exact ⟨F,G,fun g => Subtype.ext (funext (fun z => left (g.val z))),
     fun g => Subtype.ext (funext (fun z => right (g.val z)))⟩
 
+theorem extensionDifference {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    ∀ h : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      ∀ g : U → U, (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) →
+        ∃ p : U → U, (∀ i, p (x i) = x i) ∧ (∀ u v, D (p u) (p v) ↔ D u v) ∧
+          (∀ u, h (p u) = g u) ∧ (∀ q : U → U, (∀ u, h (q u) = g u) → q = p) := by
+  intro missing I x y gap h edges fits g ge gf
+  have inv := extensionInverseOfNonedge one sym loopless rev a f hom onto missing I x y gap
+  obtain ⟨k,back,left,right,adj⟩ := inv h edges fits
+  obtain ⟨l,_,gl,_,ga⟩ := inv g ge gf
+  refine ⟨fun u => k (g u),fun i => (congrArg k (gf i)).trans (back i),?_,
+    fun u => right (g u),?_⟩
+  · intro u v
+    have pair := ga (g u) (g v)
+    rw [gl,gl] at pair
+    exact (adj _ _).trans pair.symm
+  · intro q eq
+    funext u
+    exact (left (q u)).symm.trans (congrArg k (eq u))
+
 end Inward23

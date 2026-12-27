@@ -3284,4 +3284,61 @@ theorem extensionCoverForced {U : Type} {D : U → U → Prop}
     intro i e
     simpa only [fixed] using hom u (x i) e
 
+/-- Independent choices off the cover give all extensions, without repetitions. -/
+theorem extensionCoverProduct {U I : Type} {D : U → U → Prop}
+    (rev : ∀ u v, D u v → D v u) (x y : I → U)
+    (cover : ∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i))
+    (consistent : ∀ i j, x i = x j → y i = y j)
+    (pairs : ∀ i j, D (x i) (x j) → D (y i) (y j)) :
+    let A := {h : U → U // (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i}
+    let B := (u : {u : U // ∀ i, u ≠ x i}) → {r : U // ∀ i, D u.val (x i) → D r (y i)}
+    ∃ (F : A → B) (G : B → A), (∀ h, G (F h) = h) ∧ (∀ g, F (G g) = g) := by
+  classical
+  intro A B
+  let F : A → B := fun h u => ⟨h.val u.val,fun i e => by
+    rw [← h.property.2 i]
+    exact h.property.1 _ _ e⟩
+  let lift (g : B) (u : U) :=
+    if hit : ∃ i, u = x i then y (Classical.choose hit)
+    else (g ⟨u,fun i e => hit ⟨i,e⟩⟩).val
+  have fits (g : B) (i : I) : lift g (x i) = y i := by
+    have hit : ∃ j, x i = x j := ⟨i,rfl⟩
+    unfold lift
+    rw [dite_eq_left hit]
+    exact consistent _ _ (Classical.choose_spec hit).symm
+  have inc (g : B) (u : U) (i : I) (e : D u (x i)) : D (lift g u) (lift g (x i)) := by
+    rw [fits]
+    by_cases h : ∃ j, u = x j
+    · obtain ⟨j,rfl⟩ := h
+      rw [fits]
+      exact pairs j i e
+    unfold lift
+    rw [dite_eq_right h]
+    exact (g ⟨u,fun j eq => h ⟨j,eq⟩⟩).property i e
+  let G : B → A := fun g => ⟨lift g,by
+    constructor
+    · intro u v e
+      rcases cover u v e with ⟨i,rfl⟩ | ⟨i,rfl⟩
+      · exact rev _ _ (inc g v i (rev _ _ e))
+      · exact inc g u i e
+    · exact fits g⟩
+  refine ⟨F,G,?_,?_⟩
+  · intro h
+    apply Subtype.ext
+    funext u
+    change lift (F h) u = h.val u
+    by_cases hit : ∃ i, u = x i
+    · obtain ⟨i,rfl⟩ := hit
+      rw [fits,h.property.2]
+    unfold lift
+    simp only [dite_eq_right hit]
+    try rfl
+  · intro g
+    funext u
+    apply Subtype.ext
+    change lift g u.val = (g u).val
+    have miss : ¬ ∃ i, u.val = x i := fun ⟨i,e⟩ => u.property i e
+    unfold lift
+    rw [dite_eq_right miss] <;> rfl
+
 end Inward23

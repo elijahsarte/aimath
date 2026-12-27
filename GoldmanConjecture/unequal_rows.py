@@ -708,13 +708,17 @@ def grid_witness(endpoint, unit):
         denominator = total*(root_degree*square+correction)
         # Independent bound y = tanh(atanh(z)/d). Truncate the
         # positive series for atanh after z^5 and use
-        # tanh(t) >= 3t/(3+t²) for t >= 0. Indeed, the derivative
-        # of (3+t²)sinh(t)-3t cosh(t) is t(t cosh(t)-sinh(t)) >= 0.
-        # Apply monotonicity of tanh before the rational estimate.
+        # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
+        # In the cross-multiplied difference, the coefficient
+        # of t^(2k+1) times (2k+1)! is
+        # (2k)(2k-2)(2k-4)(2k-6), always nonnegative.
+        # This improves 3t/(3+t²) by a positive multiple of t⁵.
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
-        num, den = 3*u*v, 3*v*v + u*u
+        u2, v2 = u*u, v*v
+        num = u*v*(105*v2+10*u2)
+        den = v2*(105*v2+45*u2)+u2*u2
         if num*denominator > numerator*den:
             numerator, denominator = num, den
         candidate = candidate*(denominator-numerator)//(denominator+numerator)

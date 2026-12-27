@@ -308,4 +308,17 @@ theorem shortOverlap {k t L : Nat} (shape : t ≤ 2*k+2*L+3)
   have h := Nat.mul_le_mul_left L (by omega : 18 ≤ L+8)
   omega
 
+/-- Necessary two-level cost for a failed suffix test. -/
+theorem suffixCost {t b j x y d : Nat} (half : 2*b ≤ t)
+    (sorted : y ≤ x) (fails : j ≤ x+y)
+    (budget : (t-2*b+1)*x+b*y ≤ d) :
+    (t-2*b+1)*max (j-y) y+b*y ≤ d ∧
+      (t-b+1)*y ≤ d := by
+  have hx : max (j-y) y ≤ x := by omega
+  have a := Nat.mul_le_mul_left (t-2*b+1) hx
+  have c := Nat.mul_le_mul_left (t-2*b+1) sorted
+  rw [show t-b+1 = (t-2*b+1)+b by omega, Nat.add_mul (t-2*b+1) b y]
+  exact ⟨Nat.le_trans (Nat.add_le_add_right a _) budget,
+    Nat.le_trans (Nat.add_le_add_right c _) budget⟩
+
 end ExteriorHall

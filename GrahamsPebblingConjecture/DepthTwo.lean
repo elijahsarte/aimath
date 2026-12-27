@@ -429,5 +429,12 @@ theorem reserveCost (xs : List (Branch n)) :
       omega
     omega
 
+theorem reserveBudget (xs : List (Branch n)) (q : Nat) :
+    (∃ ts : List Nat, ts.sum = q ∧ Fits ts (xs.map pairs) ∧
+      Fits (ts.map Nat.succ) (xs.map slots)) ↔
+    (∀ x ∈ xs, direct x) ∧ q + (xs.map loss).sum ≤ (xs.map pairs).sum := by
+  rw [simultaneous, ← reserveCost xs]
+  simp
+
 end Branch
 end DepthTwo

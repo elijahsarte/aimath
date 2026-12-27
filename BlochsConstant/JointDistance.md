@@ -2175,9 +2175,23 @@ samples up to .94 gives the twelve rows outer. At Parseval radius
 .979596, 150 terms certify .470625. The joint check with s=.75
 and F=.67 covers [0,.125934] with angular terms through degree 30.
 
+To select the twelve prices, write the truncated objective as
+R + cᵀw − sqrt(K) ||b+Aw||, with K=(1−s²)⁻²−1. Here b contains
+the scaled integral coefficients for indices 1 through 141, A
+contains the corresponding scaled sample columns, and c contains
+the constant coefficient changes per unit price. Let p minimize
+||b+Ap|| and solve (AᵀA)q=c. Orthogonality of b+Ap to Aq gives
+the stationary candidate
+
+    w = p + q ||b+Ap|| / sqrt(K−cᵀq).
+
+Indeed, substitution gives Aᵀ(b+Aw)=c ||b+Aw||/sqrt(K).
+The numerical solve only selects candidates. The rational check
+uses rounded nonnegative prices and includes the omitted tail.
+
 The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .9795885 the certificate with
-N=140 exceeds .47062634585877. The exact squared comparison includes
+N=140 exceeds .47062634585993. The exact squared comparison includes
 indices 1 through 141 before the geometric tail starts at 142. For the scaled residual sequence
 let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k. For the integral term use the denominator
@@ -2249,9 +2263,9 @@ After squaring, a negative coefficient of cos(nt) can therefore gain
 at most n^2 times its absolute value times (1-cos(t)) relative to
 angle zero. If the cos(t) coefficient covers their sum, evaluate at
 zero exactly. Otherwise retain the absolute band bound. This check
-extends the fine certificate to [0,.125942719285] at s=.750469 and
+extends the fine certificate to [0,.125942719290] at s=.750469 and
 F=.669615 through degree 40. At these fixed parameters the squared
-margin test fails at .125942719286. This locates a limit of this
+margin test fails at .125942719291. This locates a limit of this
 particular estimate without ruling out larger radii by other estimates.
 For j=41,42,43 separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.

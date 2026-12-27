@@ -3014,5 +3014,32 @@ theorem quotaCapacity (ps : List ((Nat → Prop) × Nat)) (cap loss quota : Nat)
         omega
   omega
 
+/-- Exhausting the baseline plus the peak quota forces every
+    piece to attain its baseline after truncation. -/
+theorem LossAssignment.fullQuota {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota)
+    (full : xs.sum = (ps.map (fun p => min cap p.2)).sum + quota) :
+    xs.count (cap+1) = quota ∧
+      xs.map (fun x => min cap x) = ps.map (fun p => min cap p.2) := by
+  have bound := h.peakCount spec
+  have eq : xs.count (cap+1) = quota := by omega
+  refine ⟨eq,?_⟩
+  clear limit bound
+  induction h generalizing quota with
+  | nil => rfl
+  | @cons p x ps xs ok rest ih =>
+    have tail := fun q m => spec q (List.mem_cons_of_mem _ m)
+    have hx := (spec p (by simp) x).mp ok.1
+    have ht := rest.peakCount tail
+    simp only [List.map_cons,List.sum_cons,List.count_cons,beq_iff_eq] at full eq ⊢
+    have tight : xs.sum = (ps.map (fun q => min cap q.2)).sum + xs.count (cap+1) := by
+      split at eq <;> omega
+    rw [ih tail tight rfl]
+    have same : min cap x = min cap p.2 := by split at eq <;> omega
+    rw [same]
+
 end Branch
 end DepthTwo

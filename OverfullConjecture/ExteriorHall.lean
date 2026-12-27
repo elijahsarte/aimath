@@ -3384,4 +3384,31 @@ theorem mergeGainByExclusiveWeights {T : Type} (bs arrivals : List T)
   unfold low high score oldOnly newOnly
   omega
 
+theorem exactMergeGain {T : Type} (bs arrivals : List T)
+    (w wt : T → Nat) (b a e f : T → Bool) :
+    let score := fun i j => retainedWeight bs w i + retainedWeight arrivals wt j
+    let low := score (fun x => b x && e x) (fun x => a x || f x)
+    let high := score (fun x => b x || e x) (fun x => a x && f x)
+    let oldOnly := fun i j : T → Bool => retainedWeight bs w (fun x => i x && !(j x))
+    let newOnly := fun i j : T → Bool => retainedWeight arrivals wt (fun x => i x && !(j x))
+    max low high - max (score b a) (score e f) =
+      max (min (newOnly f a - oldOnly b e) (newOnly a f - oldOnly e b))
+        (min (oldOnly e b - newOnly a f) (oldOnly b e - newOnly f a)) := by
+  intro score low high oldOnly newOnly
+  let G := max low high - max (score b a) (score e f)
+  let H := max (min (newOnly f a - oldOnly b e) (newOnly a f - oldOnly e b))
+    (min (oldOnly e b - newOnly a f) (oldOnly b e - newOnly f a))
+  have test : ∀ n, 0 < n → (n ≤ G ↔ n ≤ H) := by
+    intro n pos
+    have h : max (score b a) (score e f) + n ≤ max low high ↔
+        (oldOnly b e + n ≤ newOnly f a ∧ oldOnly e b + n ≤ newOnly a f) ∨
+        (newOnly a f + n ≤ oldOnly e b ∧ newOnly f a + n ≤ oldOnly b e) :=
+      mergeGainByExclusiveWeights bs arrivals w wt b a e f n
+    unfold G H
+    omega
+  change G = H
+  have p := test (G+1) (by omega)
+  have q := test (H+1) (by omega)
+  omega
+
 end ExteriorHall

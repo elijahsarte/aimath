@@ -788,24 +788,17 @@ def grid_witness(endpoint, unit):
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
-                high = hd*total**2 - hn*gap2
-                rem_num = mass*total*(md*high - (md-mn)*hd*gap2)
+                # On the tilted law compress multiplication by q to
+                # 1 and (q-M)/sqrt(V). Maximizing E[2p-(1-yq)p²]
+                # on this span bounds E[H] below by
+                # (1-yR)/((1-yM)(1-yR)-y²V). Clear denominators
+                # directly to avoid carrying a redundant (1-yM).
+                # For the complementary tilt (1-y)H = 1-y(1-q)H.
+                tail = sd*total**2 - sn*gap2
+                high = cd*(hd*total**2 - hn*gap2)*tail - hd*sd*cn*gap2**2
+                assert high > 0
+                rem_num = mass*total*(md*high - (md-mn)*hd*cd*gap2*tail)
                 rem_den = norm*high*diff*v
-                # The complementary tilt has the same variance correction
-                # with opposite sign in (1-y) E[H] = 1-y E[(1-q)H].
-                multiplier = cd*total**2*high
-                extra = mass*total*(md-mn)*cn*hd**2*gap2**3
-                # Compress multiplication by q to 1 and (q-M)/sqrt(V).
-                # Maximizing E[2p-(1-yq)p²] over their span gives
-                # 1/(1-yM-y²V/(1-yR)), R = sn/sd. This is a lower
-                # bound for E[H] by completing the square pointwise.
-                base = sd*total**2
-                multiplier *= base - sn*gap2
-                multiplier -= total**2*hd*sd*cn*gap2**2
-                assert multiplier > 0
-                extra *= base
-                rem_num = rem_num*multiplier - extra
-                rem_den *= multiplier
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
                 # The fifth convergent is an upper bound. Subtracting
@@ -825,25 +818,12 @@ def grid_witness(endpoint, unit):
                         a4h, a5 = a5, mult*a5 + t2*a4h
                         b4h, b5 = b5, mult*b5 + t2*b4h
                 lower_cell = candidate*(b5-a5)//(b5+a5)
-                low = ld*total**2 - ln*gap2
+                # For the q tilt use H = 1+yqH.
+                tail = rd*total**2 - rn*gap2
+                low = vd*(ld*total**2 - ln*gap2)*tail - ld*rd*vn*gap2**2
+                assert low > 0
                 low_den = norm*total*low*v
-                low_num = u*low_den + mass*(md*low + mn*ld*gap2)
-                # Under the q tilt with mean L, the exact Jensen remainder
-                # is y² E[(q-L)² H]/(1-yL)². Use H >= 1, then multiply
-                # by y E[q] to recover the untilted correction.
-                extra = mass*mn*vn*ld**2*gap2**3
-                multiplier = vd*total**2*low
-                # Compress multiplication by q to 1 and (q-M)/sqrt(V).
-                # Maximizing E[2p-(1-yq)p²] over their span gives
-                # 1/(1-yM-y²V/(1-yR)), R = rn/rd. This is a lower
-                # bound for E[H] by completing the square pointwise.
-                base = rd*total**2
-                multiplier *= base - rn*gap2
-                multiplier -= total**2*ld*rd*vn*gap2**2
-                assert multiplier > 0
-                extra *= base
-                low_num = low_num*multiplier + extra
-                low_den *= multiplier
+                low_num = u*low_den + mass*(md*low + mn*ld*vd*gap2*tail)
                 scaled = root_degree*v*low_den
                 # At the lower input the fourth convergent improves
                 # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))

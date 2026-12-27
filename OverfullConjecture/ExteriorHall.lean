@@ -3370,8 +3370,7 @@ theorem mergeGainByExclusiveWeights {T : Type} (bs arrivals : List T)
       have part (a b : Bool) (n : Nat) :
           (if a && !b then n else 0) + (if a && b then n else 0) =
           (if a then n else 0) := by cases a <;> cases b <;> simp
-      have hx := part (i x) (j x) (v x)
-      omega
+      rw [Nat.add_add_add_comm, part, ih]
   have p := diff bs w b e
   have q := diff bs w e b
   have r := diff arrivals wt a f

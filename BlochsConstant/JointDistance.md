@@ -2758,3 +2758,21 @@ def refitted486(n):
 assert refitted486(125967136744625379936)
 assert not refitted486(125967136744625379937)
 ```
+
+### Endpoint refinement at scale 10^23
+
+With the same 486 retained indices and refitted parameters, the
+passing interval grows by 4/10^23. The two exact tests below use
+the fixed lower bound without rounding it to the endpoint grid.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def refined486(n):
+    return joint_check(Q(0), Q(n, 10**23), Q(750467453900486, 10**15),
+                       Q(669584086001629, 10**15), Q(4706320026053826362548, 10**22),
+                       order=90, tail_terms=12)
+
+assert refined486(12596713674462537993604)
+assert not refined486(12596713674462537993605)
+```

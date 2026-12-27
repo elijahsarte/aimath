@@ -652,7 +652,15 @@ def grid_witness(endpoint, unit):
             # coefficients of C are nonnegative. At span = hi-lo
             # its value gives a quadratic majorant on the bracket.
             # Invert it for a lower bound using the two known powers.
-            span = hi-lo
+            # The Halley estimate bounds the integer floor, so
+            # floor(root) <= nxt. Use nxt itself for the quadratic
+            # majorant when it remains above the real root. A test
+            # below the root instead certifies the final cell.
+            if nxt < hi:
+                high_power = nxt**root_degree
+                if high_power <= target:
+                    return bracket(nxt)
+            span = nxt-lo
             linear = root_degree*low_power//lo
             curvature = high_power-low_power-linear*span
             scale = span*span

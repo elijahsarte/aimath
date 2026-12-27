@@ -1944,4 +1944,36 @@ theorem imageMissingPair {T U : Type} {E : T → T → Prop} {D : U → U → Pr
     (fun edge => gap ((edges b c).mp edge)) (fun edge => other ((edges d e).mp edge))
   exact pair.imp (fun q => ⟨inj _ _ q.1,inj _ _ q.2⟩) (fun q => ⟨inj _ _ q.1,inj _ _ q.2⟩)
 
+/-- Deleting either endpoint of a missing pair gives a clique
+and an explicit retraction onto that clique. -/
+theorem imageRetraction {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    [DecidableEq U] (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∃ g : U → U, (∀ x, g x ≠ b ∧ (x ≠ b → g x = x)) ∧
+        ∀ x y, (D x y ↔ g x ≠ g y) := by
+  intro b c bc gap
+  let g := fun x => if x = b then c else x
+  refine ⟨g,?_,?_⟩
+  · intro x
+    simp only [g]
+    split <;> grind
+  intro x y
+  constructor
+  · intro edge
+    have xy : x ≠ y := by
+      rintro rfl
+      exact loopless _ edge
+    have back : ¬ D c b := fun h => gap (rev _ _ h)
+    simp only [g]
+    split <;> split <;> grind
+  · intro ne
+    apply Classical.byContradiction
+    intro missing
+    have pair := imageMissingPair one sym loopless rev a f hom onto b c x y bc
+      (fun eq => ne (congrArg g eq)) gap missing
+    rcases pair with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [g,Ne.symm bc] at ne
+
 end Inward23

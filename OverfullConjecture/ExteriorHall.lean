@@ -2347,4 +2347,22 @@ theorem optimalResponse (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   simp only [decide_eq_true_eq,safe]
   grind
 
+/-- The feasible selections form a lattice under opposite
+orders on the two streams. -/
+theorem mergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ b a d c, feasible b a → feasible d c →
+      feasible (fun x => b x && d x) (fun x => a x || c x) ∧
+      feasible (fun x => b x || d x) (fun x => a x && c x) := by
+  dsimp only
+  intro b a d c first second
+  have cover := streamMergeCover u v m qs seed bs arrivals old incoming
+  rw [cover] at first second
+  constructor <;> rw [cover] <;> intro x hx y hy bad <;>
+    specialize first x hx y hy bad <;> specialize second x hx y hy bad <;> grind
+
 end ExteriorHall

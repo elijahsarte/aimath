@@ -2117,3 +2117,24 @@ most (t-1) times the cut size, which is at most d by tightness.
 Consequently d>=3t-5 suffices for extension regardless of the
 outside graph. This gives a linear sufficient degree threshold
 in t even when the exterior has quadratically many edges.
+
+### Ordered exterior coloring for d >= 2t+1
+
+Sort the t outside vertices by nonincreasing cut degree c_i,
+starting at index 1. First color all exterior edges incident to
+vertex 1 by the preceding list Hall argument applied to just this
+star. Then color remaining edges ij with 2<=i<j lexicographically.
+At most i+j-3 previous exterior edges meet ij, so it suffices that
+
+    c_i+c_j <= d-i-j+2.
+
+Here is a proof using only the cut budget. Write x=c_i, y=c_j.
+Then x>=y and ix+(j-i)y<=d. If 2i<=j, then x+y<=d/i.
+
+At d=2j, the inequality d/i <= d-i-j+2 follows from
+(i-2)(j-i)>=0. It persists for larger d. If 2i>j, then
+j(x+y)<=2d by x>=y. At d=2j this gives x+y<=4, whereas
+d-i-j+2 can be as small as 3. To cover this last case use
+d>=2t+1 instead. At d=2j+1 the integer bound is 4 for j>=3
+and d-i-j+2>=4. Increasing d by one increases the integer
+upper bound by at most one. This proves extension for d>=2t+1.

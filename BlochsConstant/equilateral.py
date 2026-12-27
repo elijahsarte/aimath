@@ -428,18 +428,23 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]
     for j in range(order+1, order+4):
-        # Sum tail_terms terms in the residue class before replacing
-        # all later denominators by the first omitted one.
+        # Sum the initial residue terms exactly, then bound the remainder.
         amplitude = 1 if j % 3 else 1 + abs(factor)
         ratio = q**3
-        # For a_k = (d+3k)^(-2), the third forward difference is
-        # negative (integrate the third derivative over a cube).
-        # Thus a_k <= a_0 + k*Delta a_0 + binom(k,2)*Delta² a_0.
-        # Sum this quadratic against the geometric tail exactly.
+        # a_k = (d+3k)^(-2) is the moment of x^(3k) against
+        # x^(d-1)*(-log x) dx on [0,1]. The geometric sum has kernel
+        # 1/((1-ratio)*(1+odds*(1-x^3))). Every even truncation
+        # of 1-y+y²-... bounds 1/(1+y) above for all y >= 0.
         d = j+1+3*tail_terms
-        a, b, c = (Q(1, (d+3*k)**2) for k in range(3))
         odds = ratio/(1-ratio)
-        series = min(a, a + odds*(b-a) + odds**2*(c-2*b+a))/(1-ratio)
+        row = [Q(1, (d+3*k)**2) for k in range(5)]
+        best = partial = row[0]
+        for degree in range(1, 5):
+            row = [b-a for a, b in zip(row, row[1:])]
+            partial += odds**degree * row[0]
+            if degree % 2 == 0:
+                best = min(best, partial)
+        series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series
         tails[j % 3 != 0] += amplitude**2*R**2*q**j*series

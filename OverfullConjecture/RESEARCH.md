@@ -2075,3 +2075,24 @@ edges, and its degree gives q>=2. If all three remain, the cut
 is empty, so q=d, sufficient for d>=3. This proves the extension
 for every d>=3. In particular it handles tight nines at order
 twelve for d=8 using the previous internal coloring check.
+
+### Extension with at most d external edges
+
+The preceding argument generalizes to any number of outside
+vertices when their induced graph has at most d edges. After
+assigning distinct cut colors, give each outside edge the list
+of colors absent on cut edges at its endpoints. Hall's theorem
+provides distinct representatives. Indeed for any nonempty
+family of outside edges, the colors excluded from the union
+of their lists are precisely cut colors at vertices common
+to every edge in the family, since each cut color occurs once.
+
+With no common vertex the union has size d, enough by hypothesis.
+With one common vertex v the degree bound leaves at least as
+many colors as the number of outside edges at v. With two
+common vertices the family is a singleton by simplicity, and
+the odd-set bound after adjoining the endpoints to the tight
+set leaves at least one color. In particular for t outside
+vertices the extension is automatic whenever t(t-1)/2 <= d.
+The bound on the outside edge count concerns only induced
+edges and places no extra restriction on the cut.

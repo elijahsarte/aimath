@@ -3472,4 +3472,25 @@ theorem distinctExtensionsConflict {T U : Type} {E : T → T → Prop} {D : U �
   have clash : p (k (g u)) = p u := by simp [p,diff,right]
   exact diff ((left _).symm.trans ((congrArg l clash).trans (left _)))
 
+theorem extensionUniqueOnCover {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i)) →
+    ∀ h g : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) → h = g := by
+  intro missing I x y gap cover h g he hf ge gf
+  funext u
+  apply Classical.byContradiction
+  intro ne
+  obtain ⟨v,edge,_,diff⟩ :=
+    distinctExtensionsConflict one sym loopless rev a f hom onto missing I x y gap
+      h g he hf ge gf u ne
+  rcases cover u v edge with ⟨i,rfl⟩ | ⟨i,rfl⟩
+  · exact ne ((hf i).trans (gf i).symm)
+  · exact diff ((hf i).trans (gf i).symm)
+
 end Inward23

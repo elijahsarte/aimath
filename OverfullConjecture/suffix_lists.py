@@ -103,6 +103,39 @@ def suffix_size(t, k):
     return None
 
 
+def adaptive_suffix(degrees, k):
+    """Find the smallest even suffix passing the cut-degree test."""
+    t = len(degrees)
+    assert k >= 4 and t >= 2*k+4
+    assert list(degrees) == sorted(degrees, reverse=True)
+    assert min(degrees) >= 0 and sum(degrees) <= 2*t-k
+    length = (t-2*k-2)//2
+    for s in range(1, length+1):
+        m = 2*(k+s+1)
+        if degrees[-m]+degrees[1-m] <= s+3:
+            return m
+    assert length*(length+9) <= 2*(2*t-k)
+    return None
+
+
+def check_adaptive(rng):
+    for k in range(4, 501):
+        t = 2*k+4
+        while True:
+            length = (t-2*k-2)//2
+            d = 2*t-k
+            if length*(length+9) > 2*d:
+                break
+            t += 1
+        for _ in range(5):
+            cut = [0]*t
+            for _ in range(d):
+                cut[rng.randrange(t)] += 1
+            cut.sort(reverse=True)
+            m = adaptive_suffix(cut, k)
+            assert m is not None and cut[-m]+cut[1-m] <= m//2-k+2
+
+
 def check_stars(rng):
     count = 0
     for k in range(4, 31):
@@ -140,6 +173,7 @@ if __name__ == "__main__":
                 break
         else:
             raise AssertionError(k)
+    check_adaptive(rng)
     print(check_stars(rng), "two-star colorings verified")
     for b in range(2, 7):
         for _ in range(500):

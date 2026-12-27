@@ -2360,3 +2360,19 @@ sqrt(3k) by differentiation. In particular s=5 gives
 5t>=16k+91 (wideSuffix). The script checks the first certified
 order against every possible smaller-order suffix size for
 4<=k<=500. This yields a sufficient threshold 2k+O(sqrt(k)).
+
+### Choosing the suffix after seeing the cut
+
+Let k>=4, t>=2k+4, d=2t-k, and L=floor((t-2k-2)/2).
+It suffices that L(L+9)>2d. In fact, test s=1,...,L, with
+b=k+s+1. Failure means the first two degrees in the last 2b
+vertices sum to at least s+4. These pairs are disjoint. Total
+failure would cost at least L(L+9)/2 cut edges, impossible by
+tightness. adaptiveSuffix proves this counting step for a list
+of pair sums. The prefix and two-star proofs require only
+t>=2k+4 and i+2k+4<=t for every prefix row. Both hold even
+if the selected prefix is empty. The suffix proof uses just
+the successful pair inequality. This gives an explicit sufficient
+threshold t=2k+sqrt(24k)+O(1), improving the previous leading
+square-root coefficient. adaptive_suffix checks the actual cut
+and can also succeed below this sufficient threshold.

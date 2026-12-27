@@ -905,6 +905,9 @@ def grid_witness(endpoint, unit):
                         else:
                             cell_hi = mid - 1
                     return bracket(cell_lo)
+        # The lower cell from the upper atanh enclosure is a certified
+        # floor bound too. Carry it into subsequent Halley iterations.
+        certified = cell_lo
         assert 0 < u and 0 < v
         v *= root_degree
         # For t=u/v use the even convergents P_n/Q_n of tanh.
@@ -933,7 +936,10 @@ def grid_witness(endpoint, unit):
             if depth % 2 == 0:
                 upper = candidate*(den-num)//(den+num)
                 lower = candidate*(prev_den-prev_num)//(prev_den+prev_num)
-                if upper == lower:
+                # The previous Legendre enclosure may already dominate
+                # the entire interval of future integer updates. In that
+                # case the final min with cell_hi is independent of depth.
+                if lower >= cell_hi or upper == lower:
                     break
         if num*denominator > numerator*den:
             numerator, denominator = num, den

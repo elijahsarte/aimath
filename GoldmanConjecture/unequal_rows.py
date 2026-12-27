@@ -709,12 +709,12 @@ def grid_witness(endpoint, unit):
         # Independent bound y = tanh(atanh(z)/d). Truncate the
         # positive series for atanh after z^5. The remainder is
         # z^7 times the integral of x^6/(1-z²x²) on [0,1].
-        # With y=z² and D=1-18y/13+63y²/143, subtracting
-        # (1/7-71y/819)/D from this integral leaves exactly
-        # y^4/D² times the integral of x^6 P(x²)^2/(1-yx²),
-        # where P(t)=t²-18t/13+63/143 is orthogonal to 1,t
-        # for the measure x^6 dx, t=x². Thus the rational
-        # approximation is a lower bound. Now apply
+        # For y=z² use the cubic denominator D below and its
+        # reversal P(t)=t³ D(1/t). P is orthogonal to 1,t,t²
+        # for t=x² with measure x^6 dx. Subtracting N(y)/D(y)
+        # leaves y^6/D(y)^2 times the integral of
+        # x^6 P(x²)^2/(1-yx²), hence a nonnegative remainder.
+        # Apply monotonicity of tanh before using
         # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
         # In the cross-multiplied difference, the coefficient
         # of t^(2k+1) times (2k+1)! is
@@ -723,10 +723,12 @@ def grid_witness(endpoint, unit):
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
-        # Clear denominators using 143*total^4*D and 819/3.
-        tail_den = 143*t2*t2 - 198*g2*t2 + 63*g2*g2
-        u = 273*tail_den*u + 715*gap*g2**3*(117*t2-71*g2)
-        v *= 273*tail_den
+        # Clear total^6 in D and total^4 in N.
+        D = ((765765*t2-1486485*g2)*t2+891891*g2*g2)*t2-160083*g2**3
+        N = (109395*t2-127270*g2)*t2+31863*g2*g2
+        assert D > 0
+        u = D*u + 15*gap*g2**3*N
+        v *= D
         u2, v2 = u*u, v*v
         num = u*v*(105*v2+10*u2)
         den = v2*(105*v2+45*u2)+u2*u2

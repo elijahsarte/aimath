@@ -684,24 +684,19 @@ def grid_witness(endpoint, unit):
                 curvature = (root_degree-1)*linear//(2*certified)
                 disc = linear*linear + 4*curvature*(target-base_power)
                 limit = (isqrt(disc)-linear)//(2*curvature)
-                # The quartic truncation lies below the full power
-                # on t >= 0. Convexity puts its tangent below both.
-                # Negative residual strictly lowers the integer bound.
-                # For degree three the fourth coefficient vanishes.
-                cubic = (root_degree-2)*curvature//(3*certified)
-                quartic = (root_degree-3)*cubic//(4*certified)
-                while limit > 0:
-                    tail = cubic + quartic*limit
-                    value = limit*(linear + limit*(curvature + limit*tail))
-                    residual = target-base_power-value
-                    if residual >= 0:
-                        break
-                    slope = linear + limit*(2*curvature + limit*(4*tail-cubic))
-                    limit += residual//slope
-                # For degrees three and four the truncation is exact.
-                if root_degree <= 4:
-                    return bracket(certified + limit)
-                nxt = min(nxt, certified + limit)
+                # Evaluate the exact power at the quadratic upper
+                # bound. A tangent to x^d at x lies below the graph,
+                # so its intersection with the target bounds the root
+                # from above. Each failed power test removes at least
+                # one integer. Success certifies the floor immediately.
+                candidate = certified + limit
+                while candidate > certified:
+                    power_at = candidate**root_degree
+                    if power_at <= target:
+                        return bracket(candidate)
+                    slope = root_degree*power_at//candidate
+                    candidate -= (power_at-target+slope-1)//slope
+                return bracket(certified)
             lo = certified
         if nxt == lo:
             return bracket(lo)

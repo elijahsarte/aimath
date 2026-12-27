@@ -227,12 +227,14 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]
     for j in range(order+1, order+4):
-        # Keep the first denominator exactly, then freeze the rest
-        # at the next member of this residue class.
-        # |M_j| <= 1 and the comparison moment vanishes off 3Z.
+        # Sum eight terms in the residue class before replacing
+        # all later denominators by the first omitted one.
         amplitude = 1 if j % 3 else 1 + abs(factor)
-        tails[j % 3 != 0] += amplitude**2*R**2*q**j*(
-            Q(1, (j+1)**2) + q**3/((j+4)**2*(1-q**3)))
+        ratio = q**3
+        series = Q(1, (j+25)**2)/(1-ratio)
+        for k in reversed(range(8)):
+            series = Q(1, (j+1+3*k)**2) + ratio*series
+        tails[j % 3 != 0] += amplitude**2*R**2*q**j*series
     if joint:
         for key, c in energies[1].items():
             energies[0][key] += c

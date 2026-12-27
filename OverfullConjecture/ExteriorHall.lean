@@ -2664,4 +2664,33 @@ theorem uniqueOptimumGain (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   unfold score at *
   omega
 
+theorem incomparableDirectionalGap (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    let below := fun (b a d c : List (Nat × Nat) → Bool) =>
+      (∀ x, b x = true → d x = true) ∧ (∀ x, c x = true → a x = true)
+    ∀ b a d c, feasible b a → feasible d c →
+      ∀ lossDown lossUp : Nat,
+      (∀ e f, feasible e f → below e f d c → ¬ below d c e f →
+        score e f + lossDown ≤ score d c) →
+      (∀ e f, feasible e f → below d c e f → ¬ below e f d c →
+        score e f + lossUp ≤ score d c) →
+      ¬ below b a d c → ¬ below d c b a →
+      score b a + lossDown + lossUp ≤ score d c := by
+  intro feasible w wt score below b a d c first second lossDown lossUp down up left right
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  have lo := down _ _ h (by unfold below; simp only [Bool.and_eq_true,Bool.or_eq_true]; grind)
+    (by unfold below at right ⊢; simp only [Bool.and_eq_true,Bool.or_eq_true]; grind)
+  have hi := up _ _ k (by unfold below; simp only [Bool.and_eq_true,Bool.or_eq_true]; grind)
+    (by unfold below at left ⊢; simp only [Bool.and_eq_true,Bool.or_eq_true]; grind)
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
+  unfold score at *
+  omega
+
 end ExteriorHall

@@ -539,4 +539,25 @@ theorem floorFeasible (l v : Nat → Nat) (m : Nat) :
     have upper := ((clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)).2 j (Nat.le_refl _)
     exact ⟨(clippedThreshold v j (l j)).mpr (h j hj), by omega, cap j⟩
 
+theorem orderedFloorFeasible (l v : Nat → Nat) (m : Nat)
+    (inc : ∀ i, i < m → v i ≤ v (i+1)) :
+    (∃ y : Nat → Nat, (∀ j, j ≤ m → l j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)) ↔
+    ∀ j, j ≤ m → l j ≤ j/2 ∧ ∀ i, i ≤ j → l j+i ≤ v i+j := by
+  constructor
+  · rintro ⟨y,bounds,step⟩
+    exact (floorFeasible l v m).mp ⟨y,bounds,fun j hj => (step j hj).2⟩
+  · intro h
+    have bounds : ∀ j, j ≤ m → l j ≤ clipped v j ∧ clipped v j ≤ v j ∧ clipped v j ≤ j/2 := by
+      intro j hj
+      have cap := (clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)
+      have upper := cap.2 j (Nat.le_refl _)
+      exact ⟨(clippedThreshold v j (l j)).mpr (h j hj), by omega, cap.1⟩
+    refine ⟨clipped v,bounds,?_⟩
+    intro j hj
+    have a := bounds j (by omega)
+    have b := inc j hj
+    rw [clipped]
+    omega
+
 end ExteriorHall

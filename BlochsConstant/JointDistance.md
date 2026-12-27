@@ -1977,3 +1977,20 @@ at T=X^2/A works with r^2 B T < F^2 A(E-T), checked at s=.762.
 The two errors are below .001100 and .015228. Consequently the
 projection exceeds .4642+u^2(.59-.4642)-.016328 > .44856406.
 Together with the inner disk this covers |e_1|<=.0835.
+
+### Sixth moment comparison
+
+Rotate so e_3=1, and put z=e_1, e_2=conj(z), rho=|z|.
+Substituting M_1=0, M_2=-conj(z) in the recurrence gives
+
+    M_6 = 1-4rho^2+3rho^4 + (1-rho^2)z^3 - conj(z)^3.
+
+Compare positive multiples with (1-4rho^2)N_j. On u=.0835
+through r=.088 the normalized errors (divided by rho) at 3
+and 6 are bounded by 3r and 2r^2+3r^3 respectively. Propagate
+the latter using unchanged nonmultiple bounds. This only reduces
+the old majorants from 6 onwards, so the tail still applies.
+Use F=1-4u^2 in the previous maximization at s=.764. The errors
+are below .002899 and .016086 and hence the projection exceeds
+
+    .4642 + 4u^2(.59-.4642) - .018985 > .44856406.

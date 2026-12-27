@@ -3731,3 +3731,27 @@ squared 29. Move it third and apply noLargeTwoMedium, a contradiction.
 Thus the fourth squared norm is 21 in every incidence pattern.
 The Lean lemmas twoSafeMoves and threeLargeForceSign cover the
 coordinate count and the conditional recurrence respectively.
+
+### Counting norm losses over all move orders
+
+Make a graph whose four vertices are the exceptional positions.
+Join ab and ac exactly when bc=-1. A move at ab changes the
+squared norm at ac by -8 in this case and by zero when bc=3.
+There are no triangles of exceptional positions, so no other
+move can alter bc. Distinct neighbors of a position affect
+distinct coordinates, again by absence of triangles. Thus with
+n_i=(norm_i^2-21)/8 the link degree is at most n_i and the
+current index is n_i minus the number of already moved neighbors.
+
+move_graphs tests all 64 link graphs for each sorted index vector
+and every permutation until an exclusion occurs. It allows graphs
+even if their incidence data are unrealizable. Each step uses the
+uniform bound for the current index, and the affine maps are
+increasing. If some n_i=2, the sum of indices minus the number of
+links is at most three. This is the total index seen in any order,
+since each link is charged exactly once.
+
+If also no n_i vanishes, the sorted vector is (1,1,1,2) or
+(1,1,2,2). In the latter case every degree equals its index and
+the links form a four-vertex path. In the former there is just
+one unused magnitude-three coordinate across the four vectors.

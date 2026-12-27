@@ -3293,3 +3293,15 @@ claimed limiting row unless the interval ends at one. A strictly
 smaller multiplier passes feasibility but cannot supply equality,
 while a larger one violates a row. Tests perturb the numerator
 by one in both directions for the seven-copy example.
+
+### Linear suffix construction
+
+Before processing index i in descending order maintain the
+elementary coefficients through degree r of the strictly later
+variables. Read x_i times coefficient r before multiplying by
+1+x_i z. Updating coefficients in descending degree makes this
+an in-place operation. This constructs the full weight vector in
+O(d(r+1)) integer operations instead of rebuilding d suffixes.
+The harness compares every weight with the original suffix
+calculation and checks equal-radius limiting hooks at d=4096
+against binom(a+r-1,r) binom(d+a-1,a+r).

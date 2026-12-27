@@ -279,7 +279,8 @@ def move_graphs():
                 if 2 in ns:
                     assert sum(ns)-len(links) <= 3
                     if 0 not in ns:
-                        assert sorted(sum(i in e for e in links) for i in range(4)) == list(ns) or ns == (1, 1, 1, 2)
+                        assert ns in ((1, 1, 1, 2), (1, 1, 2, 2))
+                        assert sum(ns)-2*len(links) == ns.count(1)-2
     print(survivors)
 
 

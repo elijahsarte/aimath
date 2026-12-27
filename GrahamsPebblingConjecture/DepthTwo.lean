@@ -1341,5 +1341,16 @@ theorem tightTimeDistance (xs ys zs ws : List Nat) (k l : Nat)
   rw [walkSymm ws zs] at q
   omega
 
+theorem tightSpliceExact (xs ys zs ws : List Nat) (k l : Nat) (order : k ≤ l)
+    (e : xs.length = zs.length) (f : zs.length = ws.length)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance xs ws ≤ l)
+    (c : walkDistance zs ys + k ≤ walkDistance xs ys)
+    (d : walkDistance ws ys + l ≤ walkDistance xs ys) :
+    walkDistance xs zs + walkDistance zs ws + walkDistance ws ys =
+      walkDistance xs ys ↔ walkDistance zs ws = l-k := by
+  have p := walkTriangle xs zs ys (Nat.le_of_eq e)
+  have q := walkTriangle xs ws ys (Nat.le_of_eq (e.trans f))
+  omega
+
 end Branch
 end DepthTwo

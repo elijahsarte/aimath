@@ -1700,4 +1700,19 @@ theorem joinPinBlocks (u v : Nat → Nat) (m i j a b : Nat)
     List.forall_mem_cons.mpr ⟨ij,fun q h => Nat.le_trans ij (right q h)⟩
   rw [spliceCut u v m i a ps _ left r, adjacentPinStep u v m i j a b qs ij right]
 
+/-- Inserting a pin in a feasible gap only requires the two
+replacement pairs, even if some of the positions coincide. -/
+theorem insertPinExact (u v : Nat → Nat) (m i j k a b c : Nat)
+    (ps qs : List (Nat × Nat)) (ij : i ≤ j) (jk : j ≤ k)
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, k ≤ q.1)
+    (old : realizable u v m ((i,a)::(ps ++ (k,c)::qs))) :
+    realizable u v m ((i,a)::(ps ++ (j,b)::(k,c)::qs)) ↔
+      realizable u v m [(i,a),(j,b)] ∧ realizable u v m [(j,b),(k,c)] := by
+  obtain ⟨l,_,r⟩ := (joinPinBlocks u v m i k a c ps qs
+    (Nat.le_trans ij jk) left right).mp old
+  have h : ∀ q ∈ (k,c)::qs, j ≤ q.1 :=
+    List.forall_mem_cons.mpr ⟨jk,fun q h => Nat.le_trans jk (right q h)⟩
+  rw [joinPinBlocks u v m i j a b ps _ ij left h, adjacentPinStep u v m j k b c qs jk right]
+  exact ⟨fun t => ⟨t.2.1,t.2.2.1⟩,fun t => ⟨l,t.1,t.2,r⟩⟩
+
 end ExteriorHall

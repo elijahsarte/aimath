@@ -1,5 +1,6 @@
 """Rational derivative dual around equilateral triples."""
 from fractions import Fraction as Q
+from math import isqrt
 
 # Radius in hundredths, two complex contractions in millionths,
 # and the nonnegative multiplier in units of 10^-11.
@@ -72,10 +73,14 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             radial_sum = (re*re+im*im)/(1-(X*X+Y*Y)/ratio)
             linear = first/(2*(1-ratio))
             reciprocal = weight**2*(radial_sum+oscillating)/(4*first)
-            # Any positive scale works. One Newton step from scale 1
-            # towards sqrt(reciprocal/linear) cannot increase the bound.
-            scale = (linear+reciprocal)/(2*linear)
-            tail += linear*scale + reciprocal/scale
+            # Weighted Cauchy gives the infimum over all positive
+            # scales, including zero real energy. Round upward exactly.
+            product = 4*linear*reciprocal
+            grid = 1 << 160
+            root = isqrt(product.numerator*grid**2//product.denominator)
+            if root**2*product.denominator < product.numerator*grid**2:
+                root += 1
+            tail += min(Q(root, grid), linear+reciprocal)
         mass, rate = rows.get(q, (0, 0))
         rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:

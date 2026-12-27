@@ -1306,4 +1306,27 @@ theorem swapMaximalEndpoint {T : Type} {E : T → T → Prop}
   exact (gapMaximalClique one sym simple rd ad missing xs distinct inside).mp
     maximal y (reachChain rd ry) ya yd
 
+theorem componentAfterGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
+    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
+    (y : T) : Reach E a y ↔ y ∈ a::d::xs := by
+  have mem := gapMaximalMembership one sym simple rd ad missing xs distinct inside maximal y
+  constructor
+  · intro ry
+    by_cases h : y = d
+    · simp [h]
+    · have hy := mem.mpr ⟨ry,h⟩
+      simp only [List.mem_cons] at hy ⊢
+      exact hy.elim Or.inl (fun z => .inr (.inr z))
+  · intro hy
+    simp only [List.mem_cons] at hy
+    rcases hy with h | h | h
+    · exact (mem.mp (List.mem_cons.mpr (.inl h))).1
+    · exact h.symm ▸ rd
+    · exact (inside y h).1
+
 end Inward23

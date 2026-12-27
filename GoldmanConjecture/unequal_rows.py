@@ -502,6 +502,12 @@ def grid_witness(endpoint, unit):
                 denom = 15*degree*total**3*gap_sq
                 loss = 2*h*diff*(5*gap_sq*(3*total**2+diff**2)+3*diff**4)
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
+                # With U=loss/denom >= -log(x), Taylor at zero gives
+                # exp(-U/2) >= 1-U/2+U^2/8-U^3/48. Clip before squaring.
+                half_den = 2*denom
+                common = 6*half_den**3
+                value = common-loss*(6*half_den**2-loss*(3*half_den-loss))
+                lower = max(lower, unit*max(0, value)**2//common**2)
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

@@ -973,4 +973,60 @@ theorem windowSubset (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
     exact (floorWindowSpec _ _ _ _ ps).mpr ⟨l,h,fun p hp => f p (sub p hp)⟩
   exact ⟨(restrict _ lo).1,(restrict _ up).2⟩
 
+/-- The two endpoint profiles themselves satisfy every prescription and
+every step constraint. Each coordinate extremum thus holds simultaneously. -/
+theorem windowProfiles (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (base : realizable u v m ps) :
+    let w := fun i => floorWindow i (leastFloor u i) (clipped v i) ps
+    ∀ y ∈ [fun i => (w i).1, fun i => (w i).2],
+      (∀ p ∈ ps, y p.1 = p.2) ∧
+      (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1) := by
+  intro w
+  have ends := fun i hi => windowEndpoints u v m i ps left right sorted inside hi base
+  have range : ∀ i j t, i ≤ m → j ≤ m → realizable u v m ((i,t)::ps) →
+      ∃ x, (w j).1 ≤ x ∧ x ≤ (w j).2 ∧
+        (i+1 = j → t ≤ x ∧ x ≤ t+1) ∧ (j+1 = i → x ≤ t ∧ t ≤ x+1) := by
+    rintro i j t hi hj ⟨z,h,b,s⟩
+    rw [List.forall_mem_cons] at h
+    have r : realizable u v m ((j,z j)::ps) :=
+      ⟨z, List.forall_mem_cons.mpr ⟨rfl,h.2⟩,b,s⟩
+    obtain ⟨l,a⟩ := (floorWindowExact u v m j _ ps left right sorted inside hj base).mp r
+    have e : z i = t := h.1
+    refine ⟨z j,l,a,?_,?_⟩
+    · rintro rfl
+      rw [← e]
+      exact s i hj
+    · rintro rfl
+      rw [← e]
+      exact s j hi
+  intro y hy
+  have att : ∀ i, i ≤ m → realizable u v m ((i,y i)::ps) := by
+    intro i hi
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hy
+    rcases hy with rfl | rfl
+    · exact (ends i hi).2.1
+    · exact (ends i hi).2.2
+  refine ⟨?_,?_,?_⟩
+  · intro p hp
+    obtain ⟨z,h,_⟩ := att _ (inside p hp)
+    rw [List.forall_mem_cons] at h
+    exact Eq.trans (Eq.symm h.1) (h.2 p hp)
+  · intro j hj
+    obtain ⟨z,h,b,_⟩ := att j hj
+    have e : z j = y j := h _ (.head _)
+    rw [← e]
+    exact b j hj
+  · intro j hj
+    have le := Nat.le_of_lt hj
+    obtain ⟨x,l,a,f,_⟩ := range j (j+1) _ le hj (att j le)
+    obtain ⟨z,b,c,_,g⟩ := range (j+1) j _ hj le (att (j+1) hj)
+    have hx := f rfl
+    have hz := g rfl
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hy
+    rcases hy with rfl | rfl <;> dsimp only at hx hz ⊢ <;> omega
+
 end ExteriorHall

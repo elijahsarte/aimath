@@ -2810,7 +2810,7 @@ theorem TravelChain.imbalanceThreshold {time : Nat → Nat} {value : Nat → Opt
     exact ⟨x,y,eq,by omega,by omega,lx,ry⟩
 
 theorem TravelChain.imbalanceSpectrum {time : Nat → Nat} {value : Nat → Option Nat}
-    {k l r u v w a b c d e f loss : Nat}
+    {k l r u v w a b c d e f : Nat}
     (left : TravelChain time value k u l v a b e)
     (right : TravelChain time value l v r w c d f)
     (loss gap : Nat) :

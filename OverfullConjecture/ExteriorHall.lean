@@ -1460,12 +1460,15 @@ theorem continuationIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Na
     have rotate : ∀ xs, realizable u v m (xs ++ [(i,t)]) ↔
         realizable u v m ((i,t)::xs) := by
       intro xs
-      simp [realizable,List.forall_mem_append]
+      have mem : ∀ p, p ∈ xs ++ [(i,t)] ↔ p ∈ (i,t)::xs := by
+        intro p
+        simp only [List.mem_append,List.mem_singleton,List.mem_cons,or_comm]
+      unfold realizable
       constructor
-      · rintro ⟨z,⟨p,q⟩,b⟩
-        exact ⟨z,⟨q,p⟩,b⟩
-      · rintro ⟨z,⟨q,p⟩,b⟩
-        exact ⟨z,⟨p,q⟩,b⟩
+      · rintro ⟨z,hz,b⟩
+        exact ⟨z,fun p hp => hz p ((mem p).mpr hp),b⟩
+      · rintro ⟨z,hz,b⟩
+        exact ⟨z,fun p hp => hz p ((mem p).mp hp),b⟩
     exact (rotate ps).symm.trans ((h [(i,t)] (by simp)).trans (rotate rs))
   · intro h qs right
     rw [cutIntersection u v m i ps qs lp right,cutIntersection u v m i rs qs lr right]

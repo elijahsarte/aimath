@@ -158,7 +158,12 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
         credit = sum(c*p*(p-1)*inner**(p-2)
                      for (p, k), c in poly.items() if p >= 2 and not k and c > 0)
         deficit = max(0, curvature-credit)
-        return max(endpoint(inner), endpoint(radius))+deficit*(radius-inner)**2/8
+        low, high = sorted((endpoint(inner), endpoint(radius)))
+        # At normalized distance t from the higher endpoint the bound is
+        # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].
+        bend = Q(1, 2)*deficit*(radius-inner)**2
+        slope = bend - (high-low)
+        return high if slope <= 0 else high + slope**2/(4*bend)
     tail = 4*R**2*q**(order+1)/((order+2)**2*(1-q))
     if joint:
         for key, c in energies[1].items():

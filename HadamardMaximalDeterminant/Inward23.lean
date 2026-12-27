@@ -715,4 +715,39 @@ theorem gapColoring {T C : Type} {E : T → T → Prop}
     · exact ac edge
     · exact ac (sym _ _ edge)
 
+/-- Folding a gap endpoint onto its twin preserves and reflects edges
+and fixes every vertex in the remaining clique. -/
+theorem gapFold {T : Type} [DecidableEq T] {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c) :
+    let f := fun x => if x = a then c else x
+    (∀ x, f (f x) = f x ∧ f x ≠ a) ∧ (∀ x y, E (f x) (f y) ↔ E x y) := by
+  intro f
+  have row : ∀ x, E (f x) = E x := by
+    intro x
+    unfold f
+    split
+    · subst x; exact (gapNeighborhood one sym simple h ac).symm
+    · rfl
+  constructor
+  · intro x
+    have out : f x ≠ a := by
+      unfold f
+      split
+      · exact Ne.symm ne
+      · assumption
+    exact ⟨if_neg out,out⟩
+  · intro x y
+    rw [row x]
+    constructor
+    · intro e
+      have r := sym _ _ e
+      rw [row y] at r
+      exact sym _ _ r
+    · intro e
+      apply sym
+      rw [row y]
+      exact sym _ _ e
+
 end Inward23

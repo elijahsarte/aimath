@@ -332,14 +332,22 @@ def grid_floors(endpoint, units):
     a, b, degree, k, _ = endpoint
     if k is None:
         return units
+    if degree == 1:
+        return [a*u//b for u in units]
+    from math import gcd
     top = max(units)
     floor, _, _ = grid_witness(endpoint, top)
     result = []
+    decisions = {}
     for u in units:
         lo, rem = divmod(floor*u, top)
-        # The upper edge of the scaled interval is excluded.
-        if rem+u > top and b*(lo+1)**degree <= a*u**degree:
-            lo += 1
+        # Different grids can cross the same rational boundary.
+        if rem+u > top:
+            g = gcd(lo+1, u)
+            key = num, den = (lo+1)//g, u//g
+            if key not in decisions:
+                decisions[key] = b*num**degree <= a*den**degree
+            lo += int(decisions[key])
         result.append(lo)
     return result
 

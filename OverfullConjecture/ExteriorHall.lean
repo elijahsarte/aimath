@@ -1089,4 +1089,21 @@ theorem windowMerge (i l h : Nat) (ps qs : List (Nat × Nat)) :
     rw [List.cons_append, windowUpdate, windowUpdate, ih]
     apply Prod.ext <;> dsimp only <;> omega
 
+/-- With a feasible background, two individually feasible prescriptions
+can be imposed together exactly when their mutual slope is admissible. -/
+theorem conditionalPair (u v : Nat → Nat) (m i j a b : Nat) (ps : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m) (hj : j ≤ m)
+    (ha : realizable u v m ((i,a)::ps)) (hb : realizable u v m ((j,b)::ps)) :
+    realizable u v m ((i,a)::(j,b)::ps) ↔ b ≤ a+(j-i) ∧ a ≤ b+(i-j) := by
+  have base : realizable u v m ps := by
+    obtain ⟨z,h,r⟩ := ha
+    exact ⟨z,fun p hp => h p (.tail _ hp),r⟩
+  have dom : ∀ p ∈ (j,b)::ps, p.1 ≤ m := List.forall_mem_cons.mpr ⟨hj,inside⟩
+  obtain ⟨l,r,rest⟩ := (extendFloors u v m i a ps left right sorted inside hi base).mp ha
+  rw [extendFloors u v m i a _ left right sorted dom hi hb, List.forall_mem_cons]
+  exact ⟨fun h => h.2.2.1,fun h => ⟨l,r,h,rest⟩⟩
+
 end ExteriorHall

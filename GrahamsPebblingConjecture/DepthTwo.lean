@@ -903,5 +903,16 @@ theorem scheduleCombine (hi lo xs ys : List Nat) (f : Nat → Nat → Nat)
   rw [lower] at h
   exact (scheduleIff _ _ _ fit).mpr h
 
+/-- Both integral roundings of the midpoint are feasible schedules. -/
+theorem scheduleMidpoints (hi lo xs ys : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) :
+    Schedule hi lo (List.zipWith (fun a b => (a+b)/2) xs ys) ∧
+    Schedule hi lo (List.zipWith (fun a b => (a+b+1)/2) xs ys) := by
+  constructor
+  · exact scheduleCombine hi lo xs ys (fun a b => (a+b)/2)
+      (by intros; omega) (by omega) (by omega) x y
+  · exact scheduleCombine hi lo xs ys (fun a b => (a+b+1)/2)
+      (by intros; omega) (by omega) (by omega) x y
+
 end Branch
 end DepthTwo

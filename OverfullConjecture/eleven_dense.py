@@ -71,6 +71,13 @@ def factor(edges, d):
         total = sum(x.bit_count() for x in graph)
         if total > 10*k:
             return False
+        if k >= 2:
+            # Remove two vertices to test the remaining nine-set.
+            degrees = [x.bit_count() for x in graph]
+            if any(degrees[i]+degrees[j]-((graph[i] >> j) & 1) < total//2-4*k
+                   for i in range(11) if degrees[i] < total//2-4*k
+                   for j in range(i+1, 11)):
+                return False
         if not k:
             return True
         # A full-degree vertex must participate in the next matching.

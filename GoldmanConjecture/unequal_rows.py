@@ -322,6 +322,28 @@ def mixed_grids(endpoint, units):
     return results
 
 
+def grid_floors(endpoint, units):
+    """Compute just the lower indices, testing powers only at ambiguous boundaries."""
+    units = list(units)
+    if any(not isinstance(u, int) or u < 1 for u in units):
+        raise ValueError("positive integer denominators required")
+    if not units:
+        return []
+    a, b, degree, k, _ = endpoint
+    if k is None:
+        return units
+    top = max(units)
+    floor, _, _ = grid_witness(endpoint, top)
+    result = []
+    for u in units:
+        lo, rem = divmod(floor*u, top)
+        # The upper edge of the scaled interval is excluded.
+        if rem+u > top and b*(lo+1)**degree <= a*u**degree:
+            lo += 1
+        result.append(lo)
+    return result
+
+
 def _endpoint_witness(endpoint, bits):
     return grid_witness(endpoint, 1 << bits)
 
@@ -730,3 +752,6 @@ if __name__ == "__main__":
         for d in range(3*p+1):
             endpoint = grouped_endpoint([(2, d), (3, p)], 3, p)
             assert mixed_grids(endpoint, units) == [grid_witness(endpoint, u) for u in units]
+
+            assert grid_floors(endpoint, units) == [r[0] for r in mixed_grids(endpoint, units)]
+    assert grid_floors((1, 4, 2, 1, 3), [1, 2, 3, 4, 5]) == [0, 1, 1, 2, 2]

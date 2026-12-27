@@ -104,11 +104,12 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def angular_energy(inner, radius, q, factor, joint=False):
+def angular_energy(inner, radius, q, factor, joint=False, order=24):
+    assert order >= 2
     # Each key (a,b) represents z^a conjugate(z)^b after rotation.
     from collections import defaultdict
     moments = [{(0, 0): 1}, {}, {(0, 1): -1}]
-    for j in range(3, 25):
+    for j in range(3, order+1):
         row = defaultdict(int, moments[j-3])
         for (a, b), c in moments[j-1].items():
             row[a+1, b] += c
@@ -116,7 +117,7 @@ def angular_energy(inner, radius, q, factor, joint=False):
             row[a, b+1] -= c
         moments.append({k: v for k, v in row.items() if v})
     energies = [defaultdict(int), defaultdict(int)]
-    for j in range(2, 25):
+    for j in range(2, order+1):
         row = moments[j]
         if j % 3 == 0:
             row[0, 0] -= factor
@@ -145,7 +146,7 @@ def angular_energy(inner, radius, q, factor, joint=False):
         if 2*poly.get((2, 0), 0) >= curvature:
             return max(endpoint(inner), endpoint(radius))
         return max(endpoint(inner), endpoint(radius))+curvature*(radius-inner)**2/8
-    tail = 4*R**2*q**25/(26**2*(1-q))
+    tail = 4*R**2*q**(order+1)/((order+2)**2*(1-q))
     if joint:
         for key, c in energies[1].items():
             energies[0][key] += c
@@ -301,10 +302,10 @@ if __name__ == "__main__":
         assert angular_check(Q(i, 10000), Q(j, 10000), Q(379, 500), Q(19, 25))
 
 
-def joint_check(u, r, s, factor, lower=Q(4642, 10000)):
+def joint_check(u, r, s, factor, lower=Q(4642, 10000), *, order=24):
     assert 0 <= u <= r < 1 and R < s < 1 and 0 <= factor <= 1
     margin = R-factor*(R-lower)-Q(22428203, 50000000)
-    error = angular_energy(u, r, (R/s)**2, factor, joint=True)
+    error = angular_energy(u, r, (R/s)**2, factor, joint=True, order=order)
     return margin > 0 and margin**2 > ((1-s*s)**-2-1)*error
 
 
@@ -443,4 +444,4 @@ if __name__ == "__main__":
     )
     lower = dual(150, parseval_target=Q(470625, 10**6), data=outer,
                  parseval_radius=Q(979596, 10**6), scales=(10**7, 10**7, 10**12))
-    assert joint_check(Q(0), Q(125928, 10**6), Q(3, 4), Q(67, 100), lower)
+    assert joint_check(Q(0), Q(12593, 100000), Q(3, 4), Q(67, 100), lower, order=30)

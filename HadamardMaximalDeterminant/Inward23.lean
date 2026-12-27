@@ -3159,4 +3159,35 @@ theorem extensionEdgeWitnessCriterion {T U : Type} {E : T → T → Prop} {D : U
         sep s q (fun i => (hs i).symm.trans (hq i))]
     exact hpq
 
+theorem extensionUnsampledEdges {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (y i) ↔ D v (y i)) → u = v) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+      (∀ i j, D (x i) (x j) ↔ D (y i) (y j)) ∧
+      (∀ u, ∃ v, ∀ i, D u (x i) ↔ D v (y i)) ∧
+      (∀ u v, (∀ i, u ≠ x i) → (∀ i, v ≠ x i) → D u v → ∃ r s, D r s ∧
+        (∀ i, D u (x i) ↔ D r (y i)) ∧ (∀ i, D v (x i) ↔ D s (y i)))) := by
+  intro missing I x y gap sep
+  rw [extensionEdgeWitnessCriterion one sym loopless rev a f hom onto missing I x y gap sep]
+  constructor
+  · rintro ⟨pairs,vertices,edges⟩
+    exact ⟨pairs,vertices,fun u v _ _ => edges u v⟩
+  · rintro ⟨pairs,vertices,edges⟩
+    refine ⟨pairs,vertices,?_⟩
+    intro u v edge
+    by_cases left : ∃ i, u = x i
+    · obtain ⟨i,rfl⟩ := left
+      obtain ⟨s,hs⟩ := vertices v
+      exact ⟨y i,s,rev _ _ ((hs i).mp (rev _ _ edge)),pairs i,hs⟩
+    by_cases right : ∃ i, v = x i
+    · obtain ⟨i,rfl⟩ := right
+      obtain ⟨r,hr⟩ := vertices u
+      exact ⟨r,y i,(hr i).mp edge,hr,pairs i⟩
+    exact edges u v (fun i e => left ⟨i,e⟩) (fun i e => right ⟨i,e⟩) edge
+
 end Inward23

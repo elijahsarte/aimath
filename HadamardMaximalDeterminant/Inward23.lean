@@ -1665,8 +1665,8 @@ theorem componentColorCollision {T C : Type} {E : T → T → Prop}
     {a x y : T} (rx : Reach E a x) (ry : Reach E a y) (xy : x ≠ y)
     (color : T → C) (proper : ∀ z w, Reach E a z → Reach E a w → E z w → color z ≠ color w)
     (same : color x = color y) :
-    ∀ z w, Reach E a z → Reach E a w → color z = color w ↔
-      z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x) := by
+    ∀ z w, Reach E a z → Reach E a w → (color z = color w ↔
+      z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x)) := by
   intro z w rz rw
   constructor
   · intro equal

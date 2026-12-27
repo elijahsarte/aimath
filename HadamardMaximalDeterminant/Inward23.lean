@@ -1729,6 +1729,8 @@ theorem stableImage {T : Type} {E : T → T → Prop}
   intro eq
   apply Classical.byContradiction
   intro ne
-  exact simple (f (f w)) (eq ▸ hom _ _ (clique ne))
+  have edge := hom _ _ (clique ne)
+  rw [eq] at edge
+  exact simple _ edge
 
 end Inward23

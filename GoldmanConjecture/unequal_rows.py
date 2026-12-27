@@ -480,6 +480,15 @@ def grid_witness(endpoint, unit):
             inverse_floor = isqrt(b*precision**2//a)
             h = 2
             while True:
+                # Intersect the two radical enclosures before taking
+                # another square root. Their scaled product is exactly
+                # precision², so each endpoint also bounds its reciprocal.
+                square = precision**2
+                direct_floor = max(direct_floor, square//ceil_root)
+                inverse_floor = max(inverse_floor, square//direct)
+                direct = min(direct, 1 + (square-1)//inverse_floor)
+                if direct_floor:
+                    ceil_root = min(ceil_root, 1 + (square-1)//direct_floor)
                 # tanh(t)/t decreases for t > 0. Taking t=-log(x)/2
                 # gives (1-x)/(1+x) >= h/degree * (1-direct/precision)/(1+direct/precision).
                 scale = degree*(precision+direct)

@@ -1028,4 +1028,24 @@ theorem binaryFork {T : Type} {E : T → T → Prop}
     · exact .inl rfl
     · exact .inr (.inl bc)
 
+/-- Four distinct vertices in one component force a triangle somewhere
+in the graph under the profile hypothesis. -/
+theorem fourForceTriangle {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    ∃ x y z, E x y ∧ E x z ∧ E y z := by
+  apply Classical.byContradiction
+  intro no
+  have free : ∀ x y z, E x y → E x z → ¬ E y z :=
+    fun x y z xy xz yz => no ⟨x,y,z,xy,xz,yz⟩
+  obtain ⟨u,v,h⟩ := binarySize one sym simple free a
+  have hb := (h b rb).resolve_left ba
+  have hc := (h c rc).resolve_left ca
+  have hd := (h d rd).resolve_left da
+  rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
+    rcases hd with rfl | rfl <;> contradiction
+
 end Inward23

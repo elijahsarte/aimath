@@ -36,7 +36,8 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     assert R < s < 1
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
-    tail = R*q**terms/((3*terms+1)*(1-q))
+    peak = R*q**terms/(3*terms+1)
+    tail = peak/(1-q)
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -48,13 +49,15 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             u, v = u*x-v*y, u*y+v*x
             residual[j] += weight*u
         q = (r/s)**3
-        tail += weight*q**terms/(1-q)
+        first = weight*q**terms
+        peak += first
+        tail += first/(1-q)
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        # Disjoint index sets add in squared norm. The omitted
-        # residual has l2 norm at most its geometric l1 bound.
-        squared += tail**2
+        # Each omitted absolute residual is at most peak, so
+        # summing |r_j|² <= peak*|r_j| costs only peak*tail.
+        squared += peak*tail
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))

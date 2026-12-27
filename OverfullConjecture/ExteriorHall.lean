@@ -1436,4 +1436,16 @@ theorem cutCount (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
   · intro t
     exact (cutEnumeration u v m i t ps qs left right inc rise sorted inside hi hp hq).symm
 
+/-- With a fixed cut value, replacing the left prescriptions by another
+feasible left block preserves every possible right continuation. -/
+theorem cutReplacement (u v : Nat → Nat) (m i t : Nat)
+    (ps rs qs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (right : ∀ q ∈ qs, i ≤ q.1)
+    (hp : realizable u v m ((i,t)::ps)) (hr : realizable u v m ((i,t)::rs)) :
+    realizable u v m ((i,t)::(ps ++ qs)) ↔
+      realizable u v m ((i,t)::(rs ++ qs)) := by
+  rw [spliceCut u v m i t ps qs lp right,spliceCut u v m i t rs qs lr right]
+  exact ⟨fun h => ⟨hr,h.2⟩,fun h => ⟨hp,h.2⟩⟩
+
 end ExteriorHall

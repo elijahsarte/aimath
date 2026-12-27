@@ -496,6 +496,11 @@ def grid_witness(endpoint, unit):
     # Bisect until the relative uncertainty is at most 1/root_degree.
     # This skips the slow initial Newton phase for high root_degrees.
     lo = hi >> 1
+    # Exact square-root reductions preserve the final floor. Intersect
+    # the bit-length bracket with the original rational bounds.
+    if 0 < a < b:
+        lo = max(lo, lower)
+        hi = min(hi, upper+1)
     while hi-lo > 1 and root_degree*(hi-lo) > lo:
         mid = (lo+hi)//2
         if mid**root_degree <= target:

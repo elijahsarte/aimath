@@ -1163,5 +1163,19 @@ theorem tightAgreement (xs ys zs ws : List Nat) (k l i : Nat)
     exact (forcedCoordinate ys xs zs l k i b a iy ix iz h).trans
       (forcedCoordinate ys xs ws l k i d c iy ix iw h).symm
 
+/-- If each target spans the full budget, the intermediate list is unique. -/
+theorem tightUnique (xs ys zs ws : List Nat) (k l : Nat)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ys ≤ l)
+    (c : walkDistance xs ws ≤ k) (d : walkDistance ws ys ≤ l)
+    (ex : xs.length = zs.length) (ey : ys.length = zs.length)
+    (ew : zs.length = ws.length)
+    (gap : ∀ i (ix : i < xs.length) (iy : i < ys.length),
+      xs[i] + k + l = ys[i] ∨ ys[i] + l + k = xs[i]) : zs = ws := by
+  apply List.ext_getElem ew
+  intro i iz iw
+  have ix : i < xs.length := by omega
+  have iy : i < ys.length := by omega
+  exact tightAgreement xs ys zs ws k l i a b c d ix iy iz iw (gap i ix iy)
+
 end Branch
 end DepthTwo

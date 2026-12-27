@@ -1,6 +1,6 @@
 """Four inward moves suffice at the order-23 record threshold."""
 from fractions import Fraction as Q
-from math import factorial
+from math import factorial, prod
 from row_compression import RECORD
 
 
@@ -349,10 +349,17 @@ def clone_stability():
     assert all(min(x) >= 3 for value, x in ranked if value > p)
 
     low = Q(45691, 100)*v
-    single = max(value for value, x in ranked if 1 in x)
     assert average(low, 3) > u
     assert 2*average(low, 2)-u > p
-    assert 2*average(low, 1) > single+u
+
+    def defect(j, rest):
+        w = Q(1, 8)+Q(j-2, 20)
+        base = 20**(sum(rest)-len(rest))*prod(20+4*i for i in rest)
+        return 384*20**(j-2)*((1+4*w)*block(rest)-w*base)
+
+    best = max((defect(j, r), j, r) for j in range(3, 24)
+               for r in partitions(23-j))
+    assert best[0] < low and best[1:] == (3, (4,)*5)
     q = Q(RECORD**2)
     for d in [Q(13507, 10000)] + [Q(210, 241)]*3:
         q += 4*(q-((20-d)**2-4)*v)/(18-d)

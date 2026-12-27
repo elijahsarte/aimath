@@ -34,13 +34,13 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     assert terms >= 2
     s = Q(24, 25) if parseval_target is None else parseval_radius
     assert R < s < 1
-    residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
+    # Retain both signed corrections before summing geometric tails.
+    stop = terms + 2
+    residual = [R**(3*j+1)/(3*j+1) for j in range(stop)]
     q = (R/s)**3
-    peak = R*q**terms/(3*terms+1)
-    second = R*q**(terms+1)/(3*terms+4)
-    later = R*q**terms/(3*terms+7)
-    tail = later*q*q/(1-q)
-    rows = {q: (later*q*q, q)}
+    integral = R*q**stop/(3*stop+1)
+    tail = integral/(1-q)
+    rows = {q: (integral, q)}
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -48,7 +48,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         x, y = Q(a, unit)*r**3, Q(b, unit)*r**3
         u, v = Q(c, unit), Q(d, unit)
         base -= weight*(1/(1-r*r)-u)
-        for j in range(1, terms):
+        for j in range(1, stop):
             u, v = u*x-v*y, u*y+v*x
             residual[j] += weight*u
         q = (r/s)**3
@@ -59,32 +59,20 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         # (1+t)/2 - sqrt(t) = (1-t)^2/(2*(1+sqrt(t))^2) >= (1-t)^2/8.
         phase -= (1-phase)**2/2
         amplitude -= (1-amplitude)**2/2
-        # The envelope is used only at offsets >= 1, so absorb one
-        # extra phase factor while keeping equal radii grouped.
-        first = weight*amplitude*phase*(q*phase)**terms
-        # Preserve cancellation at the first omitted index.
-        u, v = u*x-v*y, u*y+v*x
-        peak += weight*u/s**(3*terms)
-        second += weight*(u*x-v*y)/s**(3*terms+3)
-        # Start at offset two. For each radius retain the largest
-        # effective ratio, so grouping still bounds every later term.
         ratio = q*phase
-        tail += first*q*ratio/(1-ratio)
-        moment, rate = rows.get(q, (0, 0))
-        rows[q] = moment + first*q*ratio, max(rate, ratio)
+        first = weight*amplitude*ratio**stop
+        tail += first/(1-ratio)
+        mass, rate = rows.get(q, (0, 0))
+        rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:
         margin = base-parseval_target
-        squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        squared += peak**2
-        # Sum offset one separately. From offset two onward use
-        # each group's first moment and maximum contraction rate.
-        squared += second**2
+        squared = sum(residual[j]**2/s**(6*j) for j in range(1, stop))
         squared += sum(c*d/(1-u*v) for c, u in rows.values()
                        for d, v in rows.values())
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
-    error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))
-    return base-(error+abs(peak)+abs(second)+tail)/(1-s*s)
+    error = sum(abs(residual[j])/s**(3*j) for j in range(1, stop))
+    return base-(error+tail)/(1-s*s)
 
 
 def motion():

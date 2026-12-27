@@ -454,11 +454,14 @@ def grid_witness(endpoint, unit):
         lower = unit*a*degree//(b-a+a*degree)
         if upper == lower:
             return bracket(lower)
-        if upper == lower+1:
+        # Even for wider bounds, retain the terminal-cell shortcut.
+        if upper == lower+1 or upper >= unit-2:
             edge = b*upper**degree
             if edge <= rhs:
-                return upper, upper+1, (k, n, b*(upper+1)**degree, rhs)
-            return lower, upper, (k, n, edge, rhs)
+                ceiling = b*power if upper+1 == unit else b*(upper+1)**degree
+                return upper, upper+1, (k, n, ceiling, rhs)
+            if upper == lower+1 or b*(upper-1)**degree <= rhs:
+                return upper-1, upper, (k, n, edge, rhs)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

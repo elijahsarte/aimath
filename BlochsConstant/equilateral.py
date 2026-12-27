@@ -18,7 +18,19 @@ DATA = (
 R = Q(59, 100)
 
 
-def dual(terms=24, *, parseval_target=None, data=DATA):
+REFINED = (
+    (8100000, 9792773, 2025235, -8799828, 4750053, 3529788657),
+    (8100000, 8265568, 5628531, -2483780, 9686631, 3636611193),
+    (8100000, 5566604, 8307400, 3309809, 9436373, 3218046149),
+    (7677785, 1625439, 9867012, 7329938, 6802351, 7197218805),
+    (6774173, -4091320, 9124751, 9488894, 3156084, 15724762135),
+    (6774180, -4091285, 9124767, 9488889, 3156100, 8083665659),
+    (4388096, -9999999, -1, 9999999, 0, 227411228472),
+)
+
+
+def dual(terms=24, *, parseval_target=None, data=DATA, scales=(100, 10**6, 10**11)):
+    radial, unit, prices = scales
     assert terms >= 2
     s = Q(24, 25) if parseval_target is None else Q(97, 100)
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
@@ -26,10 +38,10 @@ def dual(terms=24, *, parseval_target=None, data=DATA):
     tail = R*q**terms/((3*terms+1)*(1-q))
     base = R
     for radius, a, b, c, d, multiplier in data:
-        r, weight = Q(radius, 100), Q(multiplier, 10**11)
-        assert max(a*a+b*b, c*c+d*d) <= 10**12 and 0 < r < s and weight >= 0
-        x, y = Q(a, 10**6)*r**3, Q(b, 10**6)*r**3
-        u, v = Q(c, 10**6), Q(d, 10**6)
+        r, weight = Q(radius, radial), Q(multiplier, prices)
+        assert max(a*a+b*b, c*c+d*d) <= unit**2 and 0 < r < s and weight >= 0
+        x, y = Q(a, unit)*r**3, Q(b, unit)*r**3
+        u, v = Q(c, unit), Q(d, unit)
         base -= weight*(1/(1-r*r)-u)
         for j in range(1, terms):
             u, v = u*x-v*y, u*y+v*x

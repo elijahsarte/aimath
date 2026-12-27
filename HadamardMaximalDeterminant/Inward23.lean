@@ -1211,4 +1211,16 @@ theorem gapInterior {T : Type} {E : T → T → Prop}
     exact commonClique one sym simple ad missing p.1 p.2 q.1 q.2
       (fun e => fresh (e ▸ hy))
 
+theorem gapCliqueCover {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d) :
+    (a::xs).Pairwise E ∧ (d::xs).Pairwise E := by
+  have clique := gapInterior one sym simple rd ad missing xs distinct inside
+  have both := fun x hx => (gapCommon one sym simple rd ad missing x).mpr (inside x hx)
+  exact ⟨.cons (fun x hx => (both x hx).1) clique,
+    .cons (fun x hx => (both x hx).2) clique⟩
+
 end Inward23

@@ -40,7 +40,7 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     # Isolate offset zero before relaxing the integral denominator.
     later = R*q**terms/(3*terms+4)
     tail = later*q/(1-q)
-    rows = {q: later}
+    rows = {q: (later*q, q)}
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -60,16 +60,18 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         first = weight*amplitude*phase*(q*phase)**terms
         # Preserve cancellation at the first omitted index.
         peak += weight*(u*x-v*y)/s**(3*terms)
-        tail += first*q/(1-q)
-        rows[q] = rows.get(q, 0) + first
+        # Start at offset one. For each radius retain the largest
+        # effective ratio, so grouping still bounds every later term.
+        ratio = q*phase
+        tail += first*q/(1-ratio)
+        mass, rate = rows.get(q, (0, 0))
+        rows[q] = mass + first*q, max(rate, ratio)
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        # Replace the offset-zero envelope by the signed residual.
-        envelope = sum(rows.values())
-        squared += peak**2 - envelope**2
-        squared += sum(c*d/(1-u*v) for u, c in rows.items()
-                       for v, d in rows.items())
+        squared += peak**2
+        squared += sum(c*d/(1-u*v) for c, u in rows.values()
+                       for d, v in rows.values())
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))

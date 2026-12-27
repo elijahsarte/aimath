@@ -1619,4 +1619,15 @@ theorem pinnedHistories (u v : Nat → Nat) (m i t : Nat)
   (pinnedSuffix u v m i t ps qs lp right hp).trans
     (pinnedSuffix u v m i t rs qs lr right hr).symm
 
+/-- In sorted order the first two pins can be tested separately,
+then the first discarded. The suffix may include equal indices. -/
+theorem adjacentPinStep (u v : Nat → Nat) (m i j a b : Nat)
+    (qs : List (Nat × Nat)) (ij : i ≤ j) (right : ∀ q ∈ qs, j ≤ q.1) :
+    realizable u v m ((i,a)::(j,b)::qs) ↔
+      realizable u v m [(i,a),(j,b)] ∧ realizable u v m ((j,b)::qs) := by
+  have h := spliceCut u v m j b [(i,a)] qs (by simpa using ij) right
+  simp only [List.singleton_append, realizable, List.forall_mem_cons,
+    List.forall_mem_nil, and_true] at h ⊢
+  simpa only [and_left_comm, and_comm, and_assoc] using h
+
 end ExteriorHall

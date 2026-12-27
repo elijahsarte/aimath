@@ -1276,5 +1276,22 @@ theorem tightCoordinate (xs ys zs : List Nat) (k l i x y z : Nat)
     simp only [walkDistance] at a b
     exact ih _ _ _ (by omega) (by omega) hx hy hz
 
+/-- A positive distance has a concrete coordinate witness, even
+when the two schedules have different lengths. -/
+theorem positiveWalkWitness (xs ys : List Nat) (pos : 0 < walkDistance xs ys) :
+    ∃ i x y : Nat, xs[i]? = some x ∧ ys[i]? = some y ∧
+      max (x-y) (y-x) = walkDistance xs ys := by
+  induction xs generalizing ys with
+  | nil => simp [walkDistance] at pos
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp [walkDistance] at pos
+    | cons y ys =>
+      simp only [walkDistance] at pos ⊢
+      by_cases h : walkDistance xs ys ≤ max (x-y) (y-x)
+      · exact ⟨0,x,y,rfl,rfl,(max_eq_left h).symm⟩
+      obtain ⟨i,u,v,hu,hv,e⟩ := ih ys (by omega)
+      exact ⟨i+1,u,v,hu,hv,by omega⟩
+
 end Branch
 end DepthTwo

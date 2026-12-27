@@ -437,30 +437,31 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # of 1-y+y²-... bounds 1/(1+y) above for all y >= 0.
         d = j+1+3*tail_terms
         odds = ratio/(1-ratio)
-        row = [Q(1, (d+3*k)**2) for k in range(7)]
+        size = 4
+        row = [Q(1, (d+3*k)**2) for k in range(2*size+1)]
         moments = [row[0]]
-        for degree in range(1, 7):
+        for degree in range(1, 2*size+1):
             row = [b-a for a, b in zip(row, row[1:])]
-            moments.append((-odds)**degree * row[0])
+            moments.append((-1)**degree * row[0])
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
-        # Optimize over quadratic p by successive Schur complements.
+        # Use the basis 1,u,u²,u³ with u=1-x³ to keep the moments
+        # independent of odds. Cancel odds from the normal equations.
+        # Optimize over cubic p by successive Schur complements.
         # The linear subspace already contains p=1 and p=1-y,
         # reproducing the second and fourth order truncations.
         best = moments[0]
-        rhs = moments[1:4]
-        gram = [[moments[i+k+1]+moments[i+k+2] for k in range(3)]
-                for i in range(3)]
-        for i in range(3):
+        rhs = moments[1:size+1]
+        gram = [[moments[i+k+1]+odds*moments[i+k+2] for k in range(size)]
+                for i in range(size)]
+        for i in range(size):
             pivot = gram[i][i]
-            if not pivot:  # ratio zero
-                break
             assert pivot > 0
-            best -= rhs[i]**2/pivot
-            for k in range(i+1, 3):
+            best -= odds*rhs[i]**2/pivot
+            for k in range(i+1, size):
                 mult = gram[k][i]/pivot
                 rhs[k] -= mult*rhs[i]
-                for l in range(i+1, 3):
+                for l in range(i+1, size):
                     gram[k][l] -= mult*gram[i][l]
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):

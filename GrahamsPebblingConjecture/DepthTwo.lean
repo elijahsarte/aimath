@@ -2686,5 +2686,35 @@ theorem TravelChain.allocationInterval {time : Nat → Nat} {value : Nat → Opt
     exact ⟨loss-x, by omega, (left.lossSpectrum x).mpr (by omega),
       (right.lossSpectrum _).mpr (by omega)⟩
 
+/-- With positive capacity on both sides, only an empty or full
+    budget forces a unique split. -/
+theorem TravelChain.uniqueAllocation {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f loss : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f)
+    (whole : TravelChain time value k u r w (a+c) (b+d) loss) :
+    let A := time l - (time k + a + b)
+    let B := time r - (time l + c + d)
+    let possible := fun x => ∃ y, loss = x+y ∧ TravelChain time value k u l v a b x ∧
+      TravelChain time value l v r w c d y
+    (∀ x y, possible x → possible y → x = y) ↔
+      A = 0 ∨ B = 0 ∨ loss = 0 ∨ loss = A+B := by
+  intro A B possible
+  have fit : loss ≤ A+B := by
+    have h := whole.accounting
+    unfold A B
+    omega
+  have interval : ∀ x, possible x ↔ loss-B ≤ x ∧ x ≤ min loss A :=
+    left.allocationInterval right loss
+  constructor
+  · intro unique
+    have eq := unique (loss-B) (min loss A)
+      ((interval _).mpr (by omega)) ((interval _).mpr (by omega))
+    omega
+  · intro edge x y hx hy
+    have px := (interval x).mp hx
+    have py := (interval y).mp hy
+    omega
+
 end Branch
 end DepthTwo

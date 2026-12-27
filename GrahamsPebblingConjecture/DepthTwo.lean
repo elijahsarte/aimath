@@ -3440,5 +3440,30 @@ theorem prefixTest_correct (coarse fine : List Nat) :
   · rintro h n ⟨a,b,eq,rfl⟩
     exact h a b eq
 
+/-- A failed test returns a singleton obstruction with its exact charge. -/
+def firstMissingLayer (coarse fine : List Nat) : Option Nat :=
+  (layerPrefixes 0 coarse).find? (fun n => !(layerPrefixes 0 fine).contains n)
+
+theorem firstMissingLayer_none (coarse fine : List Nat) :
+    firstMissingLayer coarse fine = none ↔
+      ∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine := by
+  rw [← prefixTest_correct]
+  simp [firstMissingLayer,List.find?_eq_none,prefixTest]
+
+theorem firstMissingLayer_witness {coarse fine : List Nat} {n : Nat}
+    (h : firstMissingLayer coarse fine = some n) :
+    layerCharge [n] 0 coarse = n ∧ layerCharge [n] 0 fine < n := by
+  unfold firstMissingLayer at h
+  have present := List.mem_of_find?_eq_some h
+  have absent := List.find?_some h
+  have exactAt (steps : List Nat) :
+      layerCharge [n] 0 steps = n ↔ n ∈ layerPrefixes 0 steps := by
+    rw [mem_layerPrefixes]
+    simpa using layerCharge_prefix [n] steps
+  have bound := layerCharge_bound [n] 0 fine
+  simp at bound absent
+  have ne := mt (exactAt fine).mp absent
+  exact ⟨(exactAt coarse).mpr present,by omega⟩
+
 end Branch
 end DepthTwo

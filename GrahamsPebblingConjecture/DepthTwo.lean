@@ -2057,5 +2057,38 @@ theorem uniformCoordinateDeficit (xs ys : List Nat) (n slack : Nat) (z : Nat →
   exact Nat.lt_of_not_ge fun bad => noPair ⟨k,l,_,_,pk,kl,lp,
     List.getElem?_eq_getElem (valid k),List.getElem?_eq_getElem (valid l),bad⟩
 
+/-- One interval has a coordinate whose time deficit on every
+subinterval is at most the integer average slack. -/
+theorem averageCoordinateDeficit (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → 0 < intervals.length →
+      ∃ p ∈ intervals, ∃ i : Nat, i < xs.length ∧ ∀ k l, p.1 ≤ k → k ≤ l → l ≤ p.2 →
+        ∃ u v, (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+          time l ≤ max (u-v) (v-u) + time k + slack / intervals.length := by
+  intro intervals lo hl bounds sorted nonempty pos
+  let cost := slack / intervals.length + 1
+  have total : ∀ ps : List (Nat × Nat),
+      (ps.map (fun _ => cost)).sum = ps.length * cost := by
+    intro ps
+    induction ps with
+    | nil => simp
+    | cons p ps ih =>
+      rw [List.map_cons,List.sum_cons,ih,List.length_cons,Nat.succ_mul,Nat.add_comm]
+  have many : slack < (intervals.map (fun _ => cost)).sum := by
+    rw [total,Nat.mul_comm]
+    exact (Nat.div_lt_iff_lt_mul pos).mp (Nat.lt_succ_self _)
+  obtain ⟨p,hp,i,hi,h⟩ := uniformCoordinateDeficit xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted nonempty (fun _ => cost) many
+  refine ⟨p,hp,i,hi,?_⟩
+  intro k l pk kl lp
+  obtain ⟨u,v,hu,hv,small⟩ := h k l pk kl lp
+  exact ⟨u,v,hu,hv,by unfold cost at small; omega⟩
+
 end Branch
 end DepthTwo

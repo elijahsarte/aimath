@@ -2408,4 +2408,30 @@ theorem weightedMergeLattice (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
   have q := weightModular arrivals wt a c
   refine ⟨⟨h,?_⟩,⟨k,?_⟩⟩ <;> unfold score at * <;> omega
 
+/-- For two feasible repairs, taking opposite unions and intersections
+preserves the sum of their shortfalls from any common upper bound. -/
+theorem mergeDeficitIdentity (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat) (bound : Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    (∀ b a, feasible b a → score b a ≤ bound) →
+    ∀ b a d c, feasible b a → feasible d c →
+      (bound - score (fun x => b x && d x) (fun x => a x || c x)) +
+      (bound - score (fun x => b x || d x) (fun x => a x && c x)) =
+      (bound - score b a) + (bound - score d c) := by
+  intro feasible w wt bound score upper b a d c first second
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a d c first second
+  have h1 := upper _ _ h
+  have h2 := upper _ _ k
+  have h3 := upper _ _ first
+  have h4 := upper _ _ second
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
+  unfold score at *
+  omega
+
 end ExteriorHall

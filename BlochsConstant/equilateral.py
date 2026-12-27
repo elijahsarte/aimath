@@ -381,13 +381,21 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # Restrict each Horner multiplication to one half of the
         # interval. Both halves share the same endpoint interpolation.
         mid = (inner+radius)*Q(1, 2)
-        deficit = max(0, curvature_upper(inner, mid), curvature_upper(mid, radius))
-        low, high = sorted((endpoint(inside), endpoint(outside)))
-        # At normalized distance t from the higher endpoint the bound is
-        # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].
-        bend = Q(1, 2)*deficit*(radius-inner)**2
-        slope = bend - (high-low)
-        return high if slope <= 0 else high + slope**2/(4*bend)
+        # Integrate the two curvature bounds separately. At the
+        # midpoint, the Green kernel has equal mass on both halves.
+        left = max(0, curvature_upper(inner, mid))
+        right = max(0, curvature_upper(mid, radius))
+        a, b = endpoint(inside), endpoint(outside)
+        half_bend = Q(1, 8)*(radius-inner)**2
+        center = (a+b)/2 + (left+right)*half_bend/2
+
+        def segment(x, y, curvature):
+            low, high = sorted((x, y))
+            bend = half_bend*curvature
+            slope = bend - (high-low)
+            return high if slope <= 0 else high + slope**2/(4*bend)
+
+        return max(segment(a, center, left), segment(center, b, right))
     # Within each residue class successive majorants decrease by at
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]

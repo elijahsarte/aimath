@@ -323,12 +323,12 @@ if __name__ == "__main__":
             a, b, m = radial_exact([1]*d, 1, p)[:3]
             assert num**m*b**power == den**m*a**power
             assert verify_endpoint([1]*d, 1, p, result)
-    assert equal_endpoint(10**12, 1) == (2, 10**12, 1, 1, 2)
             for value in (0, 2, 4):
                 xs = [0]+[value]*d+[0]
                 scaled = uniform_endpoint(d, p, value, 5)
                 assert verify_endpoint(xs, 5, p, scaled)
                 assert scaled == radial_exact(xs, 5, p)
+    assert equal_endpoint(10**12, 1) == (2, 10**12, 1, 1, 2)
     print("equal-radius binomial checks passed")
 
     for p in range(1, 41):

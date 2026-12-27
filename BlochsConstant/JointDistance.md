@@ -2095,5 +2095,5 @@ terms. No optimality of the numerical search is required.
 
 With this lower bound the joint polynomial check at s=.75 works
 on [.0971,.115] with F=.71 and [.115,.117] with F=.66. On the next
-interval [.117,.1175] the same s works with F=.68. Together
-with the preceding certificates this covers |e_1|<=.1175.
+two intervals [.117,.1175] and [.1175,.11752] the same s works with F=.68. Together
+with the preceding certificates this covers |e_1|<=.11752.

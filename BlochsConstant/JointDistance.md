@@ -2372,7 +2372,10 @@ search uses only indices 1 through 281. To certify the resulting
 candidate, take radius .98856333 and the integer prices in
 `refitted_prices` divided by 10^14. With the tail from 282 included,
 the rational check gives .470632002. Keeping s and F as above, the
-degree 60 joint estimate now covers [0,.12596712]. This certificate
+degree 60 and degree 90 estimates both cover [0,.1259671336].
+Both tests fail at .1259671337 with these fixed parameters. Thus
+extending the truncation to 90 alone gains no further grid step of
+size 10^-10. This certificate
 requires only feasibility of the rounded prices and no optimality
 assumption about the numerical search.
 

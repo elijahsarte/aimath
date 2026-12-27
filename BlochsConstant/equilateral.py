@@ -791,5 +791,10 @@ if __name__ == "__main__":
                           zip(shell_data, refitted_prices, strict=True))
     refitted_bound = dual(280, parseval_target=Q(470632002, 10**9), data=refitted_data,
                           parseval_radius=Q(98856333, 10**8), scales=(10**8, 10**10, 10**14))
-    assert joint_check(Q(0), Q(12596712, 10**8), Q(75046858, 10**8), Q(66961488, 10**8),
-                       refitted_bound, order=60)
+    def refitted_check(endpoint, order):
+        return joint_check(Q(0), Q(endpoint, 10**10), Q(75046858, 10**8),
+                           Q(66961488, 10**8), refitted_bound, order=order)
+
+    for order in (60, 90):
+        assert refitted_check(1259671336, order)
+        assert not refitted_check(1259671337, order)

@@ -1121,4 +1121,23 @@ theorem edgeFiveTriangles {T : Type} {E : T → T → Prop}
   · exact l.elim (fun pd => .inl ⟨pc,pd⟩) (fun pe => .inr (.inl ⟨pc,pe⟩))
   · exact .inr (.inr ⟨h.resolve_left pc,k.resolve_left pc⟩)
 
+theorem fourMatching {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    (E a b ∧ E c d) ∨ (E a c ∧ E b d) := by
+  by_cases ab : E a b
+  · by_cases edge : E c d
+    · exact .inl ⟨ab,edge⟩
+    have back := reachReverse sym rc
+    have h := gapCommon one sym simple (reachChain back rd) cd edge
+    have x := (h a).mpr ⟨back,Ne.symm ca,Ne.symm da⟩
+    have y := (h b).mpr ⟨reachChain back rb,bc,bd⟩
+    exact .inr ⟨sym _ _ x.1,sym _ _ y.2⟩
+  · have h := gapCommon one sym simple rb (Ne.symm ba) ab
+    exact .inr ⟨((h c).mpr ⟨rc,ca,Ne.symm bc⟩).1,
+      ((h d).mpr ⟨rd,da,Ne.symm bd⟩).2⟩
+
 end Inward23

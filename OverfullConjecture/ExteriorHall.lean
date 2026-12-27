@@ -1524,4 +1524,31 @@ theorem continuationDominance (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat
   exact (floorWindowExact u v m i t rs inc rise sorted dr hi hr).mpr
     ⟨Nat.le_trans lo a,Nat.le_trans b up⟩
 
+theorem continuationDominanceIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hr : realizable u v m rs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    (∀ qs : List (Nat × Nat), (∀ q ∈ qs, i ≤ q.1) →
+      realizable u v m (ps ++ qs) → realizable u v m (rs ++ qs)) ↔
+    (w rs).1 ≤ (w ps).1 ∧ (w ps).2 ≤ (w rs).2 := by
+  intro w
+  constructor
+  · intro h
+    have dp := fun x hx => Nat.le_trans (lp x hx) hi
+    have dr := fun x hx => Nat.le_trans (lr x hx) hi
+    obtain ⟨_,pl,pu⟩ := windowEndpoints u v m i ps inc rise sorted dp hi hp
+    have transfer : ∀ t, realizable u v m ((i,t)::ps) →
+        (w rs).1 ≤ t ∧ t ≤ (w rs).2 := by
+      intro t ht
+      apply (floorWindowExact u v m i t rs inc rise sorted dr hi hr).mp
+      have test := h [(i,t)] (by simp)
+      simp only [realizable, List.mem_append, List.mem_singleton, or_comm] at test
+      simp only [realizable, List.mem_cons] at ht ⊢
+      exact test ht
+    exact ⟨(transfer _ pl).1,(transfer _ pu).2⟩
+  · exact fun e => continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr e.1 e.2
+
 end ExteriorHall

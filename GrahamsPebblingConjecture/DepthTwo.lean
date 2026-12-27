@@ -1227,5 +1227,16 @@ theorem segmentSlack (xs ys zs ws : List Nat) (k m l s : Nat)
   have q := walkTriangle zs ws ys (Nat.le_of_eq f)
   omega
 
+theorem totalSegmentSlack (xs ys zs ws : List Nat) (k m l s : Nat)
+    (e : xs.length = zs.length) (f : zs.length = ws.length)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ws ≤ m)
+    (c : walkDistance ws ys ≤ l)
+    (near : k + m + l ≤ walkDistance xs ys + s) :
+    (k - walkDistance xs zs) + (m - walkDistance zs ws) +
+      (l - walkDistance ws ys) ≤ s := by
+  have p := walkTriangle xs zs ys (Nat.le_of_eq e)
+  have q := walkTriangle zs ws ys (Nat.le_of_eq f)
+  omega
+
 end Branch
 end DepthTwo

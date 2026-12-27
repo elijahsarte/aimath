@@ -2538,4 +2538,26 @@ theorem idempotentWordDichotomy {T U : Type} {E : T → T → Prop} {D : U → U
     exact h ((wordNonedgeTest one sym loopless rev a f hom onto
       b c bc gap maps edges).mp ⟨x,y,ne,miss⟩)
 
+theorem wordAbsorptionRigidity {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        ∀ h : U → U, (∀ x y, D x y → D (h x) (h y)) →
+          (∀ x, h (g x) = g x) → (∀ x, h (h x) = h x) → ∀ x, h x = x := by
+  intro b c bc gap maps edges g witness h preserves fixes idem
+  have cases := idempotentWordDichotomy one sym loopless rev a f hom onto b c bc gap
+    [h] (by simp only [List.mem_singleton]; rintro k rfl; exact preserves) idem
+  rcases cases with identity | clique
+  · exact identity
+  · obtain ⟨x,y,ne,miss⟩ := witness
+    have adj : D (h (g x)) (h (g y)) :=
+      clique (g x) (g y) (by change h (g x) ≠ h (g y); rwa [fixes, fixes])
+    rw [fixes, fixes] at adj
+    exact False.elim (miss adj)
+
 end Inward23

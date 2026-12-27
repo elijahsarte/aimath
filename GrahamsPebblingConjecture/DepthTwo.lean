@@ -1290,8 +1290,9 @@ theorem positiveWalkWitness (xs ys : List Nat) (pos : 0 < walkDistance xs ys) :
       simp only [walkDistance] at pos ⊢
       by_cases h : walkDistance xs ys ≤ max (x-y) (y-x)
       · exact ⟨0,x,y,rfl,rfl,(max_eq_left h).symm⟩
-      obtain ⟨i,u,v,hu,hv,e⟩ := ih ys (by omega)
-      exact ⟨i+1,u,v,hu,hv,by omega⟩
+      have lt := Nat.lt_of_not_ge h
+      obtain ⟨i,u,v,hu,hv,e⟩ := ih ys (Nat.lt_of_le_of_lt (Nat.zero_le _) lt)
+      exact ⟨i+1,u,v,hu,hv,e.trans (max_eq_right (Nat.le_of_lt lt)).symm⟩
 
 end Branch
 end DepthTwo

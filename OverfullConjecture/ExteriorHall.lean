@@ -71,26 +71,28 @@ theorem lateBoundary {i j z : Nat} (early : 2 ≤ i) (lt : i < j)
     omega
   omega
 
-/-- Leave ten vertices for the bipartite list argument. -/
-theorem prefixTen {t i z : Nat} (big : 23 ≤ t)
-    (row : 3 ≤ i) (room : i+10 ≤ t) (budget : i*z ≤ 2*t-2) :
+/-- Stop before one of four even suffixes. -/
+theorem prefixRow {t i z : Nat} (row : 3 ≤ i)
+    (room : i+4 ≤ t) (budget : i*z ≤ 2*t-2) :
     i+z ≤ t := by
-  by_cases small : z ≤ 10
+  by_cases small : z ≤ 4
   · omega
-  have extra : (i-3)*11 ≤ (i-3)*z :=
+  have extra : (i-2)*5 ≤ (i-2)*z :=
     Nat.mul_le_mul_left _ (by omega)
-  have base := Nat.mul_le_mul_right z row
+  have base := Nat.mul_le_mul_right z (by omega : 2 ≤ i)
   rw [Nat.sub_mul, Nat.sub_mul] at extra
   omega
 
-theorem lastTen {t z : Nat} (big : 23 ≤ t)
-    (budget : (t-8)*z ≤ 2*(2*t-2)) : z ≤ 5 := by
-  apply Nat.le_of_not_gt
-  intro h
-  have := Nat.mul_le_mul_left (t-8) (by omega : 6 ≤ z)
+theorem suffixChoice {t a b c d e f g h : Nat} (big : 11 ≤ t)
+    (order : b ≤ a)
+    (budget : (t-10)*a+a+b+c+d+e+f+g+h ≤ 2*t-2) :
+    a+b ≤ 5 ∨ c+d ≤ 4 ∨ e+f ≤ 3 ∨ g+h ≤ 2 := by
+  by_cases small : a+b ≤ 5
+  · exact Or.inl small
+  have := Nat.mul_le_mul_left (t-10) (by omega : 3 ≤ a)
   omega
 
-theorem secondStar {t x y : Nat} (big : 23 ≤ t)
+theorem secondStar {t x y : Nat} (big : 11 ≤ t)
     (budget : 2*x+(t-2)*y ≤ 2*t-2) (fail : t-2 < x+y) :
     x = t-1 ∧ y = 0 := by
   have := Nat.mul_le_mul_right y (by omega : 3 ≤ t-2)

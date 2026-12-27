@@ -639,5 +639,18 @@ theorem scheduleCut (hi lo qs rs : List Nat) (q : Nat) :
       cases h with
       | next a b => exact .next a ((ih _).mpr ⟨mid,eq,b,k⟩)
 
+/-- At a scheduled target, any compatible allocation with that total
+can replace the intermediate allocation if both sides are replanned. -/
+theorem scheduleReplace {hi lo qs rs mid : List Nat} {q : Nat}
+    (plan : Schedule hi lo (qs ++ q :: rs))
+    (a : Fits lo mid) (b : Fits mid hi) (eq : mid.sum = q) :
+    Schedule mid lo qs ∧ Schedule hi mid rs := by
+  obtain ⟨old,total,l,r⟩ := (scheduleCut hi lo qs rs q).mp plan
+  have left := ((scheduleExact lo old qs).mp l).2
+  have right := ((scheduleExact old hi rs).mp r).2
+  rw [total] at left right
+  exact ⟨(scheduleIff lo mid qs a).mpr (by rw [eq]; exact left),
+    (scheduleIff mid hi rs b).mpr (by rw [eq]; exact right)⟩
+
 end Branch
 end DepthTwo

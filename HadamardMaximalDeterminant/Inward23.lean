@@ -448,4 +448,12 @@ theorem gapUniversal {T : Type} {E : T → T → Prop}
     have gap := (rootedGap one sym ra rc rd re ne ac ed).mp missing
     exact gap.elim (fun h => da h.1) (fun h => dc h.1)
 
+/-- The profile condition survives every principal submatrix. -/
+theorem inducedProfiles {T S : Type} {E : T → T → Prop}
+    (one : singleDifference E) (f : S → T) (inj : Function.Injective f) :
+    singleDifference (fun a b => E (f a) (f b)) := by
+  intro a b c d ab ca cb da db ac bc cd
+  exact one _ _ _ _ ab (fun h => ca (inj h)) (fun h => cb (inj h))
+    (fun h => da (inj h)) (fun h => db (inj h)) ac bc (fun h => cd (inj h))
+
 end Inward23

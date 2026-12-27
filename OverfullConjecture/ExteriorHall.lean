@@ -560,4 +560,27 @@ theorem orderedFloorFeasible (l v : Nat → Nat) (m : Nat)
     rw [clipped]
     omega
 
+/-- For demands j-u(j) with increasing left entries, all earlier
+ceiling tests follow from the diagonal ones. -/
+theorem suffixDiagonal (u v : Nat → Nat) (m : Nat)
+    (left : ∀ i, i < m → u i ≤ u (i+1))
+    (right : ∀ i, i < m → v i ≤ v (i+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) :
+    (∃ y : Nat → Nat, (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)) ↔
+    ∀ j, j ≤ m → j ≤ u j + v j := by
+  constructor
+  · rintro ⟨y,h,_⟩ j hj
+    have a := h j hj
+    omega
+  · intro h
+    have b := clippedSequence u v m left right sorted h
+    refine ⟨clipped v, ?_, ?_⟩
+    · intro j hj
+      have a := b j hj
+      omega
+    · intro j hj
+      have a := b (j+1) hj
+      exact a.2.2.2
+
 end ExteriorHall

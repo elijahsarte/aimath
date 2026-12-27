@@ -72,3 +72,16 @@ def exceptional_profiles():
 
 if __name__ == "__main__":
     exceptional_profiles()
+
+def four_row_constraint():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    for lam, cap in [(62, v), (70, Q(97, 100)*v)]:
+        p = 399*v
+        for d in [Q(106, lam)] + [Q(7, 9)]*3:
+            p += 4*(p-((20-d)**2-4)*cap)/(18-d)
+            cap = v
+        assert p > u
+
+
+if __name__ == "__main__":
+    four_row_constraint()

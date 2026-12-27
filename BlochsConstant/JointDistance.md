@@ -1921,3 +1921,7 @@ interval because r^2 B X^2 < A^2(E-X^2/A), by differentiation
 and continuity at the left endpoint. The two error terms at X
 are below .01254 and .00141 by split_motion. This gives a lower
 bound .44935 throughout |e_1|<=.07.
+
+At s=19/25 the same argument covers r=.073. The losses are below
+.001459 and .013067 by rational comparison of their squares.
+Thus the projection exceeds .448774 throughout this larger disk.

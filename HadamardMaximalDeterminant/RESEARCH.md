@@ -3540,3 +3540,14 @@ conditional on the step inequalities and numerical bounds.
 The spectral derivation and partition maxima remain outside Lean.
 tests/inward_four.py also lists the surviving nonempty profiles,
 using -9 and 11 to represent the two extreme ranges.
+
+### Local restriction for four negative fives
+
+At each exceptional pair, the odd vector w=(x+y)/2 has squared
+norm at most 45. Indeed its squared norm is 21 modulo 8. At 53
+or above, move this pair first and use D+c >= 106/L where L=62
+for h>=.97V and L=70 otherwise. Use the corresponding minor cap
+V or .97V for this first step. Even starting at 399V, three more
+ordinary steps exceed U in both cases (four_row_constraint).
+Thus at most three other columns have |x_i+y_i|>=6, and a column
+with magnitude 10 consumes the entire excess budget of 24.

@@ -1925,3 +1925,17 @@ bound .44935 throughout |e_1|<=.07.
 At s=19/25 the same argument covers r=.073. The losses are below
 .001459 and .013067 by rational comparison of their squares.
 Thus the projection exceeds .448774 throughout this larger disk.
+
+## Coupled energy gives radius .075
+
+Let t be the actual energy on positive multiples of three. Since
+x <= min(X,sqrt(At)), the total loss from R is at most
+
+    min(X,sqrt(At)) + r sqrt(Ct) + r sqrt(B(E-t)).
+
+Put T=X^2/A. Up to T the sum increases because r^2 B T < A(E-T)
+already makes the first and third terms together increasing.
+After T it decreases because C(E-T) <= B T. Both inequalities
+are checked by split_motion with coupled=True at s=.76, r=.075.
+At T the two errors are below .001270 and .013433 respectively,
+giving a projection above .448597.

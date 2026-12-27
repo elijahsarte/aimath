@@ -2016,3 +2016,25 @@ edges. The resulting colors are checked independently against every
 edge. Running python -B eleven_dense.py verifies 1896 tight
 completions at degree nine and 32 at ten, counting repetitions.
 This finite check is outside Lean.
+
+## Order eleven at degree eight
+
+A proper tight odd set of size greater than one must have size
+nine. Its 32 edges form K9 minus four edges. Sorting by missing
+degree leaves 193 cases, all checked with two isolated vertices.
+Each color misses exactly one vertex of the nine. At each vertex
+the number of such colors equals its internal deficiency, enough
+to assign distinct colors to all edges leaving it. These palettes
+are disjoint across vertices. If the two outside vertices are
+adjacent, at most seven edges leave the nine by the full-set bound
+of 40, leaving a color for their edge.
+
+Otherwise, in the absence of a proper tight set, saturation below
+40 edges forces the deficient vertices to form a clique. Of 15
+slack candidates four survive the nine-set test. At 40 edges
+106945 of 106971 complement completions survive. All surviving
+colorings passed independent verification. For a tight residual
+graph each color misses one vertex, so any deficient vertex may
+be missed first by permuting colors. At every recursive step
+deleting i,j leaves m-d(i)-d(j)+1_{ij} edges, at most 4k in
+any k-colorable graph. This justifies the additional pruning.

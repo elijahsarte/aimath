@@ -80,7 +80,7 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def split_motion(radius, s=Q(3, 4)):
+def split_motion(radius, s=Q(3, 4), *, coupled=False):
     q = (R/s)**2
     energy = (1-s*s)**-2-1
     b = majorants(radius)
@@ -93,7 +93,12 @@ def split_motion(radius, s=Q(3, 4)):
     left = energy-x*x/a
     off = radius**2*error(False)
     assert left > 0 and off*x*x < a*a*left
-    return energy*radius**2*error(True), left*off
+    same = radius**2*error(True)
+    if coupled:
+        used = x*x/a
+        assert same*left <= off*used
+        return used*same, left*off
+    return energy*same, left*off
 
 
 if __name__ == "__main__":
@@ -107,3 +112,10 @@ if __name__ == "__main__":
     assert same < Q(1459, 10**6)**2
     assert other < Q(13067, 10**6)**2
     assert Q(463300-1459-13067, 10**6) > Q(22428203, 50000000)
+
+
+if __name__ == "__main__":
+    same, other = split_motion(Q(3, 40), Q(19, 25), coupled=True)
+    assert same < Q(1270, 10**6)**2
+    assert other < Q(13433, 10**6)**2
+    assert Q(463300-1270-13433, 10**6) > Q(22428203, 50000000)

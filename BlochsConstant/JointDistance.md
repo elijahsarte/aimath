@@ -2857,3 +2857,36 @@ At the first failing order-102 endpoint above, changing only the
 factor numerator by any of the four perturbations -10, -1, 1, 10
 at denominator 10^15 still gives False in joint_check. These tests
 leave other factor choices and joint changes of both parameters open.
+
+### Choosing the angular origin at each radial endpoint
+
+At a fixed endpoint write the truncated energy as
+$F(t)=\sum_{n\ge0} b_n\cos(nt)$ with $t=3\theta$. If $b_1<0$,
+translate $t$ by $\pi$, replacing $b_n$ by $a_n=(-1)^n b_n$.
+Otherwise set $a_n=b_n$. The maximum is unchanged and $a_1\ge0$.
+For the translated polynomial $G$,
+$$
+G(0)-G(t)\ge
+\left(a_1-\sum_{n\ge2,\ a_n<0} n^2|a_n|\right)(1-\cos t).
+$$
+Indeed the geometric sum for $1-e^{int}$ gives
+$|1-e^{int}|\le n|1-e^{it}|$. Squaring proves the required
+inequality term by term. A nonnegative parenthesis certifies the
+maximum at the chosen origin. Radial interpolation uses upper bounds
+at both endpoints for each fixed angle, so the two endpoints may
+choose different origins.
+
+For angular_energy with inner radius $1/8$, outer radius $1/4$,
+$q=2/3$, factor zero, order six and four tail terms, this choice
+reduces one split bound by exactly $3481/371589120000$ relative to
+testing only the unshifted origin. The joint tests on the same
+parameters were unchanged.
+
+Even when the parenthesis is negative, a partial improvement follows.
+For $0\le c_n\le |a_n|$ on the negative bands with
+$\sum n^2 c_n\le a_1$, retain $-c_n$ in the translated polynomial
+and bound the remaining negative coefficients by absolute value.
+The resulting upper bound is $a_0+\sum_{n\ge1}|a_n|-2\sum c_n$.
+To maximize this saving, fill the smallest indices first. Moving
+a unit of budget from a larger index $j$ to a smaller unsaturated
+index $i$ increases the saving by $2(i^{-2}-j^{-2})$.

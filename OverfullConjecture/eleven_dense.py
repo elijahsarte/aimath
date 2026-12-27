@@ -129,7 +129,19 @@ def check(graphs, d):
     return count
 
 
+def tight_nines():
+    complete = tuple(combinations(range(9), 2))
+    for missing in combinations(complete, 4):
+        degrees = [0]*9
+        for i, j in missing:
+            degrees[i] += 1
+            degrees[j] += 1
+        if degrees == sorted(degrees, reverse=True):
+            yield tuple(edge for edge in complete if edge not in missing)
+
+
 if __name__ == "__main__":
+    print("tight nine", check(tight_nines(), 8), flush=True)
     for d in (10, 9, 8):
         print(d, check(tight_complements(d), d), flush=True)
         print(d, check(slack(d), d), flush=True)

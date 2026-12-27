@@ -714,12 +714,13 @@ def grid_witness(endpoint, unit):
         # for t=x² with measure x^6 dx. Subtracting N(y)/D(y)
         # leaves y^8/D(y)^2 times the integral of
         # x^6 P(x²)^2/(1-yx²), hence a nonnegative remainder.
-        # Apply monotonicity of tanh before using
-        # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
-        # In the cross-multiplied difference, the coefficient
-        # of t^(2k+1) times (2k+1)! is
-        # (2k)(2k-2)(2k-4)(2k-6), always nonnegative.
-        # This improves 3t/(3+t²) by a positive multiple of t⁵.
+        # Apply monotonicity of tanh, then bound it below by
+        # t(10395+1260t²+21t⁴)/(10395+4725t²+210t⁴+t⁶).
+        # In denominator*sinh(t) - numerator*cosh(t), the coefficient
+        # of t^(2k+1) times (2k+1)! equals the product of 2k-2j
+        # for j=0,...,5 by expansion. It vanishes for k<6 and is
+        # positive thereafter. Cross multiplication against the old
+        # degree-four bound gives exactly 11t^9 in the difference.
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
@@ -757,8 +758,8 @@ def grid_witness(endpoint, unit):
         u = scale*u*t2 + 15*gap*g2**3*tail
         v *= scale*t2
         u2, v2 = u*u, v*v
-        num = u*v*(105*v2+10*u2)
-        den = v2*(105*v2+45*u2)+u2*u2
+        num = u*v*((10395*v2+1260*u2)*v2+21*u2*u2)
+        den = ((10395*v2+4725*u2)*v2+210*u2*u2)*v2+u2**3
         if num*denominator > numerator*den:
             numerator, denominator = num, den
         candidate = candidate*(denominator-numerator)//(denominator+numerator)

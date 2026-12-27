@@ -2404,7 +2404,11 @@ theorem wordEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U → U �
   induction maps with
   | nil =>
     intro _
-    exact ⟨fun _ h hh => by cases hh,fun _ => ⟨⟨b,rfl⟩,⟨c,rfl⟩⟩⟩
+    constructor
+    · intro _ h hh
+      cases hh
+    · intro _
+      exact ⟨⟨b,rfl⟩,⟨c,rfl⟩⟩
   | cons h maps ih =>
     intro edges
     have tail := ih (fun k hk => edges k (List.mem_cons_of_mem _ hk))

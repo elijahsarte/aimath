@@ -2176,3 +2176,11 @@ The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .97959 the 180-term
 certificate exceeds .4706263. The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
+
+At either radial endpoint let t be three times the angle. The triangle
+inequality on the geometric sum gives |1-exp(int)| <= n|1-exp(it)|.
+After squaring, a negative coefficient of cos(nt) can therefore gain
+at most n^2 times its absolute value times (1-cos(t)) relative to
+angle zero. If the cos(t) coefficient covers their sum, evaluate at
+zero exactly. Otherwise retain the absolute band bound. This check
+extends the fine certificate to [0,.125941].

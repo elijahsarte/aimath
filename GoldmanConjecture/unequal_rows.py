@@ -361,6 +361,23 @@ def separation_scale(units):
     return best
 
 
+def closest_grid_pair(units):
+    """Return two grid points attaining the minimum positive distance."""
+    from math import gcd, lcm
+    units = sorted(set(units))
+    scale = separation_scale(units)
+    for u in units:
+        for v in units:
+            if lcm(u, v) == scale:
+                g = gcd(u, v)
+                # i*v - j*u = g. Choose the positive representative for i.
+                i = pow(v//g, -1, u//g) or u//g
+                j = (i*v-g)//u
+                assert 0 < i <= u and 0 <= j < v and (i*v-j*u)*scale == u*v
+                return (j, v), (i, u)
+    raise AssertionError("no attaining pair")
+
+
 def separated_floors(endpoint, units):
     """One root extraction and at most one additional exact power comparison."""
     units = list(units)
@@ -813,3 +830,10 @@ if __name__ == "__main__":
         for p in range(1, 9):
             endpoint = grouped_endpoint([(2, p), (3, 5*p)], 3, p)
             assert separated_floors(endpoint, units) == grid_floors(endpoint, units)
+
+    from fractions import Fraction
+    for units in combinations_with_replacement(range(1, 14), 3):
+        points = sorted({Fraction(i, u) for u in units for i in range(u+1)})
+        left, right = closest_grid_pair(units)
+        assert Fraction(*right)-Fraction(*left) == min(
+            y-x for x, y in zip(points, points[1:]))

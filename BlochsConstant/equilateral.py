@@ -138,6 +138,11 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
             bands = defaultdict(int)
             for (power, freq), c in poly.items():
                 bands[freq] += c*r**power
+            # 1-cos(n*t) <= n^2 (1-cos(t)). When the first harmonic
+            # pays for every negative band, angle zero is a maximizer.
+            if all(k % 3 == 0 for k in bands) and bands[3] >= sum(
+                    -x*(k//3)**2 for k, x in bands.items() if k and x < 0):
+                return sum(bands.values())
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*radius**(p-2)
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
@@ -462,4 +467,4 @@ if __name__ == "__main__":
     )
     lower = dual(180, parseval_target=Q(4706263, 10**7), data=fine,
                  parseval_radius=Q(97959, 100000), scales=(10**8, 10**8, 10**13))
-    assert joint_check(Q(0), Q(12594, 100000), Q(3, 4), Q(67, 100), lower, order=30)
+    assert joint_check(Q(0), Q(125941, 10**6), Q(3, 4), Q(67, 100), lower, order=30)

@@ -653,12 +653,14 @@ def grid_witness(endpoint, unit):
             halley = lo*(total+excess)//(total-excess)
             chord = lo + (hi-lo)*excess//(high_power-low_power)
             certified = max(halley, chord)
-            if low_power:
-                # For the real root lo+t, t >= certified-lo. Keep
-                # the quadratic binomial term and use t² >= t*(certified-lo).
-                # This recovers the tangent bound when certified == lo.
-                slope = root_degree*low_power*(2*lo + (root_degree-1)*(certified-lo))
-                nxt = min(nxt, lo + 2*lo*lo*excess//slope)
+            if low_power and nxt > certified:
+                # For integer t = floor(root)-lo the first two positive
+                # binomial terms give (d-1)t² + 2 lo t <= budget.
+                # Complete the square before taking an integer root.
+                budget = 2*lo*lo*excess//(root_degree*low_power)
+                width = root_degree-1
+                limit = (isqrt(lo*lo + width*budget)-lo)//width
+                nxt = min(nxt, lo + limit)
             lo = certified
         if nxt == lo:
             return bracket(lo)

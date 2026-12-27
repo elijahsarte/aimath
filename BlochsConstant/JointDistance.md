@@ -2409,3 +2409,11 @@ With q=(R/s)^2 the omitted energy for indices j+3k is at most
 
 This retains the k=0 denominator and bounds every later denominator
 below by (j+4)² before summing the geometric series.
+
+The checker now keeps eight denominators in each class. Writing
+t=q³, the sharper factor multiplying A² R² q^j is
+
+    sum_{k=0}^7 t^k/(j+1+3k)² + t^8/((j+25)²(1-t)).
+
+For k ≥ 8 the denominator is at least (j+25)². The improvement
+over freezing from k=1 is strict for 0 < t < 1 already at k=2.

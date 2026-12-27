@@ -627,80 +627,75 @@ def grid_witness(endpoint, unit):
             hi = mid
     if hi-lo == 1:
         return bracket(lo)
-    while True:
-        # Halley upper bound. For x = T^(1/d)/hi <= 1, addition
-        # of hyperbolic tangents gives (1-x^d)/(1+x^d) <=
-        # d*(1-x)/(1+x). Solve for x and round down on the grid.
-        high_power = hi**root_degree
-        gap = high_power-target
-        if gap <= 0:
-            return bracket(hi)
-        scale = root_degree*(high_power+target)
-        nxt = hi*(scale-gap)//(scale+gap)
-        # The harmonic mean of d-1 copies of hi and T/hi^(d-1)
-        # bounds the same root from below.
-        harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
-        lo = max(lo, harmonic)
-        if nxt > lo:
-            low_power = lo**root_degree
-            # Apply the same ratio inequality to lo/T^(1/d).
-            # The lower Halley step reuses the low endpoint power.
-            excess = target-low_power
-            total = root_degree*(target+low_power)
-            halley = lo*(total+excess)//(total-excess)
-            # Write (lo+t)^d = lo^d + L*t + t²*C(t). All
-            # coefficients of C are nonnegative. At span = nxt-lo
-            # its value gives a quadratic majorant on the bracket.
-            # Invert it for a lower bound using the two known powers.
-            # The Halley estimate bounds the integer floor, so
-            # floor(root) <= nxt. Use nxt itself for the quadratic
-            # majorant when it remains above the real root. A test
-            # below the root instead certifies the final cell.
-            if nxt < hi:
-                high_power = nxt**root_degree
-                if high_power <= target:
-                    return bracket(nxt)
-            span = nxt-lo
-            linear = root_degree*low_power//lo
-            # Every term left after removing the constant and
-            # linear terms contains span². Divide it out before
-            # forming the discriminant to keep the square root small.
-            curvature = (high_power-low_power-linear*span)//(span*span)
-            disc = linear*linear + 4*curvature*excess
-            lower_step = (isqrt(disc)-linear)//(2*curvature)
-            certified = max(halley, lo + lower_step)
-            # high_power = nxt^d > target, so nxt-1 is already
-            # an upper bound. No additional power test is needed.
-            if nxt == certified + 1:
-                return bracket(certified)
-            if nxt > certified:
-                nxt -= 1
-                # Recenter the lower quadratic at the certified
-                # floor bound. For t >= 0, omitted terms in
-                # (certified+t)^d are nonnegative. This dominates
-                # freezing C at certified-lo in the old coordinates.
-                base_power = certified**root_degree if certified > lo else low_power
-                linear = root_degree*base_power//certified
-                curvature = (root_degree-1)*linear//(2*certified)
-                disc = linear*linear + 4*curvature*(target-base_power)
-                limit = (isqrt(disc)-linear)//(2*curvature)
-                # Evaluate the exact power at the quadratic upper
-                # bound. A tangent to x^d at x lies below the graph,
-                # so its intersection with the target bounds the root
-                # from above. Each failed power test removes at least
-                # one integer. Success certifies the floor immediately.
-                candidate = certified + limit
-                while candidate > certified:
-                    power_at = candidate**root_degree
-                    if power_at <= target:
-                        return bracket(candidate)
-                    slope = root_degree*power_at//candidate
-                    candidate -= (power_at-target+slope-1)//slope
-                return bracket(certified)
-            lo = certified
-        if nxt == lo:
-            return bracket(lo)
-        hi = nxt
+    # Halley upper bound. For x = T^(1/d)/hi <= 1, addition
+    # of hyperbolic tangents gives (1-x^d)/(1+x^d) <=
+    # d*(1-x)/(1+x). Solve for x and round down on the grid.
+    high_power = hi**root_degree
+    gap = high_power-target
+    if gap <= 0:
+        return bracket(hi)
+    scale = root_degree*(high_power+target)
+    nxt = hi*(scale-gap)//(scale+gap)
+    # The harmonic mean of d-1 copies of hi and T/hi^(d-1)
+    # bounds the same root from below.
+    harmonic = root_degree*hi*target//((root_degree-1)*target + high_power)
+    lo = max(lo, harmonic)
+    if nxt == lo:
+        return bracket(lo)
+    low_power = lo**root_degree
+    # Apply the same ratio inequality to lo/T^(1/d).
+    # The lower Halley step reuses the low endpoint power.
+    excess = target-low_power
+    total = root_degree*(target+low_power)
+    halley = lo*(total+excess)//(total-excess)
+    # Write (lo+t)^d = lo^d + L*t + t²*C(t). All
+    # coefficients of C are nonnegative. At span = nxt-lo
+    # its value gives a quadratic majorant on the bracket.
+    # Invert it for a lower bound using the two known powers.
+    # The Halley estimate bounds the integer floor, so
+    # floor(root) <= nxt. Use nxt itself for the quadratic
+    # majorant when it remains above the real root. A test
+    # below the root instead certifies the final cell.
+    if nxt < hi:
+        high_power = nxt**root_degree
+        if high_power <= target:
+            return bracket(nxt)
+    span = nxt-lo
+    linear = root_degree*low_power//lo
+    # Every term left after removing the constant and
+    # linear terms contains span². Divide it out before
+    # forming the discriminant to keep the square root small.
+    curvature = (high_power-low_power-linear*span)//(span*span)
+    disc = linear*linear + 4*curvature*excess
+    lower_step = (isqrt(disc)-linear)//(2*curvature)
+    certified = max(halley, lo + lower_step)
+    # high_power = nxt^d > target, so nxt-1 is already
+    # an upper bound. No additional power test is needed.
+    if nxt == certified + 1:
+        return bracket(certified)
+    # Recenter the lower quadratic at the certified
+    # floor bound. For t >= 0, omitted terms in
+    # (certified+t)^d are nonnegative. This dominates
+    # freezing C at certified-lo in the old coordinates.
+    base_power = certified**root_degree if certified > lo else low_power
+    linear = root_degree*base_power//certified
+    curvature = (root_degree-1)*linear//(2*certified)
+    disc = linear*linear + 4*curvature*(target-base_power)
+    limit = (isqrt(disc)-linear)//(2*curvature)
+    # Evaluate the exact power at the quadratic upper
+    # bound. A tangent to x^d at x lies below the graph,
+    # so its intersection with the target bounds the root
+    # from above. Each failed power test removes at least
+    # one integer. Success certifies the floor immediately.
+    candidate = min(nxt-1, certified + limit)
+    while candidate > certified:
+        power_at = candidate**root_degree
+        if power_at <= target:
+            return bracket(candidate)
+        slope = root_degree*power_at//candidate
+        candidate -= (power_at-target+slope-1)//slope
+    return bracket(certified)
+
 
 
 def grouped_hook(groups, a, r):

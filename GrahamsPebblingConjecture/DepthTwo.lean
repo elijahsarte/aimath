@@ -937,5 +937,28 @@ theorem walkAdd (xs ys : List Nat) (k l : Nat) :
       simp only [List.zipWith, List.cons.injEq]
       exact ⟨by omega,ih ys⟩
 
+/-- The first arrival time is the largest coordinate discrepancy.
+List.Forall₂ also enforces the common length. -/
+theorem walkArrival (xs ys : List Nat) (k : Nat) (len : xs.length = ys.length) :
+    List.zipWith (fun a b => max (a-k) (min (a+k) b)) xs ys = ys ↔
+      List.Forall₂ (fun a b => a ≤ b+k ∧ b ≤ a+k) xs ys := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys with
+    | nil => exact ⟨fun _ => .nil, fun _ => rfl⟩
+    | cons => simp at len
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at len
+    | cons y ys =>
+      simp only [List.length_cons, Nat.succ.injEq] at len
+      simp only [List.zipWith, List.cons.injEq, ih ys len]
+      constructor
+      · rintro ⟨eq,h⟩
+        exact .cons (by omega) h
+      · intro h
+        cases h with
+        | cons a b => exact ⟨by omega,b⟩
+
 end Branch
 end DepthTwo

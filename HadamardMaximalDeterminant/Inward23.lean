@@ -796,4 +796,29 @@ theorem gapPalette {T C : Type} [DecidableEq T] {E : T → T → Prop}
     exact inj _ _ (stay x rx) (stay y ry) (out x).2 (out y).2
       ((gapLabels one sym simple h ne ac rx ry).mp edge)
 
+/-- A component is two-colorable exactly when it contains no triangle. -/
+theorem binaryComponent {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (a : T) :
+    (∃ g : T → Bool, ∀ x y, Reach E a x → Reach E a y → E x y → g x ≠ g y) ↔
+      (∀ x y, E a x → E a y → ¬ E x y) := by
+  constructor
+  · rintro ⟨g,p⟩ x y ax ay xy
+    have rx : Reach E a x := .step .start ax
+    have ry : Reach E a y := .step .start ay
+    have u := p a x .start rx ax
+    have v := p a y .start ry ay
+    have w := p x y rx ry xy
+    cases h : g a <;> cases i : g x <;> cases j : g y <;> simp_all
+  · intro free
+    classical
+    refine ⟨fun x => decide (E a x),?_⟩
+    intro x y rx ry xy same
+    have eq : E a x ↔ E a y := by simpa using same
+    by_cases ax : E a x
+    · exact free x y ax (eq.mp ax) xy
+    have u := gapNeighborhood one sym simple rx ax
+    have v := gapNeighborhood one sym simple ry (mt eq.mpr ax)
+    exact ((quotientAdjacency one sym simple).mp xy).2 (u.symm.trans v)
+
 end Inward23

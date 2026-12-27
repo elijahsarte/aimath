@@ -456,16 +456,16 @@ def grid_witness(endpoint, unit):
     # keeps each iterate at least the floor of the real root.
     bits = (target.bit_length()+degree-1)//degree
     hi = 1 << bits
-    # For high degree Newton can lose only about 1/degree of the
-    # iterate per step. Bisection needs at most bits-1 comparisons.
-    if degree > bits:
-        lo = hi >> 1
-        while hi-lo > 1:
-            mid = (lo+hi)//2
-            if mid**degree <= target:
-                lo = mid
-            else:
-                hi = mid
+    # Bisect until the relative uncertainty is at most 1/degree.
+    # This skips the slow initial Newton phase for high degrees.
+    lo = hi >> 1
+    while hi-lo > 1 and degree*(hi-lo) > lo:
+        mid = (lo+hi)//2
+        if mid**degree <= target:
+            lo = mid
+        else:
+            hi = mid
+    if hi-lo == 1:
         return bracket(lo)
     while True:
         nxt = ((degree-1)*hi + target//hi**(degree-1))//degree

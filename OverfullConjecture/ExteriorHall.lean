@@ -1166,4 +1166,29 @@ theorem joinOrderedBlocks (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Na
     have ge := first q j
     omega
 
+/-- For a new rightmost prescription only the previous rightmost
+value and the unconditional bounds matter. -/
+theorem appendRight (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) {a : Nat × Nat} (ha : a ∈ ps)
+    (last : ∀ p ∈ ps, p.1 ≤ a.1) (sep : a.1 ≤ i) :
+    realizable u v m ((i,t)::ps) ↔
+      leastFloor u i ≤ t ∧ t ≤ clipped v i ∧ a.2 ≤ t ∧ t ≤ a.2+(i-a.1) := by
+  rw [extendFloors u v m i t ps left right sorted inside hi hp]
+  constructor
+  · rintro ⟨l,h,g⟩
+    have e := g a ha
+    omega
+  · rintro ⟨l,h,lo,up⟩
+    refine ⟨l,h,?_⟩
+    intro p j
+    have rel := ((floorManyIff u v m ps left right sorted inside).mp hp).2.2
+    have pa := rel p j a ha
+    have ap := rel a ha p j
+    have le := last p j
+    omega
+
 end ExteriorHall

@@ -170,7 +170,9 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
     for j in range(order+1, order+4):
         # Keep the first denominator exactly, then freeze the rest
         # at the next member of this residue class.
-        tails[j % 3 != 0] += 4*R**2*q**j*(
+        # |M_j| <= 1 and the comparison moment vanishes off 3Z.
+        amplitude = 1 if j % 3 else 1 + abs(factor)
+        tails[j % 3 != 0] += amplitude**2*R**2*q**j*(
             Q(1, (j+1)**2) + q**3/((j+4)**2*(1-q**3)))
     if joint:
         for key, c in energies[1].items():

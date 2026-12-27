@@ -2011,13 +2011,14 @@ greater than .4642+4(.09)^2(.59-.4642)-.019676 > .44856406.
 
 ### Opposite angular errors
 
-Put h=1-u^2 and c=cos(3 arg z). The two squared normalized
-moments at indices 4 and 5 are bounded respectively by
+Put h0=1-rho^2, h=1-r^2 and c=cos(3 arg z). At the actual
+radius rho, the squared normalized moments at 4 and 5 equal
 
-    h^2+r^2+2hr c,     h^2(4+r^2-4r c)
+    (h0+rho)^2-2h0 rho(1-c),   h0^2(2+rho)^2-4h0^2 rho(1+c).
 
-when the first expression increases in both arguments. For
-negative c the first need not increase in r. Instead, for each
-actual rho use h0=1-rho^2 and maximize the weighted sum over c
-first. With weights A=R^2 q^4/25 and B=R^2 q^5/36 this maximum
-is the larger of A(h0 +/- rho)^2 + B h0^2(2 -/+ rho)^2.
+With weights A=R^2 q^4/25 and B=R^2 q^5/36 the subtracted
+terms, after multiplying by rho^2, total at least
+4u^3 min(Ah,2Bh^2). Keep the old separate majorants for the
+positive terms and for propagation to higher moments. On
+[.091,.092] at s=.759 this gives errors below .003175 and
+.016550, sufficient for the same projection threshold.

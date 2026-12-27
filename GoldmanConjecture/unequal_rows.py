@@ -709,10 +709,10 @@ def grid_witness(endpoint, unit):
         # Independent bound y = tanh(atanh(z)/d). Truncate the
         # positive series for atanh after z^5. The remainder is
         # z^7 times the integral of x^6/(1-z²x²) on [0,1].
-        # For y=z² use the cubic denominator D below and its
-        # reversal P(t)=t³ D(1/t). P is orthogonal to 1,t,t²
+        # For y=z² use the quartic denominator D below and its
+        # reversal P(t)=t⁴ D(1/t). P is orthogonal to 1,t,t²,t³
         # for t=x² with measure x^6 dx. Subtracting N(y)/D(y)
-        # leaves y^6/D(y)^2 times the integral of
+        # leaves y^8/D(y)^2 times the integral of
         # x^6 P(x²)^2/(1-yx²), hence a nonnegative remainder.
         # Apply monotonicity of tanh before using
         # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
@@ -723,9 +723,10 @@ def grid_witness(endpoint, unit):
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
-        # Clear total^6 in D and total^4 in N.
-        D = ((765765*t2-1486485*g2)*t2+891891*g2*g2)*t2-160083*g2**3
-        N = (109395*t2-127270*g2)*t2+31863*g2*g2
+        # Clear total^8 in D and total^6 in N.
+        D = (((305540235*t2-756575820*g2)*t2+657026370*g2**2)*t2
+             -231891660*g2**3)*t2+27054027*g2**4
+        N = ((43648605*t2-74133345*g2)*t2+37573315*g2**2)*t2-5400975*g2**3
         assert D > 0
         u = D*u + 15*gap*g2**3*N
         v *= D

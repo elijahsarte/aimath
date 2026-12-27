@@ -451,6 +451,11 @@ theorem partialBudget (protectedXs rest : List (Branch n)) (q : Nat)
     ⟨ready, by unfold r; omega⟩
   exact ⟨ts, us, by unfold r at *; omega, ht, hs, hu⟩
 
+private theorem fitsSum {a b : List Nat} (h : Fits a b) : a.sum ≤ b.sum := by
+  induction h with
+  | nil => exact Nat.le_refl _
+  | cons h _ ih => simp only [List.sum_cons]; omega
+
 theorem partialBudgetIff (xs ys : List (Branch n)) (q : Nat) :
     (∃ ts us : List Nat, ts.sum + us.sum = q ∧
       Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
@@ -460,12 +465,7 @@ theorem partialBudgetIff (xs ys : List (Branch n)) (q : Nat) :
   constructor
   · rintro ⟨ts, us, eq, ht, hs, hu⟩
     obtain ⟨ready, cap⟩ := (reserveBudget xs ts.sum).mp ⟨ts, rfl, ht, hs⟩
-    have bound : ∀ a b : List Nat, Fits a b → a.sum ≤ b.sum := by
-      intro a b h
-      induction h with
-      | nil => exact Nat.le_refl _
-      | cons h _ ih => simp only [List.sum_cons]; omega
-    have free := bound _ _ hu
+    have free := fitsSum hu
     exact ⟨ready, by omega⟩
   · rintro ⟨ready, budget⟩
     exact partialBudget xs ys q ready budget
@@ -480,12 +480,7 @@ theorem splitBudget (xs ys : List (Branch n)) (q r : Nat) :
   constructor
   · rintro ⟨ts, us, hr, eq, ht, hs, hu⟩
     obtain ⟨ready, cap⟩ := (simultaneous xs r).mp ⟨ts, hr, ht, hs⟩
-    have bound : ∀ a b : List Nat, Fits a b → a.sum ≤ b.sum := by
-      intro a b h
-      induction h with
-      | nil => exact Nat.le_refl _
-      | cons h _ ih => simp only [List.sum_cons]; omega
-    have free := bound _ _ hu
+    have free := fitsSum hu
     exact ⟨ready, by omega⟩
   · rintro ⟨ready, lo, hi⟩
     obtain ⟨ts, hr, ht, hs⟩ := (simultaneous xs r).mpr ⟨ready, by omega⟩

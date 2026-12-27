@@ -2105,3 +2105,7 @@ through .1176 with s=.75 and F=.68 on [.11752,.1176].
 
 The same .468735 certificate with s=.75 and F=.68 also passes
 on [.1176,.11763], giving coverage through .11763.
+
+Reoptimizing prices on the .95 Parseval circle gives zero weight
+to row five. The remaining six constraints with 64 terms give
+.468744 and certify [.11763,.11767] with s=.75 and F=.68.

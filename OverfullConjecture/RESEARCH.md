@@ -2484,3 +2484,9 @@ u_j>=u_(j-1) and u_j+v_j>=j. The first step uses u_0=0.
 Thus the envelope forced by these binary increments lies below
 the original cut and still obstructs every suffix. In particular
 restricting the search to these increments preserves minimum cost.
+
+Since u_j >= v_j and u_j+v_j >= j, the left entry already
+supplies at least ceil(j/2). Clip the second floor again at
+floor(j/2). This preserves monotonicity since the previous floor
+is at most floor((j-1)/2). The Lean lemma sortedUnitFloor combines
+the two clips and forces the first second-floor value to be zero.

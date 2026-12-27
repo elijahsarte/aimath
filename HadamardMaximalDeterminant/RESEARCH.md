@@ -3662,3 +3662,22 @@ below it. Again the first recurrence works uniformly. Three
 ordinary steps at 210/241 now exceed U (noHeavy in Lean).
 Odd squares are one modulo eight, so only 21,29,37 remain.
 No disjointness assumption is needed.
+
+### The large pairs form a star with at most three edges
+
+In the four-exception case a triangle of negative fives would
+give a coordinate -5 in one half-sum and hence squared norm at
+least 25+20=45. This rules out triangles even among all four
+exceptions. Thus the pairs of squared norm 37 lie in a star.
+
+For two such pairs ab and ac, the entry bc is ordinary. Move
+ab first, changing -5 to -1. Only coordinate b of the half-sum
+for ac changes. If bc=3, that coordinate goes from -1 to 1 and
+the squared norm stays 37. The first two steps would then both
+have delta 37/30, contradicting noTwoLarge. Consequently bc=-1,
+the coordinate goes from -3 to -1 and the squared norm drops
+to 29. For each fixed large edge the other large leaves thus
+contribute nine each. There can be at most two of them because
+21+8(3)>37. At equality with three large edges every other
+coordinate has magnitude one, so in particular the two rows of
+each large edge cannot share a positive entry outside the star.

@@ -119,4 +119,20 @@ theorem noHeavy {p q r s t : Int} (hp : recordSq ≤ p)
   simp only [Step, recordSq, U, V] at *
   omega
 
+/-- A third vertex joined by two exceptional entries contributes
+25 instead of one unit to the squared half-sum norm. -/
+theorem triangleImpossible {rest : Nat} (odd : 20 ≤ rest)
+    (small : rest + 25 ≤ 37) : False := by omega
+
+/-- Half-sum at a shared endpoint before and after the inward move.
+A pair of norm 37 must drop below 37 on the second step. -/
+theorem leafLink {link rest : Int} (ordinary : link = -1 ∨ link = 3)
+    (before : 4*rest + (link-5)*(link-5) = 4*37)
+    (after : 4*rest + (link-1)*(link-1) < 4*37) :
+    link = -1 ∧ rest = 28 := by
+  rcases ordinary with h | h <;> subst link <;> omega
+
+theorem largeStarSize {leaves rest : Nat} (odd : 21 ≤ leaves + rest)
+    (small : 9*leaves + rest ≤ 37) : leaves ≤ 2 := by omega
+
 end Inward23

@@ -3261,3 +3261,22 @@ integer values. For (1,.9,.8) repeated seven times and p=7 the
 endpoint lies between 2549020883 and 2549020884 in units of
 2^-32. The upper witness is k=1,n=8. If the full input passes,
 the returned interval is the singleton {1}.
+
+### Exact radial endpoint
+
+radial_exact starts at multiplier one and intersects the first
+row constraints. Each bound is a root (N/D)^(1/m), m=n-k,
+with N the scaled Goodman bound and D the undilated hook. Compare
+roots by positive integer cross powers. A zero hook cannot lower
+the candidate. In each remaining column test the growth ratio
+at the current candidate by raising both sides to m. Once the
+ratio succeeds it propagates there and at every smaller factor
+because the left side scales linearly. Otherwise intersect the
+next hook constraint and continue. All discarded larger factors
+already fail a tested inequality. Termination follows from the
+strict first-row gap for p>=2 at the initial candidate, which
+can only improve under later reductions. The p=1 column requires
+no further tests.
+
+For seven copies of (1,.9,.8) at p=7 the exact endpoint is
+(14300000000/551367688311)^(1/7), attained at k=1,n=8.

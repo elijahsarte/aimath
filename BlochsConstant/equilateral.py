@@ -393,13 +393,24 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         if center > min(a, b):
             center = min(center, endpoint(radial_powers(mid)))
 
-        def segment(x, y, curvature):
+        def segment(x, y, bend):
             low, high = sorted((x, y))
-            bend = half_bend*curvature
             slope = bend - (high-low)
             return high if slope <= 0 else high + slope**2/(4*bend)
 
-        return max(segment(a, center, left), segment(center, b, right))
+        def refine(lo, hi, x, y, curvature):
+            # Subdivide only if the old parabola has an interior peak.
+            if half_bend*curvature <= abs(x-y):
+                return max(x, y)
+            middle = (lo+hi)*Q(1, 2)
+            bend = half_bend/4
+            first = max(0, curvature_upper(lo, middle))
+            last = max(0, curvature_upper(middle, hi))
+            z = min(endpoint(radial_powers(middle)), (x+y)/2 + (first+last)*bend/2)
+            return max(segment(x, z, first*bend), segment(z, y, last*bend))
+
+        return max(refine(inner, mid, a, center, left),
+                   refine(mid, radius, center, b, right))
     # Within each residue class successive majorants decrease by at
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]

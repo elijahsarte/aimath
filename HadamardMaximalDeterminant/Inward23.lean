@@ -3049,4 +3049,26 @@ theorem extensionReversible {T U : Type} {E : T → T → Prop} {D : U → U →
     obtain ⟨h,back,_,_,adj⟩ := inv y x xg k edges fits
     exact ⟨h,fun u v => (adj u v).mpr,back⟩
 
+theorem extensionRigidOnSeparatingSample {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (x i) ↔ D v (x i)) → u = v) →
+    ∀ h g : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      (∀ u v, D u v → D (g u) (g v)) → (∀ i, g (x i) = y i) → h = g := by
+  intro missing I x y gap separates h g he hf ge gf
+  obtain ⟨p,fix,adj,eq,_⟩ :=
+    extensionDifference one sym loopless rev a f hom onto missing I x y gap h he hf g ge gf
+  funext u
+  have fixed : p u = u := by
+    apply separates
+    intro i
+    have pair := adj u (x i)
+    rw [fix i] at pair
+    exact pair
+  simpa only [fixed] using eq u
+
 end Inward23

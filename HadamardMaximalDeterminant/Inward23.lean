@@ -2003,4 +2003,32 @@ theorem imageColorCriterion {T U C : Type} {E : T → T → Prop} {D : U → U �
     intro x y adj same
     exact (edge x y).mp adj (congrArg Subtype.val (inj _ _ same))
 
+/-- A coloring on the clique extends precisely when the added
+endpoint avoids the colors away from its unique nonneighbor. -/
+theorem imagePrecolorExtension {T U C : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ color : U → C, (∀ x y, x ≠ b → y ≠ b → D x y → color x ≠ color y) →
+      ((∀ x y, D x y → color x ≠ color y) ↔
+        ∀ x, x ≠ b → x ≠ c → color b ≠ color x) := by
+  intro b c bc gap color partialColor
+  constructor
+  · intro proper x xb xc
+    apply proper
+    apply Classical.byContradiction
+    intro missing
+    have pair := imageMissingPair one sym loopless rev a f hom onto b c b x bc xb.symm gap missing
+    grind
+  · intro avoid x y edge
+    by_cases hx : x = b
+    · subst x
+      exact avoid y (fun h => loopless b (h ▸ edge)) (fun h => gap (h ▸ edge))
+    by_cases hy : y = b
+    · subst y
+      exact Ne.symm (avoid x hx (fun h => gap (rev _ _ (h ▸ edge))))
+    exact partialColor x y hx hy edge
+
 end Inward23

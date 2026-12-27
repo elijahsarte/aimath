@@ -297,11 +297,17 @@ def grouped_refinements(groups, scale, p, precisions):
 
 
 def _endpoint_witness(endpoint, bits):
+    return grid_witness(endpoint, 1 << bits)
+
+
+def grid_witness(endpoint, unit):
+    """Bracket an exact endpoint on the grid of spacing 1/unit."""
+    if not isinstance(unit, int) or unit < 1:
+        raise ValueError("positive integer denominator required")
     a, b, degree, k, n = endpoint
-    unit = 1 << bits
     if k is None:
         return unit, unit, None
-    rhs = a << (bits*degree)
+    rhs = a*unit**degree
 
     def bracket(lo):
         lhs = b*(lo+1)**degree
@@ -683,3 +689,12 @@ if __name__ == "__main__":
             exact, batch = grouped_refinements(groups, 3, p, levels)
             assert exact == endpoint and verify_refinement(groups, 3, p, exact, batch)
             assert batch == [(i, grouped_interval(groups, 3, p, i)) for i in levels]
+
+    for p in range(1, 10):
+        groups = [(1, p), (3, 10*p)]
+        endpoint = grouped_endpoint(groups, 3, p)
+        for unit in (1, 7, 100, 10**50):
+            lo, hi, (k, n, lhs, rhs) = grid_witness(endpoint, unit)
+            hook = grouped_hook(groups, n-p, p-k)
+            assert hook*lo**(n-k) <= rhs < lhs == hook*hi**(n-k)
+            assert rhs == (3*unit)**(n-k)*bound(p, k, n)

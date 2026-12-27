@@ -2166,3 +2166,8 @@ Varying the Parseval radius jointly with the twelve rows gives
 variable_circle. At .97729 the maximum tail ratio is (.92/.97729)^3,
 so 104 terms suffice for the .470613 projection certificate. The
 joint test at s=.75 and F=.67 covers [0,.125876].
+
+Using analytic derivatives in the numerical search and allowing
+samples up to .94 gives the twelve rows outer. At Parseval radius
+.979596, 150 terms certify .470625. The joint check with s=.75
+and F=.67 covers [0,.12592].

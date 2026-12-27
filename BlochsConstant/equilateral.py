@@ -1020,7 +1020,15 @@ if __name__ == "__main__":
     assert longer_check(1259671367213)
     assert not longer_check(1259671367214)
 
-    assert longer_bound >= Q(470632002605354220, 10**18)
+    assert longer_bound >= Q(470632002605378321, 10**18)
     print("Parseval grid numerator at scale 10^18", longer_bound*10**18)
     assert joint_check(Q(0), Q(12596713674, 10**11), Q(75046745, 10**8),
                        Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)
+
+    # Adjacent grid points for these fixed prices and contractions.
+    def fitted_margin(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**14), Q(75046745, 10**8),
+                           Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)
+
+    assert fitted_margin(12596713674459)
+    assert not fitted_margin(12596713674460)

@@ -267,6 +267,12 @@ def verify_endpoint(xs, scale, p, result):
 
 
 def grouped_interval(groups, scale, p, bits):
+    """Return the bracket and limiting row."""
+    lo, hi, witness = grouped_witness(groups, scale, p, bits)
+    return lo, hi, None if witness is None else witness[:2]
+
+
+def grouped_witness(groups, scale, p, bits):
     """Dyadic endpoints and the limiting row, without expanding multiplicities."""
     if bits < 0:
         raise ValueError("negative precision")
@@ -274,17 +280,23 @@ def grouped_interval(groups, scale, p, bits):
     unit = 1 << bits
     if k is None:
         return unit, unit, None
-    target = (a << (bits*degree))//b
+    rhs = a << (bits*degree)
+
+    def bracket(lo):
+        lhs = b*(lo+1)**degree
+        assert b*lo**degree <= rhs < lhs
+        return lo, lo+1, (k, n, lhs, rhs)
+
+    target = rhs//b
     if target == 0:
-        return 0, 1, (k, n)
+        return bracket(0)
     # Integer Newton iteration from a strict upper bound. AM-GM
     # keeps each iterate at least the floor of the real root.
     hi = 1 << ((target.bit_length()+degree-1)//degree)
     while True:
         nxt = ((degree-1)*hi + target//hi**(degree-1))//degree
         if nxt >= hi:
-            assert hi**degree <= target < (hi+1)**degree
-            return hi, hi+1, (k, n)
+            return bracket(hi)
         hi = nxt
 
 
@@ -460,3 +472,12 @@ if __name__ == "__main__":
             a, b, degree, k, n = grouped_endpoint(groups, 4, p)
             assert row == (k, n) and hi == lo+1
             assert b*lo**degree <= a << (bits*degree) < b*hi**degree
+
+    for bits in (0, 8, 80):
+        for p in range(1, 10):
+            lo, hi, witness = grouped_witness([(2, 3*p), (3, 2*p)], 3, p, bits)
+            k, n, lhs, rhs = witness
+            xs = [2*hi]*(3*p)+[3*hi]*(2*p)
+            e, h = symmetric(xs, n-k)
+            assert lhs == sum((-1)**(p-k-j)*e[j]*h[n-k-j] for j in range(p-k+1))
+            assert lhs > rhs == (3 << bits)**(n-k)*bound(p, k, n)

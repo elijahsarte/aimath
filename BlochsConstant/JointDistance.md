@@ -2249,7 +2249,10 @@ After squaring, a negative coefficient of cos(nt) can therefore gain
 at most n^2 times its absolute value times (1-cos(t)) relative to
 angle zero. If the cos(t) coefficient covers their sum, evaluate at
 zero exactly. Otherwise retain the absolute band bound. This check
-extends the fine certificate to [0,.125942719] at s=.75047 and F=.6696 through degree 40.
+extends the fine certificate to [0,.125942719285] at s=.750469 and
+F=.669615 through degree 40. At these fixed parameters the squared
+margin test fails at .125942719286. This locates a limit of this
+particular estimate without ruling out larger radii by other estimates.
 For j=41,42,43 separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

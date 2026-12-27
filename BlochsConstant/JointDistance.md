@@ -2183,4 +2183,4 @@ After squaring, a negative coefficient of cos(nt) can therefore gain
 at most n^2 times its absolute value times (1-cos(t)) relative to
 angle zero. If the cos(t) coefficient covers their sum, evaluate at
 zero exactly. Otherwise retain the absolute band bound. This check
-extends the fine certificate to [0,.125941].
+extends the fine certificate to [0,.125942] at s=.7505 and F=.67.

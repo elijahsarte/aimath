@@ -346,9 +346,17 @@ def grid_floors(endpoint, units):
 
 def separation_scale(units):
     """Reciprocal of the smallest positive gap in the union of the grids."""
+    return separation_pair(units)[0]
+
+
+def separation_pair(units):
+    """Return the maximum pairwise lcm together with attaining denominators."""
     from math import gcd, lcm
     values = sorted(set(units), reverse=True)
+    if not values or any(not isinstance(u, int) or u < 1 for u in values):
+        raise ValueError("expected nonempty positive integer denominators")
     best = values[0]
+    pair = (best, best)
     common = gcd(*values)
     for i, u in enumerate(values):
         if u*u <= best*common:
@@ -357,25 +365,22 @@ def separation_scale(units):
             v = values[j]
             if u*v <= best*common:
                 break
-            best = max(best, lcm(u, v))
-    return best
+            candidate = lcm(u, v)
+            if candidate > best:
+                best, pair = candidate, (u, v)
+    return best, pair
 
 
 def closest_grid_pair(units):
     """Return two grid points attaining the minimum positive distance."""
-    from math import gcd, lcm
-    units = sorted(set(units))
-    scale = separation_scale(units)
-    for u in units:
-        for v in units:
-            if lcm(u, v) == scale:
-                g = gcd(u, v)
-                # i*v - j*u = g. Choose the positive representative for i.
-                i = pow(v//g, -1, u//g) or u//g
-                j = (i*v-g)//u
-                assert 0 < i <= u and 0 <= j < v and (i*v-j*u)*scale == u*v
-                return (j, v), (i, u)
-    raise AssertionError("no attaining pair")
+    from math import gcd
+    scale, (u, v) = separation_pair(units)
+    g = gcd(u, v)
+    # i*v - j*u = g. Choose the positive representative for i.
+    i = pow(v//g, -1, u//g) or u//g
+    j = (i*v-g)//u
+    assert 0 < i <= u and 0 <= j < v and (i*v-j*u)*scale == u*v
+    return (j, v), (i, u)
 
 
 def separated_floors(endpoint, units):

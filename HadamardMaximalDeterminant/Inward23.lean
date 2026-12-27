@@ -1827,4 +1827,30 @@ theorem componentMapDichotomy {T U : Type} {E : T → T → Prop} {D : U → U �
   intro edge
   exact Classical.byContradiction fun gap => extra ⟨z,w,rz,rw,gap,edge⟩
 
+/-- A pair of distinct nonadjacent images forces an induced
+embedding on the entire source component. -/
+theorem survivingGapEmbedding {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (distinct : f x ≠ f y) (missing : ¬ D (f x) (f y)) :
+    ∀ z w, Reach E a z → Reach E a w →
+      (D (f z) (f w) ↔ E z w) ∧ (f z = f w ↔ z = w) := by
+  have xy : x ≠ y := fun h => distinct (congrArg f h)
+  rcases componentMapDichotomy one sym loopless rev a f hom with reflect | clique
+  · intro z w rz rw
+    refine ⟨reflect z w rz rw,?_,congrArg f⟩
+    intro eq
+    apply Classical.byContradiction
+    intro ne
+    have gap : ¬ E z w := by
+      intro e
+      have edge := hom z w e
+      rw [eq] at edge
+      exact loopless _ edge
+    have := componentMissingPair one sym rx ry rz rw xy ne (fun h => missing (hom x y h)) gap
+    grind
+  · exact False.elim (missing (clique x y rx ry xy).1)
+
 end Inward23

@@ -2194,4 +2194,35 @@ theorem batchDeletion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   simp only [List.mem_filter]
   grind
 
+/-- A feasible stream rejects a new batch precisely when it conflicts
+with the fixed seed or with one earlier batch. -/
+theorem batchInsertion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs)) (a : List (Nat × Nat)) :
+    ¬ realizable u v m ((a :: bs).flatten ++ qs) ↔
+      ¬ realizable u v m (a ++ qs) ∨ ∃ b ∈ bs, ¬ realizable u v m (a ++ b) := by
+  have prev := (streamCriterion u v m qs seed bs).mp old
+  have swap : ∀ b, realizable u v m (a ++ b) → realizable u v m (b ++ a) := by
+    rintro b ⟨w,pins,rest⟩
+    exact ⟨w,fun x hx => pins x (List.mem_append.mpr (List.mem_append.mp hx).symm),rest⟩
+  rw [streamCriterion u v m qs seed]
+  constructor
+  · intro bad
+    by_cases ha : realizable u v m (a ++ qs)
+    · right
+      apply Classical.byContradiction
+      intro none
+      have all : ∀ b ∈ bs, realizable u v m (a ++ b) :=
+        fun b hb => Classical.byContradiction fun h => none ⟨b,hb,h⟩
+      have self : realizable u v m (a ++ a) := by
+        obtain ⟨w,pins,rest⟩ := ha
+        exact ⟨w,fun x hx => pins x (List.mem_append.mpr (.inl (by simpa using hx))),rest⟩
+      apply bad
+      simp only [List.mem_cons]
+      grind
+    · exact .inl ha
+  · rintro (bad | ⟨b,hb,bad⟩) h
+    · exact bad (h.2 a (by simp))
+    · exact bad (h.1 a (by simp) b (by simp [hb]))
+
 end ExteriorHall

@@ -737,10 +737,21 @@ def grid_witness(endpoint, unit):
         # Store v^n times each polynomial to avoid rational arithmetic.
         prev_num, prev_den, num, den = 0, 1, u, v
         u2 = u*u
-        for depth in range(2, 11):
+        for depth in range(2, 21):
             factor = (2*depth-1)*v
             prev_num, num = num, factor*num + u2*prev_num
             prev_den, den = den, factor*den + u2*prev_den
+            # At even depth the preceding odd convergent bounds tanh(t)
+            # from above by the same coefficient identity. Every later
+            # convergent is a positive weighted average of the last two.
+            # The update x*(1-y)/(1+y) decreases in y. Once both floors
+            # agree, further refinement at this fixed t cannot affect the
+            # integer update, even after taking max with the other bound.
+            if depth % 2 == 0:
+                upper = candidate*(den-num)//(den+num)
+                lower = candidate*(prev_den-prev_num)//(prev_den+prev_num)
+                if upper == lower:
+                    break
         if num*denominator > numerator*den:
             numerator, denominator = num, den
         candidate = candidate*(denominator-numerator)//(denominator+numerator)

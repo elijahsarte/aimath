@@ -1626,8 +1626,12 @@ theorem adjacentPinStep (u v : Nat → Nat) (m i j a b : Nat)
     realizable u v m ((i,a)::(j,b)::qs) ↔
       realizable u v m [(i,a),(j,b)] ∧ realizable u v m ((j,b)::qs) := by
   have h := spliceCut u v m j b [(i,a)] qs (by simpa using ij) right
-  simp only [List.singleton_append, realizable, List.forall_mem_cons,
-    List.forall_mem_nil, and_true] at h ⊢
-  simpa only [and_left_comm, and_comm, and_assoc] using h
+  have swap : ∀ ts, realizable u v m ((i,a)::(j,b)::ts) ↔
+      realizable u v m ((j,b)::(i,a)::ts) := by
+    intro ts
+    simp only [realizable, List.forall_mem_cons]
+    constructor <;> rintro ⟨z,⟨x,y,r⟩,rest⟩ <;> exact ⟨z,⟨y,x,r⟩,rest⟩
+  rw [swap qs, swap []]
+  exact h
 
 end ExteriorHall

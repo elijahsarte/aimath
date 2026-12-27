@@ -684,6 +684,15 @@ def grid_witness(endpoint, unit):
                 curvature = (root_degree-1)*linear//(2*certified)
                 disc = linear*linear + 4*curvature*(target-base_power)
                 limit = (isqrt(disc)-linear)//(2*curvature)
+                # The cubic truncation is convex on t >= 0 and
+                # lies below the full power. Its tangent at the
+                # quadratic limit therefore gives another upper
+                # bound even if limit rounds below the real root.
+                if root_degree >= 3 and limit > 0:
+                    cubic = (root_degree-2)*curvature//(3*certified)
+                    slope = linear + limit*(2*curvature + 3*cubic*limit)
+                    residual = target-base_power-limit*(linear + limit*(curvature + cubic*limit))
+                    limit += min(0, residual//slope)
                 nxt = min(nxt, certified + limit)
             lo = certified
         if nxt == lo:

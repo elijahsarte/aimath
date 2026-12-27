@@ -2191,7 +2191,18 @@ the norm from above and is at most one. For k >= 2 the row
 is bounded by M D^(k-2), with D=q A and M=w B D^(N+2).
 The integral row has M=R q^(N+2)/(3N+7) and D=q.
 
-The absolute tail bound is |P| + |Q| + sum M/(1-D). For the squared
+For the absolute tail retain |P| + |Q| and the integral contribution
+M/(1-D). For each nonzero multiplier row write the weighted complex
+terms starting at offset two as z w^j with envelope H_j=M D^j.
+The inequality 2|x| <= H_j + x²/H_j for x=Re(z w^j) saves
+(H_j-|x|)²/(2H_j) over the envelope. Using twice the real part
+squared equals the squared modulus plus the real part of the square,
+the row bound sums to
+
+    M/(2(1-D)) + (|z|²/(1-|w|²/D) + Re(z²/(1-w²/D)))/(4M).
+
+Both series converge since |w| <= D < 1 and D is positive.
+For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group
 contributes at most C_g U_g^(k-2) because each D_i <= U_g. Summing

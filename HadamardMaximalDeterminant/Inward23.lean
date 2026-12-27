@@ -1291,7 +1291,7 @@ theorem swapMaximalEndpoint {T : Type} {E : T → T → Prop}
     (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
     (distinct : xs.Nodup)
     (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
-    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
+    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E) :
     (d::xs).Pairwise E ∧
       ∀ y, Reach E d y → y ∉ d::xs → ¬ (y::d::xs).Pairwise E := by
   have rev := reachReverse sym rd

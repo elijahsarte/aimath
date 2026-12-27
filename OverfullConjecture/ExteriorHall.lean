@@ -2847,4 +2847,28 @@ theorem twoRunnerMergeScores (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
   unfold score at *
   omega
 
+theorem runnerClosureAboveHalfGap (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      score b a < score d c →
+      (∀ e f, feasible e f → score e f < score d c → score e f ≤ score b a) →
+      ∀ e f, feasible e f → score e f = score b a →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      2 * score b a < score d c → low = score b a ∧ high = score b a := by
+  intro feasible w wt score b a d c first second optimal strict runner e f other same low high large
+  have cases := twoRunnerMergeScores u v m qs seed bs arrivals old incoming w wt
+    b a d c first second optimal strict runner e f other same
+  change (low = score b a ∧ high = score b a) ∨
+    (low = score d c ∧ high + score d c = 2 * score b a) ∨
+    (high = score d c ∧ low + score d c = 2 * score b a) at cases
+  omega
+
 end ExteriorHall

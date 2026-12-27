@@ -2541,5 +2541,36 @@ theorem chainReversalBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List
   have h := chain.accounting
   exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
 
+theorem combinedTravelBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l u v up down loss,
+        p.1 ≤ k ∧ l ≤ p.2 ∧
+        TravelChain time (fun j => (z j)[i]?) k u l v up down loss ∧
+        cost p ≤ loss + 2 * min up down) →
+      (intervals.map cost).sum ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost slow
+  have ends : ∀ {value : Nat → Option Nat} {k l u v up down loss : Nat},
+      TravelChain time value k u l v up down loss →
+        k ≤ l ∧ value k = some u ∧ value l = some v := by
+    intro value k l u v up down loss h
+    induction h with
+    | single order a b _ => exact ⟨order,a,b⟩
+    | join _ _ first second =>
+      exact ⟨Nat.le_trans first.1 second.1,first.2.1,second.2.2⟩
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+    bounds sorted nonempty
+  intro p hp i hi
+  obtain ⟨k,l,u,v,up,down,loss,pk,lp,chain,paid⟩ := slow p hp i hi
+  obtain ⟨kl,hu,hv⟩ := ends chain
+  have h := chain.accounting
+  exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
+
 end Branch
 end DepthTwo

@@ -2457,4 +2457,39 @@ theorem wordCliqueCriterion {T U : Type} {E : T → T → Prop} {D : U → U →
     · exact ⟨⟨x,u⟩,⟨y,v⟩⟩
     · exact ⟨⟨y,v⟩,⟨x,u⟩⟩
 
+theorem wordReflectsAdjacency {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (((∀ x y, g x = g y → x = y) ∧ (∀ x y, D (g x) (g y) ↔ D x y)) ↔
+          ∀ h ∈ maps, covers h) := by
+  intro b c bc gap covers maps edges g
+  constructor
+  · rintro ⟨inj,adj⟩ h hh
+    apply Classical.byContradiction
+    intro miss
+    have clique := (wordCliqueCriterion one sym loopless rev a f hom onto b c bc gap
+      maps edges).mpr ⟨h,hh,miss⟩
+    exact gap ((adj b c).mp (clique b c (fun e => bc (inj b c e))))
+  · intro all
+    have both : covers g := (wordEndpointCriterion one sym loopless rev a f hom onto
+      b c bc gap maps edges).mpr all
+    have preserves : ∀ ms : List (U → U), (∀ h ∈ ms, ∀ x y, D x y → D (h x) (h y)) →
+        ∀ x y, D x y →
+          let k := ms.foldr (fun h k x => h (k x)) (fun x => x)
+          D (k x) (k y) := by
+      intro ms
+      induction ms with
+      | nil => exact fun _ _ _ e => e
+      | cons h ms ih =>
+        intro es x y e
+        exact es h (by simp) _ _ (ih (fun k hk => es k (List.mem_cons_of_mem _ hk)) x y e)
+    exact endpointCoverageRigidity one sym loopless rev a f hom onto b c bc gap g
+      (preserves maps edges) both.1 both.2
+
 end Inward23

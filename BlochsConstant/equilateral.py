@@ -320,5 +320,5 @@ if __name__ == "__main__":
     six = tuple((*row[:-1], w) for row, w in zip(REFINED, weights, strict=True) if w)
     lower = dual(64, parseval_target=Q(468744, 10**6), data=six,
                  parseval_radius=Q(95, 100), scales=(10**7, 10**7, 10**12))
-    assert joint_check(Q(971, 10000), Q(115, 1000), Q(3, 4), Q(71, 100), lower)
+    assert joint_check(Q(0), Q(115, 1000), Q(3, 4), Q(71, 100), lower)
     assert joint_check(Q(115, 1000), Q(11767, 100000), Q(3, 4), Q(68, 100), lower)

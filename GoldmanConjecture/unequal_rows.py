@@ -72,7 +72,7 @@ def radial_exact(xs, scale, p):
     """Return (numerator, denominator, degree, k, n) for the limiting root."""
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
-    return _radial(scale, p, sum(xs), max(xs, default=0), lambda n: symmetric(xs, n))
+    return _radial(scale, p, sum(x > 0 for x in xs), sum(xs), max(xs, default=0), lambda n: symmetric(xs, n))
 
 
 def grouped_endpoint(groups, scale, p):
@@ -125,11 +125,11 @@ def grouped_endpoint(groups, scale, p):
             h.append(b//j)
         return e, h
 
-    return _radial(scale, p, sum(x*d for x, d in groups),
+    return _radial(scale, p, sum(d for _, d in groups), sum(x*d for x, d in groups),
                    max((x for x, d in groups), default=0), coefficients)
 
 
-def _radial(scale, p, total, peak, coefficients):
+def _radial(scale, p, support, total, peak, coefficients):
     best = (1, 1, 1, None, None)
 
     def restrict(k, n, hook):
@@ -140,11 +140,14 @@ def _radial(scale, p, total, peak, coefficients):
         if rhs**power*den**degree < hook**power*num**degree:
             best = rhs, hook, degree, k, n
 
-    e, _ = coefficients(p)
-    for r in range(p):
+    # A hook of leg length r needs r+1 distinct positive indices.
+    width = min(p, support)
+    if not width:
+        return best
+    e, h = coefficients(width)
+    for r in range(width):
         restrict(p-r, p+1, e[r+1])
-    h = [1]
-    for r in range(1, p):
+    for r in range(1, width):
         k, a = p-r, 1
         while True:
             n = p+a

@@ -2569,3 +2569,25 @@ Order 90 passes 125967136744606 and fails 125967136744607.
 Thus increasing the order alone at this tail length certifies
 nine additional grid steps between the displayed passing endpoints.
 These are local comparisons without a monotonicity assumption.
+
+### Margin after refitting both parameters
+
+Fix r=125967136744606/10^15, order 90 and tail_terms=12, with
+the same lower bound L and u=0. Write E for the joint angular
+energy and F for the factor. For the squared margin
+
+    M = (R - F(R-L) - 22428203/50000000)^2 - ((1-s^2)^(-2)-1) E
+
+exact rational evaluation gives the following floors.
+
+| s | F | floor(10^24 M) |
+| --- | --- | --- |
+| 75046745/10^8 | 66958409/10^8 | 12756999 |
+| 750467453899/10^12 | 669584086243/10^12 | 14391723 |
+
+For the second row fit a parabola through the central and two
+neighboring margins at distance 10^(-6), first in F and then in s,
+rounding each vertex to the nearest 10^(-12). The fit uses order
+60 with eight tail terms only to select parameters. The order 90
+margin increases by more than 12 percent, though the next endpoint
+125967136744607/10^15 still fails with these parameters.

@@ -2359,6 +2359,13 @@ append the sample and refit all prices. At the same Parseval radius
 from index 222. The degree 60 joint test at the preceding parameters
 then covers [0,.125966789560]. At .125966789561 the same margin test fails.
 
+Holding all 44 samples and prices fixed, minimize the truncated
+Parseval error over the radius in [.98,.995]. The numerical minimizer
+suggests .98691368. Retaining indices 1 through 281 and bounding
+the tail from 282 certifies .470631947 at that rational radius.
+With s=.75046858 and F=.66961488 the degree 60 joint estimate then
+covers [0,.12596689].
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

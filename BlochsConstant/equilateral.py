@@ -57,13 +57,18 @@ if __name__ == "__main__":
     assert motion() < Q(551, 1000)**2
     assert Q(4633, 10000)-Q(551, 1000)*Q(26, 1000) > Q(22428203, 50000000)
 
-def local_motion(radius, s):
+def majorants(radius):
     # Majorize the two perturbation terms separately by residue class.
     b = [0, 0, 1]
     def moment(j):
         return 1 if j % 3 == 0 else min(1, radius*b[j])
     for j in range(3, 40):
         b.append(b[j-3]+moment(j-1)+moment(j-2))
+    return b
+
+
+def local_motion(radius, s):
+    b = majorants(radius)
     q = (R/s)**2
     series = sum(q**j*Q(x*x, (j+1)**2) for j, x in enumerate(b))
     series += Q(4, 9)*q**40/(1-q)
@@ -74,3 +79,25 @@ if __name__ == "__main__":
     r = Q(44, 1000)
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
+
+def split_motion(radius, s=Q(3, 4)):
+    q = (R/s)**2
+    energy = (1-s*s)**-2-1
+    b = majorants(radius)
+    tail = R**2*q**40/(1-q)
+    a = sum(R**2*q**j/(j+1)**2 for j in range(3, 40, 3))+tail/41**2
+    def error(multiples):
+        return sum(R**2*q**j*b[j]**2/(j+1)**2 for j in range(2, 40)
+                   if (j % 3 == 0) == multiples)+4*tail/9
+    x = R-Q(4633, 10000)
+    left = energy-x*x/a
+    off = radius**2*error(False)
+    assert left > 0 and off*x*x < a*a*left
+    return energy*radius**2*error(True), left*off
+
+
+if __name__ == "__main__":
+    same, other = split_motion(Q(7, 100))
+    assert same < Q(141, 100000)**2
+    assert other < Q(1254, 100000)**2
+    assert Q(4633, 10000)-Q(1395, 100000) > Q(22428203, 50000000)

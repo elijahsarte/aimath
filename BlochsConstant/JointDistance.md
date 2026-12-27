@@ -1897,3 +1897,27 @@ Also c_j<=b_j, so the old geometric tail still works. Applying
 Parseval at s=.81 with E=(1-s^2)^(-2)-1 gives a motion constant
 below .33 by local_motion in equilateral.py. The projection thus
 exceeds .4633-.044*.33=.44878 throughout this larger region.
+
+## Separating the derivative energy extends the radius to 0.070
+
+Use s=.75 and r=.07 in the preceding recursion. Let x be R minus
+the equilateral projection, so x<=X=.1267. Write q=(R/s)^2 and
+E=(1-s^2)^(-2)-1. Define A, B and C as upper bounds for the sums
+
+    R^2 sum q^j w_j/(j+1)^2
+
+over positive multiples of three with w_j=1, positive nonmultiples
+with w_j=c_j^2, and positive multiples with w_j=c_j^2 respectively.
+The code uses geometric tails from 40 with coefficient 1/41^2
+for A and 4/9 for B,C.
+
+Cauchy-Schwarz forces at least x^2/A of the Parseval energy onto
+multiples of three. Thus the general projection is at least
+
+    R - x - r sqrt(B(E-x^2/A)) - r sqrt(CE).
+
+The loss x+r sqrt(B(E-x^2/A)) increases up to X on its feasible
+interval because r^2 B X^2 < A^2(E-X^2/A), by differentiation
+and continuity at the left endpoint. The two error terms at X
+are below .01254 and .00141 by split_motion. This gives a lower
+bound .44935 throughout |e_1|<=.07.

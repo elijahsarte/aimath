@@ -3219,4 +3219,37 @@ theorem extensionVertexCover {T U : Type} {E : T → T → Prop} {D : U → U �
       · exact False.elim (hu i h)
       · exact False.elim (hv i h)
 
+theorem extensionCoverInclusion {U : Type} {D : U → U → Prop}
+    (rev : ∀ u v, D u v → D v u) (I : Type) (x y : I → U) :
+    (∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i)) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+      (∀ i j, x i = x j → y i = y j) ∧
+      (∀ i j, D (x i) (x j) → D (y i) (y j)) ∧
+      (∀ u, (∀ i, u ≠ x i) → ∃ v, ∀ i, D u (x i) → D v (y i))) := by
+  intro cover
+  constructor
+  · rintro ⟨h,edges,fits⟩
+    refine ⟨fun i j eq => ?_,fun i j e => ?_,fun u _ => ⟨h u,fun i e => ?_⟩⟩
+    · rw [← fits,← fits,eq]
+    · simpa only [fits] using edges _ _ e
+    · simpa only [fits] using edges _ _ e
+  · rintro ⟨consistent,pairs,outside⟩
+    have choices (u : U) : ∃ v, (∀ i, u = x i → v = y i) ∧
+        (∀ i, D u (x i) → D v (y i)) := by
+      by_cases hit : ∃ i, u = x i
+      · obtain ⟨i,rfl⟩ := hit
+        exact ⟨y i,consistent i,pairs i⟩
+      have miss : ∀ i, u ≠ x i := fun i e => hit ⟨i,e⟩
+      obtain ⟨v,hv⟩ := outside u miss
+      exact ⟨v,fun i e => False.elim (miss i e),hv⟩
+    let h := fun u => Classical.choose (choices u)
+    have fits (i : I) : h (x i) = y i := (Classical.choose_spec (choices (x i))).1 i rfl
+    refine ⟨h,?_,fits⟩
+    intro u v e
+    rcases cover u v e with ⟨i,rfl⟩ | ⟨i,rfl⟩
+    · rw [fits]
+      exact rev _ _ ((Classical.choose_spec (choices v)).2 i (rev _ _ e))
+    · rw [fits]
+      exact (Classical.choose_spec (choices u)).2 i e
+
 end Inward23

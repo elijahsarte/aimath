@@ -68,6 +68,27 @@ def admissible(xs, scale, p):
     return first_violation(xs, scale, p) is None
 
 
+def radial_interval(xs, scale, p, bits):
+    """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
+    if bits < 0:
+        raise ValueError("negative precision")
+    unit = 1 << bits
+    lo, hi = 0, unit
+    witness = first_violation(xs, scale, p)
+    if witness is None:
+        return unit, unit, None
+    while hi-lo > 1:
+        mid = (hi+lo)//2
+        fail = first_violation([mid*x for x in xs], scale*unit, p)
+        if fail is None:
+            lo = mid
+        else:
+            hi = mid
+    witness = first_violation([hi*x for x in xs], scale*unit, p)
+    assert witness is not None
+    return lo, hi, witness
+
+
 def check(xs, scale, p):
     gap = 2*p*scale-sum(xs)
     drift = scale-max(xs, default=0)
@@ -125,4 +146,18 @@ if __name__ == "__main__":
             for xs in ([x]*(2*p), [x-5, x+5]*p):
                 check(xs, 100, p)
                 count += 1
-    print(count, "unequal radius checks passed")
+    for p in range(1, 9):
+        for xs in ([10]*(2*p), [10, 9, 8]*p, [1, 3, 5]*p):
+            lo, hi, witness = radial_interval(xs, 10, p, 20)
+            assert admissible([lo*x for x in xs], 10 << 20, p)
+            if witness is None:
+                assert lo == hi == 1 << 20
+            else:
+                k, n, lhs, rhs = witness
+                assert hi == lo+1 and lhs > rhs
+                e, h = symmetric(xs, n)
+                r = p-k
+                row = sum((-1)**(r-j)*e[j]*h[n-k-j] for j in range(r+1))
+                assert lhs == hi**(n-k)*row
+                assert rhs == (10 << 20)**(n-k)*bound(p, k, n)
+    print(count, "unequal radius checks and 24 radial intervals passed")

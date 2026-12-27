@@ -2615,3 +2615,21 @@ With this new L and the preceding u, s, F, order and tail length,
 joint_check passes at 125967136744624/10^15 and fails at
 125967136744625/10^15. The passing endpoint extends the previous
 one by 173/10^16. The failure concerns this fixed certificate only.
+
+### Finer grid at omitted index 390
+
+For L=470632002605382372/10^18 the following exact checks refine
+the passing endpoint by 23/10^17. The two tests are independent of
+any monotonicity assumption about the computed energy bound.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def passes(n):
+    return joint_check(Q(0), Q(n, 10**17), Q(750467453899, 10**12),
+                       Q(669584086243, 10**12), Q(470632002605382372, 10**18),
+                       order=90, tail_terms=12)
+
+assert passes(12596713674462423)
+assert not passes(12596713674462424)
+```

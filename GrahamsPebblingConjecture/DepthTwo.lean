@@ -3465,5 +3465,39 @@ theorem firstMissingLayer_witness {coarse fine : List Nat} {n : Nat}
   have ne := mt (exactAt fine).mp absent
   exact ⟨(exactAt coarse).mpr present,by omega⟩
 
+/-- Every smaller coarse threshold survives in the fine list. -/
+theorem firstMissingLayer_minimal {coarse fine : List Nat} {n : Nat}
+    (h : firstMissingLayer coarse fine = some n) :
+    ∀ m ∈ layerPrefixes 0 coarse, m < n → m ∈ layerPrefixes 0 fine := by
+  let bad := fun k => !(layerPrefixes 0 fine).contains k
+  have aux (steps : List Nat) (base : Nat)
+      (found : (layerPrefixes base steps).find? bad = some n) :
+      ∀ m ∈ layerPrefixes base steps, m < n → m ∈ layerPrefixes 0 fine := by
+    induction steps generalizing base with
+    | nil =>
+      rw [layerPrefixes,List.find?_cons] at found
+      intro m hm lt
+      simp [layerPrefixes] at hm
+      split at found
+      · have eq := Option.some.inj found
+        omega
+      · cases found
+    | cons x xs ih =>
+      rw [layerPrefixes,List.find?_cons] at found
+      intro m hm lt
+      rw [layerPrefixes,List.mem_cons] at hm
+      split at found
+      · have eq : base = n := Option.some.inj found
+        rcases hm with rfl | mem
+        · omega
+        obtain ⟨a,b,_,e⟩ := (mem_layerPrefixes _ _ _).mp mem
+        omega
+      · rename_i good
+        rcases hm with eq | mem
+        · subst m
+          simpa [bad] using good
+        exact ih _ found m mem lt
+  exact aux coarse 0 h
+
 end Branch
 end DepthTwo

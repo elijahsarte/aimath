@@ -1029,4 +1029,25 @@ theorem windowProfiles (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hy
     rcases hy with rfl | rfl <;> dsimp only at hx hz ⊢ <;> omega
 
+/-- Every pair of feasible values at every position agrees exactly when
+all conditional windows have width zero. -/
+theorem uniqueProfile (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (base : realizable u v m ps) :
+    let w := fun i => floorWindow i (leastFloor u i) (clipped v i) ps
+    (∀ i, i ≤ m → ∀ a b, realizable u v m ((i,a)::ps) →
+      realizable u v m ((i,b)::ps) → a = b) ↔
+      ∀ i, i ≤ m → (w i).1 = (w i).2 := by
+  intro w
+  constructor
+  · intro h i hi
+    obtain ⟨_,l,r⟩ := windowEndpoints u v m i ps left right sorted inside hi base
+    exact h i hi _ _ l r
+  · intro h i hi a b ha hb
+    have eq : w i = ((w i).1,(w i).1) := Prod.ext rfl (h i hi).symm
+    have fixed := (forcedFloor u v m i (w i).1 ps left right sorted inside hi base).mpr eq
+    exact (fixed a ha).trans (fixed b hb).symm
+
 end ExteriorHall

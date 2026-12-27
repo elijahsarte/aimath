@@ -636,7 +636,13 @@ def grid_witness(endpoint, unit):
         if nxt >= hi:
             return bracket(hi)
         harmonic = root_degree*hi*target//((root_degree-1)*target + hi*divisor)
+        # Convexity puts the root above the inverse chord between
+        # lo and hi. The chord can certify a grid cell even when the
+        # harmonic estimate still falls short of its left endpoint.
         lo = max(lo, harmonic)
+        if nxt > lo:
+            low_power = lo**root_degree
+            lo += (hi-lo)*(target-low_power)//(hi*divisor-low_power)
         if nxt == lo:
             return bracket(lo)
         hi = nxt

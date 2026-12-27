@@ -276,4 +276,13 @@ theorem oddSeparatedCost (rs : List Nat) (d : Nat)
   rw [show 2*5+rs.length-1 = rs.length+9 by omega] at h
   omega
 
+/-- Overlap and the coarse failure bound leave only small lengths. -/
+theorem overlapFinite {k t L : Nat} (shape : t ≤ 2*k+2*L+3)
+    (overlap : k+3 < 3*L) (coarse : L*(L+2) ≤ 2*t-k+1) :
+    L ≤ 10 := by
+  apply Nat.le_of_not_gt
+  intro large
+  have h := Nat.mul_le_mul_left L (by omega : 13 ≤ L+2)
+  omega
+
 end ExteriorHall

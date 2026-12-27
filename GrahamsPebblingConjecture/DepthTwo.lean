@@ -1943,5 +1943,44 @@ theorem coordinateObstruction (xs ys : List Nat) (n slack : Nat) (z : Nat → Li
   have ey := Option.some.inj (hl'.symm.trans hy)
   omega
 
+theorem stalledIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k v,
+        p.1 ≤ k ∧ k < p.2 ∧ time k < time (k+1) ∧
+        (z k)[i]? = some v ∧ (z (k+1))[i]? = some v) →
+      0 < xs.length → intervals.length ≤ slack := by
+  intro intervals lo hl bounds sorted stalled nonempty
+  rw [← Nat.mul_one intervals.length]
+  apply countLossyIntervals xs ys n slack z time len step start finish intervals lo hl bounds sorted 1
+  intro p hp
+  obtain ⟨_,order,pn⟩ := bounds p hp
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have lower := (chain p.1 p.2 order pn).1
+  by_cases pos : 0 < walkDistance (z p.1) (z p.2)
+  · obtain ⟨i,x,y,hx,_,tight⟩ := orientedTightCoordinate _ _ pos
+    have idx := (List.getElem?_eq_some_iff.mp hx).choose
+    rw [len] at idx
+    obtain ⟨k,v,pk,kp,inc,hv,hw⟩ := stalled p hp i idx
+    have a := (chain p.1 k pk (by omega)).1
+    have b := (chain (k+1) p.2 kp pn).1
+    have c := (chain p.1 (k+1) (by omega) (by omega)).1
+    have d := (chain k p.2 (by omega) pn).1
+    apply Nat.le_of_not_gt
+    intro bad
+    have h := tight (z k) (time k-time p.1) (time p.2-time k) v (by omega) (by omega) (by omega) hv
+    have g := tight (z (k+1)) (time (k+1)-time p.1) (time p.2-time (k+1)) v
+      (by omega) (by omega) (by omega) hw
+    omega
+  · obtain ⟨k,_,pk,kp,inc,_,_⟩ := stalled p hp 0 nonempty
+    have a := (chain p.1 k pk (by omega)).1
+    have b := (chain (k+1) p.2 kp pn).1
+    omega
+
 end Branch
 end DepthTwo

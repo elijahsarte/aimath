@@ -1259,12 +1259,14 @@ theorem spliceCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
       rcases List.mem_append.mp hp with l | r
       · simpa [left p l] using hx.2 p l
       · have ge := right p r
+        dsimp only
         split
         · have eq : p.1 = i := by omega
           rw [eq,e,← eq]
           exact hy.2 p r
         · exact hy.2 p r
     · intro j hj
+      dsimp only
       split
       · exact bx j hj
       · exact byy j hj
@@ -1274,6 +1276,8 @@ theorem spliceCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
       by_cases eq : j = i
       · subst j
         simp [e,b]
-      · split_ifs <;> first | exact a | exact b | omega
+      · by_cases lt : j < i
+        · simpa [show j ≤ i by omega,show j+1 ≤ i by omega] using a
+        · simpa [show ¬j ≤ i by omega,show ¬j+1 ≤ i by omega] using b
 
 end ExteriorHall

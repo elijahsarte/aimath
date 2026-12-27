@@ -3305,3 +3305,25 @@ O(d(r+1)) integer operations instead of rebuilding d suffixes.
 The harness compares every weight with the original suffix
 calculation and checks equal-radius limiting hooks at d=4096
 against binom(a+r-1,r) binom(d+a-1,a+r).
+
+### Dimension-free storage for equal inputs
+
+For d unit radii the hook at (a,r) equals
+C(a+r-1,r) C(d+a-1,a+r). Indeed the suffix sum is
+sum_j C(j,r) C(j+a-1,a-1) over j=0,...,d-1. Factoring
+C(a+r-1,r) leaves the hockey-stick sum. Dividing successive
+hooks and comparing with the Goodman ratio cancels the factor
+(a+r)/(a(a+r+1)). At candidate radius x the remaining test is
+
+    x(d+a) <= 2p+a-r/(2p+a+1-r).
+
+Its slack increases with a for x<=1. A successful test therefore
+ends the column and remains valid when x decreases. If x<1
+the increasing linear term ensures termination. For x=1 and
+d<2p the inequality already holds. At d=2p the r=0 test holds
+and r=1, if present, reduces x below one by its first hook.
+For d>2p the first r=0 constraint already reduces x. Columns
+r>=d vanish. equal_endpoint uses only integer powers and
+binomials, with no array of size d. The script compares exact
+roots with the general solver for p through 12 and d through
+3p and checks a trillion inputs at p=1.

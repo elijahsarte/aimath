@@ -239,4 +239,32 @@ theorem pathTwins {T : Type} {E : T → T → Prop}
     ed ea (sym _ _ (hd.2.mp bd)) ac (Ne.symm ec)
   exact he.1.trans h.symm
 
+/-- Outside the middle vertex, the induced path component is complete
+except for its two endpoints. This also rules out edges leaving it. -/
+theorem pathComponent {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c d e : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (db : d ≠ b) (bd : E b d) (eb : e ≠ b) (ed : e ≠ d) :
+    E d e ↔ E b e ∧ ¬ (d = a ∧ e = c) ∧ ¬ (d = c ∧ e = a) := by
+  have ca : ¬ E c a := fun h => ac (sym _ _ h)
+  by_cases da : d = a
+  · subst d
+    by_cases ec : e = c
+    · subst e; simp [ac]
+    have h := pathNeighbors one ba bc ac ca ab cb ne ed eb ec
+    simp [h.1.symm, ec, ne]
+  by_cases dc : d = c
+  · subst d
+    by_cases ea : e = a
+    · subst e; simp [ca]
+    have h := pathNeighbors one ba bc ac ca ab cb ne ea eb ed
+    simp [h.2.symm, ea, da]
+  have h := pathNeighbors one ba bc ac ca ab cb ne da db dc
+  by_cases ea : e = a
+  · subst e; simp [sym _ _ (h.1.mp bd), ba, da, dc]
+  by_cases ec : e = c
+  · subst e; simp [sym _ _ (h.2.mp bd), bc, da, dc]
+  simp [da, dc, pathTwins one sym ba bc ac ab cb ne da db dc bd ea eb ec ed]
+
 end Inward23

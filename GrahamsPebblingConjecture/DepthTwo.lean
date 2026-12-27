@@ -470,5 +470,27 @@ theorem partialBudgetIff (xs ys : List (Branch n)) (q : Nat) :
   · rintro ⟨ready, budget⟩
     exact partialBudget xs ys q ready budget
 
+/-- Exact interval of possible protected contributions at fixed total q. -/
+theorem splitBudget (xs ys : List (Branch n)) (q r : Nat) :
+    (∃ ts us : List Nat, ts.sum = r ∧ ts.sum + us.sum = q ∧
+      Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
+      Fits us (ys.map pairs)) ↔
+    (∀ x ∈ xs, direct x) ∧ q - (ys.map pairs).sum ≤ r ∧
+      r ≤ min q (xs.map freePairs).sum := by
+  constructor
+  · rintro ⟨ts, us, hr, eq, ht, hs, hu⟩
+    obtain ⟨ready, cap⟩ := (simultaneous xs r).mp ⟨ts, hr, ht, hs⟩
+    have bound : ∀ a b : List Nat, Fits a b → a.sum ≤ b.sum := by
+      intro a b h
+      induction h with
+      | nil => exact Nat.le_refl _
+      | cons h _ ih => simp only [List.sum_cons]; omega
+    have free := bound _ _ hu
+    exact ⟨ready, by omega⟩
+  · rintro ⟨ready, lo, hi⟩
+    obtain ⟨ts, hr, ht, hs⟩ := (simultaneous xs r).mpr ⟨ready, by omega⟩
+    obtain ⟨us, hu, eu⟩ := allocateExact (ys.map pairs) (q-r) (by omega)
+    exact ⟨ts, us, hr, by omega, ht, hs, hu⟩
+
 end Branch
 end DepthTwo

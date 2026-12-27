@@ -346,4 +346,12 @@ theorem unitFloor {x y u v j : Nat} (prev : j ≤ x+y)
     y ≤ min v (y+1) ∧ min v (y+1) ≤ v ∧
       j+1 ≤ u + min v (y+1) := by omega
 
+theorem sortedUnitFloor {x y u v j : Nat} (prev : j ≤ x+y)
+    (cap : y ≤ j/2) (left : x ≤ u) (right : y ≤ v)
+    (sorted : v ≤ u) (next : j+1 ≤ u+v) :
+    let z := min (min v (y+1)) ((j+1)/2)
+    y ≤ z ∧ z ≤ v ∧ z ≤ y+1 ∧ z ≤ (j+1)/2 ∧ j+1 ≤ u+z := by
+  dsimp
+  omega
+
 end ExteriorHall

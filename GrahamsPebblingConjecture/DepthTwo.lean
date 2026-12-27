@@ -3102,5 +3102,18 @@ theorem thresholdSharp (ds : List Nat) (d : Nat) :
     · simp only [List.filter_cons,le,decide_false,Bool.false_eq_true,ite_false,List.sum_cons]
       omega
 
+theorem LossAssignment.shortfallCount_eq_iff {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) (d : Nat) :
+    let deficits := List.zipWith (fun p x => min cap p.2 - x) ps xs
+    (quota - xs.count (cap+1)) + d * (deficits.filter (fun n => decide (d ≤ n))).length =
+      (ps.map (fun p => min cap p.2)).sum + quota - xs.sum ↔
+      ∀ n ∈ deficits, n = 0 ∨ n = d := by
+  intro deficits
+  rw [h.slackIdentity spec limit, Nat.add_left_cancel_iff]
+  exact thresholdSharp deficits d
+
 end Branch
 end DepthTwo

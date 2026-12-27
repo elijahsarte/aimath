@@ -646,7 +646,13 @@ def grid_witness(endpoint, unit):
         lo = max(lo, harmonic)
         if nxt > lo:
             low_power = lo**root_degree
-            lo += (hi-lo)*(target-low_power)//(high_power-low_power)
+            # Apply the same ratio inequality to lo/T^(1/d).
+            # The lower Halley step and chord share both powers.
+            excess = target-low_power
+            total = root_degree*(target+low_power)
+            halley = lo*(total+excess)//(total-excess)
+            chord = lo + (hi-lo)*excess//(high_power-low_power)
+            lo = max(halley, chord)
         if nxt == lo:
             return bracket(lo)
         hi = nxt

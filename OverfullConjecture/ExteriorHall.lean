@@ -2160,4 +2160,25 @@ theorem batchHelly (u v : Nat → Nat) (m : Nat) (bs : List (List (Nat × Nat)))
       subst z
       exact pins _ (List.mem_append.mpr (.inr yb))
 
+/-- Simultaneous repair with an arbitrary finite stream. Pair tests
+detect failures even when the arrivals are not jointly feasible. -/
+theorem streamCriterion (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (old : realizable u v m qs) (bs : List (List (Nat × Nat))) :
+    realizable u v m (bs.flatten ++ qs) ↔
+      (∀ a ∈ bs, ∀ b ∈ bs, realizable u v m (a ++ b)) ∧
+      (∀ b ∈ bs, realizable u v m (b ++ qs)) := by
+  have base : realizable u v m [] := by
+    obtain ⟨w,_,rest⟩ := old
+    exact ⟨w,by simp,rest⟩
+  have test := batchHelly u v m bs base
+  have repair := streamRepair u v m qs qs old (fun _ h => h) bs
+  constructor
+  · intro h
+    have joint : realizable u v m bs.flatten := by
+      obtain ⟨w,pins,rest⟩ := h
+      exact ⟨w,fun x hx => pins x (List.mem_append.mpr (.inl hx)),rest⟩
+    exact ⟨test.mp joint,(repair joint).mp h⟩
+  · rintro ⟨pairs,singles⟩
+    exact (repair (test.mpr pairs)).mpr singles
+
 end ExteriorHall

@@ -1786,4 +1786,28 @@ theorem collisionReflects {T U : Type} {E : T → T → Prop} {D : U → U → P
     (fun h => ne (congrArg f h)) gap missing
   grind
 
+/-- If a homomorphism creates even one new adjacency, it is
+injective on the component and its image is a clique. -/
+theorem filledGapImage {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (gap : ¬ E x y) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (filled : D (f x) (f y)) :
+    ∀ z w, Reach E a z → Reach E a w → z ≠ w → D (f z) (f w) ∧ f z ≠ f w := by
+  intro z w rz rw zw
+  have xy : x ≠ y := by
+    rintro rfl
+    exact loopless _ filled
+  have edge : D (f z) (f w) := by
+    by_cases h : E z w
+    · exact hom z w h
+    rcases componentMissingPair one sym rx ry rz rw xy zw gap h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact filled
+    · exact rev _ _ filled
+  refine ⟨edge,?_⟩
+  intro same
+  rw [same] at edge
+  exact loopless _ edge
+
 end Inward23

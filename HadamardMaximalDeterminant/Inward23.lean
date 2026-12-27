@@ -171,4 +171,18 @@ theorem afterLarge {before after loss : Nat}
     (index : before = after+loss) (single : loss ≤ 1)
     (sign : after = 0) : before ≤ 1 := by omega
 
+theorem fourMediumFloor {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 10568 10000 p q) (i : Step 10568 10000 q r)
+    (j : Step 10568 10000 r s) (k : Step 10568 10000 s t) :
+    45842*V < 100*t := by
+  simp only [Step, recordSq, V] at *
+  omega
+
+/-- Cleared average inequality at b=8/23. -/
+theorem bothClonesHigh {p x y : Int} (floor : 45842*V < 100*p)
+    (avg : 23*452*(x+y) ≥ 2*23*460*p - 2*160*452*V)
+    (hx : x ≤ U) (hy : y ≤ U) : 459*V < x ∧ 459*V < y := by
+  simp only [U, V] at *
+  omega
+
 end Inward23

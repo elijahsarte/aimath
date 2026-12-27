@@ -318,3 +318,28 @@ def tilted_trace():
 
 if __name__ == "__main__":
     tilted_trace()
+
+
+def clone_stability():
+    v = max(map(block, partitions(21)))
+    ranked = sorted(((block(x), x) for x in partitions(23)), reverse=True)
+    u, shape = ranked[0]
+    assert shape == (3, 4, 4, 4, 4, 4)
+    assert ranked[1][0] < 459*v and u < Q(45961, 100)*v
+
+    def average(p, m):
+        b = Q(8*m, 20+3*m)
+        return p+b*(p/(20-b)-20*v)
+
+    p = Q(RECORD**2)
+    d = Q(10568, 10000)
+    for _ in range(4):
+        p += 4*(p-((20-d)**2-4)*v)/(18-d)
+    assert p > Q(45842, 100)*v
+    assert average(459*v, 1) > u
+    assert average(p, 2) > u
+    assert 2*average(p, 1)-u > 459*v
+
+
+if __name__ == "__main__":
+    clone_stability()

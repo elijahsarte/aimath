@@ -3280,7 +3280,7 @@ theorem mergeOptimalityThreshold (u v : Nat → Nat) (m : Nat) (qs : List (Nat �
   rw [split, Nat.mul_add, Nat.mul_left_comm step 2 cost, Nat.mul_left_comm step 2 k]
   omega
 
-theorem mergeDeficitIdentity (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+theorem bestMergeDeficitAndSpread (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
     (old : realizable u v m (bs.flatten ++ qs))
     (incoming : realizable u v m (arrivals.flatten ++ qs)) :

@@ -2630,4 +2630,34 @@ theorem wordFactorInverse {T U : Type} {E : T → T → Prop} {D : U → U → P
       exact eq.symm ▸ covers h hh)
   exact wordInverse one sym loopless rev a f hom onto [h] single test missing
 
+theorem wordRearrangementInverse {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+      ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
+        let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
+        (∃ x y, g x ≠ g y ∧ ¬ D (g x) (g y)) →
+        (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+        ∀ ms : List (U → U), (∀ h ∈ ms, h ∈ maps) →
+          let r := ms.foldr (fun h r x => h (r x)) (fun x => x)
+          ∃ k : U → U, (∀ x, k (r x) = x) ∧ (∀ y, r (k y) = y) ∧
+            (∀ x y, D (k x) (k y) ↔ D x y) := by
+  intro maps edges g witness missing ms sub
+  have factors := wordFactorInverse one sym loopless rev a f hom onto maps edges witness missing
+  induction ms with
+  | nil => exact ⟨fun x => x,fun _ => rfl,fun _ => rfl,fun _ _ => Iff.rfl⟩
+  | cons h ms ih =>
+    obtain ⟨k,kl,kr,ka⟩ := factors h (sub h (by simp))
+    obtain ⟨j,jl,jr,ja⟩ := ih (fun t ht => sub t (List.mem_cons_of_mem _ ht))
+    let r := ms.foldr (fun t r x => t (r x)) (fun x => x)
+    refine ⟨fun x => j (k x),?_,?_,fun x y => (ja _ _).trans (ka x y)⟩
+    · intro x
+      change j (k (h (r x))) = x
+      rw [kl]
+      exact jl x
+    · intro y
+      change h (r (j (k y))) = y
+      exact (congrArg h (jr (k y))).trans (kr y)
+
 end Inward23

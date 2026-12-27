@@ -2107,5 +2107,34 @@ theorem exactCoordinateOfManyIntervals (xs ys : List Nat) (n slack : Nat) (z : N
     intervals lo hl bounds sorted nonempty (Nat.zero_lt_of_lt many)
   simpa only [Nat.div_eq_of_lt many, Nat.add_zero] using h
 
+theorem coordinateTimeInjection (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      ∃ p ∈ intervals, ∃ i : Nat, ∀ k l, p.1 ≤ k → k ≤ l → l ≤ p.2 →
+        ((z k)[i]? = (z l)[i]? ↔ time k = time l) := by
+  intro intervals lo hl bounds sorted many positive
+  obtain ⟨p,hp,i,speed⟩ := coordinateSpeed xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted many positive
+  refine ⟨p,hp,i,?_⟩
+  intro k l pk kl lp
+  obtain ⟨u,v,hu,hv,h⟩ := speed k l pk kl lp
+  have mono : time k ≤ time l := by
+    have last := (bounds p hp).2.2
+    induction l, kl using Nat.le_induction with
+    | base => exact Nat.le_refl _
+    | succ l kl ih =>
+      have prev := ih (by omega)
+      have next := step l (by omega)
+      omega
+  rw [hu,hv,Option.some.injEq]
+  omega
+
 end Branch
 end DepthTwo

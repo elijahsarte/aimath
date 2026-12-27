@@ -2186,6 +2186,13 @@ power once more and scaling by s^(-3N). With C = sum c_i the bound is
 The subtraction removes offset zero from the geometric series before
 inserting the exact square. In the absolute tail use |P| plus
 sum_i c_i q_i/(1-q_i). This preserves cancellation at index N.
+
+For a multiplier w with phase and amplitude contractions of squared
+norms t and u, put A=(1+t)/2 and B=(1+u)/2. These dominate the
+respective norms by AM-GM and are at most one. For k >= 1 the row
+is bounded by w B A^(N+1) q^(N+k), since A^(N+k) <= A^(N+1).
+Thus rows with the same q still share a geometric series.
+
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].

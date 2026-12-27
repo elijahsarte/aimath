@@ -2665,3 +2665,21 @@ the numerators 1259671367446252 and 1259671367446253 pass while
 1259671367446254 fails. The larger passing endpoint increases the
 previous interval by 107/10^17. Failure refers only to the fixed
 test above.
+
+### Adjacent endpoints at scale 10^18
+
+Keeping the omitted index 438 and all parameters above, the exact
+test extends the interval from zero by 16/10^18. The following
+evaluations check both sides of this local transition directly.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def check438(n):
+    return joint_check(Q(0), Q(n, 10**18), Q(750467453899, 10**12),
+                       Q(669584086243, 10**12), Q(47063200260538262147, 10**20),
+                       order=90, tail_terms=12)
+
+assert check438(125967136744625316)
+assert not check438(125967136744625317)
+```

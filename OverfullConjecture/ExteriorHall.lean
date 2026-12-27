@@ -3789,7 +3789,7 @@ theorem strictMergeResidueCriterion (u v : Nat → Nat) (m : Nat) (qs : List (Na
   unfold low high shift at *
   omega
 
-theorem mergeGainFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+theorem mergeScoresFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
     (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
     (old : realizable u v m (bs.flatten ++ qs))
     (incoming : realizable u v m (arrivals.flatten ++ qs)) :
@@ -3810,8 +3810,8 @@ theorem mergeGainFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
       let r := (newOnly f a % step + shift + step - oldOnly b e % step) % step
       let low := score (fun x => b x && e x) (fun x => a x || f x)
       let high := score (fun x => b x || e x) (fun x => a x && f x)
-      max low high - max (score b a) (score e f) =
-        min (upper - score b a) shift - min r ((upper - score b a) + shift - r) := by
+      high + r = upper ∧ low + ((upper - score b a) + shift - r) = upper ∧
+        (high ≥ low ↔ 2*r ≤ (upper - score b a) + shift) := by
   intro feasible w wt score b a upper first optimal e f other oldOnly newOnly step width shift r low high
   obtain ⟨l,h⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
   have left := optimal _ _ l
@@ -3847,6 +3847,39 @@ theorem mergeGainFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
     rw [← Nat.mod_add_mod (newOnly f a % step + shift), core, Nat.mod_add_mod,
       show oldOnly b e % step + (upper - high) + (step - oldOnly b e % step) =
         (upper - high) + step by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hz]
+  unfold shift at *
+  omega
+
+theorem mergeGainFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a (upper : Nat), feasible b a →
+      (∀ e f, feasible e f → score e f ≤ upper) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      ∀ step : Nat,
+      (upper - score b a) + (upper - score e f) < step →
+      let shift := upper - score e f
+      let r := (newOnly f a % step + shift + step - oldOnly b e % step) % step
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      max low high - max (score b a) (score e f) =
+        min (upper - score b a) shift - min r ((upper - score b a) + shift - r) := by
+  intro feasible w wt score b a upper first optimal e f other oldOnly newOnly step width shift r low high
+  have recovered : high + r = upper ∧ low + ((upper - score b a) + shift - r) = upper ∧
+      (high ≥ low ↔ 2*r ≤ (upper - score b a) + shift) :=
+    mergeScoresFromUpperBound u v m qs seed bs arrivals old incoming w wt b a upper
+      first optimal e f other step width
+  have p := optimal _ _ first
+  have q := optimal _ _ other
   unfold shift at *
   omega
 

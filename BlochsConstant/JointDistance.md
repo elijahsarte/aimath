@@ -2170,4 +2170,4 @@ joint test at s=.75 and F=.67 covers [0,.125876].
 Using analytic derivatives in the numerical search and allowing
 samples up to .94 gives the twelve rows outer. At Parseval radius
 .979596, 150 terms certify .470625. The joint check with s=.75
-and F=.67 covers [0,.12592].
+and F=.67 covers [0,.125928].

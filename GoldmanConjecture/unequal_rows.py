@@ -296,6 +296,32 @@ def grouped_refinements(groups, scale, p, precisions):
     return endpoint, brackets
 
 
+def mixed_grids(endpoint, units):
+    """One root extraction for any finite collection of integer grids."""
+    units = list(units)
+    if any(not isinstance(u, int) or u < 1 for u in units):
+        raise ValueError("positive integer denominators required")
+    if not units:
+        return []
+    a, b, degree, k, n = endpoint
+    if k is None:
+        return [(u, u, None) for u in units]
+    top = max(units)
+    floor, _, _ = grid_witness(endpoint, top)
+    results = []
+    for u in units:
+        # Scaling [floor, floor+1) by u/top crosses at most one integer.
+        lo = floor*u//top
+        rhs = a*u**degree
+        lhs = b*(lo+1)**degree
+        if lhs <= rhs:
+            lo += 1
+            lhs = b*(lo+1)**degree
+        assert b*lo**degree <= rhs < lhs
+        results.append((lo, lo+1, (k, n, lhs, rhs)))
+    return results
+
+
 def _endpoint_witness(endpoint, bits):
     return grid_witness(endpoint, 1 << bits)
 
@@ -698,3 +724,9 @@ if __name__ == "__main__":
             hook = grouped_hook(groups, n-p, p-k)
             assert hook*lo**(n-k) <= rhs < lhs == hook*hi**(n-k)
             assert rhs == (3*unit)**(n-k)*bound(p, k, n)
+
+    units = [11, 7, 11, 1000, 997, 999, 1024]
+    for p in range(1, 11):
+        for d in range(3*p+1):
+            endpoint = grouped_endpoint([(2, d), (3, p)], 3, p)
+            assert mixed_grids(endpoint, units) == [grid_witness(endpoint, u) for u in units]

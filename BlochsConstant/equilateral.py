@@ -362,13 +362,15 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                     trial -= 2*paid
                 return min(bound, trial - pair_saving(remainder))
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
-        curvature = sum(abs(c)*p*(p-1)*outside[p-2]
-                        for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
-        # Positive radial terms attain minimum second derivative at inner.
-        # Only the residual negative curvature costs interpolation error.
-        credit = sum(c*p*(p-1)*inside[p-2]
-                     for (p, k), c in poly.items() if p >= 2 and not k and c > 0)
-        deficit = max(0, curvature-credit)
+        # Bound -F'' at each degree before maximizing over radius.
+        # The constant and oscillatory bands share the same radial
+        # power, so their cancellation holds throughout the interval.
+        curvature = defaultdict(int)
+        for (p, k), c in poly.items():
+            if p >= 2:
+                curvature[p] += abs(c) if k else -c
+        deficit = max(0, sum(c*p*(p-1)*(outside if c > 0 else inside)[p-2]
+                             for p, c in curvature.items()))
         low, high = sorted((endpoint(inside), endpoint(outside)))
         # At normalized distance t from the higher endpoint the bound is
         # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].

@@ -3789,4 +3789,65 @@ theorem strictMergeResidueCriterion (u v : Nat → Nat) (m : Nat) (qs : List (Na
   unfold low high shift at *
   omega
 
+theorem mergeGainFromUpperBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a (upper : Nat), feasible b a →
+      (∀ e f, feasible e f → score e f ≤ upper) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      ∀ step : Nat,
+      (upper - score b a) + (upper - score e f) < step →
+      let shift := upper - score e f
+      let r := (newOnly f a % step + shift + step - oldOnly b e % step) % step
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      max low high - max (score b a) (score e f) =
+        min (upper - score b a) shift - min r ((upper - score b a) + shift - r) := by
+  intro feasible w wt score b a upper first optimal e f other oldOnly newOnly step width shift r low high
+  obtain ⟨l,h⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left := optimal _ _ l
+  have right := optimal _ _ h
+  have p := optimal _ _ first
+  have q := optimal _ _ other
+  have total : low + high = score b a + score e f := by
+    have oldSum := weightModular bs w b e
+    have newSum := weightModular arrivals wt a f
+    unfold low high score
+    omega
+  have delta : high + newOnly f a = score e f + oldOnly b e := by
+    have p := retainedPartition bs w b e
+    have q := retainedPartition arrivals wt f a
+    rw [show (fun x => f x && a x) = (fun x => a x && f x) from
+      funext (fun x => Bool.and_comm _ _)] at q
+    have modular := weightModular bs w b e
+    unfold high newOnly oldOnly score
+    omega
+  have hl : high ≤ upper := by unfold high; omega
+  have ll : low ≤ upper := by unfold low; omega
+  have pos : 0 < step := by omega
+  have small := Nat.mod_lt (oldOnly b e) pos
+  have hz : upper - high < step := by omega
+  have eq : newOnly f a + shift = oldOnly b e + (upper - high) := by unfold shift; omega
+  have core : (newOnly f a % step + shift) % step =
+      (oldOnly b e % step + (upper - high)) % step := by
+    rw [Nat.mod_add_mod,eq,Nat.mod_add_mod]
+  have recov : r = upper - high := by
+    unfold r
+    rw [show newOnly f a % step + shift + step - oldOnly b e % step =
+      newOnly f a % step + shift + (step - oldOnly b e % step) by omega]
+    rw [← Nat.mod_add_mod (newOnly f a % step + shift), core, Nat.mod_add_mod,
+      show oldOnly b e % step + (upper - high) + (step - oldOnly b e % step) =
+        (upper - high) + step by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hz]
+  unfold shift at *
+  omega
+
 end ExteriorHall

@@ -30,7 +30,7 @@ REFINED = (
 )
 
 
-def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, parseval_radius=Q(97, 100), scales=(100, 10**6, 10**11)):
+def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, parseval_radius=Q(97, 100), scales=(100, 10**6, 10**11), certificate_grid=None):
     radial, unit, prices = scales
     assert terms >= 2
     s = cauchy_radius if parseval_target is None else parseval_radius
@@ -128,7 +128,22 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
                 units = -((-term.numerator*grid)//term.denominator)
                 tail_units += units if i == j else 2*units
         squared += min(Q(tail_units, grid), Q(norm_sum, grid)**2)
-        assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
+        penalty = ((1-s*s)**-2-1)*squared
+        assert margin > 0 and margin**2 > penalty
+        if certificate_grid is not None:
+            # Largest grid point strictly below base - sqrt(penalty).
+            # Use the denominator of the scaled base to put both
+            # quantities on the same lattice before taking the floor.
+            assert isinstance(certificate_grid, int) and certificate_grid > 0
+            scaled = base*certificate_grid
+            n, d = scaled.numerator, scaled.denominator
+            radicand = penalty*(d*certificate_grid)**2
+            root = isqrt(radicand.numerator//radicand.denominator)
+            best = Q((n-root-1)//d, certificate_grid)
+            assert base > best and (base-best)**2 > penalty
+            nxt = best + Q(1, certificate_grid)
+            assert nxt >= base or (base-nxt)**2 <= penalty
+            return best
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, stop))
     return base-(error+tail)/(1-s*s)
@@ -835,7 +850,7 @@ if __name__ == "__main__":
                        Q(66958402, 10**8), refitted_bound, order=60)
 
     # Keep the same prices and move the first omitted index to 342.
-    longer_bound = dual(340, parseval_target=Q(47063200260520, 10**14), data=refitted_data,
+    longer_bound = dual(340, certificate_grid=10**15, parseval_target=Q(47063200260520, 10**14), data=refitted_data,
                         parseval_radius=Q(98856333, 10**8), scales=(10**8, 10**10, 10**14))
 
     def longer_check(endpoint):
@@ -846,6 +861,6 @@ if __name__ == "__main__":
     assert longer_check(1259671367213)
     assert not longer_check(1259671367214)
 
-    assert longer_bound > Q(47063200260, 10**11)
+    assert longer_bound >= Q(47063200260520, 10**14)
     assert joint_check(Q(0), Q(12596713674, 10**11), Q(75046745, 10**8),
                        Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)

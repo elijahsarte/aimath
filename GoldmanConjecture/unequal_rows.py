@@ -466,7 +466,7 @@ def _legendre_tilts(n):
                                 (sixth-eighth)/(1-mean))
     moments = [Q(1), mean, fourth, sixth, eighth]
     row = quartic
-    for _ in range(4):
+    for _ in range(6):
         nxt = {}
         for k, c in row.items():
             for j, weight in ((k+1, k+1), (k-1, k)):
@@ -481,15 +481,15 @@ def _legendre_tilts(n):
         prev = [-mu[1], Q(1)]
         poly = [center*mu[1]-var, -center-mu[1], Q(1)]
         result = []
-        for degree in (2, 3):
+        for degree in (2, 3, 4):
             def norm(k):
                 return sum(a*b*mu[i+j+k] for i, a in enumerate(poly)
                            for j, b in enumerate(poly))
             size = norm(0)
             coupling, diagonal = size/var, norm(1)/size
             result.append((coupling.as_integer_ratio(), diagonal.as_integer_ratio()))
-            if degree == 2:
-                poly = [a-diagonal*b-coupling*c for a,b,c in
+            if degree < 4:
+                prev, poly = poly, [a-diagonal*b-coupling*c for a,b,c in
                         zip([0]+poly, poly+[0], prev+[0,0])]
                 var = size
         return tuple(result)
@@ -823,7 +823,7 @@ def grid_witness(endpoint, unit):
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
                 # Completing the square bounds E[H] below by the maximum
-                # of E[2p-(1-yq)p²] over cubics. Eliminate the last rows
+                # of E[2p-(1-yq)p²] over quartics. Eliminate the last rows
                 # of the tridiagonal system with integer arithmetic.
                 def trailing(rn, rd, rows):
                     tail, scale = 1, 0

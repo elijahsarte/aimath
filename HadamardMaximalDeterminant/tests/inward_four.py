@@ -24,6 +24,7 @@ def verify():
     assert RECORD**2 > 399*v
     assert 70*413**20*23**2 < RECORD**2*20**20
     threshold = Q(97, 100)*v
+    assert 61*422**20 < threshold*20**20
     assert 62*421**20 < threshold*20**20
     assert Q(2*29, 62) > Q(7, 9)
     for i in range(54, 62):
@@ -91,15 +92,17 @@ def disjoint_pairs():
     v, u = (max(map(block, partitions(n))) for n in (21, 23))
     for norms in [(45, 37), (37, 37, 37), (45, 29, 29, 29)]:
         check_norms(v, u, norms)
+    for norms in [(45, 29, 29), (37, 37, 29, 29)]:
+        check_norms(v, u, norms, 61)
 
 
-def check_norms(v, u, norms):
+def check_norms(v, u, norms, large=62):
     from itertools import product
-    for caps in product((62, 70), repeat=len(norms)):
+    for caps in product((large, 70), repeat=len(norms)):
         p = 399*v
         for norm, lam in zip(norms, caps):
             d = Q(2*norm, lam)
-            cap = v if lam == 62 else Q(97, 100)*v
+            cap = v if lam == large else Q(97, 100)*v
             p += 4*(p-((20-d)**2-4)*cap)/(18-d)
         for _ in range(4-len(norms)):
             d = Q(7, 9)

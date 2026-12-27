@@ -75,4 +75,19 @@ theorem fourNonsignPairs {p q r s t : Int} (hp : 399*V ≤ p)
   simp only [NormStep, ReducedCap, Step, U, V] at *
   omega
 
+def SharpStep (n p q : Int) : Prop :=
+  Step (2*n) 61 p q ∨ ReducedCap n p q
+
+theorem oneHeavyTwoMedium {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : SharpStep 45 p q) (i : SharpStep 29 q r)
+    (j : SharpStep 29 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [SharpStep, ReducedCap, Step, U, V] at *
+  omega
+
+theorem twoLargeTwoMedium {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : SharpStep 37 p q) (i : SharpStep 37 q r)
+    (j : SharpStep 29 r s) (k : SharpStep 29 s t) : U < t := by
+  simp only [SharpStep, ReducedCap, Step, U, V] at *
+  omega
+
 end Inward23

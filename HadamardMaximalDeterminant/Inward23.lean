@@ -374,4 +374,14 @@ theorem gapPath {T : Type} {E : T → T → Prop}
     · subst e; exact ⟨b,ba,bd,ab,db⟩
     · exact False.elim (ad eq)
 
+/-- Every connected component has at most one missing unordered pair. -/
+theorem componentGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a c d e : T} (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (rd : Reach E a d) (re : Reach E a e) (ed : e ≠ d) :
+    ¬ E d e ↔ (d = a ∧ e = c) ∨ (d = c ∧ e = a) := by
+  obtain ⟨b,ba,bc,ab,cb⟩ := gapPath one sym h ne ac
+  have root : Reach E b a := .step .start ba
+  exact uniqueGap one sym ba bc ac ab cb ne (reachChain root rd) (reachChain root re) ed
+
 end Inward23

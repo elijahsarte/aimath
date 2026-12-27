@@ -554,8 +554,8 @@ theorem manyQuotas (lo hi : List Nat) (valid : Fits lo hi) (q : Nat) :
       refine ⟨x::ts, .cons ?_ lt, .cons ?_ ht, ?_⟩
       all_goals simp only [List.sum_cons, x] at * <;> omega
 
-/-- Every feasible allocation at the smaller target extends without
-withdrawing any transfers, up to the sum of the upper bounds. -/
+/-- Two ordered targets admit nested allocations exactly when both
+lie between the sums of the lower and upper quotas. -/
 theorem nestedQuotas (lo hi : List Nat) (valid : Fits lo hi) (q r : Nat) :
     (∃ xs ys, Fits lo xs ∧ Fits xs ys ∧ Fits ys hi ∧
       xs.sum = q ∧ ys.sum = r) ↔ lo.sum ≤ q ∧ q ≤ r ∧ r ≤ hi.sum := by

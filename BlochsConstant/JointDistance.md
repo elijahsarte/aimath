@@ -2135,3 +2135,8 @@ and the prices gives the integer rows shifted in equilateral.py.
 At Parseval radius .95 the 64-term rational test certifies .469318.
 Using that projection with s=.75 and F=.68 covers [0,.1202] in
 one joint check. The optimization only supplies candidate rows.
+
+The six rows expanded allow sampling beyond .82. The largest radius
+is .8690672, still below the .95 Parseval circle. Using 82 terms
+to control the tail gives the rational lower bound .470393 and
+certifies [0,.1248] with s=.75 and F=.68.

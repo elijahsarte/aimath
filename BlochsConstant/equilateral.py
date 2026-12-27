@@ -43,6 +43,15 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
     integral = R*q**stop/(3*stop+1)
     tail = integral/(1-q)
     rows = {q: (integral, q)}
+    # Triangle inequality in l², retaining the phase of each row.
+    grid = 1 << 192
+
+    def norm_units(square):
+        assert square >= 0
+        n = isqrt((square.numerator*grid**2)//square.denominator)
+        return n + (n*n*square.denominator < square.numerator*grid**2)
+
+    norm_sum = norm_units(integral**2/(1-q*q)) if parseval_target is not None else 0
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -66,6 +75,15 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
         # For z_k = z_0 w^k, bound |Re z_k| by
         # (M_k + (Re z_k)^2/M_k)/2, M_k = first*ratio^k/weight.
         # Sum the squares using 2(Re z)^2 = |z|^2 + Re(z^2).
+        if parseval_target is not None and first:
+            # Sum Re(z w^k)^2 via the two geometric series for
+            # |z|² |w|^(2k) and Re(z² w^(2k)).
+            re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
+            X, Y = x/s**3, y/s**3
+            A, B = 1-X*X+Y*Y, 2*X*Y
+            oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
+            radial_sum = (re*re+im*im)/(1-X*X-Y*Y)
+            norm_sum += norm_units(weight**2*(radial_sum+oscillating)/2)
         if parseval_target is None and first:
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
@@ -102,7 +120,6 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
         # The geometric tail is a symmetric quadratic form. Round
         # each nonnegative entry up on one common dyadic grid to
         # avoid accumulating unrelated geometric denominators.
-        grid = 1 << 192
         entries = list(rows.values())
         tail_units = 0
         for i, (c, u) in enumerate(entries):
@@ -110,7 +127,7 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
                 term = c*d/(1-u*v)
                 units = -((-term.numerator*grid)//term.denominator)
                 tail_units += units if i == j else 2*units
-        squared += Q(tail_units, grid)
+        squared += min(Q(tail_units, grid), Q(norm_sum, grid)**2)
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
         return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, stop))

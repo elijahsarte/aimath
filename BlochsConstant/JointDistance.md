@@ -2852,3 +2852,8 @@ def moment_row(j):
                 row[a, b] = (-1)**b * comb(b+c, b) * comb(a+b+c-1, a)
     return row
 ```
+
+At the first failing order-102 endpoint above, changing only the
+factor numerator by any of the four perturbations -10, -1, 1, 10
+at denominator 10^15 still gives False in joint_check. These tests
+leave other factor choices and joint changes of both parameters open.

@@ -340,4 +340,10 @@ theorem oneSuffixMinimum {a b x y q r : Nat} (bit : r ≤ 1)
   rw [show 2*q+r = q+r+q by omega, Nat.mul_add, Nat.mul_add b x y] at v
   omega
 
+/-- A unit increase in demand only needs a unit increase in the second floor. -/
+theorem unitFloor {x y u v j : Nat} (prev : j ≤ x+y)
+    (left : x ≤ u) (right : y ≤ v) (next : j+1 ≤ u+v) :
+    y ≤ min v (y+1) ∧ min v (y+1) ≤ v ∧
+      j+1 ≤ u + min v (y+1) := by omega
+
 end ExteriorHall

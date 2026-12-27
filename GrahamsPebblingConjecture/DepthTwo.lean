@@ -451,5 +451,24 @@ theorem partialBudget (protectedXs rest : List (Branch n)) (q : Nat)
     ⟨ready, by unfold r; omega⟩
   exact ⟨ts, us, by unfold r at *; omega, ht, hs, hu⟩
 
+theorem partialBudgetIff (xs ys : List (Branch n)) (q : Nat) :
+    (∃ ts us : List Nat, ts.sum + us.sum = q ∧
+      Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
+      Fits us (ys.map pairs)) ↔
+    (∀ x ∈ xs, direct x) ∧ q + (xs.map loss).sum ≤
+      (xs.map pairs).sum + (ys.map pairs).sum := by
+  constructor
+  · rintro ⟨ts, us, eq, ht, hs, hu⟩
+    obtain ⟨ready, cap⟩ := (reserveBudget xs ts.sum).mp ⟨ts, rfl, ht, hs⟩
+    have bound : ∀ a b : List Nat, Fits a b → a.sum ≤ b.sum := by
+      intro a b h
+      induction h with
+      | nil => exact Nat.le_refl _
+      | cons h _ ih => simp only [List.sum_cons]; omega
+    have free := bound _ _ hu
+    exact ⟨ready, by omega⟩
+  · rintro ⟨ready, budget⟩
+    exact partialBudget xs ys q ready budget
+
 end Branch
 end DepthTwo

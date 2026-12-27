@@ -223,4 +223,20 @@ theorem pathNeighbors {T : Type} {E : T → T → Prop}
   ⟨one b a c d ba cb (Ne.symm ne) db da bc ac (Ne.symm dc),
    one b c a d bc ab ne db dc ba ca (Ne.symm da)⟩
 
+/-- Every external neighbor of the middle vertex has the same
+external profile as the middle vertex. -/
+theorem pathTwins {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c d e : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (da : d ≠ a) (db : d ≠ b) (dc : d ≠ c) (bd : E b d)
+    (ea : e ≠ a) (eb : e ≠ b) (ec : e ≠ c) (ed : e ≠ d) :
+    E b e ↔ E d e := by
+  have ca : ¬ E c a := fun h => ac (sym _ _ h)
+  have hd := pathNeighbors one ba bc ac ca ab cb ne da db dc
+  have he := pathNeighbors one ba bc ac ca ab cb ne ea eb ec
+  have h := one d a c e (sym _ _ (hd.1.mp bd)) (Ne.symm dc) (Ne.symm ne)
+    ed ea (sym _ _ (hd.2.mp bd)) ac (Ne.symm ec)
+  exact he.1.trans h.symm
+
 end Inward23

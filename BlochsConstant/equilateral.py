@@ -163,8 +163,8 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def angular_energy(inner, radius, q, factor, joint=False, order=24):
-    assert order >= 2
+def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1):
+    assert order >= 2 and tail_terms >= 1
     # Each key (a,b) represents z^a conjugate(z)^b after rotation.
     from collections import defaultdict
     moments = [{(0, 0): 1}, {}, {(0, 1): -1}]
@@ -227,12 +227,12 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
     # least the geometric factor q^3. Charge only the relevant classes.
     tails = [0, 0]
     for j in range(order+1, order+4):
-        # Sum eight terms in the residue class before replacing
+        # Sum tail_terms terms in the residue class before replacing
         # all later denominators by the first omitted one.
         amplitude = 1 if j % 3 else 1 + abs(factor)
         ratio = q**3
-        series = Q(1, (j+25)**2)/(1-ratio)
-        for k in reversed(range(8)):
+        series = Q(1, (j+1+3*tail_terms)**2)/(1-ratio)
+        for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series
         tails[j % 3 != 0] += amplitude**2*R**2*q**j*series
     if joint:
@@ -391,10 +391,10 @@ if __name__ == "__main__":
         assert angular_check(Q(i, 10000), Q(j, 10000), Q(379, 500), Q(19, 25))
 
 
-def joint_check(u, r, s, factor, lower=Q(4642, 10000), *, order=24):
+def joint_check(u, r, s, factor, lower=Q(4642, 10000), *, order=24, tail_terms=1):
     assert 0 <= u <= r < 1 and R < s < 1 and 0 <= factor <= 1
     margin = R-factor*(R-lower)-Q(22428203, 50000000)
-    error = angular_energy(u, r, (R/s)**2, factor, joint=True, order=order)
+    error = angular_energy(u, r, (R/s)**2, factor, joint=True, order=order, tail_terms=tail_terms)
     return margin > 0 and margin**2 > ((1-s*s)**-2-1)*error
 
 
@@ -557,6 +557,7 @@ if __name__ == "__main__":
     assert refined > lower
     assert joint_check(Q(0), Q(125942741316, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
     assert not joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
+    assert joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40, tail_terms=8)
     assert joint_check(Q(0), Q(125942741601, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert not joint_check(Q(0), Q(125942741602, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert joint_check(Q(0), Q(125942741602, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)
@@ -810,4 +811,4 @@ if __name__ == "__main__":
     longer_bound = dual(340, parseval_target=Q(47063200260, 10**11), data=refitted_data,
                         parseval_radius=Q(98856333, 10**8), scales=(10**8, 10**10, 10**14))
     assert joint_check(Q(0), Q(1259671365, 10**10), Q(75046745, 10**8),
-                       Q(66958409, 10**8), longer_bound, order=60)
+                       Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)

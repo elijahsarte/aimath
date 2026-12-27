@@ -372,10 +372,16 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # Horner interval evaluation keeps cancellation across degrees.
         # A negative suffix upper bound is multiplied by the smaller
         # radius because both endpoints are nonnegative.
-        deficit = 0
-        for p in range(max(curvature, default=1), 1, -1):
-            deficit = (radius if deficit > 0 else inner)*deficit + curvature[p]*p*(p-1)
-        deficit = max(0, deficit)
+        def curvature_upper(left, right):
+            value = 0
+            for p in range(max(curvature, default=1), 1, -1):
+                value = (right if value > 0 else left)*value + curvature[p]*p*(p-1)
+            return value
+
+        # Restrict each Horner multiplication to one half of the
+        # interval. Both halves share the same endpoint interpolation.
+        mid = (inner+radius)*Q(1, 2)
+        deficit = max(0, curvature_upper(inner, mid), curvature_upper(mid, radius))
         low, high = sorted((endpoint(inside), endpoint(outside)))
         # At normalized distance t from the higher endpoint the bound is
         # high + (bend - gap)*t - bend*t^2. Maximize on [0,1].

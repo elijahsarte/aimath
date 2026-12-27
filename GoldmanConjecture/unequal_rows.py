@@ -723,6 +723,10 @@ def grid_witness(endpoint, unit):
         g2, t2 = gap*gap, total*total
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
+        # Compared with the previous cubic pair (N3,D3), exact
+        # multiplication gives N*D3-N3*D = 2581818624*y^6.
+        # Both denominators have positive coefficients in 1-y,
+        # so the atanh lower bound increases strictly for 0<z<1.
         # Clear total^8 in D and total^6 in N.
         D = (((305540235*t2-756575820*g2)*t2+657026370*g2**2)*t2
              -231891660*g2**3)*t2+27054027*g2**4

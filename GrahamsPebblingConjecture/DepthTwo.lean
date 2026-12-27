@@ -2499,6 +2499,25 @@ theorem chainExcursionBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → Lis
   have second := j.bound
   exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
 
+/-- Record total upward and downward travel separately across any
+finite subdivision, together with the sum of segment losses. -/
+inductive TravelChain (time : Nat → Nat) (value : Nat → Option Nat) :
+    Nat → Nat → Nat → Nat → Nat → Nat → Nat → Prop where
+  | single {k l u v d : Nat} (order : k ≤ l) (a : value k = some u) (b : value l = some v)
+      (loss : max (u-v) (v-u) + time k + d ≤ time l) :
+      TravelChain time value k u l v (v-u) (u-v) d
+  | join {k l r u v w a b c d e f : Nat}
+      (first : TravelChain time value k u l v a b e)
+      (second : TravelChain time value l v r w c d f) :
+      TravelChain time value k u r w (a+c) (b+d) (e+f)
+
+theorem TravelChain.accounting {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (h : TravelChain time value k u l v up down loss) :
+    u + up = v + down ∧ time k + up + down + loss ≤ time l := by
+  induction h with
+  | single _ _ _ low => omega
+  | join _ _ first second => omega
+
 theorem chainReversalBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
@@ -2509,21 +2528,18 @@ theorem chainReversalBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List
       intervals.Pairwise (fun p q => p.2 ≤ q.1) →
       0 < xs.length → ∀ cost : Nat × Nat → Nat,
       ∀ reversal : Nat × Nat → Nat,
-      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l r u v w d e,
-        p.1 ≤ k ∧ k ≤ l ∧ l ≤ r ∧ r ≤ p.2 ∧
-        (z k)[i]? = some u ∧ (z r)[i]? = some w ∧
-        DeficitChain time (fun j => (z j)[i]?) k u l v d ∧
-        DeficitChain time (fun j => (z j)[i]?) l v r w e ∧
-        cost p ≤ d + e ∧ reversal p ≤ min ((v-u)+(w-v)) ((u-v)+(v-w))) →
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l u v up down loss,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ p.2 ∧ (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+        TravelChain time (fun j => (z j)[i]?) k u l v up down loss ∧
+        cost p ≤ loss ∧ reversal p ≤ min up down) →
       (intervals.map (fun p => cost p + 2 * reversal p)).sum ≤ slack := by
   intro intervals lo hl bounds sorted nonempty cost reversal slow
   apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
     bounds sorted nonempty
   intro p hp i hi
-  obtain ⟨k,l,r,u,v,w,d,e,pk,kl,lr,rp,hu,hw,h,j,paid,turn⟩ := slow p hp i hi
-  have first := h.bound
-  have second := j.bound
-  exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
+  obtain ⟨k,l,u,v,up,down,loss,pk,kl,lp,hu,hv,chain,paid,turn⟩ := slow p hp i hi
+  have h := chain.accounting
+  exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
 
 end Branch
 end DepthTwo

@@ -2179,19 +2179,19 @@ let S be the retained sum of squares. Write the geometric majorants
 at offset k as c_i q_i^k. For the integral term use the denominator
 3N+4 where N is the first omitted index. This bounds offsets k >= 1.
 At k=0 compute the exact signed residual P by advancing each complex
-power once more and scaling by s^(-3N). With C = sum c_i the bound is
-
-    T = P² - C² + sum_{i,j} c_i c_j/(1-q_i q_j).
-
-The subtraction removes offset zero from the geometric series before
-inserting the exact square. In the absolute tail use |P| plus
-sum_i c_i q_i/(1-q_i). This preserves cancellation at index N.
-
-For a multiplier w with phase and amplitude contractions of squared
+power once more and scaling by s^(-3N). Start all geometric series at
+k=1. For a multiplier w with phase and amplitude contractions of squared
 norms t and u, put A=(1+t)/2 and B=(1+u)/2. These dominate the
 respective norms by AM-GM and are at most one. For k >= 1 the row
-is bounded by w B A^(N+1) q^(N+k), since A^(N+k) <= A^(N+1).
-Thus rows with the same q still share a geometric series.
+is bounded by M D^(k-1), with D=q A and M=w B D^(N+1).
+The integral row has M=R q^(N+1)/(3N+4) and D=q.
+
+The absolute tail bound is |P| + sum M/(1-D). For the squared
+bound, group equal radii by summing their masses M and taking
+the largest rate D in each group. This dominates each offset
+because all masses are nonnegative. Summing the expanded square gives
+
+    T = P² + sum_{i,j} M_i M_j/(1-D_i D_j).
 
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75

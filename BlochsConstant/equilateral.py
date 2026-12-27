@@ -53,16 +53,18 @@ def dual(terms=24, *, cauchy_radius=Q(39, 40), parseval_target=None, data=DATA, 
 
     norm_sum = norm_units(integral**2/(1-q*q)) if parseval_target is not None else 0
     if parseval_target is not None:
-        # For long certificates isolate four terms of each finest class.
+        # For long certificates isolate eight terms of each finest class.
         widths = (2, 4, 8) if stop >= 342 else (2,)
         split_norms = {m: [norm_units((integral*q**j)**2/(1-q**(2*m)))
                            for j in range(m)] for m in widths}
 
         if stop >= 342:
             width = widths[-1]
-            prefix = 4*width
+            prefix = 8*width
             heads = [R*q**(stop+j)/(3*(stop+j)+1) for j in range(prefix)]
-            rests = [norm_units((integral*q**(prefix+j))**2/(1-q**(2*width)))
+            # Freeze each suffix denominator at its own first index.
+            rests = [norm_units((R*q**(stop+prefix+j)/(3*(stop+prefix+j)+1))**2
+                                /(1-q**(2*width)))
                      for j in range(width)]
 
     def real_energy(re, im, X, Y):
@@ -907,7 +909,7 @@ if __name__ == "__main__":
     assert longer_check(1259671367213)
     assert not longer_check(1259671367214)
 
-    assert longer_bound >= Q(470632002605269264, 10**18)
+    assert longer_bound >= Q(470632002605354220, 10**18)
     print("Parseval grid numerator at scale 10^18", longer_bound*10**18)
     assert joint_check(Q(0), Q(12596713674, 10**11), Q(75046745, 10**8),
                        Q(66958409, 10**8), longer_bound, order=60, tail_terms=8)

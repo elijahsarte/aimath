@@ -3509,4 +3509,37 @@ theorem exclusiveDeficitBounds (u v : Nat → Nat) (m : Nat) (qs : List (Nat × 
   unfold oldOnly newOnly
   omega
 
+theorem exclusiveGridBalance (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+      score d c - score b a < step → score d c - score e f < step →
+      newOnly f a = oldOnly b e := by
+  intro feasible w wt score b a d c first best optimal e f other oldOnly newOnly step gw gt h k
+  have bounds : newOnly f a ≤ oldOnly b e + (score d c - score b a) ∧
+      oldOnly b e ≤ newOnly f a + (score d c - score e f) :=
+    exclusiveDeficitBounds u v m qs seed bs arrivals old incoming w wt b a d c
+      first best optimal e f other
+  have x : step ∣ newOnly f a := retainedWeightDivisible arrivals wt step gt _
+  have y : step ∣ oldOnly b e := retainedWeightDivisible bs w step gw _
+  by_cases lt : oldOnly b e < newOnly f a
+  · have := Nat.le_of_dvd (Nat.sub_pos_of_lt lt) (Nat.dvd_sub x y)
+    omega
+  by_cases gt' : newOnly f a < oldOnly b e
+  · have := Nat.le_of_dvd (Nat.sub_pos_of_lt gt') (Nat.dvd_sub y x)
+    omega
+  omega
+
 end ExteriorHall

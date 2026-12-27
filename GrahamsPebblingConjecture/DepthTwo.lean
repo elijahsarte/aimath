@@ -3069,7 +3069,7 @@ theorem thresholdRemainder (ds : List Nat) (d : Nat) :
   | nil => simp
   | cons n ns ih =>
     by_cases le : d ≤ n <;>
-      simp [List.filter_cons,le,Nat.mul_succ] <;> omega
+      simp [le,Nat.mul_succ] <;> omega
 
 /-- Near saturation, count the pieces missing at least d units
     from their own capped baseline. -/

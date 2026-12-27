@@ -800,10 +800,15 @@ def grid_witness(endpoint, unit):
                 cell_lo = max(cell_lo, lower_cell)
                 cell_hi = min(cell_hi, upper_cell)
                 assert cell_lo <= cell_hi
-                if cell_lo == cell_hi:
+                # At most two exact powers settle four consecutive cells.
+                if cell_hi - cell_lo <= 3:
+                    while cell_lo < cell_hi:
+                        mid = (cell_lo + cell_hi + 1) // 2
+                        if mid**root_degree <= target:
+                            cell_lo = mid
+                        else:
+                            cell_hi = mid - 1
                     return bracket(cell_lo)
-                if cell_hi == cell_lo + 1:
-                    return bracket(cell_hi if cell_hi**root_degree <= target else cell_lo)
         assert 0 < u and 0 < v
         v *= root_degree
         # For t=u/v use the even convergents P_n/Q_n of tanh.

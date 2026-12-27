@@ -2140,3 +2140,9 @@ The six rows expanded allow sampling beyond .82. The largest radius
 is .8690672, still below the .95 Parseval circle. Using 82 terms
 to control the tail gives the rational lower bound .470393 and
 certifies [0,.1248] with s=.75 and F=.68.
+
+### Crossing one eighth
+
+The seven active rows in seven use the .96 Parseval circle and
+100 terms. Their rational projection exceeds .470483. With s=.75
+and F=.68 the joint test covers [0,.12526], including 1/8.

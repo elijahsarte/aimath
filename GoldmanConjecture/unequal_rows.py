@@ -274,15 +274,18 @@ def grouped_interval(groups, scale, p, bits):
     unit = 1 << bits
     if k is None:
         return unit, unit, None
-    target = a << (bits*degree)
-    lo, hi = 0, unit
-    while hi-lo > 1:
-        mid = (hi+lo)//2
-        if b*mid**degree <= target:
-            lo = mid
-        else:
-            hi = mid
-    return lo, hi, (k, n)
+    target = (a << (bits*degree))//b
+    if target == 0:
+        return 0, 1, (k, n)
+    # Integer Newton iteration from a strict upper bound. AM-GM
+    # keeps each iterate at least the floor of the real root.
+    hi = 1 << ((target.bit_length()+degree-1)//degree)
+    while True:
+        nxt = ((degree-1)*hi + target//hi**(degree-1))//degree
+        if nxt >= hi:
+            assert hi**degree <= target < (hi+1)**degree
+            return hi, hi+1, (k, n)
+        hi = nxt
 
 
 def radial_interval(xs, scale, p, bits):
@@ -449,3 +452,11 @@ if __name__ == "__main__":
         xs = [x for x, d in groups for _ in range(d)]
         assert grouped_interval(groups, 5, p, 16)[:2] == radial_interval(xs, 5, p, 16)[:2]
     assert grouped_interval([(1, 2**61)], 1, 1, 64) == (16, 17, (1, 2))
+
+    for bits in (0, 1, 64, 1024):
+        for p in (2, 5, 10):
+            groups = [(3, 4*p), (4, 2*p)]
+            lo, hi, row = grouped_interval(groups, 4, p, bits)
+            a, b, degree, k, n = grouped_endpoint(groups, 4, p)
+            assert row == (k, n) and hi == lo+1
+            assert b*lo**degree <= a << (bits*degree) < b*hi**degree

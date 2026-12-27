@@ -2716,5 +2716,31 @@ theorem TravelChain.uniqueAllocation {time : Nat → Nat} {value : Nat → Optio
     have py := (interval y).mp hy
     omega
 
+theorem TravelChain.allocationDiameter {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d e f loss : Nat}
+    (left : TravelChain time value k u l v a b e)
+    (right : TravelChain time value l v r w c d f)
+    (whole : TravelChain time value k u r w (a+c) (b+d) loss) :
+    let A := time l - (time k + a + b)
+    let B := time r - (time l + c + d)
+    let possible := fun x => ∃ y, loss = x+y ∧ TravelChain time value k u l v a b x ∧
+      TravelChain time value l v r w c d y
+    let width := min (min A B) (min loss (A+B-loss))
+    ∃ x, ∀ y, possible y ↔ x ≤ y ∧ y ≤ x + width := by
+  intro A B possible width
+  have fit : loss ≤ A+B := by
+    have h := whole.accounting
+    unfold A B
+    omega
+  refine ⟨loss-B, ?_⟩
+  intro y
+  have interval : possible y ↔ loss-B ≤ y ∧ y ≤ min loss A :=
+    left.allocationInterval right loss y
+  have top : min loss A = loss-B + width := by
+    unfold width
+    omega
+  rw [top] at interval
+  exact interval
+
 end Branch
 end DepthTwo

@@ -2521,12 +2521,12 @@ theorem idempotentWordDichotomy {T U : Type} {E : T → T → Prop} {D : U → U
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
     (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
     ∀ b c, b ≠ c → ¬ D b c →
-      let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
       ∀ maps : List (U → U), (∀ h ∈ maps, ∀ x y, D x y → D (h x) (h y)) →
         let g := maps.foldr (fun h g x => h (g x)) (fun x => x)
         (∀ x, g (g x) = g x) →
         (∀ x, g x = x) ∨ (∀ x y, g x ≠ g y → D (g x) (g y)) := by
-  intro b c bc gap covers maps edges g idem
+  intro b c bc gap maps edges g idem
+  let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
   by_cases h : ∀ h ∈ maps, covers h
   · have inj := ((wordReflectsAdjacency one sym loopless rev a f hom onto
       b c bc gap maps edges).mpr h).1

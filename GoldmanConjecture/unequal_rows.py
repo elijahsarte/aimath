@@ -476,6 +476,8 @@ def grid_witness(endpoint, unit):
             # Also round x^(degree/h) upward. Its tangent at 1
             # gives 1 + (degree/h)*(x-1) <= direct/precision.
             direct = 1 + isqrt((a*precision*precision-1)//b)
+            direct_floor = isqrt(a*precision**2//b)
+            inverse_floor = isqrt(b*precision**2//a)
             h = 2
             while True:
                 # tanh(t)/t decreases for t > 0. Taking t=-log(x)/2
@@ -490,9 +492,15 @@ def grid_witness(endpoint, unit):
                 e, f = degree//common, h//common
                 if e <= 8:
                     scale = precision**f
-                    if (lower+1)**e * ceil_root**f <= unit**e * scale:
+                    power_grid = unit**e
+                    # Nested ceilings can overestimate by more than one unit.
+                    # m² >= P ceil(P y) need not follow from m² >= P² y.
+                    # Track the lower radicals independently.
+                    if ((lower+1)**e * ceil_root**f <= power_grid * scale
+                            or (lower+1)**e * scale <= power_grid * direct_floor**f):
                         lower += 1
-                    if upper**e * scale > unit**e * direct**f:
+                    if (upper**e * scale > power_grid * direct**f
+                            or upper**e * inverse_floor**f > power_grid * scale):
                         upper -= 1
                 if upper-lower <= 1:
                     break
@@ -557,6 +565,8 @@ def grid_witness(endpoint, unit):
                     break
                 direct = 1 + isqrt(precision*direct-1)
                 ceil_root = 1 + isqrt(precision*ceil_root-1)
+                direct_floor = isqrt(precision*direct_floor)
+                inverse_floor = isqrt(precision*inverse_floor)
                 h *= 2
         if upper == lower:
             return bracket(lower)

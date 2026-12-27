@@ -1676,4 +1676,33 @@ theorem componentColorCollision {T C : Type} {E : T → T → Prop}
       (fun e => proper x y rx ry e same) (fun e => proper z w rz rw e equal))
   · grind
 
+/-- On a component with a known gap, proper colorings are exactly
+the injective colorings and those identifying just the gap endpoints. -/
+theorem componentColorDichotomy {T C : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (xy : x ≠ y) (gap : ¬ E x y) (c : T → C) :
+    (∀ z w, Reach E a z → Reach E a w → E z w → c z ≠ c w) ↔
+    (∀ z w, Reach E a z → Reach E a w → c z = c w → z = w) ∨
+    (∀ z w, Reach E a z → Reach E a w → (c z = c w ↔
+      z = w ∨ (z = x ∧ w = y) ∨ (z = y ∧ w = x))) := by
+  constructor
+  · intro proper
+    by_cases eq : c x = c y
+    · exact .inr (componentColorCollision one sym rx ry xy c proper eq)
+    left
+    intro z w rz rw same
+    apply Classical.byContradiction
+    intro ne
+    have := componentMissingPair one sym rx ry rz rw xy ne gap
+      (fun e => proper z w rz rw e same)
+    grind
+  · intro h z w rz rw edge same
+    rcases h with inj | pair
+    · exact simple w ((inj z w rz rw same) ▸ edge)
+    rcases (pair z w rz rw).mp same with rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact simple _ edge
+    · exact gap edge
+    · exact gap (sym _ _ edge)
+
 end Inward23

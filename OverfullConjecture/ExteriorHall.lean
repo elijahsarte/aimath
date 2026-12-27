@@ -2047,4 +2047,24 @@ theorem extendRepair (u v : Nat → Nat) (m : Nat) (ps seed : List (Nat × Nat))
         exact List.mem_cons.mpr ((List.mem_cons.mp ht).imp_right (inc t))
       · exact maximal x hmem absent
 
+/-- For a feasible incoming batch the unique largest compatible
+part of a feasible old list consists of pins with no cross conflict. -/
+theorem batchRepair (u v : Nat → Nat) (m : Nat) (old batch : List (Nat × Nat))
+    (left : realizable u v m old) (right : realizable u v m batch)
+    (qs : List (Nat × Nat)) (sub : ∀ x ∈ qs, x ∈ old) :
+    realizable u v m (batch ++ qs) ↔
+      ∀ x ∈ qs, ∀ y ∈ batch, realizable u v m [y,x] := by
+  have part : realizable u v m qs := by
+    obtain ⟨w,pins,rest⟩ := left
+    exact ⟨w,fun x hx => pins x (sub x hx),rest⟩
+  have cross := crossPinConflict u v m batch qs right part
+  constructor
+  · intro good x hx y hy
+    exact Classical.byContradiction fun bad => cross.mpr ⟨y,hy,x,hx,bad⟩ good
+  · intro compatible
+    apply Classical.byContradiction
+    intro bad
+    obtain ⟨y,hy,x,hx,h⟩ := cross.mp bad
+    exact h (compatible x hx y hy)
+
 end ExteriorHall

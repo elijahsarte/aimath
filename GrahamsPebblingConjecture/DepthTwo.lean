@@ -1630,5 +1630,28 @@ theorem lossFrequency (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
   · intro p hp
     exact of_decide_eq_true (List.mem_filter.mp hp).2
 
+theorem variableLossBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ cost : Nat × Nat → Nat, (∀ p ∈ intervals,
+        walkDistance (z p.1) (z p.2) + time p.1 + cost p ≤ time p.2) →
+      (intervals.map cost).sum ≤ slack := by
+  intro intervals lo hl bounds sorted cost valid
+  apply Nat.le_trans _ (intervalSlack xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted)
+  clear bounds sorted
+  induction intervals with
+  | nil => simp
+  | cons p ps ih =>
+    have head := valid p (by simp)
+    have tail := ih (fun q h => valid q (List.mem_cons_of_mem _ h))
+    simp only [List.map_cons,List.sum_cons]
+    omega
+
 end Branch
 end DepthTwo

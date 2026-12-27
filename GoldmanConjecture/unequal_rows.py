@@ -466,7 +466,7 @@ def _legendre_tilts(n):
                                 (sixth-eighth)/(1-mean))
     moments = [Q(1), mean, fourth, sixth, eighth]
     row = quartic
-    for _ in range(2):
+    for _ in range(4):
         nxt = {}
         for k, c in row.items():
             for j, weight in ((k+1, k+1), (k-1, k)):
@@ -475,23 +475,34 @@ def _legendre_tilts(n):
         row = nxt
         moments.append(sum(c*c*Q(2*n+1, 2*j+1) for j, c in row.items()))
 
-    def quadratic(mu, center, var):
-        # Monic P2=(q-center)(q-mu1)-var is orthogonal to 1 and q.
-        coeff = (center*mu[1]-var, -center-mu[1], Q(1))
-        def norm(k):
-            return sum(a*b*mu[i+j+k] for i, a in enumerate(coeff)
-                       for j, b in enumerate(coeff))
-        return norm(0)/var, norm(1)/norm(0)
+    def jacobi_tail(mu, center, var):
+        # Monic orthogonal polynomials for the tilted law. The ratio
+        # of consecutive squared norms is the squared coupling.
+        prev = [-mu[1], Q(1)]
+        poly = [center*mu[1]-var, -center-mu[1], Q(1)]
+        result = []
+        for degree in (2, 3):
+            def norm(k):
+                return sum(a*b*mu[i+j+k] for i, a in enumerate(poly)
+                           for j, b in enumerate(poly))
+            size = norm(0)
+            coupling, diagonal = size/var, norm(1)/size
+            result.append((coupling.as_integer_ratio(), diagonal.as_integer_ratio()))
+            if degree == 2:
+                poly = [a-diagonal*b-coupling*c for a,b,c in
+                        zip([0]+poly, poly+[0], prev+[0,0])]
+                var = size
+        return tuple(result)
 
-    lower_pair = quadratic([x/mean for x in moments[1:]], low_center, variance)
-    upper_pair = quadratic([(a-b)/(1-mean) for a,b in zip(moments,moments[1:])],
-                           high_center, complement)
+    lower = jacobi_tail([x/mean for x in moments[1:]], low_center, variance)
+    upper = jacobi_tail([(a-b)/(1-mean) for a,b in zip(moments,moments[1:])],
+                        high_center, complement)
     return (factorial(n), *mean.as_integer_ratio(),
             *(fourth/mean).as_integer_ratio(),
             *((mean-fourth)/(1-mean)).as_integer_ratio(),
             *variance.as_integer_ratio(), *complement.as_integer_ratio(),
             *low_center.as_integer_ratio(), *high_center.as_integer_ratio(),
-            *(z.as_integer_ratio() for z in lower_pair+upper_pair))
+            lower, upper)
 
 
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
@@ -807,22 +818,23 @@ def grid_witness(endpoint, unit):
             # gives the upper bound. Retry only for unresolved cells.
             if degree_index in _TILTS:
                 (fact, mn, md, ln, ld, hn, hd, vn, vd, cn, cd,
-                 rn, rd, sn, sd, lw, lz, hw, hz) = _TILTS[degree_index]
+                 rn, rd, sn, sd, lower_tail, upper_tail) = _TILTS[degree_index]
                 mass = (fact*gap**degree_index)**2*gap
                 norm = (2*degree_index+1)*md
                 diff = total**2-gap2
-                # Maximize E[2p-(1-yq)p²] over quadratics. Completing
-                # the square bounds E[H] below. The tridiagonal matrix
-                # in the orthonormal basis has diagonal M,R,Z and
-                # squared couplings V,W. Eliminate its last row first.
-                def trailing(rn, rd, w, z):
-                    wn, wd = w
-                    zn, zd = z
-                    scale = wd*(zd*total**2-zn*gap2)
-                    return (scale*(rd*total**2-rn*gap2)-rd*zd*wn*gap2**2,
-                            scale)
+                # Completing the square bounds E[H] below by the maximum
+                # of E[2p-(1-yq)p²] over cubics. Eliminate the last rows
+                # of the tridiagonal system with integer arithmetic.
+                def trailing(rn, rd, rows):
+                    tail, scale = 1, 0
+                    for (wn, wd), (zn, zd) in reversed(rows):
+                        tail, scale = ((zd*total**2-zn*gap2)*tail - zd*gap2**2*scale,
+                                       tail*wn)
+                        tail *= wd
+                        scale *= zd
+                    return (tail*(rd*total**2-rn*gap2)-rd*gap2**2*scale, tail)
 
-                tail, scale = trailing(sn, sd, hw, hz)
+                tail, scale = trailing(sn, sd, upper_tail)
                 high = cd*(hd*total**2 - hn*gap2)*tail - hd*sd*cn*gap2**2*scale
                 assert high > 0
                 rem_num = mass*total*(md*high - (md-mn)*hd*cd*gap2*tail)
@@ -847,7 +859,7 @@ def grid_witness(endpoint, unit):
                         b4h, b5 = b5, mult*b5 + t2*b4h
                 lower_cell = candidate*(b5-a5)//(b5+a5)
                 # For the q tilt use H = 1+yqH.
-                tail, scale = trailing(rn, rd, lw, lz)
+                tail, scale = trailing(rn, rd, lower_tail)
                 low = vd*(ld*total**2 - ln*gap2)*tail - ld*rd*vn*gap2**2*scale
                 assert low > 0
                 low_den = norm*total*low*v

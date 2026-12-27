@@ -3369,5 +3369,28 @@ theorem layerCharge_dominates (coarse fine : List Nat) :
       rw [layerCharge_cons,layerCharge_cons]
       omega
 
+/-- Failure of dominance is witnessed by a single deficit no larger
+    than the sum of the proposed coarse steps. -/
+theorem layerCharge_finite_test (coarse fine : List Nat) :
+    (∀ ds, layerCharge ds 0 coarse ≤ layerCharge ds 0 fine) ↔
+    (∀ n ≤ coarse.sum, layerCharge [n] 0 coarse ≤ layerCharge [n] 0 fine) := by
+  constructor
+  · exact fun h n _ => h [n]
+  · intro tests
+    apply (layerCharge_dominates coarse fine).mpr
+    intro a b eq
+    have h := tests a.sum (by rw [eq,List.sum_append]; omega)
+    have full : layerCharge [a.sum] 0 coarse = [a.sum].sum := by
+      apply (layerCharge_prefix _ _).mpr
+      simp only [List.mem_singleton]
+      rintro n rfl
+      exact ⟨a,b,eq,rfl⟩
+    have bound := layerCharge_bound [a.sum] 0 fine
+    rw [full] at h
+    have hit : layerCharge [a.sum] 0 fine = [a.sum].sum := by
+      simp at h bound ⊢
+      omega
+    exact (layerCharge_prefix _ _).mp hit a.sum (by simp)
+
 end Branch
 end DepthTwo

@@ -454,7 +454,13 @@ def grid_witness(endpoint, unit):
         total = degree*(a+b)
         gap = b-a
         upper = unit*(total-gap)//(total+gap)
-        lower = unit*a*degree//(b-a+a*degree)
+        if degree == 1:
+            return bracket(upper)
+        # AM-GM gives sqrt(b/a) <= (a+b)/(4a) + b/(a+b).
+        # Bernoulli with exponent d/2 >= 1 gives
+        # sqrt(b/a) >= 1 + (d/2)*(1/x - 1).
+        scale = 2*a*total
+        lower = unit*scale//(scale + gap*(3*a+b))
         if upper == lower:
             return bracket(lower)
         # Even for wider bounds, retain the terminal-cell shortcut.

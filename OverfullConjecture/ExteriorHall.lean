@@ -1390,4 +1390,29 @@ theorem uniqueCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
   · intro h s
     omega
 
+/-- Enumerate the attainable cut values without duplicates, including
+the empty intersection. The list length is the truncated width r+1-l. -/
+theorem cutEnumeration (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    let l := max (w ps).1 (w qs).1
+    let r := min (w ps).2 (w qs).2
+    realizable u v m ((i,t)::(ps ++ qs)) ↔
+      t ∈ (List.range (r+1-l)).map (fun k => l+k) := by
+  intro w l r
+  have h : realizable u v m ((i,t)::(ps ++ qs)) ↔ l ≤ t ∧ t ≤ r :=
+    cutValues u v m i t ps qs left right inc rise sorted inside hi hp hq
+  rw [h,List.mem_map]
+  simp only [List.mem_range]
+  constructor
+  · intro bounds
+    exact ⟨t-l,by omega,by omega⟩
+  · rintro ⟨k,hk,e⟩
+    omega
+
 end ExteriorHall

@@ -976,4 +976,34 @@ theorem binaryMatching {T : Type} {E : T → T → Prop}
   · exact hit.elim Or.inl (fun e => .inr (.inr (.inl e)))
   · exact hit.elim (fun e => .inr (.inl e)) (fun e => .inr (.inr (.inr e)))
 
+/-- Every triangle-free component is covered by three vertices,
+allowing repetitions for isolated vertices and isolated edges. -/
+theorem binarySize {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    (a : T) : ∃ b c, ∀ x, Reach E a x → x = a ∨ x = b ∨ x = c := by
+  by_cases gap : ∃ c, Reach E a c ∧ a ≠ c ∧ ¬ E a c
+  · obtain ⟨c,h,ne,ac⟩ := gap
+    obtain ⟨b,_,_,cover⟩ := binaryGapVertices one sym simple h ne ac
+      ((binaryComponent one sym simple a).mpr (free a))
+    exact ⟨b,c,fun x => (cover x).mp⟩
+  have adj : ∀ x, Reach E a x → x ≠ a → E a x := by
+    intro x rx ne
+    exact Classical.byContradiction (fun miss => gap ⟨x,rx,Ne.symm ne,miss⟩)
+  by_cases pair : ∃ b c, E a b ∧ E a c ∧ b ≠ c
+  · obtain ⟨b,c,ab,ac,ne⟩ := pair
+    refine ⟨b,c,?_⟩
+    intro x rx
+    by_cases e : x = a
+    · exact .inl e
+    exact .inr ((binaryDegree one sym simple free ab ac ne x).mp (adj x rx e))
+  by_cases edge : ∃ b, E a b
+  · obtain ⟨b,ab⟩ := edge
+    refine ⟨b,b,?_⟩
+    intro x rx
+    by_cases e : x = a
+    · exact .inl e
+    exact .inr (.inl (Classical.byContradiction (fun ne => pair ⟨x,b,adj x rx e,ab,ne⟩)))
+  exact ⟨a,a,fun x rx => .inl (Classical.byContradiction (fun ne => edge ⟨x,adj x rx ne⟩))⟩
+
 end Inward23

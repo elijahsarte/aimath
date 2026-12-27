@@ -1102,5 +1102,28 @@ theorem tightRoute (hi lo xs ys zs ks ls : List Nat)
   have h := walkTriangle xs zs ys (Nat.le_of_eq e)
   omega
 
+/-- Every coordinate realizing the full budget gap is forced at the
+intermediate stage, even when other coordinates have slack. -/
+theorem forcedCoordinate (xs ys zs : List Nat) (k l i : Nat)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ys ≤ l)
+    (ix : i < xs.length) (iy : i < ys.length) (iz : i < zs.length)
+    (gap : xs[i] + k + l = ys[i]) : zs[i] = xs[i] + k := by
+  induction i generalizing xs ys zs with
+  | zero =>
+    cases xs <;> cases ys <;> cases zs <;> simp_all [walkDistance] <;> omega
+  | succ i ih =>
+    cases xs with
+    | nil => simp at ix
+    | cons x xs =>
+      cases ys with
+      | nil => simp at iy
+      | cons y ys =>
+        cases zs with
+        | nil => simp at iz
+        | cons z zs =>
+          simp only [walkDistance] at a b
+          exact ih xs ys zs (by omega) (by omega) (by simpa using ix)
+            (by simpa using iy) (by simpa using iz) gap
+
 end Branch
 end DepthTwo

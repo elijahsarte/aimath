@@ -2090,5 +2090,22 @@ theorem averageCoordinateDeficit (xs ys : List Nat) (n slack : Nat) (z : Nat →
   obtain ⟨u,v,hu,hv,small⟩ := h k l pk kl lp
   exact ⟨u,v,hu,hv,by unfold cost at small; omega⟩
 
+theorem exactCoordinateOfManyIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → slack < intervals.length →
+      ∃ p ∈ intervals, ∃ i : Nat, i < xs.length ∧ ∀ k l, p.1 ≤ k → k ≤ l → l ≤ p.2 →
+        ∃ u v, (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+          time l ≤ max (u-v) (v-u) + time k := by
+  intro intervals lo hl bounds sorted nonempty many
+  have h := averageCoordinateDeficit xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted nonempty (Nat.zero_lt_of_lt many)
+  simpa only [Nat.div_eq_of_lt many, Nat.add_zero] using h
+
 end Branch
 end DepthTwo

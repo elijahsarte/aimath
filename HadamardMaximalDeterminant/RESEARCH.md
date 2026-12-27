@@ -3551,3 +3551,15 @@ V or .97V for this first step. Even starting at 399V, three more
 ordinary steps exceed U in both cases (four_row_constraint).
 Thus at most three other columns have |x_i+y_i|>=6, and a column
 with magnitude 10 consumes the entire excess budget of 24.
+
+### Two disjoint exceptional pairs
+
+In the four-exception case, if one pair has squared half-sum norm
+45, every disjoint exceptional pair has squared norm at most 29.
+Move the first pair, then the disjoint pair. The first move changes
+neither row defining the second half-sum vector. A second norm of
+at least 37 therefore permits successive deltas 90/L and 74/L,
+choosing L=62 or 70 separately at each step according to the minor.
+The next two ordinary steps exceed U in all four cases by
+disjointExclusion. The same argument works for intersecting pairs
+if the second squared norm is still at least 37 after the move.

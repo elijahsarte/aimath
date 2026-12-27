@@ -18,9 +18,9 @@ DATA = (
 R = Q(59, 100)
 
 
-def dual(terms=24):
+def dual(terms=24, *, parseval_target=None):
     assert terms >= 2
-    s = Q(24, 25)
+    s = Q(24, 25) if parseval_target is None else Q(97, 100)
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
     tail = R*q**terms/((3*terms+1)*(1-q))
@@ -36,6 +36,11 @@ def dual(terms=24):
             residual[j] += weight*u
         q = (r/s)**3
         tail += weight*q**terms/(1-q)
+    if parseval_target is not None:
+        margin = base-tail/(1-s*s)-parseval_target
+        squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
+        assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared
+        return parseval_target
     error = sum(abs(residual[j])/s**(3*j) for j in range(1, terms))
     return base-(error+tail)/(1-s*s)
 
@@ -127,3 +132,9 @@ if __name__ == "__main__":
     assert same < Q(1338, 10**6)**2
     assert other < Q(14057, 10**6)**2
     assert lower-Q(15395, 10**6) > Q(22428203, 50000000)
+
+    lower = dual(30, parseval_target=Q(4642, 10000))
+    same, other = split_motion(Q(78, 1000), Q(381, 500), coupled=True, lower=lower)
+    assert same < Q(1353, 10**6)**2
+    assert other < Q(14200, 10**6)**2
+    assert lower-Q(15553, 10**6) > Q(22428203, 50000000)

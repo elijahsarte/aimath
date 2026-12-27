@@ -1945,3 +1945,19 @@ integration denominator 34 by 73 and each geometric numerator q^11
 by q^24. With unchanged contractions this gives a lower bound .46398.
 Recompute X using that bound. At s=.762 and r=.0775 the coupled
 losses are below .001338 and .014057, giving projection >.448585.
+
+### Parseval on the derivative dual
+
+Take s=.97 for the dual alone. For residual coefficients d_j,
+1 <= j < 30, the squared loss is bounded by
+
+    ((1-s^2)^(-2)-1) sum d_j^2 s^(-6j).
+
+Indeed the constant derivative coefficient consumes one unit of
+Parseval energy and the other coefficients at indices 3j pair
+with d_j by Cauchy-Schwarz. Use the old geometric bound from j=30.
+Subtracting this tail and .4642 from the constant leaves a positive
+margin whose square exceeds the displayed bound. With this new
+equilateral estimate, s=.762 for motion and r=.078, the coupled
+losses are below .001353 and .014200. Hence the projection exceeds
+.448647 throughout this disk.

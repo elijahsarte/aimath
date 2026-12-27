@@ -267,7 +267,7 @@ def original : Branch n → Nat
 
 def direct : Branch n → Prop
   | .leaf _ b _ => n < b
-  | .deep x => ∃ take ≤ x.incoming,
+  | .deep x => n < x.charge ∨ ∃ take ≤ x.incoming,
       n ≤ x.mass+take ∧ x.threshold < x.children-take
 
 theorem massCapacity (x : Branch n) (blocked : ¬ direct x) :
@@ -280,7 +280,7 @@ theorem massCapacity (x : Branch n) (blocked : ¬ direct x) :
     have := x.swept
     have := x.sweep
     by_cases high : x.threshold+n < x.children
-    · exact False.elim (blocked ⟨n-x.mass, by omega, by omega, by omega⟩)
+    · exact False.elim (blocked (.inr ⟨n-x.mass, by omega, by omega, by omega⟩))
     · omega
 
 theorem massSum (xs : List (Branch n)) (blocked : ∀ x ∈ xs, ¬ direct x) :
@@ -302,6 +302,26 @@ theorem oneAllocation (xs : List (Branch n)) (mass : Nat)
   · exact Or.inl found
   · have bound := massSum xs (fun x hx h => found ⟨x,hx,h⟩)
     exact Or.inr (allocateExact _ _ (by omega))
+
+theorem reserveDown {x : Branch n} {s t : Nat} (le : s ≤ t)
+    (h : reserve t x) : reserve s x := by
+  cases x with
+  | leaf m b hs => simp only [reserve] at *; omega
+  | deep x =>
+    simp only [reserve] at *
+    rcases h with h | ⟨take, cap, left, full, rem⟩
+    · left; omega
+    · exact Or.inr ⟨take, cap, left, by omega, by omega⟩
+
+theorem reserveDirect {x : Branch n} {t : Nat} (h : reserve t x) : direct x := by
+  have zero := reserveDown (Nat.zero_le t) h
+  cases x with
+  | leaf m b hs => simp only [reserve, direct] at *; omega
+  | deep x =>
+    simp only [reserve, direct] at *
+    rcases zero with center | ⟨take, cap, left, full, rem⟩
+    · left; omega
+    · exact Or.inr ⟨take, cap, by omega, left⟩
 
 end Branch
 end DepthTwo

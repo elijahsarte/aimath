@@ -426,4 +426,26 @@ theorem rootedGap {T : Type} {E : T → T → Prop}
   exact componentGap one sym (reachChain ar rc) ne ac
     (reachChain ar rd) (reachChain ar re) ed
 
+/-- Every vertex other than the two gap endpoints is universal
+within the component. -/
+theorem gapUniversal {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {r a c d : T} (ra : Reach E r a) (rc : Reach E r c)
+    (rd : Reach E r d) (ne : a ≠ c) (ac : ¬ E a c) :
+    (∀ e, Reach E r e → e ≠ d → E d e) ↔ d ≠ a ∧ d ≠ c := by
+  constructor
+  · intro h
+    constructor
+    · intro eq
+      subst d
+      exact ac (h c rc (Ne.symm ne))
+    · intro eq
+      subst d
+      exact ac (sym _ _ (h a ra ne))
+  · rintro ⟨da,dc⟩ e re ed
+    apply Classical.byContradiction
+    intro missing
+    have gap := (rootedGap one sym ra rc rd re ne ac ed).mp missing
+    exact gap.elim (fun h => da h.1) (fun h => dc h.1)
+
 end Inward23

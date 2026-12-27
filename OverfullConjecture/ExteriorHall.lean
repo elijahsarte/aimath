@@ -521,4 +521,22 @@ theorem clippedIdempotent (v : Nat → Nat) : clipped (clipped v) = clipped v :=
     rw [clipped]
     omega
 
+/-- Simultaneous lower demands and upper ceilings reduce to
+pairwise inequalities on the input sequences. -/
+theorem floorFeasible (l v : Nat → Nat) (m : Nat) :
+    (∃ y : Nat → Nat, (∀ j, j ≤ m → l j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y (j+1) ≤ y j+1)) ↔
+    ∀ j, j ≤ m → l j ≤ j/2 ∧ ∀ i, i ≤ j → l j+i ≤ v i+j := by
+  constructor
+  · rintro ⟨y,bounds,step⟩ j hj
+    have h := clippedGreatest v y m (fun i hi => (bounds i hi).2.1)
+      (fun i hi => (bounds i hi).2.2) step j hj
+    exact (clippedThreshold v j (l j)).mp (Nat.le_trans (bounds j hj).1 h)
+  · intro h
+    obtain ⟨cap,step⟩ := (clippedFixed _).mp (clippedIdempotent v)
+    refine ⟨clipped v, ?_, fun j _ => step j⟩
+    intro j hj
+    have upper := ((clippedThreshold v j (clipped v j)).mp (Nat.le_refl _)).2 j (Nat.le_refl _)
+    exact ⟨(clippedThreshold v j (l j)).mpr (h j hj), by omega, cap j⟩
+
 end ExteriorHall

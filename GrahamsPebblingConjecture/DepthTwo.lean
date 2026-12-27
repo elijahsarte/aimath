@@ -615,5 +615,29 @@ theorem scheduleExact (lo hi qs : List Nat) :
   · rintro ⟨valid, targets⟩
     exact (scheduleIff lo hi qs valid).mpr targets
 
+/-- Splice two schedules at a prescribed intermediate total. -/
+theorem scheduleCut (hi lo qs rs : List Nat) (q : Nat) :
+    Schedule hi lo (qs ++ q :: rs) ↔
+    ∃ mid : List Nat, mid.sum = q ∧ Schedule mid lo qs ∧ Schedule hi mid rs := by
+  induction qs generalizing lo with
+  | nil =>
+    constructor
+    · intro h
+      cases h with
+      | next a b => exact ⟨_,rfl,.done a,b⟩
+    · rintro ⟨mid,rfl,h,k⟩
+      cases h with
+      | done a => exact .next a k
+  | cons x xs ih =>
+    constructor
+    · intro h
+      cases h with
+      | next a b =>
+        obtain ⟨mid,eq,c,d⟩ := (ih _).mp b
+        exact ⟨mid,eq,.next a c,d⟩
+    · rintro ⟨mid,eq,h,k⟩
+      cases h with
+      | next a b => exact .next a ((ih _).mpr ⟨mid,eq,b,k⟩)
+
 end Branch
 end DepthTwo

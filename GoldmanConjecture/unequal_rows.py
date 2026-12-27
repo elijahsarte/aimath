@@ -13,7 +13,7 @@ def symmetric(xs, n):
     return e, h
 
 
-def check(xs, scale, p):
+def cutoffs(xs, scale, p):
     gap = 2*p*scale-sum(xs)
     drift = scale-max(xs, default=0)
     stops = [1]*p
@@ -24,6 +24,36 @@ def check(xs, scale, p):
             while ((2*p-1)*scale-(a+r+1)*(gap+(a-1)*drift))*(2*p+a+1-r) > correction:
                 a += 1
             stops[r] = a
+    return stops
+
+
+def admissible(xs, scale, p):
+    if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
+        raise ValueError("expected p >= 1 and radii in [0, scale]")
+    e, _ = symmetric(xs, p)
+    if any(e[r+1] > scale**(r+1)*bound(p, p-r, p+1) for r in range(p)):
+        return False
+    stops = cutoffs(xs, scale, p)
+    end = max(stops)
+    if end == 1:
+        return True
+    e, h = symmetric(xs, end+p-1)
+    column = h
+    for r in range(1, p):
+        if stops[r] == 1:
+            break
+        column = [0]+[e[r]*h[a]-column[a+1] for a in range(1, len(column)-1)]
+        for a in range(2, stops[r]+1):
+            if column[a] > scale**(a+r)*bound(p, p-r, p+a):
+                return False
+    return True
+
+
+def check(xs, scale, p):
+    gap = 2*p*scale-sum(xs)
+    drift = scale-max(xs, default=0)
+    stops = cutoffs(xs, scale, p)
+    assert all(stops[r] >= stops[r+1] for r in range(1, p-1))
     nmax = p+max(max(stops)+3, 2*p+4)
     e, h = symmetric(xs, nmax)
     first = all(e[p-k+1] <= scale**(p-k+1)*bound(p, k, p+1)
@@ -48,7 +78,7 @@ def check(xs, scale, p):
                 assert (sum(xs)+(a-1)*(scale-drift))*bound(p, k, n) <= (
                     a*scale*bound(p, k, n+1))
             previous = row
-    assert (first and finite) == valid
+    assert (first and finite) == valid == admissible(xs, scale, p)
 
 
 if __name__ == "__main__":

@@ -1565,5 +1565,30 @@ theorem countLossyIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List
     simp only [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons]
     omega
 
+theorem tightIntervalExists (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      slack < intervals.length →
+      ∃ p ∈ intervals, walkDistance (z p.1) (z p.2) + time p.1 = time p.2 := by
+  intro intervals lo hl bounds sorted many
+  apply Classical.byContradiction
+  intro none
+  have all := countLossyIntervals xs ys n slack z time len step start finish
+    intervals lo hl bounds sorted 1
+  have h : intervals.length * 1 ≤ slack := by
+    apply all
+    intro p hp
+    obtain ⟨_,ij,jn⟩ := bounds p hp
+    have upper := (chainSlack xs ys n slack z time len step start finish p.1 p.2 ij jn).1
+    have ne : walkDistance (z p.1) (z p.2) + time p.1 ≠ time p.2 :=
+      fun eq => none ⟨p,hp,eq⟩
+    omega
+  omega
+
 end Branch
 end DepthTwo

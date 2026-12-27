@@ -1952,4 +1952,23 @@ theorem deletionCover (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     intro bad
     simpa [kx,ky] using h x px y py bad
 
+/-- If the empty system is feasible the vertex cover criterion
+extends to deletion of the entire list. -/
+theorem repairExact (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (base : realizable u v m []) (keep : Nat × Nat → Bool) :
+    realizable u v m (ps.filter keep) ↔
+    ∀ x ∈ ps, ∀ y ∈ ps, ¬ realizable u v m [x,y] → keep x = false ∨ keep y = false := by
+  by_cases h : ps.filter keep = []
+  · rw [h]
+    refine iff_of_true base ?_
+    intro x hx y _ _
+    left
+    cases k : keep x with
+    | false => rfl
+    | true =>
+      have mem := List.mem_filter.mpr ⟨hx,k⟩
+      rw [h] at mem
+      simp at mem
+  exact deletionCover u v m ps keep h
+
 end ExteriorHall

@@ -465,7 +465,7 @@ def grid_witness(endpoint, unit):
         scale = degree*a*p*q
         lower = unit*scale//(scale + a*(p-q)**2 + gap*q*q)
         if upper-lower > 1:
-            # Round sqrt(b/a) upward on the 1/unit grid. Bernoulli
+            # Round sqrt(b/a) upward on a finer grid. Bernoulli
             # then gives a second lower bound, useful when a/b is small.
             from math import isqrt
             # Keep a second grid digit through the nested radicals.
@@ -483,6 +483,12 @@ def grid_witness(endpoint, unit):
                 scale = degree*(precision+direct)
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
+                # When h divides the degree, the rounded radical
+                # reduces an exact upper-edge test to degree/h.
+                if degree % h == 0:
+                    exponent = degree//h
+                    if exponent <= 8 and (upper*unit)**exponent > direct*precision**(exponent-1):
+                        upper -= 1
                 if upper-lower <= 1:
                     break
                 # Also bound -log(x) below by L = 2h(t+t^3/3+t^5/5+t^7/7)/degree,

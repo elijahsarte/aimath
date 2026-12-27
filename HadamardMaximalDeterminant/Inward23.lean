@@ -1597,4 +1597,26 @@ theorem gapAdjacency {T : Type} {E : T → T → Prop}
     exact test.trans or_comm
   · exact False.elim (different (fun t => (p t).trans (q t).symm))
 
+theorem gapIndependentTriple {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E)
+    (zs : List T) (other : zs.Pairwise E) (localZ : ∀ y ∈ zs, Reach E a y)
+    (fullZ : ∀ y, Reach E a y → y ∉ zs → ¬ (y::zs).Pairwise E)
+    (different : ¬ ∀ x, x ∈ ys ↔ x ∈ zs) :
+    ∀ x y z, Reach E a x → Reach E a y → Reach E a z →
+      x ≠ y → x ≠ z → y ≠ z → E x y ∨ E x z ∨ E y z := by
+  intro x y z rx ry rz xy xz yz
+  have cover := maximalGapOverlap one sym simple rd ad missing
+    ys clique within full zs other localZ fullZ different
+  have edge := gapAdjacency one sym simple rd ad missing
+    ys clique within full zs other localZ fullZ different
+  rw [edge x y rx ry xy,edge x z rx rz xz,edge y z ry rz yz]
+  have hx := (cover x).2.mpr rx
+  have hy := (cover y).2.mpr ry
+  have hz := (cover z).2.mpr rz
+  grind
+
 end Inward23

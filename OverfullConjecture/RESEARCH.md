@@ -1994,3 +1994,25 @@ For d=4 through 9 the contracted counts passing the odd-set tests
 are 2470,194,301,8,9,0. The clique search checks respectively
 3575,5781,2451,266,12,1 completions, with possible repetitions.
 This proves the finite extension computationally, outside Lean.
+
+## Order eleven at degrees nine and ten
+
+Only the full odd set can obstruct, since a proper odd set has
+size at most nine. Saturate as above. Below 5d edges the vertices
+of degree below d must form a clique. The same prefix enumeration
+as at order ten gives no such slack maximal cases for d=9,10.
+
+At 5d edges enumerate the complement, with degree sum 110-10d
+and minimum degree 10-d. In eleven_dense.py the sorted degree
+sequences cover every labeling up to permutation. Process vertices
+in this order. Future vertices with identical prefix neighborhoods
+and residual degrees are interchangeable, so it suffices to select
+an initial segment from each class. The residual degree bound is
+the number of other vertices still unprocessed.
+
+For each completion remove successive matchings covering all
+vertices of current degree k when k colors remain. Prune above 5k
+edges. The resulting colors are checked independently against every
+edge. Running python -B eleven_dense.py verifies 1896 tight
+completions at degree nine and 32 at ten, counting repetitions.
+This finite check is outside Lean.

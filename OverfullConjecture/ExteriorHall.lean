@@ -1971,4 +1971,24 @@ theorem repairExact (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
       simp at mem
   exact deletionCover u v m ps keep h
 
+/-- A feasible selection is maximal precisely when the retained pins
+block every individually feasible discarded pin. -/
+theorem maximalRepair (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (keep : Nat × Nat → Bool) (old : realizable u v m (ps.filter keep)) :
+    (∀ x ∈ ps, keep x = false → ¬ realizable u v m (x :: ps.filter keep)) ↔
+    ∀ x ∈ ps, keep x = false → realizable u v m [x] →
+      ∃ y ∈ ps, keep y = true ∧ ¬ realizable u v m [x,y] := by
+  constructor
+  · intro h x hx drop single
+    obtain ⟨y,hy,bad⟩ := (insertionConflict u v m _ x old single).mp (h x hx drop)
+    obtain ⟨mem,k⟩ := List.mem_filter.mp hy
+    exact ⟨y,mem,k,bad⟩
+  · intro h x hx drop added
+    have single : realizable u v m [x] := by
+      obtain ⟨w,hw⟩ := added
+      exact ⟨w,by grind⟩
+    obtain ⟨y,hy,k,bad⟩ := h x hx drop single
+    exact (insertionConflict u v m _ x old single).mpr
+      ⟨y,List.mem_filter.mpr ⟨hy,k⟩,bad⟩ added
+
 end ExteriorHall

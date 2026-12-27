@@ -1597,6 +1597,34 @@ theorem gapAdjacency {T : Type} {E : T → T → Prop}
     exact test.trans or_comm
   · exact False.elim (different (fun t => (p t).trans (q t).symm))
 
+/-- Every triple in a component spans at least two edges. -/
+theorem componentTriple {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a x y z : T} (rx : Reach E a x) (ry : Reach E a y) (rz : Reach E a z)
+    (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) :
+    (E x y ∧ E x z) ∨ (E x y ∧ E y z) ∨ (E x z ∧ E y z) := by
+  have back := reachReverse sym rx
+  have xx := reachChain back rx
+  have r := reachChain back ry
+  have s := reachChain back rz
+  by_cases h : E x y
+  · by_cases k : E x z
+    · exact .inl ⟨h,k⟩
+    refine .inr (.inl ⟨h,Classical.byContradiction fun bad => ?_⟩)
+    have := (componentGap one sym s xz k r s (Ne.symm yz)).mp bad
+    grind
+  right
+  right
+  constructor
+  · apply Classical.byContradiction
+    intro bad
+    have := (componentGap one sym r xy h xx s (Ne.symm xz)).mp bad
+    grind
+  · apply Classical.byContradiction
+    intro bad
+    have := (componentGap one sym r xy h r s (Ne.symm yz)).mp bad
+    grind
+
 theorem gapIndependentTriple {T : Type} {E : T → T → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)

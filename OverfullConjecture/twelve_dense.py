@@ -38,7 +38,11 @@ def color(edges, d):
                 adj[i] ^= bit
                 adj[j] ^= 1 << i
             return adj[i].bit_count() < k and matching(rest, used)
-        return matching(4095, 0)
+        mask = 4095
+        if size < 6*k:
+            v = min(range(12), key=lambda j: adj[j].bit_count())
+            mask ^= 1 << v
+        return matching(mask, 0)
 
     assert solve(d)
     assert verify_coloring(12, edges, d, tuple(palette[e] for e in edges))

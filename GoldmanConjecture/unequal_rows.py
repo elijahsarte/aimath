@@ -467,7 +467,7 @@ def grid_witness(endpoint, unit):
         if upper-lower > 1:
             # Round sqrt(b/a) upward on a finer grid. Bernoulli
             # then gives a second lower bound, useful when a/b is small.
-            from math import isqrt
+            from math import gcd, isqrt
             # Keep a second grid digit through the nested radicals.
             precision = unit*unit
             ceil_root = 1 + isqrt((b*precision*precision-1)//a)
@@ -483,14 +483,16 @@ def grid_witness(endpoint, unit):
                 scale = degree*(precision+direct)
                 delta = h*(precision-direct)
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
-                # When h divides the degree, the rounded radical
-                # reduces both grid edge tests to degree/h.
-                if degree % h == 0:
-                    exponent = degree//h
-                    # The inverse radical certifies the next lower grid point.
-                    if exponent <= 8 and (lower+1)**exponent * ceil_root <= unit**exponent * precision:
+                # Reduce degree/h = e/f. Raising the rounded radicals
+                # to f bounds x^e and its reciprocal even when h does
+                # not divide the degree. Here f <= e.
+                common = gcd(degree, h)
+                e, f = degree//common, h//common
+                if e <= 8:
+                    scale = precision**f
+                    if (lower+1)**e * ceil_root**f <= unit**e * scale:
                         lower += 1
-                    if exponent <= 8 and (upper*unit)**exponent > direct*precision**(exponent-1):
+                    if upper**e * scale > unit**e * direct**f:
                         upper -= 1
                 if upper-lower <= 1:
                     break

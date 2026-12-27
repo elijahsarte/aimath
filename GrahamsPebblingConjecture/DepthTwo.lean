@@ -782,20 +782,23 @@ theorem saturatedTargets (hi : List Nat) (qs : List Nat) :
     induction hi with
     | nil => exact .nil
     | cons x _ ih => exact .cons (Nat.le_refl x) ih
+  rw [scheduleIff hi hi qs refl]
+  have upper : ∀ xs l, orderedTargets l hi.sum xs → l ≤ hi.sum := by
+    intro xs
+    induction xs with
+    | nil => exact fun _ h => h
+    | cons x _ ih => exact fun _ h => Nat.le_trans h.1 (ih x h.2)
   induction qs with
-  | nil => exact ⟨fun _ _ h => by cases h, fun _ => .done refl⟩
+  | nil => simp [orderedTargets]
   | cons q qs ih =>
-    rw [List.forall_mem_cons]
+    rw [List.forall_mem_cons, orderedTargets]
     constructor
-    · intro plan
-      cases plan with
-      | @next _ mid _ h rest =>
-        have back := ((scheduleExact mid hi qs).mp rest).1
-        have eq := fitsRigid h (Nat.le_antisymm (fitsSum h) (fitsSum back))
-        subst mid
-        exact ⟨rfl,ih.mp rest⟩
+    · rintro ⟨l,rest⟩
+      have eq := Nat.le_antisymm (upper qs q rest) l
+      rw [eq] at rest
+      exact ⟨eq,ih.mp rest⟩
     · rintro ⟨rfl,h⟩
-      exact .next refl (ih.mpr h)
+      exact ⟨Nat.le_refl _,ih.mpr h⟩
 
 end Branch
 end DepthTwo

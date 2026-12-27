@@ -2453,8 +2453,8 @@ theorem optimalMergeOfNearPair (u v : Nat → Nat) (m : Nat) (qs : List (Nat × 
   have h2 := upper _ _ k
   have h3 := upper _ _ first
   have h4 := upper _ _ second
-  have identity := mergeDeficitIdentity u v m qs seed bs arrivals old incoming
-    w wt bound upper b a d c first second
+  have p := weightModular bs w b d
+  have q := weightModular arrivals wt a c
   unfold score at *
   omega
 

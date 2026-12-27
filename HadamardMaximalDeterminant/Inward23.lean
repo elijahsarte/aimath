@@ -1705,4 +1705,30 @@ theorem componentColorDichotomy {T C : Type} {E : T → T → Prop}
     · exact gap edge
     · exact gap (sym _ _ edge)
 
+/-- A noninjective endomorphism of a component must collapse its
+unique missing pair. Its image is a clique, so further iterations
+cannot identify any more vertices. -/
+theorem stableImage {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a x y : T} (rx : Reach E a x) (ry : Reach E a y)
+    (xy : x ≠ y) (f : T → T) (hom : ∀ z w, E z w → E (f z) (f w))
+    (same : f x = f y) :
+    ∀ z w, Reach E a z → Reach E a w →
+      (f z ≠ f w → E (f z) (f w)) ∧ (f (f z) = f (f w) ↔ f z = f w) := by
+  intro z w rz rw
+  have gap : ¬ E x y := fun e => simple (f y) (same ▸ hom x y e)
+  have clique : f z ≠ f w → E (f z) (f w) := by
+    intro ne
+    apply hom
+    apply Classical.byContradiction
+    intro missing
+    have zw : z ≠ w := fun eq => ne (congrArg f eq)
+    have := componentMissingPair one sym rx ry rz rw xy zw gap missing
+    grind
+  refine ⟨clique,?_,fun eq => congrArg f eq⟩
+  intro eq
+  apply Classical.byContradiction
+  intro ne
+  exact simple (f (f w)) (eq ▸ hom _ _ (clique ne))
+
 end Inward23

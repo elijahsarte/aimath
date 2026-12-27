@@ -2067,4 +2067,25 @@ theorem batchRepair (u v : Nat → Nat) (m : Nat) (old batch : List (Nat × Nat)
     obtain ⟨y,hy,x,hx,h⟩ := cross.mp bad
     exact h (compatible x hx y hy)
 
+/-- The pins surviving every cross test form the greatest feasible
+retained subset. This works with duplicate pins as well. -/
+theorem greatestBatchRepair (u v : Nat → Nat) (m : Nat) (old batch : List (Nat × Nat))
+    (left : realizable u v m old) (right : realizable u v m batch) :
+    ∃ kept : List (Nat × Nat), kept.Sublist old ∧ realizable u v m (batch ++ kept) ∧
+      ∀ qs : List (Nat × Nat), (∀ x ∈ qs, x ∈ old) →
+        (realizable u v m (batch ++ qs) ↔ ∀ x ∈ qs, x ∈ kept) := by
+  classical
+  let keep := fun x => decide (∀ y ∈ batch, realizable u v m [y,x])
+  refine ⟨old.filter keep,List.filter_sublist,?_,?_⟩
+  · apply (batchRepair u v m old batch left right _ (fun _ h => (List.mem_filter.mp h).1)).mpr
+    intro x hx
+    exact of_decide_eq_true (List.mem_filter.mp hx).2
+  · intro qs sub
+    rw [batchRepair u v m old batch left right qs sub]
+    constructor
+    · intro h x hx
+      exact List.mem_filter.mpr ⟨sub x hx,decide_eq_true (h x hx)⟩
+    · intro h x hx
+      exact of_decide_eq_true (List.mem_filter.mp (h x hx)).2
+
 end ExteriorHall

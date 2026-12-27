@@ -334,4 +334,17 @@ theorem deleteGapEndpoint {T : Type} {E : T → T → Prop}
   · exact keep.elim (fun h => h.1 da) (fun h => h.2 ec)
   · exact keep.elim (fun h => h.2 ea) (fun h => h.1 dc)
 
+/-- Two missing pairs in one path component must coincide as unordered pairs. -/
+theorem sameGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c d e f g : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (rd : Reach E b d) (re : Reach E b e) (ed : e ≠ d) (de : ¬ E d e)
+    (rf : Reach E b f) (rg : Reach E b g) (gf : g ≠ f) (fg : ¬ E f g) :
+    (d = f ∧ e = g) ∨ (d = g ∧ e = f) := by
+  have h := (uniqueGap one sym ba bc ac ab cb ne rd re ed).mp de
+  have k := (uniqueGap one sym ba bc ac ab cb ne rf rg gf).mp fg
+  rcases h with ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ <;>
+    rcases k with ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ <;> simp
+
 end Inward23

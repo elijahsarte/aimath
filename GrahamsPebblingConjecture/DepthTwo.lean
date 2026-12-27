@@ -534,5 +534,25 @@ theorem quotaTotals (xs ys : List (Branch n)) (q a b c d : Nat) :
   intro _
   omega
 
+/-- Exact aggregation of any number of nonempty quota intervals. -/
+theorem manyQuotas (lo hi : List Nat) (valid : Fits lo hi) (q : Nat) :
+    (∃ ts, Fits lo ts ∧ Fits ts hi ∧ ts.sum = q) ↔
+    lo.sum ≤ q ∧ q ≤ hi.sum := by
+  constructor
+  · rintro ⟨ts,h,k,rfl⟩
+    exact ⟨fitsSum h, fitsSum k⟩
+  · induction valid generalizing q with
+    | nil =>
+      intro h
+      exact ⟨[], .nil, .nil, by simp at h; omega⟩
+    | @cons a b xs ys ab rest ih =>
+      simp only [List.sum_cons]
+      rintro ⟨l,u⟩
+      have h := fitsSum rest
+      let x := max a (q-ys.sum)
+      obtain ⟨ts,lt,ht,eq⟩ := ih (q-x) (by unfold x; omega)
+      refine ⟨x::ts, .cons ?_ lt, .cons ?_ ht, ?_⟩
+      all_goals simp only [List.sum_cons, x] at * <;> omega
+
 end Branch
 end DepthTwo

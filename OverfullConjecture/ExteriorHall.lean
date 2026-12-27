@@ -424,4 +424,29 @@ theorem clippedThreshold (v : Nat → Nat) (m t : Nat) :
         omega
       omega
 
+/-- A shortfall at the last index is witnessed by a single earlier
+ceiling or by the half-size bound. -/
+theorem clippedShortfall (v : Nat → Nat) (m t : Nat) :
+    clipped v m < t ↔ m < 2*t ∨ ∃ i, i ≤ m ∧ v i+m < t+i := by
+  constructor
+  · intro h
+    by_cases small : m < 2*t
+    · exact .inl small
+    right
+    apply Classical.byContradiction
+    intro none
+    have bound : t ≤ clipped v m := by
+      apply (clippedThreshold v m t).mpr
+      refine ⟨by omega, ?_⟩
+      intro i hi
+      have hn : ¬ v i+m < t+i := fun bad => none ⟨i,hi,bad⟩
+      omega
+    omega
+  · intro h
+    have cap := (clippedThreshold v m (clipped v m)).mp (Nat.le_refl _)
+    rcases h with small | ⟨i,hi,bad⟩
+    · omega
+    · have b := cap.2 i hi
+      omega
+
 end ExteriorHall

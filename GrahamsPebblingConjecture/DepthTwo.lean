@@ -2625,5 +2625,26 @@ theorem TravelChain.saturate {time : Nat → Nat} {value : Nat → Option Nat}
     obtain ⟨e,he,q,hq⟩ := jh
     exact ⟨d+e, by omega, .join p q, by omega⟩
 
+theorem TravelChain.weaken {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (chain : TravelChain time value k u l v up down loss)
+    (d : Nat) (le : d ≤ loss) : TravelChain time value k u l v up down d := by
+  induction chain generalizing d with
+  | single order a b low => exact .single order a b (by omega)
+  | @join k l r u v w a b c f x y _ _ ih jh =>
+    have split : d = min d x + (d-x) := by omega
+    exact split.symm ▸ TravelChain.join (ih (min d x) (by omega)) (jh (d-x) (by omega))
+
+/-- Once the directional totals are realizable, every loss up to the time
+    budget is realizable with the same totals. -/
+theorem TravelChain.lossSpectrum {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l u v up down loss : Nat} (chain : TravelChain time value k u l v up down loss)
+    (d : Nat) : TravelChain time value k u l v up down d ↔
+      time k + up + down + d ≤ time l := by
+  constructor
+  · exact fun h => h.accounting.2
+  · intro bound
+    obtain ⟨e,_,full,tight⟩ := chain.saturate
+    exact full.weaken d (by omega)
+
 end Branch
 end DepthTwo

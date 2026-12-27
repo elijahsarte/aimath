@@ -3190,4 +3190,33 @@ theorem extensionUnsampledEdges {T U : Type} {E : T → T → Prop} {D : U → U
       exact ⟨r,y i,(hr i).mp edge,hr,pairs i⟩
     exact edges u v (fun i e => left ⟨i,e⟩) (fun i e => right ⟨i,e⟩) edge
 
+theorem extensionVertexCover {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    (∀ u v, (∀ i, D u (y i) ↔ D v (y i)) → u = v) →
+    (∀ u v, D u v → (∃ i, u = x i) ∨ (∃ i, v = x i)) →
+    ((∃ h : U → U, (∀ u v, D u v → D (h u) (h v)) ∧ ∀ i, h (x i) = y i) ↔
+      (∀ i j, D (x i) (x j) ↔ D (y i) (y j)) ∧
+      (∀ u, (∀ i, u ≠ x i) → ∃ v, ∀ i, D u (x i) ↔ D v (y i))) := by
+  intro missing I x y gap sep cover
+  rw [extensionUnsampledEdges one sym loopless rev a f hom onto missing I x y gap sep]
+  constructor
+  · rintro ⟨pairs,vertices,_⟩
+    exact ⟨pairs,fun u _ => vertices u⟩
+  · rintro ⟨pairs,vertices⟩
+    refine ⟨pairs,?_,?_⟩
+    · intro u
+      by_cases hit : ∃ i, u = x i
+      · obtain ⟨i,rfl⟩ := hit
+        exact ⟨y i,pairs i⟩
+      exact vertices u (fun i h => hit ⟨i,h⟩)
+    · intro u v hu hv edge
+      rcases cover u v edge with ⟨i,h⟩ | ⟨i,h⟩
+      · exact False.elim (hu i h)
+      · exact False.elim (hv i h)
+
 end Inward23

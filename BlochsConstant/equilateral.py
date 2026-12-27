@@ -198,3 +198,10 @@ if __name__ == "__main__":
     assert same < Q(3175, 10**6)**2
     assert other < Q(16550, 10**6)**2
     assert lower+4*inner**2*(R-lower)-Q(19725, 10**6) > Q(22428203, 50000000)
+
+    inner = Q(92, 1000)
+    same, other = split_motion(Q(927, 10000), Q(758, 1000), coupled=True,
+                               lower=lower, inner=inner, sixth=True)
+    assert same < Q(32242, 10**7)**2
+    assert other < Q(16668, 10**6)**2
+    assert lower+4*inner**2*(R-lower)-Q(198922, 10**7) > Q(22428203, 50000000)

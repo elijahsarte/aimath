@@ -508,6 +508,12 @@ def grid_witness(endpoint, unit):
                 common = 6*half_den**3
                 value = common-loss*(6*half_den**2-loss*(3*half_den-loss))
                 lower = max(lower, unit*max(0, value)**2//common**2)
+                # P(-t)/P(t) <= exp(-t) for t >= 0, where
+                # P(t)=120+60t+12t^2+t^3. The derivative of
+                # exp(t)*P(-t)/P(t) is -exp(t)*t^6/P(t)^2.
+                even = 120*denom**3 + 12*denom*loss**2
+                odd = 60*denom**2*loss + loss**3
+                lower = max(lower, unit*(even-odd)//(even+odd))
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

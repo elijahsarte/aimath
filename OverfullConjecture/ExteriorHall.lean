@@ -1715,4 +1715,21 @@ theorem insertPinExact (u v : Nat → Nat) (m i j k a b c : Nat)
   rw [joinPinBlocks u v m i j a b ps _ ij left h, adjacentPinStep u v m j k b c qs jk right]
   exact ⟨fun t => ⟨t.2.1,t.2.2.1⟩,fun t => ⟨l,t.1,t.2,r⟩⟩
 
+theorem insertTwoPins (u v : Nat → Nat) (m i j k l a b c d : Nat)
+    (ps qs : List (Nat × Nat)) (ij : i ≤ j) (jk : j ≤ k) (kl : k ≤ l)
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, l ≤ q.1)
+    (old : realizable u v m ((i,a)::(ps ++ (l,d)::qs))) :
+    realizable u v m ((i,a)::(ps ++ (j,b)::(k,c)::(l,d)::qs)) ↔
+      realizable u v m [(i,a),(j,b)] ∧ realizable u v m [(j,b),(k,c)] ∧
+      realizable u v m [(k,c),(l,d)] := by
+  obtain ⟨p,_,q⟩ := (joinPinBlocks u v m i l a d ps qs
+    (Nat.le_trans ij (Nat.le_trans jk kl)) left right).mp old
+  have r : ∀ x ∈ (l,d)::qs, k ≤ x.1 :=
+    List.forall_mem_cons.mpr ⟨kl,fun x h => Nat.le_trans kl (right x h)⟩
+  have t : ∀ x ∈ (k,c)::(l,d)::qs, j ≤ x.1 :=
+    List.forall_mem_cons.mpr ⟨jk,fun x h => Nat.le_trans jk (r x h)⟩
+  rw [joinPinBlocks u v m i j a b ps _ ij left t, adjacentPinStep u v m j k b c _ jk r,
+    adjacentPinStep u v m k l c d qs kl right]
+  simp only [p,q,true_and,and_true]
+
 end ExteriorHall

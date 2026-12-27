@@ -68,19 +68,25 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         if parseval_target is None and first:
             re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
             X, Y = x/s**3, y/s**3
-            A, B = 1-(X*X-Y*Y)/ratio, 2*X*Y/ratio
-            oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
-            radial_sum = (re*re+im*im)/(1-(X*X+Y*Y)/ratio)
-            linear = first/(2*(1-ratio))
-            reciprocal = weight**2*(radial_sum+oscillating)/(4*first)
-            # Weighted Cauchy gives the infimum over all positive
-            # scales, including zero real energy. Round upward exactly.
-            product = 4*linear*reciprocal
-            grid = 1 << 160
-            root = isqrt(product.numerator*grid**2//product.denominator)
-            if root**2*product.denominator < product.numerator*grid**2:
-                root += 1
-            tail += min(Q(root, grid), linear+reciprocal)
+            def bound(re, im, X, Y, ratio, first):
+                A, B = 1-(X*X-Y*Y)/ratio, 2*X*Y/ratio
+                oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
+                radial_sum = (re*re+im*im)/(1-(X*X+Y*Y)/ratio)
+                linear = first/(2*(1-ratio))
+                reciprocal = weight**2*(radial_sum+oscillating)/(4*first)
+                # Weighted Cauchy gives the infimum over all positive
+                # scales, including zero real energy. Round upward exactly.
+                product = 4*linear*reciprocal
+                grid = 1 << 160
+                root = isqrt(product.numerator*grid**2//product.denominator)
+                if root**2*product.denominator < product.numerator*grid**2:
+                    root += 1
+                return min(Q(root, grid), linear+reciprocal)
+            # Independent Cauchy scales on even and odd offsets.
+            stride = (X*X-Y*Y, 2*X*Y, ratio**2)
+            even = bound(re, im, *stride, first)
+            odd = bound(re*X-im*Y, re*Y+im*X, *stride, first*ratio)
+            tail += min(even+odd, bound(re, im, X, Y, ratio, first))
         mass, rate = rows.get(q, (0, 0))
         rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:

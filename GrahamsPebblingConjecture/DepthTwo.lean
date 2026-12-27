@@ -1352,5 +1352,16 @@ theorem tightSpliceExact (xs ys zs ws : List Nat) (k l : Nat) (order : k ≤ l)
   have q := walkTriangle xs ws ys (Nat.le_of_eq (e.trans f))
   omega
 
+/-- Compatible successive joins force the outer join to be tight. -/
+theorem tightJoinTrans (xs ys zs ws vs : List Nat) (k l m : Nat)
+    (e : xs.length ≤ zs.length) (f : zs.length ≤ ws.length)
+    (g : zs.length ≤ vs.length) (kl : k ≤ l) (lm : l ≤ m)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance vs ys + m ≤ walkDistance xs ys)
+    (zw : walkDistance zs ws ≤ l-k) (wv : walkDistance ws vs ≤ m-l) :
+    walkDistance zs vs = m-k := by
+  have lower := tightSeparation xs ys zs vs k m e g a b
+  have upper := walkTriangle zs ws vs f
+  omega
+
 end Branch
 end DepthTwo

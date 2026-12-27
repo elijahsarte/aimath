@@ -1329,4 +1329,34 @@ theorem componentAfterGap {T : Type} {E : T → T → Prop}
     · exact h.symm ▸ rd
     · exact (inside y h).1
 
+theorem cliqueDichotomy {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
+    (maximal : ∀ y, Reach E a y → y ∉ a::xs → ¬ (y::a::xs).Pairwise E)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y) :
+    (∀ y ∈ ys, y ∈ a::xs) ∨ (∀ y ∈ ys, y ∈ d::xs) := by
+  have exclude : ∀ zs : List T, zs.Pairwise E → a ∈ zs → d ∉ zs := by
+    intro zs
+    induction zs with
+    | nil => simp
+    | cons z zs ih =>
+      intro h ha hd
+      obtain ⟨edges,rest⟩ := List.pairwise_cons.mp h
+      rcases List.mem_cons.mp ha with rfl | ha
+      · exact missing (edges d ((List.mem_cons.mp hd).resolve_left (Ne.symm ad)))
+      rcases List.mem_cons.mp hd with rfl | hd
+      · exact missing (sym _ _ (edges a ha))
+      exact ih rest ha hd
+  by_cases ha : a ∈ ys
+  · exact .inl (fun y hy => (gapMaximalMembership one sym simple rd ad missing xs
+      distinct inside maximal y).mpr ⟨within y hy,fun e => exclude ys clique ha (e ▸ hy)⟩)
+  · refine .inr ?_
+    intro y hy
+    have mem := (componentAfterGap one sym simple rd ad missing xs distinct inside
+      maximal y).mp (within y hy)
+    exact (List.mem_cons.mp mem).resolve_left (fun e => ha (e ▸ hy))
+
 end Inward23

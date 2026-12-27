@@ -2187,11 +2187,12 @@ is bounded by M D^(k-1), with D=q A and M=w B D^(N+1).
 The integral row has M=R q^(N+1)/(3N+4) and D=q.
 
 The absolute tail bound is |P| + sum M/(1-D). For the squared
-bound, group equal radii by summing their masses M and taking
-the largest rate D in each group. This dominates each offset
-because all masses are nonnegative. Summing the expanded square gives
+bound, retain offset one separately. In each group g of equal radii
+put C_g = sum M_i D_i and U_g = max D_i. At offset k >= 2 the group
+contributes at most C_g U_g^(k-2) because each D_i <= U_g. Summing
+the expanded square gives
 
-    T = P² + sum_{i,j} M_i M_j/(1-D_i D_j).
+    T = P² + (sum M_i)² + sum_{g,h} C_g C_h/(1-U_g U_h).
 
 Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+T). The degree-30 joint check at s=.75

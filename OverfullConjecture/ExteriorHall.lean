@@ -1358,9 +1358,10 @@ theorem cutValues (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
       max (w ps).1 (w qs).1 ≤ t ∧ t ≤ min (w ps).2 (w qs).2 := by
   dsimp only
   have dom := fun p h => Nat.le_trans (left p h) hi
-  rw [spliceCut u v m i t ps qs left right,
-    floorWindowExact u v m i t ps inc rise sorted dom hi hp,
-    floorWindowExact u v m i t qs inc rise sorted inside hi hq]
+  have l := floorWindowExact u v m i t ps inc rise sorted dom hi hp
+  have r := floorWindowExact u v m i t qs inc rise sorted inside hi hq
+  dsimp only at l r
+  rw [spliceCut u v m i t ps qs left right,l,r]
   omega
 
 end ExteriorHall

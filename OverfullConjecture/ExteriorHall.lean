@@ -1688,4 +1688,16 @@ theorem consecutiveExact (u v : Nat → Nat) (m : Nat) (p q : Nat × Nat)
     obtain ⟨l,a,b,t,e,h⟩ := badNeighbor u v m p q qs sorted bad
     exact h (localTest l a b t e)
 
+/-- A single boundary pair suffices to join two feasible blocks.
+Only the positions relative to the boundary matter. -/
+theorem joinPinBlocks (u v : Nat → Nat) (m i j a b : Nat)
+    (ps qs : List (Nat × Nat)) (ij : i ≤ j)
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, j ≤ q.1) :
+    realizable u v m ((i,a)::(ps ++ (j,b)::qs)) ↔
+      realizable u v m ((i,a)::ps) ∧ realizable u v m [(i,a),(j,b)] ∧
+      realizable u v m ((j,b)::qs) := by
+  have r : ∀ q ∈ (j,b)::qs, i ≤ q.1 :=
+    List.forall_mem_cons.mpr ⟨ij,fun q h => Nat.le_trans ij (right q h)⟩
+  rw [spliceCut u v m i a ps _ left r, adjacentPinStep u v m i j a b qs ij right]
+
 end ExteriorHall

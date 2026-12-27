@@ -485,11 +485,13 @@ def grid_witness(endpoint, unit):
                 upper = min(upper, unit*(scale-delta)//(scale+delta))
                 # Also bound -log(x) below by L = 2h(t+t^3/3)/degree,
                 # t=(precision-direct)/(precision+direct). Then
-                # 1/x >= exp(L) >= 1+L+L^2/2+L^3/6.
+                # Square the cubic lower Taylor bound for exp(L/2).
                 p, q = precision-direct, precision+direct
                 num, den = 2*h*p*(3*q*q+p*p), 3*degree*q**3
+                den *= 2
                 base = 6*den**3
-                upper = min(upper, unit*base//(base+num*(6*den**2+num*(3*den+num))))
+                cubic = base+num*(6*den**2+num*(3*den+num))
+                upper = min(upper, unit*base**2//cubic**2)
                 lower = max(lower, unit*precision*degree//(precision*degree+h*(ceil_root-precision)))
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
                 # Put y = ceil_root/precision >= x^(-degree/h).

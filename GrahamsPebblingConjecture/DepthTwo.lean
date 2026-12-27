@@ -1328,5 +1328,18 @@ theorem tightSeparation (xs ys zs ws : List Nat) (k l : Nat)
   have q := walkTriangle zs ws ys f
   omega
 
+/-- Elapsed budget is a Lipschitz function on the union of all
+tight routes between fixed endpoints. -/
+theorem tightTimeDistance (xs ys zs ws : List Nat) (k l : Nat)
+    (e : xs.length = zs.length) (f : zs.length = ws.length)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance xs ws ≤ l)
+    (c : walkDistance zs ys + k ≤ walkDistance xs ys)
+    (d : walkDistance ws ys + l ≤ walkDistance xs ys) :
+    max (k-l) (l-k) ≤ walkDistance zs ws := by
+  have p := tightSeparation xs ys zs ws k l e.le f.le a d
+  have q := tightSeparation xs ys ws zs l k (e.trans f).le f.ge b c
+  rw [walkSymm ws zs] at q
+  omega
+
 end Branch
 end DepthTwo

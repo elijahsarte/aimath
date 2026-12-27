@@ -61,7 +61,16 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
         amplitude -= (1-amplitude)**2/2
         ratio = q*phase
         first = weight*amplitude*ratio**stop
-        tail += first/(1-ratio)
+        # For z_k = z_0 w^k, bound |Re z_k| by
+        # (M_k + (Re z_k)^2/M_k)/2, M_k = first*ratio^k/weight.
+        # Sum the squares using 2(Re z)^2 = |z|^2 + Re(z^2).
+        if parseval_target is None and first:
+            re, im = (u*x-v*y)/s**(3*stop), (u*y+v*x)/s**(3*stop)
+            X, Y = x/s**3, y/s**3
+            A, B = 1-(X*X-Y*Y)/ratio, 2*X*Y/ratio
+            oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
+            radial_sum = (re*re+im*im)/(1-(X*X+Y*Y)/ratio)
+            tail += first/(2*(1-ratio)) + weight**2*(radial_sum+oscillating)/(4*first)
         mass, rate = rows.get(q, (0, 0))
         rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:

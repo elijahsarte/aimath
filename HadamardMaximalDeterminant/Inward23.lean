@@ -2224,4 +2224,39 @@ theorem canonicalCliqueRetraction {T U : Type} {E : T → T → Prop} {D : U →
     exact loopless _ bad
   · exact (fixed x h).trans (fix x h).symm
 
+theorem classifyIdempotentImages {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) → (∀ x, g (g x) = g x) →
+        (∀ x, g x = x) ∨
+        (g b = c ∧ ∀ x, x ≠ b → g x = x) ∨
+        (g c = b ∧ ∀ x, x ≠ c → g x = x) := by
+  intro b c bc gap g edge idem
+  have moved : ∀ x, g x ≠ x → (x = b ∧ g x = c) ∨ (x = c ∧ g x = b) := by
+    intro x h
+    have miss : ¬ D x (g x) := by
+      intro adj
+      have bad := edge _ _ adj
+      rw [idem] at bad
+      exact loopless _ bad
+    exact imageMissingPair one sym loopless rev a f hom onto b c x (g x) bc h.symm gap miss
+  by_cases hb : g b = b
+  · by_cases hc : g c = c
+    · left
+      intro x
+      have := moved x
+      grind
+    · right
+      right
+      have := moved c hc
+      grind
+  · right
+    left
+    have := moved b hb
+    have fixed := idem b
+    grind
+
 end Inward23

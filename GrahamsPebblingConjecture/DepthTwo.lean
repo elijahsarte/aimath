@@ -2281,5 +2281,31 @@ theorem coordinateParityClock (xs ys : List Nat) (n slack : Nat) (z : Nat → Li
     obtain ⟨v,hv,eq⟩ := h k pk kp
     exact ⟨v,hv,by omega⟩
 
+theorem parityChangeBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      (∀ p ∈ intervals, 0 < walkDistance (z p.1) (z p.2)) →
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length →
+        ∃ k l u v, p.1 ≤ k ∧ k ≤ p.2 ∧ p.1 ≤ l ∧ l ≤ p.2 ∧
+          (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+          (u + time k) % 2 ≠ (v + time l) % 2) →
+      intervals.length ≤ slack := by
+  intro intervals lo hl bounds sorted positive changes
+  apply Nat.le_of_not_gt
+  intro many
+  obtain ⟨p,hp,i,hi,phase,_,clock⟩ := coordinateParityClock xs ys n slack z time len step
+    start finish intervals lo hl bounds sorted many positive
+  obtain ⟨k,l,u,v,pk,kp,pl,lp,hu,hv,ne⟩ := changes p hp i hi
+  obtain ⟨x,hx,ex⟩ := clock k pk kp
+  obtain ⟨y,hy,ey⟩ := clock l pl lp
+  have ux := Option.some.inj (hu.symm.trans hx)
+  have vy := Option.some.inj (hv.symm.trans hy)
+  exact ne (by rw [ux,vy,ex,ey])
+
 end Branch
 end DepthTwo

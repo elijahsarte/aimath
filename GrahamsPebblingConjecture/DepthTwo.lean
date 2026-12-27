@@ -1036,5 +1036,42 @@ theorem scheduleBudgets (hi lo xs ys : List Nat) (k l : Nat)
     · rw [walkResidual]
       omega
 
+/-- Each stage consumes one displacement allowance and must end at
+a feasible schedule of the original length. -/
+def budgetRoute (hi lo ys : List Nat) : List Nat → List Nat → Prop
+  | [], xs => xs = ys
+  | k::ks, xs => ∃ zs, Schedule hi lo zs ∧ xs.length = zs.length ∧
+      walkDistance xs zs ≤ k ∧ budgetRoute hi lo ys ks zs
+
+theorem routeExact (hi lo xs ys ks : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) (len : xs.length = ys.length) :
+    budgetRoute hi lo ys ks xs ↔ walkDistance xs ys ≤ ks.sum := by
+  have zero : ∀ us vs : List Nat, us.length = vs.length →
+      (us = vs ↔ walkDistance us vs ≤ 0) := by
+    intro us
+    induction us with
+    | nil => intro vs; cases vs <;> simp [walkDistance]
+    | cons u us ih =>
+      intro vs
+      cases vs with
+      | nil => simp
+      | cons v vs =>
+        intro e
+        have l := ih vs (by simpa using e)
+        simp only [List.cons.injEq,walkDistance]
+        rw [l]
+        constructor
+        · rintro ⟨rfl,h⟩; omega
+        · intro h; exact ⟨by omega,by omega⟩
+  induction ks generalizing xs with
+  | nil => exact zero xs ys len
+  | cons k ks ih =>
+    rw [budgetRoute,List.sum_cons,← scheduleBudgets hi lo xs ys k ks.sum x y len]
+    constructor
+    · rintro ⟨zs,z,e,d,r⟩
+      exact ⟨zs,z,e,d,(ih zs z (e.symm.trans len)).mp r⟩
+    · rintro ⟨zs,z,e,d,r⟩
+      exact ⟨zs,z,e,d,(ih zs z (e.symm.trans len)).mpr r⟩
+
 end Branch
 end DepthTwo

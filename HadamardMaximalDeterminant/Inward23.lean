@@ -926,4 +926,20 @@ theorem binaryPath {T : Type} {E : T → T → Prop}
   rw [← gapNeighborhood one sym simple h ac] at cd
   exact .inr (((leaf b).mp ab).trans ((leaf d).mp cd).symm)
 
+/-- Every edge of a triangle-free profile graph has a leaf endpoint. -/
+theorem binaryLeafEdge {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) (free : ∀ x y z, E x y → E x z → ¬ E y z)
+    {a b : T} (ab : E a b) :
+    (∀ x, E a x → x = b) ∨ (∀ y, E b y → y = a) := by
+  by_cases leaf : ∀ x, E a x → x = b
+  · exact .inl leaf
+  right
+  intro y byy
+  apply Classical.byContradiction
+  intro ne
+  apply leaf
+  intro x ax
+  exact (binaryPath one sym simple free (sym _ _ ax) ab byy).resolve_right (Ne.symm ne)
+
 end Inward23

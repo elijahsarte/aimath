@@ -2173,8 +2173,8 @@ samples up to .94 gives the twelve rows outer. At Parseval radius
 and F=.67 covers [0,.125934] with angular terms through degree 30.
 
 The fine rows use units of 10^-8 for sample radii and contractions
-and 10^-13 for prices. At Parseval radius .9795885 the 180-term
-certificate exceeds .470626345837. The degree-30 joint check at s=.75
+and 10^-13 for prices. At Parseval radius .9795885 the 210-term
+certificate exceeds .470626345857. The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
 
 At either radial endpoint let t be three times the angle. The triangle

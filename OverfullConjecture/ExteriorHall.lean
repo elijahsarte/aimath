@@ -1319,4 +1319,28 @@ theorem cutWindowTest (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat)
   · intro h
     exact ⟨max (w ps).1 (w qs).1,by omega⟩
 
+/-- Incompatible feasible blocks have a strict separating threshold
+at the cut. The two directions correspond to the two possible orders. -/
+theorem cutSeparation (u v : Nat → Nat) (m i : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, i ≤ q.1)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ q ∈ qs, q.1 ≤ m) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    ¬ realizable u v m (ps ++ qs) ↔
+      (w ps).2 < (w qs).1 ∨ (w qs).2 < (w ps).1 := by
+  intro w
+  have dom := fun p h => Nat.le_trans (left p h) hi
+  have a : (w ps).1 ≤ (w ps).2 :=
+    (windowEndpoints u v m i ps inc rise sorted dom hi hp).1
+  have b : (w qs).1 ≤ (w qs).2 :=
+    (windowEndpoints u v m i qs inc rise sorted inside hi hq).1
+  have test : realizable u v m (ps ++ qs) ↔
+      max (w ps).1 (w qs).1 ≤ min (w ps).2 (w qs).2 :=
+    cutWindowTest u v m i ps qs left right inc rise sorted inside hi hp hq
+  rw [test]
+  omega
+
 end ExteriorHall

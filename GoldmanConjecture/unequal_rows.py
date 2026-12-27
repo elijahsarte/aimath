@@ -448,9 +448,13 @@ def grid_witness(endpoint, unit):
 
     # Bernoulli gives (1-1/unit)^degree >= 1-degree/unit.
     # Discard impossible last cells cheaply, then test the exact edge.
-    if 0 < a < b and (b-a)*unit <= b*degree:
-        if b*(unit-1)**degree <= rhs:
+    if 0 < a < b and (b-a)*unit <= 2*b*degree:
+        # Test the last two cells, sharing their common edge.
+        edge = b*(unit-1)**degree
+        if edge <= rhs:
             return unit-1, unit, (k, n, b*power, rhs)
+        if unit >= 2 and b*(unit-2)**degree <= rhs:
+            return unit-2, unit-1, (k, n, edge, rhs)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

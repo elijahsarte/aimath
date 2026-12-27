@@ -737,7 +737,7 @@ theorem gapFold {T : Type} [DecidableEq T] {E : T → T → Prop}
       split
       · exact Ne.symm ne
       · assumption
-    exact ⟨if_neg out,out⟩
+    exact ⟨ite_eq_right out,out⟩
   · intro x y
     rw [row x]
     constructor

@@ -709,10 +709,10 @@ def grid_witness(endpoint, unit):
         # Independent bound y = tanh(atanh(z)/d). Truncate the
         # positive series for atanh after z^5. The remainder is
         # z^7 times the integral of x^6/(1-z²x²) on [0,1].
-        # With y=z² and D=1-18y/13+49y²/143, subtracting
+        # With y=z² and D=1-18y/13+63y²/143, subtracting
         # (1/7-71y/819)/D from this integral leaves exactly
         # y^4/D² times the integral of x^6 P(x²)^2/(1-yx²),
-        # where P(t)=t²-18t/13+49/143 is orthogonal to 1,t
+        # where P(t)=t²-18t/13+63/143 is orthogonal to 1,t
         # for the measure x^6 dx, t=x². Thus the rational
         # approximation is a lower bound. Now apply
         # tanh(t) >= t(105+10t²)/(105+45t²+t⁴) for t >= 0.
@@ -724,7 +724,7 @@ def grid_witness(endpoint, unit):
         u = gap*(15*t2*t2 + 5*g2*t2 + 3*g2*g2)
         v = 15*root_degree*total*t2*t2
         # Clear denominators using 143*total^4*D and 819/3.
-        tail_den = 143*t2*t2 - 198*g2*t2 + 49*g2*g2
+        tail_den = 143*t2*t2 - 198*g2*t2 + 63*g2*g2
         u = 273*tail_den*u + 715*gap*g2**3*(117*t2-71*g2)
         v *= 273*tail_den
         u2, v2 = u*u, v*v

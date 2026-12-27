@@ -4087,4 +4087,46 @@ theorem mergeFromExchangeBounds (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
   exact mergeResidueOnSubinterval u v m qs seed bs arrivals old incoming w wt b a upper
     first optimal e f other start stop step lo hi width
 
+theorem mergeFromSignedExchange (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a (upper : Nat), feasible b a →
+      (∀ e f, feasible e f → score e f ≤ upper) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      ∀ left right step : Nat,
+      oldOnly b e + left ≤ newOnly f a + (upper - score e f) →
+      newOnly f a + (upper - score e f) ≤ oldOnly b e + right →
+      right < left + step →
+      let r := left + (newOnly f a + (upper - score e f) + step -
+        ((oldOnly b e + left) % step)) % step
+      high + r = upper ∧ low + ((upper - score b a) + (upper - score e f) - r) = upper := by
+  intro feasible w wt score b a upper first optimal e f other oldOnly newOnly low high
+    start stop step al ah width r
+  have q := optimal _ _ other
+  have cap : high ≤ upper := optimal _ _ (mergeLattice u v m qs seed bs arrivals old incoming
+    b a e f first other).2
+  have delta : high + newOnly f a = score e f + oldOnly b e := by
+    have part := retainedPartition bs w b e
+    have arr := retainedPartition arrivals wt f a
+    rw [show (fun x => f x && a x) = (fun x => a x && f x) from
+      funext (fun x => Bool.and_comm _ _)] at arr
+    have modular := weightModular bs w b e
+    unfold high newOnly oldOnly score
+    omega
+  have lo : start ≤ upper - high := by omega
+  have hi : upper - high ≤ stop := by omega
+  exact mergeResidueOnSubinterval u v m qs seed bs arrivals old incoming w wt b a upper
+    first optimal e f other start stop step lo hi width
+
 end ExteriorHall

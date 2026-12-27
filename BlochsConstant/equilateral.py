@@ -86,16 +86,25 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
-def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None):
+def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None, sixth=False):
     q = (R/s)**2
     energy = (1-s*s)**-2-1
     b = majorants(radius)
     factor = 1
     if inner is not None:
         assert coupled and 0 <= inner <= radius < 1
-        factor = 1-inner**2
-        for j in range(3, 40, 3):
-            b[j] -= radius
+        if sixth:
+            assert radius < Q(1, 2)
+            factor = 1-4*inner**2
+            b[3] = 3*radius
+            offset = b[6]-2*radius**2-3*radius**3
+            assert offset >= 0
+            for j in range(6, 40, 3):
+                b[j] -= offset
+        else:
+            factor = 1-inner**2
+            for j in range(3, 40, 3):
+                b[j] -= radius
     tail = R**2*q**40/(1-q)
     a = sum(R**2*q**j/(j+1)**2 for j in range(3, 40, 3))+tail/41**2
     def error(multiples):
@@ -151,3 +160,10 @@ if __name__ == "__main__":
     assert same < Q(1100, 10**6)**2
     assert other < Q(15228, 10**6)**2
     assert lower+inner**2*(R-lower)-Q(16328, 10**6) > Q(22428203, 50000000)
+
+    inner = Q(835, 10000)
+    same, other = split_motion(Q(88, 1000), Q(764, 1000), coupled=True,
+                               lower=lower, inner=inner, sixth=True)
+    assert same < Q(2899, 10**6)**2
+    assert other < Q(16086, 10**6)**2
+    assert lower+4*inner**2*(R-lower)-Q(18985, 10**6) > Q(22428203, 50000000)

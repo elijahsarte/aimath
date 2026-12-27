@@ -1275,7 +1275,7 @@ theorem spliceCut (u v : Nat → Nat) (m i t : Nat) (ps qs : List (Nat × Nat))
       have b := sy j hj
       by_cases eq : j = i
       · subst j
-        simp [e,b]
+        simpa [e,show ¬i+1 ≤ i by omega] using b
       · by_cases lt : j < i
         · simpa [show j ≤ i by omega,show j+1 ≤ i by omega] using a
         · simpa [show ¬j ≤ i by omega,show ¬j+1 ≤ i by omega] using b

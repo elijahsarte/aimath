@@ -518,4 +518,21 @@ theorem gapNeighborhoodIff {T : Type} {E : T → T → Prop}
     exact simple c
   · exact gapNeighborhood one sym simple h
 
+/-- In a nontrivial component each open neighborhood has at most
+two representatives. -/
+theorem neighborhoodMultiplicity {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T} (ab : E a b)
+    (ca : E c = E a) (da : E d = E a) (ne : a ≠ c) : d = a ∨ d = c := by
+  by_cases same : d = a
+  · exact .inl same
+  have cb : E c b := by rw [ca]; exact ab
+  have db : E d b := by rw [da]; exact ab
+  have rc : Reach E a c := .step (.step .start ab) (sym _ _ cb)
+  have rd : Reach E a d := .step (.step .start ab) (sym _ _ db)
+  have ac := (gapNeighborhoodIff one sym simple rc).mp ca.symm
+  have ad := (gapNeighborhoodIff one sym simple rd).mp da.symm
+  have h := (componentGap one sym rc ne ac .start rd same).mp ad
+  exact h.elim (fun p => .inr p.2) (fun p => .inl p.2)
+
 end Inward23

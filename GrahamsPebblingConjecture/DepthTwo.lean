@@ -706,5 +706,17 @@ theorem scheduleAppend (hi lo xs ys : List Nat) :
   · rintro ⟨mid,l,r⟩
     exact scheduleJoin l r
 
+/-- Dropping arbitrary checkpoints preserves transfer feasibility. -/
+theorem scheduleSublist {hi lo xs ys : List Nat}
+    (sub : xs.Sublist ys) (plan : Schedule hi lo ys) : Schedule hi lo xs := by
+  induction sub generalizing lo with
+  | slnil => exact plan
+  | cons _ ih =>
+    cases plan with
+    | next h k => exact scheduleJoin (.done h) (ih k)
+  | cons_cons _ ih =>
+    cases plan with
+    | next h k => exact .next h (ih k)
+
 end Branch
 end DepthTwo

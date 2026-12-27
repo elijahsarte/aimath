@@ -760,4 +760,53 @@ theorem floorMany (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
       dsimp [w]
       omega
 
+/-- Exact feasibility of any finite list of prescribed suffix floors. -/
+theorem floorManyIff (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) :
+    (∃ y : Nat → Nat, (∀ p ∈ ps, y p.1 = p.2) ∧
+      (∀ j, j ≤ m → j-u j ≤ y j ∧ y j ≤ v j ∧ y j ≤ j/2) ∧
+      (∀ j, j < m → y j ≤ y (j+1) ∧ y (j+1) ≤ y j+1)) ↔
+    (∀ j, j ≤ m → j ≤ u j + v j) ∧
+    (∀ p ∈ ps, leastFloor u p.1 ≤ p.2 ∧ p.2 ≤ clipped v p.1) ∧
+    (∀ p ∈ ps, ∀ q ∈ ps, p.2 ≤ q.2 + (p.1-q.1)) := by
+  constructor
+  · rintro ⟨y,eq,b,s⟩
+    have span : ∀ i j, i ≤ j → j ≤ m → y i ≤ y j ∧ y j ≤ y i+(j-i) := by
+      intro i j
+      induction j with
+      | zero =>
+        intro h _
+        have e : i = 0 := by omega
+        subst i
+        omega
+      | succ j ih =>
+        intro h k
+        by_cases e : i = j+1
+        · subst i; omega
+        have a := ih (by omega) (by omega)
+        have d := s j k
+        omega
+    refine ⟨?_,?_,?_⟩
+    · intro j hj
+      have h := b j hj
+      omega
+    · intro p hp
+      have h := floorSandwich u v y m b s _ (inside p hp)
+      rw [eq p hp] at h
+      exact h
+    · intro p hp q hq
+      have a := eq p hp
+      have d := eq q hq
+      by_cases h : p.1 ≤ q.1
+      · have c := span _ _ h (inside q hq)
+        omega
+      · have c := span q.1 p.1 (by omega) (inside p hp)
+        omega
+  · rintro ⟨fails,valid,compat⟩
+    exact floorMany u v m ps left right sorted fails
+      (fun p hp => ⟨inside p hp,valid p hp⟩) compat
+
 end ExteriorHall

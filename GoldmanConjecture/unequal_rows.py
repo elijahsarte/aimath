@@ -741,9 +741,13 @@ def grid_witness(endpoint, unit):
                 low_den = 9*(77*total**2-39*gap2)*v
                 low_num = u*low_den + mass*77*total
                 scaled = root_degree*v*low_den
-                a2 = 3*low_num*scaled
-                b2 = 3*scaled*scaled + low_num*low_num
-                upper_cell = candidate*(b2-a2)//(b2+a2)
+                # At the lower input the fourth convergent improves
+                # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))
+                # times 7, by cross multiplication.
+                z2, s2 = low_num**2, scaled**2
+                a4 = low_num*scaled*(105*s2 + 10*z2)
+                b4 = s2*(105*s2 + 45*z2) + z2*z2
+                upper_cell = candidate*(b4-a4)//(b4+a4)
                 if lower_cell == upper_cell:
                     return bracket(lower_cell)
         assert 0 < u and 0 < v

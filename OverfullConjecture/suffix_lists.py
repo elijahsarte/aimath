@@ -197,8 +197,9 @@ def extended_failure(t, k):
         if min(a*j, a*((j+1)//2)+b*(j//2)) >= limit:
             return
         # unitFloor clips a jump using the previous left entry, which
-        # is already forced on the longer prefix by the envelope.
-        for y in range(floor, min(floor+1, ymax)+1):
+        # is already forced at this position. Sortedness gives x >= ceil(j/2),
+        # so the second floor can also be clipped at floor(j/2).
+        for y in range(floor, min(floor+1, ymax, j//2)+1):
             candidate = cut.copy()
             total = cost
             for end, height in ((a, j-y), (a+b, y)):

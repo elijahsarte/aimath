@@ -81,7 +81,14 @@ def grouped_endpoint(groups, scale, p):
     if scale <= 0 or p < 1 or any(not 0 <= x <= scale or d < 0 or not isinstance(d, int)
                                   for x, d in groups):
         raise ValueError("invalid radius or multiplicity")
-    groups = [(x, d) for x, d in groups if x and d]
+    counts = {}
+    for x, d in groups:
+        if x and d:
+            counts[x] = counts.get(x, 0)+d
+    groups = list(counts.items())
+    if len(groups) == 1:
+        x, d = groups[0]
+        return uniform_endpoint(d, p, x, scale)
 
     # D(z) H'(z) = N(z) H(z), with N/D = sum d*x/(1-x*z).
     # E(z) obeys the analogous equation with D(-z), N(-z).
@@ -379,3 +386,9 @@ if __name__ == "__main__":
             xs = [x for x, m in groups for _ in range(m)]
             assert grouped_endpoint(groups, 5, p) == radial_exact(xs, 5, p)
         assert grouped_endpoint([(3, 10**12)], 5, p) == uniform_endpoint(10**12, p, 3, 5)
+
+    for p in range(1, 13):
+        split = [(2, 10**10)]*100 + [(0, 10**16)]
+        assert grouped_endpoint(split, 3, p) == uniform_endpoint(10**12, p, 2, 3)
+        assert grouped_endpoint(split+[(3, 5)], 3, p) == grouped_endpoint(
+            [(2, 10**12), (3, 5)], 3, p)

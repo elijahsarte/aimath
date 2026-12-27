@@ -744,5 +744,21 @@ theorem scheduleRelax {lo hi a b qs : List Nat}
   have h := scheduleJoin pre (scheduleJoin plan post)
   simpa using h
 
+/-- The actual terminal quota can always be made the last checkpoint. -/
+theorem scheduleTerminal (hi lo qs : List Nat) :
+    Schedule hi lo (qs ++ [hi.sum]) ↔ Schedule hi lo qs := by
+  constructor
+  · intro h
+    obtain ⟨mid,l,r⟩ := (scheduleAppend hi lo qs [hi.sum]).mp h
+    obtain ⟨valid,_⟩ := (scheduleExact mid hi [hi.sum]).mp r
+    simpa using scheduleJoin l (Schedule.done valid)
+  · intro h
+    have refl : Fits hi hi := by
+      clear h
+      induction hi with
+      | nil => exact .nil
+      | cons x _ ih => exact .cons (Nat.le_refl x) ih
+    exact scheduleJoin h (.next refl (.done refl))
+
 end Branch
 end DepthTwo

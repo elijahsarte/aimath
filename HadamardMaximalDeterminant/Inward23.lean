@@ -570,4 +570,22 @@ theorem quotientAdjacency {T : Type} {E : T → T → Prop}
     exact Classical.byContradiction (fun missing =>
       ne (gapNeighborhood one sym simple h missing))
 
+/-- In a component with a gap, every other vertex is a common
+neighbor of its endpoints, and no outside vertex is one. -/
+theorem gapCommon {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c : T} (h : Reach E a c)
+    (ne : a ≠ c) (ac : ¬ E a c) (d : T) :
+    E a d ∧ E c d ↔ Reach E a d ∧ d ≠ a ∧ d ≠ c := by
+  constructor
+  · rintro ⟨ad,cd⟩
+    exact ⟨.step .start ad,fun e => simple a (e ▸ ad),fun e => simple c (e ▸ cd)⟩
+  · rintro ⟨rd,da,dc⟩
+    have ad : E a d := by
+      apply Classical.byContradiction
+      intro missing
+      have gap := (componentGap one sym h ne ac .start rd da).mp missing
+      exact gap.elim (fun p => dc p.2) (fun p => ne p.1)
+    exact ⟨ad,(gapTwins one sym h ne ac da dc).mp ad⟩
+
 end Inward23

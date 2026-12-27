@@ -862,4 +862,26 @@ theorem extendFloors (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
     exact ⟨fails,⟨⟨a,b⟩,bounds⟩,⟨⟨by omega,fun p hp => (h p hp).2⟩,
       fun p hp => ⟨(h p hp).1,pairs p hp⟩⟩⟩
 
+/-- Even with arbitrary other floors fixed, the remaining choices
+at a single position form an integer interval. -/
+theorem conditionalInterval (u v : Nat → Nat) (m i a t b : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (low : realizable u v m ((i,a)::ps)) (high : realizable u v m ((i,b)::ps))
+    (lower : a ≤ t) (tb : t ≤ b) : realizable u v m ((i,t)::ps) := by
+  have base : realizable u v m ps := by
+    obtain ⟨y,h,s,d⟩ := low
+    exact ⟨y,fun p hp => h p (List.mem_cons_of_mem _ hp),s,d⟩
+  have test := fun z => extendFloors u v m i z ps left right sorted inside hi base
+  obtain ⟨l,_,f⟩ := (test a).mp low
+  obtain ⟨_,r,g⟩ := (test b).mp high
+  apply (test t).mpr
+  refine ⟨by omega,by omega,?_⟩
+  intro p hp
+  have x := f p hp
+  have y := g p hp
+  omega
+
 end ExteriorHall

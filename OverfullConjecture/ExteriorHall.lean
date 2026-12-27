@@ -3014,4 +3014,43 @@ theorem mergeDeficitOfWeightGrid (u v : Nat → Nat) (m : Nat) (qs : List (Nat �
     b a d c first best optimal e f other step
     (fun i j _ => Nat.dvd_sub (grid d c) (grid i j))
 
+theorem mergeSingleWeightStep (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let low := score (fun x => b x && e x) (fun x => a x || f x)
+      let high := score (fun x => b x || e x) (fun x => a x && f x)
+      let budget := (score d c - score b a) + (score d c - score e f)
+      ∀ step : Nat, (∀ x ∈ bs, step ∣ w x) → (∀ x ∈ arrivals, step ∣ wt x) →
+        budget = step →
+        (low = score d c ∧ high + step = score d c) ∨
+        (high = score d c ∧ low + step = score d c) := by
+  intro feasible w wt score b a d c first best optimal e f other low high budget step hw ht single
+  have grid : ∀ i j, step ∣ score i j := fun i j =>
+    Nat.dvd_add (retainedWeightDivisible bs w step hw i)
+      (retainedWeightDivisible arrivals wt step ht j)
+  have sep : ∀ i j, feasible i j → score i j < score d c →
+      step + score i j ≤ score d c := by
+    intro i j _ lt
+    have div := Nat.dvd_sub (grid d c) (grid i j)
+    have bound := Nat.le_of_dvd (Nat.sub_pos_of_lt lt) div
+    omega
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left : low ≤ score d c := optimal _ _ h
+  have right : high ≤ score d c := optimal _ _ k
+  have total : (score d c - low) + (score d c - high) = budget :=
+    (mergeDeficitInterval u v m qs seed bs arrivals old incoming w wt
+      b a d c first best optimal e f other).1
+  by_cases l : low = score d c
+  · omega
+  have pl : step + low ≤ score d c := sep _ _ h (Nat.lt_of_le_of_ne left l)
+  omega
+
 end ExteriorHall

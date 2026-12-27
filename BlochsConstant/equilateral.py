@@ -543,3 +543,5 @@ if __name__ == "__main__":
     assert not joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
     assert joint_check(Q(0), Q(125942741601, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert not joint_check(Q(0), Q(125942741602, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
+    assert joint_check(Q(0), Q(125942741602, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)
+    assert not joint_check(Q(0), Q(125942741603, 10**12), Q(75046858, 10**8), Q(66961488, 10**8), lower, order=60)

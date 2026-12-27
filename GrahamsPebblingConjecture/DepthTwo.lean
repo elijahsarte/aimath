@@ -209,4 +209,57 @@ theorem deepAllocation {n mass a : Nat} (xs : List (DeepBranch n))
     refine ⟨ys, fit, total, i, x, List.mem_of_getElem? hx, hx, ?_⟩
     exact deepPlan x.charged x.support x.sweep limit slack
 
+inductive Branch (n : Nat) where
+  | leaf (mass charge : Nat) (support : 2*charge ≤ mass+n)
+  | deep (x : DeepBranch n)
+
+namespace Branch
+
+variable {n : Nat}
+
+def entry : Branch n → Nat × Nat
+  | .leaf _ b _ => (b,n)
+  | .deep x => x.entry
+
+def pairs : Branch n → Nat
+  | .leaf m b _ => m-b
+  | .deep x => x.pairs
+
+def reserve (t : Nat) : Branch n → Prop
+  | .leaf m b _ => t ≤ m-b ∧ n < b-t
+  | .deep x =>
+    (t ≤ x.mass-x.charge ∧ n < x.charge-t) ∨
+    ∃ take ≤ x.incoming, x.threshold < x.children-take ∧
+      n+2*t ≤ x.mass+take ∧ n ≤ x.mass+take-2*t
+
+theorem capacity (xs : List (Branch n)) :
+    Fits ((xs.map entry).map excess) (xs.map pairs) := by
+  induction xs with
+  | nil => exact .nil
+  | cons x xs ih =>
+    refine Fits.cons ?_ ih
+    cases x with
+    | leaf m b h => simp only [entry, excess, pairs]; omega
+    | deep x => exact sweepCapacity x.charged x.sweep x.swept
+
+theorem allocation {mass a : Nat} (xs : List (Branch n))
+    (support : a ≤ mass) (small : a ≤ n)
+    (heavy : n + ((xs.map entry).map Prod.snd).sum <
+      a + ((xs.map entry).map Prod.fst).sum) :
+    ∃ ys : List Nat, Fits ys (xs.map pairs) ∧ ys.sum = n-mass ∧
+      ∃ i : Nat, ∃ x ∈ xs, xs[i]? = some x ∧ reserve (ys[i]?.getD 0) x := by
+  obtain ⟨ys, fit, total, i, z, _, atIndex, limit, slack⟩ :=
+    realizedBudget _ _ n mass a (capacity xs) support small heavy
+  rw [List.getElem?_map] at atIndex
+  cases hx : xs[i]? with
+  | none => simp [hx] at atIndex
+  | some x =>
+    simp [hx] at atIndex
+    subst z
+    refine ⟨ys, fit, total, i, x, List.mem_of_getElem? hx, hx, ?_⟩
+    cases x with
+    | leaf m b h => simp only [entry, reserve] at *; omega
+    | deep x => exact deepPlan x.charged x.support x.sweep limit slack
+
+end Branch
 end DepthTwo

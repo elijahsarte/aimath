@@ -845,6 +845,13 @@ def grid_witness(endpoint, unit):
                 rem_den = norm*high*diff*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
+                # Cancel common moment factors before taking homogeneous
+                # powers. At high Legendre degrees use the ninth and
+                # eighth convergents to keep the tanh error decreasing.
+                divisor = gcd(top, bottom)
+                top //= divisor
+                bottom //= divisor
+                extra = 2 if degree_index >= 18 else 0
                 # The fifth convergent is an upper bound. Subtracting
                 # it from the third gives 9t^7 over the product of
                 # their positive denominators.
@@ -853,11 +860,11 @@ def grid_witness(endpoint, unit):
                 b5 = bottom*(945*b2*b2 + 420*b2*t2 + 15*t2*t2)
                 # Once the fifth convergent is available, the fourth
                 # and fifth enclose tanh. At later degrees refine the
-                # odd bound twice by the same homogeneous recurrence.
+                # odd bound two or four times by the same homogeneous recurrence.
                 if degree_index >= 10:
                     a4h = top*bottom*(105*b2 + 10*t2)
                     b4h = b2*(105*b2 + 45*t2) + t2*t2
-                    for level in (6, 7):
+                    for level in range(6, 8 + extra):
                         mult = (2*level-1)*bottom
                         a4h, a5 = a5, mult*a5 + t2*a4h
                         b4h, b5 = b5, mult*b5 + t2*b4h
@@ -872,13 +879,16 @@ def grid_witness(endpoint, unit):
                 # At the lower input the fourth convergent improves
                 # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))
                 # times 7, by cross multiplication.
+                divisor = gcd(low_num, scaled)
+                low_num //= divisor
+                scaled //= divisor
                 z2, s2 = low_num**2, scaled**2
                 a4 = low_num*scaled*(105*s2 + 10*z2)
                 b4 = s2*(105*s2 + 45*z2) + z2*z2
                 if degree_index >= 10:
                     a3l = low_num*(15*s2 + z2)
                     b3l = scaled*(15*s2 + 6*z2)
-                    for level in (5, 6):
+                    for level in range(5, 7 + extra):
                         mult = (2*level-1)*scaled
                         a3l, a4 = a4, mult*a4 + z2*a3l
                         b3l, b4 = b4, mult*b4 + z2*b3l

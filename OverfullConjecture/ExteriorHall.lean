@@ -3462,4 +3462,51 @@ theorem optimalExclusiveBalance (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
     omega
   omega
 
+theorem exclusiveDeficitBounds (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ b a d c, feasible b a → feasible d c →
+      (∀ e f, feasible e f → score e f ≤ score d c) →
+      ∀ e f, feasible e f →
+      let oldOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight bs w (fun x => i x && !(j x))
+      let newOnly := fun i j : List (Nat × Nat) → Bool =>
+        retainedWeight arrivals wt (fun x => i x && !(j x))
+      newOnly f a ≤ oldOnly b e + (score d c - score b a) ∧
+      oldOnly b e ≤ newOnly f a + (score d c - score e f) := by
+  intro feasible w wt score b a d c first _best optimal e f other oldOnly newOnly
+  obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
+  have left := optimal _ _ h
+  have right := optimal _ _ k
+  have diff (xs : List (List (Nat × Nat))) (v : List (Nat × Nat) → Nat) (i j : List (Nat × Nat) → Bool) :
+      retainedWeight xs v (fun x => i x && !(j x)) + retainedWeight xs v (fun x => i x && j x) =
+        retainedWeight xs v i := by
+    unfold retainedWeight
+    induction xs with
+    | nil => simp
+    | cons x xs ih =>
+      simp only [List.map_cons,List.sum_cons]
+      have part (a b : Bool) (n : Nat) :
+          (if a && !b then n else 0) + (if a && b then n else 0) =
+          (if a then n else 0) := by cases a <;> cases b <;> simp
+      rw [Nat.add_add_add_comm, part, ih]
+  have p := diff bs w b e
+  have q := diff bs w e b
+  have r := diff arrivals wt a f
+  have t := diff arrivals wt f a
+  rw [show (fun x => e x && b x) = (fun x => b x && e x) from
+    funext (fun x => Bool.and_comm _ _)] at q
+  rw [show (fun x => f x && a x) = (fun x => a x && f x) from
+    funext (fun x => Bool.and_comm _ _)] at t
+  have m := weightModular bs w b e
+  have n := weightModular arrivals wt a f
+  unfold score at left right ⊢
+  unfold oldOnly newOnly
+  omega
+
 end ExteriorHall

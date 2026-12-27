@@ -447,7 +447,7 @@ def _legendre_tilts(n):
             *((mean-fourth)/(1-mean)).as_integer_ratio())
 
 
-_TILTS = {n: _legendre_tilts(n) for n in range(4, 17, 2)}
+_TILTS = {n: _legendre_tilts(n) for n in range(4, 25, 2)}
 
 
 def grid_witness(endpoint, unit):
@@ -765,6 +765,16 @@ def grid_witness(endpoint, unit):
                 t2, b2 = top**2, bottom**2
                 a5 = top*(945*b2*b2 + 105*b2*t2 + t2*t2)
                 b5 = bottom*(945*b2*b2 + 420*b2*t2 + 15*t2*t2)
+                # Once the fifth convergent is available, the fourth
+                # and fifth enclose tanh. At later degrees refine the
+                # odd bound twice by the same homogeneous recurrence.
+                if degree_index >= 10:
+                    a4h = top*bottom*(105*b2 + 10*t2)
+                    b4h = b2*(105*b2 + 45*t2) + t2*t2
+                    for level in (6, 7):
+                        mult = (2*level-1)*bottom
+                        a4h, a5 = a5, mult*a5 + t2*a4h
+                        b4h, b5 = b5, mult*b5 + t2*b4h
                 lower_cell = candidate*(b5-a5)//(b5+a5)
                 low = ld*total**2 - ln*gap2
                 low_den = norm*total*low*v
@@ -776,6 +786,13 @@ def grid_witness(endpoint, unit):
                 z2, s2 = low_num**2, scaled**2
                 a4 = low_num*scaled*(105*s2 + 10*z2)
                 b4 = s2*(105*s2 + 45*z2) + z2*z2
+                if degree_index >= 10:
+                    a3l = low_num*(15*s2 + z2)
+                    b3l = scaled*(15*s2 + 6*z2)
+                    for level in (5, 6):
+                        mult = (2*level-1)*scaled
+                        a3l, a4 = a4, mult*a4 + z2*a3l
+                        b3l, b4 = b4, mult*b4 + z2*b3l
                 upper_cell = candidate*(b4-a4)//(b4+a4)
                 if lower_cell == upper_cell:
                     return bracket(lower_cell)

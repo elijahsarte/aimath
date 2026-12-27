@@ -2776,3 +2776,14 @@ def refined486(n):
 assert refined486(12596713674462537993604)
 assert not refined486(12596713674462537993605)
 ```
+
+### Higher order after the joint refit
+
+Keep the refitted pair and dual bound of refined486, but increase
+the order from 90 to 102 and the number of tail terms from 12 to 16.
+At scale 10^23 the numerators 12596713674462537993604,
+12596713674462537993605 and 12596713674462537993700 all pass.
+The last extends the previous passing interval by 96/10^23.
+The larger endpoints 12596713674462537994/10^20 and
+12596713674462537995/10^20 both fail for this fixed test.
+These checks leave the intervening grid points undecided.

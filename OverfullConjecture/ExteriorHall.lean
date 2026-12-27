@@ -2328,4 +2328,23 @@ theorem streamMergeCover (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
   simp only [List.mem_filter]
   grind
 
+/-- With one deletion mask fixed, the greatest compatible mask
+on the other side is obtained by testing only retained neighbors. -/
+theorem optimalResponse (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    ∀ keepB : List (Nat × Nat) → Bool, ∃ best : List (Nat × Nat) → Bool,
+      ∀ keepA : List (Nat × Nat) → Bool,
+      realizable u v m ((arrivals.filter keepA).flatten ++ ((bs.filter keepB).flatten ++ qs)) ↔
+      ∀ a ∈ arrivals, keepA a = true → best a = true := by
+  classical
+  intro keepB
+  let safe := fun a => ∀ b ∈ bs, keepB b = true → realizable u v m (a ++ (b ++ qs))
+  refine ⟨fun a => decide (safe a),?_⟩
+  intro keepA
+  rw [streamMergeCover u v m qs seed bs arrivals old incoming keepB keepA]
+  simp only [decide_eq_true_eq,safe]
+  grind
+
 end ExteriorHall

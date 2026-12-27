@@ -1565,6 +1565,35 @@ theorem countLossyIntervals (xs ys : List Nat) (n slack : Nat) (z : Nat → List
     simp only [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons]
     omega
 
+theorem uniformIntervalExists (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      ∀ loss, slack < intervals.length * loss →
+      ∃ p ∈ intervals, ∀ i j, p.1 ≤ i → i ≤ j → j ≤ p.2 →
+        time j < walkDistance (z i) (z j) + time i + loss := by
+  intro intervals lo hl bounds sorted loss many
+  apply Classical.byContradiction
+  intro none
+  apply Nat.not_le.mpr many
+  apply countLossyIntervals xs ys n slack z time len step start finish intervals lo hl bounds sorted loss
+  intro p hp
+  apply Nat.le_of_not_gt
+  intro small
+  refine none ⟨p,hp,?_⟩
+  intro i j pi ij jp
+  have pn := (bounds p hp).2.2
+  have chain := chainSlack xs ys n slack z time len step start finish
+  have left := (chain p.1 i pi (by omega)).1
+  have right := (chain j p.2 jp pn).1
+  have a := walkTriangle (z p.1) (z i) (z p.2) (by simp only [len,Nat.le_refl])
+  have b := walkTriangle (z i) (z j) (z p.2) (by simp only [len,Nat.le_refl])
+  omega
+
 theorem tightIntervalExists (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
     (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
     (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))

@@ -2351,6 +2351,14 @@ Parseval radius .98626491 give an exact lower certificate .4706313626
 with 221 retained indices. At s=.75046858 and F=.66961488 the degree
 60 joint check covers [0,.125964].
 
+With the first 32 sample positions fixed, repeat the directional
+derivative search twelve times at r=.979. At each step scan 1025
+angles on [0,π], refine within .004 radians of the best grid angle,
+append the sample and refit all prices. At the same Parseval radius
+.98626491 the 44 rounded rows certify .47063192, including the tail
+from index 222. The degree 60 joint test at the preceding parameters
+then covers [0,.125966].
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

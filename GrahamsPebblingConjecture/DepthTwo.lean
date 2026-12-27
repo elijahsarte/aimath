@@ -3525,5 +3525,60 @@ theorem firstMissingLayer_le_sum {coarse fine : List Nat} {n : Nat}
       omega
     · omega
 
+/-- At minimum mass every obstruction consists of one pile and zeros. -/
+theorem firstMissingLayer_shape {coarse fine : List Nat} {n : Nat}
+    (h : firstMissingLayer coarse fine = some n) (ds : List Nat)
+    (mass : ds.sum = n) :
+    layerCharge ds 0 fine < layerCharge ds 0 coarse ↔
+      ds.filter (fun x => decide (0 < x)) = [n] := by
+  have witness := firstMissingLayer_witness h
+  have pos : 0 < n := by omega
+  have zeros (xs : List Nat) (z : xs.sum = 0) :
+      xs.filter (fun x => decide (0 < x)) = [] := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      rw [List.sum_cons] at z
+      simp [show x = 0 by omega,ih (by omega)]
+  have zeroCharge (xs steps : List Nat) (z : xs.sum = 0) :
+      layerCharge xs 0 steps = 0 := by
+    have bound := layerCharge_bound xs 0 steps
+    simp [z] at bound
+    exact bound
+  induction ds with
+  | nil => simp at mass; omega
+  | cons x xs ih =>
+    rw [List.sum_cons] at mass
+    rw [layerCharge_cons,layerCharge_cons]
+    by_cases eq : x = 0
+    · have a := layerFloor_bound x 0 fine
+      have b := layerFloor_bound x 0 coarse
+      have t := ih (by omega)
+      rw [show layerFloor x 0 fine = 0 by omega,show layerFloor x 0 coarse = 0 by omega]
+      simpa [eq] using t
+    have xp : 0 < x := by omega
+    simp only [List.filter_cons,xp,decide_true,ite_true,List.cons.injEq]
+    by_cases full : x = n
+    · have z : xs.sum = 0 := by omega
+      rw [zeros xs z,zeroCharge xs fine z,zeroCharge xs coarse z,full]
+      have a := zeroCharge [] fine rfl
+      have b := zeroCharge [] coarse rfl
+      simp only [layerCharge_cons,a,b,Nat.add_zero] at witness
+      simp [witness]
+    · have fx : layerFloor x 0 coarse ≤ layerFloor x 0 fine := by
+        have a := zeroCharge [] fine rfl
+        have b := zeroCharge [] coarse rfl
+        apply Nat.le_of_not_gt
+        intro bad
+        have m := firstMissingLayer_le_sum h [x] (by simp [layerCharge_cons,a,b,bad])
+        simp at m
+        omega
+      have tail : layerCharge xs 0 coarse ≤ layerCharge xs 0 fine := by
+        apply Nat.le_of_not_gt
+        intro bad
+        have m := firstMissingLayer_le_sum h xs bad
+        omega
+      omega
+
 end Branch
 end DepthTwo

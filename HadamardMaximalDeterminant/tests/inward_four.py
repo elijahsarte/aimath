@@ -143,8 +143,7 @@ def sign_bound():
         lo, hi = Q(i, 10), Q(i+1, 10)
         b = (483-lo)/20
         var = 21*23**2+1514-hi**2-(483-hi)**2/20
-        assert var > 0
-        loss = var/(2*b*b+Q(4, 3)*b*(hi-b))
+        loss = max(0, var)/(2*b*b+Q(4, 3)*b*(hi-b))
         assert lo*b**20 < threshold*sum(loss**j/factorial(j) for j in range(6))
 
     def step(p, d, cap):

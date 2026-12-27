@@ -2451,3 +2451,26 @@ check_overlap compares each minimum within budget to the formula
 and checks the explicit extremal profile whenever affordable.
 The finite enumeration is in Python. This concerns only the
 cut-degree criterion, not realizability by critical graphs.
+
+### Four additional suffix sizes
+
+For k>=6, t>=2k+4 and d=2t-k allow every half size b from k-2
+through floor(t/2). The sufficient inequality x+y+k<=b+2
+still covers the within-half and cross lists by shortPalette.
+For i>=3 the prefix proof needs only i+2k<=t+4 (shortPrefix).
+In the case 2i>j with 2j>=d use z<=4 and t-i>=2k-4>=k+2.
+All other star and prefix arguments are unchanged.
+
+Write L=floor((t-2k-2)/2), r=L+4. At b=k-3+j failure costs
+at least j for j=1,...,r. When k>=3L+13, the interval after
+the last x position through the earliest y position has length
+k-L-5>=2r. The disjoint accounting therefore gives minimum cost
+r(r+1), less r for even t. Two copies of each of r,...,1
+with the same parity deletion attain it after padding by zeros.
+
+Otherwise a failure also fails the old tests, so L(L+8)<=d+4.
+By shortOverlap this leaves L<=9. extended_failure applies the
+same monotone majorant enumeration to the r positions, requiring
+x_j>=j-y_j. For 6<=k<=500 the first guaranteed order decreases
+for 377 values of k. For example k=6 now reaches t=19. These
+are comparisons of sufficient tests, not graph counterexamples.

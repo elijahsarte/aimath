@@ -717,9 +717,9 @@ def grid_witness(endpoint, unit):
         # so depth 24 improves every shallower Legendre bound.
         prev_u, prev_v, u, v = 0, 1, gap, total
         gap2 = gap*gap
-        for n in range(2, 25):
-            linear_term = (2*n-1)*total
-            correction_term = (n-1)**2*gap2
+        for degree_index in range(2, 25):
+            linear_term = (2*degree_index-1)*total
+            correction_term = (degree_index-1)**2*gap2
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
         assert 0 < u and 0 < v

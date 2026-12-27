@@ -104,6 +104,43 @@ def radial_exact(xs, scale, p):
     return best
 
 
+def verify_endpoint(xs, scale, p, result):
+    """Check the fixed candidate using positive suffix sums and ratio tests."""
+    num, den, power, col, row = result
+    if not (0 < num <= den and power > 0):
+        return False
+    active = num == den and col is None and row is None
+    total, peak = sum(xs), max(xs, default=0)
+    # First check S <= 2p, with strict gap when p >= 2.
+    mass = total**power*num
+    limit = (2*p*scale)**power*den
+    if mass > limit or (p >= 2 and mass == limit):
+        return False
+    for k in range(1, p+1):
+        r, a = p-k, 1
+        weights = [x*symmetric(xs[i+1:], r)[0][r] for i, x in enumerate(xs)]
+        suffix = [1]*len(xs)
+        while True:
+            n = p+a
+            hook = sum(w*h for w, h in zip(weights, suffix))
+            lhs = hook**power*num**(n-k)
+            rhs = (scale**(n-k)*bound(p, k, n))**power*den**(n-k)
+            if lhs > rhs:
+                return False
+            if (k, n) == (col, row) and lhs == rhs:
+                active = True
+            growth = (total+(a-1)*peak)*bound(p, k, n)
+            target = a*scale*bound(p, k, n+1)
+            if not r or growth**power*num <= target**power*den:
+                break
+            running = 0
+            for i in reversed(range(len(xs))):
+                running += xs[i]*suffix[i]
+                suffix[i] = running
+            a += 1
+    return active
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -185,7 +222,9 @@ if __name__ == "__main__":
     for p in range(1, 9):
         for xs in ([10]*(2*p), [10, 9, 8]*p, [1, 3, 5]*p):
             lo, hi, witness = radial_interval(xs, 10, p, 20)
-            num, den, power, col, row_index = radial_exact(xs, 10, p)
+            result = radial_exact(xs, 10, p)
+            assert verify_endpoint(xs, 10, p, result)
+            num, den, power, col, row_index = result
             assert lo**power*den <= num*(1 << 20)**power <= hi**power*den
             if col is not None:
                 assert power == row_index-col

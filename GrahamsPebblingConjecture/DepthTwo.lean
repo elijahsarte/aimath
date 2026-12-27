@@ -2742,5 +2742,22 @@ theorem TravelChain.allocationDiameter {time : Nat → Nat} {value : Nat → Opt
   rw [top] at interval
   exact interval
 
+/-- Transfer the same amount between two allocations in opposite directions,
+    preserving both totals and the aggregate loss of each piece. -/
+theorem TravelChain.symmetricExchange {time : Nat → Nat} {value : Nat → Option Nat}
+    {k l r u v w a b c d x y X Y : Nat}
+    (_lx : TravelChain time value k u l v a b x)
+    (ry : TravelChain time value l v r w c d y)
+    (lX : TravelChain time value k u l v a b X)
+    (_rY : TravelChain time value l v r w c d Y)
+    (same : x+y = X+Y) (t : Nat) (bound : x+t ≤ X) :
+    TravelChain time value k u l v a b (x+t) ∧
+    TravelChain time value l v r w c d (y-t) ∧
+    TravelChain time value k u l v a b (X-t) ∧
+    TravelChain time value l v r w c d (Y+t) ∧
+    x+t+(y-t) = x+y ∧ X-t+(Y+t) = X+Y := by
+  exact ⟨lX.weaken _ bound, ry.weaken _ (by omega), lX.weaken _ (by omega),
+    ry.weaken _ (by omega), by omega, by omega⟩
+
 end Branch
 end DepthTwo

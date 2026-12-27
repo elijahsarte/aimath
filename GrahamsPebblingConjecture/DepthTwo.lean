@@ -2369,5 +2369,42 @@ theorem parityRoundedDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat �
   obtain ⟨k,l,u,v,pk,kl,lp,hu,hv,low,parity⟩ := slow p hp i hi
   exact ⟨k,l,u,v,pk,kl,lp,hu,hv,by omega⟩
 
+theorem mixedParityDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      ∀ bonus : Nat × Nat → Bool,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l u v,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ p.2 ∧ (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+        max (u-v) (v-u) + time k + cost p ≤ time l ∧
+        (bonus p = true → (u + time k + cost p) % 2 ≠ (v + time l) % 2)) →
+      (intervals.map cost).sum + (intervals.filter bonus).length ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost bonus slow
+  have total : ∀ ps : List (Nat × Nat),
+      (ps.map (fun p => cost p + (if bonus p then 1 else 0))).sum =
+        (ps.map cost).sum + (ps.filter bonus).length := by
+    intro ps
+    induction ps with
+    | nil => simp
+    | cons p ps ih =>
+      rw [List.map_cons,List.map_cons,List.sum_cons,List.sum_cons,ih]
+      cases h : bonus p <;> simp [List.filter,h] <;> omega
+  rw [← total]
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+    bounds sorted nonempty
+  intro p hp i hi
+  obtain ⟨k,l,u,v,pk,kl,lp,hu,hv,low,parity⟩ := slow p hp i hi
+  refine ⟨k,l,u,v,pk,kl,lp,hu,hv,?_⟩
+  split
+  · rename_i h
+    have := parity h
+    omega
+  · omega
+
 end Branch
 end DepthTwo

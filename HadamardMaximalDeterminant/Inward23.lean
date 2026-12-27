@@ -2287,19 +2287,19 @@ theorem endomorphismCollision {T U : Type} {E : T → T → Prop} {D : U → U �
       grind
   exact ⟨eq,adj,fun u v h => edge u v ((adj u v).mpr h)⟩
 
-theorem surjectiveEndomorphismRigidity {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+theorem endpointCoverageRigidity {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
     (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
     ∀ b c, b ≠ c → ¬ D b c →
       ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
-        (∀ u, ∃ x, g x = u) →
+        (∃ x, g x = b) → (∃ y, g y = c) →
         (∀ x y, g x = g y → x = y) ∧
         (∀ x y, D (g x) (g y) ↔ D x y) := by
-  intro b c bc gap g edge surj
-  obtain ⟨x,hx⟩ := surj b
-  obtain ⟨y,hy⟩ := surj c
+  intro b c bc gap g edge first second
+  obtain ⟨x,hx⟩ := first
+  obtain ⟨y,hy⟩ := second
   have inj : ∀ u v, g u = g v → u = v := by
     intro u v same
     apply Classical.byContradiction
@@ -2320,5 +2320,19 @@ theorem surjectiveEndomorphismRigidity {T U : Type} {E : T → T → Prop} {D : 
   have other := imageMissingPair one sym loopless rev a f hom onto b c u v bc uv gap missing
   have back := rev _ _ adj
   grind
+
+theorem surjectiveEndomorphismRigidity {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
+        (∀ u, ∃ x, g x = u) →
+        (∀ x y, g x = g y → x = y) ∧
+        (∀ x y, D (g x) (g y) ↔ D x y) := by
+  intro b c bc gap g edge surj
+  exact endpointCoverageRigidity one sym loopless rev a f hom onto b c bc gap g edge
+    (surj b) (surj c)
 
 end Inward23

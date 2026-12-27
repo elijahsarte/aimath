@@ -2933,4 +2933,25 @@ theorem extensionInverseOfNonedge {T U : Type} {E : T → T → Prop} {D : U →
   rw [← fits l]
   exact left (x l)
 
+theorem extensionForcesInducedPattern {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    ∀ (I : Type) (x y : I → U), (∃ i j, y i ≠ y j ∧ ¬ D (y i) (y j)) →
+    ∀ h : U → U, (∀ u v, D u v → D (h u) (h v)) → (∀ i, h (x i) = y i) →
+      ∀ i j, (x i = x j ↔ y i = y j) ∧ (D (x i) (x j) ↔ D (y i) (y j)) := by
+  intro missing I x y gap h edges fits i j
+  obtain ⟨k,back,_,_,adj⟩ := extensionInverseOfNonedge one sym loopless rev a f hom onto
+    missing I x y gap h edges fits
+  constructor
+  · constructor
+    · intro eq
+      exact (fits i).symm.trans ((congrArg h eq).trans (fits j))
+    · intro eq
+      exact (back i).symm.trans ((congrArg k eq).trans (back j))
+  · have pair := adj (y i) (y j)
+    rwa [back,back] at pair
+
 end Inward23

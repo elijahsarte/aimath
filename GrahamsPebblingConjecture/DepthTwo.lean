@@ -2990,5 +2990,29 @@ theorem peakQuota (ps : List ((Nat → Prop) × Nat)) (cap loss quota : Nat)
     obtain ⟨xs,h,eq,peaks⟩ := peakCountAttained ps cap loss spec fit
     exact ⟨xs,h,eq,by omega⟩
 
+/-- For a fixed quota, the capacity gained at the final level is
+    the smaller of the quota and the number of eligible pieces. -/
+theorem quotaCapacity (ps : List ((Nat → Prop) × Nat)) (cap loss quota : Nat)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2) :
+    (∃ xs, LossAssignment (cap+1) ps xs ∧ xs.sum = loss ∧ xs.count (cap+1) ≤ quota) ↔
+      loss ≤ (ps.map (fun p => min cap p.2)).sum +
+        min quota (ps.filter (fun p => decide (cap < p.2))).length := by
+  rw [peakQuota ps cap loss quota spec]
+  have increment : (ps.map (fun p => min (cap+1) p.2)).sum =
+      (ps.map (fun p => min cap p.2)).sum +
+      (ps.filter (fun p => decide (cap < p.2))).length := by
+    clear spec
+    induction ps with
+    | nil => simp
+    | cons p ps ih =>
+      by_cases h : cap < p.2
+      · simp only [List.map_cons,List.sum_cons,List.filter_cons,h,decide_true,
+          ite_true,List.length_cons,ih]
+        omega
+      · simp only [List.map_cons,List.sum_cons,List.filter_cons,h,decide_false,
+          Bool.false_eq_true,ite_false,ih]
+        omega
+  omega
+
 end Branch
 end DepthTwo

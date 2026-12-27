@@ -182,6 +182,12 @@ def extended_failure(t, k):
             cut.pop(0)
         return cut+[0]*(t-len(cut))
     assert length <= 9
+    # oneSuffixMinimum minimizes over y before any tuple is enumerated.
+    for j in range(1, length+5):
+        b = k-3+j
+        a = t-2*b+1
+        if min(a*j, a*((j+1)//2)+b*(j//2)) > d:
+            return None
     best = None
     # The largest b minimizes the number of entries forced above y.
     ymax = d//(t-t//2+1)

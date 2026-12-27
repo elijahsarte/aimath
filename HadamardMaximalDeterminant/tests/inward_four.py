@@ -68,8 +68,6 @@ def exceptional_profiles():
                 survivors.append(entries)
     assert survivors == [(-5,), (7,), (-5, -5), (-5, 7), (7, 7),
                          (-5, -5, -5), (-5, -5, 7), (-5, -5, -5, -5)]
-    assert [ns for ns in survivors if 2 in ns] == [(0, 1, 1, 2)]
-    assert survivors[(1, 1, 1, 1)] == 9
     print(survivors)
 
 

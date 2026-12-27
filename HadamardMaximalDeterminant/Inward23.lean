@@ -1,0 +1,203 @@
+import Init
+
+namespace Inward23
+
+abbrev V : Int := 19351404648857600000000000000
+abbrev U : Int := 8894085385420800000000000000000
+abbrev recordSq : Int := 7725327271241711616000000000000
+
+/-- Cleared recurrence with delta = a/b. -/
+def Step (a b p q : Int) : Prop :=
+  b * (18*b-a) * (q-p) ≥ 4 * (b*b*p - ((20*b-a)*(20*b-a)-4*b*b)*V)
+
+theorem noLargeNegative {p q r : Int} (hp : recordSq ≤ p)
+    (h : Step 23 5 p q) (i : Step 7 9 q r) : U < r := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noLargePositive {p q : Int} (hp : recordSq ≤ p)
+    (h : Step 6 1 p q) : U < q := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noTwoSevensAndThird {p q r s : Int} (hp : recordSq ≤ p)
+    (h : Step 2 1 p q) (i : Step 2 1 q r) (j : Step 7 9 r s) : U < s := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noSevenAndThree {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 2 1 p q) (i : Step 7 9 q r) (j : Step 7 9 r s)
+    (k : Step 7 9 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noFive {p q r s t u : Int} (hp : recordSq ≤ p)
+    (h : Step 7 9 p q) (i : Step 7 9 q r) (j : Step 7 9 r s)
+    (k : Step 7 9 s t) (l : Step 7 9 t u) : U < u := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+/-- First move when the squared half-sum norm is at least 53.
+The smaller minor cap is cleared by multiplying through by 100. -/
+def SmallMinorStep (p q : Int) : Prop :=
+  100 * 35 * (18*35-53) * (q-p) ≥
+    4 * (100*35*35*p - ((20*35-53)*(20*35-53)-4*35*35)*97*V)
+
+theorem noHeavyPairInFour {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : Step 53 31 p q ∨ SmallMinorStep p q)
+    (i : Step 7 9 q r) (j : Step 7 9 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [SmallMinorStep, Step, U, V] at *
+  omega
+
+def ReducedCap (a p q : Int) : Prop :=
+  100 * 35 * (18*35-a) * (q-p) ≥
+    4 * (100*35*35*p - ((20*35-a)*(20*35-a)-4*35*35)*97*V)
+
+theorem disjointExclusion {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : Step 45 31 p q ∨ ReducedCap 45 p q)
+    (i : Step 37 31 q r ∨ ReducedCap 37 q r)
+    (j : Step 7 9 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [ReducedCap, Step, U, V] at *
+  omega
+
+def NormStep (n p q : Int) : Prop :=
+  Step n 31 p q ∨ ReducedCap n p q
+
+theorem threeLargePairs {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : NormStep 37 p q) (i : NormStep 37 q r)
+    (j : NormStep 37 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [NormStep, ReducedCap, Step, U, V] at *
+  omega
+
+theorem fourNonsignPairs {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : NormStep 45 p q) (i : NormStep 29 q r)
+    (j : NormStep 29 r s) (k : NormStep 29 s t) : U < t := by
+  simp only [NormStep, ReducedCap, Step, U, V] at *
+  omega
+
+def SharpStep (n p q : Int) : Prop :=
+  Step (2*n) 61 p q ∨ ReducedCap n p q
+
+theorem oneHeavyTwoMedium {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : SharpStep 45 p q) (i : SharpStep 29 q r)
+    (j : SharpStep 29 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [SharpStep, ReducedCap, Step, U, V] at *
+  omega
+
+theorem twoLargeTwoMedium {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : SharpStep 37 p q) (i : SharpStep 37 q r)
+    (j : SharpStep 29 r s) (k : SharpStep 29 s t) : U < t := by
+  simp only [SharpStep, ReducedCap, Step, U, V] at *
+  omega
+
+def RecordStep (n p q : Int) : Prop :=
+  Step (5*n) 152 p q ∨
+  1000 * 35 * (18*35-n) * (q-p) ≥
+    4 * (1000*35*35*p - ((20*35-n)*(20*35-n)-4*35*35)*971*V)
+
+theorem twoLargeOneMedium {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : RecordStep 37 p q) (i : RecordStep 37 q r)
+    (j : RecordStep 29 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [RecordStep, Step, recordSq, U, V] at *
+  omega
+
+theorem heavyForcesSigns {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : RecordStep 45 p q) (i : RecordStep 29 q r)
+    (j : Step 21 25 r s) (k : Step 21 25 s t) : U < t := by
+  simp only [RecordStep, Step, recordSq, U, V] at *
+  omega
+
+theorem noTwoLarge {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 37 30 p q) (i : Step 37 30 q r)
+    (j : Step 6 7 r s) (k : Step 6 7 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem noHeavy {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 3 2 p q) (i : Step 210 241 q r)
+    (j : Step 210 241 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+/-- A third vertex joined by two exceptional entries contributes
+25 instead of one unit to the squared half-sum norm. -/
+theorem triangleImpossible {rest : Nat} (odd : 20 ≤ rest)
+    (small : rest + 25 ≤ 37) : False := by omega
+
+/-- Half-sum at a shared endpoint before and after the inward move.
+A pair of norm 37 must drop below 37 on the second step. -/
+theorem leafLink {link rest : Int} (ordinary : link = -1 ∨ link = 3)
+    (before : 4*rest + (link-5)*(link-5) = 4*37)
+    (after : 4*rest + (link-1)*(link-1) < 4*37) :
+    link = -1 ∧ rest = 28 := by
+  rcases ordinary with h | h <;> subst link <;> omega
+
+theorem largeStarSize {leaves rest : Nat} (odd : 21 ≤ leaves + rest)
+    (small : 9*leaves + rest ≤ 37) : leaves ≤ 2 := by omega
+
+theorem noLargeTwoMedium {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 296 227 p q) (i : Step 116 115 q r)
+    (j : Step 116 115 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+/-- At most one of three earlier moves can consume the unique
+non-sign coordinate of a norm-29 half-sum. -/
+theorem twoSafeMoves {a b c rest : Nat}
+    (odd : 18 ≤ rest) (positive : 1 ≤ a ∧ 1 ≤ b ∧ 1 ≤ c)
+    (gap : (a = 1 ∨ 9 ≤ a) ∧ (b = 1 ∨ 9 ≤ b) ∧ (c = 1 ∨ 9 ≤ c))
+    (norm : a+b+c+rest = 29) :
+    (a = 1 ∧ b = 1) ∨ (a = 1 ∧ c = 1) ∨ (b = 1 ∧ c = 1) := by
+  omega
+
+theorem threeLargeForceSign {p q r s t : Int} {norm : Nat}
+    (hp : recordSq ≤ p) (cap : t ≤ U)
+    (large : Step 296 227 p q) (next : Step 116 115 q r)
+    (ordinary : Step 210 241 s t)
+    (choices : norm = 21 ∨ norm = 29)
+    (safe : norm = 29 → Step 116 115 r s) : norm = 21 := by
+  rcases choices with h | h
+  · exact h
+  · exact False.elim ((Int.not_lt_of_ge cap)
+      (noLargeTwoMedium hp large next (safe h) ordinary))
+
+theorem tiltedExclusion {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 13507 10000 p q) (i : Step 10568 10000 q r)
+    (j : Step 210 241 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
+theorem afterLarge {before after loss : Nat}
+    (index : before = after+loss) (single : loss ≤ 1)
+    (sign : after = 0) : before ≤ 1 := by omega
+
+theorem fourMediumFloor {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 10568 10000 p q) (i : Step 10568 10000 q r)
+    (j : Step 10568 10000 r s) (k : Step 10568 10000 s t) :
+    45842*V < 100*t := by
+  simp only [Step, recordSq, V] at *
+  omega
+
+/-- Cleared average inequality at b=8/23. -/
+theorem bothClonesHigh {p x y : Int} (floor : 45842*V < 100*p)
+    (avg : 23*452*(x+y) ≥ 2*23*460*p - 2*160*452*V)
+    (hx : x ≤ U) (hy : y ≤ U) : 459*V < x ∧ 459*V < y := by
+  simp only [U, V] at *
+  omega
+
+theorem largeFirstFloor {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 13507 10000 p q) (i : Step 210 241 q r)
+    (j : Step 210 241 r s) (k : Step 210 241 s t) :
+    45691*V < 100*t := by
+  simp only [Step, recordSq, V] at *
+  omega
+
+/-- At two mismatches b ≥ 8/13. -/
+theorem twoMismatchFloor {p x y : Int} (floor : 45691*V < 100*p)
+    (avg : 13*252*(x+y) ≥ 2*13*260*p - 2*160*252*V)
+    (hx : x ≤ U) (hy : y ≤ U) :
+    45842*V < 100*x ∧ 45842*V < 100*y := by
+  simp only [U, V] at *
+  omega
+
+end Inward23

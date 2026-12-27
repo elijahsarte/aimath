@@ -2439,5 +2439,39 @@ theorem twoStageDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → Li
   obtain ⟨k,l,r,u,v,w,pk,kl,lr,rp,hu,_,hw,h,j⟩ := slow p hp i hi
   exact ⟨k,r,u,w,pk,Nat.le_trans kl lr,rp,hu,hw,by omega⟩
 
+/-- A coordinate may have its own subdivision and loss on each segment. -/
+inductive DeficitChain (time : Nat → Nat) (value : Nat → Option Nat) :
+    Nat → Nat → Nat → Nat → Nat → Prop where
+  | single {k l u v d : Nat} (order : k ≤ l) (a : value k = some u) (b : value l = some v)
+      (loss : max (u-v) (v-u) + time k + d ≤ time l) : DeficitChain time value k u l v d
+  | join {k l r u v w d e : Nat} (first : DeficitChain time value k u l v d)
+      (second : DeficitChain time value l v r w e) : DeficitChain time value k u r w (d+e)
+
+theorem DeficitChain.bound {time : Nat → Nat} {value : Nat → Option Nat} {k l u v d : Nat}
+    (h : DeficitChain time value k u l v d) : max (u-v) (v-u) + time k + d ≤ time l := by
+  induction h with
+  | single _ _ _ loss => exact loss
+  | join _ _ ih jh => omega
+
+theorem multiStageDeficitBudget (xs ys : List Nat) (n slack : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys + slack) :
+    ∀ intervals : List (Nat × Nat), ∀ lo, lo ≤ n →
+      (∀ p ∈ intervals, lo ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ n) →
+      intervals.Pairwise (fun p q => p.2 ≤ q.1) →
+      0 < xs.length → ∀ cost : Nat × Nat → Nat,
+      (∀ p ∈ intervals, ∀ i : Nat, i < xs.length → ∃ k l u v,
+        p.1 ≤ k ∧ k ≤ l ∧ l ≤ p.2 ∧ (z k)[i]? = some u ∧ (z l)[i]? = some v ∧
+        DeficitChain time (fun j => (z j)[i]?) k u l v (cost p)) →
+      (intervals.map cost).sum ≤ slack := by
+  intro intervals lo hl bounds sorted nonempty cost slow
+  apply coordinateDeficitBudget xs ys n slack z time len step start finish intervals lo hl
+    bounds sorted nonempty
+  intro p hp i hi
+  obtain ⟨k,l,u,v,pk,kl,lp,hu,hv,chain⟩ := slow p hp i hi
+  exact ⟨k,l,u,v,pk,kl,lp,hu,hv,chain.bound⟩
+
 end Branch
 end DepthTwo

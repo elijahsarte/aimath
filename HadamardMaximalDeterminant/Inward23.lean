@@ -2362,4 +2362,33 @@ theorem endomorphismImageDichotomy {T U : Type} {E : T → T → Prop} {D : U �
     · exact ⟨⟨x,h⟩,⟨y,k⟩⟩
     · exact ⟨⟨y,k⟩,⟨x,h⟩⟩
 
+theorem compositionEndpointCriterion {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    ∀ b c, b ≠ c → ¬ D b c →
+      ∀ g : U → U, (∀ x y, D x y → D (g x) (g y)) →
+      ∀ h : U → U, (∀ x y, D x y → D (h x) (h y)) →
+        let covers := fun k : U → U => (∃ x, k x = b) ∧ (∃ y, k y = c)
+        covers (fun x => h (g x)) ↔ covers g ∧ covers h := by
+  intro b c bc gap g _eg h eh covers
+  constructor
+  · rintro ⟨⟨x,hx⟩,⟨y,hy⟩⟩
+    refine ⟨?_,⟨⟨g x,hx⟩,⟨g y,hy⟩⟩⟩
+    have ne : g x ≠ g y := fun e => bc (hx.symm.trans ((congrArg h e).trans hy))
+    have miss : ¬ D (g x) (g y) := fun e => gap (by rw [← hx,← hy]; exact eh _ _ e)
+    rcases imageMissingPair one sym loopless rev a f hom onto b c (g x) (g y)
+      bc ne gap miss with ⟨u,v⟩ | ⟨u,v⟩
+    · exact ⟨⟨x,u⟩,⟨y,v⟩⟩
+    · exact ⟨⟨y,v⟩,⟨x,u⟩⟩
+  · rintro ⟨⟨⟨x,hx⟩,⟨y,hy⟩⟩,first,second⟩
+    obtain ⟨inj,adj⟩ := endpointCoverageRigidity one sym loopless rev a f hom onto
+      b c bc gap h eh first second
+    have pair := imageMissingPair one sym loopless rev a f hom onto b c (h b) (h c)
+      bc (fun e => bc (inj _ _ e)) gap (fun e => gap ((adj _ _).mp e))
+    rcases pair with ⟨u,v⟩ | ⟨u,v⟩
+    · exact ⟨⟨x,by rw [hx,u]⟩,⟨y,by rw [hy,v]⟩⟩
+    · exact ⟨⟨y,by rw [hy,v]⟩,⟨x,by rw [hx,u]⟩⟩
+
 end Inward23

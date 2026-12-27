@@ -1289,10 +1289,22 @@ theorem positiveWalkWitness (xs ys : List Nat) (pos : 0 < walkDistance xs ys) :
     | cons y ys =>
       simp only [walkDistance] at pos ⊢
       by_cases h : walkDistance xs ys ≤ max (x-y) (y-x)
-      · exact ⟨0,x,y,rfl,rfl,(max_eq_left h).symm⟩
+      · exact ⟨0,x,y,rfl,rfl,(Nat.max_eq_left h).symm⟩
       have lt := Nat.lt_of_not_ge h
       obtain ⟨i,u,v,hu,hv,e⟩ := ih ys (Nat.lt_of_le_of_lt (Nat.zero_le _) lt)
-      exact ⟨i+1,u,v,hu,hv,e.trans (max_eq_right (Nat.le_of_lt lt)).symm⟩
+      exact ⟨i+1,u,v,hu,hv,e.trans (Nat.max_eq_right (Nat.le_of_lt lt)).symm⟩
+
+/-- A single endpoint witness controls all intermediate schedules
+whose two budgets sum to the positive endpoint distance. -/
+theorem commonTightCoordinate (xs ys : List Nat) (pos : 0 < walkDistance xs ys) :
+    ∃ i x y : Nat, xs[i]? = some x ∧ ys[i]? = some y ∧
+      ∀ (zs : List Nat) (k l z : Nat), k+l = walkDistance xs ys →
+      walkDistance xs zs ≤ k → walkDistance zs ys ≤ l → zs[i]? = some z →
+      (z = x+k ∧ y = z+l) ∨ (x = z+k ∧ z = y+l) := by
+  obtain ⟨i,x,y,hx,hy,e⟩ := positiveWalkWitness xs ys pos
+  refine ⟨i,x,y,hx,hy,?_⟩
+  intro zs k l z budget a b hz
+  exact tightCoordinate xs ys zs k l i x y z a b hx hy hz (e.trans budget.symm)
 
 end Branch
 end DepthTwo

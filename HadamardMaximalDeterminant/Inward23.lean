@@ -555,4 +555,19 @@ theorem cliqueIffSeparated {T : Type} {E : T → T → Prop}
     exact ne (h a b ra rb (gapNeighborhood one sym simple
       (reachChain (reachReverse sym ra) rb) missing))
 
+/-- The component modulo equality of open neighborhoods is complete. -/
+theorem quotientAdjacency {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b : T} :
+    E a b ↔ Reach E a b ∧ E a ≠ E b := by
+  constructor
+  · intro ab
+    refine ⟨.step .start ab, ?_⟩
+    intro eq
+    rw [eq] at ab
+    exact simple b ab
+  · rintro ⟨h,ne⟩
+    exact Classical.byContradiction (fun missing =>
+      ne (gapNeighborhood one sym simple h missing))
+
 end Inward23

@@ -735,5 +735,14 @@ theorem scheduleDuplicate (hi lo xs ys : List Nat) (q : Nat) :
     simp only [orderedTargets, eq]
     exact ⟨Nat.le_refl _, by rw [eq.symm]; exact h.2⟩
 
+/-- Feasible target sequences stay feasible after relaxing both quota vectors. -/
+theorem scheduleRelax {lo hi a b qs : List Nat}
+    (plan : Schedule hi lo qs) (l : Fits a lo) (u : Fits hi b) :
+    Schedule b a qs := by
+  have pre : Schedule lo a [] := .done l
+  have post : Schedule b hi [] := .done u
+  have h := scheduleJoin pre (scheduleJoin plan post)
+  simpa using h
+
 end Branch
 end DepthTwo

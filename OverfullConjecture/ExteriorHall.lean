@@ -838,4 +838,28 @@ theorem floorHelly (u v : Nat → Nat) (m : Nat) (ps : List (Nat × Nat))
     · intro p hp q hq
       exact (localPair p hp q hq).2.2 p (by simp) q (by simp)
 
+/-- Test a new prescribed floor against an already feasible list in one pass. -/
+theorem extendFloors (u v : Nat → Nat) (m i t : Nat) (ps : List (Nat × Nat))
+    (left : ∀ j, j < m → u j ≤ u (j+1))
+    (right : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j)
+    (inside : ∀ p ∈ ps, p.1 ≤ m) (hi : i ≤ m)
+    (base : realizable u v m ps) :
+    realizable u v m ((i,t)::ps) ↔
+      leastFloor u i ≤ t ∧ t ≤ clipped v i ∧
+      ∀ p ∈ ps, p.2 ≤ t+(p.1-i) ∧ t ≤ p.2+(i-p.1) := by
+  obtain ⟨fails,bounds,pairs⟩ := (floorManyIff u v m ps left right sorted inside).mp base
+  have dom : ∀ p ∈ (i,t)::ps, p.1 ≤ m := by
+    simp only [List.forall_mem_cons]
+    exact ⟨hi,inside⟩
+  unfold realizable
+  rw [floorManyIff u v m _ left right sorted dom]
+  simp only [List.forall_mem_cons]
+  constructor
+  · rintro ⟨_,⟨⟨a,b⟩,_⟩,⟨⟨_,f⟩,g⟩⟩
+    exact ⟨a,b,fun p hp => ⟨(g p hp).1,f p hp⟩⟩
+  · rintro ⟨a,b,h⟩
+    exact ⟨fails,⟨⟨a,b⟩,bounds⟩,⟨⟨by omega,fun p hp => (h p hp).2⟩,
+      fun p hp => ⟨(h p hp).1,pairs p hp⟩⟩⟩
+
 end ExteriorHall

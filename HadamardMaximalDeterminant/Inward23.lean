@@ -3668,4 +3668,36 @@ theorem squareForcesExternalPair {T U : Type} {E : T → T → Prop} {D : U → 
   · exact ⟨fun e => gap (rev _ _ (e ▸ xt)),fun e => loopless x (e ▸ xt),
       fun e => ut (e.symm ▸ uv),fun e => ut (e.symm ▸ uw)⟩
 
+theorem triangleFreeSquareWitnesses {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
+      ∃ z t p q, z ≠ t ∧ p ≠ q ∧ z ≠ p ∧ z ≠ q ∧ t ≠ p ∧ t ≠ q ∧
+        D u z ∧ D x t ∧ D v p ∧ D w q ∧
+        (∀ r, r = z ∨ r = t ∨ r = p ∨ r = q →
+          r ≠ u ∧ r ≠ x ∧ r ≠ v ∧ r ≠ w) := by
+  intro missing tri u x v w ux vw uv uw xv xw
+  have ext := squareForcesExternalPair one sym loopless rev a f hom onto missing
+  obtain ⟨z,t,zt,uz,xt,_,_,out⟩ :=
+    ext u x v w ux (tri _ _ _ uv (rev _ _ xv)) uv uw xv xw
+  obtain ⟨p,q,pq,vp,wq,_,_,out'⟩ :=
+    ext v w u x vw (tri _ _ _ (rev _ _ uv) uw)
+      (rev _ _ uv) (rev _ _ xv) (rev _ _ uw) (rev _ _ xw)
+  have sep {i j k l} (ij : D i j) (ik : D i k) (jl : D j l) : k ≠ l := by
+    intro eq
+    subst l
+    exact tri _ _ _ ij jl ik
+  refine ⟨z,t,p,q,zt,pq,sep uv uz vp,sep uw uz wq,sep xv xt vp,sep xw xt wq,
+    uz,xt,vp,wq,?_⟩
+  intro r h
+  rcases h with h | h | h
+  · exact out r (.inl h)
+  · exact out r (.inr h)
+  · obtain ⟨i,j,k,l⟩ := out' r h
+    exact ⟨k,l,i,j⟩
+
 end Inward23

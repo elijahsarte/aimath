@@ -2491,3 +2491,7 @@ disjoint, so S_0²+S_1² bounds the full squared norm. Before rounding,
 the triangle inequality in two dimensions shows that this is at
 most the square of the sum of unrestricted row norms. The checker
 retains both bounds because rounding can reverse that comparison.
+
+At N=342 with the same prices and radius, the parity split raises
+the certified numerator on the 10^18 grid from 470632002605205721
+to 470632002605206816, an increase of 1095 grid steps.

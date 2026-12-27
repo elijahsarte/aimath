@@ -2787,3 +2787,21 @@ The last extends the previous passing interval by 96/10^23.
 The larger endpoints 12596713674462537994/10^20 and
 12596713674462537995/10^20 both fail for this fixed test.
 These checks leave the intervening grid points undecided.
+
+### Adjacent endpoints for the order-102 test
+
+At the same refitted pair and dual bound, direct evaluation extends
+the previous passing interval by 192/10^23. The adjacent failure
+is specific to this sufficient condition.
+
+```python
+from BlochsConstant.equilateral import Q, joint_check
+
+def order102(n):
+    return joint_check(Q(0), Q(n, 10**23), Q(750467453900486, 10**15),
+                       Q(669584086001629, 10**15), Q(4706320026053826362548, 10**22),
+                       order=102, tail_terms=16)
+
+assert order102(12596713674462537993892)
+assert not order102(12596713674462537993893)
+```

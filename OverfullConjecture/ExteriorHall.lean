@@ -3432,7 +3432,14 @@ theorem optimalExclusiveBalance (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
   obtain ⟨h,k⟩ := mergeLattice u v m qs seed bs arrivals old incoming b a e f first other
   have left := optimal _ _ h
   have right := optimal _ _ k
-  have noGain := mergeGainByExclusiveWeights bs arrivals w wt b a e f 1
+  have noGain : ¬ ((oldOnly b e + 1 ≤ newOnly f a ∧ oldOnly e b + 1 ≤ newOnly a f) ∨
+      (newOnly a f + 1 ≤ oldOnly e b ∧ newOnly f a + 1 ≤ oldOnly b e)) := by
+    intro gain
+    have better : max (score b a) (score e f) + 1 ≤
+        max (score (fun x => b x && e x) (fun x => a x || f x))
+            (score (fun x => b x || e x) (fun x => a x && f x)) :=
+      (mergeGainByExclusiveWeights bs arrivals w wt b a e f 1).mpr gain
+    omega
   have balance : oldOnly b e + newOnly a f = oldOnly e b + newOnly f a := by
     have diff (xs : List (List (Nat × Nat))) (v : List (Nat × Nat) → Nat)
         (i j : List (Nat × Nat) → Bool) :
@@ -3453,8 +3460,6 @@ theorem optimalExclusiveBalance (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
     unfold oldOnly newOnly
     unfold score at x y
     omega
-  unfold score at left right x y
-  unfold oldOnly newOnly at balance ⊢
   omega
 
 end ExteriorHall

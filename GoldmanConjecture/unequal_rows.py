@@ -13,15 +13,17 @@ def symmetric(xs, n):
     return e, h
 
 
-def cutoffs(xs, scale, p):
+def cutoffs(xs, scale, p, width=None):
+    if width is None:
+        width = p
     gap = 2*p*scale-sum(xs)
     drift = scale-max(xs, default=0)
-    stops = [1]*p
+    stops = [1]*width
     if p >= 2 and gap > 0:
         # The first successful ratio stays successful. The next
         # column can only move that boundary to the left.
         hi = max(1, ((2*p-1)*scale+gap-1)//gap)
-        for r in range(1, p):
+        for r in range(1, width):
             correction = r*(2*p+1-2*r)*scale
             lo = 1
             while lo < hi:
@@ -40,13 +42,15 @@ def cutoffs(xs, scale, p):
 def first_violation(xs, scale, p):
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
-    e, _ = symmetric(xs, p)
-    for r in range(p):
+    xs = [x for x in xs if x]
+    width = min(p, len(xs))
+    e, _ = symmetric(xs, width)
+    for r in range(width):
         rhs = scale**(r+1)*bound(p, p-r, p+1)
         if e[r+1] > rhs:
             return p-r, p+1, e[r+1], rhs
-    stops = cutoffs(xs, scale, p)
-    active = [r for r in range(1, p) if stops[r] > 1]
+    stops = cutoffs(xs, scale, p, width)
+    active = [r for r in range(1, width) if stops[r] > 1]
     if not active:
         return None
     # A cell (a,r) needs the preceding column only through a+1.

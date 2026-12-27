@@ -140,6 +140,10 @@ def angular_energy(inner, radius, q, factor, joint=False):
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*radius**(p-2)
                         for (p, k), c in poly.items() if p >= 2 and (k or c < 0))
+        # The angle-independent quadratic contributes constant curvature.
+        # If it dominates all adverse bands, convexity suffices.
+        if 2*poly.get((2, 0), 0) >= curvature:
+            return max(endpoint(inner), endpoint(radius))
         return max(endpoint(inner), endpoint(radius))+curvature*(radius-inner)**2/8
     tail = 4*R**2*q**25/(26**2*(1-q))
     if joint:
@@ -320,5 +324,4 @@ if __name__ == "__main__":
     six = tuple((*row[:-1], w) for row, w in zip(REFINED, weights, strict=True) if w)
     lower = dual(64, parseval_target=Q(468744, 10**6), data=six,
                  parseval_radius=Q(95, 100), scales=(10**7, 10**7, 10**12))
-    assert joint_check(Q(0), Q(115, 1000), Q(3, 4), Q(71, 100), lower)
-    assert joint_check(Q(115, 1000), Q(11767, 100000), Q(3, 4), Q(68, 100), lower)
+    assert joint_check(Q(0), Q(11767, 100000), Q(3, 4), Q(68, 100), lower)

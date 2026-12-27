@@ -1961,3 +1961,19 @@ margin whose square exceeds the displayed bound. With this new
 equilateral estimate, s=.762 for motion and r=.078, the coupled
 losses are below .001353 and .014200. Hence the projection exceeds
 .448647 throughout this disk.
+
+### Exact third moment on an annulus
+
+Write rho=|e_1|, u=.078 and r=.0835. On u<=rho<=r compare the
+positive multiples of three with (1-rho^2)N_j. The error at j=3
+vanishes since M_3=e_3(1-rho^2). Starting the recurrence there
+subtracts b_3=r from every subsequent multiple's majorant b_j.
+Keep the original bounds on nonmultiples, and the original tail
+since the new recurrence adds at most two every three indices.
+
+With F=1-u^2, the equilateral loss (1-rho^2)x is at most
+F min(X,sqrt(At)), also when x is negative. The same maximization
+at T=X^2/A works with r^2 B T < F^2 A(E-T), checked at s=.762.
+The two errors are below .001100 and .015228. Consequently the
+projection exceeds .4642+u^2(.59-.4642)-.016328 > .44856406.
+Together with the inner disk this covers |e_1|<=.0835.

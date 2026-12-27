@@ -60,4 +60,19 @@ theorem disjointExclusion {p q r s t : Int} (hp : 399*V ≤ p)
   simp only [ReducedCap, Step, U, V] at *
   omega
 
+def NormStep (n p q : Int) : Prop :=
+  Step n 31 p q ∨ ReducedCap n p q
+
+theorem threeLargePairs {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : NormStep 37 p q) (i : NormStep 37 q r)
+    (j : NormStep 37 r s) (k : Step 7 9 s t) : U < t := by
+  simp only [NormStep, ReducedCap, Step, U, V] at *
+  omega
+
+theorem fourNonsignPairs {p q r s t : Int} (hp : 399*V ≤ p)
+    (h : NormStep 45 p q) (i : NormStep 29 q r)
+    (j : NormStep 29 r s) (k : NormStep 29 s t) : U < t := by
+  simp only [NormStep, ReducedCap, Step, U, V] at *
+  omega
+
 end Inward23

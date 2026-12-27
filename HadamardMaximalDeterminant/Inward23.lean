@@ -113,4 +113,10 @@ theorem noTwoLarge {p q r s t : Int} (hp : recordSq ≤ p)
   simp only [Step, recordSq, U, V] at *
   omega
 
+theorem noHeavy {p q r s t : Int} (hp : recordSq ≤ p)
+    (h : Step 3 2 p q) (i : Step 210 241 q r)
+    (j : Step 210 241 r s) (k : Step 210 241 s t) : U < t := by
+  simp only [Step, recordSq, U, V] at *
+  omega
+
 end Inward23

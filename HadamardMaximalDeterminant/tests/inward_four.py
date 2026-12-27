@@ -191,3 +191,31 @@ def two_large():
 
 if __name__ == "__main__":
     two_large()
+
+
+def exclude_heavy():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    for i in range(4820, 6000):
+        lo, hi = Q(i, 100), Q(i+1, 100)
+        b = (483-lo)/20
+        var = 21*23**2+Q(7172, 5)-hi**2-(483-hi)**2/20
+        loss = max(0, var)/(2*b*b+Q(4, 3)*b*(hi-b))
+        assert 1000*lo*b**20 < 995*v*sum(loss**j/factorial(j) for j in range(6))
+
+    def step(p, d, cap=1000):
+        return p+4*(p-((20-d)**2-4)*v*Q(cap, 1000))/(18-d)
+
+    for p in (RECORD**2, u):
+        for d, cap in [(Q(90, 61), 995), (Q(90, 70), 970)]:
+            assert step(p, d, cap) >= step(p, Q(3, 2))
+        for d, cap in [(Q(6, 7), 995), (Q(21, 25), 985),
+                       (Q(42, 62), 970), (Q(3, 5), 950)]:
+            assert step(p, d, cap) >= step(p, Q(210, 241))
+    p = step(RECORD**2, Q(3, 2))
+    for _ in range(3):
+        p = step(p, Q(210, 241))
+    assert p > u
+
+
+if __name__ == "__main__":
+    exclude_heavy()

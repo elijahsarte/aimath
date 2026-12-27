@@ -2056,3 +2056,22 @@ twelve_dense.py checks all surviving colorings independently.
 When fewer than 6k edges remain, any deficient vertex misses a
 color. Permute that color first, and require its matching to leave
 at most 6(k-1) edges. This reduction applies at every recursion.
+
+### Tight set with three external vertices
+
+More generally let a tight odd set in a simple graph have a
+d-coloring and exactly three vertices outside. Assume the degree
+and odd-set bounds at d. Each color misses one inside vertex.
+Assign all crossing edges distinct colors from their inside
+endpoints' missing palettes. For each outside edge use a color
+from a crossing edge at the opposite outside vertex if possible.
+These choices are distinct and cause no conflict.
+
+Let q count colors unused on the cut. If just one edge remains,
+its opposite vertex has no crossing edge. Applying the odd-set
+bound to the tight set plus the two endpoints gives q>=1.
+If two remain, only their shared endpoint can have crossing
+edges, and its degree gives q>=2. If all three remain, the cut
+is empty, so q=d, sufficient for d>=3. This proves the extension
+for every d>=3. In particular it handles tight nines at order
+twelve for d=8 using the previous internal coloring check.

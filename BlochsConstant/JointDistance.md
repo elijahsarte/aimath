@@ -2472,3 +2472,8 @@ The checker also tests this point and its successor by squaring.
 
 For the N=342 data above and G=10^15 the result is .470632002605205.
 Maximality here is relative to this grid and this penalty estimate.
+
+Refining only the grid to G=10^18 gives numerator 470632002605205721.
+The next numerator fails the strict certificate with the same N=342
+penalty. Integer division by 1000 recovers the earlier numerator
+470632002605205 on the coarser grid.

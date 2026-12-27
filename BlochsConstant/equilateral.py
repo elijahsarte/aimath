@@ -460,6 +460,6 @@ if __name__ == "__main__":
         (94767597, -99724301, 7420488, -89377648, -44851263, 34489527),
         (94759732, -60621967, 79529723, 73881254, 67391098, 13356346),
     )
-    lower = dual(180, parseval_target=Q(470626, 10**6), data=fine,
+    lower = dual(180, parseval_target=Q(4706263, 10**7), data=fine,
                  parseval_radius=Q(97959, 100000), scales=(10**8, 10**8, 10**13))
-    assert joint_check(Q(0), Q(125939, 10**6), Q(3, 4), Q(67, 100), lower, order=30)
+    assert joint_check(Q(0), Q(12594, 100000), Q(3, 4), Q(67, 100), lower, order=30)

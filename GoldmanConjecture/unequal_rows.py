@@ -344,6 +344,23 @@ def grid_floors(endpoint, units):
     return result
 
 
+def separation_scale(units):
+    """Reciprocal of the smallest positive gap in the union of the grids."""
+    from math import gcd, lcm
+    values = sorted(set(units), reverse=True)
+    best = values[0]
+    common = gcd(*values)
+    for i, u in enumerate(values):
+        if u*u <= best*common:
+            break
+        for j in range(i+1, len(values)):
+            v = values[j]
+            if u*v <= best*common:
+                break
+            best = max(best, lcm(u, v))
+    return best
+
+
 def separated_floors(endpoint, units):
     """One root extraction and at most one additional exact power comparison."""
     units = list(units)
@@ -352,13 +369,7 @@ def separated_floors(endpoint, units):
     if not units or endpoint[3] is None:
         return units
     a, b, degree, _, _ = endpoint
-    # Distinct points on grids u,v differ by at least 1/lcm(u,v).
-    # Bound the lcm using the two largest distinct denominators and
-    # their shared global divisor. Nested grids need only the largest.
-    from math import gcd
-    top = max(units)
-    second = max((u for u in units if u != top), default=1)
-    scale = top if all(top % u == 0 for u in units) else top*(second//gcd(*units))
+    scale = separation_scale(units)
     floor, _, _ = grid_witness(endpoint, scale)
     crossing = None
     result = []
@@ -795,3 +806,10 @@ if __name__ == "__main__":
         for a in range(1, 60):
             endpoint = (a, 60, 1, 1, 2)
             assert separated_floors(endpoint, units) == [a*u//60 for u in units]
+
+    from math import lcm
+    for units in ([6, 10, 15], [12, 18, 24, 24], [7], [8, 9, 12, 18, 24]):
+        assert separation_scale(units) == max(lcm(u, v) for u in units for v in units)
+        for p in range(1, 9):
+            endpoint = grouped_endpoint([(2, p), (3, 5*p)], 3, p)
+            assert separated_floors(endpoint, units) == grid_floors(endpoint, units)

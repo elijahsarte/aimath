@@ -2174,5 +2174,5 @@ and F=.67 covers [0,.125934] with angular terms through degree 30.
 
 The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .97959 the 180-term
-certificate exceeds .470626. The degree-30 joint check at s=.75
-and F=.67 covers [0,.125939].
+certificate exceeds .4706263. The degree-30 joint check at s=.75
+and F=.67 covers [0,.12594].

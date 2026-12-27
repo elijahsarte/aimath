@@ -2386,6 +2386,15 @@ direct rational evaluation at this new factor covers [0,.1259671340].
 The interpolation only selects a candidate, so the check remains
 valid even when the active angular bound changes between samples.
 
+Retaining indices 1 through 341 with the same 44 prices and Parseval
+radius gives the rational certificate .47063200260 including the
+tail from 342. To select joint parameters, fit a quadratic in (s,F)
+to the earlier squared margin less the energy penalty at .1259671340.
+Use the previous center (.75046858,.66958402), both axial offsets
+of size .00001 in each variable and the simultaneous positive offset.
+At the rounded stationary point (.75046745,.66958409), the degree 60
+test with the longer certificate covers [0,.1259671365].
+
 For m grouped tail rows, the checker evaluates the upper triangle of
 the symmetric form c_i c_j/(1−q_i q_j), rounding each entry upward
 to a multiple of 2^−192 before doubling off-diagonal terms. This

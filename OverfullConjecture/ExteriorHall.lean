@@ -48,4 +48,27 @@ theorem earlyRow {d i j z : Nat} (large : 2*j ≤ d)
   rw [Nat.sub_mul, Nat.sub_mul] at extra
   omega
 
+theorem earlyBoundary {i j z : Nat} (early : 2 ≤ i) (lt : i < j)
+    (budget : i*z ≤ 2*j-1) : z+i ≤ j+1 := by
+  by_cases small : z ≤ 2
+  · omega
+  have extra : (i-2)*3 ≤ (i-2)*z :=
+    Nat.mul_le_mul_left _ (by omega)
+  have base := Nat.mul_le_mul_right z early
+  rw [Nat.sub_mul, Nat.sub_mul] at extra
+  by_cases two : i = 2
+  · subst i
+    omega
+  omega
+
+theorem lateBoundary {i j z : Nat} (early : 2 ≤ i) (lt : i < j)
+    (budget : j*z ≤ 2*(2*j-1)) (fail : j+1 < z+i) :
+    i+1 = j ∧ z = 3 := by
+  have upper : z < 4 := by
+    apply Nat.lt_of_not_ge
+    intro h
+    have := Nat.mul_le_mul_left j (by omega : 4 ≤ z)
+    omega
+  omega
+
 end ExteriorHall

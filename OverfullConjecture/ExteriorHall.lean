@@ -4369,4 +4369,44 @@ theorem mergeDiscardedPerm (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
   rw [same xs ys perm (b,a), sums] at left
   exact Nat.add_left_cancel (left.trans right.symm)
 
+theorem mergeDiscardedLowerBound (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      ∀ p ∈ xs, start + (upper - score (fun x => b x && p.1 x)
+        (fun x => a x || p.2 x)) ≤ discarded xs := by
+  intro feasible w wt score upper optimal xs all b a first start discarded p mem
+  obtain ⟨l,r,eq⟩ := List.append_of_mem mem
+  have perm : xs.Perm (p :: (l ++ r)) := by
+    rw [eq]
+    exact List.perm_middle
+  have same := mergeDiscardedPerm u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs _ perm all b a first start
+  change discarded xs = discarded (p :: (l ++ r)) at same
+  rw [same]
+  let P := (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)
+  let step := fun (state : P × Nat) (q : P) =>
+    (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+     state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+       (fun x => state.1.2 x || q.2 x)))
+  have grows (ys : List P) (s : P × Nat) : s.2 ≤ (ys.foldl step s).2 := by
+    induction ys generalizing s with
+    | nil => exact Nat.le_refl _
+    | cons q qs ih =>
+      exact Nat.le_trans (Nat.le_add_right _ _) (ih (step s q))
+  exact grows (l ++ r) (step ((b,a),start) p)
+
 end ExteriorHall

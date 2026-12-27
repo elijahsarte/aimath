@@ -319,6 +319,12 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                     paid = min(-bands[k], Q(budget, cost))
                     budget -= cost*paid
                     bound += 2*(-bands[k]-paid)
+                # Optimize the first two harmonics jointly in x=cos(3 theta).
+                # For b6 < 0 the vertex lies in [0,1] iff b3 <= -4*b6.
+                if bands[6] < 0 and bands[3] <= -4*bands[6]:
+                    peak = -bands[6] - bands[3]**2/(4*bands[6])
+                    rest = sum(abs(c) for k, c in bands.items() if k > 6)
+                    bound = min(bound, bands[0]+peak+rest)
                 return bound
             return bands[0]+sum(abs(x) for k, x in bands.items() if k)
         curvature = sum(abs(c)*p*(p-1)*outside[p-2]

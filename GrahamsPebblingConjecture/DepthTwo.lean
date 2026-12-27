@@ -1110,7 +1110,19 @@ theorem forcedCoordinate (xs ys zs : List Nat) (k l i : Nat)
     (gap : xs[i] + k + l = ys[i]) : zs[i] = xs[i] + k := by
   induction i generalizing xs ys zs with
   | zero =>
-    cases xs <;> cases ys <;> cases zs <;> simp_all [walkDistance] <;> omega
+    cases xs with
+    | nil => simp at ix
+    | cons x xs =>
+      cases ys with
+      | nil => simp at iy
+      | cons y ys =>
+        cases zs with
+        | nil => simp at iz
+        | cons z zs =>
+          simp only [walkDistance] at a b
+          change x + k + l = y at gap
+          change z = x + k
+          omega
   | succ i ih =>
     cases xs with
     | nil => simp at ix

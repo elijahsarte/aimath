@@ -2202,6 +2202,9 @@ the row bound sums to
     M/(2(1-D)) + (|z|²/(1-|w|²/D) + Re(z²/(1-w²/D)))/(4M).
 
 Both series converge since |w| <= D < 1 and D is positive.
+Call the two summands L and J. Replacing H_j by c H_j in the
+inequality gives cL + J/c for every positive c. Choosing
+c=(L+J)/(2L) saves (L-J)²/(2(L+J)) without taking a square root.
 For the squared
 bound, in each group g of equal radii
 put C_g = sum M_i and U_g = max D_i. At offset k >= 2 the group

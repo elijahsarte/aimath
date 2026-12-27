@@ -70,7 +70,12 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             A, B = 1-(X*X-Y*Y)/ratio, 2*X*Y/ratio
             oscillating = ((re*re-im*im)*A-2*re*im*B)/(A*A+B*B)
             radial_sum = (re*re+im*im)/(1-(X*X+Y*Y)/ratio)
-            tail += first/(2*(1-ratio)) + weight**2*(radial_sum+oscillating)/(4*first)
+            linear = first/(2*(1-ratio))
+            reciprocal = weight**2*(radial_sum+oscillating)/(4*first)
+            # Any positive scale works. One Newton step from scale 1
+            # towards sqrt(reciprocal/linear) cannot increase the bound.
+            scale = (linear+reciprocal)/(2*linear)
+            tail += linear*scale + reciprocal/scale
         mass, rate = rows.get(q, (0, 0))
         rows[q] = mass + first, max(rate, ratio)
     if parseval_target is not None:

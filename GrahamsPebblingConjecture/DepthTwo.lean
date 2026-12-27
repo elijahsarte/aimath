@@ -415,5 +415,19 @@ theorem simultaneous (xs : List (Branch n)) (q : Nat) :
       refine ⟨min q (freePairs x) :: ts, ?_, .cons ?_ a, .cons ?_ b⟩
       all_goals simp only [List.sum_cons, freePairs] at * <;> omega
 
+/-- Exact cost in available pairs of preserving a reserve everywhere. -/
+def loss (x : Branch n) := pairs x - (slots x - 1)
+
+theorem reserveCost (xs : List (Branch n)) :
+    (xs.map freePairs).sum + (xs.map loss).sum = (xs.map pairs).sum := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have point : freePairs x + loss x = pairs x := by
+      unfold freePairs loss
+      omega
+    omega
+
 end Branch
 end DepthTwo

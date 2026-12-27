@@ -114,6 +114,17 @@ def equal_endpoint(d, p):
     return (rhs, hook, p, 1, p+1) if hook > rhs else (1, 1, 1, None, None)
 
 
+def uniform_endpoint(d, p, value, scale):
+    """Equal nonzero inputs with arbitrary common scale and implicit zeros."""
+    if not 0 <= value <= scale or scale <= 0:
+        raise ValueError("invalid common radius")
+    rhs, hook, _, k, n = equal_endpoint(d, p)
+    if k is None or value == 0:
+        return 1, 1, 1, None, None
+    a, b = rhs*scale**p, hook*value**p
+    return (a, b, p, k, n) if a < b else (1, 1, 1, None, None)
+
+
 def equal_by_growth(d, p):
     """Exact common radius with d unit inputs, without expanding the list."""
     from math import comb
@@ -313,6 +324,11 @@ if __name__ == "__main__":
             assert num**m*b**power == den**m*a**power
             assert verify_endpoint([1]*d, 1, p, result)
     assert equal_endpoint(10**12, 1) == (2, 10**12, 1, 1, 2)
+            for value in (0, 2, 4):
+                xs = [0]+[value]*d+[0]
+                scaled = uniform_endpoint(d, p, value, 5)
+                assert verify_endpoint(xs, 5, p, scaled)
+                assert scaled == radial_exact(xs, 5, p)
     print("equal-radius binomial checks passed")
 
     for p in range(1, 41):

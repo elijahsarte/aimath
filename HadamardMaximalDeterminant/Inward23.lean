@@ -200,4 +200,11 @@ theorem twoMismatchFloor {p x y : Int} (floor : 45691*V < 100*p)
   simp only [U, V] at *
   omega
 
+/-- At least three differences give b ≥ 24/29. -/
+theorem noThreeMismatch {p x y : Int} (floor : 45691*V < 100*p)
+    (avg : 29*556*(x+y) ≥ 2*29*580*p - 2*480*556*V)
+    (hx : x ≤ U) (hy : y ≤ U) : False := by
+  simp only [U, V] at *
+  omega
+
 end Inward23

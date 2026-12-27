@@ -183,7 +183,14 @@ def extended_failure(t, k):
         return cut+[0]*(t-len(cut))
     assert length <= 9
     best = None
-    for ys in combinations_with_replacement(range(4), length+4):
+    # The largest b minimizes the number of entries forced above y.
+    ymax = d//(t-t//2+1)
+    assert ymax <= 3
+    for ys in combinations_with_replacement(range(ymax+1), length+4):
+        # Disjoint prefix through -2b and next b entries.
+        if any((t-2*b+1)*max(j-y, y)+b*y > d
+               for j, y in enumerate(ys, 1) for b in (k-3+j,)):
+            continue
         cut = [0]*t
         for j, y in enumerate(ys, 1):
             b = k-3+j

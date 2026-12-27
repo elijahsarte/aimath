@@ -2287,6 +2287,25 @@ radius .97958926 at N=140 gives a lower certificate .47062635096332950.
 At degree 60 with s=.75046858 and F=.66961488 the joint test now
 passes at .125942741605 and fails at .125942741606.
 
+### Adding samples by directional derivatives
+
+Let H = sqrt(K)(b+Aw)/||b+Aw|| for the truncated problem with
+indices 1 through 221. Write X = (r/s)^3 exp(iu), where s is the
+Parseval radius. For a new sample with complex amplitude Y of
+modulus one, the derivative of the objective in its price at zero is
+
+    Re[Y (1 − Σ H_j X^j)] − 1/(1−r²).
+
+Thus the best phase cancels the argument of the parenthesis. Search
+over r and u for a positive derivative, append that column and refit
+all prices before searching again. Four iterations with r at most
+.969 gave the sixteen rows in expanded. The search is heuristic.
+The exact check uses radii in units of 10^-8, contractions in units
+of 10^-10 and prices in units of 10^-13. At s=.97958961 the tail
+starts at 222 and the certificate exceeds .47062763382250.
+The degree 60 joint check with angular radius .75046858 and
+F=.66961488 covers [0,.125948].
+
 For j=41,42,43 (or 61,62,63 at degree 60) separately, set A=1 off multiples of three and
 A=1+F otherwise, since the equilateral comparison vanishes off 3Z.
 With q=(R/s)^2 the omitted energy for indices j+3k is at most

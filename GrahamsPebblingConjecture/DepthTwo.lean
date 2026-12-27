@@ -3062,5 +3062,30 @@ theorem LossAssignment.slackIdentity {cap quota : Nat}
     have eq := ih tail (show xs.count (cap+1) ≤ quota by omega)
     split at limit <;> split <;> omega
 
+/-- Near saturation, count the pieces missing at least d units
+    from their own capped baseline. -/
+theorem LossAssignment.shortfallCount {cap quota : Nat}
+    {ps : List ((Nat → Prop) × Nat)} {xs : List Nat}
+    (h : LossAssignment (cap+1) ps xs)
+    (spec : ∀ p ∈ ps, ∀ x, p.1 x ↔ x ≤ p.2)
+    (limit : xs.count (cap+1) ≤ quota) (d : Nat) :
+    let deficits := List.zipWith (fun p x => min cap p.2 - x) ps xs
+    (quota - xs.count (cap+1)) + d * (deficits.filter (fun n => decide (d ≤ n))).length ≤
+      (ps.map (fun p => min cap p.2)).sum + quota - xs.sum := by
+  intro deficits
+  have count : ∀ ds : List Nat, d * (ds.filter (fun n => decide (d ≤ n))).length ≤ ds.sum := by
+    intro ds
+    induction ds with
+    | nil => simp
+    | cons n ns ih =>
+      by_cases le : d ≤ n
+      · simp only [List.filter_cons,le,decide_true,ite_true,List.length_cons,
+          Nat.mul_succ,List.sum_cons]
+        omega
+      · simp only [List.filter_cons,le,decide_false,Bool.false_eq_true,ite_false,List.sum_cons]
+        omega
+  rw [h.slackIdentity spec limit]
+  exact Nat.add_le_add_left (count deficits) _
+
 end Branch
 end DepthTwo

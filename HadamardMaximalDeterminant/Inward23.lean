@@ -3700,4 +3700,41 @@ theorem triangleFreeSquareWitnesses {T U : Type} {E : T → T → Prop} {D : U �
   · obtain ⟨i,j,k,l⟩ := out' r h
     exact ⟨k,l,i,j⟩
 
+theorem triangleFreeSquareSize {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
+      ∃ xs : List U, xs.Nodup ∧ xs.length = 8 ∧
+        ∀ y ∈ xs, D u y ∨ D x y ∨ D v y ∨ D w y := by
+  intro missing tri u x v w ux vw uv uw xv xw
+  obtain ⟨z,t,p,q,zt,pq,zp,zq,tp,tq,uz,xt,vp,wq,out⟩ :=
+    triangleFreeSquareWitnesses one sym loopless rev a f hom onto missing tri
+      u x v w ux vw uv uw xv xw
+  have diff (i j) (h : D i j) : i ≠ j := by
+    intro e
+    subst j
+    exact loopless i h
+  obtain ⟨zu,zx,zv,zw⟩ := out z (by simp)
+  obtain ⟨tu,tx,tv,tw⟩ := out t (by simp)
+  obtain ⟨pu,px,pv,pw⟩ := out p (by simp)
+  obtain ⟨qu,qx,qv,qw⟩ := out q (by simp)
+  refine ⟨[z,t,p,q,u,x,v,w],?_,rfl,?_⟩
+  · simp [List.nodup_cons,zt,pq,zp,zq,tp,tq,zu,zx,zv,zw,tu,tx,tv,tw,
+      pu,px,pv,pw,qu,qx,qv,qw,ux,vw,diff _ _ uv,diff _ _ uw,diff _ _ xv,diff _ _ xw]
+  · intro y hy
+    simp at hy
+    rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact .inl uz
+    · exact .inr (.inl xt)
+    · exact .inr (.inr (.inl vp))
+    · exact .inr (.inr (.inr wq))
+    · exact .inr (.inr (.inl (rev _ _ uv)))
+    · exact .inr (.inr (.inl (rev _ _ xv)))
+    · exact .inl uv
+    · exact .inl uw
+
 end Inward23

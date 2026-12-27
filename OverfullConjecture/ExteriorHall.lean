@@ -1551,4 +1551,23 @@ theorem continuationDominanceIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (
     exact ⟨(transfer _ pl).1,(transfer _ pu).2⟩
   · exact fun e => continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr e.1 e.2
 
+/-- Containment survives moving the cut right without adding pins. -/
+theorem windowContainmentLater (u v : Nat → Nat) (m i j : Nat) (ij : i ≤ j) (jm : j ≤ m) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i)
+    (inc : ∀ j, j < m → u j ≤ u (j+1))
+    (rise : ∀ j, j < m → v j ≤ v (j+1))
+    (sorted : ∀ j, j ≤ m → v j ≤ u j) (hi : i ≤ m)
+    (hp : realizable u v m ps) (hr : realizable u v m rs) :
+    let w := floorWindow i (leastFloor u i) (clipped v i)
+    let z := floorWindow j (leastFloor u j) (clipped v j)
+    (w rs).1 ≤ (w ps).1 → (w ps).2 ≤ (w rs).2 →
+    (z rs).1 ≤ (z ps).1 ∧ (z ps).2 ≤ (z rs).2 := by
+  intro w z lo up
+  apply (continuationDominanceIff u v m j ps rs
+    (fun p h => Nat.le_trans (lp p h) ij) (fun p h => Nat.le_trans (lr p h) ij)
+    inc rise sorted jm hp hr).mp
+  intro qs right
+  exact continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr lo up qs
+    (fun q h => Nat.le_trans ij (right q h))
+
 end ExteriorHall

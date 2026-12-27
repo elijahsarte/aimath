@@ -476,7 +476,11 @@ def grid_witness(endpoint, unit):
             direct = 1 + isqrt((a*unit*unit-1)//b)
             h = 2
             while True:
-                upper = min(upper, unit - (h*(unit-direct)+degree-1)//degree)
+                # tanh(t)/t decreases for t > 0. Taking t=-log(x)/2
+                # gives (1-x)/(1+x) >= h/degree * (1-direct/U)/(1+direct/U).
+                scale = degree*(unit+direct)
+                delta = h*(unit-direct)
+                upper = min(upper, unit*(scale-delta)//(scale+delta))
                 lower = max(lower, unit*unit*degree//(unit*degree+h*(ceil_root-unit)))
                 if upper-lower <= 1 or 2*h > degree:
                     break

@@ -1164,4 +1164,16 @@ theorem twoFourMatchings {T : Type} {E : T → T → Prop}
   · exact yz.elim (fun hy => .inl ⟨hx,hy⟩) (fun hz => .inr (.inl ⟨hx,hz⟩))
   · exact .inr (.inr ⟨xy.resolve_left hx,xz.resolve_left hx⟩)
 
+theorem pathThroughAdjacentPair {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    E b c → (E a b ∧ E b c ∧ E c d) ∨ (E a c ∧ E c b ∧ E b d) := by
+  intro edge
+  rcases fourMatching one sym simple rb rc rd ba ca da bc bd cd with h | h
+  · exact .inl ⟨h.1,edge,h.2⟩
+  · exact .inr ⟨h.1,sym _ _ edge,h.2⟩
+
 end Inward23

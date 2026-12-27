@@ -1238,5 +1238,18 @@ theorem totalSegmentSlack (xs ys zs ws : List Nat) (k m l s : Nat)
   have q := walkTriangle zs ws ys (Nat.le_of_eq f)
   omega
 
+theorem routeDeficit (xs ys zs ws : List Nat) (k m l : Nat)
+    (e : xs.length = zs.length) (f : zs.length = ws.length)
+    (a : walkDistance xs zs ≤ k) (b : walkDistance zs ws ≤ m)
+    (c : walkDistance ws ys ≤ l)
+    : k + m + l - walkDistance xs ys =
+      (k - walkDistance xs zs) + (m - walkDistance zs ws) +
+      (l - walkDistance ws ys) +
+      (walkDistance xs zs + walkDistance zs ys - walkDistance xs ys) +
+      (walkDistance zs ws + walkDistance ws ys - walkDistance zs ys) := by
+  have p := walkTriangle xs zs ys (Nat.le_of_eq e)
+  have q := walkTriangle zs ws ys (Nat.le_of_eq f)
+  omega
+
 end Branch
 end DepthTwo

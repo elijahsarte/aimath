@@ -37,8 +37,10 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     residual = [R**(3*j+1)/(3*j+1) for j in range(terms)]
     q = (R/s)**3
     peak = R*q**terms/(3*terms+1)
-    tail = peak/(1-q)
-    rows = {q: peak}
+    # Isolate offset zero before relaxing the integral denominator.
+    later = R*q**terms/(3*terms+4)
+    tail = peak + later*q/(1-q)
+    rows = {q: later}
     base = R
     for radius, a, b, c, d, multiplier in data:
         r, weight = Q(radius, radial), Q(multiplier, prices)
@@ -56,7 +58,9 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
     if parseval_target is not None:
         margin = base-parseval_target
         squared = sum(residual[j]**2/s**(6*j) for j in range(1, terms))
-        # Sum the squared envelope over all omitted offsets.
+        # Only offset zero needs the larger integral coefficient.
+        envelope = sum(rows.values())
+        squared += (peak-later)*(2*envelope+peak-later)
         squared += sum(c*d/(1-u*v) for u, c in rows.items()
                        for v, d in rows.items())
         assert margin > 0 and margin**2 > ((1-s*s)**-2-1)*squared

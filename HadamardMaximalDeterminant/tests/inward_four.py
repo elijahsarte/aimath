@@ -1,0 +1,48 @@
+"""Four inward moves suffice at the order-23 record threshold."""
+from fractions import Fraction as Q
+from math import factorial
+from row_compression import RECORD
+
+
+def partitions(n, floor=1):
+    if not n:
+        yield ()
+    for j in range(floor, n+1):
+        for suffix in partitions(n-j, j):
+            yield (j,)+suffix
+
+
+def block(parts):
+    a, b = 1, 0
+    for j in parts:
+        a, b = a*(20+4*j), b*(20+4*j)+j*a
+    return (a-b)*20**(sum(parts)-len(parts))
+
+
+def verify():
+    v, u = (max(map(block, partitions(n))) for n in (21, 23))
+    assert RECORD**2 > 399*v
+    assert 70*413**20*23**2 < RECORD**2*20**20
+    threshold = Q(97, 100)*v
+    assert 62*421**20 < threshold*20**20
+    assert Q(2*29, 62) > Q(7, 9)
+    for i in range(54, 62):
+        mean = Q(483-i, 20)
+        var = 21*23**2+1682-(i+1)**2-Q((483-i-1)**2, 20)
+        assert var > 0
+        # Log loss for the other twenty eigenvalues.
+        loss = var/(2*mean*mean+Q(4, 3)*mean*(i+1-mean))
+        assert i*mean**20 < threshold*sum(loss**j/factorial(j) for j in range(6))
+    def step(p, delta, ceiling):
+        return p+4*(p-((20-delta)**2-4)*ceiling)/(18-delta)
+    for p in (RECORD**2, u):
+        assert step(p, Q(3, 5), threshold) >= step(p, Q(7, 9), v)
+    p = RECORD**2
+    for _ in range(5):
+        p = step(p, Q(7, 9), v)
+    assert p > u
+    print(v, u, p//v, "fifth move exceeds the relaxation")
+
+
+if __name__ == "__main__":
+    verify()

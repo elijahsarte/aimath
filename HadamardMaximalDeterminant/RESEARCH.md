@@ -3446,3 +3446,76 @@ a square by integer square root. A sign determinant is divisible by
 2^22 by subtracting the first row from all others. This excludes the
 remaining case and raises the necessary T to 167 under the preceding
 Gram reduction. The new enumeration is in Python only.
+
+## Four inward steps by a signed Rayleigh bound
+
+This refines the preliminary five-step bound in Lemma 3 of Ali Uyar,
+[Hadamard's Maximal Determinant Problem at Order 23](https://www.aliuyar.dev/papers/math/hadamard-maximal-determinant-order-23.pdf),
+Sections 2.1-2.3. Use only the partition maximum of Lemma 1 from
+that preprint. The full computer search there is separate.
+
+Write P for the determinant of a positive definite relaxed Gram with
+diagonal 23, entries 3 mod 4, P at least the squared sign record.
+Let U,V be the respective relaxed maxima at sizes 23,21 retaining
+the same diagonal. tests/inward_four.py computes both by partitions.
+Delete the two endpoints of an exceptional entry z outside {-1,3}
+to give H, determinant h, profiles x,y and inverse inner products
+A,B,c of x with itself, y with itself and x with y. Then
+
+    F=P/h=(23-A)(23-B)-(z-c)^2 > 399.
+
+### Controlling odd vectors for large minors
+
+We claim that when h>=.97V, any odd integer vector w of length 21
+has w' H^(-1) w >= 21/54. The largest eigenvalue lambda is below
+62 by AM-GM on the other twenty and monotonicity of
+f(t)=t((483-t)/20)^20 above 23. This suffices for norm squared at
+least 29. Otherwise w consists of signs. It suffices by Cauchy to
+show w'Hw/21 < 54.
+
+If not, switch H by w. The sum of ordered off-diagonal entries is
+at least 21(54-23)=651. At most 220 positions cross opposite signs.
+On the at least 200 same-sign positions z^2>=2z+3 by congruence,
+and elsewhere z^2>=2z-1. Thus the off-diagonal squared sum is at
+least 1682. In particular lambda>=54 by the Rayleigh quotient.
+
+For i<=lambda<i+1 let m=(483-lambda)/20. The remaining eigenvalues
+have squared deviations from m summing to at least
+
+    W=21*23^2+1682-(i+1)^2-(482-i)^2/20.
+
+For each relative deviation t the log loss t-log(1+t) is at least
+t^2/(2+4t/3), by Jensen in the integral with density 2v. Since
+t<=(i+1)/m-1 and m<=b=(483-i)/20, total loss is at least
+
+    W/(2b^2+4b(i+1-b)/3).
+
+For each integer i from 54 through 61 the script checks f(i)
+divided by the fifth Taylor lower bound for the exponential of
+this loss is below .97V. This contradicts the hypothesis.
+
+### Uniform recurrence
+
+For every h, lambda<70 by P<=23^2 f(lambda). Take w=(x+y)/2,
+which is odd entrywise. Hence (A+B)/2+c=2w'H^(-1)w is at least
+delta=3/5 always, and at least delta=7/9 for h>=.97V.
+
+Put t=|c|. Since (A+B)/2>=t, F>399 forces t<3. Indeed for t>=5
+the diagonal product is at most 18^2, and for 3<=t<=5 subtract
+at least (5-t)^2 from (23-t)^2. Thus an inward step of four in
+z increases F by 8(|z-c|-2) and preserves positivity. Write
+q=|z-c|-5. For z<=-5 we have q>=c, and for z>=7 we have q>=2-c.
+In either case (A+B)/2>=delta-q. Consequently
+
+    F <= (23-delta+q)^2-(5+q)^2
+      = (20-delta)^2-4 + 2(18-delta)(q+3).
+
+Thus the next determinant is at least
+
+    P + 4(P-((20-delta)^2-4)h)/(18-delta).
+
+For small minors use delta=3/5 and replace h by .97V. This dominates
+the formula at delta=7/9 and h=V throughout the record-to-U interval
+by the two endpoint checks. The latter formula therefore works
+uniformly. Five iterations exceed U, proving that at most four steps
+are possible. This bound does not require any final-row enumeration.

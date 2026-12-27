@@ -1395,4 +1395,21 @@ theorem maximalCliqueClassification {T : Type} {E : T → T → Prop}
     (eq _ p (List.forall_mem_cons.mpr ⟨reachChain rd (reachReverse sym rd),rest⟩))
     (eq _ q (List.forall_mem_cons.mpr ⟨rd,rest⟩))
 
+theorem enumeratedGapCliques {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a d : T} (rd : Reach E a d)
+    (ad : a ≠ d) (missing : ¬ E a d) (xs : List T)
+    (distinct : xs.Nodup)
+    (inside : ∀ x ∈ xs, Reach E a x ∧ x ≠ a ∧ x ≠ d)
+    (enumerates : ∀ y, Reach E a y → y ∈ a::d::xs)
+    (ys : List T) (clique : ys.Pairwise E) (within : ∀ y ∈ ys, Reach E a y)
+    (full : ∀ y, Reach E a y → y ∉ ys → ¬ (y::ys).Pairwise E) :
+    (∀ y, y ∈ ys ↔ y ∈ a::xs) ∨ (∀ y, y ∈ ys ↔ y ∈ d::xs) := by
+  have cover : ∀ y, Reach E a y → y ≠ a → y ≠ d → y ∈ xs := by
+    intro y ry ya yd
+    exact (List.mem_cons.mp ((List.mem_cons.mp (enumerates y ry)).resolve_left ya)).resolve_left yd
+  have h := (gapMaximalClique one sym simple rd ad missing xs distinct inside).mpr cover
+  exact maximalCliqueClassification one sym simple rd ad missing xs distinct inside h
+    ys clique within full
+
 end Inward23

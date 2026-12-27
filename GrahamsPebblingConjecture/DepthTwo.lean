@@ -1393,5 +1393,41 @@ theorem chainShortcut (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
     (Nat.le_of_eq (len 0).symm) (Nat.le_of_eq ((len 0).trans (len n).symm)) start finish
   omega
 
+theorem chainIsometry (xs ys : List Nat) (n : Nat) (z : Nat → List Nat)
+    (time : Nat → Nat) (len : ∀ i, (z i).length = xs.length)
+    (step : ∀ i, i < n → walkDistance (z i) (z (i+1)) + time i ≤ time (i+1))
+    (start : walkDistance xs (z 0) ≤ time 0)
+    (finish : walkDistance (z n) ys + time n ≤ walkDistance xs ys) :
+    ∀ i j, i ≤ j → j ≤ n → walkDistance (z i) (z j) + time i = time j := by
+  have upper : ∀ j, j ≤ n → ∀ i, i ≤ j →
+      walkDistance (z i) (z j) + time i ≤ time j := by
+    have zero : ∀ v : List Nat, walkDistance v v = 0 := by
+      intro v
+      induction v with
+      | nil => rfl
+      | cons x xs ih => simp [walkDistance,ih]
+    intro j
+    induction j with
+    | zero =>
+      intro _ i hi
+      have h : i = 0 := by omega
+      simp [h,zero]
+    | succ j ih =>
+      intro h i hi
+      by_cases same : i = j+1
+      · simp [same,zero]
+      have p := ih (by omega) i (by omega)
+      have q := step j h
+      have t := walkTriangle (z i) (z j) (z (j+1)) (Nat.le_of_eq ((len i).trans (len j).symm))
+      omega
+  intro i j ij jn
+  have a := upper i (Nat.le_trans ij jn) 0 (Nat.zero_le i)
+  have b := upper j jn i ij
+  have c := upper n (Nat.le_refl n) j jn
+  have p := walkTriangle (z 0) (z i) (z n) (Nat.le_of_eq ((len 0).trans (len i).symm))
+  have q := walkTriangle (z i) (z j) (z n) (Nat.le_of_eq ((len i).trans (len j).symm))
+  have t := chainShortcut xs ys n z time len step start finish
+  omega
+
 end Branch
 end DepthTwo

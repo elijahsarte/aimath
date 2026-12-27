@@ -514,6 +514,11 @@ def grid_witness(endpoint, unit):
                 even = 120*denom**3 + 12*denom*loss**2
                 odd = 60*denom**2*loss + loss**3
                 lower = max(lower, unit*(even-odd)//(even+odd))
+                # Halving U improves the odd lower estimate after
+                # squaring. Clip negative values before squaring.
+                even_half = 960*denom**3 + 24*denom*loss**2
+                odd_half = 240*denom**2*loss + loss**3
+                lower = max(lower, unit*max(0, even_half-odd_half)**2//(even_half+odd_half)**2)
                 # The even diagonal approximant bounds exp(-L)
                 # above: for P(t)=1680+840t+180t²+20t³+t⁴,
                 # (exp(t)*P(-t)/P(t))' = exp(t)*t^8/P(t)^2.

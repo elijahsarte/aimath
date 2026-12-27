@@ -87,7 +87,10 @@ def dual(terms=24, *, parseval_target=None, data=DATA, parseval_radius=Q(97, 100
             def split(a, b, x, y, rate, mass, depth):
                 whole = bound(a, b, x, y, rate, mass)
                 if not depth:
-                    return whole
+                    # Retain the first real projection exactly before
+                    # applying the geometric estimate to the remainder.
+                    rest = bound(a*x-b*y, a*y+b*x, x, y, rate, mass*rate)
+                    return min(whole, weight*abs(a)+rest)
                 stride = (x*x-y*y, 2*x*y, rate**2)
                 even = split(a, b, *stride, mass, depth-1)
                 odd = split(a*x-b*y, a*y+b*x, *stride, mass*rate, depth-1)

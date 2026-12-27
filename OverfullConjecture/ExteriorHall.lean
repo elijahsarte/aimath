@@ -1756,4 +1756,26 @@ theorem insertBlockExact (u v : Nat → Nat) (m i k a c : Nat)
   rw [spliceCut u v m i a ps _ left after,swap,spliceCut u v m k c _ qs before right]
   simp only [l,r,true_and,and_true]
 
+theorem sortedInsertionTests (u v : Nat → Nat) (m i k a c : Nat)
+    (ps ts qs : List (Nat × Nat)) (ik : i ≤ k)
+    (left : ∀ p ∈ ps, p.1 ≤ i) (right : ∀ q ∈ qs, k ≤ q.1)
+    (mid : ∀ t ∈ ts, i ≤ t.1 ∧ t.1 ≤ k)
+    (old : realizable u v m ((i,a)::(ps ++ (k,c)::qs)))
+    (sorted : ((i,a)::(ts ++ [(k,c)])).Pairwise (fun x y => x.1 ≤ y.1)) :
+    realizable u v m ((i,a)::(ps ++ (k,c)::(ts ++ qs))) ↔
+      adjacentTests u v m (i,a) (ts ++ [(k,c)]) := by
+  rw [insertBlockExact u v m i k a c ps ts qs ik left right mid old,
+    ← adjacentTestsExact u v m (i,a) _ sorted]
+  have mem : ∀ x, x ∈ (k,c)::(i,a)::ts ↔ x ∈ (i,a)::(ts ++ [(k,c)]) := by
+    intro x
+    simp only [List.mem_cons,List.mem_append,List.mem_singleton]
+    exact ⟨fun h => h.elim (fun e => .inr (.inr e))
+      (fun r => r.imp_right Or.inl),fun h => h.elim (fun e => .inr (.inl e))
+      (fun r => r.elim (fun e => .inr (.inr e)) Or.inl)⟩
+  constructor
+  · rintro ⟨z,h,r⟩
+    exact ⟨z,fun x hx => h x ((mem x).mpr hx),r⟩
+  · rintro ⟨z,h,r⟩
+    exact ⟨z,fun x hx => h x ((mem x).mp hx),r⟩
+
 end ExteriorHall

@@ -189,4 +189,36 @@ theorem variableSuffix {s k h z : Nat}
   rw [Nat.mul_add, Nat.add_mul, Nat.mul_comm h s] at bad
   omega
 
+/-- Each failed test charges a different pair of cut degrees. -/
+theorem failedCost (rs : List Nat) (base : Nat)
+    (fail : ∀ i : Nat, i < rs.length → base+i ≤ rs[i]?.getD 0) :
+    rs.length * (2*base+rs.length-1) ≤ 2*rs.sum := by
+  induction rs generalizing base with
+  | nil => simp
+  | cons x xs ih =>
+    have first := fail 0 (by simp)
+    simp at first
+    have rest := ih (base+1) (by
+      intro i hi
+      have h := fail (i+1) (by simpa using hi)
+      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h)
+    simp only [List.length_cons, List.sum_cons]
+    rw [show 2*base+(xs.length+1)-1 = 2*base+xs.length by omega,
+        Nat.add_mul, Nat.one_mul]
+    rw [show 2*(base+1)+xs.length-1 = 2*base+xs.length+1 by omega,
+        Nat.mul_add xs.length _ 1, Nat.mul_one] at rest
+    omega
+
+theorem adaptiveSuffix (rs : List Nat) (d : Nat)
+    (cut : rs.sum ≤ d) (size : 2*d < rs.length*(rs.length+9)) :
+    ∃ i : Nat, i < rs.length ∧ rs[i]?.getD 0 ≤ i+4 := by
+  apply Classical.byContradiction
+  intro bad
+  have h := failedCost rs 5 (by
+    intro i hi
+    have no : ¬ rs[i]?.getD 0 ≤ i+4 := fun le => bad ⟨i,hi,le⟩
+    omega)
+  rw [show 2*5+rs.length-1 = rs.length+9 by omega] at h
+  omega
+
 end ExteriorHall

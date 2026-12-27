@@ -166,7 +166,6 @@ def failure_witness(t, k):
 
 def extended_failure(t, k):
     """Return a minimum obstruction or None for the extended suffix test."""
-    from itertools import combinations_with_replacement
     assert k >= 6 and t >= 2*k+4
     d = 2*t-k
     length = (t-2*k-2)//2
@@ -182,30 +181,34 @@ def extended_failure(t, k):
             cut.pop(0)
         return cut+[0]*(t-len(cut))
     assert length <= 9
-    # oneSuffixMinimum minimizes over y before any tuple is enumerated.
-    for j in range(1, length+5):
-        b = k-3+j
-        a = t-2*b+1
-        if min(a*j, a*((j+1)//2)+b*(j//2)) > d:
-            return None
-    best = None
-    # The largest b minimizes the number of entries forced above y.
+    # A partial tuple already forces a decreasing envelope. Adding a
+    # constraint can only raise it, so prune against the best full cost.
     ymax = d//(t-t//2+1)
     assert ymax <= 3
-    for ys in combinations_with_replacement(range(ymax+1), length+4):
-        # Disjoint prefix through -2b and next b entries.
-        if any((t-2*b+1)*max(j-y, y)+b*y > d
-               for j, y in enumerate(ys, 1) for b in (k-3+j,)):
-            continue
-        cut = [0]*t
-        for j, y in enumerate(ys, 1):
-            b = k-3+j
-            cut[-b] = max(cut[-b], y)
-            cut[-2*b] = max(cut[-2*b], j-y)
-        for i in reversed(range(t-1)):
-            cut[i] = max(cut[i], cut[i+1])
-        if sum(cut) <= d and (best is None or sum(cut) < sum(best)):
-            best = cut
+    best, limit = None, d+1
+
+    def extend(j, floor, cut, cost):
+        nonlocal best, limit
+        if j > length+4:
+            best, limit = cut, cost
+            return
+        b = k-3+j
+        a = t-2*b+1
+        if min(a*j, a*((j+1)//2)+b*(j//2)) >= limit:
+            return
+        for y in range(floor, ymax+1):
+            candidate = cut.copy()
+            total = cost
+            for end, height in ((a, j-y), (a+b, y)):
+                for i in reversed(range(end)):
+                    if candidate[i] >= height:
+                        break
+                    total += height-candidate[i]
+                    candidate[i] = height
+            if total < limit:
+                extend(j+1, y, candidate, total)
+
+    extend(1, 0, [0]*t, 0)
     return best
 
 

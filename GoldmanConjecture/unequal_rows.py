@@ -722,24 +722,26 @@ def grid_witness(endpoint, unit):
             correction_term = (degree_index-1)**2*gap2
             prev_u, u = u, linear_term*u - correction_term*prev_u
             prev_v, v = v, linear_term*v - correction_term*prev_v
-            # Pair X and -X in the remainder. Under density 9 L_4²,
-            # E[X²] = 25/99 + 16/63 = 39/77 by orthogonality and
-            # X L_4 = (5 L_5 + 4 L_3)/9. For q=X², the convex function
-            # s/(s²-q) lies below its endpoint chord. Jensen gives
-            # the opposite bound at q=39/77. Apply the odd and even
-            # tanh convergents to the resulting upper and lower inputs.
+            # Pair X and -X and put q=X², y=(gap/total)², H=1/(1-yq).
+            # Under density 9 L_4², integrating the polynomial gives
+            # E[q]=39/77 and E[q²]=1929/5005. The q and (1-q) tilted
+            # means are 643/845 and 303/1235. Apply Jensen to H under
+            # each tilt. H=1+yqH gives the lower bound, while
+            # (1-y)H=1-y(1-q)H gives the upper bound.
             if degree_index == 4:
                 mass = (24*gap**4)**2*gap
                 diff = total**2-gap2
-                rem_num = mass*(77*diff + 39*gap2)
-                rem_den = 9*77*total*diff*v
+                high = 1235*total**2 - 303*gap2
+                rem_num = mass*total*(77*high - 38*1235*gap2)
+                rem_den = 9*77*high*diff*v
                 top = u*rem_den + rem_num
                 bottom = root_degree*v*rem_den
                 a3 = top*(15*bottom**2 + top**2)
                 b3 = bottom*(15*bottom**2 + 6*top**2)
                 lower_cell = candidate*(b3-a3)//(b3+a3)
-                low_den = 9*(77*total**2-39*gap2)*v
-                low_num = u*low_den + mass*77*total
+                low = 845*total**2 - 643*gap2
+                low_den = 9*77*total*low*v
+                low_num = u*low_den + mass*(77*low + 39*845*gap2)
                 scaled = root_degree*v*low_den
                 # At the lower input the fourth convergent improves
                 # on the second by  t^5 / ((3+t²)(105+45t²+t⁴))

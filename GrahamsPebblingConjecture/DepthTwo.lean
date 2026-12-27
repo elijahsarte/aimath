@@ -914,5 +914,13 @@ theorem scheduleMidpoints (hi lo xs ys : List Nat)
   · exact scheduleCombine hi lo xs ys (fun a b => (a+b+1)/2)
       (by intros; omega) (by omega) (by omega) x y
 
+/-- Move each target toward the corresponding target in a second plan
+by at most k units, preserving feasibility at every integer time k. -/
+theorem scheduleWalk (hi lo xs ys : List Nat) (k : Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys) :
+    Schedule hi lo (List.zipWith (fun a b => max (a-k) (min (a+k) b)) xs ys) := by
+  exact scheduleCombine hi lo xs ys (fun a b => max (a-k) (min (a+k) b))
+    (by intros; omega) (by omega) (by omega) x y
+
 end Branch
 end DepthTwo

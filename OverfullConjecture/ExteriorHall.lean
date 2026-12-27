@@ -1106,4 +1106,34 @@ theorem conditionalPair (u v : Nat → Nat) (m i j a b : Nat) (ps : List (Nat ×
   rw [extendFloors u v m i a _ left right sorted dom hi hb, List.forall_mem_cons]
   exact ⟨fun h => h.2.2.1,fun h => ⟨l,r,h,rest⟩⟩
 
+/-- Two feasible lists can be joined exactly when every cross pair
+obeys the slope bounds. Internal pairs need no further checks. -/
+theorem joinPrescriptions (u v : Nat → Nat) (m : Nat) (ps qs : List (Nat × Nat))
+    (left : ∀ k, k < m → u k ≤ u (k+1))
+    (right : ∀ k, k < m → v k ≤ v (k+1))
+    (sorted : ∀ k, k ≤ m → v k ≤ u k)
+    (inside : ∀ p ∈ ps ++ qs, p.1 ≤ m)
+    (hp : realizable u v m ps) (hq : realizable u v m qs) :
+    realizable u v m (ps ++ qs) ↔
+      ∀ p ∈ ps, ∀ q ∈ qs, p.2 ≤ q.2 + (p.1-q.1) ∧ q.2 ≤ p.2 + (q.1-p.1) := by
+  have l : ∀ p ∈ ps, p ∈ ps ++ qs := fun _ h => List.mem_append.mpr (.inl h)
+  have r : ∀ p ∈ qs, p ∈ ps ++ qs := fun _ h => List.mem_append.mpr (.inr h)
+  obtain ⟨d,b,c⟩ := (floorManyIff u v m ps left right sorted
+    (fun p h => inside p (l p h))).mp hp
+  obtain ⟨_,e,f⟩ := (floorManyIff u v m qs left right sorted
+    (fun p h => inside p (r p h))).mp hq
+  unfold realizable
+  rw [floorManyIff u v m _ left right sorted inside]
+  constructor
+  · rintro ⟨_,_,g⟩ p a q z
+    exact ⟨g p (l p a) q (r q z),g q (r q z) p (l p a)⟩
+  · intro g
+    refine ⟨d,fun p h => (List.mem_append.mp h).elim (b p) (e p),?_⟩
+    intro p a q z
+    rcases List.mem_append.mp a with i | i <;> rcases List.mem_append.mp z with j | j
+    · exact c p i q j
+    · exact (g p i q j).1
+    · exact (g q j p i).2
+    · exact f p i q j
+
 end ExteriorHall

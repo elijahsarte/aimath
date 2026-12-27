@@ -164,12 +164,17 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24):
         bend = Q(1, 2)*deficit*(radius-inner)**2
         slope = bend - (high-low)
         return high if slope <= 0 else high + slope**2/(4*bend)
-    tail = 4*R**2*q**(order+1)/((order+2)**2*(1-q))
+    # Within each residue class successive majorants decrease by at
+    # least the geometric factor q^3. Charge only the relevant classes.
+    tails = [0, 0]
+    for j in range(order+1, order+4):
+        tails[j % 3 != 0] += 4*R**2*q**j/((j+1)**2*(1-q**3))
     if joint:
         for key, c in energies[1].items():
             energies[0][key] += c
-        return interpolated(energies[0])+tail
-    return tuple(min(upper(poly), interpolated(poly))+tail for poly in energies)
+        return interpolated(energies[0])+sum(tails)
+    return tuple(min(upper(poly), interpolated(poly))+tail
+                 for poly, tail in zip(energies, tails, strict=True))
 
 
 def split_motion(radius, s=Q(3, 4), *, coupled=False, lower=Q(4633, 10000), inner=None, sixth=False):

@@ -448,7 +448,19 @@ def grid_witness(endpoint, unit):
         return bracket(0)
     # Integer Newton iteration from a strict upper bound. AM-GM
     # keeps each iterate at least the floor of the real root.
-    hi = 1 << ((target.bit_length()+degree-1)//degree)
+    bits = (target.bit_length()+degree-1)//degree
+    hi = 1 << bits
+    # For high degree Newton can lose only about 1/degree of the
+    # iterate per step. Bisection needs at most bits-1 comparisons.
+    if degree > bits:
+        lo = hi >> 1
+        while hi-lo > 1:
+            mid = (lo+hi)//2
+            if mid**degree <= target:
+                lo = mid
+            else:
+                hi = mid
+        return bracket(lo)
     while True:
         nxt = ((degree-1)*hi + target//hi**(degree-1))//degree
         if nxt >= hi:

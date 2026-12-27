@@ -750,4 +750,24 @@ theorem gapFold {T : Type} [DecidableEq T] {E : T → T → Prop}
       rw [row y]
       exact sym _ _ e
 
+/-- The folded labels give an exact coloring of the component:
+distinct labels are equivalent to adjacency. -/
+theorem gapLabels {T : Type} [DecidableEq T] {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a c x y : T}
+    (h : Reach E a c) (ne : a ≠ c) (ac : ¬ E a c)
+    (rx : Reach E a x) (ry : Reach E a y) :
+    let f := fun z => if z = a then c else z
+    E x y ↔ f x ≠ f y := by
+  intro f
+  obtain ⟨out,edges⟩ := gapFold one sym simple h ne ac
+  have stay : ∀ z, Reach E a z → Reach E a (f z) := by
+    intro z rz
+    unfold f
+    split
+    · exact h
+    · exact rz
+  exact (edges x y).symm.trans (deleteGapClique one sym simple h ne ac
+    (stay x rx) (stay y ry) (out x).2 (out y).2)
+
 end Inward23

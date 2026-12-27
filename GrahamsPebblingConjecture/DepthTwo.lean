@@ -1177,5 +1177,26 @@ theorem tightUnique (xs ys zs ws : List Nat) (k l : Nat)
   have iy : i < ys.length := by omega
   exact tightAgreement xs ys zs ws k l i a b c d ix iy iz iw (gap i ix iy)
 
+/-- Tight endpoint displacements force the same checkpoint even for
+routes with different stage counts and equal cumulative allowances. -/
+theorem routeCheckpoint (hi lo xs ys zs ws ks ls ms ns : List Nat)
+    (x : Schedule hi lo xs) (y : Schedule hi lo ys)
+    (z : Schedule hi lo zs) (w : Schedule hi lo ws)
+    (ex : xs.length = zs.length) (ey : ys.length = zs.length)
+    (ew : zs.length = ws.length)
+    (a : budgetRoute hi lo zs ks xs) (b : budgetRoute hi lo ys ls zs)
+    (c : budgetRoute hi lo ws ms xs) (d : budgetRoute hi lo ys ns ws)
+    (km : ks.sum = ms.sum) (ln : ls.sum = ns.sum)
+    (gap : ∀ i (ix : i < xs.length) (iy : i < ys.length),
+      xs[i] + ks.sum + ls.sum = ys[i] ∨ ys[i] + ls.sum + ks.sum = xs[i]) :
+    zs = ws := by
+  have u := (routeExact _ _ _ _ _ x w (ex.trans ew)).mp c
+  have v := (routeExact _ _ _ _ _ w y (ey.trans ew).symm).mp d
+  rw [← km] at u
+  rw [← ln] at v
+  exact tightUnique xs ys zs ws ks.sum ls.sum
+    ((routeExact _ _ _ _ _ x z ex).mp a)
+    ((routeExact _ _ _ _ _ z y ey.symm).mp b) u v ex ey ew gap
+
 end Branch
 end DepthTwo

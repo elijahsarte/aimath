@@ -2175,11 +2175,10 @@ and F=.67 covers [0,.125934] with angular terms through degree 30.
 The fine rows use units of 10^-8 for sample radii and contractions
 and 10^-13 for prices. At Parseval radius .9795885 the 125-term
 certificate exceeds .470626345858. For the scaled residual sequence
-let S be the retained sum of squares and T the geometric upper bound
-on the omitted absolute sum. Let P sum the first omitted terms of
-the geometric majorants. Each majorant decreases, so each omitted
-absolute residual is at most P. The omitted sum of squares is at most
-PT. Applying Cauchy–Schwarz once to all nonconstant indices bounds
+let S be the retained sum of squares. Write the geometric majorants
+at offset k as c_i q_i^k and put P = sum c_i. Weighted Cauchy gives
+(sum c_i q_i^k)² ≤ P sum c_i q_i^(2k). Summing over k ≥ 0 bounds
+the omitted sum of squares by PT with T = sum c_i/(1−q_i²). Applying Cauchy–Schwarz once to all nonconstant indices bounds
 the squared error by ((1−s²)⁻²−1)(S+PT). The degree-30 joint check at s=.75
 and F=.67 covers [0,.12594].
 

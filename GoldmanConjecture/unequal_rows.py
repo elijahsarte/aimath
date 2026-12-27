@@ -474,6 +474,11 @@ def grid_witness(endpoint, unit):
                 return upper, upper+1, (k, n, ceiling, rhs)
             if upper == lower+1 or b*(upper-1)**degree <= rhs:
                 return upper-1, upper, (k, n, edge, rhs)
+            # Both tested edges are strict upper bounds. Retain this
+            # information across the subsequent square-root reductions.
+            upper -= 2
+            if lower == upper:
+                return bracket(lower)
     target = rhs//b
     if degree == 1 or target == 0:
         return bracket(target)

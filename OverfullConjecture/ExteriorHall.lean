@@ -1448,4 +1448,27 @@ theorem cutReplacement (u v : Nat → Nat) (m i t : Nat)
   rw [spliceCut u v m i t ps qs lp right,spliceCut u v m i t rs qs lr right]
   exact ⟨fun h => ⟨hr,h.2⟩,fun h => ⟨hp,h.2⟩⟩
 
+/-- Two left blocks have identical behavior on every continuation iff
+they admit exactly the same cut values. -/
+theorem continuationIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (Nat × Nat))
+    (lp : ∀ p ∈ ps, p.1 ≤ i) (lr : ∀ p ∈ rs, p.1 ≤ i) :
+    (∀ qs : List (Nat × Nat), (∀ q ∈ qs, i ≤ q.1) →
+      (realizable u v m (ps ++ qs) ↔ realizable u v m (rs ++ qs))) ↔
+    (∀ t, realizable u v m ((i,t)::ps) ↔ realizable u v m ((i,t)::rs)) := by
+  constructor
+  · intro h t
+    have rotate : ∀ xs, realizable u v m (xs ++ [(i,t)]) ↔
+        realizable u v m ((i,t)::xs) := by
+      intro xs
+      simp [realizable,List.forall_mem_append]
+      constructor
+      · rintro ⟨z,⟨p,q⟩,b⟩
+        exact ⟨z,⟨q,p⟩,b⟩
+      · rintro ⟨z,⟨q,p⟩,b⟩
+        exact ⟨z,⟨p,q⟩,b⟩
+    exact (rotate ps).symm.trans ((h [(i,t)] (by simp)).trans (rotate rs))
+  · intro h qs right
+    rw [cutIntersection u v m i ps qs lp right,cutIntersection u v m i rs qs lr right]
+    simp only [h]
+
 end ExteriorHall

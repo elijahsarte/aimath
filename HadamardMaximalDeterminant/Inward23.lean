@@ -1048,4 +1048,34 @@ theorem fourForceTriangle {T : Type} {E : T → T → Prop}
   rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
     rcases hd with rfl | rfl <;> contradiction
 
+/-- Among four distinct vertices in one component the root itself
+belongs to a triangle on the given vertices. -/
+theorem rootedFourTriangle {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (simple : ∀ x, ¬ E x x) {a b c d : T}
+    (rb : Reach E a b) (rc : Reach E a c) (rd : Reach E a d)
+    (ba : b ≠ a) (ca : c ≠ a) (da : d ≠ a)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
+    (E a b ∧ E a c ∧ E b c) ∨ (E a b ∧ E a d ∧ E b d) ∨
+      (E a c ∧ E a d ∧ E c d) := by
+  have missing : ∀ x y z, Reach E a x → Reach E a y → Reach E a z →
+      x ≠ a → y ≠ a → z ≠ a → x ≠ y → x ≠ z → y ≠ z → ¬ E a x →
+      E a y ∧ E a z ∧ E y z := by
+    intro x y z rx ry rz xa ya za xy xz yz ax
+    have p := (gapCommon one sym simple rx (Ne.symm xa) ax y).mpr ⟨ry,ya,Ne.symm xy⟩
+    have q := (gapCommon one sym simple rx (Ne.symm xa) ax z).mpr ⟨rz,za,Ne.symm xz⟩
+    exact ⟨p.1,q.1,commonClique one sym simple (Ne.symm xa) ax p.1 p.2 q.1 q.2 (Ne.symm yz)⟩
+  by_cases ab : E a b
+  · by_cases ac : E a c
+    · by_cases edge : E b c
+      · exact .inl ⟨ab,ac,edge⟩
+      · have rbc := reachChain (reachReverse sym rb) rc
+        have rbd := reachChain (reachReverse sym rb) rd
+        have p := (gapCommon one sym simple rbc bc edge d).mpr ⟨rbd,Ne.symm bd,Ne.symm cd⟩
+        by_cases ad : E a d
+        · exact .inr (.inl ⟨ab,ad,p.1⟩)
+        exact .inl (missing d b c rd rb rc da ba ca (Ne.symm bd) (Ne.symm cd) bc ad)
+    · exact .inr (.inl (missing c b d rc rb rd ca ba da (Ne.symm bc) cd bd ac))
+  · exact .inr (.inr (missing b c d rb rc rd ba ca da bc bd cd ab))
+
 end Inward23

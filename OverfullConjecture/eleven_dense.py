@@ -1,4 +1,4 @@
-"""Order eleven, maximum degree nine or ten."""
+"""Order eleven, maximum degree eight through ten."""
 from itertools import combinations, combinations_with_replacement
 from saturated import saturated
 from overfull_checks import verify_coloring
@@ -101,6 +101,15 @@ def factor(edges, d):
 def check(graphs, d):
     count = 0
     for edges in graphs:
+        if d == 8:
+            # Only nine-sets can exceed the proper odd-set bound.
+            deg = [0]*11
+            for a, b in edges:
+                deg[a] += 1
+                deg[b] += 1
+            if any(len(edges)-deg[i]-deg[j]+((i,j) in edges) > 32
+                   for i, j in combinations(range(11), 2)):
+                continue
         colors = factor(edges, d)
         assert colors is not None and verify_coloring(11, edges, d, colors)
         count += 1
@@ -108,6 +117,6 @@ def check(graphs, d):
 
 
 if __name__ == "__main__":
-    for d in (10, 9):
+    for d in (10, 9, 8):
         print(d, check(tight_complements(d), d), flush=True)
         print(d, check(slack(d), d), flush=True)

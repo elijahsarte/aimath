@@ -374,4 +374,21 @@ theorem clippedSequence (u v : Nat → Nat) (m : Nat)
       (Nat.le_trans a (right j hj)) (sorted _ hj) (fails _ hj)
     exact ⟨h.2.1,h.2.2.2.1,h.2.2.2.2,h.1,h.2.2.1⟩
 
+/-- The clipped sequence is the largest admissible unit-step minorant. -/
+theorem clippedGreatest (v y : Nat → Nat) (m : Nat)
+    (below : ∀ j, j ≤ m → y j ≤ v j)
+    (cap : ∀ j, j ≤ m → y j ≤ j/2)
+    (step : ∀ j, j < m → y (j+1) ≤ y j+1) :
+    ∀ j, j ≤ m → y j ≤ clipped v j := by
+  intro j hj
+  induction j with
+  | zero => exact cap 0 hj
+  | succ j ih =>
+    rw [clipped]
+    have h := ih (by omega)
+    have a := below _ hj
+    have b := cap _ hj
+    have c := step j hj
+    omega
+
 end ExteriorHall

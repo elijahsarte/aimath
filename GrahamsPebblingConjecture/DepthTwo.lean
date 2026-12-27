@@ -502,5 +502,23 @@ theorem boundedSplit (xs ys : List (Branch n)) (q lo hi : Nat) :
       ⟨ready, by omega⟩
     exact ⟨ts,us,by omega,by omega,rest⟩
 
+/-- Exact simultaneous feasibility when both groups have quotas. -/
+theorem twoQuotas (xs ys : List (Branch n)) (q a b c d : Nat) :
+    (∃ ts us : List Nat, a ≤ ts.sum ∧ ts.sum ≤ b ∧
+      c ≤ us.sum ∧ us.sum ≤ d ∧ ts.sum + us.sum = q ∧
+      Fits ts (xs.map pairs) ∧ Fits (ts.map Nat.succ) (xs.map slots) ∧
+      Fits us (ys.map pairs)) ↔
+    (∀ x ∈ xs, direct x) ∧ c ≤ q ∧
+      max a (q - min d (ys.map pairs).sum) ≤
+        min b (min (q-c) (xs.map freePairs).sum) := by
+  constructor
+  · rintro ⟨ts,us,l,h,i,j,eq,ht,hs,hu⟩
+    obtain ⟨ready,u,v⟩ := (splitBudget xs ys q ts.sum).mp ⟨ts,us,rfl,eq,ht,hs,hu⟩
+    exact ⟨ready, by omega⟩
+  · rintro ⟨ready,h,cap⟩
+    obtain ⟨ts,us,l,u,eq,rest⟩ :=
+      (boundedSplit xs ys q (max a (q-d)) (min b (q-c))).mpr ⟨ready, by omega⟩
+    exact ⟨ts,us,by omega,by omega,by omega,by omega,eq,rest⟩
+
 end Branch
 end DepthTwo

@@ -293,4 +293,31 @@ theorem pathReach {T : Type} {E : T → T → Prop}
     · exact .start
     · exact .step .start h
 
+/-- The endpoints of an induced path form the only missing pair
+in its entire connected component. -/
+theorem uniqueGap {T : Type} {E : T → T → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    {a b c d e : T} (ba : E b a) (bc : E b c) (ac : ¬ E a c)
+    (ab : a ≠ b) (cb : c ≠ b) (ne : a ≠ c)
+    (rd : Reach E b d) (re : Reach E b e) (ed : e ≠ d) :
+    ¬ E d e ↔ (d = a ∧ e = c) ∨ (d = c ∧ e = a) := by
+  have hd := (pathReach one sym ba bc ac ab cb ne).mp rd
+  have he := (pathReach one sym ba bc ac ab cb ne).mp re
+  by_cases db : d = b
+  · subst d
+    simp [he.resolve_left ed, Ne.symm ab, Ne.symm cb]
+  by_cases eb : e = b
+  · subst e
+    simp [sym _ _ (hd.resolve_left db), Ne.symm ab, Ne.symm cb]
+  rw [pathComponent one sym ba bc ac ab cb ne db (hd.resolve_left db) eb ed]
+  have be := he.resolve_left eb
+  constructor
+  · intro h
+    by_cases p : d = a ∧ e = c
+    · exact .inl p
+    exact .inr (Classical.byContradiction fun q => h ⟨be,p,q⟩)
+  · rintro (h | h) k
+    · exact k.2.1 h
+    · exact k.2.2 h
+
 end Inward23

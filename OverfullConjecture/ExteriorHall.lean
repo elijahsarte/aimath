@@ -145,7 +145,7 @@ theorem linearSuffix {t k z : Nat} (big : 5*k+13 ≤ t)
   have := Nat.mul_le_mul_left (t-(2*k+4)) (by omega : 6 ≤ z)
   omega
 
-theorem linearPrefix {t k i z : Nat} (big : 5*k+13 ≤ t)
+theorem linearPrefix {t k i z : Nat} (big : 2*k+3 ≤ t)
     (row : 3 ≤ i) (room : i+2*k+6 ≤ t) (budget : i*z ≤ 2*t-k) :
     i+z+k ≤ t+2 := by
   by_cases small : z ≤ k+8
@@ -155,7 +155,7 @@ theorem linearPrefix {t k i z : Nat} (big : 5*k+13 ≤ t)
   rw [Nat.sub_mul, Nat.sub_mul] at extra
   omega
 
-theorem linearSecond {t k j x y : Nat} (big : 5*k+13 ≤ t)
+theorem linearSecond {t k j x y : Nat} (big : 2*k+4 ≤ t)
     (late : 2*t-k ≤ 2*j) (budget : 2*x+(j-2)*y ≤ 2*t-k)
     (fail : t-k < x+y) : t-k < x ∧ y = 0 := by
   by_cases zero : y = 0
@@ -163,6 +163,13 @@ theorem linearSecond {t k j x y : Nat} (big : 5*k+13 ≤ t)
   have extra := Nat.mul_le_mul_left (j-4) (by omega : 1 ≤ y)
   have eq : j-2 = j-4+2 := by omega
   rw [eq, Nat.add_mul] at budget
+  omega
+
+theorem wideSuffix {t k z : Nat} (big : 16*k+91 ≤ 5*t)
+    (budget : (t-(2*k+10))*z ≤ 2*(2*t-k)) : z ≤ 8 := by
+  apply Nat.le_of_not_gt
+  intro h
+  have := Nat.mul_le_mul_left (t-(2*k+10)) (by omega : 9 ≤ z)
   omega
 
 end ExteriorHall

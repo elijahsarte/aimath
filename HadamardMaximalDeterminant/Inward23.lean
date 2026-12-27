@@ -1909,4 +1909,22 @@ theorem componentInverse {T U : Type} {E : T → T → Prop} {D : U → U → Pr
   simpa only [(spec b).2.1,(spec c).2.1] using
     (embed _ _ (spec b).1 (spec c).1).1.symm
 
+/-- The single-difference condition descends along a homomorphism
+surjective on one component, including complete targets. -/
+theorem imageSingleDifference {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) : singleDifference D := by
+  intro b c d e bc db dc eb ec bd cd de
+  obtain ⟨g,sectionG,_,edges⟩ := componentInverse one sym loopless rev a f hom onto dc.symm cd
+  have inj : ∀ x y, g x = g y → x = y := by
+    intro x y h
+    exact (sectionG x).2.symm.trans ((congrArg f h).trans (sectionG y).2)
+  rw [← edges b e,← edges c e]
+  exact one _ _ _ _ ((edges b c).mpr bc)
+    (fun h => db (inj _ _ h)) (fun h => dc (inj _ _ h))
+    (fun h => eb (inj _ _ h)) (fun h => ec (inj _ _ h))
+    ((edges b d).mpr bd) (fun h => cd ((edges c d).mp h)) (fun h => de (inj _ _ h))
+
 end Inward23

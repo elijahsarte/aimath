@@ -266,6 +266,25 @@ def verify_endpoint(xs, scale, p, result):
     return active
 
 
+def grouped_interval(groups, scale, p, bits):
+    """Dyadic endpoints and the limiting row, without expanding multiplicities."""
+    if bits < 0:
+        raise ValueError("negative precision")
+    a, b, degree, k, n = grouped_endpoint(groups, scale, p)
+    unit = 1 << bits
+    if k is None:
+        return unit, unit, None
+    target = a << (bits*degree)
+    lo, hi = 0, unit
+    while hi-lo > 1:
+        mid = (hi+lo)//2
+        if b*mid**degree <= target:
+            lo = mid
+        else:
+            hi = mid
+    return lo, hi, (k, n)
+
+
 def radial_interval(xs, scale, p, bits):
     """Bracket the admissible multiplier on [0,1] in units of 2^-bits."""
     if bits < 0:
@@ -424,3 +443,9 @@ if __name__ == "__main__":
         sparse = [0]*2000 + [1, 3]
         assert verify_endpoint(sparse, 3, p, radial_exact([1, 3], 3, p))
         assert not verify_endpoint(sparse, 3, p, (1, 1, p, 1, p+1))
+
+    for p in range(1, 9):
+        groups = [(1, p), (4, 2*p), (5, p)]
+        xs = [x for x, d in groups for _ in range(d)]
+        assert grouped_interval(groups, 5, p, 16)[:2] == radial_interval(xs, 5, p, 16)[:2]
+    assert grouped_interval([(1, 2**61)], 1, 1, 64) == (16, 17, (1, 2))

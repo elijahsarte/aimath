@@ -1545,8 +1545,8 @@ theorem continuationDominanceIff (u v : Nat → Nat) (m i : Nat) (ps rs : List (
       intro t ht
       apply (floorWindowExact u v m i t rs inc rise sorted dr hi hr).mp
       have test := h [(i,t)] (by simp)
-      simp only [realizable, List.mem_append, List.mem_singleton, or_comm] at test
-      simp only [realizable, List.mem_cons] at ht ⊢
+      simp only [realizable, List.mem_append, List.mem_singleton] at test
+      simp only [realizable, List.mem_cons, or_comm] at ht ⊢
       exact test ht
     exact ⟨(transfer _ pl).1,(transfer _ pu).2⟩
   · exact fun e => continuationDominance u v m i ps rs lp lr inc rise sorted hi hp hr e.1 e.2

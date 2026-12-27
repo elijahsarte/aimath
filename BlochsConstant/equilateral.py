@@ -432,7 +432,14 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # all later denominators by the first omitted one.
         amplitude = 1 if j % 3 else 1 + abs(factor)
         ratio = q**3
-        series = Q(1, (j+1+3*tail_terms)**2)/(1-ratio)
+        # For a_k = (d+3k)^(-2), the third forward difference is
+        # negative (integrate the third derivative over a cube).
+        # Thus a_k <= a_0 + k*Delta a_0 + binom(k,2)*Delta² a_0.
+        # Sum this quadratic against the geometric tail exactly.
+        d = j+1+3*tail_terms
+        a, b, c = (Q(1, (d+3*k)**2) for k in range(3))
+        odds = ratio/(1-ratio)
+        series = min(a, a + odds*(b-a) + odds**2*(c-2*b+a))/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series
         tails[j % 3 != 0] += amplitude**2*R**2*q**j*series
@@ -756,8 +763,8 @@ if __name__ == "__main__":
     refined = lower
     lower = Q(47062635096250, 10**14)
     assert refined > lower
-    assert joint_check(Q(0), Q(125942741316, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
-    assert not joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
+    assert joint_check(Q(0), Q(125942741319, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
+    assert not joint_check(Q(0), Q(125942741320, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40)
     assert joint_check(Q(0), Q(125942741317, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=40, tail_terms=8)
     assert joint_check(Q(0), Q(125942741601, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)
     assert not joint_check(Q(0), Q(125942741602, 10**12), Q(750469, 10**6), Q(669615, 10**6), lower, order=60)

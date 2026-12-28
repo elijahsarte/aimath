@@ -726,21 +726,25 @@ def grid_witness(endpoint, unit):
     # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
     # atanh(z) by integrating z/(1-z²x²) on [0,1]. Write
     # (1-z²)/(1-z²x²) = 1-z²*(1-x²)/(1-z²x²).
-    # Under density 3(1-x²)/2, q=x² has moments 1, 1/5, 3/35,
-    # 1/21. Bound E[1/(1-z²q)] below by maximizing
-    # E[2p-(1-z²q)p²] over linear p(q). Constants recover Jensen.
-    # Scale the Gram matrix by 105*total² and the RHS by 5.
+    # With q=x², maximize the integral of
+    # (1-q)*(2p-(1-z²q)*p²) over quadratic p(q). Completing the
+    # square gives a lower bound for integral (1-q)/(1-z²q).
+    # The moments of (1-q) dx times 45045 are 90090/((2k+1)(2k+3)).
     total = high_power + target
     square = total*total
     gap2 = gap*gap
-    aa = 105*square-21*gap2
-    ab = 21*square-9*gap2
-    bb = 9*square-5*gap2
-    det = aa*bb-ab*ab
+    moments = [90090//((2*k+1)*(2*k+3)) for k in range(6)]
+    a0, a1, a2, a3, a4 = (square*x-gap2*y for x, y in zip(moments, moments[1:]))
+    # Adjugate of the scaled Hankel matrix.
+    c00, c01, c02 = a2*a4-a3*a3, a2*a3-a1*a4, a1*a3-a2*a2
+    c11, c12, c22 = a0*a4-a2*a2, a1*a2-a0*a3, a0*a2-a1*a1
+    det = a0*c00+a1*c01+a2*c02
     assert det > 0
-    # The optimized lower bound is 21*total²*(25bb-10ab+aa)/(5*det).
-    num = gap*total*(5*det-14*gap2*(25*bb-10*ab+aa))
-    den = root_degree*4*high_power*target*5*det
+    x0, x1, x2 = moments[:3]
+    gain = (x0*x0*c00+x1*x1*c11+x2*x2*c22
+            + 2*(x0*x1*c01+x0*x2*c02+x1*x2*c12))
+    num = gap*total*(45045*det-gap2*gain)
+    den = root_degree*4*high_power*target*45045*det
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the

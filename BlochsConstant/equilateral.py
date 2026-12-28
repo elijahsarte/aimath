@@ -308,17 +308,24 @@ def residue_interval(d, odds, size=10):
     # (u-mean)P_n = P_(n+1) + beta_n P_(n-1). Orthogonality
     # gives variance beta_(n+1)+beta_n under the squared residual.
     variance = beta + rows[size+1][1]
-    # Sharp two-moment bounds for f(u)=1/(1+t*u). Apply Jensen
-    # under weights u and 1-u respectively, using
-    # f = 1-t*u*f = (1+t*(1-u)*f)/(1+t).
-    # Each bound is attained by a two-point law with the same
-    # moments, supported on the indicated weighted mean and the
-    # endpoint where its weight vanishes.
-    assert 0 < mean < 1 and 0 <= variance <= mean*(1-mean)
-    right = mean+variance/mean
-    left = mean-variance/(1-mean)
-    upper = 1-odds*mean/(1+odds*right)
-    lower = (1+odds*(1-mean)/(1+odds*left))/(1+odds)
+    # The next Jacobi diagonal under the squared residual is
+    # E[u*(u-mean)^2]/variance. The cross term vanishes because
+    # multiplication by u cannot connect degrees n-1 and n+1.
+    mixed = beta*rows[size-1][0] + rows[size+1][1]*rows[size+1][0]
+    assert 0 < variance < mean*(1-mean)
+    # Complete the square for 2p-(1+t*u)p² over linear p. The
+    # inverse corner of the Gram matrix in the normalized basis
+    # 1,(u-mean)/sqrt(variance) bounds E[f] below.
+    lower = 1/(1+odds*mean-odds**2*variance/(1+odds*mixed/variance))
+    # The chord minus f=1/(1+t*u) equals t²*u*(1-u)*f/(1+t).
+    # Apply Jensen under weight u*(1-u), using the third moment.
+    second = mean**2+variance
+    third = mean**3+2*mean*variance+mixed
+    weight = mean-second
+    node = (second-third)/weight
+    assert 0 < node < 1
+    upper = 1-odds*(mean+odds*weight/(1+odds*node))/(1+odds)
+    assert lower <= upper
     return base-error*upper, base-error*lower
 
 

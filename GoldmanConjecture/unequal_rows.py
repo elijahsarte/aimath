@@ -769,6 +769,26 @@ def grid_witness(endpoint, unit):
                 even = 1680*den**4 + 180*den**2*num**2 + num**4
                 odd = 840*den**3*num + 20*den*num**3
                 upper = min(upper, unit*(even-odd)**2//(even+odd)**2)
+                if upper-lower > 1:
+                    # Reduce both exponents by 2^steps. The cubic
+                    # error after squaring decays as 2^(-6*steps).
+                    # Round outward at each square to limit integer size.
+                    steps = (unit.bit_length()+5)//6 + max(
+                        0, loss.bit_length()-denom.bit_length()+1)
+                    grid = precision << (steps+2)
+                    d = denom << steps
+                    even = 120*d**3 + 12*d*loss**2
+                    odd = 60*d**2*loss + loss**3
+                    lo = grid*max(0, even-odd)//(even+odd)
+                    d = den << (steps-1)
+                    even = 1680*d**4 + 180*d**2*num**2 + num**4
+                    odd = 840*d**3*num + 20*d*num**3
+                    hi = (grid*(even-odd)+even+odd-1)//(even+odd)
+                    for _ in range(steps):
+                        lo = lo*lo//grid
+                        hi = (hi*hi+grid-1)//grid
+                    lower = max(lower, unit*lo//grid)
+                    upper = min(upper, unit*hi//grid)
                 if upper-lower <= 1 or 2*h > degree:
                     break
                 direct = 1 + isqrt(precision*direct-1)

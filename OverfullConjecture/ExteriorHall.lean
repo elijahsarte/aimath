@@ -5232,4 +5232,49 @@ theorem stableFilterWitnesses {X : Type} (bs arrivals : List X)
         exact List.all_eq_true.mpr fun p m => List.all_eq_true.mp h p (yz m)
     rw [eq]
 
+/-- For fixed initial filters only actual changes require witnesses. -/
+theorem fixedFilterWitnesses {X : Type} (bs arrivals : List X) (b a : X → Bool)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    let left := (bs.filter (fun x => !b x)).filter (fun x => xs.any (fun p => p.1 x))
+    let right := (arrivals.filter a).filter (fun x => !(xs.all (fun p => p.2 x)))
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      (∀ l r : List X, left ⊆ l → right ⊆ r → ys.length ≤ l.length + r.length) ∧
+      ∀ zs : List ((X → Bool) × (X → Bool)), ys ⊆ zs → zs ⊆ xs →
+        bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
+          bs.filter (fun x => b x || zs.any (fun p => p.1 x)) ∧
+        arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
+          arrivals.filter (fun x => a x && zs.all (fun p => p.2 x)) := by
+  intro left right
+  obtain ⟨ys,sub,nd,size,hl,hr⟩ :=
+    activeFilterWitnesses (bs.filter (fun x => !b x)) (arrivals.filter a) xs
+  refine ⟨ys,sub,nd,size,?_⟩
+  intro zs yz zx
+  constructor
+  · apply List.filter_congr
+    intro x hx
+    cases h : b x with
+    | true => simp
+    | false =>
+      simp only [Bool.false_or]
+      apply Bool.eq_iff_iff.mpr
+      constructor
+      · rw [hl x (List.mem_filter.mpr ⟨hx,by simp [h]⟩)]
+        intro hit
+        obtain ⟨p,m,v⟩ := List.any_eq_true.mp hit
+        exact List.any_eq_true.mpr ⟨p,yz m,v⟩
+      · intro hit
+        obtain ⟨p,m,v⟩ := List.any_eq_true.mp hit
+        exact List.any_eq_true.mpr ⟨p,zx m,v⟩
+  · apply List.filter_congr
+    intro x hx
+    cases h : a x with
+    | false => simp
+    | true =>
+      simp only [Bool.true_and]
+      apply Bool.eq_iff_iff.mpr
+      constructor
+      · exact fun hit => List.all_eq_true.mpr fun p m => List.all_eq_true.mp hit p (zx m)
+      · rw [hr x (List.mem_filter.mpr ⟨hx,h⟩)]
+        exact fun hit => List.all_eq_true.mpr fun p m => List.all_eq_true.mp hit p (yz m)
+
 end ExteriorHall

@@ -4532,5 +4532,38 @@ theorem mixedBudget_exactCore (a b : List Nat) (scale : Nat) (caps : List (Nat �
   rw [sum xs sub]
   exact bestMixedRate_optimal a b scale _ _ r
 
+/-- Removing any sublist cannot increase the pooling gap. -/
+theorem mixedBudget_sublistGap (a b : List Nat) (scale : Nat)
+    (xs caps : List (Nat × Nat)) (sub : xs.Sublist caps) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let pooled := fun ys : List (Nat × Nat) =>
+      mixedBudget a b scale (ys.map Prod.fst).sum (ys.map Prod.snd).sum
+    pooled xs - (xs.map budget).sum ≤ pooled caps - (caps.map budget).sum := by
+  intro budget pooled
+  let r := bestMixedRate a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum
+  let loss := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r - budget c
+  have eq : (caps.map budget).sum + (caps.map loss).sum = pooled caps :=
+    (mixedBudget_partitionLoss a b scale caps).1
+  have mono (us vs : List (Nat × Nat)) (h : us.Sublist vs) : (us.map loss).sum ≤ (vs.map loss).sum := by
+    induction h with
+    | slnil => exact Nat.le_refl _
+    | cons _ _ ih => simp only [List.map_cons,List.sum_cons]; omega
+    | cons_cons _ _ ih => simp only [List.map_cons,List.sum_cons]; omega
+  have monotone := mono xs caps sub
+  have cost (ys : List (Nat × Nat)) :
+      (ys.map budget).sum + (ys.map loss).sum =
+        (ys.map Prod.snd).sum*r + (ys.map Prod.fst).sum*mixedFee a b scale r := by
+    induction ys with
+    | nil => simp
+    | cons c ys ih =>
+      have localEq : budget c + loss c = c.2*r + c.1*mixedFee a b scale r :=
+        Nat.add_sub_of_le (bestMixedRate_optimal a b scale c.1 c.2 r)
+      simp only [List.map_cons,List.sum_cons,Nat.add_mul]
+      omega
+  have bound : pooled xs ≤ (xs.map budget).sum + (xs.map loss).sum := by
+    rw [cost]
+    exact bestMixedRate_optimal a b scale _ _ r
+  omega
+
 end Branch
 end DepthTwo

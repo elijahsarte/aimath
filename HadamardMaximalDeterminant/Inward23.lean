@@ -4476,6 +4476,58 @@ theorem nonBipartiteDistantEdge {U : Type} {D : U → U → Prop}
     ⟨fun e => nx (.inl e),fun e => ny (.inl e),
       fun e => nx (.inr ⟨w,uw,e⟩),fun e => ny (.inr ⟨w,uw,e⟩)⟩⟩
 
+theorem nonBipartiteBranchDegree {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ i, ∀ ns : List U, ns.Nodup → (∀ w ∈ ns, D i w) → 3 ≤ ns.length →
+      ns.length + 6 ≤ cover.length := by
+  intro missing tri noFive bad cover all i ns nd adj large
+  match ns with
+  | [] | [_] | [_,_] => simp at large
+  | j :: k :: y :: tail =>
+    have ij := adj j (by simp)
+    have ik := adj k (by simp)
+    have iy := adj y (by simp)
+    have ne : j ≠ k := by simp at nd; grind
+    have different : ¬ (y = j ∨ y = k) := by simp at nd; grind
+    have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+    obtain ⟨r,jr,kr⟩ := sep j k ne
+    obtain ⟨s,ks,ys⟩ := sep k y (fun e => different (.inr e.symm))
+    obtain ⟨t,yt,jt⟩ := sep y j (fun e => different (.inl e))
+    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
+    obtain ⟨pi,qi,jp,jq⟩ := far j ij
+    obtain ⟨_,_,kp,kq⟩ := far k ik
+    obtain ⟨_,_,yp,yq⟩ := far y iy
+    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
+    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
+    have ir := tri _ _ _ ij jr
+    have is' := tri _ _ _ ik ks
+    have it := tri _ _ _ iy yt
+    have ji := rev _ _ ij
+    have ki := rev _ _ ik
+    have yi := rev _ _ iy
+    let ns := j :: k :: y :: tail
+    have absent (b : U) (h : ¬ D i b) : b ∉ ns := fun mem => h (adj b mem)
+    have six : (i :: r :: s :: t :: p :: q :: ns).Nodup := by
+      have ni := absent i (loopless i)
+      have nr := absent r ir
+      have ns' := absent s is'
+      have nt := absent t it
+      have np := absent p ip
+      have nq := absent q iq
+      have base : ns.Nodup := nd
+      simp only [List.nodup_cons,List.mem_cons]
+      grind
+    have bound := six.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+    exact bound
+
 set_option maxHeartbeats 500000 in
 theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
@@ -4498,27 +4550,10 @@ theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U 
       (y : U) (iy : D i y) : y = j ∨ y = k := by
     apply Classical.byContradiction
     intro different
-    have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
-    obtain ⟨r,jr,kr⟩ := sep j k ne
-    obtain ⟨s,ks,ys⟩ := sep k y (fun e => different (.inr e.symm))
-    obtain ⟨t,yt,jt⟩ := sep y j (fun e => different (.inl e))
-    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
-    obtain ⟨pi,qi,jp,jq⟩ := far j ij
-    obtain ⟨_,_,kp,kq⟩ := far k ik
-    obtain ⟨_,_,yp,yq⟩ := far y iy
-    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
-    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
-    have ir := tri _ _ _ ij jr
-    have is' := tri _ _ _ ik ks
-    have it := tri _ _ _ iy yt
-    have ji := rev _ _ ij
-    have ki := rev _ _ ik
-    have yi := rev _ _ iy
-    have nine : [i,j,k,y,r,s,t,p,q].Nodup := by
-      simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
-      grind
-    have bound := nine.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
-    change 9 ≤ cover.length at bound
+    have bound := nonBipartiteBranchDegree one sym loopless rev a f hom onto
+      missing tri noFive bad cover all i [j,k,y] (by simp; grind)
+      (by intro b hb; simp at hb; grind) (by simp)
+    simp at bound
     omega
   obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
     edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv

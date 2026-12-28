@@ -4199,4 +4199,34 @@ theorem branchingImageSeven {T U : Type} {E : T → T → Prop} {D : U → U →
     exact False.elim (wy ((unique w uw vw).trans (unique y uy vy).symm))
   · omega
 
+theorem imageDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ ns : List U, ns.Nodup → (∀ w ∈ ns, D u w) →
+      ns.length + 4 ≤ cover.length := by
+  intro missing tri noFive cover all u v uv ns unique adj
+  obtain ⟨x,z,t,nd,zu,vx,xt,_,_,ux,ut,_,alt⟩ :=
+    edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
+  have openPath : ¬ D z t := fun e =>
+    noFive z u v x t nd zu uv vx xt (rev _ _ e)
+  obtain ⟨m,fresh,tm,_⟩ := alt.resolve_left openPath
+  have um : ¬ D u m := fun e =>
+    noFive u v x t m fresh.tail uv vx xt tm (rev _ _ e)
+  have absent : ∀ w, ¬ D u w → w ∉ ns := fun w h mem => h (adj w mem)
+  have four : (u :: x :: t :: m :: ns).Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at fresh ⊢
+    have := absent u (loopless u)
+    have := absent x ux
+    have := absent t ut
+    have := absent m um
+    grind
+  have bound := four.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
+  simpa using bound
+
 end Inward23

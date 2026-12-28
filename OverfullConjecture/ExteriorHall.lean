@@ -5133,4 +5133,23 @@ theorem smallFilterWitnesses {X : Type} (bs arrivals : List X)
         arrivals.filter (fun x => a x && ys.all (fun p => p.2 x)) := by
   exact coveredFilterWitnesses bs arrivals bs arrivals (fun {_} h => h) (fun {_} h => h) xs
 
+theorem distinctFilterWitnesses {X : Type} (bs arrivals : List X)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      (∀ left right : List X, bs ⊆ left → arrivals ⊆ right →
+        ys.length ≤ left.length + right.length) ∧ ∀ b a : X → Bool,
+      bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
+        bs.filter (fun x => b x || ys.any (fun p => p.1 x)) ∧
+      arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
+        arrivals.filter (fun x => a x && ys.all (fun p => p.2 x)) := by
+  obtain ⟨l,_,nl,ml⟩ := orderedWitnesses bs bs
+  obtain ⟨r,_,nr,mr⟩ := orderedWitnesses arrivals arrivals
+  obtain ⟨ys,sub,nd,size,filters⟩ := coveredFilterWitnesses bs arrivals l r
+    (fun {x} h => (ml x).mpr ⟨h,h⟩) (fun {x} h => (mr x).mpr ⟨h,h⟩) xs
+  refine ⟨ys,sub,nd,?_,filters⟩
+  intro left right bl ar
+  exact Nat.le_trans size (Nat.add_le_add
+    (nl.length_le_of_subset (fun {x} h => bl ((ml x).mp h).1))
+    (nr.length_le_of_subset (fun {x} h => ar ((mr x).mp h).1)))
+
 end ExteriorHall

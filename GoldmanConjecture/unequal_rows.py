@@ -512,8 +512,8 @@ def _legendre_tilts(n, degree_limit=9):
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
 
 
-def _log_polynomials(n):
-    """Integer coefficients for the degree n atanh upper bound."""
+def _log_polynomials(n, *, lower=False):
+    """Integer coefficients for the degree n atanh bounds."""
     from fractions import Fraction
     from math import lcm
 
@@ -523,11 +523,14 @@ def _log_polynomials(n):
     # Rodrigues derivative of q^(n-1/2)*(1-q)^(n+1) by parts
     # gives orthogonality. The shifted Jacobi equation gives
     # q(1-q)P''+(1/2-5q/2)P'+n(n+3/2)P=0.
+    # For the lower bound omit (1-q) from the weight. The
+    # Rodrigues exponent n+1 becomes n and 3/2 becomes 1/2.
+    shift = 1 if lower else 3
     poly = [Fraction(1)]
     for k in range(n):
-        poly.append(-poly[-1]*(n-k)*(2*n+2*k+3)/((k+1)*(2*k+1)))
+        poly.append(-poly[-1]*(n-k)*(2*n+2*k+shift)/((k+1)*(2*k+1)))
     den = poly[::-1]
-    coeff = [a-b for a, b in zip(den+[0], [0]+den)]
+    coeff = den if lower else [a-b for a, b in zip(den+[0], [0]+den)]
     num = [sum(c/(2*(i-j)+1) for j, c in enumerate(coeff[:i+1]))
            for i in range(n+1)]
     unit = lcm(*(x.denominator for x in den+num))
@@ -537,6 +540,7 @@ def _log_polynomials(n):
 
 
 _LOG_DEN, _LOG_NUM = _log_polynomials(8)
+_LOG_LOW_DEN, _LOG_LOW_NUM = _log_polynomials(8, lower=True)
 
 
 def grid_witness(endpoint, unit):
@@ -790,14 +794,13 @@ def grid_witness(endpoint, unit):
     doubled = hi*max(0, half_den-half_num)**2//(half_den+half_num)**2
     log_lower = max(doubled, hi*(den-num)//(den+num))
     lo = max(lo, harmonic, log_lower)
-    # With y=z² and q=x², maximize the integral over [0,1] of
-    # 2p-(1-yq)p² for p linear in q. Completing the square gives
-    # a lower bound on atanh(z)/z, improving the constant trial.
-    # The Gram entries are 1/(2k+1)-y/(2k+3), k=0,1,2 and RHS
-    # (1,1/3). Invert this positive matrix to get the ratio below.
-    # Apply the fourth tanh lower bound at the lower argument u/v.
-    u = gap*total*(105*square-55*gap2)
-    v = root_degree*((105*square-90*gap2)*square+9*gap2**2)
+    # Use the same residual construction with unweighted dx.
+    # Completing the square now minorizes atanh(z)/z directly.
+    # The degree n numerator coefficient vanishes by orthogonality,
+    # and retaining its zero pads both homogeneous forms equally.
+    u = gap*homogeneous(_LOG_LOW_NUM)
+    v = root_degree*total*homogeneous(_LOG_LOW_DEN)
+    assert v > 0
     u2, v2 = u*u, v*v
     p4 = u*v*(105*v2+10*u2)
     q4 = v2*(105*v2+45*u2)+u2*u2

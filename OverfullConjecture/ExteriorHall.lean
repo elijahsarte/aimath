@@ -5344,4 +5344,35 @@ theorem thresholdWitnesses {X P : Type} (coords : List X) (xs : List P)
   rw [List.filter_eq_self.mpr hits,len] at bound
   exact bound
 
+/-- A single certificate for the combined number of additions and
+removals. A witness may account for changes on both sides. -/
+theorem mergeChangeThreshold {X : Type} (bs arrivals : List X) (b a : X → Bool)
+    (xs : List ((X → Bool) × (X → Bool))) (k : Nat) :
+    let changes := fun ps : List ((X → Bool) × (X → Bool)) =>
+      ((bs.filter (fun x => !b x)).filter (fun x => ps.any (fun p => p.1 x))).length +
+      ((arrivals.filter a).filter (fun x => !(ps.all (fun p => p.2 x)))).length
+    k ≤ changes xs ↔
+      ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧ ys.length ≤ k ∧
+        ∀ zs : List ((X → Bool) × (X → Bool)), ys ⊆ zs → k ≤ changes zs := by
+  intro changes
+  let l := bs.filter (fun x => !b x)
+  let r := arrivals.filter a
+  let coords := l.map (fun x => (true,x)) ++ r.map (fun x => (false,x))
+  let test := fun (c : Bool × X) (p : (X → Bool) × (X → Bool)) =>
+    if c.1 then p.1 c.2 else !p.2 c.2
+  have eq (ps : List ((X → Bool) × (X → Bool))) :
+      (coords.filter (fun c => ps.any (test c))).length = changes ps := by
+    have neg (x : X) : ps.any (fun p => !p.2 x) = (!(ps.all (fun p => p.2 x))) := by
+      induction ps with
+      | nil => rfl
+      | cons p ps ih => simp [ih]
+    simp [coords,List.filter_append,List.filter_map,test,Function.comp_def,neg,changes,l,r]
+  constructor
+  · intro enough
+    rw [← eq] at enough
+    obtain ⟨ys,sub,nd,size,h⟩ := thresholdWitnesses coords xs test k enough
+    exact ⟨ys,sub,nd,size,fun zs incl => Nat.le_trans (h zs incl) (Nat.le_of_eq (eq zs))⟩
+  · rintro ⟨ys,sub,_,_,h⟩
+    exact h xs sub.subset
+
 end ExteriorHall

@@ -4308,4 +4308,65 @@ theorem saturatedEdgeComplement {T U : Type} {E : T → T → Prop} {D : U → U
     · exact ⟨ut,vt⟩
     · exact ⟨um,vm⟩
 
+theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      cover.length ≤ left.length + right.length + 2 →
+      ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j := by
+  classical
+  intro missing tri noFive cover all u v uv left right hl hr dl dr small
+  obtain ⟨c,d,_,comp⟩ := saturatedEdgeComplement one sym loopless rev a f hom onto
+    missing tri noFive cover all u v uv left right hl hr dl dr small
+  obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
+    edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
+  have openPath : ¬ D z t := fun e =>
+    noFive z u v x t nd zu uv vx xt (rev _ _ e)
+  obtain ⟨m,fresh,tm,_,vm,_⟩ := alt.resolve_left openPath
+  have um : ¬ D u m := fun e =>
+    noFive u v x t m fresh.tail uv vx xt tm (rev _ _ e)
+  have ne : t ≠ m := fun e => loopless m (e ▸ tm)
+  have ct := (comp t).mp ⟨ut,vt⟩
+  have cm := (comp m).mp ⟨um,vm⟩
+  have sides (w : U) : (D u w ∨ w = t) ∨ (D v w ∨ w = m) := by
+    by_cases uw : D u w
+    · exact .inl (.inl uw)
+    by_cases vw : D v w
+    · exact .inr (.inl vw)
+    have := (comp w).mp ⟨uw,vw⟩
+    grind
+  have independent (a b c d : U) (ab : D a b) (bc : D b c) (cd : D c d)
+      (ad : ¬ D a d) (i j : U) (hi : D a i ∨ i = d) (hj : D a j ∨ j = d) : ¬ D i j := by
+    have forbid (w : U) (aw : D a w) (wd : D w d) : False := by
+      have distinct : [a,b,c,d,w].Nodup := by
+        simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
+        have ac := tri a b c ab bc
+        have bd := tri b c d bc cd
+        have dc := rev _ _ cd
+        have dw := rev _ _ wd
+        have wa := rev _ _ aw
+        grind
+      exact noFive a b c d w distinct ab bc cd (rev _ _ wd) (rev _ _ aw)
+    intro ij
+    rcases hi with ai | ei <;> rcases hj with aj | ej
+    · exact tri a i j ai ij aj
+    · exact forbid i ai (ej ▸ ij)
+    · exact forbid j aj (ei ▸ rev _ _ ij)
+    · exact loopless d (by simpa [ei,ej] using ij)
+  refine ⟨fun w => decide (D u w ∨ w = t),?_⟩
+  intro i j ij eq
+  have same : (D u i ∨ i = t) ↔ (D u j ∨ j = t) := by
+    simpa only [decide_eq_true_eq] using (Bool.eq_iff_iff.mp eq)
+  by_cases hi : D u i ∨ i = t
+  · exact independent u v x t uv vx xt ut i j hi (same.mp hi) ij
+  · exact independent v x t m vx xt tm vm i j ((sides i).resolve_left hi)
+      ((sides j).resolve_left (fun h => hi (same.mpr h))) ij
+
 end Inward23

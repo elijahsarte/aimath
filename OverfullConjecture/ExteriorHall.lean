@@ -5152,4 +5152,44 @@ theorem distinctFilterWitnesses {X : Type} (bs arrivals : List X)
     (nl.length_le_of_subset (fun {x} h => bl ((ml x).mp h).1))
     (nr.length_le_of_subset (fun {x} h => ar ((mr x).mp h).1)))
 
+/-- Only coordinates changed by the merge need a witness. -/
+theorem activeFilterWitnesses {X : Type} (bs arrivals : List X)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    let left := bs.filter (fun x => xs.any (fun p => p.1 x))
+    let right := arrivals.filter (fun x => !(xs.all (fun p => p.2 x)))
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      (∀ l r : List X, left ⊆ l → right ⊆ r → ys.length ≤ l.length + r.length) ∧
+      (∀ x ∈ bs, xs.any (fun p => p.1 x) = ys.any (fun p => p.1 x)) ∧
+      (∀ x ∈ arrivals, xs.all (fun p => p.2 x) = ys.all (fun p => p.2 x)) := by
+  intro left right
+  obtain ⟨ys,sub,nd,size,preserve⟩ := distinctFilterWitnesses left right xs
+  obtain ⟨hl,hr⟩ := preserve (fun _ => false) (fun _ => true)
+  simp only [Bool.false_or, Bool.true_and] at hl hr
+  refine ⟨ys,sub,nd,size,?_,?_⟩
+  · intro x hx
+    apply Bool.eq_iff_iff.mpr
+    constructor
+    · intro h
+      have m : x ∈ left := List.mem_filter.mpr ⟨hx,h⟩
+      have mem : x ∈ left.filter (fun y => xs.any (fun p => p.1 y)) :=
+        List.mem_filter.mpr ⟨m,h⟩
+      rw [hl] at mem
+      exact (List.mem_filter.mp mem).2
+    · intro h
+      obtain ⟨p,hp,v⟩ := List.any_eq_true.mp h
+      exact List.any_eq_true.mpr ⟨p,sub.subset hp,v⟩
+  · intro x hx
+    apply Bool.eq_iff_iff.mpr
+    constructor
+    · intro h
+      exact List.all_eq_true.mpr fun p hp => List.all_eq_true.mp h p (sub.subset hp)
+    · intro h
+      apply Classical.byContradiction
+      intro bad
+      have m : x ∈ right := List.mem_filter.mpr ⟨hx,by simp [bad]⟩
+      have mem : x ∈ right.filter (fun y => ys.all (fun p => p.2 y)) :=
+        List.mem_filter.mpr ⟨m,h⟩
+      rw [← hr] at mem
+      exact bad (List.mem_filter.mp mem).2
+
 end ExteriorHall

@@ -453,7 +453,7 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # Differentiate in d to obtain the log-weighted moments
         # without forming alternating binomial sums.
         size = 6
-        moments = list(residue_moments(d, size))
+        moments = list(residue_moments(d, size+1))
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
         # Use the basis 1,u,u²,u³,u⁴,u⁵ with u=1-x³ to keep the moments
@@ -474,6 +474,20 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 rhs[k] -= mult*rhs[i]
                 for l in range(i+1, size):
                     gram[k][l] -= mult*gram[i][l]
+        # Recover p and integrate the remaining square. The excess
+        # in best is the integral of y*e²/(1+y), e=1-(1+y)p.
+        # Since y <= odds, subtract at least (1-ratio)*integral(y*e²).
+        coeff = [Q(0)]*size
+        for i in reversed(range(size)):
+            rest = sum(gram[i][k]*coeff[k] for k in range(i+1, size))
+            coeff[i] = (rhs[i]-rest)/gram[i][i]
+        residual = [1-coeff[0]]
+        residual.extend(-coeff[i]-odds*coeff[i-1] for i in range(1, size))
+        residual.append(-odds*coeff[-1])
+        square = sum(a*b*moments[i+k+1] for i, a in enumerate(residual)
+                     for k, b in enumerate(residual))
+        assert square >= 0
+        best -= ratio*square
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

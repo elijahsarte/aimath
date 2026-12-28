@@ -3870,5 +3870,29 @@ theorem massLoss (a b : List Nat) (scale rate slack : Nat) :
       rw [layerCharge_cons,layerCharge_cons,List.sum_cons,Nat.mul_add,Nat.mul_add,Nat.mul_add,← h]
       omega
 
+/-- Least integer rate for the chosen denominator, independent of slack. -/
+def massRate (a b : List Nat) (scale : Nat) : Nat :=
+  (layerPrefixes 0 a).foldr (fun x acc =>
+    max ((scale * (x - layerFloor x 0 b) + (x - 1)) / x) acc) 0
+
+theorem massRate_le (a b : List Nat) (scale rate slack : Nat) :
+    massRate a b scale ≤ rate ↔
+      ∀ ds : List Nat, scale * layerCharge ds 0 a ≤
+        scale * layerCharge ds 0 b + rate * ds.sum + slack := by
+  have one (x : Nat) :
+      (scale * (x - layerFloor x 0 b) + (x - 1)) / x ≤ rate ↔
+      scale * x ≤ scale * layerFloor x 0 b + rate * x := by
+    by_cases z : x = 0
+    · simp [z]
+    rw [Nat.div_le_iff_le_mul (show 0 < x by omega), Nat.mul_sub]
+    omega
+  rw [massLoss,massRate]
+  generalize layerPrefixes 0 a = xs
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    rw [List.foldr_cons,Nat.max_le,List.forall_mem_cons]
+    exact and_congr (one x) ih
+
 end Branch
 end DepthTwo

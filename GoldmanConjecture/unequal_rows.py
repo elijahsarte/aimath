@@ -759,9 +759,16 @@ def grid_witness(endpoint, unit):
     # Under weight (1-q)*e² the mean of q is 109/221. Indeed,
     # e is proportional to the orthogonal cubic with coefficients
     # (-5,135,-495,429) in ascending order (see moment check below).
-    # Jensen improves the residual by 1/(1-109*z²/221).
-    tilt = 221*square-109*gap2
-    num = gap*total*((45045*det-gap2*gain)*tilt*det-221*gap2*correction)
+    # Optimize 2h-(1-z²q)h² over affine h under that residual
+    # weight. The four normalized moments share denominator m0.
+    m0, m1, m2, m3 = 138567, 68343, 50535, 41495
+    aa = square*m0-gap2*m1
+    ab = square*m1-gap2*m2
+    bb = square*m2-gap2*m3
+    tilt = m0*(aa*bb-ab*ab)
+    improvement = bb*m0*m0-2*ab*m0*m1+aa*m1*m1
+    assert tilt > 0
+    num = gap*total*((45045*det-gap2*gain)*tilt*det-gap2*correction*improvement)
     den = root_degree*4*high_power*target*45045*tilt*det**2
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
@@ -1204,11 +1211,12 @@ if __name__ == "__main__":
     from fractions import Fraction
 
     # Check orthogonality and the residual tilt used by grid_witness.
-    mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(8)]
+    mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(10)]
     cubic = (-5, 135, -495, 429)
     assert all(sum(a*b for a, b in zip(cubic, mu[i:])) == 0 for i in range(3))
     norms = [sum(a*b*mu[i+j+k] for i, a in enumerate(cubic)
-                 for j, b in enumerate(cubic)) for k in range(2)]
+                 for j, b in enumerate(cubic)) for k in range(4)]
+    assert [138567*x/norms[0] for x in norms] == [138567, 68343, 50535, 41495]
     assert norms[1]/norms[0] == Fraction(109, 221)
 
     count = 0

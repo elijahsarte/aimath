@@ -4578,4 +4578,48 @@ theorem mergeRedundantLast (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
   rw [left,right] at last
   exact last.symm
 
+theorem mergeDuplicateLast (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      ∀ ys p, xs.Perm (ys ++ [p]) →
+      p ∈ ys → discarded xs = discarded ys + (upper - score p.1 p.2) := by
+  intro feasible w wt score upper optimal xs all b a first start discarded ys p perm mem
+  let P := (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)
+  let join := fun (r q : P) =>
+    ((fun x => r.1 x || q.1 x), (fun x => r.2 x && q.2 x))
+  have covers (l : List P) (r : P) (x : List (Nat × Nat)) :
+      (r.1 x = true → (l.foldl join r).1 x = true) ∧
+      ((l.foldl join r).2 x = true → r.2 x = true) := by
+    induction l generalizing r with
+    | nil => exact ⟨id,id⟩
+    | cons q qs ih =>
+      obtain ⟨left,right⟩ := ih (join r q)
+      exact ⟨fun h => left (by simp [join,h]),fun h => (Bool.and_eq_true _ _).mp (right h) |>.1⟩
+  apply mergeRedundantLast u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs all b a first start ys p perm
+  · intro x h
+    obtain ⟨l,k,rfl⟩ := List.append_of_mem mem
+    rw [List.foldl_append,List.foldl_cons]
+    apply (covers k (join (l.foldl join (b,a)) p) x).1
+    simp [join,h]
+  · intro x h
+    obtain ⟨l,k,rfl⟩ := List.append_of_mem mem
+    rw [List.foldl_append,List.foldl_cons] at h
+    have t := (covers k (join (l.foldl join (b,a)) p) x).2 h
+    exact ((Bool.and_eq_true _ _).mp t).2
+
 end ExteriorHall

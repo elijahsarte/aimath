@@ -553,7 +553,18 @@ def _log_pair(n):
             gap[i+j] += b*c-a*d
             gap[i+j+1] += a*d
     assert not any(gap[:2*n]) and gap[2*n] > 0 and gap[-1] == 0
-    return hi, top, lo, bottom, gap[2*n]
+    # Certify positivity throughout 0 <= y <= 1 by expanding at
+    # the opposite endpoint. In particular the exact gap increases
+    # with y, since both denominators decrease as y increases.
+    from math import comb
+
+    def complement(poly):
+        result = tuple((-1)**k*sum(comb(j,k)*poly[j] for j in range(k,n+1))
+                       for k in range(n+1))
+        assert result[0] > 0 and min(result) >= 0
+        return result
+
+    return tuple(map(complement, (hi, top, lo, bottom))) + (gap[2*n],)
 
 
 _LOG_DEN, _LOG_NUM, _LOG_LOW_DEN, _LOG_LOW_NUM, _LOG_GAP = _log_pair(8)
@@ -782,17 +793,17 @@ def grid_witness(endpoint, unit):
     # residual is O(y^(2n)).
     total = high_power + target
     square = total*total
-    gap2 = gap*gap
+    complement = 4*high_power*target
     def homogeneous(coeffs):
         value = coeffs[-1]
         power = square
         for c in reversed(coeffs[:-1]):
-            value = value*gap2 + c*power
+            value = value*complement + c*power
             power *= square
         return value
 
     num = gap*total*homogeneous(_LOG_NUM)
-    den = root_degree*4*high_power*target*homogeneous(_LOG_DEN)
+    den = root_degree*complement*homogeneous(_LOG_DEN)
     assert den > 0
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative

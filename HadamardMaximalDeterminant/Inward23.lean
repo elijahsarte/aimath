@@ -4041,33 +4041,6 @@ theorem bipartiteSixClosure {T U : Type} {E : T → T → Prop} {D : U → U →
     have jl := two _ _ _ (proper _ _ jk) (proper _ _ kl)
     exact False.elim (proper _ _ lz (hj.trans jl).symm)
 
--- A spanning six-vertex path closes and all three antipodal
--- chords are forbidden. The other chords violate bipartiteness.
-theorem bipartiteSpanningSix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
-    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
-    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
-    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
-    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
-    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
-    (∀ i j k, D i j → D j k → ¬ D i k) →
-    ∀ (color : U → Bool), (∀ x y, D x y → color x ≠ color y) →
-    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
-      D g h → D h i → D i j → D j k → D k l →
-      (∀ m, m ∈ [g,h,i,j,k,l]) → D l g ∧ ¬ D j g ∧ ¬ D k h ∧ ¬ D l i := by
-  intro missing tri color proper g h i j k l nd gh hi ij jk kl span
-  have close := bipartiteSixClosure one sym loopless rev a f hom onto missing tri color proper
-  obtain ⟨lg,jg,_⟩ := close g h i j k l nd gh hi ij jk kl (fun m _ => span m)
-  have rotate (u v w x y z : U) (d : [u,v,w,x,y,z].Nodup)
-      (all : ∀ m, m ∈ [u,v,w,x,y,z]) :
-      [v,w,x,y,z,u].Nodup ∧ ∀ m, m ∈ [v,w,x,y,z,u] := by
-    have perm : [u,v,w,x,y,z].Perm [v,w,x,y,z,u] :=
-      (List.perm_middle (a := u) (l₁ := [v,w,x,y,z]) (l₂ := [])).symm
-    exact ⟨perm.nodup_iff.mp d, fun m => perm.mem_iff.mp (all m)⟩
-  obtain ⟨d1,s1⟩ := rotate _ _ _ _ _ _ nd span
-  obtain ⟨d2,s2⟩ := rotate _ _ _ _ _ _ d1 s1
-  exact ⟨lg,jg,(close h i j k l g d1 hi ij jk kl lg (fun m _ => s1 m)).2.1,
-    (close i j k l g h d2 ij jk kl lg gh (fun m _ => s2 m)).2.1⟩
-
 -- Only odd cycles of length five matter at this path length.
 theorem pentagonFreeSixClosure {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
@@ -4087,5 +4060,52 @@ theorem pentagonFreeSixClosure {T U : Type} {E : T → T → Prop} {D : U → U 
   rcases mem with rfl | rfl
   · exact ⟨lz,jz,kz⟩
   · exact False.elim (noFive _ _ _ _ _ (List.nodup_cons.mp nd).2 hi ij jk kl lz)
+
+-- A spanning six-vertex path closes and all three antipodal
+-- chords are forbidden. The other chords create triangles.
+theorem pentagonFreeSpanningSix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
+      D g h → D h i → D i j → D j k → D k l →
+      (∀ m, m ∈ [g,h,i,j,k,l]) → D l g ∧ ¬ D j g ∧ ¬ D k h ∧ ¬ D l i := by
+  intro missing tri noFive g h i j k l nd gh hi ij jk kl span
+  have close := pentagonFreeSixClosure one sym loopless rev a f hom onto missing tri noFive
+  obtain ⟨lg,jg,_⟩ := close g h i j k l nd gh hi ij jk kl (fun m _ => span m)
+  have rotate (u v w x y z : U) (d : [u,v,w,x,y,z].Nodup)
+      (all : ∀ m, m ∈ [u,v,w,x,y,z]) :
+      [v,w,x,y,z,u].Nodup ∧ ∀ m, m ∈ [v,w,x,y,z,u] := by
+    have perm : [u,v,w,x,y,z].Perm [v,w,x,y,z,u] :=
+      (List.perm_middle (a := u) (l₁ := [v,w,x,y,z]) (l₂ := [])).symm
+    exact ⟨perm.nodup_iff.mp d, fun m => perm.mem_iff.mp (all m)⟩
+  obtain ⟨d1,s1⟩ := rotate _ _ _ _ _ _ nd span
+  obtain ⟨d2,s2⟩ := rotate _ _ _ _ _ _ d1 s1
+  exact ⟨lg,jg,(close h i j k l g d1 hi ij jk kl lg (fun m _ => s1 m)).2.1,
+    (close i j k l g h d2 ij jk kl lg gh (fun m _ => s2 m)).2.1⟩
+
+theorem bipartiteSpanningSix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ (color : U → Bool), (∀ x y, D x y → color x ≠ color y) →
+    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
+      D g h → D h i → D i j → D j k → D k l →
+      (∀ m, m ∈ [g,h,i,j,k,l]) → D l g ∧ ¬ D j g ∧ ¬ D k h ∧ ¬ D l i := by
+  intro missing tri color proper
+  apply pentagonFreeSpanningSix one sym loopless rev a f hom onto missing tri
+  intro u v w x y _ uv vw wx xy yu
+  have two (i j k : Bool) (ij : i ≠ j) (jk : j ≠ k) : i = k := by
+    cases i <;> cases j <;> cases k <;> first | rfl | exact False.elim (ij rfl) | exact False.elim (jk rfl)
+  have uw := two _ _ _ (proper _ _ uv) (proper _ _ vw)
+  have wy := two _ _ _ (proper _ _ wx) (proper _ _ xy)
+  exact proper _ _ yu (uw.trans wy).symm
 
 end Inward23

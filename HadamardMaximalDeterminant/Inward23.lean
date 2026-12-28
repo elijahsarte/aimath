@@ -3876,4 +3876,22 @@ theorem extendThreeEdgePath {T U : Type} {E : T → T → Prop} {D : U → U →
   refine ⟨m,?_,lm,jm,tri _ _ _ kl lm⟩
   simp [List.nodup_cons,ij',ik',il',jk',jl',kl',im,jm',km,lm']
 
+theorem extendFourEdgePath {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ h i j k l, [h,i,j,k,l].Nodup → D i j → D j k → D k l → ¬ D h l →
+      ∃ m, [h,i,j,k,l,m].Nodup ∧ D l m ∧ ¬ D j m ∧ ¬ D k m := by
+  intro missing tri h i j k l distinct ij jk kl hl
+  obtain ⟨fresh,tail⟩ := List.nodup_cons.mp distinct
+  obtain ⟨m,nd,lm,jm,km⟩ := extendThreeEdgePath one sym loopless rev a f hom onto
+    missing tri i j k l tail ij jk kl
+  have hm : h ≠ m := fun eq => hl (eq.symm ▸ rev _ _ lm)
+  refine ⟨m,List.nodup_cons.mpr ⟨?_,nd⟩,lm,jm,km⟩
+  simp at fresh
+  simp [fresh.1,fresh.2.1,fresh.2.2.1,fresh.2.2.2,hm]
+
 end Inward23

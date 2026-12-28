@@ -4066,5 +4066,44 @@ theorem bestMixedRate_optimal (a b : List Nat) (scale piles mass : Nat) :
   rw [Nat.eq_zero_of_le_zero z,Nat.mul_zero]
   omega
 
+/-- Optimize over all global affine comparisons, then apply the
+    resulting bound to distributions with both mass and support caps. -/
+def mixedBudget (a b : List Nat) (scale piles mass : Nat) : Nat :=
+  let r := bestMixedRate a b scale piles mass
+  mass*r + piles*mixedFee a b scale r
+
+theorem mixedBudget_bound (a b : List Nat) (scale piles mass : Nat)
+    (ds : List Nat) (cap : ds.sum ≤ mass)
+    (support : (ds.filter (fun x => decide (0 < x))).length ≤ piles) :
+    scale * layerCharge ds 0 a ≤ scale * layerCharge ds 0 b +
+      mixedBudget a b scale piles mass := by
+  let r := bestMixedRate a b scale piles mass
+  let f := mixedFee a b scale r
+  let xs := ds.filter (fun x => decide (0 < x))
+  have drop (l : List Nat) : layerCharge xs 0 l = layerCharge ds 0 l := by
+    clear cap support
+    unfold xs
+    induction ds with
+    | nil => rfl
+    | cons x ys ih =>
+      by_cases pos : 0 < x
+      · simp [pos,layerCharge_cons,ih]
+      · have t := layerFloor_bound x 0 l
+        have z : layerFloor x 0 l = 0 := by omega
+        simp [pos,layerCharge_cons,ih,z]
+  have small (ys : List Nat) : (ys.filter (fun x => decide (0 < x))).sum ≤ ys.sum := by
+    induction ys with
+    | nil => simp
+    | cons x ys ih =>
+      by_cases pos : 0 < x
+      · simpa [pos] using ih
+      · simp [pos,show x = 0 by omega,ih]
+  have t := (mixedFee_le a b scale r f 0).mp (Nat.le_refl _) xs
+  rw [drop,drop,Nat.mul_comm r,Nat.mul_comm f] at t
+  have m := Nat.mul_le_mul_right r (show xs.sum ≤ mass from Nat.le_trans (small ds) cap)
+  have p := Nat.mul_le_mul_right f (show xs.length ≤ piles from support)
+  change _ ≤ _ + (mass*r + piles*f)
+  omega
+
 end Branch
 end DepthTwo

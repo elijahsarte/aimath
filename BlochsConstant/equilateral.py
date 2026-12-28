@@ -283,7 +283,7 @@ def residue_fraction(d, size):
 def residue_interval(d, odds, size=10):
     """Enclose the integral of 1/(1+odds*u) for u=1-x^3."""
     assert odds >= 0 and size > 0
-    mass, first, rows = residue_fraction(d, size+2)
+    mass, first, rows = residue_fraction(d, size+3)
     # Galerkin approximation p to 1/(1+t*u) in measure u dmu.
     # Backward elimination gives both the inverse corner and
     # determinant D of the compressed multiplication by 1+t*u.
@@ -313,18 +313,28 @@ def residue_interval(d, odds, size=10):
     # multiplication by u cannot connect degrees n-1 and n+1.
     mixed = beta*rows[size-1][0] + rows[size+1][1]*rows[size+1][0]
     assert 0 < variance < mean*(1-mean)
-    # Complete the square for 2p-(1+t*u)p² over linear p. The
-    # inverse corner of the Gram matrix in the normalized basis
-    # 1,(u-mean)/sqrt(variance) bounds E[f] below.
-    lower = 1/(1+odds*mean-odds**2*variance/(1+odds*mixed/variance))
-    # The chord minus f=1/(1+t*u) equals t²*u*(1-u)*f/(1+t).
-    # Apply Jensen under weight u*(1-u), using the third moment.
-    second = mean**2+variance
-    third = mean**3+2*mean*variance+mixed
-    weight = mean-second
-    node = (second-third)/weight
-    assert 0 < node < 1
-    upper = 1-odds*(mean+odds*weight/(1+odds*node))/(1+odds)
+    # Squared norm of u*(u-mean)P_n divided by the norm squared
+    # of P_n. Its five Jacobi components give E[u²*(u-mean)²].
+    prev, down = rows[size-1]
+    nxt, up = rows[size+1]
+    fourth = (variance**2 + beta*(prev**2+down)
+              + up*(nxt**2+rows[size+2][1]))
+
+    def weighted_lower(a, b, c, e):
+        # Moments of w against 1,v,v²,u*v² with v=u-mean.
+        # Maximize E[w*(2p-(1+t*u)*p²)] for p linear in v.
+        # Completing the square bounds E[w/(1+t*u)] below.
+        aa = a+odds*(mean*a+b)
+        ab = b+odds*(mean*b+c)
+        bb = c+odds*e
+        determinant = aa*bb-ab**2
+        assert determinant > 0
+        return (bb*a*a-2*ab*a*b+aa*b*b)/determinant
+
+    # For f=1/(1+t*u), use f=1-t*u*f and (1+t)f=1+t*(1-u)*f.
+    upper = 1-odds*weighted_lower(mean, variance, mixed, fourth)
+    lower = (1+odds*weighted_lower(1-mean, -variance, variance-mixed,
+                                   mixed-fourth))/(1+odds)
     assert lower <= upper
     return base-error*upper, base-error*lower
 

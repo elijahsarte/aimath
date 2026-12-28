@@ -790,6 +790,18 @@ def grid_witness(endpoint, unit):
     doubled = hi*max(0, half_den-half_num)**2//(half_den+half_num)**2
     log_lower = max(doubled, hi*(den-num)//(den+num))
     lo = max(lo, harmonic, log_lower)
+    # A complementary enclosure uses atanh(z)/z = E[1/(1-z²X²)]
+    # for X uniform on [0,1]. Jensen gives t >= 3z/(d*(3-z²)).
+    # Apply the fourth tanh convergent at this lower argument.
+    # It bounds tanh below by the coefficient identity below.
+    # Monotonicity of tanh itself suffices here.
+    u = 3*gap*total
+    v = root_degree*(3*square-gap2)
+    u2, v2 = u*u, v*v
+    p4 = u*v*(105*v2+10*u2)
+    q4 = v2*(105*v2+45*u2)+u2*u2
+    nxt = min(nxt, hi*(q4-p4)//(q4+p4))
+    assert lo <= nxt
     if nxt == lo:
         return bracket(lo)
     low_power = lo**root_degree

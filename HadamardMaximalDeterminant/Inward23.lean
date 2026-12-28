@@ -4433,19 +4433,15 @@ theorem nonBipartiteDegreeSum {T U : Type} {E : T → T → Prop} {D : U → U �
       missing tri noFive cover all u v uv left right hl hr dl dr small))
   · omega
 
-theorem nonBipartiteDistantEdge {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
-    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
-    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
-    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
-    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
-    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+theorem nonBipartiteDistantEdge {U : Type} {D : U → U → Prop}
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u) :
     (∀ i j k, D i j → D j k → ¬ D i k) →
     (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
     (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
     ∀ u, ∃ p q, D p q ∧ ∀ w, D u w →
       p ≠ u ∧ q ≠ u ∧ ¬ D w p ∧ ¬ D w q := by
   classical
-  intro missing tri noFive bad u
+  intro tri noFive bad u
   let near := fun x => x = u ∨ ∃ w, D u w ∧ D w x
   have separate (x y : U) (xy : D x y) (nx : near x) (ny : near y) : False := by
     rcases nx with rfl | ⟨w,uw,wx⟩
@@ -4480,6 +4476,7 @@ theorem nonBipartiteDistantEdge {T U : Type} {E : T → T → Prop} {D : U → U
     ⟨fun e => nx (.inl e),fun e => ny (.inl e),
       fun e => nx (.inr ⟨w,uw,e⟩),fun e => ny (.inr ⟨w,uw,e⟩)⟩⟩
 
+set_option maxHeartbeats 500000 in
 theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
@@ -4490,7 +4487,7 @@ theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U 
     (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
     (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
     ∀ cover : List U, (∀ y, y ∈ cover) →
-    cover.length ≤ 7 → ∀ u v, D u v → ∃ z x t m w,
+    cover.length ≤ 8 → ∀ u v, D u v → ∃ z x t m w,
       [z,u,v,x,t,m,w].Nodup ∧ (∀ y, y ∈ [z,u,v,x,t,m,w]) ∧
       D z u ∧ D v x ∧ D x t ∧ D t m ∧ D m w ∧ D w z ∧
       (∀ i j k, j ≠ k → D i j → D i k → ∀ y, D i y → y = j ∨ y = k) := by
@@ -4501,11 +4498,27 @@ theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U 
       (y : U) (iy : D i y) : y = j ∨ y = k := by
     apply Classical.byContradiction
     intro different
-    obtain ⟨p,q,jp,jq,pq⟩ := two j
-    have bound := nonBipartiteDegreeSum one sym loopless rev a f hom onto missing tri noFive
-      bad cover all i j ij [j,k,y] [p,q] (by simp; grind) (by simp [pq])
-      (by intro b hb; simp at hb; grind) (by intro b hb; simp at hb; grind)
-    simp at bound
+    have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+    obtain ⟨r,jr,kr⟩ := sep j k ne
+    obtain ⟨s,ks,ys⟩ := sep k y (fun e => different (.inr e.symm))
+    obtain ⟨t,yt,jt⟩ := sep y j (fun e => different (.inl e))
+    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
+    obtain ⟨pi,qi,jp,jq⟩ := far j ij
+    obtain ⟨_,_,kp,kq⟩ := far k ik
+    obtain ⟨_,_,yp,yq⟩ := far y iy
+    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
+    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
+    have ir := tri _ _ _ ij jr
+    have is' := tri _ _ _ ik ks
+    have it := tri _ _ _ iy yt
+    have ji := rev _ _ ij
+    have ki := rev _ _ ik
+    have yi := rev _ _ iy
+    have nine : [i,j,k,y,r,s,t,p,q].Nodup := by
+      simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
+      grind
+    have bound := nine.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+    change 9 ≤ cover.length at bound
     omega
   obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
     edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
@@ -4531,10 +4544,86 @@ theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U 
   have span (y : U) : y ∈ [z,u,v,x,t,m,w] := by
     apply Classical.byContradiction
     intro miss
-    have size := (List.nodup_cons.mpr ⟨miss,seven⟩).length_le_of_subset
-      (l₂ := cover) (fun {b} _ => all b)
-    change 8 ≤ cover.length at size
-    omega
+    have full (b : U) : b ∈ [y,z,u,v,x,t,m,w] := by
+      apply Classical.byContradiction
+      intro out
+      have nine := (List.nodup_cons.mpr ⟨out,List.nodup_cons.mpr ⟨miss,seven⟩⟩).length_le_of_subset
+        (l₂ := cover) (fun {_} _ => all _)
+      change 9 ≤ cover.length at nine
+      omega
+    simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil] at seven miss
+    have ou := exactTwo u z v (by grind) (rev _ _ zu) uv
+    have ov := exactTwo v u x (by grind) (rev _ _ uv) vx
+    have ox := exactTwo x v t (by grind) (rev _ _ vx) xt
+    have ot := exactTwo t x m (by grind) (rev _ _ xt) tm
+    have outsideEnds (b c : U) (bc : D b c) (h : b = w ∨ b = y) :
+        c = z ∨ c = m ∨ c = w ∨ c = y := by
+      have mem := full c
+      have cb := rev _ _ bc
+      simp only [List.mem_cons,List.not_mem_nil] at mem
+      have nu : c ≠ u := by intro e; subst c; have := ou b cb; grind (ematch := 0)
+      have nv : c ≠ v := by intro e; subst c; have := ov b cb; grind (ematch := 0)
+      have nx : c ≠ x := by intro e; subst c; have := ox b cb; grind (ematch := 0)
+      have nt : c ≠ t := by intro e; subst c; have := ot b cb; grind (ematch := 0)
+      grind (ematch := 0)
+    have both (b c : U) (h : (b = w ∧ c = y) ∨ (b = y ∧ c = w)) :
+        D b c ∧ (D b z ∨ D b m) := by
+      obtain ⟨p,q,bp,bq,pq⟩ := two b
+      have ep := outsideEnds b p bp (by grind)
+      have eq := outsideEnds b q bq (by grind)
+      have bb := loopless b
+      have bz : D b z ∨ D b m := by grind
+      by_cases e : D b c
+      · exact ⟨e,bz⟩
+      have bm : D b m := by grind
+      have zb := rev _ _ (show D b z by grind)
+      obtain ⟨r,s,cr,cs,rs⟩ := two c
+      have er := outsideEnds c r cr (by grind)
+      have es := outsideEnds c s cs (by grind)
+      have cc := loopless c
+      have cb : ¬ D c b := fun f => e (rev _ _ f)
+      have zc := rev _ _ (show D c z by grind)
+      have := exactTwo z u b (by grind) zu zb c zc
+      grind
+    obtain ⟨wy,hw⟩ := both w y (by simp)
+    obtain ⟨yw,hy⟩ := both y w (by simp)
+    have nz : D y z → ¬ D w z := fun h => tri _ _ _ wy h
+    have nm : D w m → ¬ D y m := fun h => tri _ _ _ yw h
+    have cols : (D w z ∧ D y m) ∨ (D y z ∧ D w m) := by grind
+    have cycle (b c : U) (h : (b = w ∧ c = y) ∨ (b = y ∧ c = w))
+        (bz : D b z) (cm : D c m) (bc : D b c) : False := by
+      have oz := exactTwo z u b (by grind) zu (rev _ _ bz)
+      have om := exactTwo m t c (by grind) (rev _ _ tm) (rev _ _ cm)
+      have ob := exactTwo b z c (by grind) bz bc
+      have oc := exactTwo c m b (by grind) cm (rev _ _ bc)
+      apply bad
+      refine ⟨fun i => decide (i = z ∨ i = v ∨ i = t ∨ i = c),?_⟩
+      intro i j ij eq
+      have same : (i = z ∨ i = v ∨ i = t ∨ i = c) ↔ (j = z ∨ j = v ∨ j = t ∨ j = c) := by
+        simpa only [decide_eq_true_eq] using (Bool.eq_iff_iff.mp eq)
+      have mem := full i
+      simp only [List.mem_cons,List.not_mem_nil] at mem
+      have casesI : i = z ∨ i = u ∨ i = v ∨ i = x ∨ i = t ∨ i = m ∨ i = b ∨ i = c := by grind (ematch := 0)
+      rcases casesI with e | e | e | e | e | e | e | e <;> subst i
+      · have := oz j ij
+        grind (ematch := 0)
+      · have := ou j ij
+        grind (ematch := 0)
+      · have := ov j ij
+        grind (ematch := 0)
+      · have := ox j ij
+        grind (ematch := 0)
+      · have := ot j ij
+        grind (ematch := 0)
+      · have := om j ij
+        grind (ematch := 0)
+      · have := ob j ij
+        grind (ematch := 0)
+      · have := oc j ij
+        grind (ematch := 0)
+    rcases cols with h | h
+    · exact cycle w y (by simp) h.1 h.2 wy
+    · exact cycle y w (by simp) h.1 h.2 yw
   have ends (y : U) (wy : D w y) : y = z ∨ y = m := by
     have mem := span y
     have yw := rev _ _ wy

@@ -4818,4 +4818,59 @@ theorem nonBipartiteSquareSize {T U : Type} {E : T → T → Prop} {D : U → U 
     grind
   exact False.elim (noFive x w t b r distinct xw wt tc br rx)
 
+theorem nonBipartiteAdjacentBranches {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ i j k y r z, [j,k,y].Nodup → [i,r,z].Nodup →
+      D i j → D i k → D i y → D j r → D j z → 10 ≤ cover.length := by
+    intro missing tri noFive bad cover all i j k y r z nd other ij ik iy jr jz
+    by_cases big : 10 ≤ cover.length
+    · exact big
+    have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+    have kj : k ≠ j := by simp at nd; grind
+    have yj : y ≠ j := by simp at nd; grind
+    obtain ⟨s,ks,js⟩ := sep k j kj
+    obtain ⟨t,yt,jt⟩ := sep y j yj
+    have ys : ¬ D y s := fun h =>
+      big (nonBipartiteSquareSize one sym loopless rev a f hom onto missing tri noFive bad
+        k y i s (by simp at nd; grind) (by intro e; subst s; exact js (rev _ _ ij))
+        (rev _ _ ik) ks (rev _ _ iy) h cover all)
+    have iz := tri _ _ _ ij jz
+    have adj : ∀ b ∈ [j,k,y], D i b := by simp; grind
+    simp only [List.nodup_cons,List.mem_cons] at other
+    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
+    obtain ⟨pi,qi,jp,jq⟩ := far j ij
+    obtain ⟨_,_,kp,kq⟩ := far k ik
+    obtain ⟨_,_,yp,yq⟩ := far y iy
+    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
+    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
+    have ir := tri _ _ _ ij jr
+    have is' := tri _ _ _ ik ks
+    have it := tri _ _ _ iy yt
+    have ji := rev _ _ ij
+    have ki := rev _ _ ik
+    have yi := rev _ _ iy
+    let ns := [j,k,y]
+    have absent (b : U) (h : ¬ D i b) : b ∉ ns := fun mem => h (adj b mem)
+    have ten : (i :: r :: z :: s :: t :: p :: q :: ns).Nodup := by
+      have ni := absent i (loopless i)
+      have nz := absent z iz
+      have nr := absent r ir
+      have ns' := absent s is'
+      have nt := absent t it
+      have np := absent p ip
+      have nq := absent q iq
+      have base : ns.Nodup := nd
+      simp only [List.nodup_cons,List.mem_cons]
+      grind
+    have bound := ten.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+    exact bound
+
 end Inward23

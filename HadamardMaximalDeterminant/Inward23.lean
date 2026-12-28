@@ -3938,4 +3938,26 @@ theorem edgeShortCycleOrInducedSix {T U : Type} {E : T → T → Prop} {D : U �
   · exact .inl ⟨chord,tri _ _ _ zu chord⟩
   · exact .inr (Or.imp (fun h => ⟨chord,h⟩) (fun h => ⟨chord,h⟩) (Classical.em (D z m)))
 
+-- Extend past an arbitrary prefix whose vertices miss the endpoint.
+theorem extendPathPastPrefix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ (pre : List U) i j k l, (pre ++ [i,j,k,l]).Nodup →
+      D i j → D j k → D k l → (∀ h ∈ pre, ¬ D h l) →
+      ∃ m, (pre ++ [i,j,k,l,m]).Nodup ∧ D l m ∧ ¬ D j m ∧ ¬ D k m := by
+  intro missing tri pre i j k l nd ij jk kl avoid
+  induction pre with
+  | nil =>
+    exact extendThreeEdgePath one sym loopless rev a f hom onto missing tri i j k l nd ij jk kl
+  | cons h pre ih =>
+    rw [List.cons_append, List.nodup_cons] at nd
+    obtain ⟨m,fresh,lm,jm,km⟩ := ih nd.2 (fun z hz => avoid z (List.mem_cons_of_mem _ hz))
+    have hm : h ≠ m := fun eq => avoid h (by simp) (eq.symm ▸ rev _ _ lm)
+    refine ⟨m,List.nodup_cons.mpr ⟨?_,fresh⟩,lm,jm,km⟩
+    simpa [hm] using nd.1
+
 end Inward23

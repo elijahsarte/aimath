@@ -4458,5 +4458,32 @@ theorem mixedBudget_partitionLoss (a b : List Nat) (scale : Nat) (caps : List (N
       · omega
   exact aux caps
 
+/-- Near equality limits the number of parts with a given loss,
+counting repeated caps separately. -/
+theorem mixedBudget_nearOptimal (a b : List Nat) (scale : Nat) (caps : List (Nat × Nat)) (threshold slack : Nat) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let p := (caps.map Prod.fst).sum
+    let m := (caps.map Prod.snd).sum
+    let r := bestMixedRate a b scale p m
+    let loss := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r - budget c
+    mixedBudget a b scale p m ≤ (caps.map budget).sum + slack →
+      (caps.filter (fun c => threshold ≤ loss c)).length * threshold ≤ slack := by
+  intro budget p m r loss near
+  have count (xs : List (Nat × Nat)) :
+      (xs.filter (fun c => threshold ≤ loss c)).length * threshold ≤ (xs.map loss).sum := by
+    induction xs with
+    | nil => simp
+    | cons c xs ih =>
+      simp only [List.filter_cons, List.map_cons, List.sum_cons]
+      split
+      · rename_i h
+        have large : threshold ≤ loss c := of_decide_eq_true h
+        rw [List.length_cons, Nat.succ_mul]
+        omega
+      · omega
+  have eq : (caps.map budget).sum + (caps.map loss).sum = mixedBudget a b scale p m :=
+    (mixedBudget_partitionLoss a b scale caps).1
+  exact Nat.le_trans (count caps) (by omega)
+
 end Branch
 end DepthTwo

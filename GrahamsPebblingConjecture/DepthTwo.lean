@@ -4097,13 +4097,25 @@ theorem mixedBudget_bound (a b : List Nat) (scale piles mass : Nat)
     | cons x ys ih =>
       by_cases pos : 0 < x
       · simpa [pos] using ih
-      · simp [pos,show x = 0 by omega,ih]
+      · simp [show x = 0 by omega,ih]
   have t := (mixedFee_le a b scale r f 0).mp (Nat.le_refl _) xs
   rw [drop,drop,Nat.mul_comm r,Nat.mul_comm f] at t
   have m := Nat.mul_le_mul_right r (show xs.sum ≤ mass from Nat.le_trans (small ds) cap)
   have p := Nat.mul_le_mul_right f (show xs.length ≤ piles from support)
   change _ ≤ _ + (mass*r + piles*f)
   omega
+
+/-- No globally valid affine comparison, even with fixed slack,
+    can lower the optimized budget at the prescribed caps. -/
+theorem mixedBudget_optimal (a b : List Nat) (scale piles mass rate fee slack : Nat)
+    (valid : ∀ ds : List Nat, scale * layerCharge ds 0 a ≤
+      scale * layerCharge ds 0 b + rate * ds.sum + fee * ds.length + slack) :
+    mixedBudget a b scale piles mass ≤ mass * rate + piles * fee + slack := by
+  have le := (mixedFee_le a b scale rate fee slack).mpr valid
+  have opt := bestMixedRate_optimal a b scale piles mass rate
+  apply Nat.le_trans opt
+  have t := Nat.mul_le_mul_left piles le
+  exact Nat.le_trans (Nat.add_le_add (Nat.le_refl (mass * rate)) t) (Nat.le_add_right _ _)
 
 end Branch
 end DepthTwo

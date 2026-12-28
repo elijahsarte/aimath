@@ -3960,4 +3960,31 @@ theorem extendPathPastPrefix {T U : Type} {E : T → T → Prop} {D : U → U �
     refine ⟨m,List.nodup_cons.mpr ⟨?_,fresh⟩,lm,jm,km⟩
     simpa [hm] using nd.1
 
+-- A maximal simple path must close a cycle of length at least five
+-- at its endpoint, even when the last four vertices have a chord.
+theorem maximalPathEndpointChord {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ (pre : List U) i j k l, (pre ++ [i,j,k,l]).Nodup →
+      D i j → D j k → D k l →
+      (∀ m, D l m → m ∈ pre ++ [i,j,k,l]) →
+      ∃ h ∈ pre, D l h ∧ ¬ D j h ∧ ¬ D k h := by
+  intro missing tri pre i j k l nd ij jk kl maximal
+  have tail : [i,j,k,l].Nodup := by
+    clear maximal
+    induction pre with
+    | nil => exact nd
+    | cons h pre ih => exact ih (List.nodup_cons.mp nd).2
+  obtain ⟨m,fresh,lm,jm,km⟩ := extendThreeEdgePath one sym loopless rev a f hom onto
+    missing tri i j k l tail ij jk kl
+  have out : m ∉ [i,j,k,l] := by
+    simp [List.nodup_cons] at fresh
+    simp [Ne.symm fresh.1.2.2.2, Ne.symm fresh.2.1.2.2,
+      Ne.symm fresh.2.2.1.2, Ne.symm fresh.2.2.2]
+  exact ⟨m,(List.mem_append.mp (maximal m lm)).resolve_right out,lm,jm,km⟩
+
 end Inward23

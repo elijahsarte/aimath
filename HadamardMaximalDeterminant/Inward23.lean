@@ -4229,4 +4229,33 @@ theorem imageDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Pr
   have bound := four.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
   simpa using bound
 
+theorem imageEdgeDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      left.length + right.length + 2 ≤ cover.length := by
+  intro missing tri noFive cover all u v uv left right hl hr dl dr
+  obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
+    edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
+  have openPath : ¬ D z t := fun e =>
+    noFive z u v x t nd zu uv vx xt (rev _ _ e)
+  obtain ⟨m,fresh,tm,_,vm,_⟩ := alt.resolve_left openPath
+  have um : ¬ D u m := fun e =>
+    noFive u v x t m fresh.tail uv vx xt tm (rev _ _ e)
+  have both : (left ++ right).Nodup := by
+    apply List.nodup_append.mpr
+    exact ⟨hl,hr,fun w l y r e => tri u v y uv (dr y r) (e ▸ dl w l)⟩
+  have extra : (t :: m :: (left ++ right)).Nodup := by
+    have ne : t ≠ m := fun e => loopless m (e ▸ tm)
+    simp only [List.nodup_cons,List.mem_cons,List.mem_append]
+    exact ⟨by grind, by grind, both⟩
+  simpa using extra.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
+
 end Inward23

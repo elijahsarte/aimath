@@ -691,13 +691,26 @@ def grid_witness(endpoint, unit):
                         upper -= 1
                 if upper-lower <= 1:
                     break
-                # Also bound -log(x) below by L = 2h(t+t^3/3+t^5/5+t^7/7)/degree,
-                # t=(precision-direct)/(precision+direct). Then
-                # Square the cubic lower Taylor bound for exp(L/2).
-                p, q = precision-direct, precision+direct
-                num = 2*h*p*(105*q**6+35*p**2*q**4+21*p**4*q**2+15*p**6)
-                den = 105*degree*q**7
-                den *= 2
+                # Bound -log(x) by evaluating the certified order-eight
+                # pair at the two outward-rounded radicals. Evaluate at
+                # 1-t² to keep every Horner coefficient nonnegative.
+                def log_ratio(root, numerator, denominator):
+                    delta = abs(precision-root)
+                    total = precision+root
+                    gap = 4*precision*root
+                    square = total**2
+
+                    def evaluate(poly):
+                        acc, scale = poly[-1], 1
+                        for coefficient in reversed(poly[:-1]):
+                            scale *= square
+                            acc = acc*gap + coefficient*scale
+                        return acc
+
+                    return h*delta*evaluate(numerator), degree*total*evaluate(denominator)
+
+                # num/den <= -log(x)/2 from the direct radical.
+                num, den = log_ratio(direct, _LOG_LOW_NUM, _LOG_LOW_DEN)
                 base = 6*den**3
                 cubic = base+num*(6*den**2+num*(3*den+num))
                 upper = min(upper, unit*base**2//cubic**2)
@@ -705,14 +718,11 @@ def grid_witness(endpoint, unit):
                 if upper-lower <= 1:
                     break
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
-                # Put y = ceil_root/precision >= x^(-degree/h).
-                # For t = (y-1)/(y+1), bound the atanh series by
-                # log(y) <= 2*(t + t^3/3 + t^5/5 + t^7/(7*(1-t^2))).
-                diff, total = ceil_root-precision, ceil_root+precision
-                gap_sq = 4*ceil_root*precision  # total^2 - diff^2
-                denom = 105*degree*total**5*gap_sq
-                prefix = 15*total**4 + 5*total**2*diff**2 + 3*diff**4
-                loss = 2*h*diff*(7*gap_sq*prefix + 15*diff**6)
+                # The inverse radical supplies the upper bound.
+                # The upper denominator includes an extra 1-t².
+                loss, denom = log_ratio(ceil_root, _LOG_NUM, _LOG_DEN)
+                loss *= 2*(ceil_root+precision)**2
+                denom *= 4*ceil_root*precision
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
                 if upper-lower <= 1:
                     break
@@ -738,7 +748,7 @@ def grid_witness(endpoint, unit):
                 # The even diagonal approximant bounds exp(-L)
                 # above: for P(t)=1680+840t+180t²+20t³+t⁴,
                 # (exp(t)*P(-t)/P(t))' = exp(t)*t^8/P(t)^2.
-                # den was doubled for the earlier half-step.
+                # num/den represents the half-step.
                 t = 2*num
                 even = 1680*den**4 + 180*den**2*t**2 + t**4
                 odd = 840*den**3*t + 20*den*t**3

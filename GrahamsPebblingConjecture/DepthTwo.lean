@@ -4485,5 +4485,52 @@ theorem mixedBudget_nearOptimal (a b : List Nat) (scale : Nat) (caps : List (Nat
     (mixedBudget_partitionLoss a b scale caps).1
   exact Nat.le_trans (count caps) (by omega)
 
+/-- Discard at most the gap in units. Every subfamily of the
+remaining caps then attains its own pooled budget exactly. -/
+theorem mixedBudget_exactCore (a b : List Nat) (scale : Nat) (caps : List (Nat × Nat)) (slack : Nat) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let p := (caps.map Prod.fst).sum
+    let m := (caps.map Prod.snd).sum
+    let r := bestMixedRate a b scale p m
+    mixedBudget a b scale p m ≤ (caps.map budget).sum + slack →
+      ∃ core : List (Nat × Nat), core.Sublist caps ∧ caps.length ≤ core.length + slack ∧
+        ∀ xs : List (Nat × Nat), xs ⊆ core →
+          (xs.map budget).sum = mixedBudget a b scale (xs.map Prod.fst).sum (xs.map Prod.snd).sum := by
+  intro budget p m r near
+  let cost := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r
+  let good := fun c => decide (budget c = cost c)
+  have bound := mixedBudget_nearOptimal a b scale caps 1 slack near
+  have size (xs : List (Nat × Nat)) : xs.length = (xs.filter good).length +
+      (xs.filter (fun c => 1 ≤ cost c - budget c)).length := by
+    induction xs with
+    | nil => simp
+    | cons c xs ih =>
+      have le : budget c ≤ cost c := bestMixedRate_optimal a b scale c.1 c.2 r
+      simp only [List.filter_cons, List.length_cons]
+      by_cases eq : budget c = cost c
+      · have g : good c = true := decide_eq_true eq
+        simp [g, eq] <;> omega
+      · have g : good c = false := decide_eq_false eq
+        have pos : 1 ≤ cost c - budget c := by omega
+        simp [g, pos] <;> omega
+  refine ⟨caps.filter good,List.filter_sublist,?_,?_⟩
+  · rw [size caps]
+    rw [Nat.mul_one] at bound
+    exact Nat.add_le_add_left bound _
+  intro xs sub
+  have sum (ys : List (Nat × Nat)) (h : ys ⊆ caps.filter good) :
+      (ys.map budget).sum = (ys.map Prod.snd).sum*r + (ys.map Prod.fst).sum*mixedFee a b scale r := by
+    induction ys with
+    | nil => simp
+    | cons c ys ih =>
+      have eq : budget c = cost c := of_decide_eq_true (List.mem_filter.mp (h List.mem_cons_self)).2
+      have tail := ih (fun {_} mem => h (List.mem_cons_of_mem _ mem))
+      unfold cost at eq
+      simp only [List.sum_cons,List.map_cons,Nat.add_mul]
+      omega
+  refine Nat.le_antisymm (mixedBudget_partition a b scale xs).1 ?_
+  rw [sum xs sub]
+  exact bestMixedRate_optimal a b scale _ _ r
+
 end Branch
 end DepthTwo

@@ -4974,4 +4974,64 @@ theorem mergeCompressPartition {X S : Type}
       obtain ⟨ys,hy,mem⟩ := List.mem_flatten.mp hp
       exact List.all_eq_true.mp (h (summarize ys) (List.mem_map_of_mem hy)) p mem
 
+-- Retain at most one witness for every coordinate where a test succeeds.
+private theorem selectWitnesses {X P : Type} (xs : List P) (test : X → P → Prop)
+    (coords : List X) : ∃ ys : List P, ys ⊆ xs ∧ ys.length ≤ coords.length ∧
+      ∀ x ∈ coords, (∃ p ∈ xs, test x p) → ∃ p ∈ ys, test x p := by
+  classical
+  induction coords with
+  | nil => exact ⟨[],by simp⟩
+  | cons x coords ih =>
+    obtain ⟨ys,sub,size,keep⟩ := ih
+    by_cases hit : ∃ p ∈ xs, test x p
+    · obtain ⟨p,hp,h⟩ := hit
+      refine ⟨p :: ys,?_,by simpa using size,?_⟩
+      · intro q hq
+        exact (List.mem_cons.mp hq).elim (fun e => e.symm ▸ hp) (fun m => sub m)
+      · intro z hz ok
+        rcases List.mem_cons.mp hz with rfl | tail
+        · exact ⟨p,by simp,h⟩
+        obtain ⟨q,m,v⟩ := keep z tail ok
+        exact ⟨q,List.mem_cons_of_mem _ m,v⟩
+    · refine ⟨ys,sub,Nat.le.step size,?_⟩
+      intro z hz ok
+      rcases List.mem_cons.mp hz with rfl | tail
+      · exact False.elim (hit ok)
+      exact keep z tail ok
+
+-- Use original choices, so every individual feasibility condition
+-- survives. Only the selections are guaranteed to agree.
+theorem mergeSmallFamily {X S : Type} (coords : List X) (cover : ∀ x, x ∈ coords)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys ⊆ xs ∧ ys.length ≤ 2*coords.length ∧
+    ∀ (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+      (b a : X → Bool) (start finish : S),
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    (xs.foldl step ((b,a),start)).1 = (ys.foldl step ((b,a),finish)).1 := by
+  obtain ⟨us,su,lu,hu⟩ := selectWitnesses xs (fun x p => p.1 x = true) coords
+  obtain ⟨vs,sv,lv,hv⟩ := selectWitnesses xs (fun x p => p.2 x ≠ true) coords
+  have sub : us ++ vs ⊆ xs := by
+    intro p hp
+    exact (List.mem_append.mp hp).elim (fun m => su m) (fun m => sv m)
+  refine ⟨us ++ vs,sub,by rw [List.length_append]; omega,?_⟩
+  intro update b a start finish step
+  apply mergePointwiseEq _ _ _ _ update b a start finish
+  · intro x
+    constructor
+    · intro h
+      obtain ⟨p,m,v⟩ := hu x (cover x) h
+      exact ⟨p,List.mem_append_left _ m,v⟩
+    · rintro ⟨p,m,v⟩
+      exact ⟨p,sub m,v⟩
+  · intro x
+    refine ⟨fun h p m => h p (sub m),?_⟩
+    intro h p m
+    apply Classical.byContradiction
+    intro bad
+    obtain ⟨q,mq,v⟩ := hv x (cover x) ⟨p,m,bad⟩
+    exact v (h q (List.mem_append_right _ mq))
+
 end ExteriorHall

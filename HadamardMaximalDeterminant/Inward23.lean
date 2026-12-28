@@ -4017,4 +4017,28 @@ theorem bipartiteMaximalPrefix {T U : Type} {E : T → T → Prop} {D : U → U 
       have jl := two _ _ _ (proper _ _ jk) (proper _ _ kl)
       exact False.elim (proper _ _ lh (hj.trans jl).symm)
 
+-- At the minimum length the endpoint chord closes the entire path.
+theorem bipartiteSixClosure {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ (color : U → Bool), (∀ x y, D x y → color x ≠ color y) →
+    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
+      D g h → D h i → D i j → D j k → D k l →
+      (∀ m, D l m → m ∈ [g,h,i,j,k,l]) → D l g ∧ ¬ D j g ∧ ¬ D k g := by
+  intro missing tri color proper g h i j k l nd _ hi ij jk kl maximal
+  obtain ⟨z,mem,lz,jz,kz⟩ := maximalPathEndpointChord one sym loopless rev a f hom onto
+    missing tri [g,h] i j k l nd ij jk kl maximal
+  simp at mem
+  rcases mem with rfl | rfl
+  · exact ⟨lz,jz,kz⟩
+  · have two (u v w : Bool) (uv : u ≠ v) (vw : v ≠ w) : u = w := by
+      cases u <;> cases v <;> cases w <;> first | rfl | exact False.elim (uv rfl) | exact False.elim (vw rfl)
+    have hj := two _ _ _ (proper _ _ hi) (proper _ _ ij)
+    have jl := two _ _ _ (proper _ _ jk) (proper _ _ kl)
+    exact False.elim (proper _ _ lz (hj.trans jl).symm)
+
 end Inward23

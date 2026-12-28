@@ -808,10 +808,17 @@ def grid_witness(endpoint, unit):
     # Evaluate the same lower tanh convergent at u/(2v).
     # Squaring the resulting upper bound on exp(-u/v) is valid
     # because the rational bound is positive. Keep both evaluations.
-    half_p4 = 2*u*v*(420*v2+10*u2)
-    half_q4 = 4*v2*(420*v2+45*u2)+u2*u2
-    assert half_q4 > half_p4
-    nxt = min(nxt, hi*(half_q4-half_p4)**2//(half_q4+half_p4)**2)
+    # A second halving gives a fourth-power certificate. Each
+    # denominator stays positive since the convergent is below tanh.
+    for parts in (2, 4):
+        w = parts*v
+        w2 = w*w
+        part_num = u*w*(105*w2+10*u2)
+        part_den = w2*(105*w2+45*u2)+u2*u2
+        assert part_den > part_num
+        nxt = min(nxt, hi*(part_den-part_num)**parts//(part_den+part_num)**parts)
+        if nxt == lo:
+            break
     assert lo <= nxt
     if nxt == lo:
         return bracket(lo)

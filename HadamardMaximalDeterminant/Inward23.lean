@@ -4138,4 +4138,36 @@ theorem pentagonFreeSixNeighbors {T U : Type} {E : T → T → Prop} {D : U → 
     · exact lg
     · exact rev _ _ kl
 
+-- A cover by at most six vertices forces an induced spanning
+-- six-cycle through each prescribed edge, without a path hypothesis.
+theorem smallImageSixCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, cover.length ≤ 6 → (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∃ z x t m, [z,u,v,x,t,m].Nodup ∧
+      (∀ y, y ∈ [z,u,v,x,t,m]) ∧ D z u ∧ D v x ∧ D x t ∧ D t m ∧ D m z ∧
+      ¬ D z v ∧ ¬ D z x ∧ ¬ D z t ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D u m ∧
+      ¬ D v t ∧ ¬ D v m ∧ ¬ D x m := by
+  intro missing tri noFive cover small all u v uv
+  obtain ⟨x,z,t,nd,zu,vx,xt,zv,zx,ux,ut,vt,alt⟩ :=
+    edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
+  have openPath : ¬ D z t := fun e =>
+    noFive z u v x t nd zu uv vx xt (rev _ _ e)
+  obtain ⟨m,fresh,tm,zt,vm,xm,_⟩ := alt.resolve_left openPath
+  have span (y : U) : y ∈ [z,u,v,x,t,m] := by
+    apply Classical.byContradiction
+    intro miss
+    have seven := List.nodup_cons.mpr ⟨miss,fresh⟩
+    have size := seven.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
+    change 7 ≤ cover.length at size
+    omega
+  obtain ⟨mz,_,_,_⟩ := pentagonFreeSpanningSix one sym loopless rev a f hom onto
+    missing tri noFive z u v x t m fresh zu uv vx xt tm span
+  exact ⟨z,x,t,m,fresh,span,zu,vx,xt,tm,mz,zv,zx,zt,ux,ut,fun e => tri _ _ _ mz zu (rev _ _ e),vt,vm,xm⟩
+
 end Inward23

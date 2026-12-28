@@ -4401,5 +4401,31 @@ theorem mixedBudget_pool_iff (a b : List Nat) (scale p q total : Nat)
     exact Nat.le_antisymm hs.1 (Nat.le_trans (Nat.le_of_eq eq.symm) (h.2 i hi))
   · exact fun eq => ⟨best,hb,eq⟩
 
+/-- For any finite partition, the pooled optimizer alone detects equality. -/
+theorem mixedBudget_partition (a b : List Nat) (scale : Nat) (caps : List (Nat × Nat)) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let p := (caps.map Prod.fst).sum
+    let m := (caps.map Prod.snd).sum
+    let r := bestMixedRate a b scale p m
+    (caps.map budget).sum ≤ mixedBudget a b scale p m ∧
+      ((caps.map budget).sum = mixedBudget a b scale p m ↔
+        ∀ c ∈ caps, budget c = c.2*r + c.1*mixedFee a b scale r) := by
+  intro budget p m r
+  let cost := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r
+  have aux (xs : List (Nat × Nat)) :
+      (xs.map budget).sum ≤ (xs.map Prod.snd).sum*r + (xs.map Prod.fst).sum*mixedFee a b scale r ∧
+      ((xs.map budget).sum = (xs.map Prod.snd).sum*r + (xs.map Prod.fst).sum*mixedFee a b scale r ↔
+        ∀ c ∈ xs, budget c = cost c) := by
+    induction xs with
+    | nil => simp
+    | cons c xs ih =>
+      have le : budget c ≤ cost c := bestMixedRate_optimal a b scale c.1 c.2 r
+      simp only [List.map_cons, List.sum_cons, Nat.add_mul, List.forall_mem_cons]
+      unfold cost at *
+      obtain ⟨bound,eq⟩ := ih
+      rw [← eq]
+      omega
+  exact aux caps
+
 end Branch
 end DepthTwo

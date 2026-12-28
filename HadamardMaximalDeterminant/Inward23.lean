@@ -4414,4 +4414,23 @@ theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U 
   exact edgeComplementBipartite one sym loopless rev a f hom onto missing tri noFive u v uv c d
     (fun w => (comp w).mp)
 
+theorem nonBipartiteDegreeSum {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      left.length + right.length + 3 ≤ cover.length := by
+  intro missing tri noFive bad cover all u v uv left right hl hr dl dr
+  by_cases small : cover.length ≤ left.length + right.length + 2
+  · exact False.elim (bad (saturatedEdgeBipartite one sym loopless rev a f hom onto
+      missing tri noFive cover all u v uv left right hl hr dl dr small))
+  · omega
+
 end Inward23

@@ -4342,5 +4342,44 @@ theorem mixedBudget_two_splits (a b : List Nat) (scale p q total k : Nat)
     unfold value
     omega
 
+/-- Compute a maximizing split with one division and one comparison.
+    Truncating the second candidate handles zero total mass. -/
+theorem mixedBudget_argmax (a b : List Nat) (scale p q total : Nat)
+    (hp : 0 < p) (hq : 0 < q) :
+    let value := fun i => mixedBudget a b scale p i + mixedBudget a b scale q (total-i)
+    let k := p*total / (p+q)
+    let j := min (k+1) total
+    let best := if value k < value j then j else k
+    best ≤ total ∧ ∀ i ≤ total, value i ≤ value best := by
+  intro value k j best
+  by_cases zero : total = 0
+  · subst total
+    simp [best,j,k]
+  have pos : 0 < p+q := by omega
+  have room : k < total := by
+    apply (Nat.div_lt_iff_lt_mul pos).mpr
+    rw [Nat.mul_comm total, Nat.add_mul]
+    exact Nat.lt_add_of_pos_right (Nat.mul_pos hq (by omega))
+  have lo : (p+q)*k ≤ p*total := by
+    rw [Nat.mul_comm]
+    exact Nat.div_mul_le_self _ _
+  have hi : p*total < (p+q)*(k+1) := Nat.lt_mul_div_succ _ pos
+  rw [Nat.add_mul] at lo hi
+  have bound := mixedBudget_two_splits a b scale p q total k hp hq room
+    (by rw [Nat.mul_sub_left_distrib]; omega)
+    (by rw [Nat.mul_sub_left_distrib]; omega)
+  have next : j = k+1 := Nat.min_eq_left room
+  unfold best
+  rw [next]
+  split <;> constructor
+  · omega
+  · intro i h
+    have le : value i ≤ max (value k) (value (k+1)) := bound i h
+    omega
+  · omega
+  · intro i h
+    have le : value i ≤ max (value k) (value (k+1)) := bound i h
+    omega
+
 end Branch
 end DepthTwo

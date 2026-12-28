@@ -4108,4 +4108,34 @@ theorem bipartiteSpanningSix {T U : Type} {E : T → T → Prop} {D : U → U �
   have wy := two _ _ _ (proper _ _ wx) (proper _ _ xy)
   exact proper _ _ yu (uw.trans wy).symm
 
+-- The spanning path determines the endpoint neighborhood exactly.
+theorem pentagonFreeSixNeighbors {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
+      D g h → D h i → D i j → D j k → D k l →
+      (∀ m, m ∈ [g,h,i,j,k,l]) → ∀ m, D l m ↔ m = g ∨ m = k := by
+  intro missing tri noFive g h i j k l nd gh hi ij jk kl span m
+  obtain ⟨lg,_,_,li⟩ := pentagonFreeSpanningSix one sym loopless rev a f hom onto
+    missing tri noFive g h i j k l nd gh hi ij jk kl span
+  constructor
+  · intro lm
+    have mem := span m
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact .inl rfl
+    · exact False.elim (tri _ _ _ lg gh lm)
+    · exact False.elim (li lm)
+    · exact False.elim (tri _ _ _ jk kl (rev _ _ lm))
+    · exact .inr rfl
+    · exact False.elim (loopless _ lm)
+  · rintro (rfl | rfl)
+    · exact lg
+    · exact rev _ _ kl
+
 end Inward23

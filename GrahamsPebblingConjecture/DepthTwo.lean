@@ -4117,5 +4117,34 @@ theorem mixedBudget_optimal (a b : List Nat) (scale piles mass rate fee slack : 
   have t := Nat.mul_le_mul_left piles le
   exact Nat.le_trans (Nat.add_le_add (Nat.le_refl (mass * rate)) t) (Nat.le_add_right _ _)
 
+/-- A distribution of identical piles saturating the rate and fee
+    certificate proves sharpness even against non-affine bounds. -/
+theorem mixedBudget_sharp (a b : List Nat) (scale piles x rate fee : Nat)
+    (valid : mixedFee a b scale rate ≤ fee)
+    (tight : scale * layerFloor x 0 a =
+      scale * layerFloor x 0 b + rate*x + fee) :
+    mixedBudget a b scale piles (piles*x) = piles*x*rate + piles*fee := by
+  have ub := mixedBudget_optimal a b scale piles (piles*x) rate fee 0
+    ((mixedFee_le a b scale rate fee 0).mp valid)
+  have copies (n : Nat) (l : List Nat) :
+      layerCharge (List.replicate n x) 0 l = n * layerFloor x 0 l := by
+    induction n with
+    | zero =>
+      have h := layerCharge_bound [] 0 l
+      simp at h
+      simp [h]
+    | succ n ih =>
+      rw [List.replicate_succ,layerCharge_cons,ih,Nat.succ_mul,Nat.add_comm]
+  have mass (n : Nat) : (List.replicate n x).sum = n*x := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [List.replicate_succ,List.sum_cons,ih,Nat.succ_mul,Nat.add_comm]
+  have lb := mixedBudget_bound a b scale piles (piles*x) (List.replicate piles x)
+    (Nat.le_of_eq (mass piles)) (Nat.le_trans (List.length_filter_le _ _)
+      (Nat.le_of_eq (List.length_replicate ..)))
+  rw [copies,copies,Nat.mul_left_comm scale piles,Nat.mul_left_comm scale piles,
+    tight,Nat.mul_add,Nat.mul_add,Nat.mul_comm rate x,← Nat.mul_assoc piles x rate] at lb
+  omega
+
 end Branch
 end DepthTwo

@@ -801,24 +801,17 @@ def grid_witness(endpoint, unit):
     u = gap*homogeneous(_LOG_LOW_NUM)
     v = root_degree*total*homogeneous(_LOG_LOW_DEN)
     assert v > 0
-    u2, v2 = u*u, v*v
-    p4 = u*v*(105*v2+10*u2)
-    q4 = v2*(105*v2+45*u2)+u2*u2
-    nxt = min(nxt, hi*(q4-p4)//(q4+p4))
-    # Evaluate the same lower tanh convergent at u/(2v).
-    # Squaring the resulting upper bound on exp(-u/v) is valid
-    # because the rational bound is positive. Keep both evaluations.
-    # A second halving gives a fourth-power certificate. Each
-    # denominator stays positive since the convergent is below tanh.
-    for parts in (2, 4):
-        w = parts*v
-        w2 = w*w
-        part_num = u*w*(105*w2+10*u2)
-        part_den = w2*(105*w2+45*u2)+u2*u2
-        assert part_den > part_num
-        nxt = min(nxt, hi*(part_den-part_num)**parts//(part_den+part_num)**parts)
-        if nxt == lo:
-            break
+    # For P(t)=105t+10t³ and Q(t)=105+45t²+t⁴, expansion gives
+    # 2PQ Q(2t) - (Q²+P²)P(2t) = t⁹(5950+240t²).
+    # Thus 2(P/Q)/(1+(P/Q)²) >= P(2t)/Q(2t). Applying the
+    # decreasing Cayley transform shows each halving followed by
+    # squaring improves the upper bound. Only evaluate the finest.
+    w = 4*v
+    u2, w2 = u*u, w*w
+    p4 = u*w*(105*w2+10*u2)
+    q4 = w2*(105*w2+45*u2)+u2*u2
+    assert q4 > p4
+    nxt = min(nxt, hi*(q4-p4)**4//(q4+p4)**4)
     assert lo <= nxt
     if nxt == lo:
         return bracket(lo)

@@ -4117,6 +4117,27 @@ theorem mixedBudget_optimal (a b : List Nat) (scale piles mass rate fee slack : 
   have t := Nat.mul_le_mul_left piles le
   exact Nat.le_trans (Nat.add_le_add (Nat.le_refl (mass * rate)) t) (Nat.le_add_right _ _)
 
+/-- Equality in a valid affine charge bound holds exactly on contact piles. -/
+theorem mixedCharge_eq_iff (a b ds : List Nat) (scale rate fee : Nat)
+    (valid : mixedFee a b scale rate ≤ fee) :
+    scale * layerCharge ds 0 a = scale * layerCharge ds 0 b + ds.sum*rate + ds.length*fee ↔
+      ∀ x ∈ ds, scale * layerFloor x 0 a = scale * layerFloor x 0 b + rate*x + fee := by
+  have bound := (mixedFee_le a b scale rate fee 0).mp valid
+  have empty (l : List Nat) : layerCharge [] 0 l = 0 := by
+    have h := layerCharge_bound [] 0 l
+    simpa using h
+  induction ds with
+  | nil => simp [empty]
+  | cons x xs ih =>
+    have hx := bound [x]
+    simp [layerCharge_cons, empty, Nat.mul_comm rate x] at hx
+    have ht := bound xs
+    rw [Nat.mul_comm rate xs.sum, Nat.mul_comm fee xs.length] at ht
+    rw [List.forall_mem_cons, ih.symm, layerCharge_cons, layerCharge_cons,
+      Nat.mul_add, Nat.mul_add, List.sum_cons, List.length_cons, Nat.add_mul,
+      Nat.succ_mul, Nat.mul_comm rate x]
+    omega
+
 /-- Any mixture of tight pile sizes certifies the optimized budget. -/
 theorem mixedBudget_contacts (a b ds : List Nat) (scale rate fee : Nat)
     (valid : mixedFee a b scale rate ≤ fee)
@@ -4127,20 +4148,8 @@ theorem mixedBudget_contacts (a b ds : List Nat) (scale rate fee : Nat)
     ((mixedFee_le a b scale rate fee 0).mp valid)
   have lb := mixedBudget_bound a b scale ds.length ds.sum ds
     (Nat.le_refl _) (List.length_filter_le _ _)
-  suffices eq : scale * layerCharge ds 0 a =
-      scale * layerCharge ds 0 b + ds.sum*rate + ds.length*fee by omega
-  clear lb ub
-  induction ds with
-  | nil =>
-    have ha := layerCharge_bound [] 0 a
-    have hb := layerCharge_bound [] 0 b
-    simp at ha hb
-    simp [ha,hb]
-  | cons x xs ih =>
-    rw [layerCharge_cons, layerCharge_cons, Nat.mul_add, Nat.mul_add,
-      tight x (by simp), ih (fun y h => tight y (List.mem_cons_of_mem _ h)),
-      List.sum_cons, List.length_cons, Nat.add_mul, Nat.succ_mul, Nat.mul_comm rate x]
-    omega
+  have eq := (mixedCharge_eq_iff a b ds scale rate fee valid).mpr tight
+  omega
 
 /-- A distribution of identical piles saturating the rate and fee
     certificate proves sharpness even against non-affine bounds. -/

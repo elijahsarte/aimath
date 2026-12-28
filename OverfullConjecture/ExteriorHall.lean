@@ -4725,4 +4725,35 @@ theorem mergeDiscardedSubset (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Na
     upper optimal (xs ++ ys) ok b a first start ys xs List.perm_append_comm
   exact Nat.le_trans sub (Nat.le_of_eq block)
 
+-- Auxiliary state may record arbitrary order-dependent costs.
+theorem mergeSupportEq {X S : Type}
+    (xs ys : List ((X → Bool) × (X → Bool)))
+    (same : ∀ p, p ∈ xs ↔ p ∈ ys)
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (b a : X → Bool) (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    (xs.foldl step ((b,a),start)).1 = (ys.foldl step ((b,a),finish)).1 := by
+  intro step
+  have spec (zs : List ((X → Bool) × (X → Bool)))
+      (r : ((X → Bool) × (X → Bool)) × S) (x : X) :
+      ((zs.foldl step r).1.1 x = true ↔ r.1.1 x = true ∨ ∃ p ∈ zs, p.1 x = true) ∧
+      ((zs.foldl step r).1.2 x = true ↔ r.1.2 x = true ∧ ∀ p ∈ zs, p.2 x = true) := by
+    induction zs generalizing r with
+    | nil => simp
+    | cons q zs ih =>
+      rw [List.foldl_cons, (ih (step r q)).1, (ih (step r q)).2]
+      simp [step, or_assoc, and_assoc]
+  apply Prod.ext
+  · funext x
+    apply Bool.eq_iff_iff.mpr
+    rw [(spec xs _ x).1, (spec ys _ x).1]
+    simp only [same]
+  · funext x
+    apply Bool.eq_iff_iff.mpr
+    rw [(spec xs _ x).2, (spec ys _ x).2]
+    simp only [same]
+
 end ExteriorHall

@@ -453,7 +453,7 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # Differentiate in d to obtain the log-weighted moments
         # without forming alternating binomial sums.
         size = 6
-        moments = list(residue_moments(d, size+1))
+        moments = list(residue_moments(d, size+2))
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
         # Use the basis 1,u,u²,u³,u⁴,u⁵ with u=1-x³ to keep the moments
@@ -485,13 +485,19 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         residual = [1-coeff[0]]
         residual.extend(-coeff[i]-odds*coeff[i-1] for i in range(1, size))
         residual.append(-odds*coeff[-1])
-        square = sum(a*b*moments[i+k+1] for i, a in enumerate(residual)
-                     for k, b in enumerate(residual))
-        shifted = sum(a*b*moments[i+k+2] for i, a in enumerate(residual)
-                      for k, b in enumerate(residual))
-        assert 0 <= shifted <= square
-        if square:
-            best -= odds*square**2/(square+odds*shifted)
+        # Under weight u*e², optimize 2h-(1+odds*u)h² over affine h.
+        # Constants recover the weighted Jensen correction.
+        def residual_moment(power):
+            return sum(a*b*moments[i+k+power] for i, a in enumerate(residual)
+                       for k, b in enumerate(residual))
+
+        m0, m1, m2, m3 = (residual_moment(k) for k in range(1, 5))
+        assert 0 <= m3 <= m2 <= m1 <= m0
+        if m0:
+            aa, ab, bb = m0+odds*m1, m1+odds*m2, m2+odds*m3
+            det = aa*bb-ab**2
+            assert det > 0
+            best -= odds*(bb*m0**2-2*ab*m0*m1+aa*m1**2)/det
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

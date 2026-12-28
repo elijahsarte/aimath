@@ -4446,4 +4446,49 @@ theorem mergeDiscardedSubfamily (u v : Nat → Nat) (m : Nat) (qs : List (Nat ×
   rw [List.foldl_append]
   exact grows zs _
 
+theorem mergeDiscardedMarginal (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      ∀ ys p zs, xs.Perm (ys ++ p :: zs) →
+      let before := ys.foldl (fun (r : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) q =>
+        ((fun x => r.1 x || q.1 x), (fun x => r.2 x && q.2 x))) (b,a)
+      discarded ys + (upper - score (fun x => before.1 x && p.1 x)
+        (fun x => before.2 x || p.2 x)) ≤ discarded xs := by
+  intro feasible w wt score upper optimal xs all b a first start discarded ys p zs perm before
+  have h := mergeDiscardedSubfamily u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs all b a first start (ys ++ [p]) zs (by simpa using perm)
+  change discarded (ys ++ [p]) ≤ discarded xs at h
+  let P := (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)
+  let step := fun (state : P × Nat) (q : P) =>
+    (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+     state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+       (fun x => state.1.2 x || q.2 x)))
+  let join := fun (r q : P) =>
+    ((fun x => r.1 x || q.1 x), (fun x => r.2 x && q.2 x))
+  have proj (l : List P) (state : P × Nat) :
+      (l.foldl step state).1 = l.foldl join state.1 := by
+    induction l generalizing state with
+    | nil => rfl
+    | cons q qs ih => exact ih (step state q)
+  change ((ys ++ [p]).foldl step ((b,a),start)).2 ≤ discarded xs at h
+  rw [List.foldl_append] at h
+  let acc := ys.foldl step ((b,a),start)
+  have eq : acc.1 = before := proj ys ((b,a),start)
+  rw [← eq]
+  exact h
+
 end ExteriorHall

@@ -4491,12 +4491,12 @@ theorem mixedBudget_exactCore (a b : List Nat) (scale : Nat) (caps : List (Nat �
     let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
     let p := (caps.map Prod.fst).sum
     let m := (caps.map Prod.snd).sum
-    let r := bestMixedRate a b scale p m
     mixedBudget a b scale p m ≤ (caps.map budget).sum + slack →
       ∃ core : List (Nat × Nat), core.Sublist caps ∧ caps.length ≤ core.length + slack ∧
         ∀ xs : List (Nat × Nat), xs ⊆ core →
           (xs.map budget).sum = mixedBudget a b scale (xs.map Prod.fst).sum (xs.map Prod.snd).sum := by
-  intro budget p m r near
+  intro budget p m near
+  let r := bestMixedRate a b scale p m
   let cost := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r
   let good := fun c => decide (budget c = cost c)
   have bound := mixedBudget_nearOptimal a b scale caps 1 slack near

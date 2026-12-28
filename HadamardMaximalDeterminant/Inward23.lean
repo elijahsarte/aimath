@@ -3779,6 +3779,37 @@ theorem triangleFreeSquarePrivateNeighbors {T U : Type} {E : T → T → Prop} {
     · exact .inr (.inr (.inr ⟨rfl,rfl⟩))
   · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;> assumption
 
+theorem extendTwoEdgePath {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u x v, u ≠ x → D u v → D x v →
+      ∃ z t, [z,u,v,x,t].Nodup ∧ D z u ∧ D u v ∧ D v x ∧ D x t ∧
+        ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t := by
+  intro missing tri u x v ux uv xv
+  have gap := tri _ _ _ uv (rev _ _ xv)
+  have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+  obtain ⟨z,uz,xz⟩ := sep u x ux
+  obtain ⟨t,xt,ut⟩ := sep x u (Ne.symm ux)
+  have zt : z ≠ t := fun e => xz (e.symm ▸ xt)
+  have zu : z ≠ u := fun e => loopless u (e ▸ uz)
+  have zx : z ≠ x := fun e => gap (e ▸ uz)
+  have zv : z ≠ v := fun e => xz (e.symm ▸ xv)
+  have tu : t ≠ u := fun e => gap (rev _ _ (e ▸ xt))
+  have tx : t ≠ x := fun e => loopless x (e ▸ xt)
+  have tv : t ≠ v := fun e => ut (e.symm ▸ uv)
+  have diff (i j) (e : D i j) : i ≠ j := by
+    intro eq
+    subst j
+    exact loopless i e
+  refine ⟨z,t,?_,rev _ _ uz,uv,rev _ _ xv,xt,tri _ _ _ (rev _ _ uz) uv,
+    fun e => xz (rev _ _ e),gap,ut,tri _ _ _ (rev _ _ xv) xt⟩
+  simp [List.nodup_cons,zt,zu,zx,zv,ux,diff _ _ uv,diff _ _ (rev _ _ xv),
+    Ne.symm tu,Ne.symm tx,Ne.symm tv]
+
 theorem squarePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
@@ -3789,20 +3820,7 @@ theorem squarePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U �
     ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
       ∃ z t, [z,u,v,x,t].Nodup ∧ D z u ∧ D u v ∧ D v x ∧ D x t ∧
         ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t := by
-  intro missing tri u x v w ux _ uv uw xv xw
-  have gap := tri _ _ _ uv (rev _ _ xv)
-  obtain ⟨z,t,zt,uz,xt,xz,ut,out⟩ :=
-    squareForcesExternalPair one sym loopless rev a f hom onto missing
-      u x v w ux gap uv uw xv xw
-  obtain ⟨zu,zx,zv,_⟩ := out z (.inl rfl)
-  obtain ⟨tu,tx,tv,_⟩ := out t (.inr rfl)
-  have diff (i j) (e : D i j) : i ≠ j := by
-    intro eq
-    subst j
-    exact loopless i e
-  refine ⟨z,t,?_,rev _ _ uz,uv,rev _ _ xv,xt,tri _ _ _ (rev _ _ uz) uv,
-    fun e => xz (rev _ _ e),gap,ut,tri _ _ _ (rev _ _ xv) xt⟩
-  simp [List.nodup_cons,zt,zu,zx,zv,ux,diff _ _ uv,diff _ _ (rev _ _ xv),
-    Ne.symm tu,Ne.symm tx,Ne.symm tv]
+  intro missing tri u x v _ ux _ uv _ xv _
+  exact extendTwoEdgePath one sym loopless rev a f hom onto missing tri u x v ux uv xv
 
 end Inward23

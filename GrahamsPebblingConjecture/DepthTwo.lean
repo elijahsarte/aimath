@@ -4565,5 +4565,42 @@ theorem mixedBudget_sublistGap (a b : List Nat) (scale : Nat)
     exact bestMixedRate_optimal a b scale _ _ r
   omega
 
+/-- Pooling in stages separates the losses within blocks from the
+additional loss between blocks, including empty blocks. -/
+theorem mixedBudget_blockGap (a b : List Nat) (scale : Nat)
+    (blocks : List (List (Nat × Nat))) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let combine := fun xs : List (Nat × Nat) =>
+      ((xs.map Prod.fst).sum, (xs.map Prod.snd).sum)
+    let gap := fun xs => budget (combine xs) - (xs.map budget).sum
+    gap blocks.flatten = (blocks.map gap).sum + gap (blocks.map combine) := by
+  intro budget combine gap
+  have totals (bs : List (List (Nat × Nat))) :
+      combine bs.flatten = combine (bs.map combine) := by
+    induction bs with
+    | nil => rfl
+    | cons xs bs ih =>
+      unfold combine at *
+      simp only [List.flatten_cons,List.map_append,List.sum_append,List.map_cons,List.sum_cons]
+      simp only [Prod.mk.injEq] at ih
+      rw [ih.1,ih.2]
+  have within (bs : List (List (Nat × Nat))) :
+      (bs.flatten.map budget).sum + (bs.map gap).sum = ((bs.map combine).map budget).sum := by
+    induction bs with
+    | nil => rfl
+    | cons xs bs ih =>
+      have le : (xs.map budget).sum ≤ budget (combine xs) :=
+        (mixedBudget_partition a b scale xs).1
+      have eq : (xs.map budget).sum + gap xs = budget (combine xs) := Nat.add_sub_of_le le
+      simp only [List.flatten_cons,List.map_append,List.sum_append,List.map_cons,List.sum_cons]
+      omega
+  have le : ((blocks.map combine).map budget).sum ≤ budget (combine (blocks.map combine)) :=
+    (mixedBudget_partition a b scale (blocks.map combine)).1
+  have eq := within blocks
+  change budget (combine blocks.flatten) - (blocks.flatten.map budget).sum =
+    (blocks.map gap).sum + (budget (combine (blocks.map combine)) - ((blocks.map combine).map budget).sum)
+  rw [totals]
+  omega
+
 end Branch
 end DepthTwo

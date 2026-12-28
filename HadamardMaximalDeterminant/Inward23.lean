@@ -3855,4 +3855,25 @@ theorem edgePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U → 
     exact ⟨y,extend u y v ne uv (rev _ _ vy)⟩
   · exact ⟨x,extend u x v h uv (rev _ _ vx)⟩
 
+theorem extendThreeEdgePath {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ i j k l, [i,j,k,l].Nodup → D i j → D j k → D k l →
+      ∃ m, [i,j,k,l,m].Nodup ∧ D l m ∧ ¬ D j m ∧ ¬ D k m := by
+  intro missing tri i j k l distinct ij jk kl
+  simp [List.nodup_cons] at distinct
+  obtain ⟨⟨ij',ik',il'⟩,⟨jk',jl'⟩,kl'⟩ := distinct
+  obtain ⟨m,lm,jm⟩ := imageNeighborhoodAntichain one sym loopless rev a f hom onto
+    missing l j (Ne.symm jl')
+  have im : i ≠ m := fun e => jm (e ▸ rev _ _ ij)
+  have jm' : j ≠ m := fun e => tri _ _ _ jk kl (rev _ _ (e.symm ▸ lm))
+  have km : k ≠ m := fun e => jm (e ▸ jk)
+  have lm' : l ≠ m := fun e => loopless l (e.symm ▸ lm)
+  refine ⟨m,?_,lm,jm,tri _ _ _ kl lm⟩
+  simp [List.nodup_cons,ij',ik',il',jk',jl',kl',im,jm',km,lm']
+
 end Inward23

@@ -4907,4 +4907,38 @@ theorem mergeAbsorbsBlock_iff {X S : Type}
         · exact ((single p).mp (each p hy)).2 x ha hs
         · exact hs p hx
 
+-- Compress an entire block into one pair of predicates. Auxiliary
+-- costs may change, but the two resulting selections are identical.
+theorem mergeCompressBlock {X S : Type}
+    (xs ys : List ((X → Bool) × (X → Bool)))
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (b a : X → Bool) (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    let summary := ((fun x => ys.any (fun p => p.1 x)),
+                    (fun x => ys.all (fun p => p.2 x)))
+    ((ys ++ xs).foldl step ((b,a),start)).1 =
+      ((summary :: xs).foldl step ((b,a),finish)).1 := by
+  intro step summary
+  apply mergePointwiseEq (ys ++ xs) (summary :: xs) _ _ update b a start finish
+  · intro x
+    constructor
+    · rintro ⟨p,hp,h⟩
+      rcases List.mem_append.mp hp with hy | hx
+      · exact ⟨summary,by simp,List.any_eq_true.mpr ⟨p,hy,h⟩⟩
+      · exact ⟨p,List.mem_cons_of_mem _ hx,h⟩
+    · rintro ⟨p,hp,h⟩
+      rcases List.mem_cons.mp hp with rfl | hx
+      · obtain ⟨q,hq,v⟩ := List.any_eq_true.mp h
+        exact ⟨q,List.mem_append_left _ hq,v⟩
+      · exact ⟨p,List.mem_append_right _ hx,h⟩
+  · intro x
+    simp only [List.forall_mem_cons,summary,List.all_eq_true]
+    constructor
+    · exact fun h => ⟨fun p hp => h p (List.mem_append_left _ hp),
+        fun p hp => h p (List.mem_append_right _ hp)⟩
+    · exact fun h p hp => (List.mem_append.mp hp).elim (h.1 p) (h.2 p)
+
 end ExteriorHall

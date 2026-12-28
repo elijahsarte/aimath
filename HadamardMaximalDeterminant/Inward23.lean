@@ -3837,4 +3837,22 @@ theorem centeredPathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U 
   exact ⟨u,x,extendTwoEdgePath one sym loopless rev a f hom onto missing tri
     u x v ne (rev _ _ vu) (rev _ _ vx)⟩
 
+theorem edgePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u v, D u v → ∃ x z t, [z,u,v,x,t].Nodup ∧
+      D z u ∧ D u v ∧ D v x ∧ D x t ∧
+      ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t := by
+  intro missing tri u v uv
+  obtain ⟨x,y,vx,vy,ne⟩ := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing v
+  have extend := extendTwoEdgePath one sym loopless rev a f hom onto missing tri
+  by_cases h : u = x
+  · subst x
+    exact ⟨y,extend u y v ne uv (rev _ _ vy)⟩
+  · exact ⟨x,extend u x v h uv (rev _ _ vx)⟩
+
 end Inward23

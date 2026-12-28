@@ -5277,4 +5277,44 @@ theorem fixedFilterWitnesses {X : Type} (bs arrivals : List X) (b a : X → Bool
       · rw [hr x (List.mem_filter.mpr ⟨hx,h⟩)]
         exact fun hit => List.all_eq_true.mpr fun p m => List.all_eq_true.mp hit p (yz m)
 
+theorem filterWitnessesByChange {X : Type} (bs arrivals : List X) (b a : X → Bool)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    let added := (bs.filter (fun x => b x || xs.any (fun p => p.1 x))).length -
+      (bs.filter b).length
+    let removed := (arrivals.filter a).length -
+      (arrivals.filter (fun x => a x && xs.all (fun p => p.2 x))).length
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      ys.length ≤ added + removed ∧
+      ∀ zs : List ((X → Bool) × (X → Bool)), ys ⊆ zs → zs ⊆ xs →
+        bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
+          bs.filter (fun x => b x || zs.any (fun p => p.1 x)) ∧
+        arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
+          arrivals.filter (fun x => a x && zs.all (fun p => p.2 x)) := by
+  intro added removed
+  obtain ⟨ys,sub,nd,size,stable⟩ := fixedFilterWitnesses bs arrivals b a xs
+  refine ⟨ys,sub,nd,?_,stable⟩
+  let hit := fun x => xs.any (fun p => p.1 x)
+  let keep := fun x => xs.all (fun p => p.2 x)
+  have plus (l : List X) :
+      (l.filter (fun x => b x || hit x)).length = (l.filter b).length +
+        ((l.filter (fun x => !b x)).filter hit).length := by
+    induction l with
+    | nil => simp
+    | cons x l ih =>
+      cases hb : b x <;> cases hh : hit x <;> simp only [List.filter_cons,hb,hh,Bool.not_true,Bool.not_false,Bool.true_or,Bool.false_or,if_true,Bool.false_eq_true,if_false,List.length_cons] <;> omega
+  have minus (l : List X) :
+      (l.filter a).length = (l.filter (fun x => a x && keep x)).length +
+        ((l.filter a).filter (fun x => !keep x)).length := by
+    induction l with
+    | nil => simp
+    | cons x l ih =>
+      cases ha : a x <;> cases hk : keep x <;> simp only [List.filter_cons,ha,hk,Bool.not_true,Bool.not_false,Bool.true_and,Bool.false_and,if_true,Bool.false_eq_true,if_false,List.length_cons] <;> omega
+  have le := size _ _ (fun {_} h => h) (fun {_} h => h)
+  have p := plus bs
+  have q := minus arrivals
+  unfold added removed
+  unfold hit at p
+  unfold keep at q
+  omega
+
 end ExteriorHall

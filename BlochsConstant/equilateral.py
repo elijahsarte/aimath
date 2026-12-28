@@ -1113,3 +1113,13 @@ if __name__ == "__main__":
 
     assert fitted_margin(12596713674459)
     assert not fitted_margin(12596713674460)
+
+    # Refine the endpoint using only the certified lower bound,
+    # so this comparison is independent of additional dual precision.
+    def certified_margin(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**16), Q(75046745, 10**8),
+                           Q(66958409, 10**8), Q(470632002605378321, 10**18),
+                           order=60, tail_terms=8)
+
+    assert certified_margin(1259671367445978)
+    assert not certified_margin(1259671367445979)

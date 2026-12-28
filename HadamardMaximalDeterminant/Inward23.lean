@@ -3779,4 +3779,30 @@ theorem triangleFreeSquarePrivateNeighbors {T U : Type} {E : T → T → Prop} {
     · exact .inr (.inr (.inr ⟨rfl,rfl⟩))
   · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;> assumption
 
+theorem squarePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
+      ∃ z t, [z,u,v,x,t].Nodup ∧ D z u ∧ D u v ∧ D v x ∧ D x t ∧
+        ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t := by
+  intro missing tri u x v w ux _ uv uw xv xw
+  have gap := tri _ _ _ uv (rev _ _ xv)
+  obtain ⟨z,t,zt,uz,xt,xz,ut,out⟩ :=
+    squareForcesExternalPair one sym loopless rev a f hom onto missing
+      u x v w ux gap uv uw xv xw
+  obtain ⟨zu,zx,zv,_⟩ := out z (.inl rfl)
+  obtain ⟨tu,tx,tv,_⟩ := out t (.inr rfl)
+  have diff (i j) (e : D i j) : i ≠ j := by
+    intro eq
+    subst j
+    exact loopless i e
+  refine ⟨z,t,?_,rev _ _ uz,uv,rev _ _ xv,xt,tri _ _ _ (rev _ _ uz) uv,
+    fun e => xz (rev _ _ e),gap,ut,tri _ _ _ (rev _ _ xv) xt⟩
+  simp [List.nodup_cons,zt,zu,zx,zv,ux,diff _ _ uv,diff _ _ (rev _ _ xv),
+    Ne.symm tu,Ne.symm tx,Ne.symm tv]
+
 end Inward23

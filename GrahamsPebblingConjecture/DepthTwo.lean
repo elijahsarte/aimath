@@ -3945,5 +3945,40 @@ theorem massRate_compose (a b c : List Nat) (s t : Nat) :
   change s*t*x ≤ s*t*layerFloor x 0 (u ++ v) + (r*t + (s-r)*q)*x
   omega
 
+/-- Minimum per-pile fee at any prescribed mass rate. -/
+def mixedFee (a b : List Nat) (scale rate : Nat) : Nat :=
+  (layerPrefixes 0 a).foldr (fun x acc =>
+    max (scale * x - (scale * layerFloor x 0 b + rate * x)) acc) 0
+
+theorem mixedFee_le (a b : List Nat) (scale rate fee slack : Nat) :
+    mixedFee a b scale rate ≤ fee ↔
+      ∀ ds : List Nat, scale * layerCharge ds 0 a ≤
+        scale * layerCharge ds 0 b + rate * ds.sum + fee * ds.length + slack := by
+  rw [mixedLoss,mixedFee]
+  generalize layerPrefixes 0 a = xs
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    rw [List.foldr_cons,Nat.max_le,List.forall_mem_cons]
+    exact and_congr (by omega) ih
+
+/-- Discrete convexity of the optimal fee as the mass rate varies. -/
+theorem mixedFee_convex (a b : List Nat) (scale rate : Nat) :
+    2 * mixedFee a b scale (rate+1) ≤
+      mixedFee a b scale rate + mixedFee a b scale (rate+2) := by
+  have test (r : Nat) := (mixedLoss a b scale r _ 0).mp
+    ((mixedFee_le a b scale r _ 0).mp (Nat.le_refl _))
+  let total := mixedFee a b scale rate + mixedFee a b scale (rate+2)
+  suffices mixedFee a b scale (rate+1) ≤ total / 2 by unfold total at *; omega
+  apply (mixedFee_le a b scale (rate+1) _ 0).mpr
+  apply (mixedLoss a b scale (rate+1) _ 0).mpr
+  intro x mem
+  have l := test rate x mem
+  have r := test (rate+2) x mem
+  rw [Nat.add_mul,Nat.two_mul] at r
+  rw [Nat.succ_mul]
+  unfold total
+  omega
+
 end Branch
 end DepthTwo

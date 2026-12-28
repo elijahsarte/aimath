@@ -1159,13 +1159,17 @@ if __name__ == "__main__":
 
     # Refine the radius and contraction on the billionth grid.
     # The dual prices and certified lower bound remain unchanged.
-    def refined_margin(endpoint, grid=10**16):
+    def refined_margin(endpoint, grid=10**16, order=72):
         return joint_check(Q(0), Q(endpoint, grid), Q(750467454, 10**9),
                            Q(669584086, 10**9), Q(470632002605378321, 10**18),
-                           order=72, tail_terms=8)
+                           order=order, tail_terms=8)
 
     assert refined_margin(1259671367446067)
     assert not refined_margin(1259671367446068)
 
     assert refined_margin(12596713674460673, 10**17)
     assert not refined_margin(12596713674460674, 10**17)
+
+    # Six more angular orders cross the previous failing endpoint.
+    assert refined_margin(125967136744606752, 10**18, 78)
+    assert not refined_margin(125967136744606753, 10**18, 78)

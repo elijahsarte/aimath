@@ -5375,4 +5375,37 @@ theorem mergeChangeThreshold {X : Type} (bs arrivals : List X) (b a : X → Bool
   · rintro ⟨ys,sub,_,_,h⟩
     exact h xs sub.subset
 
+/-- To certify additional hits beyond a fixed prefix, only the
+remaining deficit needs witnesses from the suffix. -/
+theorem incrementalThreshold {X P : Type} (coords : List X) (base xs : List P)
+    (test : X → P → Bool) (k : Nat) :
+    let hits := fun ps : List P => (coords.filter (fun x => ps.any (test x))).length
+    k ≤ hits (base ++ xs) ↔
+      ∃ ys : List P, ys.Sublist xs ∧ ys.Nodup ∧ ys.length ≤ k - hits base ∧
+        ∀ zs : List P, ys ⊆ zs → k ≤ hits (base ++ zs) := by
+  intro hits
+  let unseen := coords.filter (fun x => !(base.any (test x)))
+  have count (ps : List P) : hits (base ++ ps) =
+      hits base + (unseen.filter (fun x => ps.any (test x))).length := by
+    unfold hits unseen
+    induction coords with
+    | nil => simp
+    | cons x l ih =>
+      cases first : base.any (test x) <;> cases later : ps.any (test x) <;>
+        simp only [List.filter_cons, List.any_append, first, later, Bool.not_true,
+          Bool.not_false, Bool.true_or, Bool.false_or, ite_true, Bool.false_eq_true,
+          ite_false, List.length_cons] at ih ⊢ <;> omega
+  constructor
+  · intro enough
+    rw [count] at enough
+    obtain ⟨ys,order,nd,size,stable⟩ :=
+      thresholdWitnesses unseen xs test (k - hits base) (by omega)
+    refine ⟨ys,order,nd,size,?_⟩
+    intro zs incl
+    rw [count]
+    have := stable zs incl
+    omega
+  · rintro ⟨ys,order,_,_,stable⟩
+    exact stable xs order.subset
+
 end ExteriorHall

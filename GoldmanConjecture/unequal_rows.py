@@ -553,6 +553,22 @@ def _log_pair(n):
             gap[i+j] += b*c-a*d
             gap[i+j+1] += a*d
     assert not any(gap[:2*n]) and gap[2*n] > 0 and gap[-1] == 0
+    # Compare adjacent orders by cross multiplication. The lower
+    # increment has numerator C*y^(2n-2). The upper decrement has
+    # numerator C*y^(2n-1) after cancelling the common 1-y factor
+    # from the two denominators. Positive C gives strict nesting
+    # for every 0 < y < 1, independently of the evaluation grid.
+    if n > 1:
+        for lower, den, num in ((True, lo, bottom), (False, hi, top)):
+            prev_den, prev_num = _log_polynomials(n-1, lower=lower)
+            delta = [0]*(2*n)
+            for i, (a, b) in enumerate(zip(den, num, strict=True)):
+                for j, (c, d) in enumerate(zip(prev_den, prev_num, strict=True)):
+                    delta[i+j] += b*c-a*d
+            degree = 2*n-2 if lower else 2*n-1
+            assert (delta[degree] > 0 if lower else delta[degree] < 0)
+            assert sum(x != 0 for x in delta) == 1
+
     # Certify positivity throughout 0 <= y <= 1 by expanding at
     # the opposite endpoint. In particular the exact gap increases
     # with y, since both denominators decrease as y increases.

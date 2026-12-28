@@ -3894,5 +3894,48 @@ theorem massRate_le (a b : List Nat) (scale rate slack : Nat) :
     rw [List.foldr_cons,Nat.max_le,List.forall_mem_cons]
     exact and_congr (one x) ih
 
+theorem massRate_compose (a b c : List Nat) (s t : Nat) :
+    massRate a c (s*t) ≤ massRate a b s * t + (s - massRate a b s) * massRate b c t := by
+  let r := massRate a b s
+  let q := massRate b c t
+  have cap (l k : List Nat) (n : Nat) : massRate l k n ≤ n := by
+    apply (massRate_le l k n n 0).mpr
+    intro ds
+    have h := Nat.mul_le_mul_left n (layerCharge_bound ds 0 l)
+    simp at h
+    omega
+  have rs : r ≤ s := cap a b s
+  have qt : q ≤ t := cap b c t
+  apply (massRate_le a c _ _ 0).mpr
+  apply (massLoss a c _ _ 0).mpr
+  intro x mem
+  have ab := (massLoss a b s r 0).mp ((massRate_le a b s r 0).mp (Nat.le_refl _)) x mem
+  obtain ⟨l,k,e,h⟩ := layerFloor_reached x 0 b
+  have bc := (massLoss b c t q 0).mp ((massRate_le b c t q 0).mp (Nat.le_refl _))
+    l.sum ((mem_layerPrefixes _ _ _).mpr ⟨l,k,e,by simp⟩)
+  have bound := layerFloor_bound x 0 b
+  obtain ⟨u,v,rfl,eq⟩ := layerFloor_reached l.sum 0 c
+  have ub := layerFloor_bound l.sum 0 (u ++ v)
+  have mono := layerFloor_mono_prefix x 0 u (by omega) v
+  have first : (s-r)*x ≤ s*l.sum := by rw [Nat.sub_mul,h]; omega
+  have second : (t-q)*l.sum ≤ t*layerFloor x 0 (u ++ v) := by
+    rw [Nat.sub_mul]
+    have m := Nat.mul_le_mul_left t (show layerFloor l.sum 0 (u ++ v) ≤
+      layerFloor x 0 (u ++ v) by omega)
+    omega
+  have lo := Nat.mul_le_mul_left (t-q) first
+  rw [Nat.mul_left_comm (t-q) s] at lo
+  have hi := Nat.mul_le_mul_left s second
+  have both := Nat.le_trans lo hi
+  rw [← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_comm (t-q)] at both
+  have split : (s-r)*(t-q) + (r*t + (s-r)*q) = s*t := by
+    rw [Nat.add_comm (r*t), ← Nat.add_assoc, ← Nat.mul_add, Nat.sub_add_cancel qt,
+        ← Nat.add_mul, Nat.sub_add_cancel rs]
+  have id := congrArg (fun n => n*x) split
+  change ((s-r)*(t-q) + (r*t + (s-r)*q))*x = s*t*x at id
+  rw [Nat.add_mul] at id
+  change s*t*x ≤ s*t*layerFloor x 0 (u ++ v) + (r*t + (s-r)*q)*x
+  omega
+
 end Branch
 end DepthTwo

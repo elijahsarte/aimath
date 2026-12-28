@@ -4433,4 +4433,73 @@ theorem nonBipartiteDegreeSum {T U : Type} {E : T → T → Prop} {D : U → U �
       missing tri noFive cover all u v uv left right hl hr dl dr small))
   · omega
 
+theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    cover.length ≤ 7 → ∀ u v, D u v → ∃ z x t m w,
+      [z,u,v,x,t,m,w].Nodup ∧ (∀ y, y ∈ [z,u,v,x,t,m,w]) ∧
+      D z u ∧ D v x ∧ D x t ∧ D t m ∧ D m w ∧ D w z ∧
+      (∀ i j k, j ≠ k → D i j → D i k → ∀ y, D i y → y = j ∨ y = k) := by
+  classical
+  intro missing tri noFive bad cover all small u v uv
+  have two := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing
+  have exactTwo (i j k : U) (ne : j ≠ k) (ij : D i j) (ik : D i k)
+      (y : U) (iy : D i y) : y = j ∨ y = k := by
+    apply Classical.byContradiction
+    intro different
+    obtain ⟨p,q,jp,jq,pq⟩ := two j
+    have bound := nonBipartiteDegreeSum one sym loopless rev a f hom onto missing tri noFive
+      bad cover all i j ij [j,k,y] [p,q] (by simp; grind) (by simp [pq])
+      (by intro b hb; simp at hb; grind) (by intro b hb; simp at hb; grind)
+    simp at bound
+    omega
+  obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
+    edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
+  have openPath : ¬ D z t := fun e => noFive z u v x t nd zu uv vx xt (rev _ _ e)
+  obtain ⟨m,fresh,tm,_⟩ := alt.resolve_left openPath
+  have outside : ∃ w, ¬ D u w ∧ ¬ D v w ∧ w ≠ t ∧ w ≠ m := by
+    apply Classical.byContradiction
+    intro deny
+    apply bad
+    apply edgeComplementBipartite one sym loopless rev a f hom onto missing tri noFive u v uv t m
+    intro w hw
+    by_cases e : w = t
+    · exact Or.inl e
+    exact Or.inr (Classical.byContradiction fun f => deny ⟨w,hw.1,hw.2,e,f⟩)
+  obtain ⟨w,uw,vw,wt,wm⟩ := outside
+  have wu : w ≠ u := fun e => vw (e.symm ▸ rev _ _ uv)
+  have wv : w ≠ v := fun e => uw (e.symm ▸ uv)
+  have wz : w ≠ z := fun e => uw (e.symm ▸ rev _ _ zu)
+  have wx : w ≠ x := fun e => vw (e.symm ▸ vx)
+  have seven : [z,u,v,x,t,m,w].Nodup := by
+    simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil] at fresh ⊢
+    grind
+  have span (y : U) : y ∈ [z,u,v,x,t,m,w] := by
+    apply Classical.byContradiction
+    intro miss
+    have size := (List.nodup_cons.mpr ⟨miss,seven⟩).length_le_of_subset
+      (l₂ := cover) (fun {b} _ => all b)
+    change 8 ≤ cover.length at size
+    omega
+  have ends (y : U) (wy : D w y) : y = z ∨ y = m := by
+    have mem := span y
+    have yw := rev _ _ wy
+    simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil] at fresh
+    have ww := loopless w
+    have nx : ¬ D x w := fun e => (exactTwo x v t (by grind) (rev _ _ vx) xt w e).elim wv wt
+    have nt : ¬ D t w := fun e => (exactTwo t x m (by grind) (rev _ _ xt) tm w e).elim wx wm
+    simp at mem
+    grind
+  obtain ⟨p,q,wp,wq,pq⟩ := two w
+  have ep := ends p wp
+  have eq := ends q wq
+  exact ⟨z,x,t,m,w,seven,span,zu,vx,xt,tm,rev _ _ (by grind),by grind,exactTwo⟩
+
 end Inward23

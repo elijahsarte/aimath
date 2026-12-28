@@ -4381,5 +4381,25 @@ theorem mixedBudget_argmax (a b : List Nat) (scale p q total : Nat)
     have le : value i ≤ max (value k) (value (k+1)) := bound i h
     omega
 
+theorem mixedBudget_pool_iff (a b : List Nat) (scale p q total : Nat)
+    (hp : 0 < p) (hq : 0 < q) :
+    let value := fun i => mixedBudget a b scale p i + mixedBudget a b scale q (total-i)
+    let k := p*total / (p+q)
+    let j := min (k+1) total
+    let best := if value k < value j then j else k
+    (∃ i ≤ total, value i = mixedBudget a b scale (p+q) total) ↔
+      ∃ r, mixedBudget a b scale p best = best*r + p*mixedFee a b scale r ∧
+        mixedBudget a b scale q (total-best) = (total-best)*r + q*mixedFee a b scale r := by
+  intro value k j best
+  have h := mixedBudget_argmax a b scale p q total hp hq
+  have hb : best ≤ total := h.1
+  have hs := mixedBudget_split a b scale p q best (total-best)
+  simp only [Nat.add_sub_of_le hb] at hs
+  refine Iff.trans ?_ hs.2
+  constructor
+  · rintro ⟨i,hi,eq⟩
+    exact Nat.le_antisymm hs.1 (Nat.le_trans (Nat.le_of_eq eq.symm) (h.2 i hi))
+  · exact fun eq => ⟨best,hb,eq⟩
+
 end Branch
 end DepthTwo

@@ -3894,4 +3894,24 @@ theorem extendFourEdgePath {T U : Type} {E : T → T → Prop} {D : U → U → 
   simp at fresh
   simp [fresh.1,fresh.2.1,fresh.2.2.1,fresh.2.2.2,hm]
 
+theorem edgePentagonOrSix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u v, D u v → ∃ x z t, [z,u,v,x,t].Nodup ∧
+      D z u ∧ D v x ∧ D x t ∧ ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t ∧
+      (D z t ∨ ∃ m, [z,u,v,x,t,m].Nodup ∧ D t m ∧ ¬ D v m ∧ ¬ D x m) := by
+  classical
+  intro missing tri u v uv
+  obtain ⟨x,z,t,nd,zu,_,vx,xt,zv,zx,ux,ut,vt⟩ :=
+    edgePathOrPentagon one sym loopless rev a f hom onto missing tri u v uv
+  refine ⟨x,z,t,nd,zu,vx,xt,zv,zx,ux,ut,vt,?_⟩
+  by_cases close : D z t
+  · exact .inl close
+  · exact .inr (extendFourEdgePath one sym loopless rev a f hom onto missing tri
+      z u v x t nd uv vx xt close)
+
 end Inward23

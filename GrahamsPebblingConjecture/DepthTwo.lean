@@ -4238,5 +4238,34 @@ theorem mixedBudget_rate_order (a b : List Nat) (scale p q m n r t : Nat)
   rw [Nat.sub_mul, Nat.sub_mul]
   omega
 
+/-- Extra mass costs at least as much when the pile cap is larger. -/
+theorem mixedBudget_supermodular (a b : List Nat) (scale p q m n : Nat)
+    (hp : p ≤ q) (hm : m ≤ n) :
+    mixedBudget a b scale p n + mixedBudget a b scale q m ≤
+      mixedBudget a b scale p m + mixedBudget a b scale q n := by
+  let r := bestMixedRate a b scale p m
+  let t := bestMixedRate a b scale q n
+  let f := mixedFee a b scale
+  change _ ≤ m*r + p*f r + (n*t + q*f t)
+  have opt (i j k : Nat) : mixedBudget a b scale i j ≤ j*k + i*f k :=
+    bestMixedRate_optimal a b scale i j k
+  rcases Nat.le_total r t with h | h
+  · have cmp := Nat.mul_le_mul_left (n-m) h
+    rw [Nat.sub_mul, Nat.sub_mul] at cmp
+    have low := Nat.mul_le_mul_right r hm
+    have high := Nat.mul_le_mul_right t hm
+    exact Nat.le_trans (Nat.add_le_add (opt p n r) (opt q m t)) (by omega)
+  · have mono : f r ≤ f t := by
+      apply (mixedFee_le a b scale r (f t) 0).mpr
+      intro ds
+      have bound := (mixedFee_le a b scale t (f t) 0).mp (Nat.le_refl _) ds
+      have cmp := Nat.mul_le_mul_right ds.sum h
+      omega
+    have cmp := Nat.mul_le_mul_left (q-p) mono
+    rw [Nat.sub_mul, Nat.sub_mul] at cmp
+    have low := Nat.mul_le_mul_right (f r) hp
+    have high := Nat.mul_le_mul_right (f t) hp
+    exact Nat.le_trans (Nat.add_le_add (opt p n t) (opt q m r)) (by omega)
+
 end Branch
 end DepthTwo

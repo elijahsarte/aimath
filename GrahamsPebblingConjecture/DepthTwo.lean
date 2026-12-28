@@ -4194,5 +4194,29 @@ theorem mixedBudget_split (a b : List Nat) (scale p q m n : Nat) :
   rw [split] at opt
   omega
 
+/-- Scaling both caps preserves the optimal cost per copy. -/
+theorem mixedBudget_scaleCaps (a b : List Nat) (scale p m k : Nat) :
+    mixedBudget a b scale (k*p) (k*m) = k * mixedBudget a b scale p m := by
+  let r := bestMixedRate a b scale p m
+  let t := bestMixedRate a b scale (k*p) (k*m)
+  have le : mixedBudget a b scale (k*p) (k*m) ≤
+      k*m*r + k*p*mixedFee a b scale r := bestMixedRate_optimal a b scale (k*p) (k*m) r
+  have ge := Nat.mul_le_mul_left k (bestMixedRate_optimal a b scale p m t)
+  rw [Nat.mul_add, Nat.mul_add, ← Nat.mul_assoc, ← Nat.mul_assoc,
+    ← Nat.mul_assoc, ← Nat.mul_assoc] at ge
+  unfold mixedBudget
+  simp only [Nat.mul_add, ← Nat.mul_assoc]
+  exact Nat.le_antisymm le ge
+
+/-- Midpoint concavity on the integer lattice of caps. -/
+theorem mixedBudget_midpoint (a b : List Nat) (scale p m i j : Nat)
+    (hp : i ≤ p) (hm : j ≤ m) :
+    mixedBudget a b scale (p-i) (m-j) + mixedBudget a b scale (p+i) (m+j) ≤
+      2 * mixedBudget a b scale p m := by
+  have h := (mixedBudget_split a b scale (p-i) (p+i) (m-j) (m+j)).1
+  rw [show p-i+(p+i) = 2*p by omega, show m-j+(m+j) = 2*m by omega,
+    mixedBudget_scaleCaps] at h
+  exact h
+
 end Branch
 end DepthTwo

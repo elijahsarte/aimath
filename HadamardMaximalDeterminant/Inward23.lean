@@ -3823,4 +3823,18 @@ theorem squarePathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U �
   intro missing tri u x v _ ux _ uv _ xv _
   exact extendTwoEdgePath one sym loopless rev a f hom onto missing tri u x v ux uv xv
 
+theorem centeredPathOrPentagon {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ v, ∃ u x z t, [z,u,v,x,t].Nodup ∧ D z u ∧ D u v ∧ D v x ∧ D x t ∧
+      ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t := by
+  intro missing tri v
+  obtain ⟨u,x,vu,vx,ne⟩ := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing v
+  exact ⟨u,x,extendTwoEdgePath one sym loopless rev a f hom onto missing tri
+    u x v ne (rev _ _ vu) (rev _ _ vx)⟩
+
 end Inward23

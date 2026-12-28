@@ -1127,3 +1127,13 @@ if __name__ == "__main__":
     # Six extra angular orders gain 84 grid steps at the same prices.
     assert certified_margin(1259671367446062, 66)
     assert not certified_margin(1259671367446063, 66)
+
+    # Refine the radius and contraction on the billionth grid.
+    # The dual prices and certified lower bound remain unchanged.
+    def refined_margin(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**16), Q(750467454, 10**9),
+                           Q(669584086, 10**9), Q(470632002605378321, 10**18),
+                           order=72, tail_terms=8)
+
+    assert refined_margin(1259671367446067)
+    assert not refined_margin(1259671367446068)

@@ -553,6 +553,27 @@ def _log_pair(n):
             gap[i+j] += b*c-a*d
             gap[i+j+1] += a*d
     assert not any(gap[:2*n]) and gap[2*n] > 0 and gap[-1] == 0
+    # Directly compare d/dx of x*N(y)/D(y) with 1/(1-y), y=x^2.
+    # Clear by (1-y)*lo^2 below and (1-y)^2*hi^2 above.
+    # Each signed error is a monomial, so integration from zero
+    # proves the bounds on [0,1) without a quadrature assumption.
+    for lower, den, num in ((True, lo, bottom), (False, hi, top)):
+        error = [0]*(2*n+2)
+        for i, a in enumerate(num):
+            for j, b in enumerate(den):
+                term = ((1+2*(i-j))*a-den[i])*b
+                error[i+j] += term
+                error[i+j+1] -= term
+                if lower:
+                    error[i+j+1] -= den[i]*b
+                else:
+                    error[i+j+1] += 2*a*b
+        if lower:
+            assert error[2*n] < 0
+        else:
+            assert error[2*n+1] > 0
+        assert sum(x != 0 for x in error) == 1
+
     # Compare adjacent orders by cross multiplication. The lower
     # increment has numerator C*y^(2n-2). The upper decrement has
     # numerator C*y^(2n-1) after cancelling the common 1-y factor

@@ -4537,4 +4537,45 @@ theorem mergeDiscardedLast (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
   rw [List.foldl_append]
   rfl
 
+theorem mergeRedundantLast (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      ∀ ys p, xs.Perm (ys ++ [p]) →
+      let before := ys.foldl (fun (r : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) q =>
+        ((fun x => r.1 x || q.1 x), (fun x => r.2 x && q.2 x))) (b,a)
+      (∀ x, p.1 x = true → before.1 x = true) →
+      (∀ x, before.2 x = true → p.2 x = true) →
+      discarded xs = discarded ys + (upper - score p.1 p.2) := by
+  intro feasible w wt score upper optimal xs all b a first start discarded ys p perm before h₁ h₂
+  have last := mergeDiscardedLast u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs all b a first start ys p perm
+  change discarded ys + (upper - score (fun x => before.1 x && p.1 x)
+    (fun x => before.2 x || p.2 x)) = discarded xs at last
+  have left : (fun x => before.1 x && p.1 x) = p.1 := by
+    funext x
+    cases h : p.1 x with
+    | false => simp
+    | true => simp [h₁ x h]
+  have right : (fun x => before.2 x || p.2 x) = p.2 := by
+    funext x
+    cases h : before.2 x with
+    | false => simp
+    | true => simp [h₂ x h]
+  rw [left,right] at last
+  exact last.symm
+
 end ExteriorHall

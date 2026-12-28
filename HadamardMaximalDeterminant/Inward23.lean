@@ -4758,4 +4758,64 @@ theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U 
   have eq := ends q wq
   exact ⟨z,x,t,m,w,seven,span,zu,vx,xt,tm,rev _ _ (by grind),by grind,exactTwo⟩
 
+theorem nonBipartiteSquareSize {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
+      ∀ cover : List U, (∀ y, y ∈ cover) → 10 ≤ cover.length := by
+  classical
+  intro missing tri noFive bad u x v w ux vw uv uw xv xw cover all
+  obtain ⟨xs,nd,len,near⟩ := triangleFreeSquareSize one sym loopless rev a f hom onto
+    missing tri u x v w ux vw uv uw xv xw
+  by_cases small : 10 ≤ cover.length
+  · exact small
+  have unique (b c : U) (hb : b ∉ xs) (hc : c ∉ xs) : b = c := by
+    apply Classical.byContradiction
+    intro ne
+    have both : (b :: c :: xs).Nodup := by simp [ne,hb,hc,nd]
+    have bound := both.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+    simp only [List.length_cons,len] at bound
+    omega
+  have outside (i j k l : U) (ik : D i k) (il : D i l)
+      (span : ∀ y ∈ xs, D i y ∨ D j y ∨ D k y ∨ D l y) :
+      ∃ b, b ∉ xs ∧ ∃ a, D j a ∧ D a b := by
+    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
+    obtain ⟨_,_,kp,kq⟩ := far k ik
+    obtain ⟨_,_,lp,lq⟩ := far l il
+    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
+    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
+    have jp : p ∈ xs → D j p := fun h => by have := span p h; grind
+    have jq : q ∈ xs → D j q := fun h => by have := span q h; grind
+    by_cases hp : p ∈ xs
+    · exact ⟨q,fun h => tri j p q (jp hp) pq (jq h),p,jp hp,pq⟩
+    · refine ⟨p,hp,?_⟩
+      have hq : q ∈ xs := by
+        apply Classical.byContradiction
+        intro miss
+        exact loopless q ((unique p q hp miss) ▸ pq)
+      exact ⟨q,jq hq,rev _ _ pq⟩
+
+  obtain ⟨b,hb,r,xr,rb⟩ := outside u x v w uv uw near
+  obtain ⟨c,hc,t,wt,tc⟩ := outside v w u x (rev _ _ uv) (rev _ _ xv)
+    (fun y h => by have := near y h; grind)
+  have e := unique b c hb hc
+  subst c
+  have br := rev _ _ rb
+  have rx := rev _ _ xr
+  have wx := rev _ _ xw
+  have xt := tri _ _ _ xw wt
+  have wr := tri _ _ _ wx xr
+  have xb := tri _ _ _ xr rb
+  have wb := tri _ _ _ wt tc
+  have distinct : [x,w,t,b,r].Nodup := by
+    simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
+    grind
+  exact False.elim (noFive x w t b r distinct xw wt tc br rx)
+
 end Inward23

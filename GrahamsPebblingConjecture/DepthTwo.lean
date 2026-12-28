@@ -3980,5 +3980,48 @@ theorem mixedFee_convex (a b : List Nat) (scale rate : Nat) :
   unfold total
   omega
 
+/-- A local minimum of the combined fee and mass cost is global. -/
+theorem mixedCost_minimum (a b : List Nat) (scale piles mass : Nat) :
+    let cost := fun r => mass * r + piles * mixedFee a b scale r
+    ∀ r, cost r ≤ cost (r-1) → cost r ≤ cost (r+1) → ∀ k, cost r ≤ cost k := by
+  intro cost r left right
+  have convex (i : Nat) : 2 * cost (i+1) ≤ cost i + cost (i+2) := by
+    have t := Nat.mul_le_mul_left piles (mixedFee_convex a b scale i)
+    rw [Nat.mul_add,Nat.mul_left_comm piles 2] at t
+    unfold cost
+    rw [Nat.mul_succ mass, Nat.mul_succ mass (i+1), Nat.mul_succ mass i]
+    omega
+  have up (i n : Nat) (h : cost i ≤ cost (i+1)) : cost i ≤ cost (i+n) := by
+    induction n generalizing i with
+    | zero => exact Nat.le_refl _
+    | succ n ih =>
+      have t := convex i
+      have step : cost (i+1) ≤ cost (i+2) := by omega
+      rw [show i+n.succ = i+1+n by omega]
+      exact Nat.le_trans h (ih (i+1) step)
+  have down (i n : Nat) (h : cost i ≤ cost (i-1)) : cost i ≤ cost (i-n) := by
+    induction n generalizing i with
+    | zero => exact Nat.le_refl _
+    | succ n ih =>
+      have step : cost (i-1) ≤ cost (i-1-1) := by
+        cases i with
+        | zero => exact Nat.le_refl _
+        | succ j =>
+          cases j with
+          | zero => exact Nat.le_refl _
+          | succ k =>
+            change cost (k+1) ≤ cost k
+            change cost (k+2) ≤ cost (k+1) at h
+            have t := convex k
+            omega
+      rw [show i-n.succ = i-1-n by omega]
+      exact Nat.le_trans h (ih _ step)
+  intro k
+  by_cases h : r ≤ k
+  · simpa [Nat.add_sub_of_le h] using up r (k-r) right
+  · have t := down r (r-k) left
+    rw [show r-(r-k) = k by omega] at t
+    exact t
+
 end Branch
 end DepthTwo

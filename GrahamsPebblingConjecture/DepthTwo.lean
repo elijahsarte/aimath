@@ -4218,5 +4218,25 @@ theorem mixedBudget_midpoint (a b : List Nat) (scale p m i j : Nat)
     mixedBudget_scaleCaps] at h
   exact h
 
+/-- A strictly higher mass per pile forces every minimizing rate
+    to be at most every minimizing rate at the lower ratio. -/
+theorem mixedBudget_rate_order (a b : List Nat) (scale p q m n r t : Nat)
+    (ratio : q*m < p*n)
+    (first : mixedBudget a b scale p m = m*r + p*mixedFee a b scale r)
+    (second : mixedBudget a b scale q n = n*t + q*mixedFee a b scale t) : t ≤ r := by
+  have left : mixedBudget a b scale p m ≤ m*t + p*mixedFee a b scale t :=
+    bestMixedRate_optimal a b scale p m t
+  have right : mixedBudget a b scale q n ≤ n*r + q*mixedFee a b scale r :=
+    bestMixedRate_optimal a b scale q n r
+  rw [first] at left
+  rw [second] at right
+  have h := Nat.mul_le_mul_left q left
+  have g := Nat.mul_le_mul_left p right
+  simp only [Nat.mul_add, ← Nat.mul_assoc] at h g
+  rw [Nat.mul_comm q p] at h
+  apply Nat.le_of_mul_le_mul_left (c := p*n-q*m) _ (by omega)
+  rw [Nat.sub_mul, Nat.sub_mul]
+  omega
+
 end Branch
 end DepthTwo

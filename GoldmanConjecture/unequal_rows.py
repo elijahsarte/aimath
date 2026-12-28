@@ -782,17 +782,17 @@ def grid_witness(endpoint, unit):
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the
     # coefficient identity below, and is strictly smaller than t.
-    old_num, old_den = num, den
-    square_num, square_den = num*num, den*den
-    num *= 15*square_den + square_num
-    den *= 15*square_den + 6*square_num
-    # Apply the same bound at half the argument. The transform
-    # (1-tanh(t))/(1+tanh(t)) = exp(-2t) squares on doubling.
-    # Clip before squaring since a negative lower bound loses its sign.
-    half_num = old_num*(60*square_den + square_num)
-    half_den = 2*old_den*(60*square_den + 6*square_num)
-    doubled = hi*max(0, half_den-half_num)**2//(half_den+half_num)**2
-    log_lower = max(doubled, hi*(den-num)//(den+num))
+    # Write P(t)=t*(15+t²), Q(t)=15+6t². The identity
+    # (Q²+P²)P(2t)-2PQ Q(2t) = t⁷(270+8t²) shows that
+    # doubling the half-argument approximation reduces the upper
+    # bound on tanh. The clipped Cayley transform therefore gives
+    # a stronger exponential lower bound after each halving.
+    # If P >= Q the doubled argument also has P >= Q by monotonicity.
+    w = 4*den
+    square_num, square_w = num*num, w*w
+    p3 = num*(15*square_w + square_num)
+    q3 = w*(15*square_w + 6*square_num)
+    log_lower = hi*max(0, q3-p3)**4//(q3+p3)**4
     lo = max(lo, harmonic, log_lower)
     # Use the same residual construction with unweighted dx.
     # Completing the square now minorizes atanh(z)/z directly.

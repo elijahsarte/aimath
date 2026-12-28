@@ -4528,6 +4528,91 @@ theorem nonBipartiteBranchDegree {T U : Type} {E : T → T → Prop} {D : U → 
     have bound := six.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
     exact bound
 
+theorem nonBipartiteFourNeighbors {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ i, ∀ ns : List U, ns.Nodup → (∀ w ∈ ns, D i w) → 4 ≤ ns.length →
+      ns.length + 7 ≤ cover.length := by
+  intro missing tri noFive bad cover all i ns nd adj large
+  match ns with
+  | [] | [_] | [_,_] | [_,_,_] => simp at large
+  | j :: k :: y :: z :: tail =>
+    have ij := adj j (by simp)
+    have ik := adj k (by simp)
+    have iy := adj y (by simp)
+    have ne : j ≠ k := by simp at nd; grind
+    have different : ¬ (y = j ∨ y = k) := by simp at nd; grind
+    have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+    obtain ⟨r,jr,kr⟩ := sep j k ne
+    obtain ⟨s,ks,ys⟩ := sep k y (fun e => different (.inr e.symm))
+    obtain ⟨t,yt,jt⟩ := sep y j (fun e => different (.inl e))
+    obtain ⟨p,q,pq,far⟩ := nonBipartiteDistantEdge loopless rev tri noFive bad i
+    obtain ⟨pi,qi,jp,jq⟩ := far j ij
+    obtain ⟨_,_,kp,kq⟩ := far k ik
+    obtain ⟨_,_,yp,yq⟩ := far y iy
+    have ip : ¬ D i p := fun h => (far p h).2.2.2 pq
+    have iq : ¬ D i q := fun h => (far q h).2.2.1 (rev _ _ pq)
+    have ir := tri _ _ _ ij jr
+    have is' := tri _ _ _ ik ks
+    have it := tri _ _ _ iy yt
+    have ji := rev _ _ ij
+    have ki := rev _ _ ik
+    have yi := rev _ _ iy
+    let ns := j :: k :: y :: z :: tail
+    have absent (b : U) (h : ¬ D i b) : b ∉ ns := fun mem => h (adj b mem)
+    have six : (i :: r :: s :: t :: p :: q :: ns).Nodup := by
+      have ni := absent i (loopless i)
+      have nr := absent r ir
+      have ns' := absent s is'
+      have nt := absent t it
+      have np := absent p ip
+      have nq := absent q iq
+      have base : ns.Nodup := nd
+      simp only [List.nodup_cons,List.mem_cons]
+      grind
+    by_cases small : cover.length ≤ ns.length + 6
+    · have span (w : U) : w ∈ i :: r :: s :: t :: p :: q :: ns := by
+        apply Classical.byContradiction
+        intro miss
+        have bound := (List.nodup_cons.mpr ⟨miss,six⟩).length_le_of_subset
+          (l₂ := cover) (fun {_} _ => all _)
+        simp only [List.length_cons] at bound
+        omega
+      have distinguishes (b c : U) (ib : D i b) (ic : D i c) (bc : b ≠ c) :
+          (D b r ∧ ¬ D c r) ∨ (D b s ∧ ¬ D c s) ∨ (D b t ∧ ¬ D c t) := by
+        obtain ⟨w,bw,cw⟩ := sep b c bc
+        have iw := tri _ _ _ ib bw
+        have out := absent w iw
+        have mem := span w
+        have ci := rev _ _ ic
+        obtain ⟨_,_,bp,bq⟩ := far b ib
+        simp only [List.mem_cons] at mem
+        grind (ematch := 0)
+      have iz := adj z (by simp)
+      simp only [List.nodup_cons,List.mem_cons] at nd
+      have hjk := distinguishes j k ij ik (by grind (ematch := 0))
+      have hjy := distinguishes j y ij iy (by grind (ematch := 0))
+      have hjz := distinguishes j z ij iz (by grind (ematch := 0))
+      have hkj := distinguishes k j ik ij (by grind (ematch := 0))
+      have hky := distinguishes k y ik iy (by grind (ematch := 0))
+      have hkz := distinguishes k z ik iz (by grind (ematch := 0))
+      have hyj := distinguishes y j iy ij (by grind (ematch := 0))
+      have hyk := distinguishes y k iy ik (by grind (ematch := 0))
+      have hyz := distinguishes y z iy iz (by grind (ematch := 0))
+      have hzj := distinguishes z j iz ij (by grind (ematch := 0))
+      have hzk := distinguishes z k iz ik (by grind (ematch := 0))
+      have hzy := distinguishes z y iz iy (by grind (ematch := 0))
+      grind (ematch := 0)
+    · change ns.length + 7 ≤ cover.length
+      omega
+
 set_option maxHeartbeats 500000 in
 theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)

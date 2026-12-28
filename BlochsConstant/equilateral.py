@@ -452,17 +452,20 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # I_0=1/d and I_k/I_(k-1)=3k/(d+3k) by parts.
         # Differentiate in d to obtain the log-weighted moments
         # without forming alternating binomial sums.
-        size = 6
-        moments = list(residue_moments(d, size+2))
+        # The former two-stage trial p+e*h, with quintic p,
+        # e=1-(1+odds*u)*p and affine h, has degree at most seven.
+        # Optimize jointly over this entire span using the same moments.
+        size = 8
+        moments = residue_moments(d, size)
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
-        # Use the basis 1,u,u²,u³,u⁴,u⁵ with u=1-x³ to keep the moments
+        # Use the basis 1,u,...,u⁷ with u=1-x³ to keep the moments
         # independent of odds. Cancel odds from the normal equations.
-        # Optimize over quintic p by successive Schur complements.
+        # Optimize over degree-seven p by successive Schur complements.
         # The linear subspace already contains p=1 and p=1-y,
         # reproducing the second and fourth order truncations.
         best = moments[0]
-        rhs = moments[1:size+1]
+        rhs = list(moments[1:size+1])
         gram = [[moments[i+k+1]+odds*moments[i+k+2] for k in range(size)]
                 for i in range(size)]
         for i in range(size):
@@ -474,30 +477,6 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
                 rhs[k] -= mult*rhs[i]
                 for l in range(i+1, size):
                     gram[k][l] -= mult*gram[i][l]
-        # Recover p and integrate the remaining square. The excess
-        # in best is the integral of y*e²/(1+y), e=1-(1+y)p.
-        # Jensen under weight u*e², u=1-x³, bounds the reciprocal
-        # from below at the weighted mean of u.
-        coeff = [Q(0)]*size
-        for i in reversed(range(size)):
-            rest = sum(gram[i][k]*coeff[k] for k in range(i+1, size))
-            coeff[i] = (rhs[i]-rest)/gram[i][i]
-        residual = [1-coeff[0]]
-        residual.extend(-coeff[i]-odds*coeff[i-1] for i in range(1, size))
-        residual.append(-odds*coeff[-1])
-        # Under weight u*e², optimize 2h-(1+odds*u)h² over affine h.
-        # Constants recover the weighted Jensen correction.
-        def residual_moment(power):
-            return sum(a*b*moments[i+k+power] for i, a in enumerate(residual)
-                       for k, b in enumerate(residual))
-
-        m0, m1, m2, m3 = (residual_moment(k) for k in range(1, 5))
-        assert 0 <= m3 <= m2 <= m1 <= m0
-        if m0:
-            aa, ab, bb = m0+odds*m1, m1+odds*m2, m2+odds*m3
-            det = aa*bb-ab**2
-            assert det > 0
-            best -= odds*(bb*m0**2-2*ab*m0*m1+aa*m1**2)/det
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

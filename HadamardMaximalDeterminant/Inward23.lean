@@ -3987,4 +3987,34 @@ theorem maximalPathEndpointChord {T U : Type} {E : T → T → Prop} {D : U → 
       Ne.symm fresh.2.2.1.2, Ne.symm fresh.2.2.2]
   exact ⟨m,(List.mem_append.mp (maximal m lm)).resolve_right out,lm,jm,km⟩
 
+-- A bipartite image excludes the five-cycle forced by a singleton prefix.
+theorem bipartiteMaximalPrefix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ (color : U → Bool), (∀ x y, D x y → color x ≠ color y) →
+    ∀ (pre : List U) i j k l, (pre ++ [i,j,k,l]).Nodup →
+      D i j → D j k → D k l →
+      (∀ m, D l m → m ∈ pre ++ [i,j,k,l]) →
+      (∀ h, pre = [h] → D h i) → 2 ≤ pre.length := by
+  intro missing tri color proper pre i j k l nd ij jk kl maximal link
+  obtain ⟨h,mem,lh,_,_⟩ := maximalPathEndpointChord one sym loopless rev a f hom onto
+    missing tri pre i j k l nd ij jk kl maximal
+  cases pre with
+  | nil => simp at mem
+  | cons x xs =>
+    cases xs with
+    | cons y ys => simp
+    | nil =>
+      simp at mem
+      subst x
+      have two (u v w : Bool) (uv : u ≠ v) (vw : v ≠ w) : u = w := by
+        cases u <;> cases v <;> cases w <;> first | rfl | exact False.elim (uv rfl) | exact False.elim (vw rfl)
+      have hj := two _ _ _ (proper _ _ (link h rfl)) (proper _ _ ij)
+      have jl := two _ _ _ (proper _ _ jk) (proper _ _ kl)
+      exact False.elim (proper _ _ lh (hj.trans jl).symm)
+
 end Inward23

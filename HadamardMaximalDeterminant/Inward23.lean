@@ -4170,4 +4170,33 @@ theorem smallImageSixCycle {T U : Type} {E : T → T → Prop} {D : U → U → 
     missing tri noFive z u v x t m fresh zu uv vx xt tm span
   exact ⟨z,x,t,m,fresh,span,zu,vx,xt,tm,mz,zv,zx,zt,ux,ut,fun e => tri _ _ _ mz zu (rev _ _ e),vt,vm,xm⟩
 
+theorem branchingImageSeven {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v w y, D u v → D u w → D u y → v ≠ w → v ≠ y → w ≠ y →
+      7 ≤ cover.length := by
+  intro missing tri noFive cover all u v w y uv uw uy vw vy wy
+  by_cases small : cover.length ≤ 6
+  · obtain ⟨z,x,t,m,_,span,_,_,_,_,_,_,_,_,ux,ut,um,_⟩ :=
+      smallImageSixCycle one sym loopless rev a f hom onto missing tri noFive cover small all u v uv
+    have unique : ∀ b, D u b → v ≠ b → b = z := by
+      intro b ub vb
+      have mem := span b
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+      rcases mem with e | e | e | e | e | e
+      · exact e
+      · exact False.elim (loopless u (e ▸ ub))
+      · exact False.elim (vb e.symm)
+      · exact False.elim (ux (e ▸ ub))
+      · exact False.elim (ut (e ▸ ub))
+      · exact False.elim (um (e ▸ ub))
+    exact False.elim (wy ((unique w uw vw).trans (unique y uy vy).symm))
+  · omega
+
 end Inward23

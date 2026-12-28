@@ -243,6 +243,17 @@ if __name__ == "__main__":
     assert local_motion(r, Q(81, 100)) < Q(33, 100)**2
     assert dual()-r*Q(33, 100) > Q(22428203, 50000000)
 
+def residue_moments(d, size):
+    """Log-weighted moments of (1-x³)^k, independent of the radius."""
+    integral = harmonic = Q(1, d)
+    moments = [integral*harmonic]
+    for k in range(1, 2*size+1):
+        integral *= Q(3*k, d+3*k)
+        harmonic += Q(1, d+3*k)
+        moments.append(integral*harmonic)
+    return tuple(moments)
+
+
 def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1):
     assert order >= 2 and tail_terms >= 1
     # Each key (a,b) represents z^a conjugate(z)^b after rotation.
@@ -441,18 +452,13 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # I_0=1/d and I_k/I_(k-1)=3k/(d+3k) by parts.
         # Differentiate in d to obtain the log-weighted moments
         # without forming alternating binomial sums.
-        size = 5
-        integral = harmonic = Q(1, d)
-        moments = [integral*harmonic]
-        for k in range(1, 2*size+1):
-            integral *= Q(3*k, d+3*k)
-            harmonic += Q(1, d+3*k)
-            moments.append(integral*harmonic)
+        size = 6
+        moments = list(residue_moments(d, size))
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
-        # Use the basis 1,u,u²,u³,u⁴ with u=1-x³ to keep the moments
+        # Use the basis 1,u,u²,u³,u⁴,u⁵ with u=1-x³ to keep the moments
         # independent of odds. Cancel odds from the normal equations.
-        # Optimize over quartic p by successive Schur complements.
+        # Optimize over quintic p by successive Schur complements.
         # The linear subspace already contains p=1 and p=1-y,
         # reproducing the second and fourth order truncations.
         best = moments[0]

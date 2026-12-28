@@ -5081,16 +5081,17 @@ theorem mergeSmallSublist {X S : Type} (coords : List X) (cover : ∀ x, x ∈ c
 
 -- Only coordinates in the two input lists are observable by filter.
 -- No finiteness hypothesis on the ambient type of blocks is needed.
-theorem smallFilterWitnesses {X : Type} (bs arrivals : List X)
+theorem coveredFilterWitnesses {X : Type} (bs arrivals left right : List X)
+    (bl : bs ⊆ left) (ar : arrivals ⊆ right)
     (xs : List ((X → Bool) × (X → Bool))) :
     ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
-      ys.length ≤ bs.length + arrivals.length ∧ ∀ b a : X → Bool,
+      ys.length ≤ left.length + right.length ∧ ∀ b a : X → Bool,
       bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
         bs.filter (fun x => b x || ys.any (fun p => p.1 x)) ∧
       arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
         arrivals.filter (fun x => a x && ys.all (fun p => p.2 x)) := by
-  obtain ⟨us,su,lu,hu⟩ := selectWitnesses xs (fun x p => p.1 x = true) bs
-  obtain ⟨vs,sv,lv,hv⟩ := selectWitnesses xs (fun x p => p.2 x ≠ true) arrivals
+  obtain ⟨us,su,lu,hu⟩ := selectWitnesses xs (fun x p => p.1 x = true) left
+  obtain ⟨vs,sv,lv,hv⟩ := selectWitnesses xs (fun x p => p.2 x ≠ true) right
   obtain ⟨ys,order,nd,mem⟩ := orderedWitnesses xs (us ++ vs)
   have le := nd.length_le_of_subset (l₂ := us ++ vs) (fun {p} h => ((mem p).mp h).2)
   rw [List.length_append] at le
@@ -5104,7 +5105,7 @@ theorem smallFilterWitnesses {X : Type} (bs arrivals : List X)
       rw [List.any_eq_true,List.any_eq_true]
       constructor
       · intro h
-        obtain ⟨p,m,v⟩ := hu x hx h
+        obtain ⟨p,m,v⟩ := hu x (bl hx) h
         exact ⟨p,(mem p).mpr ⟨su m,List.mem_append_left _ m⟩,v⟩
       · rintro ⟨p,m,v⟩
         exact ⟨p,order.subset m,v⟩
@@ -5118,8 +5119,18 @@ theorem smallFilterWitnesses {X : Type} (bs arrivals : List X)
       intro h p m
       apply Classical.byContradiction
       intro bad
-      obtain ⟨q,mq,v⟩ := hv x hx ⟨p,m,bad⟩
+      obtain ⟨q,mq,v⟩ := hv x (ar hx) ⟨p,m,bad⟩
       exact v (h q ((mem q).mpr ⟨sv mq,List.mem_append_right _ mq⟩))
     rw [eq]
+
+theorem smallFilterWitnesses {X : Type} (bs arrivals : List X)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      ys.length ≤ bs.length + arrivals.length ∧ ∀ b a : X → Bool,
+      bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
+        bs.filter (fun x => b x || ys.any (fun p => p.1 x)) ∧
+      arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
+        arrivals.filter (fun x => a x && ys.all (fun p => p.2 x)) := by
+  exact coveredFilterWitnesses bs arrivals bs arrivals (fun {_} h => h) (fun {_} h => h) xs
 
 end ExteriorHall

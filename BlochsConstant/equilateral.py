@@ -1173,3 +1173,6 @@ if __name__ == "__main__":
     # Six more angular orders cross the previous failing endpoint.
     assert refined_margin(125967136744606752, 10**18, 78)
     assert not refined_margin(125967136744606753, 10**18, 78)
+
+    assert refined_margin(1259671367446067540, 10**19, 84)
+    assert not refined_margin(1259671367446067541, 10**19, 84)

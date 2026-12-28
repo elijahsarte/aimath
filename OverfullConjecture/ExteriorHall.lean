@@ -4864,4 +4864,47 @@ theorem mergeAbsorbs_iff {X S : Type}
     · intro x
       exact ⟨fun h => ⟨h.1,h.2.2⟩, fun h => ⟨h.1,right x h.1 h.2,h.2⟩⟩
 
+-- A whole block can be dropped exactly when each of its choices
+-- is separately redundant relative to the retained family.
+theorem mergeAbsorbsBlock_iff {X S : Type}
+    (xs ys : List ((X → Bool) × (X → Bool)))
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (b a : X → Bool) (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    ((ys ++ xs).foldl step ((b,a),start)).1 = (xs.foldl step ((b,a),finish)).1 ↔
+      ∀ p ∈ ys, ((p :: xs).foldl step ((b,a),start)).1 =
+        (xs.foldl step ((b,a),finish)).1 := by
+  intro step
+  apply (mergeSeededEq_iff (ys ++ xs) xs update b a start finish).trans
+  have single := fun p => mergeAbsorbs_iff xs p update b a start finish
+  constructor
+  · rintro ⟨left,right⟩ p mem
+    apply (single p).mpr
+    exact ⟨fun x h => (left x).mp (.inr ⟨p,List.mem_append_left _ mem,h⟩),
+      fun x ha hs => ((right x).mpr ⟨ha,hs⟩).2 p (List.mem_append_left _ mem)⟩
+  · intro each
+    constructor
+    · intro x
+      constructor
+      · rintro (seed | ⟨p,hp,h⟩)
+        · exact .inl seed
+        rcases List.mem_append.mp hp with hy | hx
+        · exact ((single p).mp (each p hy)).1 x h
+        · exact .inr ⟨p,hx,h⟩
+      · rintro (seed | ⟨p,hp,h⟩)
+        · exact .inl seed
+        · exact .inr ⟨p,List.mem_append_right _ hp,h⟩
+    · intro x
+      constructor
+      · exact fun h => ⟨h.1,fun p hp => h.2 p (List.mem_append_right _ hp)⟩
+      · rintro ⟨ha,hs⟩
+        refine ⟨ha,?_⟩
+        intro p hp
+        rcases List.mem_append.mp hp with hy | hx
+        · exact ((single p).mp (each p hy)).2 x ha hs
+        · exact hs p hx
+
 end ExteriorHall

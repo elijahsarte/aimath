@@ -4023,5 +4023,48 @@ theorem mixedCost_minimum (a b : List Nat) (scale piles mass : Nat) :
     rw [show r-(r-k) = k by omega] at t
     exact t
 
+/-- A finite search suffices because rate = scale already gives zero fee. -/
+def bestMixedRate (a b : List Nat) (scale piles mass : Nat) : Nat :=
+  let cost := fun r => mass*r + piles*mixedFee a b scale r
+  (List.range (scale+1)).foldl (fun i j => if cost j < cost i then j else i) 0
+
+theorem bestMixedRate_optimal (a b : List Nat) (scale piles mass : Nat) :
+    let cost := fun r => mass*r + piles*mixedFee a b scale r
+    ∀ r, cost (bestMixedRate a b scale piles mass) ≤ cost r := by
+  intro cost r
+  let step := fun i j => if cost j < cost i then j else i
+  have scan (xs : List Nat) (i : Nat) :
+      cost (xs.foldl step i) ≤ cost i ∧
+      ∀ j ∈ xs, cost (xs.foldl step i) ≤ cost j := by
+    induction xs generalizing i with
+    | nil => simp
+    | cons x xs ih =>
+      obtain ⟨h,k⟩ := ih (step i x)
+      rw [List.foldl_cons,List.forall_mem_cons]
+      refine ⟨?_,?_,k⟩
+      · apply Nat.le_trans h
+        unfold step
+        split <;> omega
+      · apply Nat.le_trans h
+        unfold step
+        split <;> omega
+  have small (j : Nat) (hj : j ≤ scale) :
+      cost (bestMixedRate a b scale piles mass) ≤ cost j :=
+    (scan (List.range (scale+1)) 0).2 j (List.mem_range.mpr (by omega))
+  by_cases h : r ≤ scale
+  · exact small r h
+  have z : mixedFee a b scale scale ≤ 0 := by
+    apply (mixedFee_le a b scale scale 0 0).mpr
+    intro ds
+    have k := layerCharge_bound ds 0 a
+    simp at k
+    have t := Nat.mul_le_mul_left scale k
+    omega
+  apply Nat.le_trans (small scale (Nat.le_refl _))
+  have t := Nat.mul_le_mul_left mass (Nat.le_of_not_ge h)
+  unfold cost
+  rw [Nat.eq_zero_of_le_zero z,Nat.mul_zero]
+  omega
+
 end Branch
 end DepthTwo

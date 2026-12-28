@@ -40,6 +40,7 @@ def cutoffs(xs, scale, p, width=None):
 
 
 def first_violation(xs, scale, p):
+    xs = tuple(xs)
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
     xs = [x for x in xs if x]
@@ -74,6 +75,7 @@ def admissible(xs, scale, p):
 
 def radial_exact(xs, scale, p):
     """Return (numerator, denominator, degree, k, n) for the limiting root."""
+    xs = tuple(xs)
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         raise ValueError("expected p >= 1 and radii in [0, scale]")
     return _radial(scale, p, sum(x > 0 for x in xs), sum(xs), max(xs, default=0), lambda n: symmetric(xs, n))
@@ -227,6 +229,7 @@ def hook_weights(xs, r):
 def verify_endpoint(xs, scale, p, result):
     """Check the fixed candidate using positive suffix sums and ratio tests."""
     num, den, power, col, row = result
+    xs = tuple(xs)
     if p < 1 or scale <= 0 or any(x < 0 or x > scale for x in xs):
         return False
     if not (0 < num <= den and power > 0):
@@ -1280,6 +1283,7 @@ def radial_interval(xs, scale, p, bits):
     if bits < 0:
         raise ValueError("negative precision")
     unit = 1 << bits
+    xs = tuple(xs)
     lo, hi = 0, unit
     witness = first_violation(xs, scale, p)
     if witness is None:
@@ -1369,7 +1373,11 @@ if __name__ == "__main__":
     for p in range(1, 9):
         for xs in ([10]*(2*p), [10, 9, 8]*p, [1, 3, 5]*p):
             lo, hi, witness = radial_interval(xs, 10, p, 20)
+            assert radial_interval(iter(xs), 10, p, 20) == (lo, hi, witness)
+            assert first_violation(iter(xs), 10, p) == first_violation(xs, 10, p)
             result = radial_exact(xs, 10, p)
+            assert radial_exact(iter(xs), 10, p) == result
+            assert verify_endpoint(iter(xs), 10, p, result)
             assert verify_endpoint(xs, 10, p, result)
             num, den, power, col, row_index = result
             assert lo**power*den <= num*(1 << 20)**power <= hi**power*den

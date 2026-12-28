@@ -743,8 +743,21 @@ def grid_witness(endpoint, unit):
     x0, x1, x2 = moments[:3]
     gain = (x0*x0*c00+x1*x1*c11+x2*x2*c22
             + 2*(x0*x1*c01+x0*x2*c02+x1*x2*c12))
-    num = gap*total*(45045*det-gap2*gain)
-    den = root_degree*4*high_power*target*45045*det
+    # The lost integral is E[(1-q)*e²/(1-z²q)] with
+    # e=1-(1-z²q)p. It is at least E[(1-q)*e²]. Orthogonality
+    # kills degrees 0 through 2, leaving only the cubic term.
+    leading = gap2*(c02*x0+c12*x1+c22*x2)
+    moment6 = 90090//195  # 90090/(13*15)
+    # Integrate e against q³ directly, with coefficients scaled by det.
+    p0 = c00*x0+c01*x1+c02*x2
+    p1 = c01*x0+c11*x1+c12*x2
+    p2 = c02*x0+c12*x1+c22*x2
+    inner = (det*moments[3] - a3*p0 - a4*p1
+             - (square*moments[5]-gap2*moment6)*p2)
+    correction = leading*inner
+    assert correction >= 0
+    num = gap*total*((45045*det-gap2*gain)*square*det-gap2*correction)
+    den = root_degree*4*high_power*target*45045*square*det**2
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the

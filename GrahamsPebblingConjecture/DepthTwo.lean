@@ -4267,5 +4267,26 @@ theorem mixedBudget_supermodular (a b : List Nat) (scale p q m n : Nat)
     have high := Nat.mul_le_mul_right (f t) hp
     exact Nat.le_trans (Nat.add_le_add (opt p n t) (opt q m r)) (by omega)
 
+/-- Transfer d units toward the lower mass-per-pile ratio without
+    crossing it. The rate difference gives a guaranteed gain. -/
+theorem mixedBudget_transfer (a b : List Nat) (scale p q m n d : Nat)
+    (gap : q*(m+d) < p*n) :
+    let r := bestMixedRate a b scale p (m+d)
+    let t := bestMixedRate a b scale q n
+    mixedBudget a b scale p m + mixedBudget a b scale q (n+d) + d*(r-t) ≤
+      mixedBudget a b scale p (m+d) + mixedBudget a b scale q n := by
+  intro r t
+  let f := mixedFee a b scale
+  have order : t ≤ r := mixedBudget_rate_order a b scale p q (m+d) n r t gap rfl rfl
+  have left : mixedBudget a b scale p m ≤ m*r + p*f r :=
+    bestMixedRate_optimal a b scale p m r
+  have right : mixedBudget a b scale q (n+d) ≤ (n+d)*t + q*f t :=
+    bestMixedRate_optimal a b scale q (n+d) t
+  change _ ≤ (m+d)*r + p*f r + (n*t + q*f t)
+  rw [Nat.add_mul] at right
+  rw [Nat.add_mul, Nat.mul_sub_left_distrib]
+  have := Nat.mul_le_mul_left d order
+  omega
+
 end Branch
 end DepthTwo

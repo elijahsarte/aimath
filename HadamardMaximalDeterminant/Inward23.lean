@@ -4308,7 +4308,7 @@ theorem saturatedEdgeComplement {T U : Type} {E : T → T → Prop} {D : U → U
     · exact ⟨ut,vt⟩
     · exact ⟨um,vm⟩
 
-theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+theorem edgeComplementBipartite {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
@@ -4316,15 +4316,10 @@ theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U 
     (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
     (∀ i j k, D i j → D j k → ¬ D i k) →
     (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
-    ∀ cover : List U, (∀ y, y ∈ cover) →
-    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
-      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
-      cover.length ≤ left.length + right.length + 2 →
+    ∀ u v, D u v → ∀ c d, (∀ w, (¬ D u w ∧ ¬ D v w) → w = c ∨ w = d) →
       ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j := by
   classical
-  intro missing tri noFive cover all u v uv left right hl hr dl dr small
-  obtain ⟨c,d,_,comp⟩ := saturatedEdgeComplement one sym loopless rev a f hom onto
-    missing tri noFive cover all u v uv left right hl hr dl dr small
+  intro missing tri noFive u v uv c d comp
   obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
     edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
   have openPath : ¬ D z t := fun e =>
@@ -4333,14 +4328,14 @@ theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U 
   have um : ¬ D u m := fun e =>
     noFive u v x t m fresh.tail uv vx xt tm (rev _ _ e)
   have ne : t ≠ m := fun e => loopless m (e ▸ tm)
-  have ct := (comp t).mp ⟨ut,vt⟩
-  have cm := (comp m).mp ⟨um,vm⟩
+  have ct := comp t ⟨ut,vt⟩
+  have cm := comp m ⟨um,vm⟩
   have sides (w : U) : (D u w ∨ w = t) ∨ (D v w ∨ w = m) := by
     by_cases uw : D u w
     · exact .inl (.inl uw)
     by_cases vw : D v w
     · exact .inr (.inl vw)
-    have := (comp w).mp ⟨uw,vw⟩
+    have := comp w ⟨uw,vw⟩
     grind
   have independent (a b c d : U) (ab : D a b) (bc : D b c) (cd : D c d)
       (ad : ¬ D a d) (i j : U) (hi : D a i ∨ i = d) (hj : D a j ∨ j = d) : ¬ D i j := by
@@ -4368,5 +4363,55 @@ theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U 
   · exact independent u v x t uv vx xt ut i j hi (same.mp hi) ij
   · exact independent v x t m vx xt tm vm i j ((sides i).resolve_left hi)
       ((sides j).resolve_left (fun h => hi (same.mpr h))) ij
+
+theorem nonBipartiteEdgeObstruction {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ u v, D u v → ∃ t m w, D t m ∧ [t,m,w].Nodup ∧
+      ∀ y ∈ [t,m,w], ¬ D u y ∧ ¬ D v y := by
+  intro missing tri noFive bad u v uv
+  obtain ⟨t,m,tm,ut,vt,um,vm,_⟩ := imageEdgeWitnesses one sym loopless rev a f hom onto
+    missing tri noFive u v uv [] [] (by simp) (by simp) (by simp) (by simp)
+  apply Classical.byContradiction
+  intro deny
+  apply bad
+  apply edgeComplementBipartite one sym loopless rev a f hom onto missing tri noFive u v uv t m
+  intro w hw
+  apply Classical.byContradiction
+  intro distinct
+  have ne : t ≠ m := fun e => loopless m (e ▸ tm)
+  apply deny
+  refine ⟨t,m,w,tm,?_,?_⟩
+  · simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
+    grind
+  · intro y hy
+    simp only [List.mem_cons,List.not_mem_nil] at hy
+    grind
+
+theorem saturatedEdgeBipartite {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      cover.length ≤ left.length + right.length + 2 →
+      ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j := by
+  classical
+  intro missing tri noFive cover all u v uv left right hl hr dl dr small
+  obtain ⟨c,d,_,comp⟩ := saturatedEdgeComplement one sym loopless rev a f hom onto
+    missing tri noFive cover all u v uv left right hl hr dl dr small
+  exact edgeComplementBipartite one sym loopless rev a f hom onto missing tri noFive u v uv c d
+    (fun w => (comp w).mp)
 
 end Inward23

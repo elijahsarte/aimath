@@ -694,10 +694,14 @@ def grid_witness(endpoint, unit):
                 # Bound -log(x) by evaluating the certified order-eight
                 # pair at the two outward-rounded radicals. Evaluate at
                 # 1-t² to keep every Horner coefficient nonnegative.
-                def log_ratio(root, numerator, denominator):
-                    delta = abs(precision-root)
-                    total = precision+root
-                    gap = 4*precision*root
+                # Compare the two radical intervals before rounding
+                # reciprocals. Keep the tighter endpoint as a fraction.
+                def log_ratio(a, b, numerator, denominator):
+                    common = gcd(a, b)
+                    a, b = a//common, b//common
+                    delta = b-a
+                    total = a+b
+                    gap = 4*a*b
                     square = total**2
 
                     def evaluate(poly):
@@ -707,10 +711,15 @@ def grid_witness(endpoint, unit):
                             acc = acc*gap + coefficient*scale
                         return acc
 
-                    return h*delta*evaluate(numerator), degree*total*evaluate(denominator)
+                    num = h*delta*evaluate(numerator)
+                    den = degree*total*evaluate(denominator)
+                    return num, den, square, gap
 
-                # num/den <= -log(x)/2 from the direct radical.
-                num, den = log_ratio(direct, _LOG_LOW_NUM, _LOG_LOW_DEN)
+                # min(direct/P, P/inverse_floor) bounds x^(degree/h)
+                # above and hence yields a lower bound on -log(x)/2.
+                high = ((direct, precision) if direct*inverse_floor <= precision**2
+                        else (precision, inverse_floor))
+                num, den, _, _ = log_ratio(*high, _LOG_LOW_NUM, _LOG_LOW_DEN)
                 base = 6*den**3
                 cubic = base+num*(6*den**2+num*(3*den+num))
                 upper = min(upper, unit*base**2//cubic**2)
@@ -718,11 +727,13 @@ def grid_witness(endpoint, unit):
                 if upper-lower <= 1:
                     break
                 # 2*(1-x)/(1+x) <= -log(x) by tanh(t) <= t.
-                # The inverse radical supplies the upper bound.
-                # The upper denominator includes an extra 1-t².
-                loss, denom = log_ratio(ceil_root, _LOG_NUM, _LOG_DEN)
-                loss *= 2*(ceil_root+precision)**2
-                denom *= 4*ceil_root*precision
+                # max(direct_floor/P, P/ceil_root) bounds the radical
+                # below. Restore the extra 1-t² in the upper denominator.
+                low = ((direct_floor, precision) if direct_floor*ceil_root >= precision**2
+                       else (precision, ceil_root))
+                loss, denom, square, gap = log_ratio(*low, _LOG_NUM, _LOG_DEN)
+                loss *= 2*square
+                denom *= gap
                 lower = max(lower, unit*(2*denom-loss)//(2*denom+loss))
                 if upper-lower <= 1:
                     break

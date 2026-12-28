@@ -512,6 +512,10 @@ def _legendre_tilts(n, degree_limit=9):
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
 
 
+_LOG_DEN = (101846745, -218243025, 160810650, -47297250, 4729725, -72765)
+_LOG_NUM = (101846745, -286140855, 292726434, -131225094, 24057605, -1237955)
+
+
 def grid_witness(endpoint, unit):
     """Bracket an exact endpoint on the grid of spacing 1/unit."""
     if not isinstance(unit, int) or unit < 1:
@@ -726,50 +730,29 @@ def grid_witness(endpoint, unit):
     # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
     # atanh(z) by integrating z/(1-z²x²) on [0,1]. Write
     # (1-z²)/(1-z²x²) = 1-z²*(1-x²)/(1-z²x²).
-    # With q=x², maximize the integral of
-    # (1-q)*(2p-(1-z²q)*p²) over quadratic p(q). Completing the
-    # square gives a lower bound for integral (1-q)/(1-z²q).
-    # The moments of (1-q) dx times 45045 are 90090/((2k+1)(2k+3)).
+    # Jointly optimize the former quadratic plus cubic-residual
+    # times affine trial over all quartics. Set y=z², q=x².
+    # If B(y)=y^5*P(1/y) with P orthogonal for (1-q) dx, then
+    # p=(1-P(q)/P(1/y))/(1-yq) is quartic. Its residual is
+    # orthogonal to every trial direction, so integral (1-q)*p
+    # is the optimal lower bound by completing the square.
+    # Hence atanh(z)/z <= N(y)/((1-y)B(y)). N has degree <=5
+    # and follows by matching the Taylor series through degree 5,
+    # since the squared residual is O(y^10). See exact checks below.
     total = high_power + target
     square = total*total
     gap2 = gap*gap
-    moments = [90090//((2*k+1)*(2*k+3)) for k in range(6)]
-    a0, a1, a2, a3, a4 = (square*x-gap2*y for x, y in zip(moments, moments[1:]))
-    # Adjugate of the scaled Hankel matrix.
-    c00, c01, c02 = a2*a4-a3*a3, a2*a3-a1*a4, a1*a3-a2*a2
-    c11, c12, c22 = a0*a4-a2*a2, a1*a2-a0*a3, a0*a2-a1*a1
-    det = a0*c00+a1*c01+a2*c02
-    assert det > 0
-    x0, x1, x2 = moments[:3]
-    gain = (x0*x0*c00+x1*x1*c11+x2*x2*c22
-            + 2*(x0*x1*c01+x0*x2*c02+x1*x2*c12))
-    # The lost integral is E[(1-q)*e²/(1-z²q)] with
-    # e=1-(1-z²q)p. It is at least E[(1-q)*e²]. Orthogonality
-    # kills degrees 0 through 2, leaving only the cubic term.
-    leading = gap2*(c02*x0+c12*x1+c22*x2)
-    moment6 = 90090//195  # 90090/(13*15)
-    # Integrate e against q³ directly, with coefficients scaled by det.
-    p0 = c00*x0+c01*x1+c02*x2
-    p1 = c01*x0+c11*x1+c12*x2
-    p2 = c02*x0+c12*x1+c22*x2
-    inner = (det*moments[3] - a3*p0 - a4*p1
-             - (square*moments[5]-gap2*moment6)*p2)
-    correction = leading*inner
-    assert correction >= 0
-    # Under weight (1-q)*e² the mean of q is 109/221. Indeed,
-    # e is proportional to the orthogonal cubic with coefficients
-    # (-5,135,-495,429) in ascending order (see moment check below).
-    # Optimize 2h-(1-z²q)h² over affine h under that residual
-    # weight. The four normalized moments share denominator m0.
-    m0, m1, m2, m3 = 138567, 68343, 50535, 41495
-    aa = square*m0-gap2*m1
-    ab = square*m1-gap2*m2
-    bb = square*m2-gap2*m3
-    tilt = m0*(aa*bb-ab*ab)
-    improvement = bb*m0*m0-2*ab*m0*m1+aa*m1*m1
-    assert tilt > 0
-    num = gap*total*((45045*det-gap2*gain)*tilt*det-gap2*correction*improvement)
-    den = root_degree*4*high_power*target*45045*tilt*det**2
+    def homogeneous(coeffs):
+        value = coeffs[-1]
+        power = square
+        for c in reversed(coeffs[:-1]):
+            value = value*gap2 + c*power
+            power *= square
+        return value
+
+    num = gap*total*homogeneous(_LOG_NUM)
+    den = root_degree*4*high_power*target*homogeneous(_LOG_DEN)
+    assert den > 0
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the
@@ -1210,14 +1193,14 @@ def check(xs, scale, p):
 if __name__ == "__main__":
     from fractions import Fraction
 
-    # Check orthogonality and the residual tilt used by grid_witness.
+    # Check the reversed polynomial against the five moment equations.
     mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(10)]
-    cubic = (-5, 135, -495, 429)
-    assert all(sum(a*b for a, b in zip(cubic, mu[i:])) == 0 for i in range(3))
-    norms = [sum(a*b*mu[i+j+k] for i, a in enumerate(cubic)
-                 for j, b in enumerate(cubic)) for k in range(4)]
-    assert [138567*x/norms[0] for x in norms] == [138567, 68343, 50535, 41495]
-    assert norms[1]/norms[0] == Fraction(109, 221)
+    assert all(sum(a*b for a, b in zip(reversed(_LOG_DEN), mu[i:])) == 0
+               for i in range(5))
+    coeff = [a-b for a, b in zip(_LOG_DEN+(0,), (0,)+_LOG_DEN)]
+    for i in range(11):
+        term = sum(Fraction(c, 2*(i-j)+1) for j, c in enumerate(coeff[:i+1]))
+        assert term == (_LOG_NUM[i] if i < 6 else 0)
 
     count = 0
     for d in range(1, 10):

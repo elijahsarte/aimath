@@ -539,8 +539,24 @@ def _log_polynomials(n, *, lower=False):
     return tuple(int(x*unit) for x in den), tuple(int(x*unit) for x in num)
 
 
-_LOG_DEN, _LOG_NUM = _log_polynomials(8)
-_LOG_LOW_DEN, _LOG_LOW_NUM = _log_polynomials(8, lower=True)
+def _log_pair(n):
+    """Certify the exact gap C*y^(2n)/((1-y)*D_hi*D_lo)."""
+    hi, top = _log_polynomials(n)
+    lo, bottom = _log_polynomials(n, lower=True)
+    # Both ratios match the series through degree 2n-1. After
+    # clearing denominators, bottom[n]=0 leaves degree at most 2n.
+    # Check cancellation in integers, including the sign of the gap.
+    assert bottom[-1] == 0
+    gap = [0]*(2*n+2)
+    for i, (a, b) in enumerate(zip(hi, top, strict=True)):
+        for j, (c, d) in enumerate(zip(lo, bottom, strict=True)):
+            gap[i+j] += b*c-a*d
+            gap[i+j+1] += a*d
+    assert not any(gap[:2*n]) and gap[2*n] > 0 and gap[-1] == 0
+    return hi, top, lo, bottom, gap[2*n]
+
+
+_LOG_DEN, _LOG_NUM, _LOG_LOW_DEN, _LOG_LOW_NUM, _LOG_GAP = _log_pair(8)
 
 
 def grid_witness(endpoint, unit):

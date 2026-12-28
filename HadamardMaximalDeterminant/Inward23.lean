@@ -4229,7 +4229,7 @@ theorem imageDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Pr
   have bound := four.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
   simpa using bound
 
-theorem imageEdgeDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+theorem imageEdgeWitnesses {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
     (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
@@ -4237,11 +4237,11 @@ theorem imageEdgeDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U �
     (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
     (∀ i j k, D i j → D j k → ¬ D i k) →
     (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
-    ∀ cover : List U, (∀ y, y ∈ cover) →
     ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
       (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
-      left.length + right.length + 2 ≤ cover.length := by
-  intro missing tri noFive cover all u v uv left right hl hr dl dr
+      ∃ t m, D t m ∧ ¬ D u t ∧ ¬ D v t ∧ ¬ D u m ∧ ¬ D v m ∧
+        (t :: m :: (left ++ right)).Nodup := by
+  intro missing tri noFive u v uv left right hl hr dl dr
   obtain ⟨x,z,t,nd,zu,vx,xt,_,_,_,ut,vt,alt⟩ :=
     edgeShortCycleOrInducedSix one sym loopless rev a f hom onto missing tri u v uv
   have openPath : ¬ D z t := fun e =>
@@ -4256,6 +4256,56 @@ theorem imageEdgeDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U �
     have ne : t ≠ m := fun e => loopless m (e ▸ tm)
     simp only [List.nodup_cons,List.mem_cons,List.mem_append]
     exact ⟨by grind, by grind, both⟩
+  exact ⟨t,m,tm,ut,vt,um,vm,extra⟩
+
+theorem imageEdgeDegreeBound {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      left.length + right.length + 2 ≤ cover.length := by
+  intro missing tri noFive cover all u v uv left right hl hr dl dr
+  obtain ⟨t,m,tm,ut,vt,um,vm,extra⟩ := imageEdgeWitnesses one sym loopless rev a f hom onto
+    missing tri noFive u v uv left right hl hr dl dr
   simpa using extra.length_le_of_subset (l₂ := cover) (fun {w} _ => all w)
+
+theorem saturatedEdgeComplement {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ cover : List U, (∀ y, y ∈ cover) →
+    ∀ u v, D u v → ∀ left right : List U, left.Nodup → right.Nodup →
+      (∀ w ∈ left, D u w) → (∀ w ∈ right, D v w) →
+      cover.length ≤ left.length + right.length + 2 →
+      ∃ t m, D t m ∧ ∀ w, (¬ D u w ∧ ¬ D v w) ↔ (w = t ∨ w = m) := by
+  intro missing tri noFive cover all u v uv left right hl hr dl dr small
+  obtain ⟨t,m,tm,ut,vt,um,vm,extra⟩ := imageEdgeWitnesses one sym loopless rev a f hom onto
+    missing tri noFive u v uv left right hl hr dl dr
+  refine ⟨t,m,tm,?_⟩
+  intro w
+  constructor
+  · rintro ⟨uw,vw⟩
+    by_cases eq : w = t ∨ w = m
+    · exact eq
+    have miss : w ∉ t :: m :: (left ++ right) := by
+      simp only [List.mem_cons,List.mem_append]
+      grind
+    have longer := (List.nodup_cons.mpr ⟨miss,extra⟩).length_le_of_subset
+      (l₂ := cover) (fun {y} _ => all y)
+    simp only [List.length_cons,List.length_append] at longer
+    omega
+  · rintro (rfl | rfl)
+    · exact ⟨ut,vt⟩
+    · exact ⟨um,vm⟩
 
 end Inward23

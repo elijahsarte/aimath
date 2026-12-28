@@ -280,19 +280,38 @@ def residue_fraction(d, size):
     return mu[0], mu[1], tuple(rows)
 
 
-def residue_upper(d, odds, size=10):
-    """Upper bound on the integral of 1/(1+odds*u). """
+def residue_interval(d, odds, size=10):
+    """Enclose the integral of 1/(1+odds*u) for u=1-x^3."""
     assert odds >= 0 and size > 0
-    mass, first, rows = residue_fraction(d, size)
-    # Complete the square for u*(2p-(1+odds*u)*p²). In the
-    # orthogonal basis only the constant RHS survives. Eliminate
-    # the tridiagonal Gram matrix backwards by Schur complements.
-    tail = 0
-    for alpha, beta in reversed(rows):
+    mass, first, rows = residue_fraction(d, size+1)
+    # Galerkin approximation p to 1/(1+t*u) in measure u dmu.
+    # Backward elimination gives both the inverse corner and
+    # determinant D of the compressed multiplication by 1+t*u.
+    tail, det = 0, 1
+    for alpha, beta in reversed(rows[:size]):
         pivot = 1+odds*alpha-tail
         assert pivot > 0
+        det *= pivot
         tail = odds**2*beta/pivot
-    return mass-odds*first/pivot
+    base = mass-odds*first/pivot
+
+    # The residual 1-(1+t*u)p is orthogonal to degrees < n.
+    # It equals (-t)^n P_n/D by evaluation at -1/t and the
+    # monic Jacobi determinant recurrence (zero residual at t=0).
+    # Squaring it and dividing by 1+t*u integrates to the error
+    # by orthogonality. Its normalized square has mean alpha_n.
+    norm = first
+    for _, beta in rows[1:]:
+        norm *= beta
+    error = odds*norm*(odds**size/det)**2
+    mean = rows[-1][0]
+    # Chord and tangent bounds for the convex reciprocal on [0,1].
+    return (base-error*(1-mean*odds/(1+odds)),
+            base-error/(1+mean*odds))
+
+
+def residue_upper(d, odds, size=10):
+    return residue_interval(d, odds, size)[1]
 
 
 def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1):

@@ -3820,12 +3820,12 @@ theorem supportLoss (a b : List Nat) (n slack : Nat) :
     rw [drop,drop] at h
     exact h
 
-/-- To verify a proportional loss, it suffices to test coarse
-    prefix sums, even with a fixed allowance for the whole list. -/
-theorem massLoss (a b : List Nat) (scale rate slack : Nat) :
+/-- At a fixed denominator, a mixed charge allowance can be tested
+    on prefixes. A constant global slack disappears by replication. -/
+theorem mixedLoss (a b : List Nat) (scale rate fee slack : Nat) :
     (∀ ds : List Nat, scale * layerCharge ds 0 a ≤
-      scale * layerCharge ds 0 b + rate * ds.sum + slack) ↔
-    ∀ x ∈ layerPrefixes 0 a, scale * x ≤ scale * layerFloor x 0 b + rate * x := by
+      scale * layerCharge ds 0 b + rate * ds.sum + fee * ds.length + slack) ↔
+    ∀ x ∈ layerPrefixes 0 a, scale * x ≤ scale * layerFloor x 0 b + rate * x + fee := by
   have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
     simpa using layerCharge_bound [] 0 l
   constructor
@@ -3846,12 +3846,12 @@ theorem massLoss (a b : List Nat) (scale rate slack : Nat) :
       | zero => simp
       | succ n ih => rw [List.replicate_succ,List.sum_cons,ih,Nat.succ_mul,Nat.add_comm]
     have k := bound (List.replicate (slack+1) x)
-    rw [copies,copies,full,mass,Nat.mul_left_comm scale (slack+1),
+    rw [copies,copies,full,mass,List.length_replicate,Nat.mul_comm fee (slack+1),Nat.mul_left_comm scale (slack+1),
       Nat.mul_left_comm scale (slack+1),Nat.mul_left_comm rate (slack+1)] at k
     apply Nat.le_of_not_gt
     intro bad
     have gap := Nat.mul_le_mul_left (slack+1) (Nat.succ_le_of_lt bad)
-    rw [Nat.mul_succ,Nat.mul_add] at gap
+    rw [Nat.mul_succ,Nat.mul_add,Nat.mul_add] at gap
     omega
   · intro test ds
     induction ds with
@@ -3867,8 +3867,16 @@ theorem massLoss (a b : List Nat) (scale rate slack : Nat) :
       have m := Nat.mul_le_mul_left scale (show layerFloor c.sum 0 (f ++ g) ≤
         layerFloor x 0 (f ++ g) by omega)
       have r := Nat.mul_le_mul_left rate le
-      rw [layerCharge_cons,layerCharge_cons,List.sum_cons,Nat.mul_add,Nat.mul_add,Nat.mul_add,← h]
+      rw [layerCharge_cons,layerCharge_cons,List.sum_cons,List.length_cons,Nat.mul_succ,Nat.mul_add,Nat.mul_add,Nat.mul_add,← h]
       omega
+
+/-- To verify a proportional loss, it suffices to test coarse
+    prefix sums, even with a fixed allowance for the whole list. -/
+theorem massLoss (a b : List Nat) (scale rate slack : Nat) :
+    (∀ ds : List Nat, scale * layerCharge ds 0 a ≤
+      scale * layerCharge ds 0 b + rate * ds.sum + slack) ↔
+    ∀ x ∈ layerPrefixes 0 a, scale * x ≤ scale * layerFloor x 0 b + rate * x := by
+  simpa only [Nat.zero_mul, Nat.add_zero] using mixedLoss a b scale rate 0 slack
 
 /-- Least integer rate for the chosen denominator, independent of slack. -/
 def massRate (a b : List Nat) (scale : Nat) : Nat :=
@@ -3936,56 +3944,6 @@ theorem massRate_compose (a b c : List Nat) (s t : Nat) :
   rw [Nat.add_mul] at id
   change s*t*x ≤ s*t*layerFloor x 0 (u ++ v) + (r*t + (s-r)*q)*x
   omega
-
-/-- At a fixed denominator, a mixed charge allowance can be tested
-    on prefixes. A constant global slack disappears by replication. -/
-theorem mixedLoss (a b : List Nat) (scale rate fee slack : Nat) :
-    (∀ ds : List Nat, scale * layerCharge ds 0 a ≤
-      scale * layerCharge ds 0 b + rate * ds.sum + fee * ds.length + slack) ↔
-    ∀ x ∈ layerPrefixes 0 a, scale * x ≤ scale * layerFloor x 0 b + rate * x + fee := by
-  have zero (l : List Nat) : layerCharge [] 0 l = 0 := by
-    simpa using layerCharge_bound [] 0 l
-  constructor
-  · intro bound x mem
-    obtain ⟨c,d,rfl,h⟩ := (mem_layerPrefixes _ _ _).mp mem
-    have t := layerFloor_mono_prefix x 0 c (by omega) d
-    have full : layerFloor x 0 (c ++ d) = x := by
-      have u := layerFloor_bound x 0 (c ++ d)
-      omega
-    have copies (n : Nat) (l : List Nat) :
-        layerCharge (List.replicate n x) 0 l = n * layerFloor x 0 l := by
-      induction n with
-      | zero => simp [zero]
-      | succ n ih =>
-        rw [List.replicate_succ,layerCharge_cons,ih,Nat.succ_mul,Nat.add_comm]
-    have mass (n : Nat) : (List.replicate n x).sum = n * x := by
-      induction n with
-      | zero => simp
-      | succ n ih => rw [List.replicate_succ,List.sum_cons,ih,Nat.succ_mul,Nat.add_comm]
-    have k := bound (List.replicate (slack+1) x)
-    rw [copies,copies,full,mass,List.length_replicate,Nat.mul_comm fee (slack+1),Nat.mul_left_comm scale (slack+1),
-      Nat.mul_left_comm scale (slack+1),Nat.mul_left_comm rate (slack+1)] at k
-    apply Nat.le_of_not_gt
-    intro bad
-    have gap := Nat.mul_le_mul_left (slack+1) (Nat.succ_le_of_lt bad)
-    rw [Nat.mul_succ,Nat.mul_add,Nat.mul_add] at gap
-    omega
-  · intro test ds
-    induction ds with
-    | nil => simp [zero]
-    | cons x xs ih =>
-      obtain ⟨c,d,e,h⟩ := layerFloor_reached x 0 a
-      have bound := layerFloor_bound x 0 a
-      have le : c.sum ≤ x := by omega
-      have k := test c.sum ((mem_layerPrefixes _ _ _).mpr ⟨c,d,e,by simp⟩)
-      obtain ⟨f,g,rfl,eq⟩ := layerFloor_reached c.sum 0 b
-      have ub := layerFloor_bound c.sum 0 (f ++ g)
-      have lower := layerFloor_mono_prefix x 0 f (by omega) g
-      have m := Nat.mul_le_mul_left scale (show layerFloor c.sum 0 (f ++ g) ≤
-        layerFloor x 0 (f ++ g) by omega)
-      have r := Nat.mul_le_mul_left rate le
-      rw [layerCharge_cons,layerCharge_cons,List.sum_cons,List.length_cons,Nat.mul_succ,Nat.mul_add,Nat.mul_add,Nat.mul_add,← h]
-      omega
 
 end Branch
 end DepthTwo

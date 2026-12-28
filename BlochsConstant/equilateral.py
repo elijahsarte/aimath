@@ -437,17 +437,22 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # of 1-y+y²-... bounds 1/(1+y) above for all y >= 0.
         d = j+1+3*tail_terms
         odds = ratio/(1-ratio)
-        size = 4
-        row = [Q(1, (d+3*k)**2) for k in range(2*size+1)]
-        moments = [row[0]]
-        for degree in range(1, 2*size+1):
-            row = [b-a for a, b in zip(row, row[1:])]
-            moments.append((-1)**degree * row[0])
+        # I_k = integral x^(d-1)*(1-x³)^k dx satisfies
+        # I_0=1/d and I_k/I_(k-1)=3k/(d+3k) by parts.
+        # Differentiate in d to obtain the log-weighted moments
+        # without forming alternating binomial sums.
+        size = 5
+        integral = harmonic = Q(1, d)
+        moments = [integral*harmonic]
+        for k in range(1, 2*size+1):
+            integral *= Q(3*k, d+3*k)
+            harmonic += Q(1, d+3*k)
+            moments.append(integral*harmonic)
         # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
         # from 1. Completing the square gives y*(2p-(1+y)*p²).
-        # Use the basis 1,u,u²,u³ with u=1-x³ to keep the moments
+        # Use the basis 1,u,u²,u³,u⁴ with u=1-x³ to keep the moments
         # independent of odds. Cancel odds from the normal equations.
-        # Optimize over cubic p by successive Schur complements.
+        # Optimize over quartic p by successive Schur complements.
         # The linear subspace already contains p=1 and p=1-y,
         # reproducing the second and fourth order truncations.
         best = moments[0]

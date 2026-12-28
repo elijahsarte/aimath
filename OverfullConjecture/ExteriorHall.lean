@@ -4941,4 +4941,37 @@ theorem mergeCompressBlock {X S : Type}
         fun p hp => h p (List.mem_append_right _ hp)⟩
     · exact fun h p hp => (List.mem_append.mp hp).elim (h.1 p) (h.2 p)
 
+-- Compress every block independently, including empty blocks.
+theorem mergeCompressPartition {X S : Type}
+    (blocks : List (List ((X → Bool) × (X → Bool))))
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (b a : X → Bool) (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    let summarize := fun (ys : List ((X → Bool) × (X → Bool))) =>
+      ((fun x => ys.any (fun p => p.1 x)), (fun x => ys.all (fun p => p.2 x)))
+    (blocks.flatten.foldl step ((b,a),start)).1 =
+      ((blocks.map summarize).foldl step ((b,a),finish)).1 := by
+  intro step summarize
+  apply mergePointwiseEq _ _ _ _ update b a start finish
+  · intro x
+    constructor
+    · rintro ⟨p,hp,h⟩
+      obtain ⟨ys,hy,mem⟩ := List.mem_flatten.mp hp
+      exact ⟨summarize ys,List.mem_map_of_mem hy,List.any_eq_true.mpr ⟨p,mem,h⟩⟩
+    · rintro ⟨q,hq,h⟩
+      obtain ⟨ys,hy,rfl⟩ := List.mem_map.mp hq
+      obtain ⟨p,hp,v⟩ := List.any_eq_true.mp h
+      exact ⟨p,List.mem_flatten.mpr ⟨ys,hy,hp⟩,v⟩
+  · intro x
+    constructor
+    · intro h q hq
+      obtain ⟨ys,hy,rfl⟩ := List.mem_map.mp hq
+      exact List.all_eq_true.mpr (fun p hp => h p (List.mem_flatten.mpr ⟨ys,hy,hp⟩))
+    · intro h p hp
+      obtain ⟨ys,hy,mem⟩ := List.mem_flatten.mp hp
+      exact List.all_eq_true.mp (h (summarize ys) (List.mem_map_of_mem hy)) p mem
+
 end ExteriorHall

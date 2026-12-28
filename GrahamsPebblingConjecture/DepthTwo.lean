@@ -4166,5 +4166,33 @@ theorem mixedBudget_sharp (a b : List Nat) (scale piles x rate fee : Nat)
     | succ n ih => rw [List.replicate_succ,List.sum_cons,ih,Nat.succ_mul,Nat.add_comm]
   simpa [mass] using h
 
+/-- Splitting the caps cannot increase the sum of optimized budgets.
+Equality requires a common minimizing rate, even if the individual
+tie-breaking choices of bestMixedRate differ. -/
+theorem mixedBudget_split (a b : List Nat) (scale p q m n : Nat) :
+    let cost := fun i j r => j*r + i*mixedFee a b scale r
+    let total := mixedBudget a b scale (p+q) (m+n)
+    let separate := mixedBudget a b scale p m + mixedBudget a b scale q n
+    separate ≤ total ∧ (separate = total ↔
+      ∃ r, mixedBudget a b scale p m = cost p m r ∧
+           mixedBudget a b scale q n = cost q n r) := by
+  intro cost total separate
+  let r := bestMixedRate a b scale (p+q) (m+n)
+  have left : mixedBudget a b scale p m ≤ cost p m r :=
+    bestMixedRate_optimal a b scale p m r
+  have right : mixedBudget a b scale q n ≤ cost q n r :=
+    bestMixedRate_optimal a b scale q n r
+  have split (t : Nat) : cost (p+q) (m+n) t = cost p m t + cost q n t := by
+    unfold cost
+    rw [Nat.add_mul, Nat.add_mul]
+    omega
+  have eq : total = cost p m r + cost q n r := split r
+  unfold separate
+  refine ⟨by omega, fun h => ⟨r, by omega, by omega⟩, ?_⟩
+  rintro ⟨t, ht, hu⟩
+  have opt : total ≤ cost (p+q) (m+n) t := bestMixedRate_optimal a b scale (p+q) (m+n) t
+  rw [split] at opt
+  omega
+
 end Branch
 end DepthTwo

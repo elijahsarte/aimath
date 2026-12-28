@@ -283,7 +283,7 @@ def residue_fraction(d, size):
 def residue_interval(d, odds, size=10):
     """Enclose the integral of 1/(1+odds*u) for u=1-x^3."""
     assert odds >= 0 and size > 0
-    mass, first, rows = residue_fraction(d, size+1)
+    mass, first, rows = residue_fraction(d, size+2)
     # Galerkin approximation p to 1/(1+t*u) in measure u dmu.
     # Backward elimination gives both the inverse corner and
     # determinant D of the compressed multiplication by 1+t*u.
@@ -301,13 +301,21 @@ def residue_interval(d, odds, size=10):
     # Squaring it and dividing by 1+t*u integrates to the error
     # by orthogonality. Its normalized square has mean alpha_n.
     norm = first
-    for _, beta in rows[1:]:
+    for _, beta in rows[1:size+1]:
         norm *= beta
     error = odds*norm*(odds**size/det)**2
-    mean = rows[-1][0]
-    # Chord and tangent bounds for the convex reciprocal on [0,1].
-    return (base-error*(1-mean*odds/(1+odds)),
-            base-error/(1+mean*odds))
+    mean, beta = rows[size]
+    # (u-mean)P_n = P_(n+1) + beta_n P_(n-1). Orthogonality
+    # gives variance beta_(n+1)+beta_n under the squared residual.
+    variance = beta + rows[size+1][1]
+    # For f(u)=1/(1+t*u) the exact tangent remainder is
+    # t²(u-mean)² f(mean)² f(u). Bound its last factor at 0 and 1.
+    # Also retain the chord bound near the endpoints.
+    center = 1/(1+mean*odds)
+    correction = variance*(odds*center)**2
+    upper = min(1-mean*odds/(1+odds), center+correction)
+    return (base-error*upper,
+            base-error*(center+correction/(1+odds)))
 
 
 def residue_upper(d, odds, size=10):

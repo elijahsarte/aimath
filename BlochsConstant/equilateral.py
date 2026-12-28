@@ -1181,3 +1181,6 @@ if __name__ == "__main__":
     adjusted_radius = Q(7504674539, 10**10)
     assert refined_margin(1259671367446067541, 10**19, 84, adjusted_radius)
     assert not refined_margin(1259671367446067542, 10**19, 84, adjusted_radius)
+
+    assert refined_margin(12596713674460675415, 10**20, 90, adjusted_radius)
+    assert not refined_margin(12596713674460675416, 10**20, 90, adjusted_radius)

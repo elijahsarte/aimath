@@ -1116,10 +1116,14 @@ if __name__ == "__main__":
 
     # Refine the endpoint using only the certified lower bound,
     # so this comparison is independent of additional dual precision.
-    def certified_margin(endpoint):
+    def certified_margin(endpoint, order=60):
         return joint_check(Q(0), Q(endpoint, 10**16), Q(75046745, 10**8),
                            Q(66958409, 10**8), Q(470632002605378321, 10**18),
-                           order=60, tail_terms=8)
+                           order=order, tail_terms=8)
 
     assert certified_margin(1259671367445978)
     assert not certified_margin(1259671367445979)
+
+    # Six extra angular orders gain 84 grid steps at the same prices.
+    assert certified_margin(1259671367446062, 66)
+    assert not certified_margin(1259671367446063, 66)

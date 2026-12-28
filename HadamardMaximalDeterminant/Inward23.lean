@@ -4433,6 +4433,53 @@ theorem nonBipartiteDegreeSum {T U : Type} {E : T → T → Prop} {D : U → U �
       missing tri noFive cover all u v uv left right hl hr dl dr small))
   · omega
 
+theorem nonBipartiteDistantEdge {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ u, ∃ p q, D p q ∧ ∀ w, D u w →
+      p ≠ u ∧ q ≠ u ∧ ¬ D w p ∧ ¬ D w q := by
+  classical
+  intro missing tri noFive bad u
+  let near := fun x => x = u ∨ ∃ w, D u w ∧ D w x
+  have separate (x y : U) (xy : D x y) (nx : near x) (ny : near y) : False := by
+    rcases nx with rfl | ⟨w,uw,wx⟩
+    · rcases ny with rfl | ⟨v,xv,vy⟩
+      · exact loopless _ xy
+      · exact tri _ _ _ xv vy xy
+    rcases ny with rfl | ⟨v,uv,vy⟩
+    · exact tri _ _ _ uw wx (rev _ _ xy)
+    have ux := tri _ _ _ uw wx
+    have uy := tri _ _ _ uv vy
+    have wv : w ≠ v := by
+      intro e
+      exact tri _ _ _ wx xy (e.symm ▸ vy)
+    have nd : [u,w,x,y,v].Nodup := by
+      simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil]
+      have wu := rev _ _ uw
+      have vu := rev _ _ uv
+      have yv := rev _ _ vy
+      grind
+    exact noFive u w x y v nd uw wx xy (rev _ _ vy) (rev _ _ uv)
+  apply Classical.byContradiction
+  intro deny
+  apply bad
+  refine ⟨fun x => decide (near x),?_⟩
+  intro x y xy eq
+  have same : near x ↔ near y := by
+    simpa only [decide_eq_true_eq] using (Bool.eq_iff_iff.mp eq)
+  by_cases nx : near x
+  · exact separate x y xy nx (same.mp nx)
+  have ny := mt same.mpr nx
+  exact deny ⟨x,y,xy,fun w uw =>
+    ⟨fun e => nx (.inl e),fun e => ny (.inl e),
+      fun e => nx (.inr ⟨w,uw,e⟩),fun e => ny (.inr ⟨w,uw,e⟩)⟩⟩
+
 theorem smallNonBipartiteCycle {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
     (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
     (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)

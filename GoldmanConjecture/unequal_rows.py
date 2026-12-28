@@ -512,8 +512,31 @@ def _legendre_tilts(n, degree_limit=9):
 _TILTS = {n: _legendre_tilts(n) for n in range(2, 25, 2)}
 
 
-_LOG_DEN = (101846745, -218243025, 160810650, -47297250, 4729725, -72765)
-_LOG_NUM = (101846745, -286140855, 292726434, -131225094, 24057605, -1237955)
+def _log_polynomials(n):
+    """Integer coefficients for the degree n atanh upper bound."""
+    from fractions import Fraction
+    from math import lcm
+
+    if n < 1:
+        raise ValueError("positive approximation order required")
+    # Orthogonal for q^(-1/2)*(1-q) on [0,1]. Integrating the
+    # Rodrigues derivative of q^(n-1/2)*(1-q)^(n+1) by parts
+    # gives orthogonality. The shifted Jacobi equation gives
+    # q(1-q)P''+(1/2-5q/2)P'+n(n+3/2)P=0.
+    poly = [Fraction(1)]
+    for k in range(n):
+        poly.append(-poly[-1]*(n-k)*(2*n+2*k+3)/((k+1)*(2*k+1)))
+    den = poly[::-1]
+    coeff = [a-b for a, b in zip(den+[0], [0]+den)]
+    num = [sum(c/(2*(i-j)+1) for j, c in enumerate(coeff[:i+1]))
+           for i in range(n+1)]
+    unit = lcm(*(x.denominator for x in den+num))
+    if den[0] < 0:
+        unit = -unit
+    return tuple(int(x*unit) for x in den), tuple(int(x*unit) for x in num)
+
+
+_LOG_DEN, _LOG_NUM = _log_polynomials(8)
 
 
 def grid_witness(endpoint, unit):
@@ -730,15 +753,13 @@ def grid_witness(endpoint, unit):
     # y = tanh(atanh(z)/d). Bound tanh(t) <= t and majorize
     # atanh(z) by integrating z/(1-z²x²) on [0,1]. Write
     # (1-z²)/(1-z²x²) = 1-z²*(1-x²)/(1-z²x²).
-    # Jointly optimize the former quadratic plus cubic-residual
-    # times affine trial over all quartics. Set y=z², q=x².
-    # If B(y)=y^5*P(1/y) with P orthogonal for (1-q) dx, then
-    # p=(1-P(q)/P(1/y))/(1-yq) is quartic. Its residual is
-    # orthogonal to every trial direction, so integral (1-q)*p
-    # is the optimal lower bound by completing the square.
-    # Hence atanh(z)/z <= N(y)/((1-y)B(y)). N has degree <=5
-    # and follows by matching the Taylor series through degree 5,
-    # since the squared residual is O(y^10). See exact checks below.
+    # Set y=z², q=x² and B(y)=y^n*P(1/y). The polynomial
+    # p=(1-P(q)/P(1/y))/(1-yq) of degree n-1 has residual
+    # orthogonal to every trial direction. Completing the square
+    # bounds integral (1-q)/(1-yq) below by integral (1-q)*p.
+    # Thus atanh(z)/z <= N(y)/((1-y)B(y)). N has degree at most n
+    # and is determined by series matching since the squared
+    # residual is O(y^(2n)).
     total = high_power + target
     square = total*total
     gap2 = gap*gap
@@ -1193,14 +1214,15 @@ def check(xs, scale, p):
 if __name__ == "__main__":
     from fractions import Fraction
 
-    # Check the reversed polynomial against the five moment equations.
-    mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(10)]
-    assert all(sum(a*b for a, b in zip(reversed(_LOG_DEN), mu[i:])) == 0
-               for i in range(5))
-    coeff = [a-b for a, b in zip(_LOG_DEN+(0,), (0,)+_LOG_DEN)]
-    for i in range(11):
-        term = sum(Fraction(c, 2*(i-j)+1) for j, c in enumerate(coeff[:i+1]))
-        assert term == (_LOG_NUM[i] if i < 6 else 0)
+    for order in range(1, 9):
+        den, num = _log_polynomials(order)
+        mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(2*order)]
+        assert all(sum(a*b for a, b in zip(reversed(den), mu[i:])) == 0
+                   for i in range(order))
+        coeff = [a-b for a, b in zip(den+(0,), (0,)+den)]
+        for i in range(2*order+1):
+            term = sum(Fraction(c, 2*(i-j)+1) for j, c in enumerate(coeff[:i+1]))
+            assert term == (num[i] if i <= order else 0)
 
     count = 0
     for d in range(1, 10):

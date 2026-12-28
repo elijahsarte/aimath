@@ -5321,4 +5321,27 @@ theorem filterWitnessesByChange {X : Type} (bs arrivals : List X) (b a : X → B
   unfold keep at q
   omega
 
+/-- To certify a threshold of changed entries, select only that many
+successful tests. Repeated coordinates may share a witness. -/
+theorem thresholdWitnesses {X P : Type} (coords : List X) (xs : List P)
+    (test : X → P → Bool) (k : Nat)
+    (enough : k ≤ (coords.filter (fun x => xs.any (test x))).length) :
+    ∃ ys : List P, ys.Sublist xs ∧ ys.Nodup ∧ ys.length ≤ k ∧
+      ∀ zs : List P, ys ⊆ zs → k ≤ (coords.filter (fun x => zs.any (test x))).length := by
+  let chosen := (coords.filter (fun x => xs.any (test x))).take k
+  have len : chosen.length = k := by simp [chosen, Nat.min_eq_left enough]
+  obtain ⟨ws,sub,size,keep⟩ := selectWitnesses xs (fun x p => test x p = true) chosen
+  obtain ⟨ys,order,nd,mem⟩ := orderedWitnesses xs ws
+  have le := nd.length_le_of_subset (l₂ := ws) (fun {p} h => ((mem p).mp h).2)
+  refine ⟨ys,order,nd,by omega,?_⟩
+  intro zs incl
+  have hits (x : X) (hx : x ∈ chosen) : zs.any (test x) = true := by
+    have hit := (List.mem_filter.mp ((List.take_sublist k _).subset hx)).2
+    obtain ⟨p,hp,v⟩ := keep x hx (List.any_eq_true.mp hit)
+    exact List.any_eq_true.mpr ⟨p,incl ((mem p).mpr ⟨sub hp,hp⟩),v⟩
+  have sc : chosen.Sublist coords := (List.take_sublist k _).trans List.filter_sublist
+  have bound := (sc.filter (fun x => zs.any (test x))).length_le
+  rw [List.filter_eq_self.mpr hits,len] at bound
+  exact bound
+
 end ExteriorHall

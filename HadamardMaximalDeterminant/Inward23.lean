@@ -4068,4 +4068,24 @@ theorem bipartiteSpanningSix {T U : Type} {E : T → T → Prop} {D : U → U �
   exact ⟨lg,jg,(close h i j k l g d1 hi ij jk kl lg (fun m _ => s1 m)).2.1,
     (close i j k l g h d2 ij jk kl lg gh (fun m _ => s2 m)).2.1⟩
 
+-- Only odd cycles of length five matter at this path length.
+theorem pentagonFreeSixClosure {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    ∀ g h i j k l, [g,h,i,j,k,l].Nodup →
+      D g h → D h i → D i j → D j k → D k l →
+      (∀ m, D l m → m ∈ [g,h,i,j,k,l]) → D l g ∧ ¬ D j g ∧ ¬ D k g := by
+  intro missing tri noFive g h i j k l nd _ hi ij jk kl maximal
+  obtain ⟨z,mem,lz,jz,kz⟩ := maximalPathEndpointChord one sym loopless rev a f hom onto
+    missing tri [g,h] i j k l nd ij jk kl maximal
+  simp at mem
+  rcases mem with rfl | rfl
+  · exact ⟨lz,jz,kz⟩
+  · exact False.elim (noFive _ _ _ _ _ (List.nodup_cons.mp nd).2 hi ij jk kl lz)
+
 end Inward23

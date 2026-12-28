@@ -3737,4 +3737,46 @@ theorem triangleFreeSquareSize {T U : Type} {E : T → T → Prop} {D : U → U 
     · exact .inl uv
     · exact .inl uw
 
+theorem triangleFreeSquarePrivateNeighbors {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u x v w, u ≠ x → v ≠ w → D u v → D u w → D x v → D x w →
+      ∃ z t p q, ∀ i j, (i = u ∨ i = x ∨ i = v ∨ i = w) →
+        (j = z ∨ j = t ∨ j = p ∨ j = q) →
+        (D i j ↔ (i = u ∧ j = z) ∨ (i = x ∧ j = t) ∨
+          (i = v ∧ j = p) ∨ (i = w ∧ j = q)) := by
+  intro missing tri u x v w ux vw uv uw xv xw
+  have ext := squareForcesExternalPair one sym loopless rev a f hom onto missing
+  obtain ⟨z,t,_,uz,xt,xz,ut,_⟩ :=
+    ext u x v w ux (tri _ _ _ uv (rev _ _ xv)) uv uw xv xw
+  obtain ⟨p,q,_,vp,wq,wp,vq,_⟩ :=
+    ext v w u x vw (tri _ _ _ (rev _ _ uv) uw)
+      (rev _ _ uv) (rev _ _ xv) (rev _ _ uw) (rev _ _ xw)
+  refine ⟨z,t,p,q,?_⟩
+  intro i j row col
+  constructor
+  · intro edge
+    rcases row with rfl | rfl | rfl | rfl <;> rcases col with rfl | rfl | rfl | rfl
+    · exact .inl ⟨rfl,rfl⟩
+    · exact False.elim (ut edge)
+    · exact False.elim (tri _ _ _ uv vp edge)
+    · exact False.elim (tri _ _ _ uw wq edge)
+    · exact False.elim (xz edge)
+    · exact .inr (.inl ⟨rfl,rfl⟩)
+    · exact False.elim (tri _ _ _ xv vp edge)
+    · exact False.elim (tri _ _ _ xw wq edge)
+    · exact False.elim (tri _ _ _ uv edge uz)
+    · exact False.elim (tri _ _ _ xv edge xt)
+    · exact .inr (.inr (.inl ⟨rfl,rfl⟩))
+    · exact False.elim (vq edge)
+    · exact False.elim (tri _ _ _ uw edge uz)
+    · exact False.elim (tri _ _ _ xw edge xt)
+    · exact False.elim (wp edge)
+    · exact .inr (.inr (.inr ⟨rfl,rfl⟩))
+  · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;> assumption
+
 end Inward23

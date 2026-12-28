@@ -5301,14 +5301,18 @@ theorem filterWitnessesByChange {X : Type} (bs arrivals : List X) (b a : X → B
     induction l with
     | nil => simp
     | cons x l ih =>
-      cases hb : b x <;> cases hh : hit x <;> simp only [List.filter_cons,hb,hh,Bool.not_true,Bool.not_false,Bool.true_or,Bool.false_or,if_true,Bool.false_eq_true,if_false,List.length_cons] <;> omega
+      cases hb : b x <;> cases hh : hit x <;>
+        simp only [List.filter_cons,hb,hh,Bool.not_true,Bool.not_false,Bool.true_or,Bool.false_or,
+          ite_true,Bool.false_eq_true,ite_false,List.length_cons] <;> omega
   have minus (l : List X) :
       (l.filter a).length = (l.filter (fun x => a x && keep x)).length +
         ((l.filter a).filter (fun x => !keep x)).length := by
     induction l with
     | nil => simp
     | cons x l ih =>
-      cases ha : a x <;> cases hk : keep x <;> simp only [List.filter_cons,ha,hk,Bool.not_true,Bool.not_false,Bool.true_and,Bool.false_and,if_true,Bool.false_eq_true,if_false,List.length_cons] <;> omega
+      cases ha : a x <;> cases hk : keep x <;>
+        simp only [List.filter_cons,ha,hk,Bool.not_true,Bool.not_false,Bool.true_and,Bool.false_and,
+          ite_true,Bool.false_eq_true,ite_false,List.length_cons] <;> omega
   have le := size _ _ (fun {_} h => h) (fun {_} h => h)
   have p := plus bs
   have q := minus arrivals

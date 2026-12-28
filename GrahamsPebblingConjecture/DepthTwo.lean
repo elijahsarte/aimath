@@ -4288,5 +4288,37 @@ theorem mixedBudget_transfer (a b : List Nat) (scale p q m n d : Nat)
   have := Nat.mul_le_mul_left d order
   omega
 
+/-- Equal positive pile ratios give identical sets of optimal rates.
+    This includes ties at the boundary of a balancing transfer. -/
+theorem mixedBudget_same_ratio (a b : List Nat) (scale p q m n r : Nat)
+    (hp : 0 < p) (hq : 0 < q) (ratio : q*m = p*n) :
+    mixedBudget a b scale p m = m*r + p*mixedFee a b scale r ↔
+    mixedBudget a b scale q n = n*r + q*mixedFee a b scale r := by
+  have eq : q * mixedBudget a b scale p m = p * mixedBudget a b scale q n := by
+    rw [← mixedBudget_scaleCaps, ← mixedBudget_scaleCaps, ratio, Nat.mul_comm q p]
+  have cost : q*(m*r + p*mixedFee a b scale r) =
+      p*(n*r + q*mixedFee a b scale r) := by
+    simp only [Nat.mul_add, ← Nat.mul_assoc, ratio, Nat.mul_comm q p]
+  constructor
+  · intro h
+    apply Nat.eq_of_mul_eq_mul_left hp
+    rw [← eq, h, cost]
+  · intro h
+    apply Nat.eq_of_mul_eq_mul_left hq
+    rw [eq, h, cost]
+
+theorem mixedBudget_balance (a b : List Nat) (scale p q m n d : Nat)
+    (hp : 0 < p) (hq : 0 < q) (gap : q*(m+d) ≤ p*n) :
+    mixedBudget a b scale p m + mixedBudget a b scale q (n+d) ≤
+      mixedBudget a b scale p (m+d) + mixedBudget a b scale q n := by
+  rcases Nat.lt_or_eq_of_le gap with strict | equal
+  · exact Nat.le_trans (Nat.le_add_right _ _) (mixedBudget_transfer a b scale p q m n d strict)
+  let r := bestMixedRate a b scale p (m+d)
+  have common := (mixedBudget_same_ratio a b scale p q (m+d) n r hp hq equal).mp rfl
+  have split := mixedBudget_split a b scale p q (m+d) n
+  have exactCost := split.2.mpr ⟨r,rfl,common⟩
+  rw [exactCost, show m+d+n = m+(n+d) by omega]
+  exact (mixedBudget_split a b scale p q m (n+d)).1
+
 end Branch
 end DepthTwo

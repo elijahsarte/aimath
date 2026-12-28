@@ -4622,4 +4622,49 @@ theorem mergeDuplicateLast (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat)
     have t := (covers k (join (l.foldl join (b,a)) p) x).2 h
     exact ((Bool.and_eq_true _ _).mp t).2
 
+theorem mergeRepeatedBlock (u v : Nat → Nat) (m : Nat) (qs : List (Nat × Nat))
+    (seed : realizable u v m qs) (bs arrivals : List (List (Nat × Nat)))
+    (old : realizable u v m (bs.flatten ++ qs))
+    (incoming : realizable u v m (arrivals.flatten ++ qs)) :
+    let feasible := fun (b a : List (Nat × Nat) → Bool) =>
+      realizable u v m ((arrivals.filter a).flatten ++ ((bs.filter b).flatten ++ qs))
+    ∀ (w wt : List (Nat × Nat) → Nat),
+    let score := fun b a => retainedWeight bs w b + retainedWeight arrivals wt a
+    ∀ upper : Nat, (∀ e f, feasible e f → score e f ≤ upper) →
+    ∀ xs : List ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)),
+      (∀ p ∈ xs, feasible p.1 p.2) →
+      ∀ b a, feasible b a → ∀ start : Nat,
+      let discarded := fun zs => (List.foldl (fun (state :
+          ((List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) × Nat) (q : (List (Nat × Nat) → Bool) × (List (Nat × Nat) → Bool)) =>
+        (((fun x => state.1.1 x || q.1 x), (fun x => state.1.2 x && q.2 x)),
+         state.2 + (upper - score (fun x => state.1.1 x && q.1 x)
+           (fun x => state.1.2 x || q.2 x)))) ((b,a),start) zs).2
+      ∀ ys zs, xs.Perm (ys ++ zs) → (∀ p ∈ zs, p ∈ ys) →
+        discarded xs = discarded ys + (zs.map (fun p => upper - score p.1 p.2)).sum := by
+  intro feasible w wt score upper optimal xs all b a first start discarded ys zs perm subset
+  have same := mergeDiscardedPerm u v m qs seed bs arrivals old incoming w wt
+    upper optimal xs _ perm all b a first start
+  change discarded xs = discarded (ys ++ zs) at same
+  rw [same]
+  have ok : ∀ p ∈ ys, feasible p.1 p.2 :=
+    fun p hp => all p (perm.mem_iff.mpr (List.mem_append_left _ hp))
+  clear same perm
+  induction zs with
+  | nil => simp
+  | cons p zs ih =>
+    have mem := subset p (by simp)
+    have tail := ih (fun q h => subset q (List.mem_cons_of_mem _ h))
+    have good : ∀ q ∈ ys ++ p :: zs, feasible q.1 q.2 := by
+      intro q h
+      exact ok q ((List.mem_append.mp h).elim id (subset q))
+    have move : (ys ++ p :: zs).Perm ((ys ++ zs) ++ [p]) := by
+      rw [List.append_assoc]
+      apply List.Perm.append_left
+      simpa using (List.perm_middle (a := p) (l₁ := zs) (l₂ := [])).symm
+    have eq := mergeDuplicateLast u v m qs seed bs arrivals old incoming w wt
+      upper optimal _ good b a first start _ p move (List.mem_append_left _ mem)
+    change discarded (ys ++ p :: zs) = discarded (ys ++ zs) + (upper - score p.1 p.2) at eq
+    rw [eq,tail,List.map_cons,List.sum_cons]
+    omega
+
 end ExteriorHall

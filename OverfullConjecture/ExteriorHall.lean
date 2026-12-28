@@ -5034,4 +5034,49 @@ theorem mergeSmallFamily {X S : Type} (coords : List X) (cover : ∀ x, x ∈ co
     obtain ⟨q,mq,v⟩ := hv x (cover x) ⟨p,m,bad⟩
     exact v (h q (List.mem_append_right _ mq))
 
+-- Keep the last occurrence of each requested witness.
+private theorem orderedWitnesses {P : Type} (xs ws : List P) :
+    ∃ ys : List P, ys.Sublist xs ∧ ys.Nodup ∧ ∀ p, p ∈ ys ↔ p ∈ xs ∧ p ∈ ws := by
+  classical
+  induction xs with
+  | nil => exact ⟨[],by simp⟩
+  | cons x xs ih =>
+    obtain ⟨ys,sub,nd,mem⟩ := ih
+    by_cases keep : x ∉ xs ∧ x ∈ ws
+    · refine ⟨x :: ys,sub.cons₂ x,List.nodup_cons.mpr ⟨?_,nd⟩,?_⟩
+      · exact fun h => keep.1 ((mem x).mp h).1
+      · intro p
+        by_cases eq : p = x
+        · subst p
+          simp [keep.2]
+        · simp [eq,mem]
+    · refine ⟨ys,sub.cons x,nd,?_⟩
+      intro p
+      by_cases eq : p = x
+      · subst p
+        by_cases h : x ∈ xs
+        · simp [mem,h]
+        · have out : x ∉ ws := fun m => keep ⟨h,m⟩
+          simp [mem,out]
+      · simp [eq,mem]
+
+theorem mergeSmallSublist {X S : Type} (coords : List X) (cover : ∀ x, x ∈ coords)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧ ys.length ≤ 2*coords.length ∧
+    ∀ (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+      (b a : X → Bool) (start finish : S),
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    (xs.foldl step ((b,a),start)).1 = (ys.foldl step ((b,a),finish)).1 := by
+  obtain ⟨ws,sub,size,eq⟩ := mergeSmallFamily (S := S) coords cover xs
+  obtain ⟨ys,order,nd,mem⟩ := orderedWitnesses xs ws
+  have same : ∀ p, p ∈ ws ↔ p ∈ ys :=
+    fun p => ⟨fun h => (mem p).mpr ⟨sub h,h⟩,fun h => ((mem p).mp h).2⟩
+  have le := nd.length_le_of_subset (l₂ := ws) (fun {p} h => (same p).mpr h)
+  refine ⟨ys,order,nd,Nat.le_trans le size,?_⟩
+  intro update b a start finish
+  exact (eq update b a start start).trans (mergeSupportEq ws ys same update b a start finish)
+
 end ExteriorHall

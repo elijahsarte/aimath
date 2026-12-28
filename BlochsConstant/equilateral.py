@@ -1,5 +1,6 @@
 """Rational derivative dual around equilateral triples."""
 from fractions import Fraction as Q
+from functools import lru_cache
 from math import isqrt
 
 # Radius in hundredths, two complex contractions in millionths,
@@ -254,6 +255,46 @@ def residue_moments(d, size):
     return tuple(moments)
 
 
+@lru_cache(maxsize=256)
+def residue_fraction(d, size):
+    """Jacobi coefficients for u times the log-weighted measure."""
+    mu = residue_moments(d, size)
+    prev, poly, norm = [], [Q(1)], None
+    rows = []
+    for k in range(size):
+        # Monicity and orthogonality reduce <P,P> to <P,u^k>.
+        h = sum(c*mu[k+i+1] for i, c in enumerate(poly))
+        assert h > 0
+        # u^k = P_k - [u^(k-1)]P_k * P_(k-1) + lower terms.
+        alpha = sum(c*mu[k+i+2] for i, c in enumerate(poly))/h
+        if k:
+            alpha += poly[-2]
+        beta = h/norm if k else Q(0)
+        rows.append((alpha, beta))
+        nxt = [Q(0)] + poly
+        for i, c in enumerate(poly):
+            nxt[i] -= alpha*c
+        for i, c in enumerate(prev):
+            nxt[i] -= beta*c
+        prev, poly, norm = poly, nxt, h
+    return mu[0], mu[1], tuple(rows)
+
+
+def residue_upper(d, odds, size=10):
+    """Upper bound on the integral of 1/(1+odds*u). """
+    assert odds >= 0 and size > 0
+    mass, first, rows = residue_fraction(d, size)
+    # Complete the square for u*(2p-(1+odds*u)*p²). In the
+    # orthogonal basis only the constant RHS survives. Eliminate
+    # the tridiagonal Gram matrix backwards by Schur complements.
+    tail = 0
+    for alpha, beta in reversed(rows):
+        pivot = 1+odds*alpha-tail
+        assert pivot > 0
+        tail = odds**2*beta/pivot
+    return mass-odds*first/pivot
+
+
 def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1):
     assert order >= 2 and tail_terms >= 1
     # Each key (a,b) represents z^a conjugate(z)^b after rotation.
@@ -452,31 +493,7 @@ def angular_energy(inner, radius, q, factor, joint=False, order=24, tail_terms=1
         # I_0=1/d and I_k/I_(k-1)=3k/(d+3k) by parts.
         # Differentiate in d to obtain the log-weighted moments
         # without forming alternating binomial sums.
-        # The former two-stage trial p+e*h, with quintic p,
-        # e=1-(1+odds*u)*p and affine h, has degree at most seven.
-        # Optimize jointly over this entire span using the same moments.
-        size = 8
-        moments = residue_moments(d, size)
-        # For y = odds*(1-x^3), subtract a lower bound on y/(1+y)
-        # from 1. Completing the square gives y*(2p-(1+y)*p²).
-        # Use the basis 1,u,...,u⁷ with u=1-x³ to keep the moments
-        # independent of odds. Cancel odds from the normal equations.
-        # Optimize over degree-seven p by successive Schur complements.
-        # The linear subspace already contains p=1 and p=1-y,
-        # reproducing the second and fourth order truncations.
-        best = moments[0]
-        rhs = list(moments[1:size+1])
-        gram = [[moments[i+k+1]+odds*moments[i+k+2] for k in range(size)]
-                for i in range(size)]
-        for i in range(size):
-            pivot = gram[i][i]
-            assert pivot > 0
-            best -= odds*rhs[i]**2/pivot
-            for k in range(i+1, size):
-                mult = gram[k][i]/pivot
-                rhs[k] -= mult*rhs[i]
-                for l in range(i+1, size):
-                    gram[k][l] -= mult*gram[i][l]
+        best = residue_upper(d, odds)
         series = best/(1-ratio)
         for k in reversed(range(tail_terms)):
             series = Q(1, (j+1+3*k)**2) + ratio*series

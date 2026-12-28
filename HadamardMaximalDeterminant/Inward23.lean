@@ -3914,4 +3914,28 @@ theorem edgePentagonOrSix {T U : Type} {E : T → T → Prop} {D : U → U → P
   · exact .inr (extendFourEdgePath one sym loopless rev a f hom onto missing tri
       z u v x t nd uv vx xt close)
 
+theorem edgeShortCycleOrInducedSix {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    ∀ u v, D u v → ∃ x z t, [z,u,v,x,t].Nodup ∧ D z u ∧ D v x ∧ D x t ∧
+      ¬ D z v ∧ ¬ D z x ∧ ¬ D u x ∧ ¬ D u t ∧ ¬ D v t ∧
+      (D z t ∨ ∃ m, [z,u,v,x,t,m].Nodup ∧ D t m ∧ ¬ D z t ∧ ¬ D v m ∧ ¬ D x m ∧
+        ((D u m ∧ ¬ D z m) ∨ (¬ D u m ∧ D z m) ∨ (¬ D u m ∧ ¬ D z m))) := by
+  classical
+  intro missing tri u v uv
+  obtain ⟨x,z,t,nd,zu,vx,xt,zv,zx,ux,ut,vt,alt⟩ :=
+    edgePentagonOrSix one sym loopless rev a f hom onto missing tri u v uv
+  refine ⟨x,z,t,nd,zu,vx,xt,zv,zx,ux,ut,vt,?_⟩
+  by_cases close : D z t
+  · exact .inl close
+  obtain ⟨m,fresh,tm,vm,xm⟩ := alt.resolve_left close
+  refine .inr ⟨m,fresh,tm,close,vm,xm,?_⟩
+  by_cases chord : D u m
+  · exact .inl ⟨chord,tri _ _ _ zu chord⟩
+  · exact .inr (Or.imp (fun h => ⟨chord,h⟩) (fun h => ⟨chord,h⟩) (Classical.em (D z m)))
+
 end Inward23

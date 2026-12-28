@@ -756,8 +756,13 @@ def grid_witness(endpoint, unit):
              - (square*moments[5]-gap2*moment6)*p2)
     correction = leading*inner
     assert correction >= 0
-    num = gap*total*((45045*det-gap2*gain)*square*det-gap2*correction)
-    den = root_degree*4*high_power*target*45045*square*det**2
+    # Under weight (1-q)*e² the mean of q is 109/221. Indeed,
+    # e is proportional to the orthogonal cubic with coefficients
+    # (-5,135,-495,429) in ascending order (see moment check below).
+    # Jensen improves the residual by 1/(1-109*z²/221).
+    tilt = 221*square-109*gap2
+    num = gap*total*((45045*det-gap2*gain)*tilt*det-221*gap2*correction)
+    den = root_degree*4*high_power*target*45045*tilt*det**2
     # At the upper argument t=num/den use the third convergent
     # t*(15+t²)/(15+6t²). It is increasing since the derivative
     # numerator is 225-45t²+6t⁴ > 0. It dominates tanh by the
@@ -1196,6 +1201,16 @@ def check(xs, scale, p):
 
 
 if __name__ == "__main__":
+    from fractions import Fraction
+
+    # Check orthogonality and the residual tilt used by grid_witness.
+    mu = [Fraction(2, (2*i+1)*(2*i+3)) for i in range(8)]
+    cubic = (-5, 135, -495, 429)
+    assert all(sum(a*b for a, b in zip(cubic, mu[i:])) == 0 for i in range(3))
+    norms = [sum(a*b*mu[i+j+k] for i, a in enumerate(cubic)
+                 for j, b in enumerate(cubic)) for k in range(2)]
+    assert norms[1]/norms[0] == Fraction(109, 221)
+
     count = 0
     for d in range(1, 10):
         for xs in combinations_with_replacement(range(4), d):

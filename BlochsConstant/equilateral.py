@@ -308,14 +308,18 @@ def residue_interval(d, odds, size=10):
     # (u-mean)P_n = P_(n+1) + beta_n P_(n-1). Orthogonality
     # gives variance beta_(n+1)+beta_n under the squared residual.
     variance = beta + rows[size+1][1]
-    # For f(u)=1/(1+t*u) the exact tangent remainder is
-    # t²(u-mean)² f(mean)² f(u). Bound its last factor at 0 and 1.
-    # Also retain the chord bound near the endpoints.
-    center = 1/(1+mean*odds)
-    correction = variance*(odds*center)**2
-    upper = min(1-mean*odds/(1+odds), center+correction)
-    return (base-error*upper,
-            base-error*(center+correction/(1+odds)))
+    # Sharp two-moment bounds for f(u)=1/(1+t*u). Apply Jensen
+    # under weights u and 1-u respectively, using
+    # f = 1-t*u*f = (1+t*(1-u)*f)/(1+t).
+    # Each bound is attained by a two-point law with the same
+    # moments, supported on the indicated weighted mean and the
+    # endpoint where its weight vanishes.
+    assert 0 < mean < 1 and 0 <= variance <= mean*(1-mean)
+    right = mean+variance/mean
+    left = mean-variance/(1-mean)
+    upper = 1-odds*mean/(1+odds*right)
+    lower = (1+odds*(1-mean)/(1+odds*left))/(1+odds)
+    return base-error*upper, base-error*lower
 
 
 def residue_upper(d, odds, size=10):

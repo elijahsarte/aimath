@@ -4828,4 +4828,40 @@ theorem mergeNeutralEq_iff {X S : Type}
       (∀ x, (∀ p ∈ xs, p.2 x = true) ↔ ∀ p ∈ ys, p.2 x = true) := by
   simpa using mergeSeededEq_iff xs ys update (fun _ => false) (fun _ => true) start finish
 
+-- An extra choice is invisible precisely when the current union
+-- covers its first component and its second covers the intersection.
+theorem mergeAbsorbs_iff {X S : Type}
+    (xs : List ((X → Bool) × (X → Bool)))
+    (p : (X → Bool) × (X → Bool))
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (b a : X → Bool) (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    ((p :: xs).foldl step ((b,a),start)).1 = (xs.foldl step ((b,a),finish)).1 ↔
+      (∀ x, p.1 x = true → b x = true ∨ ∃ q ∈ xs, q.1 x = true) ∧
+      (∀ x, a x = true → (∀ q ∈ xs, q.2 x = true) → p.2 x = true) := by
+  intro step
+  apply (mergeSeededEq_iff (p :: xs) xs update b a start finish).trans
+  simp only [List.forall_mem_cons]
+  constructor
+  · rintro ⟨left,right⟩
+    exact ⟨fun x h => (left x).mp (.inr ⟨p,by simp,h⟩),
+      fun x ha hs => ((right x).mpr ⟨ha,hs⟩).2.1⟩
+  · rintro ⟨left,right⟩
+    constructor
+    · intro x
+      constructor
+      · rintro (seed | ⟨q,mem,hq⟩)
+        · exact .inl seed
+        rcases List.mem_cons.mp mem with rfl | tail
+        · exact left x hq
+        · exact .inr ⟨q,tail,hq⟩
+      · rintro (seed | ⟨q,mem,hq⟩)
+        · exact .inl seed
+        · exact .inr ⟨q,List.mem_cons_of_mem _ mem,hq⟩
+    · intro x
+      exact ⟨fun h => ⟨h.1,h.2.2⟩, fun h => ⟨h.1,right x h.1 h.2,h.2⟩⟩
+
 end ExteriorHall

@@ -4320,5 +4320,27 @@ theorem mixedBudget_balance (a b : List Nat) (scale p q m n d : Nat)
   rw [exactCost, show m+d+n = m+(n+d) by omega]
   exact (mixedBudget_split a b scale p q m (n+d)).1
 
+/-- At fixed total mass, only the two integer splits bracketing
+    proportional allocation need be tested. -/
+theorem mixedBudget_two_splits (a b : List Nat) (scale p q total k : Nat)
+    (hp : 0 < p) (hq : 0 < q) (room : k < total)
+    (below : q*k ≤ p*(total-k)) (above : p*(total-(k+1)) ≤ q*(k+1)) :
+    let value := fun i => mixedBudget a b scale p i + mixedBudget a b scale q (total-i)
+    ∀ i ≤ total, value i ≤ max (value k) (value (k+1)) := by
+  intro value i hi
+  by_cases small : i ≤ k
+  · apply Nat.le_trans _ (Nat.le_max_left _ _)
+    have h := mixedBudget_balance a b scale p q i (total-k) (k-i) hp hq
+      (by rw [show i+(k-i) = k by omega]; exact below)
+    rw [show total-k+(k-i) = total-i by omega, show i+(k-i) = k by omega] at h
+    exact h
+  · apply Nat.le_trans _ (Nat.le_max_right _ _)
+    have h := mixedBudget_balance a b scale q p (total-i) (k+1) (i-(k+1)) hq hp
+      (by rw [show total-i+(i-(k+1)) = total-(k+1) by omega]; exact above)
+    rw [show k+1+(i-(k+1)) = i by omega,
+      show total-i+(i-(k+1)) = total-(k+1) by omega] at h
+    unfold value
+    omega
+
 end Branch
 end DepthTwo

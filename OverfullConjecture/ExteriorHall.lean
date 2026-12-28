@@ -4773,18 +4773,18 @@ theorem mergeSupportEq {X S : Type}
   · intro x
     simp only [same]
 
--- A neutral start distinguishes precisely the two pointwise aggregates.
-theorem mergeNeutralEq_iff {X S : Type}
+-- The seed masks coordinates already fixed by union or intersection.
+theorem mergeSeededEq_iff {X S : Type}
     (xs ys : List ((X → Bool) × (X → Bool)))
     (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
-    (start finish : S) :
+    (b a : X → Bool) (start finish : S) :
     let step := fun (r : ((X → Bool) × (X → Bool)) × S)
         (q : (X → Bool) × (X → Bool)) =>
       (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
         update r.2 r.1 q)
-    (xs.foldl step (((fun _ => false),(fun _ => true)),start)).1 = (ys.foldl step (((fun _ => false),(fun _ => true)),finish)).1 ↔
-      (∀ x, (∃ p ∈ xs, p.1 x = true) ↔ ∃ p ∈ ys, p.1 x = true) ∧
-      (∀ x, (∀ p ∈ xs, p.2 x = true) ↔ ∀ p ∈ ys, p.2 x = true) := by
+    (xs.foldl step ((b,a),start)).1 = (ys.foldl step ((b,a),finish)).1 ↔
+      (∀ x, (b x = true ∨ ∃ p ∈ xs, p.1 x = true) ↔ b x = true ∨ ∃ p ∈ ys, p.1 x = true) ∧
+      (∀ x, (a x = true ∧ ∀ p ∈ xs, p.2 x = true) ↔ a x = true ∧ ∀ p ∈ ys, p.2 x = true) := by
   intro step
   have spec (zs : List ((X → Bool) × (X → Bool)))
       (r : ((X → Bool) × (X → Bool)) × S) (x : X) :
@@ -4799,14 +4799,33 @@ theorem mergeNeutralEq_iff {X S : Type}
   · intro eq
     constructor
     · intro x
-      have h := (spec xs ((fun _ => false, fun _ => true),start) x).1
+      have h := (spec xs ((b,a),start) x).1
       rw [eq] at h
-      simpa using h.symm.trans (spec ys _ x).1
+      exact h.symm.trans (spec ys ((b,a),finish) x).1
     · intro x
-      have h := (spec xs ((fun _ => false, fun _ => true),start) x).2
+      have h := (spec xs ((b,a),start) x).2
       rw [eq] at h
-      simpa using h.symm.trans (spec ys _ x).2
+      exact h.symm.trans (spec ys ((b,a),finish) x).2
   · intro h
-    exact mergePointwiseEq xs ys h.1 h.2 update _ _ start finish
+    apply Prod.ext
+    · funext x
+      apply Bool.eq_iff_iff.mpr
+      exact ((spec xs ((b,a),start) x).1.trans (h.1 x)).trans (spec ys ((b,a),finish) x).1.symm
+    · funext x
+      apply Bool.eq_iff_iff.mpr
+      exact ((spec xs ((b,a),start) x).2.trans (h.2 x)).trans (spec ys ((b,a),finish) x).2.symm
+
+theorem mergeNeutralEq_iff {X S : Type}
+    (xs ys : List ((X → Bool) × (X → Bool)))
+    (update : S → ((X → Bool) × (X → Bool)) → ((X → Bool) × (X → Bool)) → S)
+    (start finish : S) :
+    let step := fun (r : ((X → Bool) × (X → Bool)) × S)
+        (q : (X → Bool) × (X → Bool)) =>
+      (((fun x => r.1.1 x || q.1 x), (fun x => r.1.2 x && q.2 x)),
+        update r.2 r.1 q)
+    (xs.foldl step (((fun _ => false),(fun _ => true)),start)).1 = (ys.foldl step (((fun _ => false),(fun _ => true)),finish)).1 ↔
+      (∀ x, (∃ p ∈ xs, p.1 x = true) ↔ ∃ p ∈ ys, p.1 x = true) ∧
+      (∀ x, (∀ p ∈ xs, p.2 x = true) ↔ ∀ p ∈ ys, p.2 x = true) := by
+  simpa using mergeSeededEq_iff xs ys update (fun _ => false) (fun _ => true) start finish
 
 end ExteriorHall

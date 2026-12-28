@@ -4427,5 +4427,36 @@ theorem mixedBudget_partition (a b : List Nat) (scale : Nat) (caps : List (Nat �
       omega
   exact aux caps
 
+/-- Each cap where the pooled rate is suboptimal costs at least one unit.
+The sum of local losses accounts for the entire difference. -/
+theorem mixedBudget_partitionLoss (a b : List Nat) (scale : Nat) (caps : List (Nat × Nat)) :
+    let budget := fun c : Nat × Nat => mixedBudget a b scale c.1 c.2
+    let p := (caps.map Prod.fst).sum
+    let m := (caps.map Prod.snd).sum
+    let r := bestMixedRate a b scale p m
+    let loss := fun c : Nat × Nat => c.2*r + c.1*mixedFee a b scale r - budget c
+    (caps.map budget).sum + (caps.map loss).sum = mixedBudget a b scale p m ∧
+      (caps.filter (fun c => 0 < loss c)).length ≤ (caps.map loss).sum := by
+  intro budget p m r loss
+  have aux (xs : List (Nat × Nat)) :
+      (xs.map budget).sum + (xs.map loss).sum =
+        (xs.map Prod.snd).sum*r + (xs.map Prod.fst).sum*mixedFee a b scale r ∧
+      (xs.filter (fun c => 0 < loss c)).length ≤ (xs.map loss).sum := by
+    induction xs with
+    | nil => simp
+    | cons c xs ih =>
+      have le : budget c ≤ c.2*r + c.1*mixedFee a b scale r :=
+        bestMixedRate_optimal a b scale c.1 c.2 r
+      have localEq : budget c + loss c = c.2*r + c.1*mixedFee a b scale r :=
+        Nat.add_sub_of_le le
+      simp only [List.map_cons, List.sum_cons, Nat.add_mul, List.filter_cons]
+      split
+      · rename_i h
+        have pos : 0 < loss c := of_decide_eq_true h
+        simp only [List.length_cons]
+        omega
+      · omega
+  exact aux caps
+
 end Branch
 end DepthTwo

@@ -5192,4 +5192,44 @@ theorem activeFilterWitnesses {X : Type} (bs arrivals : List X)
       rw [← hr] at mem
       exact bad (List.mem_filter.mp mem).2
 
+/-- Any intermediate list containing the witnesses gives the same filters. -/
+theorem stableFilterWitnesses {X : Type} (bs arrivals : List X)
+    (xs : List ((X → Bool) × (X → Bool))) :
+    let left := bs.filter (fun x => xs.any (fun p => p.1 x))
+    let right := arrivals.filter (fun x => !(xs.all (fun p => p.2 x)))
+    ∃ ys : List ((X → Bool) × (X → Bool)), ys.Sublist xs ∧ ys.Nodup ∧
+      (∀ l r : List X, left ⊆ l → right ⊆ r → ys.length ≤ l.length + r.length) ∧
+      ∀ zs : List ((X → Bool) × (X → Bool)), ys ⊆ zs → zs ⊆ xs → ∀ b a : X → Bool,
+        bs.filter (fun x => b x || xs.any (fun p => p.1 x)) =
+          bs.filter (fun x => b x || zs.any (fun p => p.1 x)) ∧
+        arrivals.filter (fun x => a x && xs.all (fun p => p.2 x)) =
+          arrivals.filter (fun x => a x && zs.all (fun p => p.2 x)) := by
+  intro left right
+  obtain ⟨ys,sub,nd,size,hl,hr⟩ := activeFilterWitnesses bs arrivals xs
+  refine ⟨ys,sub,nd,size,?_⟩
+  intro zs yz zx b a
+  constructor
+  · apply List.filter_congr
+    intro x hx
+    have eq : xs.any (fun p => p.1 x) = zs.any (fun p => p.1 x) := by
+      apply Bool.eq_iff_iff.mpr
+      constructor
+      · intro h
+        obtain ⟨p,m,v⟩ := List.any_eq_true.mp (show ys.any (fun p => p.1 x) = true by rw [← hl x hx]; exact h)
+        exact List.any_eq_true.mpr ⟨p,yz m,v⟩
+      · intro h
+        obtain ⟨p,m,v⟩ := List.any_eq_true.mp h
+        exact List.any_eq_true.mpr ⟨p,zx m,v⟩
+    rw [eq]
+  · apply List.filter_congr
+    intro x hx
+    have eq : xs.all (fun p => p.2 x) = zs.all (fun p => p.2 x) := by
+      apply Bool.eq_iff_iff.mpr
+      constructor
+      · exact fun h => List.all_eq_true.mpr fun p m => List.all_eq_true.mp h p (zx m)
+      · intro h
+        rw [hr x hx]
+        exact List.all_eq_true.mpr fun p m => List.all_eq_true.mp h p (yz m)
+    rw [eq]
+
 end ExteriorHall

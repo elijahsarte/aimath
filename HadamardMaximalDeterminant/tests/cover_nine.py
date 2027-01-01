@@ -155,6 +155,11 @@ def check():
         assert all(len(adj[x]) >= 2 for x in range(N))
         # The three other neighbors p,q,r are pairwise nonadjacent.
         assert Q not in adj[P] and R not in adj[P] and R not in adj[Q]
+        # Their only possible neighbors are their fixed partner or S,T.
+        assert adj[P] - {J} <= {S, T}
+        assert adj[Q] - {K} <= {S, T}
+        assert adj[R] - {Y} <= {S, T}
+        assert ({S, T} & adj[P]) and ({S, T} & adj[Q]) and ({S, T} & adj[R])
         # Every survivor has exactly two degree-three branch vertices.
         assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2
         # The two branch vertices split p,q,r as a two-one attachment.

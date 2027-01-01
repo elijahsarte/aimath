@@ -5023,4 +5023,95 @@ theorem nonBipartiteCoverNineBranchNonadjacent {T U : Type} {E : T → T → Pro
     exact (noFive i k q r y hnd ik kq h (rev _ _ yr)) (rev _ _ iy)
   exact ⟨p,q,r,seven,jp,kq,yr,npq,npr,nqr⟩
 
+theorem nonBipartiteCoverNineNeighborRestrictions {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        (∀ z, D p z → z = j ∨ z ∉ [i,j,k,y,p,q,r]) ∧
+        (∀ z, D q z → z = k ∨ z ∉ [i,j,k,y,p,q,r]) ∧
+        (∀ z, D r z → z = y ∨ z ∉ [i,j,k,y,p,q,r]) ∧
+        cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,degj,degk,degr,len9⟩ :=
+    nonBipartiteCoverNineNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have npq : ¬ D p q := by
+    intro h
+    have pq : p ≠ q := fun e => loopless p (e ▸ h)
+    have hnd : [i,j,p,q,k].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven ⊢
+      grind
+    exact (noFive i j p q k hnd ij jp h (rev _ _ kq)) (rev _ _ ik)
+  have npr : ¬ D p r := by
+    intro h
+    have pr : p ≠ r := fun e => loopless p (e ▸ h)
+    have hnd : [i,j,p,r,y].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven ⊢
+      grind
+    exact (noFive i j p r y hnd ij jp h (rev _ _ yr)) (rev _ _ iy)
+  have nqr : ¬ D q r := by
+    intro h
+    have qr : q ≠ r := fun e => loopless q (e ▸ h)
+    have hnd : [i,k,q,r,y].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven ⊢
+      grind
+    exact (noFive i k q r y hnd ik kq h (rev _ _ yr)) (rev _ _ iy)
+  have nd7 := seven
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd7
+  have restrictP : ∀ z, D p z → z = j ∨ z ∉ [i,j,k,y,p,q,r] := by
+    intro z pz
+    by_cases zj : z = j
+    · exact Or.inl zj
+    apply Or.inr
+    intro zmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at zmem
+    rcases zmem with hz | hz | hz | hz | hz | hz | hz
+    · subst z; exact (tri i j p ij jp) (rev _ _ pz)
+    · exact zj hz
+    · subst z; have h := degk p (rev _ _ pz); grind
+    · subst z; have h := degr p (rev _ _ pz); grind
+    · subst z; exact loopless p pz
+    · subst z; exact npq pz
+    · subst z; exact npr pz
+  have restrictQ : ∀ z, D q z → z = k ∨ z ∉ [i,j,k,y,p,q,r] := by
+    intro z qz
+    by_cases zk : z = k
+    · exact Or.inl zk
+    apply Or.inr
+    intro zmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at zmem
+    rcases zmem with hz | hz | hz | hz | hz | hz | hz
+    · subst z; exact (tri i k q ik kq) (rev _ _ qz)
+    · subst z; have h := degj q (rev _ _ qz); grind
+    · exact zk hz
+    · subst z; have h := degr q (rev _ _ qz); grind
+    · subst z; exact npq (rev _ _ qz)
+    · subst z; exact loopless q qz
+    · subst z; exact nqr qz
+  have restrictR : ∀ z, D r z → z = y ∨ z ∉ [i,j,k,y,p,q,r] := by
+    intro z rz
+    by_cases zy : z = y
+    · exact Or.inl zy
+    apply Or.inr
+    intro zmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at zmem
+    rcases zmem with hz | hz | hz | hz | hz | hz | hz
+    · subst z; exact (tri i y r iy yr) (rev _ _ rz)
+    · subst z; have h := degj r (rev _ _ rz); grind
+    · subst z; have h := degk r (rev _ _ rz); grind
+    · exact zy hz
+    · subst z; exact npr (rev _ _ rz)
+    · subst z; exact nqr (rev _ _ rz)
+    · subst z; exact loopless r rz
+  refine ⟨p,q,r,seven,jp,kq,yr,restrictP,restrictQ,restrictR,len9⟩
+
 end Inward23

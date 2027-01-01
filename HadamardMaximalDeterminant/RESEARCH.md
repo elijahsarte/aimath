@@ -3863,3 +3863,11 @@ Indeed, each of p q, p r, and q r would complete a pentagon through
 the fixed tree: i-j-p-q-k-i, i-j-p-r-y-i, or i-k-q-r-y-i. The Python
 check also records the degree sequence and the two-one attachment split
 of p,q,r at the second degree-three branch vertex.
+
+`nonBipartiteCoverNineNeighborRestrictions` fixes all possible neighbors
+of p,q,r: p can only see j or vertices outside the seven, q only k or
+outside vertices, and r only y or outside vertices. The forbidden edges
+to i and to j,k,y come from triangles and the exact degree-two facts;
+edges among p,q,r were excluded above. Python asserts the same neighbor
+inclusion and that each of p,q,r has at least one neighbor among the two
+remaining vertices S,T.

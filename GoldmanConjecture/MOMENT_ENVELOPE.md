@@ -570,6 +570,36 @@ exponential in r through vertex enumeration, but each fixed-dimension
 problem uses only exact rational arithmetic.  Run
 `python -B prefix_scale.py`.
 
+### Exact dual certificates for polytope optima
+
+For the limiting root at an optimal contact law, the finite linear
+program also has a direct exact dual certificate.  Let k be the fixed
+prefix length, μ the fixed moment vector, and write every polytope
+constraint as g_j(t) ≥ 0.  The routine returns a vector y of length k
+and multipliers λ_j ≥ 0 supported on active constraints such that at
+every outside grid node x,
+
+    y_0 + y_1 x + ... + y_{k-1} x^(k-1) - sum_j λ_j g_j(x) ≥ cost(x).
+
+For any feasible law, the expectation of each g_j is g_j(t) ≥ 0.
+Taking expectations therefore gives
+
+    load ≤ y · μ - sum_j λ_j g_j(t) ≤ y · μ.
+
+At the contact law the support equations hold with equality and every
+selected constraint is active at its peak, so the bound y · μ equals
+the attained load and the scale is sharp.  `polytope_dual_certificate`
+finds such a certificate by solving the square support system for every
+possible active subset of size equal to the number of free moments,
+then checking nonnegativity, pointwise majorization on all outside
+nodes, and equality of the dual bound with the primal load.
+
+All 24 three-moment certificates and all 4 four-moment certificates in
+the regressions pass these exact checks.  The dual view gives an
+independent algebraic certificate for the Python vertex enumeration;
+Lean's `intervalPoly_boundList` covers the coordinate-interval special
+case.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

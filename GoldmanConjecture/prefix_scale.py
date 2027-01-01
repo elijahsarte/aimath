@@ -694,6 +694,88 @@ def polytope_conditional(witness, prefix, ineq):
     return limit, i, peak, law, envelopes
 
 
+def polytope_dual_certificate(witness, prefix, ineq):
+    """Return an exact dual certificate for the limiting root optimum.
+
+    For the limiting root, returns (y, active, lam, bound), where
+    y gives a degree-at-most-k-1 polynomial part, active lists the
+    active polytope inequalities, lam >= 0 are their multipliers, and
+    the pointwise inequality
+
+        y(x) - sum_j lam_j * g_j(x) >= cost(x)
+
+    holds at every outside grid node.  The right side has fixed
+    expectation `bound`, hence it certifies the primal root load.
+    """
+    limit, idx, peak, law, envelopes = polytope_conditional(
+        witness, prefix, ineq)
+    indices, weights = witness
+    v = tuple(map(Q, weights))
+    roots = tuple(i*i for i in indices)
+    p = len(v)
+    outside = tuple(i*i for i in range(1, p+1) if i*i not in roots)
+    row = tuple(map(Q, prefix))
+    k = len(row)
+    r = len(ineq[0])-1
+    poly = tuple(tuple(map(Q, item)) for item in ineq)
+    signs = {prod(1 if x > a else -1 for a in roots) for x in outside}
+    if len(signs) != 1:
+        raise ValueError("not a signed facet")
+    sign = signs.pop()
+    zeros = (Q(0),)*r
+    row0 = _shift_prefix(roots, row+zeros)
+    base = row0[k:k+r]
+    responses = []
+    for j in range(r):
+        extra = [Q(0)]*r
+        extra[j] = Q(1)
+        shifted = _shift_prefix(roots, row+tuple(extra))
+        responses.append([shifted[k+i]-base[i] for i in range(r)])
+    A = [[responses[j][i] for j in range(r)] for i in range(r)]
+
+    def raw_vec(x):
+        moments = [Q(x)**(k+q) for q in range(r)]
+        return _solve_linear(A, [moments[q]-base[q] for q in range(r)])
+
+    def g_at(j, x):
+        item = poly[j]
+        phi = raw_vec(x)
+        return item[0]+sum(item[q+1]*phi[q] for q in range(r))
+
+    root_value = idx*idx
+    derivative = prod(root_value-b for b in roots if b != root_value)
+    cost = lambda x: Q(sign, (x-root_value)*derivative)
+    support = [(Q(x), w) for x, w in law if w > 0]
+    d = len(support)-k
+    active = [j for j in range(len(poly))
+              if poly[j][0]+sum(poly[j][q+1]*peak[q]
+                                for q in range(r)) == 0]
+    fixed = row0[:k]
+    for chosen in combinations(active, d):
+        rows = []
+        rhs = []
+        for x, _ in support:
+            rows.append([x**j for j in range(k)] +
+                        [-g_at(j, x) for j in chosen])
+            rhs.append(cost(x))
+        sol = _solve_linear(rows, rhs)
+        if sol is None:
+            continue
+        y = sol[:k]
+        lam = sol[k:]
+        if any(t < 0 for t in lam):
+            continue
+        if any(sum(y[j]*Q(x)**j for j in range(k)) -
+               sum(lam[z]*g_at(j, x) for z, j in enumerate(chosen)) <
+               cost(x) for x in outside):
+            continue
+        bound = sum(y[j]*fixed[j] for j in range(k))
+        load = sum(w*cost(x) for x, w in support)
+        if bound == load:
+            return tuple(y), tuple(chosen), tuple(lam), bound
+    raise ValueError("no nonnegative dual certificate found")
+
+
 def verify_cubes():
     """Check the three-moment box solver against point and slice solves."""
     checked = interior = slices = 0
@@ -782,7 +864,7 @@ def verify_cubes():
 
 def verify_polytopes():
     """Check the general three-moment polytope solver against boxes and slices."""
-    checked = slices = simplex_cases = strict_couplings = 0
+    checked = slices = simplex_cases = strict_couplings = duals = 0
     for p in range(4, 8):
         for d in range(1, p-1):
             for indices, _ in power_witnesses(p, (0,)*d):
@@ -814,6 +896,9 @@ def verify_polytopes():
                     assert poly[4][root][0] == cube[4][root][0]
                     assert poly[4][root][1] == cube[4][root][1]
                 checked += len(poly[4])
+                dual = polytope_dual_certificate(witness, prefix, box)
+                assert all(lam >= 0 for lam in dual[2])
+                duals += 1
                 # Fixing t2 exactly must reproduce the cube slice.
                 slice_ineq = box + ((-c2, Q(0), Q(0), Q(1)),
                                     (c2, Q(0), Q(0), Q(-1)))
@@ -844,6 +929,9 @@ def verify_polytopes():
                 assert simple[0] >= outer[0]
                 if simple[0] > outer[0]:
                     strict_couplings += 1
+                dual = polytope_dual_certificate(witness, prefix, simplex)
+                assert all(lam >= 0 for lam in dual[2])
+                duals += 1
                 simplex_cases += 1
     interior_witness = ((3, 4), (0, 0, 1, 1, 0, 0))
     for bad in ((), ((0, 0, 1),), ((-1, 0, 0, 0), (1, 0, 0, 0))):
@@ -856,12 +944,13 @@ def verify_polytopes():
     assert checked > 0 and slices > 0 and simplex_cases > 0
     assert strict_couplings >= 1
     print(f"{checked} polytope envelopes verified with {slices} exact slices, "
-          f"{simplex_cases} simplex budgets and {strict_couplings} strict couplings")
+          f"{simplex_cases} simplex budgets, {strict_couplings} strict couplings "
+          f"and {duals} dual certificates")
 
 
 def verify_general_polytopes():
     """Check arbitrary-dimensional polytope envelopes against cube slices."""
-    checked = slices = budgets = 0
+    checked = slices = budgets = duals = 0
     cases = [
         ((6,), tuple(Q(1) if i == 6 else Q(0) for i in range(1, 7)),
          (36,), (1, 4, 9, 16, 25)),
@@ -891,6 +980,9 @@ def verify_general_polytopes():
         assert all(low[j] <= peak[j] <= high[j] for j in range(4))
         assert conditional(witness, prefix+peak)[0] == result[0]
         assert conditional(witness, prefix+tuple(center))[0] >= result[0]
+        dual = polytope_dual_certificate(witness, prefix, box)
+        assert all(lam >= 0 for lam in dual[2])
+        duals += 1
         checked += len(result[4])
         # Fixing t0 leaves a three-error cube with prefix (1,center[0]).
         fixed0 = box+[(-center[0], Q(1), Q(0), Q(0), Q(0)),
@@ -932,6 +1024,9 @@ def verify_general_polytopes():
         assert all(peak[j] >= low[j] for j in range(4))
         assert sum(peak) <= budget
         assert conditional(witness, prefix+peak)[0] == simple[0]
+        dual = polytope_dual_certificate(witness, prefix, simplex)
+        assert all(lam >= 0 for lam in dual[2])
+        duals += 1
         budgets += 1
     for bad in ((), ((0, 1), (0, 1, 2)), ((-1, 1), (-2, -1))):
         try:
@@ -941,8 +1036,8 @@ def verify_general_polytopes():
         else:
             raise AssertionError("bad general polytope accepted")
     assert checked == 3 and slices == 4 and budgets == 2
-    print(f"{checked} general polytope envelopes verified with {slices} cube slices "
-          f"and {budgets} four-moment simplex budgets")
+    print(f"{checked} general polytope envelopes verified with {slices} cube slices, "
+          f"{budgets} four-moment simplex budgets and {duals} dual certificates")
 
 
 def box_conditional(witness, prefix, low0, high0, low1, high1):

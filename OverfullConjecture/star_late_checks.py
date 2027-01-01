@@ -21,6 +21,11 @@ def sample(p):
     return p*(p-1) + 1
 
 
+def sharp_sample(p):
+    """Improved separator (p-1)^2+1 for denominators at most p+1, p >= 5."""
+    return (p - 1)*(p - 1) + 1
+
+
 def farey(order):
     """Generate the increasing reduced fractions in [0,1] of denominator <= order."""
     a, b, c, d = 0, 1, 1, order
@@ -53,6 +58,37 @@ def check_sample():
           f"{improved} strict improvements over p^2+1")
 
 
+def check_sharp_sample():
+    """Check the sharper separator (p-1)^2+1 and its small boundary cases."""
+    fractions = shifts = improved = 0
+    for p in range(5, 121):
+        t = sharp_sample(p)
+        assert t == sample(p) - (p - 1) and t < sample(p)
+        seq = farey(p + 1)
+        base = [u*t//q for u, q in seq]
+        assert all(x < y for x, y in zip(base, base[1:])), (p, t)
+        fractions += len(base)
+        for shift in range(4):
+            vals = [shift*t + x for x in base]
+            assert all(x < y for x, y in zip(vals, vals[1:]))
+            shifts += len(vals)
+        improved += 1
+    # The bound starts at p=5; the earlier batch fails at p=4.
+    assert sharp_sample(4) == 10
+    assert 1*10//5 == 1*10//4 == 2
+    # The new separator is the first one at p=5 and p=6.
+    for p in (5, 6):
+        seq = farey(p + 1)
+        for t in range(1, sharp_sample(p)):
+            base = [u*t//q for u, q in seq]
+            assert not all(x < y for x, y in zip(base, base[1:]))
+    assert 3*16//4 == 4*16//5 == 12
+    assert 2*25//5 == 3*25//7 == 10
+    print(f"{fractions:,} sharper Farey samples, {shifts:,} shifted samples, "
+          f"{improved} strict improvements of (p-1)^2+1 over p(p-1)+1, "
+          "plus exact first separators at p=5,6")
+
+
 def check():
     rational = optimized = 0
     for h in range(1, 33):
@@ -83,6 +119,7 @@ def check():
             assert a[p+1][p+1] < b[p+1][p+1]
     print(f"{rational:,} rational decodings, {optimized:,} DP scores")
     check_sample()
+    check_sharp_sample()
 
 
 if __name__ == "__main__":

@@ -480,4 +480,401 @@ theorem isolated_sample {p u v q d : Nat} (hp : 3 ≤ p)
       have hlt := p_lt_sample (by omega : 2 ≤ p)
       omega
 
+private theorem mul_pred_add (a k : Nat) (hk : k ≤ a) :
+    a*(a-k) + k*a = a*a := by
+  calc
+    a*(a-k) + k*a = a*(a-k) + a*k := by rw [Nat.mul_comm k a]
+    _ = a*((a-k)+k) := (Nat.mul_add a (a-k) k).symm
+    _ = a*a := by rw [Nat.sub_add_cancel hk]
+
+private theorem prod_qp1_qm1_le (q : Nat) (hq : 1 ≤ q) :
+    (q+1)*(q-1) ≤ q*q := by
+  have e : (q+1)*(q-1) = q*(q-1) + (q-1) := by rw [Nat.add_mul, Nat.one_mul]
+  have h1 : q*(q-1) + (q-1) ≤ q*(q-1) + q := Nat.add_le_add_left (by omega) _
+  have h2 : q*(q-1) + q = q*q := by simpa using mul_pred_add q 1 hq
+  omega
+
+private theorem prod_qp1_qm1_lt (q : Nat) (hq : 1 ≤ q) :
+    (q+1)*(q-1) < q*q + 1 :=
+  Nat.lt_of_le_of_lt (prod_qp1_qm1_le q hq) (Nat.lt_succ_self _)
+
+private theorem prod_qp2_qm2_le (q : Nat) (hq : 2 ≤ q) :
+    (q+2)*(q-2) ≤ q*q := by
+  have e : (q+2)*(q-2) = q*(q-2) + 2*(q-2) := by rw [Nat.add_mul]
+  have h1 : 2*(q-2) ≤ 2*q := Nat.mul_le_mul_left 2 (by omega)
+  have h2 : q*(q-2) + 2*q = q*q := by
+    calc
+      q*(q-2) + 2*q = q*(q-2) + q*2 := by rw [Nat.mul_comm 2 q]
+      _ = q*((q-2)+2) := (Nat.mul_add q (q-2) 2).symm
+      _ = q*q := by rw [Nat.sub_add_cancel hq]
+  omega
+
+private theorem prod_qp2_qm1_gt (q : Nat) (hq : 4 ≤ q) :
+    q*q + 1 < (q+2)*(q-1) := by
+  have e : (q+2)*(q-1) = q*(q-1) + 2*(q-1) := by rw [Nat.add_mul]
+  have h1 : q + 2 ≤ 2*(q-1) := by omega
+  have h2 : q*q + 2 ≤ q*(q-1) + 2*(q-1) := by
+    have hq1 : q*(q-1) + q = q*q := by simpa using mul_pred_add q 1 (by omega)
+    omega
+  omega
+
+private theorem q_mul_qm2_lt (q : Nat) (hq : 2 ≤ q) :
+    q*(q-2) < (q-1)*(q-1) + 1 := by
+  have e : q*(q-2) = (q-1)*(q-2) + (q-2) := by
+    calc
+      q*(q-2) = ((q-1)+1)*(q-2) := by
+        rw [Nat.sub_add_cancel (by omega : 1 ≤ q)]
+      _ = (q-1)*(q-2) + 1*(q-2) := by rw [Nat.add_mul]
+      _ = (q-1)*(q-2) + (q-2) := by rw [Nat.one_mul]
+  have h1 : (q-1)*(q-2) + (q-2) ≤ (q-1)*(q-2) + (q-1) :=
+    Nat.add_le_add_left (by omega) _
+  have h2 : (q-1)*(q-2) + (q-1) = (q-1)*(q-1) := by
+    have h := mul_pred_add (q-1) 1 (by omega : 1 ≤ q-1)
+    have hsub : (q-1)-1 = q-2 := by omega
+    simpa [hsub] using h
+  omega
+
+private theorem q_mul_qm1_gt (q : Nat) (hq : 5 ≤ q) :
+    (q-1)*(q-1) + 1 < q*(q-1) := by
+  have e : q*(q-1) = (q-1)*(q-1) + (q-1) := by
+    calc
+      q*(q-1) = ((q-1)+1)*(q-1) := by
+        rw [Nat.sub_add_cancel (by omega : 1 ≤ q)]
+      _ = (q-1)*(q-1) + 1*(q-1) := by rw [Nat.add_mul]
+      _ = (q-1)*(q-1) + (q-1) := by rw [Nat.one_mul]
+  omega
+
+private theorem no_qm1 {q d R : Nat} (hq : 4 ≤ q)
+    (hd : d ≤ q+2) (hR : R ≤ q-1) (heq : d*R = q*q + 1) : False := by
+  by_cases h : d ≤ q+1
+  · have hm := Nat.mul_le_mul h hR
+    have hlt := prod_qp1_qm1_lt q (by omega)
+    omega
+  · have hd2 : d = q+2 := by omega
+    subst d
+    by_cases hr : R ≤ q-2
+    · have hm := Nat.mul_le_mul_left (q+2) hr
+      have hle := prod_qp2_qm2_le q (by omega)
+      have hlt : (q+2)*(q-2) < q*q + 1 := by omega
+      omega
+    · have hr2 : R = q-1 := by omega
+      subst R
+      have hgt := prod_qp2_qm1_gt q hq
+      omega
+
+private theorem qp1_qm3_lt (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*(p-3) < (p-1)*(p-1) + 1 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem qp1_qm2_gt_T (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 < (p+1)*(p-2) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem p_mul_pm1_lt_Tp (p : Nat) (hp : 5 ≤ p) :
+    p*(p-1) < (p-1)*(p-1) + 1 + p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem qp1_qm2_lt_Tp (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*(p-2) < (p-1)*(p-1) + 1 + p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem Tp_lt_qp1_qm1 (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 + p < (p+1)*(p-1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem T_lt_pm1_p (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 < (p-1)*p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem pm1_p_lt_Tq (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*p < (p-1)*(p-1) + 1 + (p+1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem p_mul_pm1_lt_Tq (p : Nat) (hp : 5 ≤ p) :
+    p*(p-1) < (p-1)*(p-1) + 1 + (p+1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem Tq_lt_pp (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 + (p+1) < p*p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem qp1_qm2_lt_Tq (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*(p-2) < (p-1)*(p-1) + 1 + (p+1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem Tq_lt_qp1_qm1 (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 + (p+1) < (p+1)*(p-1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem pp_lt_T2 (p : Nat) (hp : 5 ≤ p) :
+    p*p < (p-1)*(p-1) + 1 + (p+1)*2 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem qp1_qm1_lt_T2 (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*(p-1) < (p-1)*(p-1) + 1 + (p+1)*2 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem T2_lt_qp1_p (p : Nat) (hp : 5 ≤ p) :
+    (p-1)*(p-1) + 1 + (p+1)*2 < (p+1)*p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem no_q {p d R S : Nat} (hp : 5 ≤ p)
+    (hd : d ≤ p+1) (hR : R ≤ p-1) (hS : S < 2)
+    (heq : d*R = (p-1)*(p-1) + 1 + p*S) : False := by
+  have hs : S = 0 ∨ S = 1 := by omega
+  rcases hs with rfl | rfl
+  · by_cases hd1 : d ≤ p-1
+    · have hm := Nat.mul_le_mul hd1 hR
+      omega
+    · have hdge : p ≤ d := by omega
+      by_cases hdp : d = p
+      · subst d
+        by_cases hr : R ≤ p-2
+        · have hm := Nat.mul_le_mul_left p hr
+          have hlt := q_mul_qm2_lt p (by omega)
+          omega
+        · have hr2 : R = p-1 := by omega
+          subst R
+          have hgt := q_mul_qm1_gt p hp
+          omega
+      · have hdp1 : d = p+1 := by omega
+        subst d
+        by_cases hr : R ≤ p-3
+        · have hm := Nat.mul_le_mul_left (p+1) hr
+          have hlt := qp1_qm3_lt p hp
+          omega
+        · have hrge : p-2 ≤ R := by omega
+          have hm := Nat.mul_le_mul_left (p+1) hrge
+          have hgt := qp1_qm2_gt_T p hp
+          omega
+  · by_cases hd1 : d ≤ p
+    · have hm := Nat.mul_le_mul hd1 hR
+      have hlt := p_mul_pm1_lt_Tp p hp
+      omega
+    · have hdp1 : d = p+1 := by omega
+      subst d
+      by_cases hr : R ≤ p-2
+      · have hm := Nat.mul_le_mul_left (p+1) hr
+        have hlt := qp1_qm2_lt_Tp p hp
+        omega
+      · have hr2 : R = p-1 := by omega
+        subst R
+        have hgt := Tp_lt_qp1_qm1 p hp
+        omega
+
+private theorem no_qp1 {p d R S : Nat} (hp : 5 ≤ p)
+    (hd : d ≤ p+1) (hR : R ≤ p) (hS : S < 3)
+    (heq : d*R = (p-1)*(p-1) + 1 + (p+1)*S) : False := by
+  have hs : S = 0 ∨ S = 1 ∨ S = 2 := by omega
+  rcases hs with rfl | rfl | rfl
+  · by_cases hd1 : d ≤ p-2
+    · have hm := Nat.mul_le_mul hd1 hR
+      have hlt : (p-2)*p < (p-1)*(p-1) + 1 := by
+        rw [Nat.mul_comm (p-2) p]
+        exact q_mul_qm2_lt p (by omega)
+      omega
+    · have hdge : p-1 ≤ d := by omega
+      by_cases hdp1 : d = p-1
+      · subst d
+        by_cases hr : R ≤ p-1
+        · have hm := Nat.mul_le_mul_left (p-1) hr
+          omega
+        · have hr2 : R = p := by omega
+          subst R
+          have hgt := T_lt_pm1_p p hp
+          omega
+      · by_cases hdp : d = p
+        · subst d
+          by_cases hr : R ≤ p-2
+          · have hm := Nat.mul_le_mul_left p hr
+            have hlt := q_mul_qm2_lt p (by omega)
+            omega
+          · have hrge : p-1 ≤ R := by omega
+            have hm := Nat.mul_le_mul_left p hrge
+            have hgt := q_mul_qm1_gt p hp
+            omega
+        · have hdp2 : d = p+1 := by omega
+          subst d
+          by_cases hr : R ≤ p-3
+          · have hm := Nat.mul_le_mul_left (p+1) hr
+            have hlt := qp1_qm3_lt p hp
+            omega
+          · have hrge : p-2 ≤ R := by omega
+            have hm := Nat.mul_le_mul_left (p+1) hrge
+            have hgt := qp1_qm2_gt_T p hp
+            omega
+  · by_cases hd1 : d ≤ p-1
+    · have hm := Nat.mul_le_mul hd1 hR
+      have hlt := pm1_p_lt_Tq p hp
+      omega
+    · have hdge : p ≤ d := by omega
+      by_cases hdp : d = p
+      · subst d
+        by_cases hr : R ≤ p-1
+        · have hm := Nat.mul_le_mul_left p hr
+          have hlt := p_mul_pm1_lt_Tq p hp
+          omega
+        · have hr2 : R = p := by omega
+          subst R
+          have hgt := Tq_lt_pp p hp
+          omega
+      · have hdp1 : d = p+1 := by omega
+        subst d
+        by_cases hr : R ≤ p-2
+        · have hm := Nat.mul_le_mul_left (p+1) hr
+          have hlt := qp1_qm2_lt_Tq p hp
+          omega
+        · have hrge : p-1 ≤ R := by omega
+          have hm := Nat.mul_le_mul_left (p+1) hrge
+          have hgt := Tq_lt_qp1_qm1 p hp
+          omega
+  · by_cases hd1 : d ≤ p
+    · have hm := Nat.mul_le_mul hd1 hR
+      have hgt := pp_lt_T2 p hp
+      omega
+    · have hdp1 : d = p+1 := by omega
+      subst d
+      by_cases hr : R ≤ p-1
+      · have hm := Nat.mul_le_mul_left (p+1) hr
+        have hlt := qp1_qm1_lt_T2 p hp
+        omega
+      · have hr2 : R = p := by omega
+        subst R
+        have hgt := T2_lt_qp1_p p hp
+        omega
+
+private theorem qm1_upper_lt (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*(p-2) < (p-1)*(p-1) + 1 + (p-1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem pp_lt_Tp2 (p : Nat) (hp : 5 ≤ p) :
+    p*p < (p-1)*(p-1) + 1 + p*2 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem qp1_p_lt_T3 (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*p < (p-1)*(p-1) + 1 + (p+1)*3 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+private theorem p_qp1_lt_twoT (p : Nat) (hp : 5 ≤ p) :
+    (p+1)*p < 2*((p-1)*(p-1) + 1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  grind
+
+/-- For p >= 5, the batch (p-1)^2+1 still separates all rates whose
+denominators are at most p+1. -/
+def sharpSample (p : Nat) : Nat := (p-1)*(p-1)+1
+
+theorem sharp_sample {p u v q d : Nat} (hp : 5 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (rate : v*q < u*d) :
+    v*(sharpSample p)/d < u*(sharpSample p)/q := by
+  let T := sharpSample p
+  have hT : 0 < T := by dsimp [T, sharpSample]; exact Nat.succ_pos _
+  have hfloor : v*T/d ≤ u*T/q := floor_le_of_rate hq hd hT rate
+  by_contra hnot
+  have hle2 : u*T/q ≤ v*T/d := Nat.le_of_not_gt hnot
+  have hEq : u*T/q = v*T/d := Nat.le_antisymm hle2 hfloor
+  let A := u*T/q
+  let B := v*T/d
+  let R := u*T%q
+  let S := v*T%d
+  have hut : q*A + R = u*T := by
+    dsimp [A,R]
+    exact Nat.div_add_mod (u*T) q
+  have hvt : d*B + S = v*T := by
+    dsimp [B,S]
+    exact Nat.div_add_mod (v*T) d
+  have hident : (u*d - v*q)*T + q*S = d*R :=
+    collision_identity rate hut hvt hEq
+  let Delta := u*d - v*q
+  have hDelta1 : 1 ≤ Delta := by
+    have pos : 0 < u*d - v*q := Nat.sub_pos_of_lt rate
+    dsimp [Delta]
+    omega
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt (Nat.mod_lt _ hq)
+  have hleDR : Delta*T ≤ d*R := by dsimp [Delta]; omega
+  have qlow : p-1 ≤ q := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hqle : q ≤ p-2 := by omega
+    have hR3 : R ≤ p-3 := by omega
+    have hm : d*R ≤ (p+1)*(p-3) := Nat.mul_le_mul dd hR3
+    have hltprod := qp1_qm3_lt p hp
+    have hDRlt : d*R < T := by
+      have : (p+1)*(p-3) < T := by simpa [T, sharpSample] using hltprod
+      omega
+    have hTle : T ≤ Delta*T := by
+      have h := Nat.mul_le_mul_right T hDelta1
+      simpa using h
+    omega
+  have qcases : q = p-1 ∨ q = p ∨ q = p+1 := by omega
+  have hDR2 : d*R < 2*T := by
+    have hRq : R ≤ p := by omega
+    have hm : d*R ≤ (p+1)*p := Nat.mul_le_mul dd hRq
+    have hlt := p_qp1_lt_twoT p hp
+    have : (p+1)*p < 2*T := by simpa [T, sharpSample] using hlt
+    omega
+  have hlt2T : Delta*T < 2*T := Nat.lt_of_le_of_lt hleDR hDR2
+  have hcomm : T*Delta < T*2 := by
+    rw [Nat.mul_comm T Delta, Nat.mul_comm T 2]
+    exact hlt2T
+  have hDlt : Delta < 2 := Nat.lt_of_mul_lt_mul_left hcomm
+  have hDeq : Delta = 1 := by omega
+  have hdR : d*R = T + q*S := by
+    dsimp [Delta] at hDeq
+    rw [hDeq] at hident
+    simpa [Nat.one_mul] using hident.symm
+  rcases qcases with hqeq | hqeq | hqeq
+  · subst q
+    have hR2 : R ≤ p-2 := by omega
+    have hSupper : d*R ≤ (p+1)*(p-2) := Nat.mul_le_mul dd hR2
+    have hdR' : d*R = (p-1)*(p-1) + 1 + (p-1)*S := by
+      simpa [T, sharpSample] using hdR
+    have hb := qm1_upper_lt p hp
+    have hSlt : (p-1)*S < (p-1)*1 := by omega
+    have hSlt1 : S < 1 := Nat.lt_of_mul_lt_mul_left hSlt
+    have hS0 : S = 0 := by omega
+    rw [hS0] at hdR
+    have heq : d*R = (p-1)*(p-1) + 1 := by
+      simpa [T, sharpSample] using hdR
+    exact no_qm1 (q := p-1) (by omega) (by omega) (by omega) heq
+  · subst q
+    have hR : R ≤ p-1 := by omega
+    have hSupper : d*R ≤ p*p := by
+      have hm : d*R ≤ (p+1)*(p-1) := Nat.mul_le_mul dd hR
+      have hle := prod_qp1_qm1_le p (by omega)
+      omega
+    have hdR' : d*R = (p-1)*(p-1) + 1 + p*S := by
+      simpa [T, sharpSample] using hdR
+    have hpp := pp_lt_Tp2 p hp
+    have hSlt : p*S < p*2 := by omega
+    have hS : S < 2 := Nat.lt_of_mul_lt_mul_left hSlt
+    exact no_q hp dd hR hS hdR'
+  · subst q
+    have hRp : R ≤ p := by omega
+    have hSupper : d*R ≤ (p+1)*p := Nat.mul_le_mul dd hRp
+    have hdR' : d*R = (p-1)*(p-1) + 1 + (p+1)*S := by
+      simpa [T, sharpSample] using hdR
+    have hbound := qp1_p_lt_T3 p hp
+    have hSlt : (p+1)*S < (p+1)*3 := by omega
+    have hS : S < 3 := Nat.lt_of_mul_lt_mul_left hSlt
+    exact no_qp1 hp dd hRp hS hdR'
+
 end OverfullConjecture.Quota.Star.CliquePlan

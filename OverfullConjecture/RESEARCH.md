@@ -2532,3 +2532,46 @@ question.
 Run python -B star_late_checks.py. The added check tests every
 Farey fraction of order p+1 for 3 <= p <= 120, four integer shifts,
 and the strict improvement over p^2+1.
+
+## Lowering the single separator again
+
+For p >= 5 the batch
+
+    T = (p-1)^2 + 1 = p^2 - 2p + 2 = sharpSample p
+
+still separates all rates with denominators at most p+1. It is smaller
+than sample p = p(p-1)+1 by p-1. The boundary p=4 fails at T=10: the
+floors of 1/5 and 1/4 both equal 2. Python also verifies that T itself
+is the first working integer batch for p=5 and p=6.
+
+Suppose two ordered rates u/q > v/d with q,d <= p+1 had equal floors
+at T, with residues R = uT mod q and S = vT mod d. The collision
+identity is
+
+    Delta*T + q*S = d*R,    Delta = ud-vq >= 1.
+
+Since T > (p+1)(p-3), the bound T <= dR <= (p+1)(q-1) forces
+q >= p-1. Also dR <= (p+1)p < 2T, so Delta=1. Hence dR = T+qS.
+
+Only q=p-1, p, p+1 remain. The upper bounds on dR give respectively
+S=0, S<2 and S<3. Each remaining value is ruled out by bounded
+products with R <= q-1 and d <= p+1:
+
+* For q=p-1, S=0 gives dR=q^2+1. If d <= q+1 then dR <= q^2;
+  otherwise d=q+2. Then R <= q-2 gives dR <= q^2-4, while R=q-1
+  gives dR=q^2+q-2 > q^2+1.
+* For q=p, S=0 or 1 gives dR=(p-1)^2+1 or p^2-p+3. Splitting d at
+  p-1 and p, then R at the nearby thresholds, leaves only products
+  strictly below or strictly above the required value. The two
+  inequalities are (p+1)(p-2)=p^2-p-2 > (p-1)^2+1 for p >= 5 and
+  (p+1)(p-1)=p^2-1 > p^2-p+3 for p >= 5.
+* For q=p+1, S in {0,1,2} gives dR=(p-1)^2+1, p^2-p+3 or p^2+4.
+  Splitting d at p-1 and p and R at the adjacent integer thresholds
+  again leaves every bounded product either below or above the target.
+
+Thus no collision exists. StarGap.lean contains the arithmetic helper
+lemmas and the complete proof as CliquePlan.sharp_sample. The new
+Lean section was checked in a focused Init-only slice because Mathlib
+is not built locally. Run python -B star_late_checks.py to check every
+Farey fraction of order p+1 for 5 <= p <= 120, four integer shifts, the
+p=4 failure, and the first-separator checks at p=5,6.

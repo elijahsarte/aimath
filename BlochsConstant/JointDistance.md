@@ -2952,3 +2952,8 @@ Resolving the transition on the 10^24 grid with the same order-108
 test gives adjacent endpoints 125967136744625383739773 (passes) and
 125967136744625383739774 (fails). Hence the displayed passing endpoint
 rises to 0.125967136744625383739773 at these fixed parameters.
+
+Raising the angular order to 114 crosses the next 10^24 grid point:
+125967136744625383739774 passes and 125967136744625383739775 fails.
+Thus the displayed passing endpoint rises to
+0.125967136744625383739774 at the same parameters.

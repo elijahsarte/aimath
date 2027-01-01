@@ -1245,3 +1245,12 @@ if __name__ == "__main__":
 
     assert deeper_quad(125967136744625383739773)
     assert not deeper_quad(125967136744625383739774)
+
+    # Six more angular orders cross that 10^24 endpoint.
+    def deeper_quad114(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**24), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_quad114(125967136744625383739774)
+    assert not deeper_quad114(125967136744625383739775)

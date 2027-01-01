@@ -166,7 +166,7 @@ def check():
         assert len(common) == 1
         # The common outside neighbor is not adjacent to the center I.
         shared = ({S, T} & adj[common[0][0]] & adj[common[0][1]])
-        assert I not in shared
+        assert not ({I, J, K, Y} & shared)
         # Every survivor has exactly two degree-three branch vertices.
         assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2
         # The two branch vertices split p,q,r as a two-one attachment.

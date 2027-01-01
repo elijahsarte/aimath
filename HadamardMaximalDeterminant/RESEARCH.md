@@ -3888,3 +3888,7 @@ A shared outside neighbor cannot touch the original center i:
 otherwise i would have the four distinct neighbors j,k,y,z, and
 `nonBipartiteFourNeighbors` would force cover.length ≥ 11. Lean
 records this as `nonBipartiteCoverNineOuterCommonNoncenter`.
+The exact degree-two facts at j,k,y then exclude the other three
+core vertices as well, giving `nonBipartiteCoverNineOuterCommonCoreFree`:
+a shared outside neighbor sees none of i,j,k,y. The Python check
+asserts the same core-free property.

@@ -5230,4 +5230,99 @@ theorem nonBipartiteCoverNineOuterCommonNoncenter {T U : Type} {E : T → T → 
   · exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inl ⟨z,hz,dpz,drz,noI z hz⟩),len9⟩
   · exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inr ⟨z,hz,dqz,drz,noI z hz⟩),len9⟩
 
+theorem nonBipartiteCoverNineOuterCommonCoreFree {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        ((∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D q z ∧
+            ¬ D i z ∧ ¬ D j z ∧ ¬ D k z ∧ ¬ D y z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D r z ∧
+            ¬ D i z ∧ ¬ D j z ∧ ¬ D k z ∧ ¬ D y z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D q z ∧ D r z ∧
+            ¬ D i z ∧ ¬ D j z ∧ ¬ D k z ∧ ¬ D y z)) ∧
+        cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,common,len9⟩ :=
+    nonBipartiteCoverNineOuterCommonNoncenter one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  obtain ⟨p',q',r',seven',jp',kq',yr',degj,degk,degy,_⟩ :=
+    nonBipartiteCoverNineNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have pi : p ≠ i := by
+    intro e
+    rw [← e] at seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven
+    exact seven.1 (by simp)
+  have p'i : p' ≠ i := by
+    intro e
+    rw [← e] at seven'
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven'
+    exact seven'.1 (by simp)
+  have p_eq : p = p' := by
+    rcases degj p jp with h | h
+    · exact False.elim (pi h)
+    · exact h
+  have q_eq : q = q' := by
+    have qi : q ≠ i := by
+      intro e
+      rw [← e] at seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven
+      exact seven.1 (by simp)
+    rcases degk q kq with h | h
+    · exact False.elim (qi h)
+    · exact h
+  have r_eq : r = r' := by
+    have ri : r ≠ i := by
+      intro e
+      rw [← e] at seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven
+      exact seven.1 (by simp)
+    rcases degy r yr with h | h
+    · exact False.elim (ri h)
+    · exact h
+  have coreFree (z : U) (hz : z ∉ [i,j,k,y,p,q,r])
+      (diz : ¬ D i z) : ¬ D i z ∧ ¬ D j z ∧ ¬ D k z ∧ ¬ D y z := by
+    have hzi : z ≠ i := fun e => hz (by simp [e])
+    have hzj : z ≠ j := fun e => hz (by simp [e])
+    have hzk : z ≠ k := fun e => hz (by simp [e])
+    have hzy : z ≠ y := fun e => hz (by simp [e])
+    have hzp : z ≠ p := fun e => hz (by simp [e])
+    have hzq : z ≠ q := fun e => hz (by simp [e])
+    have hzr : z ≠ r := fun e => hz (by simp [e])
+    have nj : ¬ D j z := by
+      intro h
+      rcases degj z h with e | e
+      · exact hzi e
+      · rw [← p_eq] at e
+        exact hzp e
+    have nk : ¬ D k z := by
+      intro h
+      rcases degk z h with e | e
+      · exact hzi e
+      · rw [← q_eq] at e
+        exact hzq e
+    have ny : ¬ D y z := by
+      intro h
+      rcases degy z h with e | e
+      · exact hzi e
+      · rw [← r_eq] at e
+        exact hzr e
+    exact ⟨diz,nj,nk,ny⟩
+  rcases common with ⟨z,hz,dpz,dqz,diz⟩ | ⟨z,hz,dpz,drz,diz⟩ | ⟨z,hz,dqz,drz,diz⟩
+  · obtain ⟨ni,nj,nk,ny⟩ := coreFree z hz diz
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inl ⟨z,hz,dpz,dqz,ni,nj,nk,ny⟩,len9⟩
+  · obtain ⟨ni,nj,nk,ny⟩ := coreFree z hz diz
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inl ⟨z,hz,dpz,drz,ni,nj,nk,ny⟩),len9⟩
+  · obtain ⟨ni,nj,nk,ny⟩ := coreFree z hz diz
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inr ⟨z,hz,dqz,drz,ni,nj,nk,ny⟩),len9⟩
+
 end Inward23

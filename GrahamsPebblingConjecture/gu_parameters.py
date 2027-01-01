@@ -2,13 +2,13 @@
 from fractions import Fraction as Q
 from math import comb
 
-y = 13_675
-n = 911_670_129
+y = 15_525
+n = 887_146_127
 L, D = 5*n, 10*n
 r = n+y-20
 small, medium = 36*y//100, 64*y//100-21
 rows, cols = 63*y//100, 496*n//1000
-large = 1_823_335
+large = 1_774_287
 
 
 def check():
@@ -40,7 +40,7 @@ def check():
     for j in range(6):
         assert Q(comb(26,j), comb(40,j)) >= Q(1,2)-Q(7,80)*j
     assert Q(1,2)+6*Q(7,80) >= 1
-    h, rate, gamma = 60, Q(14,40), Q(397,100)
+    h, rate, gamma = 60, Q(14,40), Q(793,200)
     assert rate*y+14+h <= small
     assert 4*(1-Q(y, large-1)) >= gamma
     # large is the least integer satisfying the gamma threshold.
@@ -51,13 +51,13 @@ def check():
     assert Q(3,5)*(gamma-1) >= 1
     # More than .6y rows: sample the tail, restore the top h rows.
     gain = rate*(2*(gamma-1)-3)-1
-    assert gain == Q(29,1000) and rate*(gamma-1) >= 1+gain
+    assert gain == Q(51,2000) and rate*(gamma-1) >= 1+gain
     assert gamma*14/h <= Q(93,100)
     assert gamma-2-1-Q(93,100) >= 0
     assert gain*(Q(3,5)*y-h) > 4*14+3*h
-    # The gain test forces y >= 13663.22, so y=13650 is the last
-    # smaller multiple of 25 that can satisfy the balance identity.
-    assert gain*(Q(3,5)*13650-h) <= 4*14+3*h
+    # The gain test forces y > 15524.8366, so y=15525 is the least
+    # multiple of 25 that can satisfy the balance identity.
+    assert gain*(Q(3,5)*15500-h) <= 4*14+3*h
     print("y, n, L, D, vertex exponent bound:", y, n, L, D, bits)
 
 

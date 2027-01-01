@@ -3,7 +3,7 @@
 Source: Qiyuan (Alex) Gu, [A counterexample to Graham's pebbling
 conjecture](https://hexagonmath.org/pdf/2612.02445v1), Sections 2-6.
 The construction, disproof and combinatorial reduction are Gu's.
-Here we reduce the diameter from 10^32 to 9,116,701,290. This is a
+Here we reduce the diameter from 10^32 to 8,871,461,270. This is a
 paper proof using Gu's general lemmas, with exact scalar checks in
 gu_parameters.py. It is not an enumeration of this enormous graph.
 
@@ -11,7 +11,7 @@ gu_parameters.py. It is not an enumeration of this enormous graph.
 
 Use the graph H of Section 3 with
 
-    y=13675, n=911670129, L=5n, D=2L, r=n+y-20, large=1823335.
+    y=15525, n=887146127, L=5n, D=2L, r=n+y-20, large=1774287.
 
 The ground sets P,R,Z have sizes n,y,n-40. Use precisely Gu's
 Section 6 family with these parameters. For clarity, every A contains
@@ -27,17 +27,18 @@ most n+2c1 columns and rows, two II-type at most n-21+y, and a mixed
 pair at most n+c1+c2 or (n-10)+(y-10)-1 by the common column.
 All are at most r-1. There are at most 2^(2n+y) triples. Counting
 the paths gives order at most 2+3n+L(2n+ny)+D 2^(2n+y), below
-2^1823354009, so three times the squared order is below 2^(L-1).
+2^1774307855, so three times the squared order is below 2^(L-1).
 
 The balance identity n+small+medium=r-1 forces 25 | y, since
-floor(9y/25)+floor(16y/25)=y only at multiples of 25. The broad
-rectangle gain inequality is 29(3y-300)>1180000, so y > 13663.22;
-the least allowed multiple of 25 is therefore 13675. The large-set
-threshold must satisfy 4(1-y/(large-1))>=3.97, so large-1 >= 400y/3;
-the least integer is large=1823335, and the next smaller choice
-1823334 fails the gamma inequality.
-For these choices the column cap is tight at n=911670129, and n-1
-fails it. Thus these parameters reduce the diameter to 9116701290
+floor(9y/25)+floor(16y/25)=y only at multiples of 25. With gamma=793/200,
+the broad rectangle gain is 51/2000, so the gain inequality is
+51(3y-300)>1180000 and gives y > 15524.8366. The least allowed multiple
+of 25 is therefore 15525. The large-set threshold must satisfy
+4(1-y/(large-1))>=793/200, so large-1 >= 800y/7. The least integer is
+large=1774287, and the next smaller choice 1774286 fails the gamma
+inequality.
+For these choices the column cap is tight at n=887146127, and n-1
+fails it. Thus these parameters reduce the diameter to 8871461270
 within the same proof family.
 
 Thus Proposition 3.1 gives a failed placement of 2^(D+1) on the
@@ -59,7 +60,7 @@ numerical lemmas of Sections 5 and 6. All decimals are exact.
 Use J,K,U,T,w as in Lemma 5.1. Write l=|J|. Every row has degree
 at least two. For some set of i<=c1 rows we claim
 
-    Phi = 3.97T - 3i - w - max(0,i+w-|U|) >= K-l.
+    Phi = 3.965T - 3i - w - max(0,i+w-|U|) >= K-l.
 
 If l<=.6y, take the top min(l,c1) rows. When l>0 their fraction
 f is at least .6 and Phi >= f(2.97K-4l) >= K-l by K>=2l.
@@ -81,11 +82,11 @@ negative. Thus some choice has 2w<=|U|+.175B. For this choice
 the combined column cost is at most max(T,.35B+14), using B>=2m.
 Consequently the tail alone earns at least
 
-    .35(2.97B-3m)-.93H-56 >= 1.029(B-m)-.93H-56.
+    .35(2.965B-3m)-.93H-56 >= 1.0255(B-m)-.93H-56.
 
-Restoring the head earns at least 1.97H-240, since each extra incidence
+Restoring the head earns at least 1.965H-240, since each extra incidence
 can cost at most two in the column terms. The surplus over K-l is
-at least .029(B-m)+.04H-236>0 by m>.6y-60. The total row count
+at least .0255(B-m)+.035H-236>0 by m>.6y-60. The total row count
 is at most .35y+74<=c1.
 
 ## Narrow rectangle
@@ -104,7 +105,7 @@ ends of its range by the rational checks.
 
 ## Applying the rectangles
 
-Follow Section 6 with the large-set threshold reduced to 1823335.
+Follow Section 6 with the large-set threshold set to 1774287.
 The algebraic criterion (6.3) is unchanged, since r and the size
 of Z have the same offsets. In particular its slack of 18 is retained.
 
@@ -114,8 +115,8 @@ of Z have the same offsets. In particular its slack of 18 is retained.
   plus 11. Delete max(d,|F|) cheapest eligible X columns if X is
   large, otherwise d cheapest eligible V columns. The mismatch cost
   plus three times the missed V count is at most 2|V|+d. At most
-  y of at least 1823334 candidates are deleted, so four times retained
-  incidences is at least 3.97T. Thus (6.3) has slack at least
+  y of at least 1774286 candidates are deleted, so four times retained
+  incidences is at least 3.965T. Thus (6.3) has slack at least
   Phi-(K-l)+6, and at least 2y columns remain.
 * Otherwise both sets and the distinguished point fit alongside
   .496n columns under the II-type bound. If |Y|<2y include Y and

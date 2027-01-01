@@ -3871,3 +3871,9 @@ to i and to j,k,y come from triangles and the exact degree-two facts;
 edges among p,q,r were excluded above. Python asserts the same neighbor
 inclusion and that each of p,q,r has at least one neighbor among the two
 remaining vertices S,T.
+
+Since every vertex has degree at least two, each of p,q,r must have
+a second neighbor besides j,k,y. The restriction theorem therefore
+forces a neighbor outside the seven vertices. Lean proves this as
+`nonBipartiteCoverNineOuterNeighbor`; the Python check already records
+that each of p,q,r meets one of the two remaining vertices S,T.

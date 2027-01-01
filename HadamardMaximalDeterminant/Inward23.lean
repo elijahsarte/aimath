@@ -5114,4 +5114,42 @@ theorem nonBipartiteCoverNineNeighborRestrictions {T U : Type} {E : T → T → 
     · subst z; exact loopless r rz
   refine ⟨p,q,r,seven,jp,kq,yr,restrictP,restrictQ,restrictR,len9⟩
 
+theorem nonBipartiteCoverNineOuterNeighbor {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z) ∧
+        (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D q z) ∧
+        (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D r z) ∧
+        cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,restrictP,restrictQ,restrictR,len9⟩ :=
+    nonBipartiteCoverNineNeighborRestrictions one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have two := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing
+  have outer (u partner : U) (hup : D u partner)
+      (restrict : ∀ z, D u z → z = partner ∨ z ∉ [i,j,k,y,p,q,r]) :
+      ∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D u z := by
+    obtain ⟨z,w,uz,uw,zw⟩ := two u
+    by_cases hz : z = partner
+    · refine ⟨w, ?_, uw⟩
+      rcases restrict w uw with hwp | out
+      · exact False.elim (zw (hz.trans hwp.symm))
+      · exact out
+    · refine ⟨z, ?_, uz⟩
+      rcases restrict z uz with hzp | out
+      · exact False.elim (hz hzp)
+      · exact out
+  exact ⟨p,q,r,seven,jp,kq,yr,outer p j (rev _ _ jp) restrictP,
+    outer q k (rev _ _ kq) restrictQ,outer r y (rev _ _ yr) restrictR,len9⟩
+
 end Inward23

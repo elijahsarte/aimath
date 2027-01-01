@@ -3,7 +3,7 @@
 Source: Qiyuan (Alex) Gu, [A counterexample to Graham's pebbling
 conjecture](https://hexagonmath.org/pdf/2612.02445v1), Sections 2-6.
 The construction, disproof and combinatorial reduction are Gu's.
-Here we reduce the diameter from 10^32 to 20,000,000,000. This is a
+Here we reduce the diameter from 10^32 to 10,940,026,370. This is a
 paper proof using Gu's general lemmas, with exact scalar checks in
 gu_parameters.py. It is not an enumeration of this enormous graph.
 
@@ -11,7 +11,7 @@ gu_parameters.py. It is not an enumeration of this enormous graph.
 
 Use the graph H of Section 3 with
 
-    y=20000, n=100000y, L=5n, D=2L, r=n+y-20.
+    y=13675, n=1094002637, L=5n, D=2L, r=n+y-20.
 
 The ground sets P,R,Z have sizes n,y,n-40. Use precisely Gu's
 Section 6 family with these parameters. For clarity, every A contains
@@ -27,7 +27,15 @@ most n+2c1 columns and rows, two II-type at most n-21+y, and a mixed
 pair at most n+c1+c2 or (n-10)+(y-10)-1 by the common column.
 All are at most r-1. There are at most 2^(2n+y) triples. Counting
 the paths gives order at most 2+3n+L(2n+ny)+D 2^(2n+y), below
-2^4000020079, so three times the squared order is below 2^(L-1).
+2^2188019026, so three times the squared order is below 2^(L-1).
+
+The balance identity n+small+medium=r-1 forces 25 | y, since
+floor(9y/25)+floor(16y/25)=y only at multiples of 25. The broad
+rectangle gain inequality is 29(3y-300)>1180000, so y > 13663.22;
+the least allowed multiple of 25 is therefore 13675. For this y the
+column cap is tight at n=1094002637, and n-1 fails it. Thus these
+parameters reduce the diameter to 10940026370 within the same proof
+family.
 
 Thus Proposition 3.1 gives a failed placement of 2^(D+1) on the
 product with an edge. The two obstructions are the single-triple

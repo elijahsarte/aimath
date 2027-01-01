@@ -2,8 +2,8 @@
 from fractions import Fraction as Q
 from math import comb
 
-y = 20_000
-n = 100_000*y
+y = 13_675
+n = 1_094_002_637
 L, D = 5*n, 10*n
 r = n+y-20
 small, medium = 36*y//100, 64*y//100-21
@@ -18,7 +18,11 @@ def check():
     assert n-21+y == r-1 and (n-10)+(y-10)-1 == r-1
     assert n-10+2*small <= r-1 and n//2+3*y <= r-1
     assert rows <= medium and 3*medium >= y
+    assert y % 25 == 0
     assert 2*(cols+2*large+1) <= n-21
+    # The column cap is tight and n-1 fails it, so n is minimal for this y.
+    prev_cols = 496*(n-1)//1000
+    assert 2*(prev_cols+2*large+1) > n-1-21
     assert cols+2*large+1+3*rows+4*y <= r-1
     assert 4*rows*cols > y*n and 2*rows > y
     # Number of vertices < 2^bits (D times the family needs extra bits).
@@ -49,6 +53,9 @@ def check():
     assert gamma*14/h <= Q(93,100)
     assert gamma-2-1-Q(93,100) >= 0
     assert gain*(Q(3,5)*y-h) > 4*14+3*h
+    # The gain test forces y >= 13663.22, so y=13650 is the last
+    # smaller multiple of 25 that can satisfy the balance identity.
+    assert gain*(Q(3,5)*13650-h) <= 4*14+3*h
     print("y, n, L, D, vertex exponent bound:", y, n, L, D, bits)
 
 

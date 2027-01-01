@@ -951,6 +951,40 @@ def verify_polytopes():
                     assert all(lam >= 0 for lam in dual[2])
                     duals += 1
                 simplex_cases += 1
+    # Prefix length two saturates the five-node support with three varying errors.
+    witness = ((6,), tuple(Q(1) if i == 6 else Q(0) for i in range(1, 7)))
+    outside = (1, 4, 9, 16, 25)
+    profile = [Q(sum(x**j for x in outside), len(outside)) for j in range(6)]
+    for a in (36,):
+        for j in range(1, len(profile)):
+            profile[j] += a*profile[j-1]
+    prefix = tuple(profile[:2])
+    center = profile[2:5]
+    low = [center[j]-Q(50*(10**j)) for j in range(3)]
+    high = [center[j]+Q(50*(10**j)) for j in range(3)]
+    box = []
+    for j in range(3):
+        row = [Q(0)]*4
+        row[0], row[j+1] = -low[j], Q(1)
+        box.append(tuple(row))
+        row = [Q(0)]*4
+        row[0], row[j+1] = high[j], Q(-1)
+        box.append(tuple(row))
+    result = polytope3_conditional(witness, prefix, box)
+    peak = result[2]
+    assert all(low[j] <= peak[j] <= high[j] for j in range(3))
+    assert conditional(witness, prefix+peak)[0] == result[0]
+    for root in result[4]:
+        dual = polytope_dual_certificate(witness, prefix, box, root)
+        assert all(lam >= 0 for lam in dual[2])
+        duals += 1
+    checked += len(result[4])
+    try:
+        polytope_dual_certificate(witness, prefix, box, root=99)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown dual root accepted")
     interior_witness = ((3, 4), (0, 0, 1, 1, 0, 0))
     for bad in ((), ((0, 0, 1),), ((-1, 0, 0, 0), (1, 0, 0, 0))):
         try:

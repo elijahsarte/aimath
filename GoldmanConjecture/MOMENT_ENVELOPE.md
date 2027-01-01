@@ -529,9 +529,11 @@ three-moment endpoints.  Lean's `intervalPoly_bound3` certifies the
 corresponding degree-at-most-k+2 majorant for the box, which remains
 valid on the smaller polytope.  The polytope vertex enumeration and
 sharpness certificates are checked in exact rational arithmetic.
-`verify_polytopes` compares the solver with `cube_conditional` on 20
+`verify_polytopes` compares the solver with `cube_conditional` on 21
 envelopes, checks 12 exact t2 equality slices, and verifies 12 coupled
 simplex budgets against point evaluations and their bounding cubes.
+One extra case fixes a two-error prefix so support reaches all five
+outside nodes, exercising the saturated k+r face.
 The coupling is strict in 3 cases: for p=5 with one root at index 5,
 the simplex scale exceeds the bounding-cube scale by a factor of about
 1.027704.  Thus the coupling cannot be discarded by checking only the
@@ -594,7 +596,7 @@ possible active subset of size equal to the number of free moments,
 then checking nonnegativity, pointwise majorization on all outside
 nodes, and equality of the dual bound with the primal load.
 
-All 40 three-moment certificates and all 6 four-moment certificates in
+All 41 three-moment certificates and all 6 four-moment certificates in
 the regressions pass these exact checks.  The routine can certify any
 root in the envelope map, not only the limiting root.  The dual view gives an
 independent algebraic certificate for the Python vertex enumeration.

@@ -2586,10 +2586,38 @@ sharp_sample_unique states the equivalent cross-product conclusion:
 equal scores uT/q = vT/d force u*d = v*q. Thus the decoding guard in
 star_late_checks.py drops from batch > (h-1)^2 to batch >= (h-2)^2+1
 for h >= 6. Smaller horizons keep the previous conservative bound.
-The sharper threshold is still sufficient, not the exact minimum: for
-example h=8 already works at 31 while the proven threshold is 37.
+The sharper threshold is still sufficient, not the exact minimum; the
+next refinement below lowers the h=8 threshold from 37 to 31.
 
 The Python check decodes every Farey rate at the sharper threshold with
 four integer shifts for p=5 through 120. It also checks that the guard
 rejects every batch below the proven threshold for h=6 through 29.
 Run python -B star_late_checks.py.
+
+## A third separator and the residue obstruction
+
+For p >= 7 the batch
+
+    T = (p-1)(p-2)+1 = p^2-3p+3
+
+separates all rates with denominators at most p+1. It improves the
+previous value (p-1)^2+1 by p-1. The boundary p=6 fails at T=21, and
+Python verifies that T itself is the first separator at p=7,8,9.
+
+The proof reduces a collision to the identity dR = T + qS proved by
+collision_identity. First, 7 <= p gives T <= d(q-1) and T <= dR, which
+forces q >= p-2, d >= p-2, and R >= p-3; also (p+1)p < 2T forces
+Delta=1. Writing q=p-2+a, d=p-2+b, and R=p-3+c leaves a,b,c in
+{0,1,2,3}, c<=a, and S<=5. Casting to integers turns the collision
+equation into
+
+    p*(b+c-S-2) = 3+(a-2)S-(b-2)(c-3).
+
+The Lean lemma residue_impossible checks the 384 constant cases. Thus
+no collision exists, and the theorem sharper_sample proves the
+separator claim. The Python check tests p=7 through 120 with four
+integer shifts and exhausts the smaller batches at p=7,8,9.
+
+The decoding guard now uses sharper_sample for horizons h >= 8, giving
+batch >= (h-2)(h-3)+1; horizons 6 and 7 retain (h-2)^2+1 and smaller
+horizons keep the old bound. Run python -B star_late_checks.py.

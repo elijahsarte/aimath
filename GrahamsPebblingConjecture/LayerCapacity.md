@@ -3554,3 +3554,17 @@ the small search. Lean also proves the strict form
 mixedBudget_strict_iff_crossed: the pooled budget is strictly larger
 than the sum exactly when some cap d has capLast(d) < capFirst(c) for
 another cap c in the list.
+
+### Unique pooled minimizer when the extreme intervals touch
+
+Let cMin have the largest first minimizer and cMax the smallest last
+minimizer. If these endpoints are equal, the common-interval theorem
+applies with a one-point intersection. Hence the pooled minimizer
+interval has the same first and last value, so the pooled budget has
+a unique minimizer.
+
+Lean proves the fuller statement pooled_minimizers_touch_singleton:
+the pooled first and last minimizers both equal the touching point,
+and for every feasible rate r the predicate IsBudgetMin holds exactly
+when r equals that point. The Python check verifies all touching cases
+in the small exhaustive search.

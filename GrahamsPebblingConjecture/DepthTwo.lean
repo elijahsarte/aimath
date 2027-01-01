@@ -6098,5 +6098,42 @@ theorem mixedBudget_strict_iff_crossed (a b : List Nat) (scale : Nat)
     have := hall c hc d hd
     omega
 
+/-- When the two extreme minimizer intervals touch, the pooled budget has
+a single minimizer, namely the touching point. -/
+theorem pooled_minimizers_touch_singleton (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cMin cMax : Nat × Nat)
+    (hcMin : cMin ∈ caps) (hcMax : cMax ∈ caps)
+    (hMin : ∀ c ∈ caps, capFirst a b scale c ≤ capFirst a b scale cMin)
+    (hMax : ∀ c ∈ caps, capLast a b scale cMax ≤ capLast a b scale c)
+    (htouch : capLast a b scale cMax = capFirst a b scale cMin) :
+    capFirst a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) =
+        capLast a b scale cMax ∧
+      capLast a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) =
+        capLast a b scale cMax ∧
+      (∀ r, r ≤ scale →
+        (IsBudgetMin a b scale ((caps.map Prod.fst).sum,
+            (caps.map Prod.snd).sum) r ↔
+          r = capLast a b scale cMax)) := by
+  let P := ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+  have hcommon : capFirst a b scale cMin ≤ capLast a b scale cMax := by omega
+  have h := pooled_minimizers_common_interval a b scale caps cMin cMax
+    hcMin hcMax hMin hMax hcommon
+  have hfirst : capFirst a b scale P = capLast a b scale cMax := by
+    rw [h.1, ← htouch]
+  have hlast : capLast a b scale P = capLast a b scale cMax := h.2
+  refine ⟨hfirst, hlast, ?_⟩
+  intro r hr
+  constructor
+  · intro hmin
+    have bd := (isMin_iff_bounds a b scale P hr).mp hmin
+    have left := bd.1
+    have right := bd.2
+    rw [hfirst] at left
+    rw [hlast] at right
+    exact Nat.le_antisymm right left
+  · intro heq
+    rw [heq, ← hfirst]
+    exact capFirst_min a b scale P
+
 end Branch
 end DepthTwo

@@ -1227,3 +1227,12 @@ if __name__ == "__main__":
     assert not deeper_grid(1259671367446253837398, 10**22)
     assert deeper_grid(12596713674462538373976, 10**23)
     assert not deeper_grid(12596713674462538373977, 10**23)
+
+    # Six more angular orders cross the next 10^23 grid point.
+    def deeper_order(endpoint, grid):
+        return joint_check(Q(0), Q(endpoint, grid), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=108, tail_terms=16)
+
+    assert deeper_order(12596713674462538373977, 10**23)
+    assert not deeper_order(12596713674462538373978, 10**23)

@@ -2939,3 +2939,11 @@ passing and failing numerators 1259671367446253837397 and
 denominator 10^23. Thus the displayed passing endpoint rises to
 0.12596713674462538373976 at these fixed parameters. The next grid
 point fails this specific sufficient test only.
+
+Increasing the angular order from 102 to 108, while keeping the same
+index-532 bound, fitted parameters, and 16 tail terms, crosses that
+next grid point. On the 10^23 grid the adjacent endpoints are now
+12596713674462538373977 (passes) and 12596713674462538373978 (fails).
+Thus the displayed passing endpoint rises to
+0.12596713674462538373977. The failure at the next endpoint again
+applies only to this sufficient test and these fixed parameters.

@@ -605,6 +605,23 @@ general finite expectation inequality for any nonnegative multiplier
 list, while `intervalPoly_boundList` covers the coordinate-interval
 special case.
 
+### Complementary slackness from equality in a dual bound
+
+The dual certificate also controls every measure attaining its bound.
+Write gap(x) = poly(x) - cost(x), where poly includes the subtracted
+nonnegative constraint combination.  If gap is nonnegative on the
+grid, all weights are nonnegative, and the expected cost equals the
+expected poly value, then every positive-weight node has gap zero.
+Indeed the weighted gaps sum to zero and each term is nonnegative.
+Lean proves this as `moment_zero_terms` and `moment_eq_gap_zero`.
+
+`polytope_dual_slack` returns these exact gaps at every outside node
+for any selected root.  `verify_general_polytopes` checks that every
+certified contact has zero gap on its positive support, that all
+off-support gaps are nonnegative, and counts certificates whose gaps
+are strictly positive at every off-support node.  In those strict
+cases any attaining law must be supported on the certified support.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

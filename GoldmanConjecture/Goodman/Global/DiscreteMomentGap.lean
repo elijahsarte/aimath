@@ -4748,4 +4748,40 @@ theorem dual_majorant_bound (xs : List (K × K)) (cost poly : K → K)
   rw [hsum] at hmono
   grind
 
+/-- A nonnegative weighted sum that vanishes has every term zero. -/
+theorem moment_zero_terms (g : K → K) (xs : List (K × K))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2) (hg : ∀ z ∈ xs, 0 ≤ g z.1)
+    (hzero : moment g xs = 0) :
+    ∀ z ∈ xs, z.2 * g z.1 = 0 := by
+  induction xs with
+  | nil => simp [moment]
+  | cons z zs ih =>
+    obtain ⟨x, w⟩ := z
+    simp only [List.forall_mem_cons] at hw hg
+    have hhead : 0 ≤ w * g x := OrderedRing.mul_nonneg hw.1 hg.1
+    have htail : 0 ≤ moment g zs :=
+      moment_nonneg_le (fun _ => 0) g zs hw.2 (fun q hq => hg.2 q hq) |>
+        fun h => by rwa [moment_zero] at h
+    have hsum : w * g x + moment g zs = 0 := by simpa [moment] using hzero
+    have hw0 : w * g x = 0 := by grind
+    have ht0 : moment g zs = 0 := by grind
+    intro q hq
+    rcases List.mem_cons.mp hq with rfl | hq
+    · simpa using hw0
+    · exact ih hw.2 hg.2 ht0 q hq
+
+/-- Equality in a dual majorant forces complementary slackness:
+every positive-mass support node has zero majorant gap. -/
+theorem moment_eq_gap_zero (cost poly : K → K) (xs : List (K × K))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hgap : ∀ z ∈ xs, 0 ≤ poly z.1 - cost z.1)
+    (heq : moment cost xs = moment poly xs) :
+    ∀ z ∈ xs, z.2 * (poly z.1 - cost z.1) = 0 := by
+  have hpoly : poly = fun x => cost x + (poly x - cost x) := by
+    funext x
+    grind
+  rw [hpoly, moment_add] at heq
+  have hzero : moment (fun x => poly x - cost x) xs = 0 := by grind
+  exact moment_zero_terms (fun x => poly x - cost x) xs hw hgap hzero
+
 end Goodman.MomentGap

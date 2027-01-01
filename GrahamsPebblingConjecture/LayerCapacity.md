@@ -3390,3 +3390,37 @@ n, the number of possible counts is one plus half the spare mass
 rounded down. Otherwise it is zero. Both sets are initial segments,
 so their union uses the maximum count. slotsIff, directSlots and
 jointLimit prove the exact tests, including zero-capacity cases.
+
+
+## Pairwise exactness of the pooled mixed budget
+
+For a cap pair c = (piles, mass), write
+
+    cost_c(r) = mass*r + piles*mixedFee a b scale r.
+
+Lean now proves that the minimizing rates in 0 <= r <= scale form an
+integer interval. The two endpoints are capFirst and capLast. This
+uses discrete convexity of mixedFee, convex_endpoint_max and
+convex_flat. In particular isMin_iff_bounds identifies the minimizers
+with that interval. The auxiliary scan lemmas poolFirst_spec and
+poolLast_spec also record that the endpoints are the earliest and
+latest minimizers.
+
+pair_exact_iff_common uses mixedBudget_split to show that two caps
+attain their pooled budget exactly when they share a minimizing rate.
+The new theorem mixedBudget_pairwise_exact_iff extends this to any
+finite list: the list attains its pooled budget exactly if and only if
+every pair in the list does. The backward implication is the interval
+Helly argument. Choose an element maximizing capFirst and one
+minimizing capLast. Their pair has a common minimizer r. Bounds place
+r between the two selected endpoints, so max(capFirst) <= min(capLast).
+Every cap is then minimized at max(capFirst), and
+mixedBudget_sum_tight gives equality. Reversing the equality first
+uses mixedBudget_partition to obtain a common minimizing rate.
+
+Run python -B depth_two.py to verify the branch inequalities and the
+new finite pooling checks. The latter exhaust lists of up to three
+caps from twelve small caps on three layer step pairs, checking that
+all minimizer sets are intervals and that pairwise exactness agrees
+with pooled exactness. Run the DepthTwo Lean checks as described in
+the repository build notes.

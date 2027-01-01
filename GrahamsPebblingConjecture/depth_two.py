@@ -1,4 +1,6 @@
 """Exhaust the branch inequalities with aggregate fiber masses and charges."""
+from functools import cache
+from itertools import product
 
 
 def check(n, k):
@@ -25,8 +27,71 @@ def check(n, k):
                         assert available > max(0, n-mass)
 
 
+def layer_floor(n, base, steps):
+    if not steps:
+        return 0
+    d = steps[0]
+    return (d if base + d <= n else 0) + layer_floor(n, base + d, steps[1:])
+
+
+def layer_prefixes(base, steps):
+    if not steps:
+        return [base]
+    return [base] + layer_prefixes(base + steps[0], steps[1:])
+
+
+def mixed_fee(a, b, scale, rate):
+    return max([0] + [scale*x - (scale*layer_floor(x, 0, b) + rate*x)
+                      for x in layer_prefixes(0, a)])
+
+
+@cache
+def _budget(a, b, scale, piles, mass):
+    return min(mass*r + piles*mixed_fee(a, b, scale, r)
+               for r in range(scale + 1))
+
+
+def budget(a, b, scale, piles, mass):
+    return _budget(tuple(a), tuple(b), scale, piles, mass)
+
+
+def minimizers(a, b, scale, cap):
+    piles, mass = cap
+    values = [mass*r + piles*mixed_fee(a, b, scale, r)
+              for r in range(scale + 1)]
+    best = min(values)
+    return [r for r, value in enumerate(values) if value == best]
+
+
+def pair_exact(a, b, scale, c, d):
+    return (budget(a, b, scale, c[0] + d[0], c[1] + d[1]) ==
+            budget(a, b, scale, *c) + budget(a, b, scale, *d))
+
+
+def check_pooling():
+    caps = [(p, m) for p in range(3) for m in range(4)]
+    cases = [([1, 2], [2, 1], 3), ([1], [2, 1], 4),
+             ([2, 1], [1, 2, 1], 3)]
+    count = 0
+    for a, b, scale in cases:
+        for cap in caps:
+            rates = minimizers(a, b, scale, cap)
+            assert rates == list(range(rates[0], rates[-1] + 1))
+        for length in range(4):
+            for xs in product(caps, repeat=length):
+                pairwise = all(pair_exact(a, b, scale, c, d)
+                               for c in xs for d in xs)
+                pooled = (sum(budget(a, b, scale, *c) for c in xs) ==
+                          budget(a, b, scale,
+                                 sum(c[0] for c in xs), sum(c[1] for c in xs)))
+                assert pairwise == pooled
+                count += 1
+    return count
+
+
 if __name__ == "__main__":
     for n in range(1, 17):
         for k in range(1, 7):
             check(n, k)
     print("96 branch parameter pairs passed")
+    print(check_pooling(), "pairwise mixed-budget cases passed")

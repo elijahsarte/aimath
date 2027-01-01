@@ -4602,5 +4602,557 @@ theorem mixedBudget_blockGap (a b : List Nat) (scale : Nat)
   rw [totals]
   omega
 
+/-! ## Pairwise exactness of the pooled mixed budget -/
+
+/-- Earliest index attaining the minimum of a finite cost sequence. -/
+def poolFirst (cost : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | k+1 =>
+      let i := poolFirst cost k
+      if cost (k+1) < cost i then k+1 else i
+
+/-- Latest index attaining the minimum of a finite cost sequence. -/
+def poolLast (cost : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | k+1 =>
+      let i := poolLast cost k
+      if cost (k+1) ≤ cost i then k+1 else i
+
+theorem poolFirst_spec (cost : Nat → Nat) (k : Nat) :
+    poolFirst cost k ≤ k ∧
+    (∀ j, j ≤ k → cost (poolFirst cost k) ≤ cost j) ∧
+    (∀ j, j ≤ k → cost j = cost (poolFirst cost k) → poolFirst cost k ≤ j) := by
+  induction k with
+  | zero =>
+    have hz : poolFirst cost 0 = 0 := rfl
+    rw [hz]
+    refine ⟨Nat.le_refl _, ?_, ?_⟩
+    · intro j hj
+      have je : j = 0 := by omega
+      rw [je]
+      exact Nat.le_refl _
+    · intro j _ _
+      exact Nat.zero_le j
+  | succ k ih =>
+    obtain ⟨hik, himin, hileast⟩ := ih
+    let i := poolFirst cost k
+    have hi_eq : poolFirst cost k = i := rfl
+    rw [hi_eq] at hik himin hileast
+    have hi : i ≤ k := hik
+    by_cases less : cost (k+1) < cost i
+    · have hnext : poolFirst cost (k+1) = k+1 := by simp [poolFirst, i, less]
+      rw [hnext]
+      refine ⟨Nat.le_refl _, ?_, ?_⟩
+      · intro j hj
+        by_cases jk : j ≤ k
+        · exact Nat.le_trans (Nat.le_of_lt less) (himin j jk)
+        · have je : j = k+1 := by omega
+          rw [je]
+          exact Nat.le_refl _
+      · intro j hj eq
+        by_cases jk : j ≤ k
+        · have le := himin j jk
+          omega
+        · omega
+    · have hnext : poolFirst cost (k+1) = i := by simp [poolFirst, i, less]
+      rw [hnext]
+      refine ⟨by omega, ?_, ?_⟩
+      · intro j hj
+        by_cases jk : j ≤ k
+        · exact himin j jk
+        · have je : j = k+1 := by omega
+          rw [je]
+          omega
+      · intro j hj eq
+        by_cases jk : j ≤ k
+        · exact hileast j jk eq
+        · omega
+
+theorem poolLast_spec (cost : Nat → Nat) (k : Nat) :
+    poolLast cost k ≤ k ∧
+    (∀ j, j ≤ k → cost (poolLast cost k) ≤ cost j) ∧
+    (∀ j, j ≤ k → cost j = cost (poolLast cost k) → j ≤ poolLast cost k) := by
+  induction k with
+  | zero =>
+    have hz : poolLast cost 0 = 0 := rfl
+    rw [hz]
+    refine ⟨Nat.le_refl _, ?_, ?_⟩
+    · intro j hj
+      have je : j = 0 := by omega
+      rw [je]
+      exact Nat.le_refl _
+    · intro j hj _
+      exact hj
+  | succ k ih =>
+    obtain ⟨hik, himin, hilate⟩ := ih
+    let i := poolLast cost k
+    have hi_eq : poolLast cost k = i := rfl
+    rw [hi_eq] at hik himin hilate
+    have hi : i ≤ k := hik
+    by_cases le : cost (k+1) ≤ cost i
+    · have hnext : poolLast cost (k+1) = k+1 := by simp [poolLast, i, le]
+      rw [hnext]
+      refine ⟨Nat.le_refl _, ?_, ?_⟩
+      · intro j hj
+        by_cases jk : j ≤ k
+        · exact Nat.le_trans le (himin j jk)
+        · have je : j = k+1 := by omega
+          rw [je]
+          exact Nat.le_refl _
+      · intro j hj _
+        omega
+    · have hnext : poolLast cost (k+1) = i := by simp [poolLast, i, le]
+      rw [hnext]
+      refine ⟨by omega, ?_, ?_⟩
+      · intro j hj
+        by_cases jk : j ≤ k
+        · exact himin j jk
+        · have je : j = k+1 := by omega
+          rw [je]
+          omega
+      · intro j hj eq
+        by_cases jk : j ≤ k
+        · exact hilate j jk eq
+        · have je : j = k+1 := by omega
+          rw [je] at eq
+          omega
+
+theorem foldl_step_le (cost : Nat → Nat) (xs : List Nat) (start limit : Nat)
+    (hxs : ∀ x ∈ xs, x ≤ limit) (hstart : start ≤ limit) :
+    xs.foldl (fun i j => if cost j < cost i then j else i) start ≤ limit := by
+  induction xs generalizing start with
+  | nil => exact hstart
+  | cons x xs ih =>
+    rw [List.foldl_cons]
+    apply ih
+    · intro y hy
+      exact hxs y (by simp [hy])
+    · split
+      · exact hxs x (by simp)
+      · exact hstart
+
+theorem bestMixedRate_le_scale (a b : List Nat) (scale piles mass : Nat) :
+    bestMixedRate a b scale piles mass ≤ scale := by
+  unfold bestMixedRate
+  apply foldl_step_le (fun r => mass*r + piles*mixedFee a b scale r)
+    (List.range (scale+1)) 0 scale
+  · intro x hx
+    exact Nat.le_of_lt_succ (List.mem_range.mp hx)
+  · exact Nat.zero_le _
+
+/-- A convex sequence attains its maximum on a finite interval at an endpoint. -/
+def poolArgmax (g : Nat → Nat) (r : Nat) : Nat → Nat
+  | 0 => r
+  | d+1 =>
+      let i := poolArgmax g r d
+      if g (r+d+1) ≤ g i then i else r+d+1
+
+theorem poolArgmax_spec (g : Nat → Nat) (r d : Nat) :
+    r ≤ poolArgmax g r d ∧ poolArgmax g r d ≤ r+d ∧
+    (∀ j, r ≤ j → j ≤ r+d → g j ≤ g (poolArgmax g r d)) ∧
+    (∀ j, r ≤ j → j < poolArgmax g r d → g j < g (poolArgmax g r d)) := by
+  induction d with
+  | zero =>
+    have hz : poolArgmax g r 0 = r := rfl
+    refine ⟨by rw [hz]; exact Nat.le_refl _, by rw [hz]; omega, ?_, ?_⟩
+    · intro j hj1 hj2
+      rw [hz]
+      have je : j = r := by omega
+      rw [je]
+      exact Nat.le_refl _
+    · intro j hj1 hj2
+      rw [hz] at hj2
+      omega
+  | succ d ih =>
+    obtain ⟨hir, hid, himax, hileast⟩ := ih
+    let i := poolArgmax g r d
+    by_cases le : g (r+d+1) ≤ g i
+    · have hr : poolArgmax g r (d+1) = i := by simp [poolArgmax, i, le]
+      rw [hr]
+      refine ⟨hir, by omega, ?_, ?_⟩
+      · intro j hj1 hj2
+        by_cases js : j ≤ r+d
+        · exact himax j hj1 js
+        · have je : j = r+d+1 := by omega
+          rw [je]
+          exact le
+      · intro j hj1 hjlt
+        exact hileast j hj1 (by omega)
+    · have hr : poolArgmax g r (d+1) = r+d+1 := by simp [poolArgmax, i, le]
+      rw [hr]
+      have greater : g i < g (r+d+1) := by omega
+      refine ⟨by omega, by omega, ?_, ?_⟩
+      · intro j hj1 hj2
+        by_cases js : j ≤ r+d
+        · exact Nat.le_trans (himax j hj1 js) (Nat.le_of_lt greater)
+        · have je : j = r+d+1 := by omega
+          rw [je]
+          exact Nat.le_refl _
+      · intro j hj1 hjlt
+        have js : j ≤ r+d := by omega
+        exact Nat.lt_of_le_of_lt (himax j hj1 js) greater
+
+theorem convex_endpoint_max (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {r s : Nat} (hrs : r ≤ s) :
+    ∀ j, r ≤ j → j ≤ s → g j ≤ max (g r) (g s) := by
+  intro j hj1 hj2
+  let d := s - r
+  have hd : r + d = s := by omega
+  let m := poolArgmax g r d
+  obtain ⟨hmr, hms, hmax, hleast⟩ := poolArgmax_spec g r d
+  have hm : poolArgmax g r d = m := rfl
+  rw [hm] at hmr hms hmax hleast
+  have hsm : m ≤ s := by omega
+  have hgm : g j ≤ g m := hmax j hj1 (by omega)
+  apply Nat.le_trans hgm
+  have ends : m = r ∨ m = s := by
+    cases Nat.eq_or_lt_of_le hmr with
+    | inl equal => exact Or.inl equal.symm
+    | inr lt =>
+      by_cases eqs : m = s
+      · exact Or.inr eqs
+      · exfalso
+        have mlt : m < s := Nat.lt_of_le_of_ne hsm eqs
+        have c := conv (m-1)
+        have hpred : m-1+1 = m := by omega
+        have hpred2 : m-1+2 = m+1 := by omega
+        rw [hpred, hpred2] at c
+        have e1 : g (m-1) ≤ g m := hmax _ (by omega) (by omega)
+        have e2 : g (m+1) ≤ g m := hmax _ (by omega) (by omega)
+        have eq1 : g (m-1) = g m := by omega
+        have strict := hleast (m-1) (by omega) (by omega)
+        omega
+  rcases ends with eqr | eqs
+  · rw [eqr]
+    exact Nat.le_max_left _ _
+  · rw [eqs]
+    exact Nat.le_max_right _ _
+
+theorem convex_flat (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {r s i : Nat} (hr : r ≤ i) (hi : i ≤ s)
+    (lower : ∀ j, r ≤ j → j ≤ s → g r ≤ g j)
+    (eq : g s = g r) : g i = g r := by
+  have upper := convex_endpoint_max g conv (Nat.le_trans hr hi) i hr hi
+  rw [eq, Nat.max_self] at upper
+  exact Nat.le_antisymm upper (lower i hr hi)
+
+def capCost (a b : List Nat) (scale : Nat) (c : Nat × Nat) (r : Nat) : Nat :=
+  c.2 * r + c.1 * mixedFee a b scale r
+
+def capFirst (a b : List Nat) (scale : Nat) (c : Nat × Nat) : Nat :=
+  poolFirst (capCost a b scale c) scale
+
+def capLast (a b : List Nat) (scale : Nat) (c : Nat × Nat) : Nat :=
+  poolLast (capCost a b scale c) scale
+
+def IsBudgetMin (a b : List Nat) (scale : Nat) (c : Nat × Nat) (r : Nat) : Prop :=
+  capCost a b scale c r = mixedBudget a b scale c.1 c.2
+
+theorem capCost_convex (a b : List Nat) (scale : Nat) (c : Nat × Nat) (i : Nat) :
+    2 * capCost a b scale c (i+1) ≤
+      capCost a b scale c i + capCost a b scale c (i+2) := by
+  have h := Nat.mul_le_mul_left c.1 (mixedFee_convex a b scale i)
+  rw [Nat.mul_add] at h
+  have h' : 2 * (c.1 * mixedFee a b scale (i+1)) ≤
+      c.1 * mixedFee a b scale i + c.1 * mixedFee a b scale (i+2) := by
+    rw [Nat.mul_left_comm 2 c.1]
+    exact h
+  unfold capCost
+  simp only [Nat.mul_add, Nat.mul_one]
+  omega
+
+theorem capCost_ge_budget (a b : List Nat) (scale : Nat) (c : Nat × Nat) (r : Nat) :
+    mixedBudget a b scale c.1 c.2 ≤ capCost a b scale c r := by
+  unfold capCost mixedBudget
+  exact bestMixedRate_optimal a b scale c.1 c.2 r
+
+theorem capFirst_min (a b : List Nat) (scale : Nat) (c : Nat × Nat) :
+    IsBudgetMin a b scale c (capFirst a b scale c) := by
+  unfold IsBudgetMin
+  have spec := poolFirst_spec (capCost a b scale c) scale
+  have bestLe := bestMixedRate_le_scale a b scale c.1 c.2
+  have hcost := spec.2.1 (bestMixedRate a b scale c.1 c.2) bestLe
+  have hbudget : capCost a b scale c (bestMixedRate a b scale c.1 c.2) =
+      mixedBudget a b scale c.1 c.2 := rfl
+  have hle : capCost a b scale c (capFirst a b scale c) ≤
+      mixedBudget a b scale c.1 c.2 := by
+    rw [← hbudget]
+    exact hcost
+  have hge := capCost_ge_budget a b scale c (capFirst a b scale c)
+  exact Nat.le_antisymm hle hge
+
+theorem capLast_min (a b : List Nat) (scale : Nat) (c : Nat × Nat) :
+    IsBudgetMin a b scale c (capLast a b scale c) := by
+  unfold IsBudgetMin
+  have spec := poolLast_spec (capCost a b scale c) scale
+  have bestLe := bestMixedRate_le_scale a b scale c.1 c.2
+  have hcost := spec.2.1 (bestMixedRate a b scale c.1 c.2) bestLe
+  have hbudget : capCost a b scale c (bestMixedRate a b scale c.1 c.2) =
+      mixedBudget a b scale c.1 c.2 := rfl
+  have hle : capCost a b scale c (capLast a b scale c) ≤
+      mixedBudget a b scale c.1 c.2 := by
+    rw [← hbudget]
+    exact hcost
+  have hge := capCost_ge_budget a b scale c (capLast a b scale c)
+  exact Nat.le_antisymm hle hge
+
+theorem capFirst_le_scale (a b : List Nat) (scale : Nat) (c : Nat × Nat) :
+    capFirst a b scale c ≤ scale :=
+  (poolFirst_spec (capCost a b scale c) scale).1
+
+theorem capLast_le_scale (a b : List Nat) (scale : Nat) (c : Nat × Nat) :
+    capLast a b scale c ≤ scale :=
+  (poolLast_spec (capCost a b scale c) scale).1
+
+theorem isMin_interval (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r s t : Nat} (hr : IsBudgetMin a b scale c r)
+    (hs : IsBudgetMin a b scale c s) (hrt : r ≤ t) (hts : t ≤ s) :
+    IsBudgetMin a b scale c t := by
+  unfold IsBudgetMin at *
+  have conv := capCost_convex a b scale c
+  have lower : ∀ j, r ≤ j → j ≤ s → capCost a b scale c r ≤ capCost a b scale c j := by
+    intro j _ _
+    rw [hr]
+    exact capCost_ge_budget a b scale c j
+  have eq : capCost a b scale c s = capCost a b scale c r := by rw [hs, hr]
+  have flat := convex_flat (capCost a b scale c) conv hrt hts lower eq
+  rw [flat, hr]
+
+theorem capFirst_le_of_isMin (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (h : IsBudgetMin a b scale c r) (hr : r ≤ scale) :
+    capFirst a b scale c ≤ r := by
+  have spec := poolFirst_spec (capCost a b scale c) scale
+  have eq : capCost a b scale c r = capCost a b scale c (capFirst a b scale c) := by
+    unfold IsBudgetMin at h
+    rw [h, capFirst_min]
+  exact spec.2.2 r hr eq
+
+theorem le_capLast_of_isMin (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (h : IsBudgetMin a b scale c r) (hr : r ≤ scale) :
+    r ≤ capLast a b scale c := by
+  have spec := poolLast_spec (capCost a b scale c) scale
+  have eq : capCost a b scale c r = capCost a b scale c (capLast a b scale c) := by
+    unfold IsBudgetMin at h
+    rw [h, capLast_min]
+  exact spec.2.2 r hr eq
+
+theorem isMin_iff_bounds (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hr : r ≤ scale) :
+    IsBudgetMin a b scale c r ↔
+      capFirst a b scale c ≤ r ∧ r ≤ capLast a b scale c := by
+  constructor
+  · intro h
+    exact ⟨capFirst_le_of_isMin a b scale c h hr,
+      le_capLast_of_isMin a b scale c h hr⟩
+  · rintro ⟨lo, hi⟩
+    exact isMin_interval a b scale c (capFirst_min a b scale c)
+      (capLast_min a b scale c) lo hi
+
+theorem pair_exact_iff_common (a b : List Nat) (scale : Nat) (c d : Nat × Nat) :
+    mixedBudget a b scale (c.1+d.1) (c.2+d.2) =
+      mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 ↔
+    ∃ r, IsBudgetMin a b scale c r ∧ IsBudgetMin a b scale d r := by
+  have split := (mixedBudget_split a b scale c.1 d.1 c.2 d.2).2
+  constructor
+  · intro h
+    have h' : mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 =
+        mixedBudget a b scale (c.1+d.1) (c.2+d.2) := h.symm
+    obtain ⟨r, hc, hd⟩ := split.mp h'
+    exact ⟨r, hc.symm, hd.symm⟩
+  · rintro ⟨r, hc, hd⟩
+    exact (split.mpr ⟨r, hc.symm, hd.symm⟩).symm
+
+theorem foldr_max_spec (f : Nat × Nat → Nat) (c : Nat × Nat) (cs : List (Nat × Nat)) :
+    (∀ d ∈ c::cs, f d ≤ cs.foldr (fun y acc => max (f y) acc) (f c)) ∧
+    (∃ d ∈ c::cs, f d = cs.foldr (fun y acc => max (f y) acc) (f c)) := by
+  induction cs generalizing c with
+  | nil =>
+    refine ⟨?_, ⟨c, by simp, rfl⟩⟩
+    intro d hd
+    rcases List.mem_singleton.mp hd with rfl
+    exact Nat.le_refl _
+  | cons y ys ih =>
+    obtain ⟨hb, d, hd, he⟩ := ih c
+    have hfold : (y::ys).foldr (fun z acc => max (f z) acc) (f c) =
+        max (f y) (ys.foldr (fun z acc => max (f z) acc) (f c)) := by
+      simp
+    rw [hfold]
+    refine ⟨?_, ?_⟩
+    · intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact Nat.le_trans (hb x (List.mem_cons_self)) (Nat.le_max_right _ _)
+      · rcases List.mem_cons.mp hx with rfl | hx
+        · exact Nat.le_max_left _ _
+        · exact Nat.le_trans (hb x (List.mem_cons_of_mem c hx)) (Nat.le_max_right _ _)
+    · by_cases cmp : f y ≤ ys.foldr (fun z acc => max (f z) acc) (f c)
+      · have lift : d ∈ c :: y :: ys := by
+          rcases List.mem_cons.mp hd with hdc | hdys
+          · exact List.mem_cons.mpr (Or.inl hdc)
+          · exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inr hdys)))
+        refine ⟨d, lift, ?_⟩
+        rw [he, Nat.max_eq_right cmp]
+      · have lt : ys.foldr (fun z acc => max (f z) acc) (f c) < f y := by omega
+        refine ⟨y, by simp, ?_⟩
+        rw [Nat.max_eq_left (Nat.le_of_lt lt)]
+
+theorem foldr_min_spec (f : Nat × Nat → Nat) (c : Nat × Nat) (cs : List (Nat × Nat)) :
+    (∀ d ∈ c::cs, cs.foldr (fun y acc => min (f y) acc) (f c) ≤ f d) ∧
+    (∃ d ∈ c::cs, f d = cs.foldr (fun y acc => min (f y) acc) (f c)) := by
+  induction cs generalizing c with
+  | nil =>
+    refine ⟨?_, ⟨c, by simp, rfl⟩⟩
+    intro d hd
+    rcases List.mem_singleton.mp hd with rfl
+    exact Nat.le_refl _
+  | cons y ys ih =>
+    obtain ⟨hb, d, hd, he⟩ := ih c
+    have hfold : (y::ys).foldr (fun z acc => min (f z) acc) (f c) =
+        min (f y) (ys.foldr (fun z acc => min (f z) acc) (f c)) := by
+      simp
+    rw [hfold]
+    refine ⟨?_, ?_⟩
+    · intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact Nat.le_trans (Nat.min_le_right _ _) (hb x (List.mem_cons_self))
+      · rcases List.mem_cons.mp hx with rfl | hx
+        · exact Nat.min_le_left _ _
+        · exact Nat.le_trans (Nat.min_le_right _ _) (hb x (List.mem_cons_of_mem c hx))
+    · by_cases cmp : f y ≤ ys.foldr (fun z acc => min (f z) acc) (f c)
+      · refine ⟨y, by simp, ?_⟩
+        rw [Nat.min_eq_left cmp]
+      · have gt : ys.foldr (fun z acc => min (f z) acc) (f c) < f y := by omega
+        have lift : d ∈ c :: y :: ys := by
+          rcases List.mem_cons.mp hd with hdc | hdys
+          · exact List.mem_cons.mpr (Or.inl hdc)
+          · exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inr hdys)))
+        refine ⟨d, lift, ?_⟩
+        rw [he, Nat.min_eq_right (Nat.le_of_lt gt)]
+
+theorem mixedBudget_zero (a b : List Nat) (scale : Nat) :
+    mixedBudget a b scale 0 0 = 0 := by
+  apply Nat.eq_zero_of_le_zero
+  simp [mixedBudget]
+
+theorem mixedBudget_sum_tight (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (r : Nat)
+    (tight : ∀ c ∈ caps, IsBudgetMin a b scale c r) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+      mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum := by
+  have sumCost : (caps.map (fun c => capCost a b scale c r)).sum =
+      (caps.map Prod.snd).sum * r + (caps.map Prod.fst).sum * mixedFee a b scale r := by
+    induction caps with
+    | nil => simp
+    | cons c cs ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih (fun x hx => tight x (by simp [hx]))]
+      unfold capCost
+      rw [Nat.add_mul, Nat.add_mul]
+      omega
+  have sumBudget : (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+      (caps.map (fun c => capCost a b scale c r)).sum := by
+    clear sumCost
+    induction caps with
+    | nil => rfl
+    | cons c cs ih =>
+      have hc : capCost a b scale c r = mixedBudget a b scale c.1 c.2 :=
+        tight c (by simp)
+      have tail : (cs.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+          (cs.map (fun c => capCost a b scale c r)).sum :=
+        ih (fun x hx => tight x (by simp [hx]))
+      simp only [List.map_cons, List.sum_cons, tail]
+      rw [hc]
+  have opt : mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum ≤
+      (caps.map Prod.snd).sum * r + (caps.map Prod.fst).sum * mixedFee a b scale r := by
+    have h := bestMixedRate_optimal a b scale
+      (caps.map Prod.fst).sum (caps.map Prod.snd).sum r
+    simpa [mixedBudget] using h
+  have upper : mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum ≤
+      (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum := by
+    rw [sumBudget, sumCost]
+    exact opt
+  exact Nat.le_antisymm (mixedBudget_partition a b scale caps).1 upper
+
+theorem mixedBudget_pairwise_exact (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat))
+    (pair : ∀ c ∈ caps, ∀ d ∈ caps,
+      mixedBudget a b scale (c.1+d.1) (c.2+d.2) =
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+      mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum := by
+  cases caps with
+  | nil => simp [mixedBudget_zero a b scale]
+  | cons c0 cs =>
+    let L := cs.foldr (fun y acc => max (capFirst a b scale y) acc)
+      (capFirst a b scale c0)
+    let U := cs.foldr (fun y acc => min (capLast a b scale y) acc)
+      (capLast a b scale c0)
+    have Ldef : L = cs.foldr (fun y acc => max (capFirst a b scale y) acc)
+        (capFirst a b scale c0) := rfl
+    have Udef : U = cs.foldr (fun y acc => min (capLast a b scale y) acc)
+        (capLast a b scale c0) := rfl
+    have hmax := foldr_max_spec (capFirst a b scale) c0 cs
+    have hmin := foldr_min_spec (capLast a b scale) c0 cs
+    obtain ⟨dL, hdLmem, hdLeq⟩ := hmax.2
+    obtain ⟨dU, hdUmem, hdUeq⟩ := hmin.2
+    have pairEq := pair dL hdLmem dU hdUmem
+    obtain ⟨r0, hLmin, hUmin⟩ := (pair_exact_iff_common a b scale dL dU).mp pairEq
+    have common : ∃ r, r ≤ scale ∧
+        IsBudgetMin a b scale dL r ∧ IsBudgetMin a b scale dU r := by
+      by_cases small : r0 ≤ scale
+      · exact ⟨r0, small, hLmin, hUmin⟩
+      · have gt : scale < r0 := by omega
+        have leftLo := capFirst_le_scale a b scale dL
+        have rightLo := capFirst_le_scale a b scale dU
+        have leftMin := isMin_interval a b scale dL
+          (capFirst_min a b scale dL) hLmin leftLo (Nat.le_of_lt gt)
+        have rightMin := isMin_interval a b scale dU
+          (capFirst_min a b scale dU) hUmin rightLo (Nat.le_of_lt gt)
+        exact ⟨scale, Nat.le_refl _, leftMin, rightMin⟩
+    obtain ⟨r, hrscale, hLmin, hUmin⟩ := common
+    have Llo : capFirst a b scale dL ≤ r :=
+      (isMin_iff_bounds a b scale dL hrscale).mp hLmin |>.1
+    have Uhi : r ≤ capLast a b scale dU :=
+      (isMin_iff_bounds a b scale dU hrscale).mp hUmin |>.2
+    have LleU : L ≤ U := by
+      rw [Ldef, Udef, ← hdLeq, ← hdUeq]
+      exact Nat.le_trans Llo Uhi
+    have Lscale : L ≤ scale := by
+      rw [Ldef, ← hdLeq]
+      exact capFirst_le_scale a b scale dL
+    have allTight : ∀ c ∈ c0::cs, IsBudgetMin a b scale c L := by
+      intro c hc
+      have lower : capFirst a b scale c ≤ L := by
+        rw [Ldef]
+        exact hmax.1 c hc
+      have upper : L ≤ capLast a b scale c := by
+        have ule : U ≤ capLast a b scale c := by
+          rw [Udef]
+          exact hmin.1 c hc
+        exact Nat.le_trans LleU ule
+      exact (isMin_iff_bounds a b scale c Lscale).mpr ⟨lower, upper⟩
+    exact mixedBudget_sum_tight a b scale (c0::cs) L allTight
+
+theorem mixedBudget_pairwise_exact_iff (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) :
+    (∀ c ∈ caps, ∀ d ∈ caps,
+      mixedBudget a b scale (c.1+d.1) (c.2+d.2) =
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2) ↔
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+      mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum := by
+  constructor
+  · exact mixedBudget_pairwise_exact a b scale caps
+  · intro global c hc d hd
+    have partition := (mixedBudget_partition a b scale caps).2.mp global
+    have hcmin : IsBudgetMin a b scale c
+        (bestMixedRate a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum) :=
+      (partition c hc).symm
+    have hdmin : IsBudgetMin a b scale d
+        (bestMixedRate a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum) :=
+      (partition d hd).symm
+    exact (pair_exact_iff_common a b scale c d).mpr
+      ⟨_, hcmin, hdmin⟩
+
 end Branch
 end DepthTwo

@@ -440,6 +440,38 @@ at each returned peak, checks sampled exact prefixes against the
 interval bound, and rejects reversed, empty and malformed slices.
 Run `python -B prefix_scale.py`.
 
+### A two-dimensional box for the next two errors
+
+Fix k filtered moments and let the next two raw normalized errors vary
+independently in a rectangle [l0,h0] x [l1,h1]. The feasible laws form
+a compact polytope in moment space. An extreme point has at most k+2
+positive nodes: k when both box constraints are inactive, k+1 with one
+active bound, and k+2 with both active. The solver enumerates these
+three support sizes. For k+2 nodes the weights are affine in the two
+raw coordinates, so the feasible set is a rational polygon cut from the
+rectangle by nonnegativity half-planes. Exact polygon clipping lists
+its vertices, which contain the maximum of every linear root load.
+
+A dual certificate uses a degree-at-most-k+1 polynomial
+
+    q(x) = sum_(j<k) c_j x^j + c_k x^k + c_(k+1) x^(k+1)
+
+that majorizes the root cost on the grid. Matching the fixed moments
+leaves the last two moment terms. Each coefficient selects the larger
+or smaller corner of its coordinate interval independently. Lean's
+`intervalLead2` records that endpoint sum, `intervalPoly_bound2` proves
+the majorant bound, and `intervalPoly_scale2` proves the exact common
+scale criterion from all root majorants plus one attaining contact law.
+
+`box_conditional` shifts a raw error prefix, searches the three support
+sizes, clips the affine polygons, and returns the sharp scale, limiting
+root, maximizing raw pair, contact law and per-root envelopes. If the
+first new raw error is fixed to one value, the function agrees exactly
+with `interval_conditional` on the second one. The regression checks
+60 root envelopes, 7 strict interior maximizing pairs and 32 such
+slices across signed facets through p = 7. It checks sampled exact
+prefixes and contact moments, and rejects reversed and empty boxes.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

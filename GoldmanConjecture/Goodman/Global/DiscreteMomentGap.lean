@@ -4420,3 +4420,128 @@ theorem intervalPoly_scale {I : Type} (grid : K → Prop)
       grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- The sum of the two endpoint contributions from independent
+coefficient signs. -/
+noncomputable def intervalLead2 (lead0 lead1 lo0 hi0 lo1 hi1 : K) : K :=
+  intervalLead lead0 lo0 hi0 + intervalLead lead1 lo1 hi1
+
+/-- A single leading term is bounded by its sign-selected endpoint. -/
+theorem intervalLead_bound (lead lo hi x : K) (hlo : lo ≤ x) (hhi : x ≤ hi) :
+    lead * x ≤ intervalLead lead lo hi := by
+  unfold intervalLead
+  by_cases h : 0 ≤ lead
+  · simp only [h, ↓reduceIte]
+    have hm := OrderedRing.mul_nonneg h (show 0 ≤ hi - x by grind)
+    grind
+  · simp only [h, ↓reduceIte]
+    have hle : lead ≤ 0 := by grind
+    have hm := OrderedRing.mul_nonneg (show 0 ≤ -lead by grind)
+      (show 0 ≤ x - lo by grind)
+    grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+/-- Append two leading coefficients to a polynomial moment functional. -/
+theorem intervalPolyMoment_append_two (lower : List K) (a b : K) (m : Nat → K) :
+    intervalPolyMoment (lower ++ [a, b]) m =
+      intervalPolyMoment lower m + a * m lower.length + b * m (lower.length+1) := by
+  have hlist : lower ++ [a, b] = (lower ++ [a]) ++ [b] := by simp
+  rw [hlist, intervalPolyMoment_append_last (lower ++ [a]) b m,
+    intervalPolyMoment_append_last lower a m]
+  have hlen : (lower ++ [a]).length = lower.length + 1 := by simp
+  rw [hlen]
+
+/-- A degree-at-most-k+1 majorant bounds every feasible law when the
+first k moments are fixed and the next two lie in a rectangle. -/
+theorem intervalPoly_bound2 (grid : K → Prop) (cost : K → K)
+    (lower : List K) (lead0 lead1 lo0 hi0 lo1 hi1 : K) (μ : Nat → K)
+    (major : ∀ x, grid x → cost x ≤ intervalPoly (lower ++ [lead0, lead1]) x)
+    (xs : List (K × K))
+    (valid : ∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1)
+    (hmatch : ∀ n < lower.length, moment (fun x => x^n) xs = μ n)
+    (hlo0 : lo0 ≤ moment (fun x => x^(lower.length)) xs)
+    (hhi0 : moment (fun x => x^(lower.length)) xs ≤ hi0)
+    (hlo1 : lo1 ≤ moment (fun x => x^(lower.length+1)) xs)
+    (hhi1 : moment (fun x => x^(lower.length+1)) xs ≤ hi1) :
+    moment cost xs ≤ intervalPolyMoment lower μ +
+      intervalLead2 lead0 lead1 lo0 hi0 lo1 hi1 := by
+  have hmono := moment_nonneg_le cost
+    (fun x => intervalPoly (lower ++ [lead0, lead1]) x) xs
+    (fun z hz => (valid z hz).1) (fun z hz => major z.1 (valid z hz).2)
+  have mp := moment_intervalPoly (lower ++ [lead0, lead1]) xs
+  have split := intervalPolyMoment_append_two lower lead0 lead1
+    (fun n => moment (fun x => x^n) xs)
+  have congr := intervalPolyMoment_congr lower
+    (fun n => moment (fun x => x^n) xs) μ hmatch
+  rw [mp, split, congr] at hmono
+  have h0 := intervalLead_bound lead0 lo0 hi0
+    (moment (fun x => x^(lower.length)) xs) hlo0 hhi0
+  have h1 := intervalLead_bound lead1 lo1 hi1
+    (moment (fun x => x^(lower.length+1)) xs) hlo1 hhi1
+  unfold intervalLead2
+  grind
+
+/-- The common scale is sharp exactly when one root attains its
+majorant bound at a feasible contact law in the two-moment box. -/
+theorem intervalPoly_scale2 {I : Type} (grid : K → Prop)
+    (cost : I → K → K) (lower : I → List K)
+    (lead0 lead1 : I → K) (deg : Nat)
+    (hlen : ∀ j, (lower j).length = deg)
+    (lo0 hi0 lo1 hi1 : K) (μ : Nat → K) (bound v : I → K) (i : I)
+    (L t : K)
+    (major : ∀ j x, grid x →
+      cost j x ≤ intervalPoly (lower j ++ [lead0 j, lead1 j]) x)
+    (bound_eq : ∀ j, bound j = intervalPolyMoment (lower j) μ +
+      intervalLead2 (lead0 j) (lead1 j) lo0 hi0 lo1 hi1)
+    (base : ∀ j, 0 ≤ v j)
+    (safe : ∀ j, L * bound j ≤ v j)
+    (tight : L * bound i = v i)
+    (pos : 0 < bound i) (ht : 0 ≤ t)
+    (contact : List (K × K))
+    (validc : ∀ z ∈ contact, 0 ≤ z.2 ∧ grid z.1)
+    (matchc : ∀ n < deg, moment (fun x => x^n) contact = μ n)
+    (clolo0 : lo0 ≤ moment (fun x => x^deg) contact)
+    (clohi0 : moment (fun x => x^deg) contact ≤ hi0)
+    (clolo1 : lo1 ≤ moment (fun x => x^(deg+1)) contact)
+    (clohi1 : moment (fun x => x^(deg+1)) contact ≤ hi1)
+    (attain : moment (cost i) contact = bound i) :
+    (∀ xs : List (K × K), (∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1) →
+      (∀ n < deg, moment (fun x => x^n) xs = μ n) →
+      lo0 ≤ moment (fun x => x^deg) xs →
+      moment (fun x => x^deg) xs ≤ hi0 →
+      lo1 ≤ moment (fun x => x^(deg+1)) xs →
+      moment (fun x => x^(deg+1)) xs ≤ hi1 →
+      ∀ j, t * moment (cost j) xs ≤ v j) ↔ t ≤ L := by
+  constructor
+  · intro all
+    have h := all contact validc matchc clolo0 clohi0 clolo1 clohi1 i
+    rw [attain, ← tight] at h
+    have m : bound i * t ≤ bound i * L := by grind
+    exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left pos).mp m
+  · intro boundL xs valid hmatch hlo0 hhi0 hlo1 hhi1 j
+    have hb : moment (cost j) xs ≤ bound j := by
+      rw [bound_eq j]
+      apply intervalPoly_bound2 grid (cost j) (lower j) (lead0 j) (lead1 j)
+        lo0 hi0 lo1 hi1 μ (major j) xs valid
+      · intro n hn; rw [hlen j] at hn; exact hmatch n hn
+      · rwa [hlen j]
+      · rwa [hlen j]
+      · rw [hlen j]; exact hlo1
+      · rw [hlen j]; exact hhi1
+    have hmul : t * moment (cost j) xs ≤ t * bound j := by
+      have := OrderedRing.mul_nonneg ht (show 0 ≤ bound j - moment (cost j) xs by grind)
+      grind
+    by_cases b : 0 ≤ bound j
+    · have hLb : t * bound j ≤ L * bound j := by
+        have := OrderedRing.mul_nonneg (show 0 ≤ L - t by grind) b
+        grind
+      exact le_trans hmul (le_trans hLb (safe j))
+    · have := OrderedRing.mul_nonneg ht (show 0 ≤ -bound j by grind)
+      have := base j
+      grind
+
+end Goodman.MomentGap

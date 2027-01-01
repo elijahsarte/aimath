@@ -4607,3 +4607,91 @@ theorem intervalPoly_bound3 (grid : K → Prop) (cost : K → K)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Sum the independently selected endpoint contributions of a tail. -/
+noncomputable def intervalLeadList : List K → List K → List K → K
+  | [], [], [] => 0
+  | a :: as, l :: ls, h :: hs =>
+      intervalLead a l h + intervalLeadList as ls hs
+  | _, _, _ => 0
+
+/-- Contract a tail of polynomial coefficients with consecutive moments. -/
+def intervalTailMoment (tails : List K) (m : Nat → K) (start : Nat) : K :=
+  match tails with
+  | [] => 0
+  | a :: as => a * m start + intervalTailMoment as m (start+1)
+
+/-- Pointwise interval bounds on a consecutive block of moments. -/
+def intervalBounds3 : List K → List K → List K → (Nat → K) → Nat → Prop
+  | [], [], [], _, _ => True
+  | _a :: as, l :: ls, h :: hs, m, start =>
+      l ≤ m start ∧ m start ≤ h ∧ intervalBounds3 as ls hs m (start+1)
+  | _, _, _, _, _ => False
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+/-- Appending any finite tail adds its consecutive moment contraction. -/
+theorem intervalPolyMoment_append_list (lower tails : List K) (m : Nat → K) :
+    intervalPolyMoment (lower ++ tails) m =
+      intervalPolyMoment lower m + intervalTailMoment tails m lower.length := by
+  induction tails generalizing lower with
+  | nil => simp [intervalTailMoment]; grind
+  | cons a as ih =>
+    have hlist : lower ++ a :: as = (lower ++ [a]) ++ as := by simp
+    rw [hlist, ih (lower ++ [a]), intervalPolyMoment_append_last lower a m]
+    simp only [intervalTailMoment, List.length_append, List.length_cons,
+      List.length_nil]
+    grind
+
+/-- A sign-selected endpoint majorizes each term of a bounded tail. -/
+theorem intervalLeadList_bound (tails los his : List K) (m : Nat → K) (start : Nat)
+    (h : intervalBounds3 tails los his m start) :
+    intervalTailMoment tails m start ≤ intervalLeadList tails los his := by
+  induction tails generalizing los his m start with
+  | nil =>
+    cases los <;> cases his <;> simp [intervalBounds3, intervalTailMoment,
+      intervalLeadList] at h ⊢
+  | cons a as ih =>
+    cases los with
+    | nil => simp [intervalBounds3] at h
+    | cons l ls =>
+      cases his with
+      | nil => simp [intervalBounds3] at h
+      | cons hh hs =>
+        simp only [intervalBounds3] at h
+        obtain ⟨hlo, hhi, hrest⟩ := h
+        simp only [intervalTailMoment, intervalLeadList]
+        have hhead := intervalLead_bound a l hh (m start) hlo hhi
+        have htail := ih ls hs m (start+1) hrest
+        grind
+
+/-- A degree-at-most-k+r majorant bounds every feasible law when the
+first k moments are fixed and the next r moments lie in independent
+intervals represented by the lists `los` and `his`. -/
+theorem intervalPoly_boundList (grid : K → Prop) (cost : K → K)
+    (lower tails los his : List K) (μ : Nat → K)
+    (major : ∀ x, grid x → cost x ≤ intervalPoly (lower ++ tails) x)
+    (xs : List (K × K))
+    (valid : ∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1)
+    (hmatch : ∀ n < lower.length, moment (fun x => x^n) xs = μ n)
+    (hb : intervalBounds3 tails los his
+      (fun n => moment (fun x => x^n) xs) lower.length) :
+    moment cost xs ≤ intervalPolyMoment lower μ +
+      intervalLeadList tails los his := by
+  have hmono := moment_nonneg_le cost
+    (fun x => intervalPoly (lower ++ tails) x) xs
+    (fun z hz => (valid z hz).1) (fun z hz => major z.1 (valid z hz).2)
+  have mp := moment_intervalPoly (lower ++ tails) xs
+  have split := intervalPolyMoment_append_list lower tails
+    (fun n => moment (fun x => x^n) xs)
+  have congr := intervalPolyMoment_congr lower
+    (fun n => moment (fun x => x^n) xs) μ hmatch
+  rw [mp, split, congr] at hmono
+  have htail := intervalLeadList_bound tails los his
+    (fun n => moment (fun x => x^n) xs) lower.length hb
+  grind
+
+end Goodman.MomentGap

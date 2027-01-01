@@ -535,6 +535,38 @@ simplex budgets against point evaluations and their bounding cubes.
 It also rejects empty and malformed polytopes.  Run
 `python -B prefix_scale.py`.
 
+### Arbitrary finite raw error tails
+
+The construction extends to any dimension r.  Fix k normalized errors,
+let the next r raw errors lie in a bounded rational polytope P in Q^r,
+and write its affine constraints in raw coordinates.  For a support
+of size k+d, 0 <= d <= r, the first d filtered moments are determined
+by the first d raw coordinates because the raw-to-filtered moment may
+is unit lower triangular.  The support weights and all r raw moments
+are affine in those d coordinates.  Nonnegativity of the weights and
+the inequalities of P therefore define a bounded d-dimensional
+polytope.  Exact vertex enumeration gives every extreme feasible
+law on that support, and every extreme law has at most k+r support
+nodes.  `polytope_conditional` infers r from the constraint length and
+returns the sharp scale and complete contact envelopes.
+
+For the dual certificate, `intervalTailMoment` contracts a polynomial
+tail with consecutive monomial moments.  `intervalLeadList` sums the
+sign-selected endpoints of a list of independent moment intervals,
+and `intervalPoly_boundList` proves in Lean that a degree-at-most-k+r
+majorant bounds every law satisfying those r interval constraints.
+Any bounded polytope has a bounding box, so the same Lean bound applies
+to its feasible laws; exact rational vertex enumeration supplies the
+attaining contact law and sharpness.
+
+The regression tests two four-moment cases with one and two roots.
+It checks 3 general envelopes, 4 exact cube slices (including the case
+where fixing the first raw error extends the fixed prefix), and 2
+four-moment simplex budgets, plus malformed inputs.  The cost is
+exponential in r through vertex enumeration, but each fixed-dimension
+problem uses only exact rational arithmetic.  Run
+`python -B prefix_scale.py`.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

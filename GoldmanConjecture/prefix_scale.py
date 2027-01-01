@@ -570,6 +570,130 @@ def polytope3_conditional(witness, prefix, ineq):
     return limit, i, peak, law, envelopes
 
 
+def polytope_conditional(witness, prefix, ineq):
+    """Sharp common scale when any number of next raw errors lie in a polytope.
+
+    Constraints are tuples (a,b0,...,b_{r-1}) for
+    a + b0*t0 + ... + b_{r-1}*t_{r-1} >= 0.  The dimension r is inferred
+    from the constraint length.  Extreme laws use at most k+r support
+    nodes, so exact vertex enumeration over all supports and affine
+    parameter polytopes gives the sharp common scale and contact laws.
+    """
+    indices, weights = witness
+    v = tuple(map(Q, weights))
+    roots = tuple(i*i for i in indices)
+    p = len(v)
+    outside = tuple(i*i for i in range(1, p+1) if i*i not in roots)
+    row = tuple(map(Q, prefix))
+    k = len(row)
+    if not ineq or any(len(item) < 2 for item in ineq):
+        raise ValueError("invalid polytope constraints")
+    r = len(ineq[0])-1
+    poly = tuple(tuple(map(Q, item)) for item in ineq)
+    if (not roots or len(set(roots)) != len(roots) or
+            any(not 1 <= i <= p for i in indices) or min(v) < 0 or
+            any(w and i not in indices for i, w in enumerate(v, 1)) or
+            not 1 <= k <= len(outside) or row[0] != 1 or r < 1 or
+            any(len(item) != r+1 for item in poly)):
+        raise ValueError("invalid witness, prefix or polytope")
+    signs = {prod(1 if x > a else -1 for a in roots) for x in outside}
+    if len(signs) != 1:
+        raise ValueError("not a signed facet")
+    sign = signs.pop()
+
+    zeros = (Q(0),)*r
+    row0 = _shift_prefix(roots, row+zeros)
+    base = row0[k:k+r]
+    responses = []
+    for i in range(r):
+        extra = [Q(0)]*r
+        extra[i] = Q(1)
+        shifted = _shift_prefix(roots, row+tuple(extra))
+        responses.append([shifted[k+j]-base[j] for j in range(r)])
+    A = [[responses[i][j] for i in range(r)] for j in range(r)]
+    if any(A[i][j] != 0 for i in range(r) for j in range(i+1, r)):
+        raise AssertionError("moment map is not triangular")
+    if any(A[i][i] != 1 for i in range(r)):
+        raise AssertionError("moment map diagonal is not one")
+    fixed = row0[:k]
+
+    candidates = []
+
+    def moments(nodes, law):
+        return tuple(sum(w*x**(k+j) for x, w in zip(nodes, law))
+                     for j in range(r))
+
+    def raw_from_moments(m):
+        return _solve_linear(A, tuple(m[j]-base[j] for j in range(r)))
+
+    for size in range(k, min(k+r, len(outside))+1):
+        d = size-k
+        for nodes in combinations(outside, size):
+            def data_at(u):
+                return fixed + tuple(base[j]+
+                    sum(A[j][i]*u[i] for i in range(d)) for j in range(d))
+            w0 = recover_weights(nodes, data_at((Q(0),)*d))
+            t0 = raw_from_moments(moments(nodes, w0))
+            if t0 is None:
+                raise AssertionError("singular raw moment map")
+            dws = []
+            dts = []
+            for j in range(d):
+                u = [Q(0)]*d
+                u[j] = Q(1)
+                wj = recover_weights(nodes, data_at(u))
+                dws.append(tuple(b-a for a, b in zip(w0, wj)))
+                tj = raw_from_moments(moments(nodes, wj))
+                if tj is None:
+                    raise AssertionError("singular raw moment map")
+                dts.append(tuple(tj[q]-t0[q] for q in range(r)))
+            constraints = [(w0[i],)+tuple(dws[j][i] for j in range(d))
+                           for i in range(size)]
+            for item in poly:
+                a = item[0]
+                coeff = item[1:]
+                constraints.append(
+                    (a+sum(coeff[q]*t0[q] for q in range(r)),)+
+                    tuple(sum(coeff[q]*dts[j][q] for q in range(r))
+                          for j in range(d)))
+            for u in _polytope_vertices(constraints, d):
+                law = tuple(w0[i]+sum(u[j]*dws[j][i] for j in range(d))
+                            for i in range(size))
+                t = tuple(t0[q]+sum(u[j]*dts[j][q] for j in range(d))
+                          for q in range(r))
+                if min(law, default=0) < 0:
+                    raise AssertionError("negative vertex weight")
+                if any(item[0]+sum(item[q+1]*t[q] for q in range(r)) < 0
+                       for item in poly):
+                    raise AssertionError("vertex outside polytope")
+                check = raw_from_moments(moments(nodes, law))
+                if check is None or check != t:
+                    raise AssertionError("inconsistent vertex moments")
+                candidates.append((tuple(map(Q, nodes)), law, t))
+
+    if not candidates:
+        raise ValueError("no feasible raw triple in the polytope")
+
+    envelopes = {}
+    limits = []
+    for i, a in zip(indices, roots):
+        derivative = prod(a-b for b in roots if b != a)
+        cost = lambda x, a=a, derivative=derivative: Q(sign, (x-a)*derivative)
+        best = None
+        for nodes, law, t in candidates:
+            load = sum(w*cost(x) for x, w in zip(nodes, law))
+            if best is None or load > best[0]:
+                best = load, t, tuple(zip(nodes, law))
+        load, t, law = best
+        envelopes[i] = load, t, law
+        if load > 0:
+            limits.append((v[i-1]/load, i, t, law))
+    if not limits:
+        raise ValueError("no positive load in the polytope")
+    limit, i, peak, law = min(limits)
+    return limit, i, peak, law, envelopes
+
+
 def verify_cubes():
     """Check the three-moment box solver against point and slice solves."""
     checked = interior = slices = 0
@@ -730,6 +854,92 @@ def verify_polytopes():
     assert checked > 0 and slices > 0 and simplex_cases > 0
     print(f"{checked} polytope envelopes verified with {slices} exact slices "
           f"and {simplex_cases} simplex budgets")
+
+
+def verify_general_polytopes():
+    """Check arbitrary-dimensional polytope envelopes against cube slices."""
+    checked = slices = budgets = 0
+    cases = [
+        ((6,), tuple(Q(1) if i == 6 else Q(0) for i in range(1, 7)),
+         (36,), (1, 4, 9, 16, 25)),
+        ((6, 7), tuple(Q(1) if i in (6, 7) else Q(0) for i in range(1, 8)),
+         (36, 49), (1, 4, 9, 16, 25)),
+    ]
+    for indices, weights, roots, outside in cases:
+        witness = indices, weights
+        profile = [Q(sum(x**j for x in outside), len(outside)) for j in range(6)]
+        for a in roots:
+            for j in range(1, len(profile)):
+                profile[j] += a*profile[j-1]
+        prefix = (profile[0],)
+        center = profile[1:5]
+        low = [center[j]-Q(50*(10**j)) for j in range(4)]
+        high = [center[j]+Q(50*(10**j)) for j in range(4)]
+        box = []
+        for j in range(4):
+            row = [Q(0)]*5
+            row[0], row[j+1] = -low[j], Q(1)
+            box.append(tuple(row))
+            row = [Q(0)]*5
+            row[0], row[j+1] = high[j], Q(-1)
+            box.append(tuple(row))
+        result = polytope_conditional(witness, prefix, box)
+        peak = result[2]
+        assert all(low[j] <= peak[j] <= high[j] for j in range(4))
+        assert conditional(witness, prefix+peak)[0] == result[0]
+        assert conditional(witness, prefix+tuple(center))[0] >= result[0]
+        checked += len(result[4])
+        # Fixing t0 leaves a three-error cube with prefix (1,center[0]).
+        fixed0 = box+[(-center[0], Q(1), Q(0), Q(0), Q(0)),
+                      (center[0], Q(-1), Q(0), Q(0), Q(0))]
+        sliced0 = polytope_conditional(witness, prefix, fixed0)
+        cube = cube_conditional(witness, prefix+(center[0],),
+                                low[1], high[1], low[2], high[2], low[3], high[3])
+        assert sliced0[2][0] == center[0]
+        assert sliced0[0] == cube[0] and sliced0[1] == cube[1]
+        assert sliced0[2][1:] == cube[2]
+        slices += 1
+        # Fixing t3 leaves the original three-moment polytope problem.
+        box3 = []
+        for j in range(3):
+            row = [Q(0)]*4
+            row[0], row[j+1] = -low[j], Q(1)
+            box3.append(tuple(row))
+            row = [Q(0)]*4
+            row[0], row[j+1] = high[j], Q(-1)
+            box3.append(tuple(row))
+        fixed3 = box+[(-center[3], Q(0), Q(0), Q(0), Q(1)),
+                      (center[3], Q(0), Q(0), Q(0), Q(-1))]
+        sliced3 = polytope_conditional(witness, prefix, fixed3)
+        poly3 = polytope3_conditional(witness, prefix, box3)
+        assert sliced3[2][3] == center[3]
+        assert sliced3[0] >= poly3[0]
+        assert conditional(witness, prefix+sliced3[2])[0] == sliced3[0]
+        slices += 1
+        # A coupled four-moment simplex budget remains bounded and nonempty.
+        budget = sum(center)+Q(200)
+        simplex = []
+        for j in range(4):
+            row = [Q(0)]*5
+            row[0], row[j+1] = -low[j], Q(1)
+            simplex.append(tuple(row))
+        simplex.append((budget, Q(-1), Q(-1), Q(-1), Q(-1)))
+        simple = polytope_conditional(witness, prefix, simplex)
+        peak = simple[2]
+        assert all(peak[j] >= low[j] for j in range(4))
+        assert sum(peak) <= budget
+        assert conditional(witness, prefix+peak)[0] == simple[0]
+        budgets += 1
+    for bad in ((), ((0, 1), (0, 1, 2)), ((-1, 1), (-2, -1))):
+        try:
+            polytope_conditional(witness, prefix, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad general polytope accepted")
+    assert checked == 3 and slices == 4 and budgets == 2
+    print(f"{checked} general polytope envelopes verified with {slices} cube slices "
+          f"and {budgets} four-moment simplex budgets")
 
 
 def box_conditional(witness, prefix, low0, high0, low1, high1):
@@ -1051,3 +1261,4 @@ if __name__ == "__main__":
     verify_boxes()
     verify_cubes()
     verify_polytopes()
+    verify_general_polytopes()

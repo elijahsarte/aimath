@@ -1199,3 +1199,20 @@ if __name__ == "__main__":
 
     assert deeper_check(12596713674462538370000)
     assert not deeper_check(12596713674462538380000)
+
+    # Locate the transition on the 10^20 grid between those endpoints.
+    def deeper_refined(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**20), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=102, tail_terms=16)
+
+    assert deeper_refined(12596713674462538373)
+    assert not deeper_refined(12596713674462538374)
+
+    def deeper_finer(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**21), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=102, tail_terms=16)
+
+    assert deeper_finer(125967136744625383739)
+    assert not deeper_finer(125967136744625383740)

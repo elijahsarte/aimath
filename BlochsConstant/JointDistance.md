@@ -2913,3 +2913,21 @@ fixed parameters are exact rational inequalities. This bound
 depends on the longer dual truncation; the failure of the next
 grid point does not exclude larger radii with other dual
 certificates.
+
+### Finer endpoint at omitted index 532
+
+Keeping the index-532 lower bound, fitted parameters and order-102
+settings, two more exact rational tests locate the transition on the
+10^20 grid between the previous endpoints. The numerators
+12596713674462538373 and 12596713674462538374 at denominator 10^20
+pass and fail respectively. Thus the certified radius exceeds
+0.12596713674462538373 at these fixed parameters, an improvement of
+3/10^20 over the previous displayed passing endpoint. The failure
+is specific to this sufficient test and does not bound other dual
+certificates or other parameter choices.
+
+One further 10^21 grid test gives the adjacent passing and failing
+numerators 125967136744625383739 and 125967136744625383740. Hence
+the certified radius exceeds 0.125967136744625383739 at the same
+parameters, extending the displayed passing endpoint by another
+9/10^21.

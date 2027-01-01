@@ -3892,3 +3892,11 @@ The exact degree-two facts at j,k,y then exclude the other three
 core vertices as well, giving `nonBipartiteCoverNineOuterCommonCoreFree`:
 a shared outside neighbor sees none of i,j,k,y. The Python check
 asserts the same core-free property.
+
+If one outside vertex z were adjacent to all three outer tips p,q,r,
+then applying `nonBipartiteCoverNineNeighbors` at z forces p,q,r to
+have degree exactly two, with other neighbors j,k,y respectively,
+and forces cover.length = 9. Lean proves this conditional statement
+as `nonBipartiteCoverNineOuterThreeDegreeTwo`. The Python classification
+confirms that no surviving graph has such a three-way outside neighbor;
+all three tips have degree two.

@@ -5325,4 +5325,73 @@ theorem nonBipartiteCoverNineOuterCommonCoreFree {T U : Type} {E : T → T → P
   · obtain ⟨ni,nj,nk,ny⟩ := coreFree z hz diz
     exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inr ⟨z,hz,dqz,drz,ni,nj,nk,ny⟩),len9⟩
 
+theorem nonBipartiteCoverNineOuterThreeDegreeTwo {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y p q r z,
+      [i,j,k,y,p,q,r].Nodup →
+      D i j → D i k → D i y → D j p → D k q → D y r →
+      z ∉ [i,j,k,y,p,q,r] → D p z → D q z → D r z →
+      (∀ w, D p w → w = j ∨ w = z) ∧
+      (∀ w, D q w → w = k ∨ w = z) ∧
+      (∀ w, D r w → w = y ∨ w = z) ∧
+      cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y p q r z seven ij ik iy jp kq yr hz dpz dqz drz
+  have h1 := (List.nodup_cons.mp seven).2
+  have h2 := (List.nodup_cons.mp h1).2
+  have h3 := (List.nodup_cons.mp h2).2
+  have h4 := (List.nodup_cons.mp h3).2
+  have pqr : [p,q,r].Nodup := by simpa using h4
+  have sub : ∀ x, x ∈ [p,q,r] → x ∈ [i,j,k,y,p,q,r] := by
+    intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx ⊢
+    rcases hx with rfl | rfl | rfl <;> simp
+  have znot : z ∉ [p,q,r] := fun hm => hz (sub z hm)
+  have ndz : [z,p,q,r].Nodup := List.nodup_cons.mpr ⟨znot,pqr⟩
+  obtain ⟨p',q',r',sevenZ,Dpp',Dqq',Drr',degp,degq,degr,len9⟩ :=
+    nonBipartiteCoverNineNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small z p q r ndz (rev _ _ dpz) (rev _ _ dqz) (rev _ _ drz)
+  have pj : p' = j := by
+    have h := degp j (rev _ _ jp)
+    rcases h with e | e
+    · exact False.elim (hz (by simp [e]))
+    · exact e.symm
+  have qk : q' = k := by
+    have h := degq k (rev _ _ kq)
+    rcases h with e | e
+    · exact False.elim (hz (by simp [e]))
+    · exact e.symm
+  have ry : r' = y := by
+    have h := degr y (rev _ _ yr)
+    rcases h with e | e
+    · exact False.elim (hz (by simp [e]))
+    · exact e.symm
+  have degp' : ∀ w, D p w → w = j ∨ w = z := by
+    intro w hw
+    rcases degp w hw with e | e
+    · exact Or.inr e
+    · rw [pj] at e
+      exact Or.inl e
+  have degq' : ∀ w, D q w → w = k ∨ w = z := by
+    intro w hw
+    rcases degq w hw with e | e
+    · exact Or.inr e
+    · rw [qk] at e
+      exact Or.inl e
+  have degr' : ∀ w, D r w → w = y ∨ w = z := by
+    intro w hw
+    rcases degr w hw with e | e
+    · exact Or.inr e
+    · rw [ry] at e
+      exact Or.inl e
+  exact ⟨degp',degq',degr',len9⟩
+
 end Inward23

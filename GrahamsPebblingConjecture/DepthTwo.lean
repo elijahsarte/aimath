@@ -5154,5 +5154,363 @@ theorem mixedBudget_pairwise_exact_iff (a b : List Nat) (scale : Nat)
     exact (pair_exact_iff_common a b scale c d).mpr
       ⟨_, hcmin, hdmin⟩
 
+/-! ## Sharp pooling loss and extreme-pair tests -/
+
+theorem map_sum_mem_le {α : Type} (f : α → Nat) {x : α} :
+    ∀ xs : List α, x ∈ xs → f x ≤ (xs.map f).sum := by
+  intro xs
+  induction xs with
+  | nil => intro h; cases h
+  | cons z zs ih =>
+    intro h
+    rcases List.mem_cons.mp h with rfl | hz
+    · simp
+    · have h0 := ih hz
+      simp only [List.map_cons, List.sum_cons]
+      omega
+
+theorem map_sum_two_le {α : Type} (f : α → Nat) {x y : α} (hne : x ≠ y) :
+    ∀ xs : List α, x ∈ xs → y ∈ xs → f x + f y ≤ (xs.map f).sum := by
+  intro xs
+  induction xs with
+  | nil => intro hx; cases hx
+  | cons z zs ih =>
+    intro hx hy
+    rcases List.mem_cons.mp hx with rfl | hx'
+    · rcases List.mem_cons.mp hy with rfl | hy'
+      · exact absurd rfl hne
+      · have hle := map_sum_mem_le f zs hy'
+        simp only [List.map_cons, List.sum_cons]
+        omega
+    · rcases List.mem_cons.mp hy with rfl | hy'
+      · have hle := map_sum_mem_le f zs hx'
+        simp only [List.map_cons, List.sum_cons]
+        omega
+      · have hle := ih hx' hy'
+        simp only [List.map_cons, List.sum_cons]
+        omega
+
+theorem map_sum_add_excesses_le {α : Type} (f g : α → Nat) (xs : List α)
+    (hfg : ∀ z ∈ xs, f z ≤ g z)
+    {x y : α} (hx : x ∈ xs) (hy : y ∈ xs) (hne : x ≠ y)
+    (dx dy : Nat) (hxle : f x + dx ≤ g x) (hyle : f y + dy ≤ g y) :
+    (xs.map f).sum + dx + dy ≤ (xs.map g).sum := by
+  let e := fun z => g z - f z
+  have hsum_gen : ∀ zs : List α, (∀ z ∈ zs, f z ≤ g z) →
+      (zs.map g).sum = (zs.map f).sum + (zs.map e).sum := by
+    intro zs
+    induction zs with
+    | nil => intro _; simp
+    | cons z zs ih =>
+      intro hle
+      have hz : f z + e z = g z := Nat.add_sub_of_le (hle z (by simp))
+      have ih' := ih (fun w hw => hle w (by simp [hw]))
+      simp only [List.map_cons, List.sum_cons]
+      rw [← hz, ih']
+      omega
+  have hsum := hsum_gen xs hfg
+  have hxex : dx ≤ e x := by
+    dsimp [e]
+    omega
+  have hyex : dy ≤ e y := by
+    dsimp [e]
+    omega
+  have htwo : e x + e y ≤ (xs.map e).sum := map_sum_two_le e hne xs hx hy
+  omega
+
+theorem convex_growth_right (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {L U bound : Nat} (hLU : L ≤ U) (hU : U ≤ bound)
+    (minIff : ∀ r, r ≤ bound → ((∀ t, t ≤ bound → g r ≤ g t) ↔ L ≤ r ∧ r ≤ U))
+    {r : Nat} (hUr : U ≤ r) (hr : r ≤ bound) :
+    g U + (r - U) ≤ g r := by
+  have hUmin : ∀ t, t ≤ bound → g U ≤ g t :=
+    (minIff U hU).mpr ⟨hLU, Nat.le_refl _⟩
+  by_cases same : r = U
+  · rw [same]; simp
+  have hbase : g U + 1 ≤ g (U+1) := by
+    have hb : U+1 ≤ bound := by omega
+    have hle : g U ≤ g (U+1) := hUmin (U+1) hb
+    apply Classical.byContradiction
+    intro hnot
+    have heq : g (U+1) = g U := by omega
+    have all : ∀ t, t ≤ bound → g (U+1) ≤ g t := by
+      intro t ht; rw [heq]; exact hUmin t ht
+    have ex := (minIff (U+1) hb).mp all
+    omega
+  have hstep : ∀ d, U + d < r → g (U+d) + 1 ≤ g (U+d+1) := by
+    intro d
+    induction d with
+    | zero => intro _; simpa using hbase
+    | succ d ih =>
+      intro hlt
+      have hprev := ih (by omega)
+      have hc := conv (U+d)
+      change g (U+d+1) + 1 ≤ g (U+d+2)
+      omega
+  have hsum : ∀ d, U + d ≤ r → g U + d ≤ g (U+d) := by
+    intro d
+    induction d with
+    | zero => intro _; simp
+    | succ d ih =>
+      intro hle
+      have hprev := ih (by omega)
+      have hs := hstep d (by omega)
+      change g U + (d+1) ≤ g (U+d+1)
+      omega
+  have h := hsum (r-U) (by omega)
+  rwa [Nat.add_sub_of_le hUr] at h
+
+theorem convex_growth_left (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {L U bound : Nat} (hLU : L ≤ U) (hL : L ≤ bound)
+    (minIff : ∀ r, r ≤ bound → ((∀ t, t ≤ bound → g r ≤ g t) ↔ L ≤ r ∧ r ≤ U))
+    {r : Nat} (hrL : r ≤ L) :
+    g L + (L - r) ≤ g r := by
+  have hLmin : ∀ t, t ≤ bound → g L ≤ g t :=
+    (minIff L hL).mpr ⟨Nat.le_refl _, hLU⟩
+  by_cases same : r = L
+  · rw [same]; simp
+  have hbase : g L + 1 ≤ g (L-1) := by
+    have hb : L-1 ≤ bound := by omega
+    have hle : g L ≤ g (L-1) := hLmin (L-1) hb
+    apply Classical.byContradiction
+    intro hnot
+    have heq : g (L-1) = g L := by omega
+    have all : ∀ t, t ≤ bound → g (L-1) ≤ g t := by
+      intro t ht; rw [heq]; exact hLmin t ht
+    have ex := (minIff (L-1) hb).mp all
+    omega
+  have hP : ∀ d, d < L → g (L-d) + 1 ≤ g (L-1-d) := by
+    intro d
+    induction d with
+    | zero => intro _; simpa using hbase
+    | succ d ih =>
+      intro hd
+      have hprev := ih (by omega)
+      have hc := conv (L-1-(d+1))
+      have hidx1 : L-1-(d+1)+1 = L-1-d := by omega
+      have hidx2 : L-1-(d+1)+2 = L-d := by omega
+      rw [hidx1, hidx2] at hc
+      have hA : L - (d+1) = L-1-d := by omega
+      rw [hA]
+      change g (L-1-d) + 1 ≤ g (L-1-(d+1))
+      omega
+  have hsum : ∀ d, d ≤ L-r → g L + d ≤ g (L-d) := by
+    intro d
+    induction d with
+    | zero => intro _; simp
+    | succ d ih =>
+      intro hd
+      have hprev := ih (by omega)
+      have hs := hP d (by omega)
+      have hidx : L-(d+1) = L-1-d := by omega
+      rw [hidx]
+      change g L + (d+1) ≤ g (L-1-d)
+      omega
+  have h := hsum (L-r) (by omega)
+  rwa [Nat.sub_sub_self hrL] at h
+
+theorem capFirst_le_capLast (a b : List Nat) (scale : Nat) (c : Nat × Nat) :
+    capFirst a b scale c ≤ capLast a b scale c := by
+  have h := (isMin_iff_bounds a b scale c (capLast_le_scale a b scale c)).mp
+    (capLast_min a b scale c)
+  exact h.1
+
+theorem capCost_min_iff (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hr : r ≤ scale) :
+    ((∀ t, t ≤ scale → capCost a b scale c r ≤ capCost a b scale c t) ↔
+      capFirst a b scale c ≤ r ∧ r ≤ capLast a b scale c) := by
+  constructor
+  · intro h
+    have eq : capCost a b scale c r = mixedBudget a b scale c.1 c.2 := by
+      apply Nat.le_antisymm
+      · exact h (bestMixedRate a b scale c.1 c.2)
+          (bestMixedRate_le_scale a b scale c.1 c.2)
+      · exact capCost_ge_budget a b scale c r
+    exact (isMin_iff_bounds a b scale c hr).mp eq
+  · intro bounds t ht
+    have hmin : IsBudgetMin a b scale c r :=
+      (isMin_iff_bounds a b scale c hr).mpr bounds
+    rw [hmin]
+    exact capCost_ge_budget a b scale c t
+
+theorem capCost_growth_right (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hUr : capLast a b scale c ≤ r) (hr : r ≤ scale) :
+    mixedBudget a b scale c.1 c.2 + (r - capLast a b scale c) ≤
+      capCost a b scale c r := by
+  have hLU := capFirst_le_capLast a b scale c
+  have hU := capLast_le_scale a b scale c
+  have h := convex_growth_right (capCost a b scale c) (capCost_convex a b scale c)
+    (L := capFirst a b scale c) (U := capLast a b scale c) (bound := scale)
+    hLU hU (fun x hx => capCost_min_iff a b scale c hx) hUr hr
+  have hmin : capCost a b scale c (capLast a b scale c) =
+      mixedBudget a b scale c.1 c.2 := capLast_min a b scale c
+  rwa [hmin] at h
+
+theorem capCost_growth_left (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hrL : r ≤ capFirst a b scale c) :
+    mixedBudget a b scale c.1 c.2 + (capFirst a b scale c - r) ≤
+      capCost a b scale c r := by
+  have hLU := capFirst_le_capLast a b scale c
+  have hL := capFirst_le_scale a b scale c
+  have h := convex_growth_left (capCost a b scale c) (capCost_convex a b scale c)
+    (L := capFirst a b scale c) (U := capLast a b scale c) (bound := scale)
+    hLU hL (fun x hx => capCost_min_iff a b scale c hx) hrL
+  have hmin : capCost a b scale c (capFirst a b scale c) =
+      mixedBudget a b scale c.1 c.2 := capFirst_min a b scale c
+  rwa [hmin] at h
+
+theorem mixedBudget_loss_ge_pair_gap (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cL cU : Nat × Nat)
+    (hcL : cL ∈ caps) (hcU : cU ∈ caps) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum +
+        (capFirst a b scale cL - capLast a b scale cU) ≤
+      mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum := by
+  let totalP := (caps.map Prod.fst).sum
+  let totalM := (caps.map Prod.snd).sum
+  let r0 := bestMixedRate a b scale totalP totalM
+  have hr0 : r0 ≤ scale := bestMixedRate_le_scale a b scale totalP totalM
+  have hcostSplit : ∀ xs : List (Nat × Nat),
+      (xs.map (fun c => capCost a b scale c r0)).sum =
+        capCost a b scale ((xs.map Prod.fst).sum, (xs.map Prod.snd).sum) r0 := by
+    intro xs
+    induction xs with
+    | nil => simp [capCost]
+    | cons c cs ih =>
+      simp only [List.map_cons, List.sum_cons] at ih ⊢
+      rw [ih]
+      simp only [capCost]
+      rw [Nat.add_mul, Nat.add_mul]
+      omega
+  have hpool : mixedBudget a b scale totalP totalM =
+      (caps.map (fun c => capCost a b scale c r0)).sum := by
+    rw [hcostSplit caps]
+    simp [mixedBudget, capCost, r0, totalP, totalM]
+  have hfg : ∀ c ∈ caps, mixedBudget a b scale c.1 c.2 ≤ capCost a b scale c r0 := by
+    intro c hc
+    exact capCost_ge_budget a b scale c r0
+  by_cases hgap : capFirst a b scale cL ≤ capLast a b scale cU
+  · rw [Nat.sub_eq_zero_of_le hgap, Nat.add_zero]
+    exact (mixedBudget_partition a b scale caps).1
+  · have hlt : capLast a b scale cU < capFirst a b scale cL := by omega
+    have hne : cL ≠ cU := by
+      intro heq
+      cases heq
+      exact (Nat.not_lt_of_ge (capFirst_le_capLast a b scale cL)) hlt
+    let L := capFirst a b scale cL
+    let U := capLast a b scale cU
+    have hLle : L ≤ scale := capFirst_le_scale a b scale cL
+    have hUbound : capLast a b scale cL ≤ scale := capLast_le_scale a b scale cL
+    have hLmin := capFirst_le_capLast a b scale cL
+    by_cases h1 : r0 ≤ U
+    · have hx := capCost_growth_left a b scale cL (r := r0) (by change r0 ≤ L; omega)
+      have hyle : mixedBudget a b scale cU.1 cU.2 + 0 ≤ capCost a b scale cU r0 := by
+        simpa using capCost_ge_budget a b scale cU r0
+      have hxle : mixedBudget a b scale cL.1 cL.2 + (L-U) ≤ capCost a b scale cL r0 := by
+        omega
+      have hmain := map_sum_add_excesses_le
+        (fun c => mixedBudget a b scale c.1 c.2) (fun c => capCost a b scale c r0)
+        caps hfg hcL hcU hne (L-U) 0 hxle hyle
+      rw [Nat.add_zero] at hmain
+      have hp : mixedBudget a b scale totalP totalM =
+          (caps.map (fun c => capCost a b scale c r0)).sum := hpool
+      rw [← hp] at hmain
+      exact hmain
+    · have hUr0 : U ≤ r0 := by omega
+      by_cases h2 : r0 ≤ L
+      · have hx := capCost_growth_left a b scale cL (r := r0) h2
+        have hy := capCost_growth_right a b scale cU (r := r0) hUr0 hr0
+        have hxle : mixedBudget a b scale cL.1 cL.2 + (L-r0) ≤ capCost a b scale cL r0 := hx
+        have hyle : mixedBudget a b scale cU.1 cU.2 + (r0-U) ≤ capCost a b scale cU r0 := by
+          dsimp [U]
+          exact hy
+        have hmain := map_sum_add_excesses_le
+          (fun c => mixedBudget a b scale c.1 c.2) (fun c => capCost a b scale c r0)
+          caps hfg hcL hcU hne (L-r0) (r0-U) hxle hyle
+        have hgapEq : (L-r0) + (r0-U) = L-U := by omega
+        have hmain' : (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum + (L-U) ≤
+            (caps.map (fun c => capCost a b scale c r0)).sum := by omega
+        rw [← hpool] at hmain'
+        exact hmain'
+      · have hLr0 : L ≤ r0 := by omega
+        have hy := capCost_growth_right a b scale cU (r := r0) hUr0 hr0
+        have hxle : mixedBudget a b scale cL.1 cL.2 + 0 ≤ capCost a b scale cL r0 := by
+          simpa using capCost_ge_budget a b scale cL r0
+        have hyle : mixedBudget a b scale cU.1 cU.2 + (L-U) ≤ capCost a b scale cU r0 := by
+          dsimp [L, U] at *
+          omega
+        have hmain := map_sum_add_excesses_le
+          (fun c => mixedBudget a b scale c.1 c.2) (fun c => capCost a b scale c r0)
+          caps hfg hcL hcU hne 0 (L-U) hxle hyle
+        have hmain' : (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum + (L-U) ≤
+            (caps.map (fun c => capCost a b scale c r0)).sum := by omega
+        rw [← hpool] at hmain'
+        exact hmain'
+
+theorem mixedBudget_loss_ge_endpointGap (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cL cU : Nat × Nat)
+    (hcL : cL ∈ caps) (hcU : cU ∈ caps)
+    (_hLmax : ∀ c ∈ caps, capFirst a b scale c ≤ capFirst a b scale cL)
+    (_hUmin : ∀ c ∈ caps, capLast a b scale cU ≤ capLast a b scale c) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum +
+        (capFirst a b scale cL - capLast a b scale cU) ≤
+      mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum :=
+  mixedBudget_loss_ge_pair_gap a b scale caps cL cU hcL hcU
+
+theorem mixedBudget_extreme_pair_exact_iff (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cL cU : Nat × Nat)
+    (hcL : cL ∈ caps) (hcU : cU ∈ caps)
+    (hLmax : ∀ c ∈ caps, capFirst a b scale c ≤ capFirst a b scale cL)
+    (hUmin : ∀ c ∈ caps, capLast a b scale cU ≤ capLast a b scale c) :
+    (mixedBudget a b scale (cL.1+cU.1) (cL.2+cU.2) =
+        mixedBudget a b scale cL.1 cL.2 + mixedBudget a b scale cU.1 cU.2) ↔
+      (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+        mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum := by
+  constructor
+  · intro pair
+    let r := bestMixedRate a b scale (cL.1+cU.1) (cL.2+cU.2)
+    have hr : r ≤ scale := bestMixedRate_le_scale a b scale (cL.1+cU.1) (cL.2+cU.2)
+    have left : mixedBudget a b scale cL.1 cL.2 ≤ capCost a b scale cL r :=
+      bestMixedRate_optimal a b scale cL.1 cL.2 r
+    have right : mixedBudget a b scale cU.1 cU.2 ≤ capCost a b scale cU r :=
+      bestMixedRate_optimal a b scale cU.1 cU.2 r
+    have costSum : mixedBudget a b scale (cL.1+cU.1) (cL.2+cU.2) =
+        capCost a b scale cL r + capCost a b scale cU r := by
+      change (cL.2 + cU.2) * r + (cL.1 + cU.1) * mixedFee a b scale r =
+        (cL.2 * r + cL.1 * mixedFee a b scale r) +
+          (cU.2 * r + cU.1 * mixedFee a b scale r)
+      rw [Nat.add_mul, Nat.add_mul]
+      omega
+    have htot : capCost a b scale cL r + capCost a b scale cU r =
+        mixedBudget a b scale cL.1 cL.2 + mixedBudget a b scale cU.1 cU.2 := by
+      rw [← costSum]
+      exact pair
+    have hLmin : IsBudgetMin a b scale cL r := by
+      unfold IsBudgetMin
+      omega
+    have hUminr : IsBudgetMin a b scale cU r := by
+      unfold IsBudgetMin
+      omega
+    have hLr : capFirst a b scale cL ≤ r :=
+      ((isMin_iff_bounds a b scale cL hr).mp hLmin).1
+    have hrU : r ≤ capLast a b scale cU :=
+      ((isMin_iff_bounds a b scale cU hr).mp hUminr).2
+    have LleU : capFirst a b scale cL ≤ capLast a b scale cU := Nat.le_trans hLr hrU
+    have Lscale : capFirst a b scale cL ≤ scale := capFirst_le_scale a b scale cL
+    have allTight : ∀ c ∈ caps, IsBudgetMin a b scale c
+        (capFirst a b scale cL) := by
+      intro c hc
+      have lo := hLmax c hc
+      have hi : capFirst a b scale cL ≤ capLast a b scale c :=
+        Nat.le_trans LleU (hUmin c hc)
+      exact (isMin_iff_bounds a b scale c Lscale).mpr ⟨lo, hi⟩
+    exact mixedBudget_sum_tight a b scale caps (capFirst a b scale cL) allTight
+  · intro global
+    exact (pair_exact_iff_common a b scale cL cU).mpr
+      (by
+        have part := (mixedBudget_partition a b scale caps).2.mp global
+        exact ⟨_, (part cL hcL).symm, (part cU hcU).symm⟩)
+
 end Branch
 end DepthTwo

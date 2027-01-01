@@ -72,7 +72,7 @@ def check_pooling():
     caps = [(p, m) for p in range(3) for m in range(4)]
     cases = [([1, 2], [2, 1], 3), ([1], [2, 1], 4),
              ([2, 1], [1, 2, 1], 3)]
-    count = 0
+    count = gap_count = 0
     for a, b, scale in cases:
         for cap in caps:
             rates = minimizers(a, b, scale, cap)
@@ -81,12 +81,36 @@ def check_pooling():
             for xs in product(caps, repeat=length):
                 pairwise = all(pair_exact(a, b, scale, c, d)
                                for c in xs for d in xs)
-                pooled = (sum(budget(a, b, scale, *c) for c in xs) ==
-                          budget(a, b, scale,
-                                 sum(c[0] for c in xs), sum(c[1] for c in xs)))
+                pooled_cost = budget(a, b, scale,
+                                     sum(c[0] for c in xs),
+                                     sum(c[1] for c in xs))
+                separate = sum(budget(a, b, scale, *c) for c in xs)
+                pooled = separate == pooled_cost
                 assert pairwise == pooled
+                if xs:
+                    firsts = {c: min(minimizers(a, b, scale, c)) for c in xs}
+                    lasts = {c: max(minimizers(a, b, scale, c)) for c in xs}
+                    loss = pooled_cost - separate
+                    for c in xs:
+                        for d in xs:
+                            gap = max(0, firsts[c] - lasts[d])
+                            assert gap <= loss
+                            gap_count += 1
+                    lmax = max(firsts.values())
+                    umin = min(lasts.values())
+                    for cL in xs:
+                        for cU in xs:
+                            if firsts[cL] == lmax and lasts[cU] == umin:
+                                assert pair_exact(a, b, scale, cL, cU) == pooled
                 count += 1
-    return count
+    # Sharpness of the endpoint-gap bound.
+    a, b, scale = [1, 2], [2, 1], 3
+    xs = [(0, 1), (1, 0)]
+    assert [minimizers(a, b, scale, c) for c in xs] == [[0], [3]]
+    loss = (budget(a, b, scale, 1, 1) -
+            sum(budget(a, b, scale, *c) for c in xs))
+    assert loss == 3
+    return count, gap_count
 
 
 if __name__ == "__main__":
@@ -94,4 +118,6 @@ if __name__ == "__main__":
         for k in range(1, 7):
             check(n, k)
     print("96 branch parameter pairs passed")
-    print(check_pooling(), "pairwise mixed-budget cases passed")
+    pool_cases, gap_cases = check_pooling()
+    print(pool_cases, "pairwise mixed-budget cases passed")
+    print(gap_cases, "pooling gap bounds passed")

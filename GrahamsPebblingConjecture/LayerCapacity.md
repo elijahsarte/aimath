@@ -3424,3 +3424,48 @@ caps from twelve small caps on three layer step pairs, checking that
 all minimizer sets are intervals and that pairwise exactness agrees
 with pooled exactness. Run the DepthTwo Lean checks as described in
 the repository build notes.
+
+
+### Sharp loss from separated minimizer intervals
+
+For a cap pair c let [L_c,U_c] be its minimizing rate interval, where
+L_c = capFirst and U_c = capLast. Lean proves that cost_c(r) grows by
+at least the distance from this interval:
+
+    r ≤ L_c  =>  budget_c + (L_c-r) ≤ cost_c(r),
+    r ≥ U_c  =>  budget_c + (r-U_c) ≤ cost_c(r).
+
+This follows from discrete convexity of capCost. On a convex integer
+sequence, every step away from the minimum interval increases the
+value by at least one. The relevant lemmas are convex_growth_left
+and convex_growth_right, then capCost_growth_left and
+capCost_growth_right.
+
+For any two members cL,cU of caps, the new theorem
+mixedBudget_loss_ge_pair_gap gives
+
+    sum of separate budgets + (L_cL - U_cU) ≤ pooled budget.
+
+Natural subtraction makes the extra term zero when the two intervals
+overlap. At the pooled best rate r0, the three possible positions of
+r0 relative to U_cU and L_cL give the gap from one cap alone or from
+the sum of the two excesses. The remaining caps only add nonnegative
+excess. map_sum_add_excesses_le packages this termwise addition.
+
+Choosing cL with largest capFirst and cU with smallest capLast gives
+mixedBudget_loss_ge_endpointGap. The bound is sharp. Take
+a=[1,2], b=[2,1], scale=3 and caps [(0,1),(1,0)]. Their costs are
+r and 3-r on rates 0 through 3. The minimizer intervals are [0,0]
+and [3,3], both separate budgets are zero, and the pooled budget is
+three. The pooling loss is three, equal to the endpoint gap.
+
+The same growth argument yields mixedBudget_extreme_pair_exact_iff:
+the whole list pools exactly if and only if that single pair of
+extreme caps pools exactly. Thus one pair test replaces all pairwise
+tests from the preceding theorem. Ties among extreme endpoints are
+allowed.
+
+Run python -B depth_two.py. Besides the earlier checks, it verifies
+48,420 pair-gap bounds for lists of up to three caps on the three
+test layer pairs, checks every tied extreme pair, and confirms the
+sharp two-cap example.

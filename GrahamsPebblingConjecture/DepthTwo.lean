@@ -5824,5 +5824,152 @@ theorem pooled_minimizers_common_interval (a b : List Nat) (scale : Nat)
       (capLast_le_scale a b scale P) (capLast_min a b scale P)
   exact ⟨Nat.le_antisymm hleft1 hleft2, Nat.le_antisymm hright2 hright1⟩
 
+/-! ## Crossed component minimizer intervals -/
+
+theorem map_sum_le {α : Type} (f g : α → Nat) :
+    ∀ xs : List α, (∀ z ∈ xs, f z ≤ g z) →
+      (xs.map f).sum ≤ (xs.map g).sum := by
+  intro xs
+  induction xs with
+  | nil => intro _; simp
+  | cons z zs ih =>
+    intro h
+    have hz := h z (by simp)
+    have ht := ih (fun w hw => h w (by simp [hw]))
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
+theorem map_sum_lt_of_le_strict {α : Type} (f g : α → Nat) :
+    ∀ xs : List α, (∀ z ∈ xs, f z ≤ g z) →
+      (∃ z ∈ xs, f z < g z) →
+      (xs.map f).sum < (xs.map g).sum := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro _ hlt
+    rcases hlt with ⟨z, hz, _⟩
+    cases hz
+  | cons w ws ih =>
+    intro hle hlt
+    have hw := hle w (by simp)
+    have htaille : ∀ z ∈ ws, f z ≤ g z :=
+      fun z hz => hle z (by simp [hz])
+    rcases hlt with ⟨z, hz, hzlt⟩
+    rcases List.mem_cons.mp hz with rfl | hzws
+    · have htail := map_sum_le f g ws htaille
+      simp only [List.map_cons, List.sum_cons]
+      omega
+    · have htail := ih htaille ⟨z, hzws, hzlt⟩
+      simp only [List.map_cons, List.sum_cons]
+      omega
+
+theorem capCost_step_right_le (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hr : r < capLast a b scale c) :
+    capCost a b scale c (r + 1) ≤ capCost a b scale c r := by
+  have hUscale := capLast_le_scale a b scale c
+  have hrscale : r ≤ scale := by omega
+  by_cases hL : r + 1 ≤ capFirst a b scale c
+  · have h := convex_step_left (capCost a b scale c) (capCost_convex a b scale c)
+      (capFirst_le_capLast a b scale c) (capFirst_le_scale a b scale c)
+      (fun x hx => capCost_min_iff a b scale c hx) hL
+    omega
+  · have hLr : capFirst a b scale c ≤ r := by omega
+    have hminr : IsBudgetMin a b scale c r :=
+      (isMin_iff_bounds a b scale c hrscale).mpr ⟨hLr, Nat.le_of_lt hr⟩
+    have hminr1 : IsBudgetMin a b scale c (r + 1) :=
+      (isMin_iff_bounds a b scale c (by omega)).mpr ⟨by omega, by omega⟩
+    unfold IsBudgetMin at hminr hminr1
+    omega
+
+theorem capCost_step_left_le (a b : List Nat) (scale : Nat) (c : Nat × Nat)
+    {r : Nat} (hL : capFirst a b scale c < r) (hrscale : r ≤ scale) :
+    capCost a b scale c (r - 1) ≤ capCost a b scale c r := by
+  have hLscale := capFirst_le_scale a b scale c
+  by_cases hU : capLast a b scale c + 1 ≤ r
+  · have h := convex_step_right (capCost a b scale c) (capCost_convex a b scale c)
+      (capFirst_le_capLast a b scale c) (capLast_le_scale a b scale c)
+      (fun x hx => capCost_min_iff a b scale c hx) hU hrscale
+    omega
+  · have hrU : r ≤ capLast a b scale c := by omega
+    have hminr : IsBudgetMin a b scale c r :=
+      (isMin_iff_bounds a b scale c hrscale).mpr ⟨Nat.le_of_lt hL, hrU⟩
+    have hminrm1 : IsBudgetMin a b scale c (r - 1) :=
+      (isMin_iff_bounds a b scale c (by omega)).mpr ⟨by omega, by omega⟩
+    unfold IsBudgetMin at hminr hminrm1
+    omega
+
+/-- When the extreme component intervals are crossed, every pooled
+minimizer lies between the smallest last minimizer and the largest
+first minimizer. -/
+theorem pooled_minimizers_between_crossed_extremes (a b : List Nat)
+    (scale : Nat) (caps : List (Nat × Nat)) (cL cU : Nat × Nat)
+    (hcL : cL ∈ caps) (hcU : cU ∈ caps)
+    (hLmax : ∀ c ∈ caps, capFirst a b scale c ≤ capFirst a b scale cL)
+    (hUmin : ∀ c ∈ caps, capLast a b scale cU ≤ capLast a b scale c)
+    (hcross : capLast a b scale cU ≤ capFirst a b scale cL) :
+    capLast a b scale cU ≤
+        capFirst a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) ∧
+      capLast a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) ≤
+        capFirst a b scale cL := by
+  let P := ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+  constructor
+  · apply Nat.le_of_not_gt
+    intro hlt
+    let r := capFirst a b scale P
+    have hltU : r < capLast a b scale cU := by simpa [P, r] using hlt
+    have hrmin : IsBudgetMin a b scale P r := capFirst_min a b scale P
+    have hle : ∀ c ∈ caps,
+        capCost a b scale c (r + 1) ≤ capCost a b scale c r := by
+      intro c hc
+      exact capCost_step_right_le a b scale c (by
+        have := hUmin c hc
+        omega)
+    have hstrict : ∃ c ∈ caps,
+        capCost a b scale c (r + 1) < capCost a b scale c r := by
+      refine ⟨cL, hcL, ?_⟩
+      have hstep := convex_step_left (capCost a b scale cL)
+        (capCost_convex a b scale cL) (capFirst_le_capLast a b scale cL)
+        (capFirst_le_scale a b scale cL)
+        (fun x hx => capCost_min_iff a b scale cL hx) (r := r) (by omega)
+      omega
+    have sumineq := map_sum_lt_of_le_strict
+      (fun c => capCost a b scale c (r + 1))
+      (fun c => capCost a b scale c r) caps hle hstrict
+    rw [capCost_sum a b scale caps (r + 1),
+      capCost_sum a b scale caps r] at sumineq
+    have hmin := capCost_ge_budget a b scale P (r + 1)
+    have hpool : capCost a b scale P r = mixedBudget a b scale P.1 P.2 := hrmin
+    dsimp [P] at sumineq hmin hpool ⊢
+    omega
+  · apply Nat.le_of_not_gt
+    intro hlt
+    let r := capLast a b scale P
+    have hltL : capFirst a b scale cL < r := by simpa [P, r] using hlt
+    have hrmin : IsBudgetMin a b scale P r := capLast_min a b scale P
+    have hrscale : r ≤ scale := capLast_le_scale a b scale P
+    have hle : ∀ c ∈ caps,
+        capCost a b scale c (r - 1) ≤ capCost a b scale c r := by
+      intro c hc
+      exact capCost_step_left_le a b scale c (by
+        have := hLmax c hc
+        omega) hrscale
+    have hstrict : ∃ c ∈ caps,
+        capCost a b scale c (r - 1) < capCost a b scale c r := by
+      refine ⟨cU, hcU, ?_⟩
+      have hstep := convex_step_right (capCost a b scale cU)
+        (capCost_convex a b scale cU) (capFirst_le_capLast a b scale cU)
+        (capLast_le_scale a b scale cU)
+        (fun x hx => capCost_min_iff a b scale cU hx) (r := r) (by omega) hrscale
+      omega
+    have sumineq := map_sum_lt_of_le_strict
+      (fun c => capCost a b scale c (r - 1))
+      (fun c => capCost a b scale c r) caps hle hstrict
+    rw [capCost_sum a b scale caps (r - 1),
+      capCost_sum a b scale caps r] at sumineq
+    have hmin := capCost_ge_budget a b scale P (r - 1)
+    have hpool : capCost a b scale P r = mixedBudget a b scale P.1 P.2 := hrmin
+    dsimp [P] at sumineq hmin hpool ⊢
+    omega
+
 end Branch
 end DepthTwo

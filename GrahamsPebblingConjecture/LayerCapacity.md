@@ -3506,3 +3506,24 @@ inequalities, so the pooled minimizer interval is exactly [L,U].
 Lean proves this as pooled_minimizers_common_interval. The Python
 check also compares the computed pooled endpoints with L and U
 whenever all component minimizer intervals overlap.
+
+### Pooled minimizers when component intervals are crossed
+
+Now assume the extreme intervals are crossed: capLast cU <= capFirst cL.
+Then every pooled minimizer lies between U = capLast cU and L = capFirst cL:
+
+    capLast cU <= capFirst(pool) <= capLast(pool) <= capFirst cL.
+
+For the lower bound suppose r = capFirst(pool) < U. Every component has
+capLast(c) >= U > r, so moving from r to r+1 does not increase any
+capCost. The cap cL has r+1 <= L = capFirst cL, so its cost falls by at
+least one. The sum therefore strictly falls, contradicting minimality of
+the pooled cost at r. The upper bound is symmetric at r = capLast(pool),
+using a move from r to r-1 and the cap cU. The helper lemmas
+capCost_step_right_le and capCost_step_left_le turn convexity into these
+one-step nonincrease facts, and map_sum_lt_of_le_strict sums them.
+
+Together with the overlapping case, this localizes the pooled minimizer
+interval on both sides of the extreme intervals. The Python check adds
+exact crossed-interval tests for every list of up to three caps in the
+small search (5,488 cases, including touching intervals).

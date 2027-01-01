@@ -3469,3 +3469,26 @@ Run python -B depth_two.py. Besides the earlier checks, it verifies
 48,420 pair-gap bounds for lists of up to three caps on the three
 test layer pairs, checks every tied extreme pair, and confirms the
 sharp two-cap example.
+
+### Pooled minimizers lie between component endpoints
+
+The same convex step argument localizes the pooled minimizing rate.
+Let cMin be a cap with smallest capFirst and cMax one with largest
+capLast. Lean's convex_step_left and convex_step_right show that every
+step strictly outside the minimum interval costs at least one unit.
+If the pooled first minimizer were below capFirst cMin, then every cap
+would decrease by at least one when moving one rate to the right. Summed
+over a nonempty list, the pooled cost would decrease, a contradiction.
+The right endpoint is symmetric: if capLast of the pool exceeded
+capLast cMax, every cap would decrease when moving left.
+
+The theorem pooled_minimizers_between_extremes records
+
+    min_c capFirst(c) <= capFirst(sum c) <= capLast(sum c) <= max_c capLast(c).
+
+It needs a nonempty list supplied by the two extreme witnesses. The
+helper capCost_sum rewrites the sum of component cap costs as the cap
+cost of their combined caps, and map_sum_succ_le sums the one-unit
+increases. The Python check verifies the pooled minimizer interval is
+inside the component hull for all lists of up to three caps in the
+existing small search.

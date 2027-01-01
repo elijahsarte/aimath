@@ -5512,5 +5512,173 @@ theorem mixedBudget_extreme_pair_exact_iff (a b : List Nat) (scale : Nat)
         have part := (mixedBudget_partition a b scale caps).2.mp global
         exact ⟨_, (part cL hcL).symm, (part cU hcU).symm⟩)
 
+/-! ## Localization of the pooled minimizing rate -/
+
+theorem map_sum_succ_le {α : Type} (f g : α → Nat) (xs : List α)
+    (h : ∀ z ∈ xs, g z + 1 ≤ f z) :
+    (xs.map g).sum + xs.length ≤ (xs.map f).sum := by
+  induction xs with
+  | nil => simp
+  | cons z zs ih =>
+    have hz := h z (List.mem_cons_self)
+    have ht := ih (fun w hw => h w (List.mem_cons_of_mem z hw))
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    omega
+
+theorem capCost_sum (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (r : Nat) :
+    (caps.map (fun c => capCost a b scale c r)).sum =
+      capCost a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) r := by
+  induction caps with
+  | nil => simp [capCost]
+  | cons c cs ih =>
+    simp only [List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih]
+    simp only [capCost]
+    rw [Nat.add_mul, Nat.add_mul]
+    omega
+
+theorem convex_step_left (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {L U bound : Nat} (hLU : L ≤ U) (hL : L ≤ bound)
+    (minIff : ∀ r, r ≤ bound → ((∀ t, t ≤ bound → g r ≤ g t) ↔ L ≤ r ∧ r ≤ U))
+    {r : Nat} (hr : r + 1 ≤ L) : g (r+1) + 1 ≤ g r := by
+  have hLmin : ∀ t, t ≤ bound → g L ≤ g t :=
+    (minIff L hL).mpr ⟨Nat.le_refl _, hLU⟩
+  have hpos : 0 < L := by omega
+  have hbase : g L + 1 ≤ g (L-1) := by
+    have hb : L-1 ≤ bound := by omega
+    have hle : g L ≤ g (L-1) := hLmin (L-1) hb
+    apply Classical.byContradiction
+    intro hnot
+    have heq : g (L-1) = g L := by omega
+    have all : ∀ t, t ≤ bound → g (L-1) ≤ g t := by
+      intro t ht; rw [heq]; exact hLmin t ht
+    have ex := (minIff (L-1) hb).mp all
+    omega
+  have hP : ∀ d, d < L → g (L-d) + 1 ≤ g (L-1-d) := by
+    intro d
+    induction d with
+    | zero => intro _; simpa using hbase
+    | succ d ih =>
+      intro hd
+      have hprev := ih (by omega)
+      have hc := conv (L-1-(d+1))
+      have hidx1 : L-1-(d+1)+1 = L-1-d := by omega
+      have hidx2 : L-1-(d+1)+2 = L-d := by omega
+      rw [hidx1, hidx2] at hc
+      have hA : L-(d+1) = L-1-d := by omega
+      rw [hA]
+      change g (L-1-d) + 1 ≤ g (L-1-(d+1))
+      omega
+  have hd : L - (r+1) < L := by omega
+  have h := hP (L-(r+1)) hd
+  have h1 : L - (L-(r+1)) = r+1 := by omega
+  have h2 : L - 1 - (L-(r+1)) = r := by omega
+  rwa [h1, h2] at h
+
+theorem convex_step_right (g : Nat → Nat)
+    (conv : ∀ i, 2 * g (i+1) ≤ g i + g (i+2))
+    {L U bound : Nat} (hLU : L ≤ U) (hU : U ≤ bound)
+    (minIff : ∀ r, r ≤ bound → ((∀ t, t ≤ bound → g r ≤ g t) ↔ L ≤ r ∧ r ≤ U))
+    {r : Nat} (hUr : U + 1 ≤ r) (hr : r ≤ bound) : g (r-1) + 1 ≤ g r := by
+  have hUmin : ∀ t, t ≤ bound → g U ≤ g t :=
+    (minIff U hU).mpr ⟨hLU, Nat.le_refl _⟩
+  have hb1 : U+1 ≤ bound := by omega
+  have hbase : g U + 1 ≤ g (U+1) := by
+    have hle : g U ≤ g (U+1) := hUmin (U+1) hb1
+    apply Classical.byContradiction
+    intro hnot
+    have heq : g (U+1) = g U := by omega
+    have all : ∀ t, t ≤ bound → g (U+1) ≤ g t := by
+      intro t ht; rw [heq]; exact hUmin t ht
+    have ex := (minIff (U+1) hb1).mp all
+    omega
+  have hstep : ∀ d, U + 1 + d ≤ bound → g (U+d) + 1 ≤ g (U+1+d) := by
+    intro d
+    induction d with
+    | zero => intro _; simpa using hbase
+    | succ d ih =>
+      intro hb
+      have hprev := ih (by omega)
+      have hidx : U + 1 + d = U + d + 1 := by omega
+      rw [hidx] at hprev
+      have hc := conv (U+d)
+      have h1 : U + (d+1) = U+d+1 := by omega
+      have h2 : U + 1 + (d+1) = U+d+2 := by omega
+      rw [h1, h2]
+      omega
+  have h := hstep (r-(U+1)) (by omega)
+  have h1 : U + 1 + (r-(U+1)) = r := by omega
+  have h2 : U + (r-(U+1)) = r-1 := by omega
+  rwa [h1, h2] at h
+
+theorem pooled_minimizers_between_extremes (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cMin cMax : Nat × Nat)
+    (hcMin : cMin ∈ caps) (hcMax : cMax ∈ caps)
+    (hMin : ∀ c ∈ caps, capFirst a b scale cMin ≤ capFirst a b scale c)
+    (hMax : ∀ c ∈ caps, capLast a b scale c ≤ capLast a b scale cMax) :
+    capFirst a b scale cMin ≤
+        capFirst a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) ∧
+      capLast a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) ≤
+        capLast a b scale cMax := by
+  have hpos : 0 < caps.length := by
+    cases caps with
+    | nil => cases hcMin
+    | cons c cs => simp
+  constructor
+  · apply Nat.le_of_not_gt
+    intro hlt
+    let r := capFirst a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+    have hpool : capCost a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) r =
+        mixedBudget a b scale (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).1)
+          (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).2) :=
+      capFirst_min a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+    have hstep : ∀ c ∈ caps, capCost a b scale c (r+1) + 1 ≤ capCost a b scale c r := by
+      intro c hc
+      have hLc : r + 1 ≤ capFirst a b scale c := by
+        have := hMin c hc
+        omega
+      exact convex_step_left (capCost a b scale c) (capCost_convex a b scale c)
+        (capFirst_le_capLast a b scale c) (capFirst_le_scale a b scale c)
+        (fun x hx => capCost_min_iff a b scale c hx) hLc
+    have sumineq := map_sum_succ_le (fun c => capCost a b scale c r)
+      (fun c => capCost a b scale c (r+1)) caps hstep
+    rw [capCost_sum a b scale caps (r+1), capCost_sum a b scale caps r] at sumineq
+    have hmin : mixedBudget a b scale
+        (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).1)
+        (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).2) ≤
+        capCost a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) (r+1) :=
+      capCost_ge_budget a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) (r+1)
+    rw [hpool] at sumineq
+    omega
+  · apply Nat.le_of_not_gt
+    intro hlt
+    let r := capLast a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+    have hpool : capCost a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) r =
+        mixedBudget a b scale (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).1)
+          (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).2) :=
+      capLast_min a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+    have hrbound : r ≤ scale :=
+      capLast_le_scale a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+    have hstep : ∀ c ∈ caps, capCost a b scale c (r-1) + 1 ≤ capCost a b scale c r := by
+      intro c hc
+      have hUc : capLast a b scale c + 1 ≤ r := by
+        have := hMax c hc
+        omega
+      exact convex_step_right (capCost a b scale c) (capCost_convex a b scale c)
+        (capFirst_le_capLast a b scale c) (capLast_le_scale a b scale c)
+        (fun x hx => capCost_min_iff a b scale c hx) hUc hrbound
+    have sumineq := map_sum_succ_le (fun c => capCost a b scale c r)
+      (fun c => capCost a b scale c (r-1)) caps hstep
+    rw [capCost_sum a b scale caps (r-1), capCost_sum a b scale caps r] at sumineq
+    have hmin : mixedBudget a b scale
+        (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).1)
+        (((caps.map Prod.fst).sum, (caps.map Prod.snd).sum).2) ≤
+        capCost a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) (r-1) :=
+      capCost_ge_budget a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) (r-1)
+    rw [hpool] at sumineq
+    omega
+
 end Branch
 end DepthTwo

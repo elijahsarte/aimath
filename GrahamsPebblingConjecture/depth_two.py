@@ -72,7 +72,7 @@ def check_pooling():
     caps = [(p, m) for p in range(3) for m in range(4)]
     cases = [([1, 2], [2, 1], 3), ([1], [2, 1], 4),
              ([2, 1], [1, 2, 1], 3)]
-    count = gap_count = 0
+    count = gap_count = window_count = 0
     for a, b, scale in cases:
         for cap in caps:
             rates = minimizers(a, b, scale, cap)
@@ -102,6 +102,12 @@ def check_pooling():
                         for cU in xs:
                             if firsts[cL] == lmax and lasts[cU] == umin:
                                 assert pair_exact(a, b, scale, cL, cU) == pooled
+                    pooled_rates = minimizers(a, b, scale,
+                                              (sum(c[0] for c in xs),
+                                               sum(c[1] for c in xs)))
+                    assert pooled_rates[0] >= min(firsts.values())
+                    assert pooled_rates[-1] <= max(lasts.values())
+                    window_count += 1
                 count += 1
     # Sharpness of the endpoint-gap bound.
     a, b, scale = [1, 2], [2, 1], 3
@@ -110,7 +116,7 @@ def check_pooling():
     loss = (budget(a, b, scale, 1, 1) -
             sum(budget(a, b, scale, *c) for c in xs))
     assert loss == 3
-    return count, gap_count
+    return count, gap_count, window_count
 
 
 if __name__ == "__main__":
@@ -118,6 +124,7 @@ if __name__ == "__main__":
         for k in range(1, 7):
             check(n, k)
     print("96 branch parameter pairs passed")
-    pool_cases, gap_cases = check_pooling()
+    pool_cases, gap_cases, window_cases = check_pooling()
     print(pool_cases, "pairwise mixed-budget cases passed")
     print(gap_cases, "pooling gap bounds passed")
+    print(window_cases, "pooled minimizer localization cases passed")

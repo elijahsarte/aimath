@@ -91,6 +91,8 @@ def check_pooling():
                 lasts = {c: max(minimizers(a, b, scale, c)) for c in xs}
                 assert pooled == all(firsts[c] <= lasts[d]
                                      for c in xs for d in xs)
+                assert (separate < pooled_cost) == any(lasts[d] < firsts[c]
+                                                        for c in xs for d in xs)
                 interval_count += 1
                 if xs:
                     loss = pooled_cost - separate

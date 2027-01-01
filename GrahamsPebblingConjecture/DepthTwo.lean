@@ -6072,5 +6072,31 @@ theorem mixedBudget_exact_iff_common_interval (a b : List Nat) (scale : Nat)
     intro c hc d hd
     exact (pair_exact_iff_overlap a b scale c d).mpr ⟨h c hc d hd, h d hd c hc⟩
 
+theorem mixedBudget_strict_iff_crossed (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum <
+        mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum ↔
+      ∃ c ∈ caps, ∃ d ∈ caps,
+        capLast a b scale d < capFirst a b scale c := by
+  constructor
+  · intro hlt
+    apply Classical.byContradiction
+    intro hno
+    have hall : ∀ c ∈ caps, ∀ d ∈ caps,
+        capFirst a b scale c ≤ capLast a b scale d := by
+      intro c hc d hd
+      apply Nat.le_of_not_gt
+      intro hltcd
+      exact hno ⟨c, hc, d, hd, hltcd⟩
+    have heq := (mixedBudget_exact_iff_common_interval a b scale caps).mpr hall
+    omega
+  · rintro ⟨c, hc, d, hd, hdc⟩
+    have hle := (mixedBudget_partition a b scale caps).1
+    apply Nat.lt_of_le_of_ne hle
+    intro heq
+    have hall := (mixedBudget_exact_iff_common_interval a b scale caps).mp heq
+    have := hall c hc d hd
+    omega
+
 end Branch
 end DepthTwo

@@ -3550,4 +3550,7 @@ proves
 This is the finite intersection condition for intervals on a line.
 In particular, if the extreme intervals are crossed, exact pooling is
 impossible. Python checks the equivalence on all 5,655 list cases in
-the small search.
+the small search. Lean also proves the strict form
+mixedBudget_strict_iff_crossed: the pooled budget is strictly larger
+than the sum exactly when some cap d has capLast(d) < capFirst(c) for
+another cap c in the list.

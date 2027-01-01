@@ -3884,3 +3884,7 @@ Otherwise three distinct outer neighbors together with the seven
 tips would give ten covered vertices, contradicting `cover.length ≤ 9`.
 Lean proves this as `nonBipartiteCoverNineOuterCommon`. The Python
 check also verifies that exactly one pair of tips shares a neighbor.
+A shared outside neighbor cannot touch the original center i:
+otherwise i would have the four distinct neighbors j,k,y,z, and
+`nonBipartiteFourNeighbors` would force cover.length ≥ 11. Lean
+records this as `nonBipartiteCoverNineOuterCommonNoncenter`.

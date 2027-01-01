@@ -5191,4 +5191,43 @@ theorem nonBipartiteCoverNineOuterCommon {T U : Type} {E : T → T → Prop} {D 
   simp at bound
   omega
 
+theorem nonBipartiteCoverNineOuterCommonNoncenter {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        ((∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D q z ∧ ¬ D i z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D r z ∧ ¬ D i z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D q z ∧ D r z ∧ ¬ D i z)) ∧
+        cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,common,len9⟩ :=
+    nonBipartiteCoverNineOuterCommon one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have noI : ∀ z, z ∉ [i,j,k,y,p,q,r] → ¬ D i z := by
+    intro z hz iz
+    have list4 : [j,k,y,z].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven hz ⊢
+      grind
+    have adj4 : ∀ w ∈ [j,k,y,z], D i w := by
+      intro w hw
+      simp only [List.mem_cons, List.not_mem_nil] at hw
+      grind
+    have big := nonBipartiteFourNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all i [j,k,y,z] list4 adj4 (by simp)
+    simp at big
+    omega
+  rcases common with ⟨z,hz,dpz,dqz⟩ | ⟨z,hz,dpz,drz⟩ | ⟨z,hz,dqz,drz⟩
+  · exact ⟨p,q,r,seven,jp,kq,yr,Or.inl ⟨z,hz,dpz,dqz,noI z hz⟩,len9⟩
+  · exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inl ⟨z,hz,dpz,drz,noI z hz⟩),len9⟩
+  · exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inr ⟨z,hz,dqz,drz,noI z hz⟩),len9⟩
+
 end Inward23

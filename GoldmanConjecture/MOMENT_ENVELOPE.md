@@ -401,6 +401,45 @@ interval is [1,36], the sharp common scale is 35. The exact endpoint
 scales are 56 and 140, so neither endpoint detects the interior
 contact. The regression checks this example and 272 interval cases.
 
+### Fixing a longer prefix and an interval for the next error
+
+Now fix filtered moments m_0 through m_(K-1) of the outside law and
+let moment m_K range over a closed interval [lo,hi]. The feasible
+laws form a compact polytope. A linear depletion functional attains
+its maximum at an extreme point. At an extreme point at most K+1
+nodes are positive: K when the next-moment bound is inactive, and
+K+1 when it is active. On K+1 nodes the weights are affine in m_K.
+Intersecting the nonnegativity half-lines with [lo,hi] gives a
+segment, so its endpoints contain every such extreme point.
+Enumerating the K-node and K+1-node supports therefore gives the
+exact maximum U_a for every root a, and min over roots v_a/U_a is
+the sharp common scale.
+
+A dual certificate uses a degree-at-most-K polynomial
+
+    q(x) = sum_(j<K) c_j x^j + c_K x^K
+
+that majorizes the root cost on the grid. Matching the fixed
+moments gives E[c_a] <= sum_(j<K) c_j m_j + c_K m_K. If c_K >= 0
+bound m_K by hi; if c_K <= 0 bound m_K by lo. Lean's
+intervalPoly_bound proves this bound, and intervalPoly_scale uses
+majorants for all roots plus an attaining contact law to prove the
+exact common-scale criterion t <= L. This generalizes the mean
+interval theorem and its linear majorant.
+
+`interval_conditional` shifts a raw error prefix through all facet
+roots, then enumerates the extreme supports. For K equal to the
+number of outside nodes, the fixed moments determine the law
+uniquely and the interval is only checked for consistency. For
+K = 1 the function agrees with range_scale on the full ratio
+interval, including the interior peak 4 for roots 9,16. The
+regression checks every signed facet through p = 7 with a three-term
+raw profile. It verifies 40 root envelopes and 11 strict interior
+maximizing next moments, checks equality with prefix_scale.conditional
+at each returned peak, checks sampled exact prefixes against the
+interval bound, and rejects reversed, empty and malformed slices.
+Run `python -B prefix_scale.py`.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

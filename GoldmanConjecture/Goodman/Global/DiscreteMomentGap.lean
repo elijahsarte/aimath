@@ -4215,3 +4215,208 @@ theorem interval_contact_limit (xs : List (K × K)) (cost : K → K)
   exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left hM).mp m
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Horner evaluation in ascending coefficient order. -/
+def intervalPoly (coeffs : List K) (x : K) : K :=
+  match coeffs with
+  | [] => 0
+  | c :: cs => c + x * intervalPoly cs x
+
+/-- Contract a coefficient list with a moment sequence. -/
+def intervalPolyMoment (coeffs : List K) (m : Nat → K) : K :=
+  match coeffs with
+  | [] => 0
+  | c :: cs => c * m 0 + intervalPolyMoment cs (fun n => m (n+1))
+
+/-- Endpoint selected by the sign of the leading coefficient. -/
+noncomputable def intervalLead (lead lo hi : K) : K := by
+  classical
+  exact if 0 ≤ lead then lead * hi else lead * lo
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem moment_zero (xs : List (K × K)) : moment (fun _ => 0) xs = 0 := by
+  induction xs with
+  | nil => rfl
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp [moment, ih]
+    grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem moment_add (f g : K → K) (xs : List (K × K)) :
+    moment (fun x => f x + g x) xs = moment f xs + moment g xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, ih]
+    grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem moment_scale (c : K) (f : K → K) (xs : List (K × K)) :
+    moment (fun x => c * f x) xs = c * moment f xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, ih]
+    grind
+
+theorem moment_nonneg_le (f g : K → K) (xs : List (K × K))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2) (hfg : ∀ z ∈ xs, f z.1 ≤ g z.1) :
+    moment f xs ≤ moment g xs := by
+  induction xs with
+  | nil => simp [moment]
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hw hfg
+    have head := OrderedRing.mul_nonneg hw.1 (show 0 ≤ g x - f x by have := hfg.1; grind)
+    have tail := ih hw.2 hfg.2
+    simp only [moment]
+    grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem moment_intervalPoly_shift (coeffs : List K) (xs : List (K × K)) (d : Nat) :
+    moment (fun x => x^d * intervalPoly coeffs x) xs =
+      intervalPolyMoment coeffs (fun n => moment (fun x => x^(d+n)) xs) := by
+  induction coeffs generalizing d with
+  | nil =>
+    simp only [intervalPoly, intervalPolyMoment]
+    have hzero : (fun x : K => x^d * 0) = fun _ => 0 := by funext x; grind
+    rw [hzero, moment_zero]
+  | cons c cs ih =>
+    simp only [intervalPoly, intervalPolyMoment]
+    have point : (fun x => x^d * (c + x * intervalPoly cs x)) =
+        (fun x => c * x^d + x^(d+1) * intervalPoly cs x) := by
+      funext x
+      rw [Lean.Grind.Semiring.pow_succ]
+      grind
+    rw [point, moment_add, moment_scale]
+    have h := ih (d+1)
+    rw [h]
+    simp only [Nat.add_zero]
+    congr 2
+    funext n
+    rw [Nat.add_assoc, Nat.add_comm 1 n]
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem moment_intervalPoly (coeffs : List K) (xs : List (K × K)) :
+    moment (fun x => intervalPoly coeffs x) xs =
+      intervalPolyMoment coeffs (fun n => moment (fun x => x^n) xs) := by
+  have h := moment_intervalPoly_shift coeffs xs 0
+  have hpoint : (fun x : K => x^0 * intervalPoly coeffs x) =
+      fun x => intervalPoly coeffs x := by
+    funext x
+    rw [Lean.Grind.Semiring.pow_zero]
+    exact Lean.Grind.Semiring.one_mul _
+  rw [hpoint] at h
+  simpa [Nat.zero_add] using h
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem intervalPolyMoment_append_last (lower : List K) (lead : K) (m : Nat → K) :
+    intervalPolyMoment (lower ++ [lead]) m =
+      intervalPolyMoment lower m + lead * m lower.length := by
+  induction lower generalizing m with
+  | nil => simp [intervalPolyMoment]; grind
+  | cons c cs ih =>
+    simp only [List.cons_append, intervalPolyMoment, List.length_cons]
+    rw [ih (fun n => m (n+1))]
+    grind
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+theorem intervalPolyMoment_congr (coeffs : List K) (m m' : Nat → K)
+    (h : ∀ n < coeffs.length, m n = m' n) :
+    intervalPolyMoment coeffs m = intervalPolyMoment coeffs m' := by
+  induction coeffs generalizing m m' with
+  | nil => simp [intervalPolyMoment]
+  | cons c cs ih =>
+    simp only [intervalPolyMoment, List.length_cons] at h ⊢
+    have h0 := h 0 (by omega)
+    have hs : ∀ n < cs.length, (fun k => m (k+1)) n = (fun k => m' (k+1)) n := by
+      intro n hn
+      exact h (n+1) (by omega)
+    rw [h0, ih _ _ hs]
+
+/-- A degree-at-most-k polynomial majorant bounds every feasible law.
+The first k moments are fixed and moment k lies in [lo,hi].  The
+leading coefficient chooses the endpoint that gives the upper bound. -/
+theorem intervalPoly_bound (grid : K → Prop) (cost : K → K)
+    (lower : List K) (lead lo hi : K) (μ : Nat → K)
+    (major : ∀ x, grid x → cost x ≤ intervalPoly (lower ++ [lead]) x)
+    (xs : List (K × K))
+    (valid : ∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1)
+    (hmatch : ∀ n < lower.length, moment (fun x => x^n) xs = μ n)
+    (hlo : lo ≤ moment (fun x => x^(lower.length)) xs)
+    (hhi : moment (fun x => x^(lower.length)) xs ≤ hi) :
+    moment cost xs ≤ intervalPolyMoment lower μ + intervalLead lead lo hi := by
+  have hmono := moment_nonneg_le cost (fun x => intervalPoly (lower ++ [lead]) x) xs
+    (fun z hz => (valid z hz).1) (fun z hz => major z.1 (valid z hz).2)
+  have mp := moment_intervalPoly (lower ++ [lead]) xs
+  have split := intervalPolyMoment_append_last lower lead (fun n => moment (fun x => x^n) xs)
+  have congr := intervalPolyMoment_congr lower (fun n => moment (fun x => x^n) xs) μ hmatch
+  rw [mp, split, congr] at hmono
+  apply le_trans hmono
+  unfold intervalLead
+  by_cases h : 0 ≤ lead
+  · simp only [h, ↓reduceIte]
+    have hm := OrderedRing.mul_nonneg h (show 0 ≤ hi - moment (fun x => x^(lower.length)) xs by grind)
+    grind
+  · simp only [h, ↓reduceIte]
+    have hle : lead ≤ 0 := by grind
+    have hm := OrderedRing.mul_nonneg (show 0 ≤ -lead by grind)
+      (show 0 ≤ moment (fun x => x^(lower.length)) xs - lo by grind)
+    grind
+
+/-- The common scale is sharp exactly when one root attains its majorant
+bound at a feasible contact law. -/
+theorem intervalPoly_scale {I : Type} (grid : K → Prop)
+    (cost : I → K → K) (lower : I → List K) (lead : I → K)
+    (deg : Nat) (hlen : ∀ j, (lower j).length = deg)
+    (lo hi : K) (μ : Nat → K) (bound v : I → K) (i : I) (L t : K)
+    (major : ∀ j x, grid x → cost j x ≤ intervalPoly (lower j ++ [lead j]) x)
+    (bound_eq : ∀ j, bound j = intervalPolyMoment (lower j) μ +
+      intervalLead (lead j) lo hi)
+    (base : ∀ j, 0 ≤ v j)
+    (safe : ∀ j, L * bound j ≤ v j)
+    (tight : L * bound i = v i)
+    (pos : 0 < bound i) (ht : 0 ≤ t)
+    (contact : List (K × K))
+    (validc : ∀ z ∈ contact, 0 ≤ z.2 ∧ grid z.1)
+    (matchc : ∀ n < deg, moment (fun x => x^n) contact = μ n)
+    (clolo : lo ≤ moment (fun x => x^deg) contact)
+    (clohi : moment (fun x => x^deg) contact ≤ hi)
+    (attain : moment (cost i) contact = bound i) :
+    (∀ xs : List (K × K), (∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1) →
+      (∀ n < deg, moment (fun x => x^n) xs = μ n) →
+      lo ≤ moment (fun x => x^deg) xs → moment (fun x => x^deg) xs ≤ hi →
+      ∀ j, t * moment (cost j) xs ≤ v j) ↔ t ≤ L := by
+  constructor
+  · intro all
+    have h := all contact validc matchc clolo clohi i
+    rw [attain, ← tight] at h
+    have m : bound i * t ≤ bound i * L := by grind
+    exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left pos).mp m
+  · intro boundL xs valid hmatch hlo hhi j
+    have hb : moment (cost j) xs ≤ bound j := by
+      rw [bound_eq j]
+      apply intervalPoly_bound grid (cost j) (lower j) (lead j) lo hi μ (major j) xs valid
+      · intro n hn; rw [hlen j] at hn; exact hmatch n hn
+      · rwa [hlen j]
+      · rwa [hlen j]
+    have hmul : t * moment (cost j) xs ≤ t * bound j := by
+      have := OrderedRing.mul_nonneg ht (show 0 ≤ bound j - moment (cost j) xs by grind)
+      grind
+    by_cases b : 0 ≤ bound j
+    · have hLb : t * bound j ≤ L * bound j := by
+        have := OrderedRing.mul_nonneg (show 0 ≤ L - t by grind) b
+        grind
+      exact le_trans hmul (le_trans hLb (safe j))
+    · have := OrderedRing.mul_nonneg ht (show 0 ≤ -bound j by grind)
+      have := base j
+      grind
+
+end Goodman.MomentGap

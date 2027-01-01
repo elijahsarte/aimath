@@ -1216,3 +1216,14 @@ if __name__ == "__main__":
 
     assert deeper_finer(125967136744625383739)
     assert not deeper_finer(125967136744625383740)
+
+    # Adjacent endpoints on the 10^22 and 10^23 grids.
+    def deeper_grid(endpoint, grid):
+        return joint_check(Q(0), Q(endpoint, grid), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=102, tail_terms=16)
+
+    assert deeper_grid(1259671367446253837397, 10**22)
+    assert not deeper_grid(1259671367446253837398, 10**22)
+    assert deeper_grid(12596713674462538373976, 10**23)
+    assert not deeper_grid(12596713674462538373977, 10**23)

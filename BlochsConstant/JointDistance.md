@@ -2931,3 +2931,11 @@ numerators 125967136744625383739 and 125967136744625383740. Hence
 the certified radius exceeds 0.125967136744625383739 at the same
 parameters, extending the displayed passing endpoint by another
 9/10^21.
+
+Further exact tests on the 10^22 and 10^23 grids give the adjacent
+passing and failing numerators 1259671367446253837397 and
+1259671367446253837398 at denominator 10^22, and
+12596713674462538373976 and 12596713674462538373977 at
+denominator 10^23. Thus the displayed passing endpoint rises to
+0.12596713674462538373976 at these fixed parameters. The next grid
+point fails this specific sufficient test only.

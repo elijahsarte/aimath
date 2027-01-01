@@ -1266,3 +1266,15 @@ if __name__ == "__main__":
 
     assert deeper_544(125967136744625383865500)
     assert not deeper_544(125967136744625383865550)
+
+    # Further truncation through 552 terms strengthens L again.
+    deeper_552_bound = Q(47063200260538263717363565, 10**26)
+    assert deeper_552_bound > deeper_544_bound
+
+    def deeper_552(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**24), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_552_bound,
+                           order=108, tail_terms=16)
+
+    assert deeper_552(125967136744625383904500)
+    assert not deeper_552(125967136744625383905500)

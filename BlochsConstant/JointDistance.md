@@ -2973,3 +2973,14 @@ passes endpoint 125967136744625383865500 and fails endpoint
 0.1259671367446253838655 at these fixed parameters, an increase of
 more than 1.25*10^-19 over the previous displayed endpoint. The
 failure at the upper endpoint applies only to this sufficient test.
+
+Extending the same dual truncation to 552 terms raises the exact lower
+bound to
+
+    L552 = 47063200260538263717363565/10^26.
+
+With the same fitted parameters and order 108, joint_check at the 10^24
+grid passes endpoint 125967136744625383904500 and fails endpoint
+125967136744625383905500. Thus the certified radius rises above
+0.1259671367446253839045 at these fixed parameters. The upper failure
+is again specific to this sufficient test.

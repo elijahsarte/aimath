@@ -4545,3 +4545,65 @@ theorem intervalPoly_scale2 {I : Type} (grid : K → Prop)
       grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- The sum of the three endpoint contributions from independent
+coefficient signs. -/
+noncomputable def intervalLead3
+    (lead0 lead1 lead2 lo0 hi0 lo1 hi1 lo2 hi2 : K) : K :=
+  intervalLead lead0 lo0 hi0 + intervalLead lead1 lo1 hi1 +
+    intervalLead lead2 lo2 hi2
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+/-- Append three leading coefficients to a polynomial moment functional. -/
+theorem intervalPolyMoment_append_three (lower : List K) (a b c : K)
+    (m : Nat → K) :
+    intervalPolyMoment (lower ++ [a, b, c]) m =
+      intervalPolyMoment lower m + a * m lower.length +
+        b * m (lower.length+1) + c * m (lower.length+2) := by
+  have hlist : lower ++ [a, b, c] = (lower ++ [a, b]) ++ [c] := by simp
+  rw [hlist, intervalPolyMoment_append_last (lower ++ [a, b]) c m,
+    intervalPolyMoment_append_two lower a b m]
+  have hlen : (lower ++ [a, b]).length = lower.length + 2 := by simp
+  rw [hlen]
+
+/-- A degree-at-most-k+2 majorant bounds every feasible law when the
+first k moments are fixed and the next three lie in a box. -/
+theorem intervalPoly_bound3 (grid : K → Prop) (cost : K → K)
+    (lower : List K) (lead0 lead1 lead2 : K) (μ : Nat → K)
+    (lo0 hi0 lo1 hi1 lo2 hi2 : K)
+    (major : ∀ x, grid x →
+      cost x ≤ intervalPoly (lower ++ [lead0, lead1, lead2]) x)
+    (xs : List (K × K))
+    (valid : ∀ z ∈ xs, 0 ≤ z.2 ∧ grid z.1)
+    (hmatch : ∀ n < lower.length, moment (fun x => x^n) xs = μ n)
+    (hlo0 : lo0 ≤ moment (fun x => x^(lower.length)) xs)
+    (hhi0 : moment (fun x => x^(lower.length)) xs ≤ hi0)
+    (hlo1 : lo1 ≤ moment (fun x => x^(lower.length+1)) xs)
+    (hhi1 : moment (fun x => x^(lower.length+1)) xs ≤ hi1)
+    (hlo2 : lo2 ≤ moment (fun x => x^(lower.length+2)) xs)
+    (hhi2 : moment (fun x => x^(lower.length+2)) xs ≤ hi2) :
+    moment cost xs ≤ intervalPolyMoment lower μ +
+      intervalLead3 lead0 lead1 lead2 lo0 hi0 lo1 hi1 lo2 hi2 := by
+  have hmono := moment_nonneg_le cost
+    (fun x => intervalPoly (lower ++ [lead0, lead1, lead2]) x) xs
+    (fun z hz => (valid z hz).1) (fun z hz => major z.1 (valid z hz).2)
+  have mp := moment_intervalPoly (lower ++ [lead0, lead1, lead2]) xs
+  have split := intervalPolyMoment_append_three lower lead0 lead1 lead2
+    (fun n => moment (fun x => x^n) xs)
+  have congr := intervalPolyMoment_congr lower
+    (fun n => moment (fun x => x^n) xs) μ hmatch
+  rw [mp, split, congr] at hmono
+  have h0 := intervalLead_bound lead0 lo0 hi0
+    (moment (fun x => x^(lower.length)) xs) hlo0 hhi0
+  have h1 := intervalLead_bound lead1 lo1 hi1
+    (moment (fun x => x^(lower.length+1)) xs) hlo1 hhi1
+  have h2 := intervalLead_bound lead2 lo2 hi2
+    (moment (fun x => x^(lower.length+2)) xs) hlo2 hhi2
+  unfold intervalLead3
+  grind
+
+end Goodman.MomentGap

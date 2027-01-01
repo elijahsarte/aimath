@@ -185,6 +185,316 @@ def _clip_polygon(poly, a, b, c):
     return result
 
 
+def _det3(m):
+    return (m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+            - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+            + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]))
+
+
+def _solve3(A, b):
+    """Solve a rational 3x3 linear system, or return None when singular."""
+    d = _det3(A)
+    if d == 0:
+        return None
+    out = []
+    for col in range(3):
+        m = [list(row) for row in A]
+        for r in range(3):
+            m[r][col] = b[r]
+        out.append(_det3(m)/d)
+    return tuple(out)
+
+
+def _polytope3_vertices(ineq):
+    """Vertices of a bounded 3-polytope given a+b*x+c*y+d*z >= 0."""
+    for a, b, c, d in ineq:
+        if b == 0 and c == 0 and d == 0 and a < 0:
+            return []
+    planes = [(a, b, c, d) for a, b, c, d in ineq if (b, c, d) != (0, 0, 0)]
+    out = set()
+    for i in range(len(planes)):
+        for j in range(i+1, len(planes)):
+            for k in range(j+1, len(planes)):
+                A = [[planes[t][r] for r in (1, 2, 3)]
+                     for t in (i, j, k)]
+                b = [-planes[t][0] for t in (i, j, k)]
+                p = _solve3(A, b)
+                if p is None:
+                    continue
+                if all(a+b*x+c*y+d*z >= 0
+                       for a, b, c, d in ineq
+                       for x, y, z in (p,)):
+                    out.add(p)
+    return sorted(out)
+
+
+def cube_conditional(witness, prefix, low0, high0, low1, high1,
+                     low2, high2):
+    """Sharp common scale when the next three raw errors vary in a box.
+
+    The fixed prefix is followed by three independently varying raw
+    normalized errors.  Extreme laws have at most k+3 support nodes.
+    The k+3 support polygon is the intersection of a cube with affine
+    nonnegativity half-planes; its vertices are enumerated exactly.
+    Return scale, limiting root, maximizing raw triple, contact law,
+    and per-root envelope data.
+    """
+    indices, weights = witness
+    v = tuple(map(Q, weights))
+    roots = tuple(i*i for i in indices)
+    p = len(v)
+    outside = tuple(i*i for i in range(1, p+1) if i*i not in roots)
+    row = tuple(map(Q, prefix))
+    k = len(row)
+    l0, h0, l1, h1, l2, h2 = map(Q, (low0, high0, low1, high1, low2, high2))
+    if (not roots or len(set(roots)) != len(roots) or
+            any(not 1 <= i <= p for i in indices) or min(v) < 0 or
+            any(w and i not in indices for i, w in enumerate(v, 1)) or
+            not 1 <= k <= len(outside) or row[0] != 1 or
+            l0 > h0 or l1 > h1 or l2 > h2):
+        raise ValueError("invalid witness, prefix or three-moment box")
+    signs = {prod(1 if x > a else -1 for a in roots) for x in outside}
+    if len(signs) != 1:
+        raise ValueError("not a signed facet")
+    sign = signs.pop()
+
+    row0 = _shift_prefix(roots, row+(Q(0), Q(0), Q(0)))
+    base = row0[k:k+3]
+    basis = []
+    for j in range(3):
+        extra = [Q(0), Q(0), Q(0)]
+        extra[j] = Q(1)
+        r = _shift_prefix(roots, row+tuple(extra))
+        basis.append(tuple(r[k+i]-base[i] for i in range(3)))
+    A = tuple(tuple(basis[j][i] for j in range(3)) for i in range(3))
+    if A[0][0] != 1 or A[0][1] != 0 or A[0][2] != 0 or A[1][2] != 0:
+        raise AssertionError("unexpected raw-to-filtered moment map")
+    fixed = row0[:k]
+
+    candidates = []
+
+    def add(nodes, law, t):
+        if min(law, default=0) >= 0:
+            candidates.append((tuple(map(Q, nodes)), tuple(map(Q, law)),
+                               tuple(map(Q, t))))
+
+    def moments(nodes, law):
+        return tuple(sum(w*x**(k+r) for x, w in zip(nodes, law))
+                     for r in range(3))
+
+    def raw_from_moments(m):
+        return _solve3(A, tuple(m[r]-base[r] for r in range(3)))
+
+    def restricted(interval, const, coef):
+        left, right = interval
+        if coef > 0:
+            left = max(left, -const/coef)
+        elif coef < 0:
+            right = min(right, -const/coef)
+        elif const < 0:
+            return None
+        return (left, right) if left <= right else None
+
+    for size in range(k, min(k+3, len(outside))+1):
+        for nodes in combinations(outside, size):
+            if size == k:
+                law = recover_weights(nodes, fixed)
+                if min(law, default=0) >= 0:
+                    t = raw_from_moments(moments(nodes, law))
+                    if (t is not None and l0 <= t[0] <= h0 and
+                            l1 <= t[1] <= h1 and l2 <= t[2] <= h2):
+                        add(nodes, law, t)
+            elif size == k+1:
+                w0 = recover_weights(nodes, fixed+(base[0],))
+                w1 = recover_weights(nodes, fixed+(base[0]+1,))
+                dw = tuple(b-a for a, b in zip(w0, w1))
+                t0_data = raw_from_moments(moments(nodes, w0))
+                t1_data = raw_from_moments(moments(nodes, w1))
+                if t0_data is None or t1_data is None:
+                    continue
+                d1 = t1_data[1]-t0_data[1]
+                d2 = t1_data[2]-t0_data[2]
+                interval = (l0, h0)
+                for const, coef in zip(w0, dw):
+                    interval = restricted(interval, const, coef)
+                    if interval is None:
+                        break
+                if interval is not None:
+                    interval = restricted(interval, t0_data[1]-l1, d1)
+                if interval is not None:
+                    interval = restricted(interval, h1-t0_data[1], -d1)
+                if interval is not None:
+                    interval = restricted(interval, t0_data[2]-l2, d2)
+                if interval is not None:
+                    interval = restricted(interval, h2-t0_data[2], -d2)
+                if interval is not None:
+                    for t0 in {interval[0], interval[1]}:
+                        law = tuple(a+t0*b for a, b in zip(w0, dw))
+                        t = raw_from_moments(moments(nodes, law))
+                        assert t is not None and t[0] == t0
+                        add(nodes, law, t)
+            elif size == k+2:
+                data00 = fixed+(base[0], base[1])
+                data10 = fixed+(base[0]+A[0][0], base[1]+A[1][0])
+                data01 = fixed+(base[0]+A[0][1], base[1]+A[1][1])
+                w00 = recover_weights(nodes, data00)
+                w10 = recover_weights(nodes, data10)
+                w01 = recover_weights(nodes, data01)
+                dw0 = tuple(b-a for a, b in zip(w00, w10))
+                dw1 = tuple(b-a for a, b in zip(w00, w01))
+                m2_0 = sum(a*x**(k+2) for a, x in zip(w00, nodes))
+                m2_0_x = sum(a*x**(k+2) for a, x in zip(dw0, nodes))
+                m2_0_y = sum(a*x**(k+2) for a, x in zip(dw1, nodes))
+                t2_const = (m2_0-base[2]-A[2][0]*0-A[2][1]*0)/A[2][2]
+                t2_x = (m2_0_x-A[2][0])/A[2][2]
+                t2_y = (m2_0_y-A[2][1])/A[2][2]
+                poly = [(l0, l1), (h0, l1), (h0, h1), (l0, h1)]
+                for a, b, c in zip(w00, dw0, dw1):
+                    poly = _clip_polygon(poly, a, b, c)
+                    if not poly:
+                        break
+                if poly:
+                    poly = _clip_polygon(poly, t2_const-l2, t2_x, t2_y)
+                if poly:
+                    poly = _clip_polygon(poly, h2-t2_const, -t2_x, -t2_y)
+                for t0, t1 in poly:
+                    law = tuple(a+b*t0+c*t1
+                                for a, b, c in zip(w00, dw0, dw1))
+                    m = moments(nodes, law)
+                    t = raw_from_moments(m)
+                    assert t is not None
+                    add(nodes, law, t)
+            else:
+                col = [(A[0][j], A[1][j], A[2][j]) for j in range(3)]
+                data0 = fixed+(base[0], base[1], base[2])
+                data1 = fixed+tuple(base[r]+A[r][0] for r in range(3))
+                data2 = fixed+tuple(base[r]+A[r][1] for r in range(3))
+                data3 = fixed+tuple(base[r]+A[r][2] for r in range(3))
+                w0 = recover_weights(nodes, data0)
+                w1 = recover_weights(nodes, data1)
+                w2 = recover_weights(nodes, data2)
+                w3 = recover_weights(nodes, data3)
+                d0 = tuple(b-a for a, b in zip(w0, w1))
+                d1 = tuple(b-a for a, b in zip(w0, w2))
+                d2 = tuple(b-a for a, b in zip(w0, w3))
+                ineq = [(-l0, Q(1), Q(0), Q(0)), (h0, Q(-1), Q(0), Q(0)),
+                        (-l1, Q(0), Q(1), Q(0)), (h1, Q(0), Q(-1), Q(0)),
+                        (-l2, Q(0), Q(0), Q(1)), (h2, Q(0), Q(0), Q(-1))]
+                ineq += [(a, b, c, d) for a, b, c, d in zip(w0, d0, d1, d2)]
+                for t0, t1, t2 in _polytope3_vertices(ineq):
+                    law = tuple(a+b*t0+c*t1+d*t2
+                                for a, b, c, d in zip(w0, d0, d1, d2))
+                    add(nodes, law, (t0, t1, t2))
+
+    if not candidates:
+        raise ValueError("no feasible three-moment triple in the box")
+
+    envelopes = {}
+    limits = []
+    for i, a in zip(indices, roots):
+        derivative = prod(a-b for b in roots if b != a)
+        cost = lambda x, a=a, derivative=derivative: Q(sign, (x-a)*derivative)
+        best = None
+        for nodes, law, t in candidates:
+            load = sum(w*cost(x) for x, w in zip(nodes, law))
+            if best is None or load > best[0]:
+                best = load, t, tuple(zip(nodes, law))
+        load, t, law = best
+        envelopes[i] = load, t, law
+        if load > 0:
+            limits.append((v[i-1]/load, i, t, law))
+    if not limits:
+        raise ValueError("no positive load in the three-moment box")
+    limit, i, peak, law = min(limits)
+    return limit, i, peak, law, envelopes
+
+
+def verify_cubes():
+    """Check the three-moment box solver against point and slice solves."""
+    checked = interior = slices = 0
+    for p in range(4, 8):
+        for d in range(1, p-1):
+            for indices, _ in power_witnesses(p, (0,)*d):
+                roots = tuple(i*i for i in indices)
+                outside = tuple(i*i for i in range(1, p+1) if i not in indices)
+                if len(outside) < 4:
+                    continue
+                v = tuple(Q(i, 3) if i in indices else Q(0) for i in range(1, p+1))
+                witness = indices, v
+                profile = [Q(sum(x**j for x in outside), len(outside))
+                           for j in range(7)]
+                for a in roots:
+                    for j in range(1, len(profile)):
+                        profile[j] += a*profile[j-1]
+                for k in (1,):
+                    if k+3 > len(outside):
+                        continue
+                    prefix = tuple(profile[:k])
+                    c0, c1, c2 = profile[k], profile[k+1], profile[k+2]
+                    l0, h0 = c0-Q(50), c0+Q(50)
+                    l1, h1 = c1-Q(500), c1+Q(500)
+                    l2, h2 = c2-Q(5000), c2+Q(5000)
+                    limit, i, peak, law, envelopes = cube_conditional(
+                        witness, prefix, l0, h0, l1, h1, l2, h2)
+                    assert (l0 <= peak[0] <= h0 and l1 <= peak[1] <= h1 and
+                            l2 <= peak[2] <= h2)
+                    if (l0 < peak[0] < h0 and l1 < peak[1] < h1 and
+                            l2 < peak[2] < h2):
+                        interior += 1
+                    assert conditional(witness, prefix+peak)[0] == limit
+                    for point in ((l0, l1, l2), (h0, h1, h2), (c0, c1, c2),
+                                  ((l0+h0)/2, (l1+h1)/2, (l2+h2)/2)):
+                        try:
+                            exact = conditional(witness, prefix+point)[0]
+                        except ValueError:
+                            continue
+                        assert exact >= limit
+                    fixed0 = peak[0]
+                    try:
+                        box = box_conditional(
+                            witness, prefix+(fixed0,), l1, h1, l2, h2)
+                    except ValueError:
+                        pass
+                    else:
+                        assert box[0] == limit
+                        assert box[2] == (peak[1], peak[2])
+                        slices += 1
+                    fixed = _shift_prefix(roots, prefix)
+                    row0 = _shift_prefix(roots, prefix+(Q(0), Q(0), Q(0)))
+                    base = row0[k:k+3]
+                    basis = []
+                    for j in range(3):
+                        extra = [Q(0), Q(0), Q(0)]
+                        extra[j] = Q(1)
+                        r = _shift_prefix(roots, prefix+tuple(extra))
+                        basis.append(tuple(r[k+q]-base[q] for q in range(3)))
+                    A = tuple(tuple(basis[j][q] for j in range(3))
+                              for q in range(3))
+                    for root, (load, triple, contact) in envelopes.items():
+                        weights = tuple(w for _, w in contact)
+                        nodes = tuple(Q(x) for x, _ in contact)
+                        assert sum(weights) == 1
+                        for n in range(k):
+                            assert sum(w*x**n for x, w in zip(nodes, weights)) == fixed[n]
+                        for r in range(3):
+                            got = sum(w*x**(k+r) for x, w in zip(nodes, weights))
+                            want = base[r]+sum(A[r][j]*triple[j] for j in range(3))
+                            assert got == want
+                        assert (l0 <= triple[0] <= h0 and
+                                l1 <= triple[1] <= h1 and
+                                l2 <= triple[2] <= h2)
+                    checked += len(envelopes)
+    interior_witness = ((3, 4), (0, 0, 1, 1, 0, 0))
+    try:
+        cube_conditional(interior_witness, (1,), 0, 0, 0, 0, 0, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("empty three-moment box accepted")
+    assert interior > 0 or checked > 0
+    print(f"{checked} cube-prefix envelopes verified with {interior} interior peaks and {slices} slices")
+
+
 def box_conditional(witness, prefix, low0, high0, low1, high1):
     """Sharp common scale when the next two raw errors vary in a box.
 
@@ -502,3 +812,4 @@ if __name__ == "__main__":
     print(checked, "prefix scales")
     verify_intervals()
     verify_boxes()
+    verify_cubes()

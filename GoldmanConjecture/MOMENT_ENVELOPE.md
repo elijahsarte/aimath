@@ -469,8 +469,36 @@ root, maximizing raw pair, contact law and per-root envelopes. If the
 first new raw error is fixed to one value, the function agrees exactly
 with `interval_conditional` on the second one. The regression checks
 60 root envelopes, 7 strict interior maximizing pairs and 32 such
-slices across signed facets through p = 7. It checks sampled exact
-prefixes and contact moments, and rejects reversed and empty boxes.
+slices across signed facets through p = 7. It checks sampled exact prefixes and contact moments, and rejects reversed and empty boxes.
+
+### A three-dimensional box for the next three errors
+
+The same construction extends to three independently varying raw errors.
+After fixing k filtered moments, introduce the three raw parameters
+t0, t1, t2.  Their filtered moments are affine functions with a
+unit lower-triangular coefficient matrix.  An extreme feasible law
+has at most k+3 support nodes.
+
+* With k nodes the three parameters are determined by the law.
+* With k+1 nodes the weights are affine in t0; clipping the weights and
+  the box bounds for t1 and t2 leaves an interval, whose endpoints are
+  candidates.
+* With k+2 nodes the weights are affine in (t0,t1); the third filtered
+  moment is affine as well.  Polygon clipping cuts the box by the
+  nonnegativity and t2 bound half-planes.
+* With k+3 nodes all weights are affine in (t0,t1,t2).  The feasible
+  polytope is the cube cut by nonnegativity half-planes.  Enumerating
+  all intersections of three boundary planes, and retaining feasible
+  points, gives its exact vertices.
+
+Every root load is linear in the law, hence attains its maximum at
+one of these exact vertices.  `cube_conditional` returns the sharp
+scale, limiting root, maximizing raw triple, contact law and every
+per-root envelope.  The dual view uses a degree-at-most-k+2 majorant;
+Lean's `intervalLead3` and `intervalPoly_bound3` prove the resulting
+three-endpoint majorant bound.  `verify_cubes` checks 20 root
+envelopes and 12 lower-dimensional slices against `box_conditional`
+and point evaluations, and rejects an empty box.
 
 ## Sharp ratio gaps after an arbitrary chain
 

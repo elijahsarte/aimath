@@ -5,9 +5,16 @@ from fractions import Fraction
 from star_pooling_checks import table
 
 
+def proven_separator(horizon):
+    """A batch that separates every rate with denominator at most horizon."""
+    if horizon >= 6:
+        return sharp_sample(horizon - 1)
+    return (horizon - 1)**2 + 1
+
+
 def decode(score, batch, horizon):
     """Return the unique compatible rate with denominator at most horizon."""
-    if score < 0 or horizon < 1 or batch <= (horizon - 1)**2:
+    if score < 0 or horizon < 1 or batch < proven_separator(horizon):
         raise ValueError("need a nonnegative score and a sufficiently late batch")
     for q in range(1, horizon + 1):
         u = (score*q + batch - 1)//batch
@@ -68,9 +75,12 @@ def check_sharp_sample():
         base = [u*t//q for u, q in seq]
         assert all(x < y for x, y in zip(base, base[1:])), (p, t)
         fractions += len(base)
+        rates = [Fraction(u, q) for u, q in seq]
+        assert [decode(x, t, p + 1) for x in base] == rates
         for shift in range(4):
             vals = [shift*t + x for x in base]
             assert all(x < y for x, y in zip(vals, vals[1:]))
+            assert [decode(x, t, p + 1) for x in vals] == [shift + r for r in rates]
             shifts += len(vals)
         improved += 1
     # The bound starts at p=5; the earlier batch fails at p=4.
@@ -84,6 +94,14 @@ def check_sharp_sample():
             assert not all(x < y for x, y in zip(base, base[1:]))
     assert 3*16//4 == 4*16//5 == 12
     assert 2*25//5 == 3*25//7 == 10
+    for h in range(6, 30):
+        t = proven_separator(h)
+        try:
+            decode(0, t - 1, h)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError((h, t - 1))
     print(f"{fractions:,} sharper Farey samples, {shifts:,} shifted samples, "
           f"{improved} strict improvements of (p-1)^2+1 over p(p-1)+1, "
           "plus exact first separators at p=5,6")

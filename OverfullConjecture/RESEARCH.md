@@ -2575,3 +2575,21 @@ Lean section was checked in a focused Init-only slice because Mathlib
 is not built locally. Run python -B star_late_checks.py to check every
 Farey fraction of order p+1 for 5 <= p <= 120, four integer shifts, the
 p=4 failure, and the first-separator checks at p=5,6.
+
+## Decoding with the sharper separator
+
+For a horizon h >= 6 put p = h-1 and T = (h-2)^2+1. The theorem
+sharp_sample separates every pair of rates with denominators at most
+h, so their floors at T are strictly ordered. Hence a score at batch
+T determines the reduced rate uniquely. Lean's new theorem
+sharp_sample_unique states the equivalent cross-product conclusion:
+equal scores uT/q = vT/d force u*d = v*q. Thus the decoding guard in
+star_late_checks.py drops from batch > (h-1)^2 to batch >= (h-2)^2+1
+for h >= 6. Smaller horizons keep the previous conservative bound.
+The sharper threshold is still sufficient, not the exact minimum: for
+example h=8 already works at 31 while the proven threshold is 37.
+
+The Python check decodes every Farey rate at the sharper threshold with
+four integer shifts for p=5 through 120. It also checks that the guard
+rejects every batch below the proven threshold for h=6 through 29.
+Run python -B star_late_checks.py.

@@ -877,4 +877,18 @@ theorem sharp_sample {p u v q d : Nat} (hp : 5 ≤ p)
     have hS : S < 3 := Nat.lt_of_mul_lt_mul_left hSlt
     exact no_qp1 hp dd hRp hS hdR'
 
+/-- Equal scores at the sharp sample force equal rational rates when
+both denominators are at most p+1. -/
+theorem sharp_sample_unique {p u v q d : Nat} (hp : 5 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (same : u*sharpSample p/q = v*sharpSample p/d) :
+    u*d = v*q := by
+  rcases Nat.lt_or_ge (v*q) (u*d) with hlt | hge
+  · have h := sharp_sample hp hq hd qu dd hlt
+    omega
+  · rcases Nat.lt_or_eq_of_le hge with hgt | heq
+    · have h := sharp_sample hp hd hq dd qu hgt
+      omega
+    · exact heq
+
 end OverfullConjecture.Quota.Star.CliquePlan

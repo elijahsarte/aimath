@@ -2992,3 +2992,13 @@ With 556 dual terms the exact lower bound increases to
 At order 108 on the 10^24 grid, endpoint 125967136744625383923500
 passes and endpoint 125967136744625383925500 fails. Thus the certified
 radius rises above 0.1259671367446253839235 at the same parameters.
+
+Finally, 560 dual terms give
+
+    L560 = 47063200260538263718047458/10^26.
+
+At order 108 on the 10^24 grid, endpoint 125967136744625383934000
+passes and endpoint 125967136744625383934500 fails. Thus the certified
+radius rises above 0.125967136744625383934 at these fixed parameters.
+The lower and upper endpoints are exact rational checks for this
+truncated certificate only.

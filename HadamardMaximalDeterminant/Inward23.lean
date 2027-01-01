@@ -4980,4 +4980,47 @@ theorem nonBipartiteCoverNineNeighbors {T U : Type} {E : T → T → Prop} {D : 
   refine ⟨p,q,r,allNodup,jp,kq,yr,degj,degk,degr,?_⟩
   omega
 
+theorem nonBipartiteCoverNineBranchNonadjacent {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        ¬ D p q ∧ ¬ D p r ∧ ¬ D q r := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,_,_,_,_⟩ :=
+    nonBipartiteCoverNineNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have sep := seven
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at sep
+  have npq : ¬ D p q := by
+    intro h
+    have pq : p ≠ q := fun e => loopless p (e ▸ h)
+    have hnd : [i,j,p,q,k].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil]
+      grind
+    exact (noFive i j p q k hnd ij jp h (rev _ _ kq)) (rev _ _ ik)
+  have npr : ¬ D p r := by
+    intro h
+    have pr : p ≠ r := fun e => loopless p (e ▸ h)
+    have hnd : [i,j,p,r,y].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil]
+      grind
+    exact (noFive i j p r y hnd ij jp h (rev _ _ yr)) (rev _ _ iy)
+  have nqr : ¬ D q r := by
+    intro h
+    have qr : q ≠ r := fun e => loopless q (e ▸ h)
+    have hnd : [i,k,q,r,y].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil]
+      grind
+    exact (noFive i k q r y hnd ik kq h (rev _ _ yr)) (rev _ _ iy)
+  exact ⟨p,q,r,seven,jp,kq,yr,npq,npr,nqr⟩
+
 end Inward23

@@ -153,6 +153,15 @@ def check():
             adj[b].add(a)
         assert [len(adj[x]) for x in (J, K, Y)] == [2, 2, 2]
         assert all(len(adj[x]) >= 2 for x in range(N))
+        # The three other neighbors p,q,r are pairwise nonadjacent.
+        assert Q not in adj[P] and R not in adj[P] and R not in adj[Q]
+        # Every survivor has exactly two degree-three branch vertices.
+        assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2
+        # The two branch vertices split p,q,r as a two-one attachment.
+        branches = [x for x in range(N) if len(adj[x]) == 3]
+        assert I in branches
+        other = next(x for x in branches if x != I)
+        assert sum(1 for x in (P, Q, R) if other in adj[x]) == 2
     print(len(survivors), "labeled theta(3,3,4) completions")
 
 if __name__ == "__main__":

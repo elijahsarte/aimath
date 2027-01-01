@@ -3856,3 +3856,10 @@ Exactly six labeled graphs survive, and every one is a theta graph with
 branch path lengths 3,3,4. This finite classification is Python-only;
 Lean certifies the local degree-two and tightness statement, not the full
 theta uniqueness.
+
+A further Lean consequence, `nonBipartiteCoverNineBranchNonadjacent`,
+shows that the three other neighbors p,q,r are pairwise nonadjacent.
+Indeed, each of p q, p r, and q r would complete a pentagon through
+the fixed tree: i-j-p-q-k-i, i-j-p-r-y-i, or i-k-q-r-y-i. The Python
+check also records the degree sequence and the two-one attachment split
+of p,q,r at the second degree-three branch vertex.

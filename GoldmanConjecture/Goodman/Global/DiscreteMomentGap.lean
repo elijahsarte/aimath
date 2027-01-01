@@ -4695,3 +4695,57 @@ theorem intervalPoly_boundList (grid : K → Prop) (cost : K → K)
   grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+/-- Weighted sum of a finite list of constraint functions. -/
+def constraintSum (terms : List (K × (K → K))) (x : K) : K :=
+  (terms.map fun t => t.1 * t.2 x).sum
+
+/-- A nonnegative combination of constraints has nonnegative expectation. -/
+theorem constraint_moment_nonneg (terms : List (K × (K → K)))
+    (xs : List (K × K))
+    (hlam : ∀ t ∈ terms, 0 ≤ t.1)
+    (hmom : ∀ t ∈ terms, 0 ≤ moment t.2 xs) :
+    0 ≤ moment (constraintSum terms) xs := by
+  induction terms with
+  | nil =>
+    have hzero : constraintSum [] = fun _ => (0 : K) := by
+      funext x
+      simp [constraintSum]
+    rw [hzero, moment_zero]
+    grind
+  | cons t ts ih =>
+    obtain ⟨lam, g⟩ := t
+    have hl : 0 ≤ lam := hlam (lam, g) (by simp)
+    have hg : 0 ≤ moment g xs := hmom (lam, g) (by simp)
+    have hh := OrderedRing.mul_nonneg hl hg
+    have ht := ih (fun u hu => hlam u (by simp [hu]))
+      (fun u hu => hmom u (by simp [hu]))
+    change 0 ≤ moment
+      (fun x => lam * g x + constraintSum ts x) xs
+    rw [moment_add, moment_scale]
+    grind
+
+/-- If a polynomial majorizes cost plus a nonnegative combination of
+constraints pointwise, then its expectation majorizes the cost.
+This is the finite dual certificate used for polytope optima. -/
+theorem dual_majorant_bound (xs : List (K × K)) (cost poly : K → K)
+    (terms : List (K × (K → K)))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hpoint : ∀ z ∈ xs,
+      cost z.1 + constraintSum terms z.1 ≤ poly z.1)
+    (hlam : ∀ t ∈ terms, 0 ≤ t.1)
+    (hmom : ∀ t ∈ terms, 0 ≤ moment t.2 xs) :
+    moment cost xs ≤ moment poly xs := by
+  have hmono := moment_nonneg_le
+    (fun x => cost x + constraintSum terms x) poly xs hw
+    (fun z hz => hpoint z hz)
+  have hsum := moment_add cost (constraintSum terms) xs
+  have hnon := constraint_moment_nonneg terms xs hlam hmom
+  rw [hsum] at hmono
+  grind
+
+end Goodman.MomentGap

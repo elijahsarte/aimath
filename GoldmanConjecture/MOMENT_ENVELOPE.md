@@ -596,9 +596,11 @@ nodes, and equality of the dual bound with the primal load.
 
 All 24 three-moment certificates and all 4 four-moment certificates in
 the regressions pass these exact checks.  The dual view gives an
-independent algebraic certificate for the Python vertex enumeration;
-Lean's `intervalPoly_boundList` covers the coordinate-interval special
-case.
+independent algebraic certificate for the Python vertex enumeration.
+Lean's `constraint_moment_nonneg` and `dual_majorant_bound` prove the
+general finite expectation inequality for any nonnegative multiplier
+list, while `intervalPoly_boundList` covers the coordinate-interval
+special case.
 
 ## Sharp ratio gaps after an arbitrary chain
 

@@ -16,6 +16,43 @@ def decode(score, batch, horizon):
     raise ValueError("no compatible rate")
 
 
+def sample(p):
+    """Earlier batch separating all rates with reduced denominator at most p+1."""
+    return p*(p-1) + 1
+
+
+def farey(order):
+    """Generate the increasing reduced fractions in [0,1] of denominator <= order."""
+    a, b, c, d = 0, 1, 1, order
+    out = [(a, b)]
+    while c <= order:
+        out.append((c, d))
+        k = (order + b)//d
+        a, b, c, d = c, d, k*c - a, k*d - b
+    return out
+
+
+def check_sample():
+    """Verify the earlier sample against every Farey fraction and integer shift."""
+    fractions = shifts = improved = 0
+    for p in range(3, 121):
+        t = sample(p)
+        assert t < p*p + 1
+        improved += 1
+        seq = farey(p + 1)
+        base = [u*t//q for u, q in seq]
+        assert all(x < y for x, y in zip(base, base[1:])), (p, t)
+        fractions += len(base)
+        for shift in range(4):
+            vals = [shift*t + x for x in base]
+            assert all(x < y for x, y in zip(vals, vals[1:]))
+            shifts += len(vals)
+    # The improvement is sharp only from p = 3: p = 2 fails at 1/3 < 1/2.
+    assert sample(2) == 3 and 1*3//3 == 1*3//2
+    print(f"{fractions:,} Farey samples, {shifts:,} shifted samples, "
+          f"{improved} strict improvements over p^2+1")
+
+
 def check():
     rational = optimized = 0
     for h in range(1, 33):
@@ -45,6 +82,7 @@ def check():
             assert a[j][j] == b[j][j] == p*(p-1)
             assert a[p+1][p+1] < b[p+1][p+1]
     print(f"{rational:,} rational decodings, {optimized:,} DP scores")
+    check_sample()
 
 
 if __name__ == "__main__":

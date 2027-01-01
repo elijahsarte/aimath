@@ -2490,3 +2490,45 @@ supplies at least ceil(j/2). Clip the second floor again at
 floor(j/2). This preserves monotonicity since the previous floor
 is at most floor((j-1)/2). The Lean lemma sortedUnitFloor combines
 the two clips and forces the first second-floor value to be zero.
+
+## A single separator before the late threshold
+
+The late-sample test needed a batch strictly larger than p^2. An
+earlier universal choice is
+
+    t = p(p-1) + 1 = sample p          (p >= 3).
+
+For any rates u/q > v/d with q,d <= p+1, the floors at t strictly
+increase: floor(vt/d) < floor(ut/q). Thus one comparison at t decides
+dominance for all later pool sizes whenever both reduced denominators
+are at most p+1. This removes p-1 batches from the former threshold
+p^2+1.
+
+Suppose instead that the floors are equal to A. Put R = ut mod q and
+S = vt mod d, and Delta = ud-vq >= 1. Subtracting the two division
+identities gives
+
+    Delta*t + q*S = d*R,      hence t <= Delta*t <= d*R <= d(q-1).
+
+Since d <= p+1, this forces q >= p. With q <= p+1, only three
+denominator pairs remain.
+
+* q=p, d=p+1. The inequality gives Delta*t <= (p+1)(p-1) < 2t, so
+  Delta=1. Reducing u(p+1)=vp+1 modulo p gives u=1+kp, and then
+  R=ut mod p=1. Hence t <= d*R = p+1, contradicting p>=3.
+* q=d=p+1. Equal denominators make Delta=(u-v)(p+1) >= p+1. Then
+  (p+1)t <= d*R <= p(p+1), so t <= p, contradicting t > p.
+* q=p+1, d=p. Again Delta=1 from Delta*t <= p^2 < 2t. The identity
+  u*p=v(p+1)+1 gives u+1=k(p+1). Since t=(p+1)(p-2)+3, it follows
+  that ut+3 is divisible by p+1. Comparing residues below p+1 forces
+  R = ut mod (p+1) = p-2, so t <= p(p-2), again below t.
+
+The boundary p=2 fails: at t=3 the rates 1/3 and 1/2 both reach
+floor value one. StarGap.lean now contains the full arithmetic proof
+as CliquePlan.isolated_sample. This chooses a valid isolated earlier
+sample; optimality among all separator sizes is a separate Farey
+question.
+
+Run python -B star_late_checks.py. The added check tests every
+Farey fraction of order p+1 for 3 <= p <= 120, four integer shifts,
+and the strict improvement over p^2+1.

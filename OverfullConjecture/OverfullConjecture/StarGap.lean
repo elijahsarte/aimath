@@ -114,4 +114,370 @@ theorem gap_window {u v q d D : Nat} (hq : 0 < q) (hd : 0 < d)
   rw [same] at base
   exact lt_of_lt_of_le base (Nat.mul_le_mul_left D (by have := Nat.mod_le x q; omega))
 
+/-- An explicit earlier batch separating all rates with denominators at most p+1. -/
+def sample (p : Nat) : Nat := p*(p-1)+1
+
+private theorem samplePos (p : Nat) : 0 < sample p := by
+  unfold sample
+  exact Nat.succ_pos _
+
+private theorem p_lt_sample {p : Nat} (hp : 2 ≤ p) : p < sample p := by
+  unfold sample
+  have h : p*1 ≤ p*(p-1) :=
+    Nat.mul_le_mul_left p (by omega : 1 ≤ p-1)
+  rw [Nat.mul_one] at h
+  omega
+
+private theorem two_lt_sample {p : Nat} (hp : 2 ≤ p) :
+    (p+1)*(p-2) < sample p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+  have h1 : 2+k-1 = k+1 := by omega
+  have h2 : 2+k-2 = k := by omega
+  unfold sample
+  rw [h1, h2]
+  have e : (2+k+1)*k+3 = (2+k)*(k+1)+1 := by ring
+  omega
+
+private theorem prod_lt_two_sample {p : Nat} (hp : 1 ≤ p) :
+    (p+1)*(p-1) < 2*sample p := by
+  unfold sample
+  have a : p+1 ≤ 2*p := by omega
+  have b := Nat.mul_le_mul_right (p-1) a
+  have c : (2*p)*(p-1) = 2*(p*(p-1)) := by ring
+  rw [c] at b
+  have d : 2*(p*(p-1)+1) = 2*(p*(p-1))+2 := by ring
+  rw [d]
+  omega
+
+private theorem sq_lt_two_sample {p : Nat} (hp : 2 ≤ p) :
+    p*p < 2*sample p := by
+  unfold sample
+  have a : p ≤ 2*(p-1) := by omega
+  have b := Nat.mul_le_mul_right p a
+  have c : (2*(p-1))*p = 2*(p*(p-1)) := by ring
+  rw [c] at b
+  have d : 2*(p*(p-1)+1) = 2*(p*(p-1))+2 := by ring
+  rw [d]
+  omega
+
+private theorem floor_le_of_rate {u v q d t : Nat} (hq : 0 < q) (hd : 0 < d)
+    (ht : 0 < t) (rate : v*q < u*d) :
+    v*t/d ≤ u*t/q := by
+  apply Nat.le_of_not_gt
+  intro bad
+  let A := v*t/d
+  have h1 : u*t < q*A := by
+    have h := (Nat.div_lt_iff_lt_mul hq).mp bad
+    rwa [Nat.mul_comm (v*t/d) q] at h
+  have h2 : A*d ≤ v*t := Nat.div_mul_le_self (v*t) d
+  have h3 : (u*t)*d < (q*A)*d := Nat.mul_lt_mul_of_pos_right h1 hd
+  have h4 : q*(A*d) ≤ q*(v*t) := Nat.mul_le_mul_left q h2
+  have h3' : u*t*d < q*(A*d) := by
+    simp only [Nat.mul_assoc] at h3 ⊢
+    exact h3
+  have h5 : u*t*d < q*(v*t) := Nat.lt_of_lt_of_le h3' h4
+  have hr : v*q*t < u*d*t := Nat.mul_lt_mul_of_pos_right rate ht
+  have eq1 : u*d*t = u*t*d := by ring
+  have eq2 : v*q*t = q*(v*t) := by ring
+  rw [eq1, eq2] at hr
+  exact Nat.lt_asymm hr h5
+
+private theorem collision_identity {u v q d t A B R S : Nat}
+    (rate : v*q < u*d) (hA : q*A + R = u*t) (hB : d*B + S = v*t)
+    (same : A = B) :
+    (u*d - v*q)*t + q*S = d*R := by
+  let P := q*d*A
+  have eA : d*u*t = P + d*R := by
+    calc
+      d*u*t = d*(u*t) := by ring
+      _ = d*(q*A + R) := by rw [hA]
+      _ = d*(q*A) + d*R := Nat.mul_add d (q*A) R
+      _ = P + d*R := by dsimp [P]; ring
+  have eB : q*v*t = P + q*S := by
+    calc
+      q*v*t = q*(v*t) := by ring
+      _ = q*(d*B + S) := by rw [hB]
+      _ = q*(d*B) + q*S := Nat.mul_add q (d*B) S
+      _ = q*(d*A) + q*S := by rw [← same]
+      _ = P + q*S := by dsimp [P]; ring
+  have hdelta : (u*d - v*q)*t + q*v*t = d*u*t := by
+    calc
+      (u*d - v*q)*t + q*v*t = ((u*d - v*q) + q*v)*t := by rw [Nat.add_mul]
+      _ = (u*d)*t := by
+        rw [Nat.mul_comm q v, Nat.sub_add_cancel (Nat.le_of_lt rate)]
+      _ = d*u*t := by ring
+  omega
+
+private theorem remainder_one {p u v : Nat} (hp : 2 ≤ p)
+    (eq : u*(p+1) = v*p+1) :
+    u*(p*(p-1)+1) % p = 1 := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ p by omega)
+  have hsub : 1+a-1 = a := by omega
+  rw [hsub]
+  have e : u*(1+a+1) = v*(1+a)+1 := by simpa using eq
+  have e' : u*(1+a)+u = v*(1+a)+1 := by
+    calc
+      u*(1+a)+u = u*(1+a+1) := by ring
+      _ = _ := e
+  have hu : 0 < u := by
+    by_contra h
+    have h0 : u = 0 := by omega
+    rw [h0] at e'
+    omega
+  have uv : u ≤ v := by
+    have h : u*(1+a) ≤ v*(1+a) := by omega
+    exact Nat.le_of_mul_le_mul_right h (by omega : 0 < 1+a)
+  let k := v-u
+  have hv : v = u+k := by dsimp [k]; omega
+  have huk : u = k*(1+a)+1 := by
+    have h := e'
+    rw [hv, Nat.add_mul] at h
+    omega
+  let t := (1+a)*a+1
+  have hrep : u*t = 1 + (1+a)*(a+k*t) := by
+    rw [huk]
+    dsimp [t]
+    ring
+  have hupper : u*t % (1+a) = 1 := by
+    rw [hrep, Nat.add_mul_mod_self_left]
+    exact Nat.mod_eq_of_lt (by omega : 1 < 1+a)
+  simpa [t] using hupper
+
+private theorem remainder_three {p u v : Nat} (hp : 3 ≤ p)
+    (eq : u*p = v*(p+1)+1) :
+    u*(p*(p-1)+1) % (p+1) = p-2 := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ p by omega)
+  have hsub1 : 2+a-1 = a+1 := by omega
+  rw [hsub1]
+  let t := (2+a)*(a+1)+1
+  let q := 2+a+1
+  change u*t % q = 2+a-2
+  have e : u*(2+a) = v*(2+a+1)+1 := by simpa using eq
+  have hplus : u*(2+a+1) = v*(2+a+1)+u+1 := by
+    calc
+      u*(2+a+1) = u*(2+a)+u := by ring
+      _ = v*(2+a+1)+1+u := by rw [e]
+      _ = v*(2+a+1)+u+1 := by ring
+  have uv : v < u := by
+    have hbase : v*(2+a+1) < u*(2+a+1) := by omega
+    exact Nat.lt_of_mul_lt_mul_right hbase
+  let k := u-v
+  have hu : u = v+k := by dsimp [k]; omega
+  have hkq : u+1 = k*q := by
+    have h := hplus
+    rw [hu, Nat.add_mul] at h
+    dsimp [q]
+    omega
+  have hrep : u*t + 3 = q*(k*t-a) := by
+    have h1 : u*t + t = q*(k*t) := by
+      calc
+        u*t + t = (u+1)*t := by ring
+        _ = (k*q)*t := by rw [hkq]
+        _ = q*(k*t) := by ring
+    have hkt : a ≤ k*t := by
+      have hk1 : 1 ≤ k := by dsimp [k]; omega
+      have htge : a ≤ t := by dsimp [t]; grind
+      exact Nat.le_trans htge (by simpa using Nat.mul_le_mul_right t hk1)
+    have hsplit : q*(k*t) = q*(k*t-a) + q*a := by
+      calc
+        q*(k*t) = q*((k*t-a)+a) := by rw [Nat.sub_add_cancel hkt]
+        _ = q*(k*t-a) + q*a := Nat.mul_add q (k*t-a) a
+    have htq : t = q*a+3 := by dsimp [t, q]; ring
+    have h3 : u*t + t = q*(k*t-a) + q*a := by rw [h1, hsplit]
+    have h4 : u*t + (q*a + 3) = q*(k*t-a) + q*a :=
+      (congrArg (fun x => u*t + x) htq).symm.trans h3
+    have h5 : (u*t + 3) + q*a = q*(k*t-a) + q*a := by grind
+    exact Nat.add_right_cancel h5
+  let R := u*t % q
+  let D := u*t / q
+  have hdiv : q*D + R = u*t := by
+    dsimp [D, R]
+    exact Nat.div_add_mod (u*t) q
+  have hRlt : R < q := Nat.mod_lt _ (by dsimp [q]; omega)
+  have hq4 : 4 ≤ q := by dsimp [q]; omega
+  have hrel : q*D + R + 3 = q*(k*t-a) := by
+    rw [hdiv]
+    exact hrep
+  have hSD : D ≤ k*t-a := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hltq : q*(k*t-a) < q*D := Nat.mul_lt_mul_of_pos_left (by omega : k*t-a < D) (by omega : 0 < q)
+    rw [← hrel] at hltq
+    omega
+  obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le hSD
+  have hRk : R+3 = q*b := by
+    have h := hrel
+    rw [hb, Nat.mul_add] at h
+    omega
+  have hb1 : b = 1 := by
+    by_contra hne
+    have hb0 : b ≠ 0 := by
+      intro h0
+      rw [h0] at hRk
+      omega
+    have hb2 : 2 ≤ b := by omega
+    have hlt : R+3 < q*b := by
+      calc
+        R+3 < q+3 := by omega
+        _ ≤ q+q := by omega
+        _ ≤ q*b := by
+          have hmul := Nat.mul_le_mul_left q hb2
+          simpa [Nat.two_mul, Nat.mul_comm] using hmul
+    omega
+  have hR : R = 2+a-2 := by
+    rw [hb1] at hRk
+    omega
+  exact hR
+
+/-- For p >= 3, the single earlier batch t = p(p-1)+1 distinguishes
+all rates whose denominators are at most p+1. -/
+theorem isolated_sample {p u v q d : Nat} (hp : 3 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (rate : v*q < u*d) :
+    v*(sample p)/d < u*(sample p)/q := by
+  let t := sample p
+  have ht : 0 < t := by dsimp [t]; exact samplePos p
+  have hfloor : v*t/d ≤ u*t/q := floor_le_of_rate hq hd ht rate
+  by_contra hnot
+  have hle2 : u*t/q ≤ v*t/d := Nat.le_of_not_gt hnot
+  have hEq : u*t/q = v*t/d := Nat.le_antisymm hle2 hfloor
+  let A := u*t/q
+  let B := v*t/d
+  let R := u*t%q
+  let S := v*t%d
+  have hut : q*A + R = u*t := by
+    dsimp [A, R]
+    exact Nat.div_add_mod (u*t) q
+  have hvt : d*B + S = v*t := by
+    dsimp [B, S]
+    exact Nat.div_add_mod (v*t) d
+  have hident : (u*d - v*q)*t + q*S = d*R :=
+    collision_identity rate hut hvt hEq
+  let Delta := u*d - v*q
+  have hDelta1 : 1 ≤ Delta := by
+    have pos : 0 < u*d - v*q := Nat.sub_pos_of_lt rate
+    dsimp [Delta]
+    omega
+  have hleDR : Delta*t ≤ d*R := by dsimp [Delta]; omega
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt (Nat.mod_lt _ hq)
+  have ht_le_prod : t ≤ d*(q-1) := by
+    have a := Nat.mul_le_mul_right t hDelta1
+    have b : t ≤ Delta*t := by simpa using a
+    exact Nat.le_trans b (Nat.le_trans hleDR (Nat.mul_le_mul_left d hRle))
+  have qp : p ≤ q := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hqsub : q-1 ≤ p-2 := by omega
+    have upper : d*(q-1) ≤ (p+1)*(p-2) := Nat.mul_le_mul dd hqsub
+    have lt := two_lt_sample (by omega : 2 ≤ p)
+    have le := Nat.le_trans ht_le_prod upper
+    omega
+  have qcases : q = p ∨ q = p+1 := by omega
+  rcases qcases with hqcase | hqcase
+  · subst q
+    have d_eq : d = p+1 := by
+      by_contra hne
+      have dle : d ≤ p := by omega
+      have upper : d*(p-1) ≤ p*(p-1) := Nat.mul_le_mul_right (p-1) dle
+      have le := Nat.le_trans ht_le_prod upper
+      have lt : p*(p-1) < t := by dsimp [t, sample]; omega
+      omega
+    subst d
+    have hle1 : Delta*t ≤ (p+1)*(p-1) := by
+      have a := Nat.mul_le_mul_left (p+1) hRle
+      exact Nat.le_trans hleDR a
+    have hlt1 : (p+1)*(p-1) < 2*t := by
+      dsimp [t, sample]
+      exact prod_lt_two_sample (by omega : 1 ≤ p)
+    have hlt2t : Delta*t < 2*t := Nat.lt_of_le_of_lt hle1 hlt1
+    have hcomm : t*Delta < t*2 := by
+      rw [Nat.mul_comm t Delta, Nat.mul_comm t 2]
+      exact hlt2t
+    have hDlt : Delta < 2 := Nat.lt_of_mul_lt_mul_left hcomm
+    have hDeq : Delta = 1 := by omega
+    have hrateeq : u*(p+1) = v*p+1 := by
+      have h := Nat.sub_add_cancel (Nat.le_of_lt rate)
+      dsimp [Delta] at hDeq
+      rw [hDeq] at h
+      omega
+    have hRone : R = 1 := by
+      dsimp [R]
+      rw [show t = p*(p-1)+1 by rfl]
+      exact remainder_one (by omega : 2 ≤ p) hrateeq
+    have hbound : t ≤ (p+1)*1 := by
+      have h := hleDR
+      rw [hDeq, hRone] at h
+      simpa using h
+    have hlt : (p+1)*1 < t := by
+      have hle : p+1 ≤ p*(p-1) := by
+        have h : p*2 ≤ p*(p-1) := Nat.mul_le_mul_left p (by omega : 2 ≤ p-1)
+        omega
+      dsimp [t, sample]
+      simpa using Nat.lt_succ_of_le hle
+    omega
+  · subst q
+    have dp : p ≤ d := by
+      have htdp : t ≤ d*p := by simpa using ht_le_prod
+      apply Nat.le_of_not_gt
+      intro hlt
+      have dsub : d ≤ p-1 := by omega
+      have upper : d*p ≤ (p-1)*p := Nat.mul_le_mul_right p dsub
+      have le := Nat.le_trans htdp upper
+      have lt : (p-1)*p < t := by
+        dsimp [t, sample]
+        rw [Nat.mul_comm (p-1) p]
+        omega
+      omega
+    have dcases : d = p ∨ d = p+1 := by omega
+    rcases dcases with hdcase | hdcase
+    · subst d
+      have hle1 : Delta*t ≤ p*p := by
+        have a : p*R ≤ p*p := Nat.mul_le_mul_left p hRle
+        exact Nat.le_trans hleDR a
+      have hlt1 : p*p < 2*t := by
+        dsimp [t, sample]
+        exact sq_lt_two_sample (by omega : 2 ≤ p)
+      have hlt2t : Delta*t < 2*t := Nat.lt_of_le_of_lt hle1 hlt1
+      have hcomm : t*Delta < t*2 := by
+        rw [Nat.mul_comm t Delta, Nat.mul_comm t 2]
+        exact hlt2t
+      have hDlt : Delta < 2 := Nat.lt_of_mul_lt_mul_left hcomm
+      have hDeq : Delta = 1 := by omega
+      have hrateeq : u*p = v*(p+1)+1 := by
+        have h := Nat.sub_add_cancel (Nat.le_of_lt rate)
+        dsimp [Delta] at hDeq
+        rw [hDeq] at h
+        omega
+      have hRval : R = p-2 := by
+        dsimp [R]
+        rw [show t = p*(p-1)+1 by rfl]
+        exact remainder_three hp hrateeq
+      have hbound : t ≤ p*(p-2) := by
+        have h := hleDR
+        rw [hDeq, hRval] at h
+        simpa using h
+      have hlt : p*(p-2) < t := by
+        have step : p*(p-2) < p*(p-1) :=
+          Nat.mul_lt_mul_of_pos_left (by omega : p-2 < p-1) (by omega : 0 < p)
+        dsimp [t, sample]
+        omega
+      omega
+    · subst d
+      have rateq : v*(p+1) < u*(p+1) := by simpa using rate
+      have uv : v < u := Nat.lt_of_mul_lt_mul_right rateq
+      have hDeq : Delta = (u-v)*(p+1) := by
+        dsimp [Delta]
+        rw [Nat.sub_mul]
+      have hDge : p+1 ≤ Delta := by
+        rw [hDeq]
+        have := Nat.mul_le_mul_right (p+1) (by omega : 1 ≤ u-v)
+        simpa using this
+      have hbound : Delta*t ≤ (p+1)*p := by
+        exact Nat.le_trans hleDR (Nat.mul_le_mul_left (p+1) hRle)
+      have hle : (p+1)*t ≤ (p+1)*p := by
+        exact Nat.le_trans (Nat.mul_le_mul_right t hDge) hbound
+      have htlep : t ≤ p := Nat.le_of_mul_le_mul_left hle (by omega : 0 < p+1)
+      have hlt := p_lt_sample (by omega : 2 ≤ p)
+      omega
+
 end OverfullConjecture.Quota.Star.CliquePlan

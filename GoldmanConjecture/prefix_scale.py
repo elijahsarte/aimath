@@ -782,7 +782,7 @@ def verify_cubes():
 
 def verify_polytopes():
     """Check the general three-moment polytope solver against boxes and slices."""
-    checked = slices = simplex_cases = 0
+    checked = slices = simplex_cases = strict_couplings = 0
     for p in range(4, 8):
         for d in range(1, p-1):
             for indices, _ in power_witnesses(p, (0,)*d):
@@ -842,6 +842,8 @@ def verify_polytopes():
                 outer = cube_conditional(
                     witness, prefix, l0, q0, l1, q1, l2, q2)
                 assert simple[0] >= outer[0]
+                if simple[0] > outer[0]:
+                    strict_couplings += 1
                 simplex_cases += 1
     interior_witness = ((3, 4), (0, 0, 1, 1, 0, 0))
     for bad in ((), ((0, 0, 1),), ((-1, 0, 0, 0), (1, 0, 0, 0))):
@@ -852,8 +854,9 @@ def verify_polytopes():
         else:
             raise AssertionError("bad three-moment polytope accepted")
     assert checked > 0 and slices > 0 and simplex_cases > 0
-    print(f"{checked} polytope envelopes verified with {slices} exact slices "
-          f"and {simplex_cases} simplex budgets")
+    assert strict_couplings >= 1
+    print(f"{checked} polytope envelopes verified with {slices} exact slices, "
+          f"{simplex_cases} simplex budgets and {strict_couplings} strict couplings")
 
 
 def verify_general_polytopes():

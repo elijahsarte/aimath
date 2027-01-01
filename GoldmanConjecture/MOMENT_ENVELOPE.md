@@ -532,8 +532,11 @@ sharpness certificates are checked in exact rational arithmetic.
 `verify_polytopes` compares the solver with `cube_conditional` on 20
 envelopes, checks 12 exact t2 equality slices, and verifies 12 coupled
 simplex budgets against point evaluations and their bounding cubes.
-It also rejects empty and malformed polytopes.  Run
-`python -B prefix_scale.py`.
+The coupling is strict in 3 cases: for p=5 with one root at index 5,
+the simplex scale exceeds the bounding-cube scale by a factor of about
+1.027704.  Thus the coupling cannot be discarded by checking only the
+bounding box.  The test also rejects empty and malformed polytopes.
+Run `python -B prefix_scale.py`.
 
 ### Arbitrary finite raw error tails
 

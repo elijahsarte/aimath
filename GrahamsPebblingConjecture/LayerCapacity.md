@@ -3527,3 +3527,27 @@ Together with the overlapping case, this localizes the pooled minimizer
 interval on both sides of the extreme intervals. The Python check adds
 exact crossed-interval tests for every list of up to three caps in the
 small search (5,488 cases, including touching intervals).
+
+### Exact pooling is equivalent to common interval intersection
+
+Combining pairwise exactness with the interval criterion gives a clean
+global test. For each cap c let [L_c,U_c] be its minimizer interval.
+For two caps, Lean's pair_exact_iff_overlap proves that their combined
+cap pools with exact budget if and only if
+
+    L_c <= U_d  and  L_d <= U_c.
+
+The forward direction takes a common minimizer r <= scale and applies
+isMin_iff_bounds to both caps. The reverse takes r = max(L_c,L_d),
+which lies in both intervals under the two inequalities.
+
+For any finite list of caps, mixedBudget_exact_iff_common_interval now
+proves
+
+    sum of separate budgets = pooled budget
+      iff  L_c <= U_d for every c,d in the list.
+
+This is the finite intersection condition for intervals on a line.
+In particular, if the extreme intervals are crossed, exact pooling is
+impossible. Python checks the equivalence on all 5,655 list cases in
+the small search.

@@ -5971,5 +5971,106 @@ theorem pooled_minimizers_between_crossed_extremes (a b : List Nat)
     dsimp [P] at sumineq hmin hpool ⊢
     omega
 
+/-! ## Exact pooling from interval overlap -/
+
+theorem capCost_pair_add (a b : List Nat) (scale : Nat)
+    (c d : Nat × Nat) (r : Nat) :
+    capCost a b scale (c.1 + d.1, c.2 + d.2) r =
+      capCost a b scale c r + capCost a b scale d r := by
+  unfold capCost
+  rw [Nat.add_mul, Nat.add_mul]
+  omega
+
+theorem pair_exact_common_in_range (a b : List Nat) (scale : Nat)
+    (c d : Nat × Nat) :
+    mixedBudget a b scale (c.1 + d.1) (c.2 + d.2) =
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 ↔
+      ∃ r, r ≤ scale ∧ IsBudgetMin a b scale c r ∧ IsBudgetMin a b scale d r := by
+  constructor
+  · intro h
+    let P := (c.1 + d.1, c.2 + d.2)
+    let r := bestMixedRate a b scale P.1 P.2
+    have hrscale : r ≤ scale := bestMixedRate_le_scale a b scale P.1 P.2
+    have htotal : mixedBudget a b scale P.1 P.2 = capCost a b scale P r := by
+      unfold mixedBudget capCost
+      rfl
+    have hsum : capCost a b scale P r =
+        capCost a b scale c r + capCost a b scale d r := by
+      dsimp [P]
+      exact capCost_pair_add a b scale c d r
+    have hc := bestMixedRate_optimal a b scale c.1 c.2 r
+    have hd := bestMixedRate_optimal a b scale d.1 d.2 r
+    have hc' : mixedBudget a b scale c.1 c.2 ≤ capCost a b scale c r :=
+      by simpa [mixedBudget, capCost] using hc
+    have hd' : mixedBudget a b scale d.1 d.2 ≤ capCost a b scale d r :=
+      by simpa [mixedBudget, capCost] using hd
+    have htot : mixedBudget a b scale c.1 c.2 +
+        mixedBudget a b scale d.1 d.2 = capCost a b scale c r + capCost a b scale d r :=
+      by
+      rw [← h, htotal, hsum]
+    have hcmin : IsBudgetMin a b scale c r := by
+      unfold IsBudgetMin
+      omega
+    have hdmin : IsBudgetMin a b scale d r := by
+      unfold IsBudgetMin
+      omega
+    exact ⟨r, hrscale, hcmin, hdmin⟩
+  · rintro ⟨r, hrscale, hc, hd⟩
+    have hpareq : capCost a b scale (c.1 + d.1, c.2 + d.2) r =
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 := by
+      rw [capCost_pair_add]
+      unfold IsBudgetMin at hc hd
+      omega
+    have hupper : mixedBudget a b scale (c.1 + d.1) (c.2 + d.2) ≤
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 := by
+      rw [← hpareq]
+      exact capCost_ge_budget a b scale (c.1 + d.1, c.2 + d.2) r
+    have hlower := (mixedBudget_split a b scale c.1 d.1 c.2 d.2).1
+    omega
+
+theorem pair_exact_iff_overlap (a b : List Nat) (scale : Nat)
+    (c d : Nat × Nat) :
+    mixedBudget a b scale (c.1 + d.1) (c.2 + d.2) =
+        mixedBudget a b scale c.1 c.2 + mixedBudget a b scale d.1 d.2 ↔
+      capFirst a b scale c ≤ capLast a b scale d ∧
+        capFirst a b scale d ≤ capLast a b scale c := by
+  rw [pair_exact_common_in_range]
+  constructor
+  · rintro ⟨r, hrscale, hc, hd⟩
+    have bc := (isMin_iff_bounds a b scale c hrscale).mp hc
+    have bd := (isMin_iff_bounds a b scale d hrscale).mp hd
+    exact ⟨Nat.le_trans bc.1 bd.2, Nat.le_trans bd.1 bc.2⟩
+  · intro h
+    rcases Nat.le_total (capFirst a b scale c) (capFirst a b scale d) with hcd | hdc
+    · let r := capFirst a b scale d
+      have hrscale : r ≤ scale := capFirst_le_scale a b scale d
+      have hcmin : IsBudgetMin a b scale c r :=
+        (isMin_iff_bounds a b scale c hrscale).mpr ⟨hcd, h.2⟩
+      have hdmin : IsBudgetMin a b scale d r :=
+        (isMin_iff_bounds a b scale d hrscale).mpr ⟨Nat.le_refl _, capFirst_le_capLast a b scale d⟩
+      exact ⟨r, hrscale, hcmin, hdmin⟩
+    · let r := capFirst a b scale c
+      have hrscale : r ≤ scale := capFirst_le_scale a b scale c
+      have hcmin : IsBudgetMin a b scale c r :=
+        (isMin_iff_bounds a b scale c hrscale).mpr ⟨Nat.le_refl _, capFirst_le_capLast a b scale c⟩
+      have hdmin : IsBudgetMin a b scale d r :=
+        (isMin_iff_bounds a b scale d hrscale).mpr ⟨hdc, h.1⟩
+      exact ⟨r, hrscale, hcmin, hdmin⟩
+
+theorem mixedBudget_exact_iff_common_interval (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) :
+    (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum =
+        mixedBudget a b scale (caps.map Prod.fst).sum (caps.map Prod.snd).sum ↔
+      ∀ c ∈ caps, ∀ d ∈ caps,
+        capFirst a b scale c ≤ capLast a b scale d := by
+  constructor
+  · intro h c hc d hd
+    have pairall := (mixedBudget_pairwise_exact_iff a b scale caps).mpr h
+    exact (pair_exact_iff_overlap a b scale c d).mp (pairall c hc d hd) |>.1
+  · intro h
+    apply (mixedBudget_pairwise_exact_iff a b scale caps).mp
+    intro c hc d hd
+    exact (pair_exact_iff_overlap a b scale c d).mpr ⟨h c hc d hd, h d hd c hc⟩
+
 end Branch
 end DepthTwo

@@ -1278,3 +1278,15 @@ if __name__ == "__main__":
 
     assert deeper_552(125967136744625383904500)
     assert not deeper_552(125967136744625383905500)
+
+    # Four more dual terms raise the lower bound again.
+    deeper_556_bound = Q(47063200260538263717808245, 10**26)
+    assert deeper_556_bound > deeper_552_bound
+
+    def deeper_556(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**24), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_556_bound,
+                           order=108, tail_terms=16)
+
+    assert deeper_556(125967136744625383923500)
+    assert not deeper_556(125967136744625383925500)

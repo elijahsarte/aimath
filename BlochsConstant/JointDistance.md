@@ -2984,3 +2984,11 @@ grid passes endpoint 125967136744625383904500 and fails endpoint
 125967136744625383905500. Thus the certified radius rises above
 0.1259671367446253839045 at these fixed parameters. The upper failure
 is again specific to this sufficient test.
+
+With 556 dual terms the exact lower bound increases to
+
+    L556 = 47063200260538263717808245/10^26.
+
+At order 108 on the 10^24 grid, endpoint 125967136744625383923500
+passes and endpoint 125967136744625383925500 fails. Thus the certified
+radius rises above 0.1259671367446253839235 at the same parameters.

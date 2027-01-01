@@ -2890,3 +2890,26 @@ The resulting upper bound is $a_0+\sum_{n\ge1}|a_n|-2\sum c_n$.
 To maximize this saving, fill the smallest indices first. Moving
 a unit of budget from a larger index $j$ to a smaller unsaturated
 index $i$ increases the saving by $2(i^{-2}-j^{-2})$.
+
+### Moving the omitted index to 534
+
+Keep the 44 refitted rows, the Parseval radius $98856333/10^8$,
+the scales $(10^8,10^{10},10^{14})$ and the eight signed terms per
+residue class. With `dual(532)` and certificate grid $10^{26}$,
+the same eight-term suffix split gives the exact lower bound
+
+    L = 47063200260538263713538739/10^26,
+
+which exceeds the index-486 bound $4706320026053826362548/10^{22}$
+by about $8.806\times10^{-19}$. Keeping the fitted parameters
+$s=750467453900486/10^{15}$ and $F=669584086001629/10^{15}$,
+`joint_check` at order 102 with 16 tail terms passes the endpoint
+$12596713674462538370000/10^{23}$ and fails the next endpoint
+$12596713674462538380000/10^{23}$. Thus the certified equilateral
+neighborhood radius increases from the index-486 value
+$0.125967136744625379\ldots$ to a radius strictly above
+$0.1259671367446253837$. The two adjacent checks at the stated
+fixed parameters are exact rational inequalities. This bound
+depends on the longer dual truncation; the failure of the next
+grid point does not exclude larger radii with other dual
+certificates.

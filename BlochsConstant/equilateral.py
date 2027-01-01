@@ -1184,3 +1184,18 @@ if __name__ == "__main__":
 
     assert refined_margin(12596713674460675415, 10**20, 90, adjusted_radius)
     assert not refined_margin(12596713674460675416, 10**20, 90, adjusted_radius)
+
+    # Move the first omitted index to 534 with the same prices.
+    # dual(532, certificate_grid=10**26, parseval_target=Q(4706320026053826362548,10**22),
+    #      data=refitted_data, parseval_radius=Q(98856333,10**8),
+    #      scales=(10**8,10**10,10**14)) returns this bound.
+    deeper_bound = Q(47063200260538263713538739, 10**26)
+    assert deeper_bound > Q(4706320026053826362548, 10**22)
+
+    def deeper_check(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**23), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_bound,
+                           order=102, tail_terms=16)
+
+    assert deeper_check(12596713674462538370000)
+    assert not deeper_check(12596713674462538380000)

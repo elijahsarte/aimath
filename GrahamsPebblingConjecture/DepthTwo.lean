@@ -5680,5 +5680,149 @@ theorem pooled_minimizers_between_extremes (a b : List Nat) (scale : Nat)
     rw [hpool] at sumineq
     omega
 
+/-- If all component minimizer intervals overlap, the pooled minimizer
+interval is exactly their common intersection. -/
+theorem pooled_minimizers_common_interval (a b : List Nat) (scale : Nat)
+    (caps : List (Nat × Nat)) (cMin cMax : Nat × Nat)
+    (hcMin : cMin ∈ caps) (hcMax : cMax ∈ caps)
+    (hMin : ∀ c ∈ caps, capFirst a b scale c ≤ capFirst a b scale cMin)
+    (hMax : ∀ c ∈ caps, capLast a b scale cMax ≤ capLast a b scale c)
+    (hcommon : capFirst a b scale cMin ≤ capLast a b scale cMax) :
+    capFirst a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) =
+        capFirst a b scale cMin ∧
+      capLast a b scale ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum) =
+        capLast a b scale cMax := by
+  let P := ((caps.map Prod.fst).sum, (caps.map Prod.snd).sum)
+  let L := capFirst a b scale cMin
+  let U := capLast a b scale cMax
+  have hUscale : U ≤ scale := capLast_le_scale a b scale cMax
+  have hLscale : L ≤ scale := by
+    have := capFirst_le_capLast a b scale cMin
+    omega
+  have sumCostEq : ∀ (xs : List (Nat × Nat)) (r : Nat),
+      (∀ c ∈ xs, capCost a b scale c r = mixedBudget a b scale c.1 c.2) →
+      (xs.map (fun c => capCost a b scale c r)).sum =
+        (xs.map (fun c => mixedBudget a b scale c.1 c.2)).sum := by
+    intro xs r hx
+    induction xs with
+    | nil => rfl
+    | cons c cs ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [hx c (by simp), ih (fun d hd => hx d (by simp [hd]))]
+  have sumLE : ∀ (xs : List (Nat × Nat)) (f g : Nat × Nat → Nat),
+      (∀ z ∈ xs, f z ≤ g z) → (xs.map f).sum ≤ (xs.map g).sum := by
+    intro xs f g hle
+    induction xs with
+    | nil => simp
+    | cons z zs ih =>
+      have hz := hle z (by simp)
+      have ht := ih (fun w hw => hle w (by simp [hw]))
+      simp only [List.map_cons, List.sum_cons]
+      omega
+  have sumLT : ∀ (xs : List (Nat × Nat)) (f g : Nat × Nat → Nat),
+      (∀ z ∈ xs, f z ≤ g z) → (∃ z ∈ xs, f z < g z) →
+      (xs.map f).sum < (xs.map g).sum := by
+    intro xs f g hle hlt
+    induction xs with
+    | nil => rcases hlt with ⟨z, hz, _⟩; cases hz
+    | cons w ws ih =>
+      have hwle := hle w (by simp)
+      have htaille : ∀ z ∈ ws, f z ≤ g z :=
+        fun z hz => hle z (by simp [hz])
+      rcases hlt with ⟨z, hz, hzlt⟩
+      rcases List.mem_cons.mp hz with rfl | hzws
+      · have htail := sumLE ws f g htaille
+        simp only [List.map_cons, List.sum_cons]
+        omega
+      · have htail := ih htaille ⟨z, hzws, hzlt⟩
+        simp only [List.map_cons, List.sum_cons]
+        omega
+  have commonMin (r : Nat) (hLr : L ≤ r) (hrU : r ≤ U) :
+      IsBudgetMin a b scale P r := by
+    have hrscale : r ≤ scale := by omega
+    have hminc : ∀ c ∈ caps,
+        capCost a b scale c r = mixedBudget a b scale c.1 c.2 := by
+      intro c hc
+      have hlo : capFirst a b scale c ≤ r := by
+        have := hMin c hc
+        omega
+      have hhi : r ≤ capLast a b scale c := by
+        have := hMax c hc
+        omega
+      exact (isMin_iff_bounds a b scale c hrscale).mpr ⟨hlo, hhi⟩
+    have hsumEq := sumCostEq caps r hminc
+    have hsumCost := capCost_sum a b scale caps r
+    have hsep := (mixedBudget_partition a b scale caps).1
+    have hlow := capCost_ge_budget a b scale P r
+    dsimp [IsBudgetMin, P] at *
+    omega
+  have hLmin : IsBudgetMin a b scale P L :=
+    commonMin L (Nat.le_refl _) hcommon
+  have hUmin : IsBudgetMin a b scale P U :=
+    commonMin U hcommon (Nat.le_refl _)
+  have atL : ∀ c ∈ caps, capCost a b scale c L = mixedBudget a b scale c.1 c.2 := by
+    intro c hc
+    have hlo := hMin c hc
+    have hhi := hMax c hc
+    exact (isMin_iff_bounds a b scale c hLscale).mpr ⟨hlo, by omega⟩
+  have hsumAtL := sumCostEq caps L atL
+  have hsumCostL := capCost_sum a b scale caps L
+  have hLmin' : capCost a b scale P L = mixedBudget a b scale P.1 P.2 := hLmin
+  have hpoolEq : mixedBudget a b scale P.1 P.2 =
+      (caps.map (fun c => mixedBudget a b scale c.1 c.2)).sum := by
+    rw [← hLmin', ← hsumCostL]
+    exact hsumAtL
+  have nonMinLeft : ∀ r, r < L → ¬ IsBudgetMin a b scale P r := by
+    intro r hr hmin
+    have hrscale : r ≤ scale := by omega
+    have hge : ∀ c ∈ caps,
+        mixedBudget a b scale c.1 c.2 ≤ capCost a b scale c r :=
+      fun c _ => capCost_ge_budget a b scale c r
+    have hstrict : mixedBudget a b scale cMin.1 cMin.2 < capCost a b scale cMin r := by
+      have hle := hge cMin hcMin
+      have hne : capCost a b scale cMin r ≠ mixedBudget a b scale cMin.1 cMin.2 := by
+        intro heq
+        have his : IsBudgetMin a b scale cMin r := heq
+        have hbound := capFirst_le_of_isMin a b scale cMin his hrscale
+        omega
+      omega
+    have hstrictSum := sumLT caps (fun c => mixedBudget a b scale c.1 c.2)
+      (fun c => capCost a b scale c r) hge ⟨cMin, hcMin, hstrict⟩
+    have hsumCost := capCost_sum a b scale caps r
+    dsimp [IsBudgetMin, P] at hmin hpoolEq hsumCost hstrictSum ⊢
+    omega
+  have nonMinRight : ∀ r, U < r → r ≤ scale → ¬ IsBudgetMin a b scale P r := by
+    intro r hr hrscale hmin
+    have hge : ∀ c ∈ caps,
+        mixedBudget a b scale c.1 c.2 ≤ capCost a b scale c r :=
+      fun c _ => capCost_ge_budget a b scale c r
+    have hstrict : mixedBudget a b scale cMax.1 cMax.2 < capCost a b scale cMax r := by
+      have hle := hge cMax hcMax
+      have hne : capCost a b scale cMax r ≠ mixedBudget a b scale cMax.1 cMax.2 := by
+        intro heq
+        have his : IsBudgetMin a b scale cMax r := heq
+        have hbound := le_capLast_of_isMin a b scale cMax his hrscale
+        omega
+      omega
+    have hstrictSum := sumLT caps (fun c => mixedBudget a b scale c.1 c.2)
+      (fun c => capCost a b scale c r) hge ⟨cMax, hcMax, hstrict⟩
+    have hsumCost := capCost_sum a b scale caps r
+    dsimp [IsBudgetMin, P] at hmin hpoolEq hsumCost hstrictSum ⊢
+    omega
+  have hleft1 : capFirst a b scale P ≤ L :=
+    capFirst_le_of_isMin a b scale P hLmin hLscale
+  have hleft2 : L ≤ capFirst a b scale P := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    exact nonMinLeft (capFirst a b scale P) hlt (capFirst_min a b scale P)
+  have hright1 : U ≤ capLast a b scale P :=
+    le_capLast_of_isMin a b scale P hUmin hUscale
+  have hright2 : capLast a b scale P ≤ U := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    exact nonMinRight (capLast a b scale P) hlt
+      (capLast_le_scale a b scale P) (capLast_min a b scale P)
+  exact ⟨Nat.le_antisymm hleft1 hleft2, Nat.le_antisymm hright2 hright1⟩
+
 end Branch
 end DepthTwo

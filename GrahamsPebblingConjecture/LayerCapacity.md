@@ -3492,3 +3492,17 @@ cost of their combined caps, and map_sum_succ_le sums the one-unit
 increases. The Python check verifies the pooled minimizer interval is
 inside the component hull for all lists of up to three caps in the
 existing small search.
+
+### Exact pooling when all component intervals overlap
+
+Suppose the largest component first minimizer L is at most the
+smallest component last minimizer U. Every component cost is then
+minimized throughout [L,U]. At any r in this common interval, summing
+component costs and using capCost_sum and mixedBudget_partition
+shows that the pooled cost equals the pooled optimum. Thus L and U
+are both pooled minimizers. The hull theorem gives the reverse
+inequalities, so the pooled minimizer interval is exactly [L,U].
+
+Lean proves this as pooled_minimizers_common_interval. The Python
+check also compares the computed pooled endpoints with L and U
+whenever all component minimizer intervals overlap.

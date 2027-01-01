@@ -363,6 +363,44 @@ operations and O(p) auxiliary space. Run python -B conditional_scale.py
 to check every knot and intervening midpoint for selected facets through
 p = 8 against all bracketing pairs via the full inverse moment solver.
 
+### Sharp common scale for an interval of the next error
+
+Now fix a closed interval r_low <= r <= r_high for the ratio
+E_(d+1)/E_d. The filtered mean mu = r - sum(A) runs over the
+intersection of [r_low - sum(A), r_high - sum(A)] with the outside
+node range. Each root load M_a(mu) is the least concave majorant of
+its finite load points, hence piecewise linear concave. Its maximum
+U_a over the interval is attained at an interval endpoint or a hull
+vertex inside it. The sharp common scale for all profiles with ratio
+in the interval is
+
+    L = min over U_a > 0 of v_a / U_a.
+
+Indeed every admissible profile has some mu in the interval, so a
+scale t must satisfy t M_a(mu) <= v_a for every root and every mu.
+Thus t <= L. Conversely attain U at a contact law for the minimizing
+root and its maximizing mean mu*. This mean lies in the interval,
+and the exact-mean certificate at mu* proves that t > L violates that
+root. The maximum may occur at an interior hull vertex rather than
+an endpoint, so checking the two endpoint ratios alone can lose the
+sharp bound.
+
+On each hull segment the bound is a convex combination of its two
+endpoint loads. Lean's interval_segment_bound proves that an affine
+majorant covering the support transfers to any unit-mass law with
+mean in the segment. interval_contact_limit proves that an attaining
+contact law limits every common scale. Python's maximum_support and
+range_scale scan the hull vertices once per root and return the
+maximizing mean, line and law.
+
+For roots 9,16 at p = 6 with v at indices 3,4, the outside nodes are
+1,4,25,36. The root-9 load hull contains (1,1/56), (4,1/35) and
+(36,-1/189), so its maximum is the interior node 4. Root 16 peaks at
+25 with load 1/63. On the full ratio interval [26,61], whose mean
+interval is [1,36], the sharp common scale is 35. The exact endpoint
+scales are 56 and 140, so neither endpoint detects the interior
+contact. The regression checks this example and 272 interval cases.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

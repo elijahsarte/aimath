@@ -4128,3 +4128,90 @@ theorem uniform_error_scale {I : Type} (grid : R → Prop) (μ : R)
     grind
 
 end Goodman.MomentGap
+
+namespace Goodman.MomentGap
+variable {K : Type} [Field K] [LE K] [LT K] [LawfulOrderLT K]
+  [IsLinearOrder K] [OrderedRing K]
+
+omit [LE K] [LT K] [LawfulOrderLT K] [IsLinearOrder K] [OrderedRing K] in
+/-- Express the moment of an affine function through mass and mean. -/
+private theorem affine_moment (xs : List (K × K)) (a b u v : K) :
+    moment (fun x => (b-x)*u + (x-a)*v) xs =
+      (b*u - a*v)*moment (fun _ => 1) xs + (v-u)*moment id xs := by
+  induction xs with
+  | nil => simp [moment]; grind
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [moment, id_eq, ih]
+    grind
+
+/-- A scaled pointwise bound transfers to a scaled moment bound. -/
+private theorem segment_moment_bound (xs : List (K × K)) (cost : K → K)
+    (a b u v : K)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧
+      (b-a)*cost z.1 ≤ (b-z.1)*u + (z.1-a)*v) :
+    (b-a)*moment cost xs ≤ moment (fun x => (b-x)*u + (x-a)*v) xs := by
+  induction xs with
+  | nil => simp [moment, Lean.Grind.Semiring.mul_zero]
+  | cons z zs ih =>
+    obtain ⟨x,w⟩ := z
+    simp only [List.forall_mem_cons] at hs
+    have tail := ih hs.2
+    have head := OrderedRing.mul_nonneg hs.1.1
+      (show 0 ≤ ((b-x)*u+(x-a)*v) - (b-a)*cost x by grind)
+    simp only [moment]
+    grind
+
+/-- If a line segment dominates the cost on the support and its two
+endpoint values are at most M, then every unit-mass law with mean in
+the segment has moment at most M. Multiplying by a nonnegative scale
+and comparing with a root budget gives the certified load bound. -/
+theorem interval_segment_bound (xs : List (K × K)) (cost : K → K)
+    (a b u v μ M T W : K)
+    (hab : a < b) (hμlo : a ≤ μ) (hμhi : μ ≤ b)
+    (hmass : moment (fun _ => 1) xs = 1)
+    (hmean : moment id xs = μ)
+    (hu : u ≤ M) (hv : v ≤ M) (hT : 0 ≤ T) (hW : T*M ≤ W)
+    (hs : ∀ z ∈ xs, 0 ≤ z.2 ∧
+      (b-a)*cost z.1 ≤ (b-z.1)*u + (z.1-a)*v) :
+    T * moment cost xs ≤ W := by
+  have sum := segment_moment_bound xs cost a b u v hs
+  have line := affine_moment xs a b u v
+  have linear : moment (fun x => (b-x)*u + (x-a)*v) xs =
+      (b-μ)*u + (μ-a)*v := by
+    rw [line, hmass, hmean]
+    grind
+  have leM : (b-μ)*u + (μ-a)*v ≤ (b-a)*M := by
+    have h1 := OrderedRing.mul_nonneg (show 0 ≤ b-μ by grind)
+      (show 0 ≤ M-u by grind)
+    have h2 := OrderedRing.mul_nonneg (show 0 ≤ μ-a by grind)
+      (show 0 ≤ M-v by grind)
+    grind
+  have cM : moment cost xs ≤ M := by
+    apply (Field.IsOrdered.mul_le_mul_iff_of_pos_left
+      (show 0 < b-a by grind)).mp
+    grind
+  have h := OrderedRing.mul_nonneg hT (show 0 ≤ M - moment cost xs by grind)
+  grind
+
+/-- A contact law inside the mean interval attains the maximum load.
+If every admissible law satisfies a common scale budget, then the
+scale cannot exceed the value certified by this contact. -/
+theorem interval_contact_limit (xs : List (K × K)) (cost : K → K)
+    (lo hi μ M W T t : K)
+    (hμlo : lo ≤ μ) (hμhi : μ ≤ hi)
+    (hvalid : ∀ z ∈ xs, 0 ≤ z.2)
+    (hmass : moment (fun _ => 1) xs = 1)
+    (hmean : moment id xs = μ)
+    (hM : 0 < M) (tight : T*M = W)
+    (attain : moment cost xs = M)
+    (all : ∀ ys : List (K × K), (∀ z ∈ ys, 0 ≤ z.2) →
+      moment (fun _ => 1) ys = 1 → lo ≤ moment id ys → moment id ys ≤ hi →
+      t * moment cost ys ≤ W) :
+    t ≤ T := by
+  have h := all xs hvalid hmass (by grind) (by grind)
+  rw [attain] at h
+  have m : M*t ≤ M*T := by grind
+  exact (Field.IsOrdered.mul_le_mul_iff_of_pos_left hM).mp m
+
+end Goodman.MomentGap

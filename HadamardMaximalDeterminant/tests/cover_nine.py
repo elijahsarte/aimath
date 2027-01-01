@@ -160,6 +160,10 @@ def check():
         assert adj[Q] - {K} <= {S, T}
         assert adj[R] - {Y} <= {S, T}
         assert ({S, T} & adj[P]) and ({S, T} & adj[Q]) and ({S, T} & adj[R])
+        # Two of p,q,r share an outside neighbor (pigeonhole on S,T).
+        common = [pair for pair in ((P, Q), (P, R), (Q, R))
+                  if ({S, T} & adj[pair[0]]) & ({S, T} & adj[pair[1]])]
+        assert len(common) == 1
         # Every survivor has exactly two degree-three branch vertices.
         assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2
         # The two branch vertices split p,q,r as a two-one attachment.

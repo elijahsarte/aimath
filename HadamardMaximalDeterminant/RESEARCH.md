@@ -3877,3 +3877,10 @@ a second neighbor besides j,k,y. The restriction theorem therefore
 forces a neighbor outside the seven vertices. Lean proves this as
 `nonBipartiteCoverNineOuterNeighbor`; the Python check already records
 that each of p,q,r meets one of the two remaining vertices S,T.
+
+Since there are three outer tips and only two remaining vertices,
+two of p,q,r must have a common neighbor outside the seven vertices.
+Otherwise three distinct outer neighbors together with the seven
+tips would give ten covered vertices, contradicting `cover.length ≤ 9`.
+Lean proves this as `nonBipartiteCoverNineOuterCommon`. The Python
+check also verifies that exactly one pair of tips shares a neighbor.

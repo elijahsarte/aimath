@@ -5152,4 +5152,43 @@ theorem nonBipartiteCoverNineOuterNeighbor {T U : Type} {E : T → T → Prop} {
   exact ⟨p,q,r,seven,jp,kq,yr,outer p j (rev _ _ jp) restrictP,
     outer q k (rev _ _ kq) restrictQ,outer r y (rev _ _ yr) restrictR,len9⟩
 
+theorem nonBipartiteCoverNineOuterCommon {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧ D j p ∧ D k q ∧ D y r ∧
+        ((∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D q z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D p z ∧ D r z) ∨
+         (∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D q z ∧ D r z)) ∧
+        cover.length = 9 := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,⟨zp,hzp,dpzp⟩,⟨zq,hzq,dqzq⟩,
+    ⟨zr,hzr,drzr⟩,len9⟩ :=
+    nonBipartiteCoverNineOuterNeighbor one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  by_cases epq : zp = zq
+  · have dqzp : D q zp := by rwa [epq]
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inl ⟨zp,hzp,dpzp,dqzp⟩,len9⟩
+  by_cases epr : zp = zr
+  · have drzp : D r zp := by rwa [epr]
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inl ⟨zp,hzp,dpzp,drzp⟩),len9⟩
+  by_cases eqr : zq = zr
+  · have drzq : D r zq := by rwa [eqr]
+    exact ⟨p,q,r,seven,jp,kq,yr,Or.inr (Or.inr ⟨zq,hzq,dqzq,drzq⟩),len9⟩
+  exfalso
+  have ten : (i :: j :: k :: y :: p :: q :: r :: zp :: zq :: zr :: []).Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at seven hzp hzq hzr ⊢
+    grind
+  have bound := ten.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+  simp at bound
+  omega
+
 end Inward23

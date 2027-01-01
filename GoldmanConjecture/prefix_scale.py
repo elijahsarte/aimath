@@ -940,6 +940,10 @@ def verify_polytopes():
                     strict_couplings += 1
                 if p == 5 and d == 1 and indices == (5,):
                     assert simple[0] > Q(10277, 10000)*outer[0]
+                    strict_dual = polytope_dual_certificate(
+                        witness, prefix, simplex)
+                    assert 3 in strict_dual[1]
+                    assert strict_dual[2][strict_dual[1].index(3)] > 0
                     checked_strict_example = True
                 for root in simple[4]:
                     dual = polytope_dual_certificate(

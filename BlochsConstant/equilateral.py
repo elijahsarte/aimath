@@ -1254,3 +1254,15 @@ if __name__ == "__main__":
 
     assert deeper_quad114(125967136744625383739774)
     assert not deeper_quad114(125967136744625383739775)
+
+    # Four deeper dual terms at the same certificate grid strengthen L.
+    deeper_544_bound = Q(47063200260538263716452225, 10**26)
+    assert deeper_544_bound > deeper_bound
+
+    def deeper_544(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**24), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_544_bound,
+                           order=108, tail_terms=16)
+
+    assert deeper_544(125967136744625383865500)
+    assert not deeper_544(125967136744625383865550)

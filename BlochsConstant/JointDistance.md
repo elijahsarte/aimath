@@ -2957,3 +2957,19 @@ Raising the angular order to 114 crosses the next 10^24 grid point:
 125967136744625383739774 passes and 125967136744625383739775 fails.
 Thus the displayed passing endpoint rises to
 0.125967136744625383739774 at the same parameters.
+
+### Deeper dual truncation to index 544
+
+Keeping the same 44 refitted prices, Parseval radius, scales, and
+certificate grid, extend the dual truncation from 532 to 544 terms
+(so the first omitted index is 546). The returned exact lower bound is
+
+    L544 = 47063200260538263716452225/10^26,
+
+which exceeds the index-532 bound by about 2.9135*10^-20. With the
+same fitted parameters and order 108, joint_check at the 10^24 grid
+passes endpoint 125967136744625383865500 and fails endpoint
+125967136744625383865550. Thus the certified radius rises above
+0.1259671367446253838655 at these fixed parameters, an increase of
+more than 1.25*10^-19 over the previous displayed endpoint. The
+failure at the upper endpoint applies only to this sufficient test.

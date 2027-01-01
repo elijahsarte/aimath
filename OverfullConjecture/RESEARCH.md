@@ -2621,3 +2621,31 @@ integer shifts and exhausts the smaller batches at p=7,8,9.
 The decoding guard now uses sharper_sample for horizons h >= 8, giving
 batch >= (h-2)(h-3)+1; horizons 6 and 7 retain (h-2)^2+1 and smaller
 horizons keep the old bound. Run python -B star_late_checks.py.
+
+## A fourth separator from a shifted square
+
+For p >= 10 the batch
+
+    T = (p-2)^2+1 = p^2-4p+5
+
+separates all rates with denominators at most p+1, improving the
+previous value by p-2. The boundary p=9 fails at T=50, and Python
+verifies that T is the first separator at p=10,11,12.
+
+The collision identity again gives dR=T+qS. For p >= 10 the bounds
+T <= d(q-1) and T <= dR force q,d >= p-3 and R >= p-4. The upper
+bound (p+1)p < 2T forces Delta=1. From qS=dR-T <= 5p-5 and
+q >= p-3 one gets S <= 6. Writing q=p-3+a, d=p-3+b, R=p-4+c
+leaves a,b,c in {0,1,2,3,4}, c<=a, and S in {0,...,6}. Casting to
+integers gives
+
+    p*(b+c-S-3) = 5+(a-3)S-(b-3)(c-4).
+
+The Lean lemma residue_impossible2 exhausts these 875 cases. Hence
+refined_sample proves the fourth separator.
+
+The decoder uses refined_sample for horizons h >= 11, giving batch
+>= (h-3)^2+1. It uses sharper_sample for h=8,9,10, sharp_sample
+for h=6,7, and the old bound below that. Python checks every Farey
+fraction through p=120 with four shifts and exhausts smaller batches
+at p=10,11,12. Run python -B star_late_checks.py.

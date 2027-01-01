@@ -500,6 +500,41 @@ three-endpoint majorant bound.  `verify_cubes` checks 20 root
 envelopes and 12 lower-dimensional slices against `box_conditional`
 and point evaluations, and rejects an empty box.
 
+### General three-moment polytopes
+
+The next natural uncertainty model couples the three raw errors.
+Let the triple (t0,t1,t2) lie in any nonempty bounded rational
+polytope described by affine inequalities
+
+    a + b*t0 + c*t1 + d*t2 >= 0.
+
+After fixing k filtered moments, introduce the first size-k raw
+coordinates u on a support of size k+d, where 0 <= d <= 3.  The
+lower-triangular map from raw to filtered moments makes every support
+weight and every raw moment an affine function of u.  Nonnegativity
+of the size weights and the given polytope inequalities therefore cut
+a bounded polytope in dimension d.  Its vertices are found by solving
+every d-by-d boundary system and retaining the feasible solutions.
+
+Every extreme feasible law has at most k+3 support nodes.  A full
+support has d=3 and is covered directly; supports of sizes k, k+1
+and k+2 are the d=0,1,2 boundary faces.  Since every root load is
+linear in the law it attains its maximum at one of these vertices, so
+`polytope3_conditional` returns the exact sharp common scale and
+contact laws for every root.  The cube solver is the special case of
+the six coordinate inequalities.
+
+For the dual view, any bounding box of the polytope has independent
+three-moment endpoints.  Lean's `intervalPoly_bound3` certifies the
+corresponding degree-at-most-k+2 majorant for the box, which remains
+valid on the smaller polytope.  The polytope vertex enumeration and
+sharpness certificates are checked in exact rational arithmetic.
+`verify_polytopes` compares the solver with `cube_conditional` on 20
+envelopes, checks 12 exact t2 equality slices, and verifies 12 coupled
+simplex budgets against point evaluations and their bounding cubes.
+It also rejects empty and malformed polytopes.  Run
+`python -B prefix_scale.py`.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

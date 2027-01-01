@@ -3,7 +3,7 @@
 Source: Qiyuan (Alex) Gu, [A counterexample to Graham's pebbling
 conjecture](https://hexagonmath.org/pdf/2612.02445v1), Sections 2-6.
 The construction, disproof and combinatorial reduction are Gu's.
-Here we reduce the diameter from 10^32 to 10,940,026,370. This is a
+Here we reduce the diameter from 10^32 to 9,116,701,290. This is a
 paper proof using Gu's general lemmas, with exact scalar checks in
 gu_parameters.py. It is not an enumeration of this enormous graph.
 
@@ -11,7 +11,7 @@ gu_parameters.py. It is not an enumeration of this enormous graph.
 
 Use the graph H of Section 3 with
 
-    y=13675, n=1094002637, L=5n, D=2L, r=n+y-20.
+    y=13675, n=911670129, L=5n, D=2L, r=n+y-20, large=1823335.
 
 The ground sets P,R,Z have sizes n,y,n-40. Use precisely Gu's
 Section 6 family with these parameters. For clarity, every A contains
@@ -27,15 +27,18 @@ most n+2c1 columns and rows, two II-type at most n-21+y, and a mixed
 pair at most n+c1+c2 or (n-10)+(y-10)-1 by the common column.
 All are at most r-1. There are at most 2^(2n+y) triples. Counting
 the paths gives order at most 2+3n+L(2n+ny)+D 2^(2n+y), below
-2^2188019026, so three times the squared order is below 2^(L-1).
+2^1823354009, so three times the squared order is below 2^(L-1).
 
 The balance identity n+small+medium=r-1 forces 25 | y, since
 floor(9y/25)+floor(16y/25)=y only at multiples of 25. The broad
 rectangle gain inequality is 29(3y-300)>1180000, so y > 13663.22;
-the least allowed multiple of 25 is therefore 13675. For this y the
-column cap is tight at n=1094002637, and n-1 fails it. Thus these
-parameters reduce the diameter to 10940026370 within the same proof
-family.
+the least allowed multiple of 25 is therefore 13675. The large-set
+threshold must satisfy 4(1-y/(large-1))>=3.97, so large-1 >= 400y/3;
+the least integer is large=1823335, and the next smaller choice
+1823334 fails the gamma inequality.
+For these choices the column cap is tight at n=911670129, and n-1
+fails it. Thus these parameters reduce the diameter to 9116701290
+within the same proof family.
 
 Thus Proposition 3.1 gives a failed placement of 2^(D+1) on the
 product with an edge. The two obstructions are the single-triple
@@ -101,7 +104,7 @@ ends of its range by the rational checks.
 
 ## Applying the rectangles
 
-Follow Section 6 with the large-set threshold reduced to 160y.
+Follow Section 6 with the large-set threshold reduced to 1823335.
 The algebraic criterion (6.3) is unchanged, since r and the size
 of Z have the same offsets. In particular its slack of 18 is retained.
 
@@ -111,7 +114,7 @@ of Z have the same offsets. In particular its slack of 18 is retained.
   plus 11. Delete max(d,|F|) cheapest eligible X columns if X is
   large, otherwise d cheapest eligible V columns. The mismatch cost
   plus three times the missed V count is at most 2|V|+d. At most
-  y of at least 160y-1 candidates are deleted, so four times retained
+  y of at least 1823334 candidates are deleted, so four times retained
   incidences is at least 3.97T. Thus (6.3) has slack at least
   Phi-(K-l)+6, and at least 2y columns remain.
 * Otherwise both sets and the distinguished point fit alongside

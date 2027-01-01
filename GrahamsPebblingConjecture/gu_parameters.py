@@ -3,12 +3,12 @@ from fractions import Fraction as Q
 from math import comb
 
 y = 13_675
-n = 1_094_002_637
+n = 911_670_129
 L, D = 5*n, 10*n
 r = n+y-20
 small, medium = 36*y//100, 64*y//100-21
 rows, cols = 63*y//100, 496*n//1000
-large = 160*y
+large = 1_823_335
 
 
 def check():
@@ -43,6 +43,8 @@ def check():
     h, rate, gamma = 60, Q(14,40), Q(397,100)
     assert rate*y+14+h <= small
     assert 4*(1-Q(y, large-1)) >= gamma
+    # large is the least integer satisfying the gamma threshold.
+    assert 4*(1-Q(y, large-2)) < gamma
     assert large-y >= 2*y and small+10 <= y
     # K >= 2l. At most .6y rows: take the top 60 percent or more.
     assert Q(3,5)*(2*(gamma-1)-4) >= 1

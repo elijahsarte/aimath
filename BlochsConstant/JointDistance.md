@@ -2947,3 +2947,8 @@ next grid point. On the 10^23 grid the adjacent endpoints are now
 Thus the displayed passing endpoint rises to
 0.12596713674462538373977. The failure at the next endpoint again
 applies only to this sufficient test and these fixed parameters.
+
+Resolving the transition on the 10^24 grid with the same order-108
+test gives adjacent endpoints 125967136744625383739773 (passes) and
+125967136744625383739774 (fails). Hence the displayed passing endpoint
+rises to 0.125967136744625383739773 at these fixed parameters.

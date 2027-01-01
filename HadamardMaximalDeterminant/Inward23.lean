@@ -4873,4 +4873,111 @@ theorem nonBipartiteAdjacentBranches {T U : Type} {E : T → T → Prop} {D : U 
     have bound := ten.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
     exact bound
 
+theorem nonBipartiteCoverNineNeighbors {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r, [i,j,k,y,p,q,r].Nodup ∧
+        D j p ∧ D k q ∧ D y r ∧
+        (∀ z, D j z → z = i ∨ z = p) ∧
+        (∀ z, D k z → z = i ∨ z = q) ∧
+        (∀ z, D y z → z = i ∨ z = r) ∧
+        cover.length = 9 := by
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  have two := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing
+  have sep := imageNeighborhoodAntichain one sym loopless rev a f hom onto missing
+  have jky : [j,k,y].Nodup := (List.nodup_cons.mp nd).2
+  have neighborOther : ∀ u, D i u → ∃ p, p ≠ i ∧ D u p := by
+    intro u iu
+    obtain ⟨v,w,uv,uw,vw⟩ := two u
+    by_cases hv : v = i
+    · refine ⟨w,?_,uw⟩
+      intro hw
+      exact vw (hv.trans hw.symm)
+    · exact ⟨v,hv,uv⟩
+  have exactAt : ∀ u v w p, [u,v,w].Nodup →
+      D i u → D i v → D i w → p ≠ i → D u p →
+      ∀ z, D u z → z = i ∨ z = p := by
+    intro u v w p nduvw iu iv iw pne iup z uz
+    by_cases zi : z = i
+    · exact Or.inl zi
+    by_cases zp : z = p
+    · exact Or.inr zp
+    have hznd : [i,p,z].Nodup := by
+      refine List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨by simp, List.nodup_nil⟩⟩⟩
+      · simp [Ne.symm pne,Ne.symm zi]
+      · simp [Ne.symm zp]
+    have big := nonBipartiteAdjacentBranches one sym loopless rev a f hom onto
+      missing tri noFive bad cover all i u v w p z nduvw hznd iu iv iw iup uz
+    omega
+  obtain ⟨p,pne,jp⟩ := neighborOther j ij
+  obtain ⟨q,qne,kq⟩ := neighborOther k ik
+  obtain ⟨r,rne,yr⟩ := neighborOther y iy
+  have degj := exactAt j k y p jky ij ik iy pne jp
+  have kjy : [k,j,y].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at jky ⊢
+    grind
+  have degk := exactAt k j y q kjy ik ij iy qne kq
+  have yjk : [y,j,k].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at jky ⊢
+    grind
+  have degr := exactAt y j k r yjk iy ij ik rne yr
+  have jk_ne : j ≠ k := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at jky
+    grind
+  have jy_ne : j ≠ y := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at jky
+    grind
+  have ky_ne : k ≠ y := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at jky
+    grind
+  have pq : p ≠ q := by
+    intro hpq
+    subst q
+    obtain ⟨w,jw,kw⟩ := sep j k jk_ne
+    rcases degj w jw with rfl | rfl
+    · exact kw (rev _ _ ik)
+    · exact kw kq
+  have pr : p ≠ r := by
+    intro hpr
+    subst r
+    obtain ⟨w,jw,yw⟩ := sep j y jy_ne
+    rcases degj w jw with rfl | rfl
+    · exact yw (rev _ _ iy)
+    · exact yw yr
+  have qr : q ≠ r := by
+    intro hqr
+    subst r
+    obtain ⟨w,kw,yw⟩ := sep k y ky_ne
+    rcases degk w kw with rfl | rfl
+    · exact yw (rev _ _ iy)
+    · exact yw yr
+  have pi : p ≠ i := pne
+  have pj : p ≠ j := fun e => loopless j (e ▸ jp)
+  have pk : p ≠ k := fun e => (tri j i k (rev _ _ ij) ik) (e ▸ jp)
+  have py : p ≠ y := fun e => (tri j i y (rev _ _ ij) iy) (e ▸ jp)
+  have qi : q ≠ i := qne
+  have qj : q ≠ j := fun e => (tri k i j (rev _ _ ik) ij) (e ▸ kq)
+  have qk : q ≠ k := fun e => loopless k (e ▸ kq)
+  have qy : q ≠ y := fun e => (tri k i y (rev _ _ ik) iy) (e ▸ kq)
+  have ri : r ≠ i := rne
+  have rj : r ≠ j := fun e => (tri y i j (rev _ _ iy) ij) (e ▸ yr)
+  have rk : r ≠ k := fun e => (tri y i k (rev _ _ iy) ik) (e ▸ yr)
+  have ry : r ≠ y := fun e => loopless y (e ▸ yr)
+  have allNodup : [i,j,k,y,p,q,r].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or]
+    grind
+  have tight : 9 ≤ cover.length :=
+    nonBipartiteBranchDegree one sym loopless rev a f hom onto missing tri noFive bad
+      cover all i [j,k,y] jky (by intro w hw; simp at hw; grind) (by simp)
+  refine ⟨p,q,r,allNodup,jp,kq,yr,degj,degk,degr,?_⟩
+  omega
+
 end Inward23

@@ -3837,3 +3837,22 @@ positive neighbor. Thus every original magnitude-three coordinate
 must disappear via a link (exceptional triangles were excluded).
 This excludes four unlinked 29s and requires both links at the 37,
 leaving only (0,1,1,2) among profiles containing a 2.
+
+## Tight nine-vertex branch structure
+
+At a vertex i with three distinct neighbors j,k,y, each of j,k,y has
+degree two when cover.length <= 9. Indeed, if a neighbor j had two further
+neighbors r,z, then nonBipartiteAdjacentBranches gives cover.length >= 10.
+Minimum degree two supplies the unique other neighbors p,q,r. They are
+distinct: if p=q, then j and k have the same two neighbors i,p, which
+contradicts imageNeighborhoodAntichain. Thus i,j,k,y,p,q,r are seven
+distinct vertices, and nonBipartiteBranchDegree forces cover.length = 9.
+
+Inward23.lean proves this as nonBipartiteCoverNineNeighbors. The new
+tests/cover_nine.py fixes the seven vertices and exactly enumerates all
+19 remaining admissible edges, rejecting triangles, pentagons, nonpositive
+or excessive degrees, bipartite graphs, and comparable neighborhoods.
+Exactly six labeled graphs survive, and every one is a theta graph with
+branch path lengths 3,3,4. This finite classification is Python-only;
+Lean certifies the local degree-two and tightness statement, not the full
+theta uniqueness.

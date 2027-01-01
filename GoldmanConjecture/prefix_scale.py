@@ -694,11 +694,12 @@ def polytope_conditional(witness, prefix, ineq):
     return limit, i, peak, law, envelopes
 
 
-def polytope_dual_certificate(witness, prefix, ineq):
-    """Return an exact dual certificate for the limiting root optimum.
+def polytope_dual_certificate(witness, prefix, ineq, root=None):
+    """Return an exact dual certificate for one root envelope.
 
-    For the limiting root, returns (y, active, lam, bound), where
-    y gives a degree-at-most-k-1 polynomial part, active lists the
+    By default certifies the limiting root; `root` selects any root
+    index present in the envelope map.  Returns (y, active, lam, bound),
+    where y gives a degree-at-most-k-1 polynomial part, active lists the
     active polytope inequalities, lam >= 0 are their multipliers, and
     the pointwise inequality
 
@@ -709,6 +710,11 @@ def polytope_dual_certificate(witness, prefix, ineq):
     """
     limit, idx, peak, law, envelopes = polytope_conditional(
         witness, prefix, ineq)
+    if root is not None:
+        if root not in envelopes:
+            raise ValueError("unknown root in envelope map")
+        idx = root
+        _, peak, law = envelopes[root]
     indices, weights = witness
     v = tuple(map(Q, weights))
     roots = tuple(i*i for i in indices)
@@ -896,9 +902,11 @@ def verify_polytopes():
                     assert poly[4][root][0] == cube[4][root][0]
                     assert poly[4][root][1] == cube[4][root][1]
                 checked += len(poly[4])
-                dual = polytope_dual_certificate(witness, prefix, box)
-                assert all(lam >= 0 for lam in dual[2])
-                duals += 1
+                for root in poly[4]:
+                    dual = polytope_dual_certificate(
+                        witness, prefix, box, root)
+                    assert all(lam >= 0 for lam in dual[2])
+                    duals += 1
                 # Fixing t2 exactly must reproduce the cube slice.
                 slice_ineq = box + ((-c2, Q(0), Q(0), Q(1)),
                                     (c2, Q(0), Q(0), Q(-1)))
@@ -929,9 +937,11 @@ def verify_polytopes():
                 assert simple[0] >= outer[0]
                 if simple[0] > outer[0]:
                     strict_couplings += 1
-                dual = polytope_dual_certificate(witness, prefix, simplex)
-                assert all(lam >= 0 for lam in dual[2])
-                duals += 1
+                for root in simple[4]:
+                    dual = polytope_dual_certificate(
+                        witness, prefix, simplex, root)
+                    assert all(lam >= 0 for lam in dual[2])
+                    duals += 1
                 simplex_cases += 1
     interior_witness = ((3, 4), (0, 0, 1, 1, 0, 0))
     for bad in ((), ((0, 0, 1),), ((-1, 0, 0, 0), (1, 0, 0, 0))):
@@ -980,9 +990,10 @@ def verify_general_polytopes():
         assert all(low[j] <= peak[j] <= high[j] for j in range(4))
         assert conditional(witness, prefix+peak)[0] == result[0]
         assert conditional(witness, prefix+tuple(center))[0] >= result[0]
-        dual = polytope_dual_certificate(witness, prefix, box)
-        assert all(lam >= 0 for lam in dual[2])
-        duals += 1
+        for root in result[4]:
+            dual = polytope_dual_certificate(witness, prefix, box, root)
+            assert all(lam >= 0 for lam in dual[2])
+            duals += 1
         checked += len(result[4])
         # Fixing t0 leaves a three-error cube with prefix (1,center[0]).
         fixed0 = box+[(-center[0], Q(1), Q(0), Q(0), Q(0)),
@@ -1024,9 +1035,10 @@ def verify_general_polytopes():
         assert all(peak[j] >= low[j] for j in range(4))
         assert sum(peak) <= budget
         assert conditional(witness, prefix+peak)[0] == simple[0]
-        dual = polytope_dual_certificate(witness, prefix, simplex)
-        assert all(lam >= 0 for lam in dual[2])
-        duals += 1
+        for root in simple[4]:
+            dual = polytope_dual_certificate(witness, prefix, simplex, root)
+            assert all(lam >= 0 for lam in dual[2])
+            duals += 1
         budgets += 1
     for bad in ((), ((0, 1), (0, 1, 2)), ((-1, 1), (-2, -1))):
         try:

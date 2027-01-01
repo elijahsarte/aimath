@@ -572,7 +572,7 @@ problem uses only exact rational arithmetic.  Run
 
 ### Exact dual certificates for polytope optima
 
-For the limiting root at an optimal contact law, the finite linear
+For any chosen root at its maximizing contact law, the finite linear
 program also has a direct exact dual certificate.  Let k be the fixed
 prefix length, μ the fixed moment vector, and write every polytope
 constraint as g_j(t) ≥ 0.  The routine returns a vector y of length k
@@ -594,8 +594,9 @@ possible active subset of size equal to the number of free moments,
 then checking nonnegativity, pointwise majorization on all outside
 nodes, and equality of the dual bound with the primal load.
 
-All 24 three-moment certificates and all 4 four-moment certificates in
-the regressions pass these exact checks.  The dual view gives an
+All 40 three-moment certificates and all 6 four-moment certificates in
+the regressions pass these exact checks.  The routine can certify any
+root in the envelope map, not only the limiting root.  The dual view gives an
 independent algebraic certificate for the Python vertex enumeration.
 Lean's `constraint_moment_nonneg` and `dual_majorant_bound` prove the
 general finite expectation inequality for any nonnegative multiplier

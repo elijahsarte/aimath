@@ -3005,8 +3005,7 @@ truncated certificate only.
 
 Keeping the 560-term lower bound and the same fitted parameters,
 raising the angular order from 108 to 114 makes endpoint
-125967136744625383934001 pass on the 10^24 grid, while
-125967136744625383934500 still fails. Thus the displayed passing
-endpoint increases by 10^-24 to 0.125967136744625383934001 at these
-fixed parameters. The upper failure remains specific to this
-truncated certificate.
+125967136744625383934350 pass on the 10^24 grid, while
+125967136744625383934400 fails. Thus the displayed passing endpoint
+increases to 0.12596713674462538393435 at these fixed parameters.
+The upper failure remains specific to this truncated certificate.

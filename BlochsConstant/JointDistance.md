@@ -3116,4 +3116,13 @@ Adding one more dual term raises the exact lower bound to
 
     L567 = 47063200260538263718439645/10^26.
 
+At order 114 on the 10^23 grid this gives adjacent endpoints
+12596713674462538395131 (passes) and 12596713674462538395132 (fails).
+Thus the displayed passing endpoint rises to
+0.12596713674462538395131 at these fixed parameters.
+
+Adding one more dual term raises the exact lower bound to
+
+    L568 = 47063200260538263718472896/10^26.
+
 This sets up the next endpoint search at the same order and grid.

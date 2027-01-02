@@ -1604,4 +1604,159 @@ theorem seventh_sample_unique {p u v q d : Nat} (hp : 21 ≤ p)
       omega
     · exact heq
 
+/-- An eighth universal separator for p >= 26. -/
+def eighthSample (p : Nat) : Nat := (p-4)*(p-4)+1
+
+set_option maxHeartbeats 3000000 in
+private theorem residue_impossible6 {p q d R S : Nat} (hp : 26 ≤ p)
+    (hq : q ≤ p+1) (hd : d ≤ p+1) (hR : R < q) (hS : S < d)
+    (heq : d*R = (p-4)*(p-4)+1 + q*S) : False := by
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt hR
+  have hqlo : p-7 ≤ q := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hqle : q ≤ p-8 := by omega
+    have hq1 : q-1 ≤ p-9 := by omega
+    have hm := Nat.mul_le_mul hd hq1
+    have hltprod : (p+1)*(p-9) < (p-4)*(p-4)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-4)*(p-4)+1 ≤ d*R := by omega
+    have h1 := Nat.mul_le_mul_left d hRle
+    have h2 := Nat.le_trans h1 hm
+    omega
+  have hdlo : p-7 ≤ d := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hdle : d ≤ p-8 := by omega
+    have hRp : R ≤ p := by omega
+    have hm := Nat.mul_le_mul hdle hRp
+    have hltprod : (p-8)*p < (p-4)*(p-4)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-4)*(p-4)+1 ≤ d*R := by omega
+    omega
+  have hRlo : p-8 ≤ R := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hRle' : R ≤ p-9 := by omega
+    have hm := Nat.mul_le_mul hd hRle'
+    have hltprod : (p+1)*(p-9) < (p-4)*(p-4)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-4)*(p-4)+1 ≤ d*R := by omega
+    omega
+  have hSle : S ≤ 11 := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hS12 : 12 ≤ S := by omega
+    have hSbound : 12*(p-7) ≤ q*S := by
+      have h1 := Nat.mul_le_mul_right S hqlo
+      have h3 : (p-7)*12 ≤ (p-7)*S := Nat.mul_le_mul_left (p-7) hS12
+      have hcomm : 12*(p-7) = (p-7)*12 := Nat.mul_comm 12 (p-7)
+      rw [hcomm]
+      exact Nat.le_trans h3 h1
+    have hRp : R ≤ p := by omega
+    have hdR : d*R ≤ (p+1)*p := Nat.mul_le_mul hd hRp
+    have hltprod : (p+1)*p < (p-4)*(p-4)+1 + 12*(p-7) := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    omega
+  obtain ⟨a, rfl⟩ : ∃ a, q = (p-7)+a := ⟨q - (p-7), by omega⟩
+  obtain ⟨b, rfl⟩ : ∃ b, d = (p-7)+b := ⟨d - (p-7), by omega⟩
+  obtain ⟨c, rfl⟩ : ∃ c, R = (p-8)+c := ⟨R - (p-8), by omega⟩
+  have ha8 : a ≤ 8 := by omega
+  have hb8 : b ≤ 8 := by omega
+  have hc8 : c ≤ 8 := by omega
+  have hca : c ≤ a := by omega
+  have hcast : (((p-7)+b : Nat) : Int) * (((p-8)+c : Nat) : Int) =
+      (((p-4)*(p-4)+1 : Nat) : Int) + ((((p-7)+a : Nat) : Int)) * (S:Int) := by
+    have hc : ((((p-7)+b)*((p-8)+c) : Nat) : Int) =
+        ((((p-4)*(p-4)+1 + ((p-7)+a)*S) : Nat) : Int) := by rw [heq]
+    simp at hc
+    exact hc
+  have hp4 : ((p-4:Nat):Int) = (p:Int)-4 := by omega
+  have hp7 : ((p-7:Nat):Int) = (p:Int)-7 := by omega
+  have hp8 : ((p-8:Nat):Int) = (p:Int)-8 := by omega
+  simp only [Int.natCast_add] at hcast
+  rw [Int.natCast_mul (p-4) (p-4)] at hcast
+  rw [hp4, hp7, hp8] at hcast
+  have hlin : (p:Int)*((b:Int)+(c:Int)-(S:Int)-7) =
+      -39-7*(S:Int)+(a:Int)*(S:Int)+7*(c:Int)+8*(b:Int)-(b:Int)*(c:Int) := by
+    grind
+  have ha : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 6 ∨
+      a = 7 ∨ a = 8 := by omega
+  have hb : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨
+      b = 7 ∨ b = 8 := by omega
+  have hc : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 ∨ c = 4 ∨ c = 5 ∨ c = 6 ∨
+      c = 7 ∨ c = 8 := by omega
+  have hS12 : S = 0 ∨ S = 1 ∨ S = 2 ∨ S = 3 ∨ S = 4 ∨ S = 5 ∨ S = 6 ∨
+      S = 7 ∨ S = 8 ∨ S = 9 ∨ S = 10 ∨ S = 11 := by omega
+  rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hb with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hS12 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  omega
+
+theorem eighth_sample {p u v q d : Nat} (hp : 26 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (rate : v*q < u*d) :
+    v*(eighthSample p)/d < u*(eighthSample p)/q := by
+  let T := eighthSample p
+  have hT : 0 < T := by dsimp [T, eighthSample]; exact Nat.succ_pos _
+  have hfloor := floor_le_of_rate hq hd hT rate
+  by_contra hnot
+  have hle2 : u*T/q ≤ v*T/d := Nat.le_of_not_gt hnot
+  have hEq : u*T/q = v*T/d := Nat.le_antisymm hle2 hfloor
+  let A := u*T/q
+  let B := v*T/d
+  let R := u*T%q
+  let S := v*T%d
+  have hut : q*A + R = u*T := by dsimp [A, R]; exact Nat.div_add_mod _ _
+  have hvt : d*B + S = v*T := by dsimp [B, S]; exact Nat.div_add_mod _ _
+  have hident : (u*d - v*q)*T + q*S = d*R :=
+    collision_identity rate hut hvt hEq
+  let Delta := u*d - v*q
+  have hDelta1 : 1 ≤ Delta := by
+    have pos : 0 < u*d - v*q := Nat.sub_pos_of_lt rate
+    dsimp [Delta]
+    omega
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt (Nat.mod_lt _ hq)
+  have hRq : R ≤ p := by omega
+  have hSlt : S < d := Nat.mod_lt _ hd
+  have hdR : d*R ≤ (p+1)*p := Nat.mul_le_mul dd hRq
+  have hprod : (p+1)*p < 2*T := by
+    dsimp [T, eighthSample]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+    grind
+  have hDRlt : d*R < 2*T := Nat.lt_of_le_of_lt hdR hprod
+  have hDeltaT : Delta*T ≤ d*R := by dsimp [Delta]; omega
+  have hlt2T : Delta*T < 2*T := Nat.lt_of_le_of_lt hDeltaT hDRlt
+  have hcomm : T*Delta < T*2 := by
+    rw [Nat.mul_comm T Delta, Nat.mul_comm T 2]
+    exact hlt2T
+  have hDlt : Delta < 2 := Nat.lt_of_mul_lt_mul_left hcomm
+  have hDeq : Delta = 1 := by omega
+  have hdR_eq : d*R = T + q*S := by
+    have h := hident
+    dsimp [Delta] at hDeq
+    rw [hDeq] at h
+    simpa [Nat.one_mul] using h.symm
+  exact residue_impossible6 hp qu dd (Nat.mod_lt _ hq) hSlt
+    (by simpa [T, eighthSample] using hdR_eq)
+
+/-- Equal scores at the eighth sample force equal rational rates when
+both denominators are at most p+1. -/
+theorem eighth_sample_unique {p u v q d : Nat} (hp : 26 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (same : u*eighthSample p/q = v*eighthSample p/d) :
+    u*d = v*q := by
+  rcases Nat.lt_or_ge (v*q) (u*d) with hlt | hge
+  · have h := eighth_sample hp hq hd qu dd hlt
+    omega
+  · rcases Nat.lt_or_eq_of_le hge with hgt | heq
+    · have h := eighth_sample hp hd hq dd qu hgt
+      omega
+    · exact heq
+
 end OverfullConjecture.Quota.Star.CliquePlan

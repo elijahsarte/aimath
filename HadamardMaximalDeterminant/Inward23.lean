@@ -6149,6 +6149,9 @@ def ThetaAt {U : Type} (D : U → U → Prop) (i a b c p q r z w : U) : Prop :=
   z ∉ [i,a,b,c,p,q,r] ∧ w ∉ [i,a,b,c,p,q,r] ∧ z ≠ w ∧
   D i a ∧ D i b ∧ D i c ∧
   D a p ∧ D b q ∧ D c r ∧
+  (∀ v, D a v ↔ v = i ∨ v = p) ∧
+  (∀ v, D b v ↔ v = i ∨ v = q) ∧
+  (∀ v, D c v ↔ v = i ∨ v = r) ∧
   D p z ∧ D q z ∧ D r w ∧ D z w ∧
   (∀ v, D p v ↔ v = a ∨ v = z) ∧
   (∀ v, D q v ↔ v = b ∨ v = z) ∧
@@ -6177,6 +6180,63 @@ theorem nonBipartiteCoverNineTheta {T U : Type} {E : T → T → Prop} {D : U �
     exactP,exactQ,exactR,hnotall⟩ :=
     nonBipartiteCoverNineOuterNeighborDistinct one sym loopless rev a f hom onto missing tri noFive bad
       cover all small i j k y nd ij ik iy
+  obtain ⟨pN,qN,rN,sevenN,jpN,kqN,yrN,degjN,degkN,degyN,_⟩ :=
+    nonBipartiteCoverNineNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have p_ne_i : p ≠ i := by
+    intro e
+    apply (List.nodup_cons.mp seven).1
+    simp [e]
+  have q_ne_i : q ≠ i := by
+    intro e
+    apply (List.nodup_cons.mp seven).1
+    simp [e]
+  have r_ne_i : r ≠ i := by
+    intro e
+    apply (List.nodup_cons.mp seven).1
+    simp [e]
+  have pN_eq : pN = p := by
+    rcases degjN p jp with e | e
+    · exact False.elim (p_ne_i e)
+    · exact e.symm
+  have qN_eq : qN = q := by
+    rcases degkN q kq with e | e
+    · exact False.elim (q_ne_i e)
+    · exact e.symm
+  have rN_eq : rN = r := by
+    rcases degyN r yr with e | e
+    · exact False.elim (r_ne_i e)
+    · exact e.symm
+  have degj : ∀ v, D j v ↔ v = i ∨ v = p := by
+    intro v
+    constructor
+    · intro h
+      rcases degjN v h with e | e
+      · exact Or.inl e
+      · exact Or.inr (e.trans pN_eq)
+    · rintro (rfl | rfl)
+      · exact rev _ _ ij
+      · exact jp
+  have degk : ∀ v, D k v ↔ v = i ∨ v = q := by
+    intro v
+    constructor
+    · intro h
+      rcases degkN v h with e | e
+      · exact Or.inl e
+      · exact Or.inr (e.trans qN_eq)
+    · rintro (rfl | rfl)
+      · exact rev _ _ ik
+      · exact kq
+  have degy : ∀ v, D y v ↔ v = i ∨ v = r := by
+    intro v
+    constructor
+    · intro h
+      rcases degyN v h with e | e
+      · exact Or.inl e
+      · exact Or.inr (e.trans rN_eq)
+    · rintro (rfl | rfl)
+      · exact rev _ _ iy
+      · exact yr
   by_cases hpq : zP = zQ
   · have hne : zP ≠ zR := fun e => hnotall ⟨hpq,e⟩
     have exactQz : ∀ v, D q v ↔ v = k ∨ v = zP := by
@@ -6189,8 +6249,8 @@ theorem nonBipartiteCoverNineTheta {T U : Type} {E : T → T → Prop} {D : U �
         hzP hzQ hzR exactP exactQ exactR hpq hne
     refine ⟨p,q,r,zP,zR,Or.inl ?_⟩
     unfold ThetaAt
-    exact ⟨seven,hzP,hzR,hne,ij,ik,iy,jp,kq,yr,dpz,dqzP,drz,dzw,
-      exactP,exactQz,exactR,exactZ,exactW⟩
+    exact ⟨seven,hzP,hzR,hne,ij,ik,iy,jp,kq,yr,degj,degk,degy,
+      dpz,dqzP,drz,dzw,exactP,exactQz,exactR,exactZ,exactW⟩
   · by_cases hpr : zP = zR
     · have seven2 : [i,j,y,k,p,r,q].Nodup := by
         have h := seven
@@ -6212,8 +6272,8 @@ theorem nonBipartiteCoverNineTheta {T U : Type} {E : T → T → Prop} {D : U �
         simpa [hpr] using exactR
       refine ⟨p,q,r,zP,zQ,Or.inr (Or.inl ?_)⟩
       unfold ThetaAt
-      exact ⟨seven2,hzP2,hzQ2,hpq,ij,iy,ik,jp,yr,kq,dpz,drzP,dqz,dzw,
-        exactP,exactRzP,exactQ,exactZ,exactW⟩
+      exact ⟨seven2,hzP2,hzQ2,hpq,ij,iy,ik,jp,yr,kq,degj,degy,degk,
+        dpz,drzP,dqz,dzw,exactP,exactRzP,exactQ,exactZ,exactW⟩
     · by_cases hqr : zQ = zR
       · have hne : zQ ≠ zP := fun e => hpq e.symm
         have seven3 : [i,k,y,j,q,r,p].Nodup := by
@@ -6236,8 +6296,8 @@ theorem nonBipartiteCoverNineTheta {T U : Type} {E : T → T → Prop} {D : U �
           simpa [hqr] using exactR
         refine ⟨p,q,r,zQ,zP,Or.inr (Or.inr ?_)⟩
         unfold ThetaAt
-        exact ⟨seven3,hzQ3,hzP3,hne,ik,iy,ij,kq,yr,jp,dqz,drzQ,dpz,dzw,
-          exactQ,exactRzQ,exactP,exactZ,exactW⟩
+        exact ⟨seven3,hzQ3,hzP3,hne,ik,iy,ij,kq,yr,jp,degk,degy,degj,
+          dqz,drzQ,dpz,dzw,exactQ,exactRzQ,exactP,exactZ,exactW⟩
       · exfalso
         let L10 := zP :: zQ :: zR :: [i,j,k,y,p,q,r]
         have Lnd : L10.Nodup := by

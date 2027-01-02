@@ -3940,6 +3940,8 @@ the three neighbors j,k,y, there are tips p,q,r and outside vertices z,w
 with p,q meeting z, r meeting w, and z joined to w, and all four neighbor
 sets are exact. Thus the covered graph is the theta graph with branch
 vertices i,z and the three path lengths 3,3,4. The theorem states the
-three possible pairings with the predicate `ThetaAt`. The Python check
-verifies that the second degree-three branch vertex is the shared outside
-neighbor and has the two-one attachment to p,q,r.
+three possible pairings with the predicate `ThetaAt`. The predicate also
+fixes the neighbor set of each of j,k,y to its center i and its tip, so no
+other edges remain. The Python check verifies that the second degree-three
+branch vertex is the shared outside neighbor and has the two-one attachment
+to p,q,r.

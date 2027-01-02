@@ -3009,3 +3009,10 @@ raising the angular order from 108 to 114 makes endpoint
 125967136744625383934400 fails. Thus the displayed passing endpoint
 increases to 0.12596713674462538393435 at these fixed parameters.
 The upper failure remains specific to this truncated certificate.
+
+Refining that transition on the 10^25 grid with the same order-114
+test gives adjacent endpoints 1259671367446253839343822 (passes)
+and 1259671367446253839343823 (fails). Thus the displayed passing
+endpoint rises to 0.1259671367446253839343822 at these fixed
+parameters. The failure at the next grid point again applies only to
+this sufficient test and localized certificate.

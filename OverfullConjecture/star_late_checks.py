@@ -7,6 +7,8 @@ from star_pooling_checks import table
 
 def proven_separator(horizon):
     """A batch that separates every rate with denominator at most horizon."""
+    if horizon >= 18:
+        return sixth_sample(horizon - 1)
     if horizon >= 14:
         return fifth_sample(horizon - 1)
     if horizon >= 11:
@@ -52,6 +54,11 @@ def refined_sample(p):
 def fifth_sample(p):
     """Fifth separator (p-2)(p-3)+1 for denominators at most p+1, p >= 13."""
     return (p - 2)*(p - 3) + 1
+
+
+def sixth_sample(p):
+    """Sixth separator (p-3)^2+1 for denominators at most p+1, p >= 17."""
+    return (p - 3)*(p - 3) + 1
 
 
 def farey(order):
@@ -226,6 +233,38 @@ def check_fifth_sample():
           "plus exact first separators at p=13,14,15")
 
 
+def check_sixth_sample():
+    """Check (p-3)^2+1 for denominators through p+1 when p >= 17."""
+    fractions = shifts = improved = 0
+    for p in range(17, 121):
+        t = sixth_sample(p)
+        assert t == fifth_sample(p) - (p - 3)
+        seq = farey(p + 1)
+        base = [u*t//q for u, q in seq]
+        assert all(x < y for x, y in zip(base, base[1:])), (p, t)
+        rates = [Fraction(u, q) for u, q in seq]
+        assert [decode(x, t, p + 1) for x in base] == rates
+        fractions += len(base)
+        for shift in range(4):
+            vals = [shift*t + x for x in base]
+            assert all(x < y for x, y in zip(vals, vals[1:]))
+            assert [decode(x, t, p + 1) for x in vals] == [shift + r for r in rates]
+            shifts += len(vals)
+        improved += 1
+    # The sixth theorem starts at p=17; p=16 fails at this batch.
+    seq = farey(17)
+    base = [u*sixth_sample(16)//q for u, q in seq]
+    assert not all(x < y for x, y in zip(base, base[1:]))
+    for p in (17, 18, 19):
+        seq = farey(p + 1)
+        for t in range(1, sixth_sample(p)):
+            base = [u*t//q for u, q in seq]
+            assert not all(x < y for x, y in zip(base, base[1:]))
+    print(f"{fractions:,} sixth-sample Farey samples, {shifts:,} shifted samples, "
+          f"{improved} improvements of (p-3)^2+1 over (p-2)(p-3)+1, "
+          "plus exact first separators at p=17,18,19")
+
+
 def check():
     rational = optimized = 0
     for h in range(1, 33):
@@ -260,6 +299,7 @@ def check():
     check_sharper_sample()
     check_refined_sample()
     check_fifth_sample()
+    check_sixth_sample()
 
 
 if __name__ == "__main__":

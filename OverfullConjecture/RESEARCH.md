@@ -2678,3 +2678,32 @@ for h=8,9,10, sharp_sample for h=6,7, and the old bound below that.
 Python checks every Farey fraction through p=120 with four shifts,
 the p=12 failure, and exact minimality at p=13,14,15. Run
 python -B star_late_checks.py.
+
+## A sixth separator from the shifted square again
+
+For p >= 17 the batch
+
+    T = (p-3)^2+1 = p^2-6p+10
+
+separates all rates with denominators at most p+1, improving the fifth
+separator by p-3. The boundary p=16 fails at T=170, and Python verifies
+that T itself is the first separator at p=17,18,19.
+
+The collision identity again gives dR=T+qS after (p+1)p<2T forces
+Delta=1. The bounds T <= d(q-1) and T <= dR force q,d >= p-5 and
+R >= p-6. From qS=dR-T <= (p+1)p-T and q >= p-5 one gets S <= 9.
+Writing q=p-5+a, d=p-5+b, R=p-6+c leaves a,b,c in {0,...,6},
+c<=a, and S in {0,...,9}. Casting to integers gives
+
+    p*(b+c-S-5) = -20-5S+aS+5c+6b-bc.
+
+The Lean lemma residue_impossible4 exhausts these 3,430 constant cases.
+Hence sixth_sample proves the sixth separator. Lean checks the new
+section in a focused Init-only slice because local Mathlib is unbuilt.
+
+The decoder uses sixth_sample for horizons h >= 18, giving batch
+>= (h-4)^2+1. It uses fifth_sample for h=14..17, refined_sample for
+h=11..13, sharper_sample for h=8..10, sharp_sample for h=6,7, and the
+old bound below that. Python checks every Farey fraction through p=120
+with four shifts, the p=16 failure, and exact minimality at
+p=17,18,19. Run python -B star_late_checks.py.

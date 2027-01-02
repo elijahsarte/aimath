@@ -3054,3 +3054,8 @@ Refining on the 10^25 grid with the same 561-term bound gives adjacent
 endpoints 1259671367446253839357580 (passes) and
 1259671367446253839357581 (fails). The displayed passing endpoint
 rises to 0.125967136744625383935758 at the same parameters.
+
+Refining on the 10^26 grid gives adjacent endpoints
+12596713674462538393575801 (passes) and 12596713674462538393575802
+(fails). The displayed passing endpoint therefore rises to
+0.12596713674462538393575801 at the same fixed parameters.

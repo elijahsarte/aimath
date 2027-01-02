@@ -622,6 +622,20 @@ off-support gaps are nonnegative, and counts certificates whose gaps
 are strictly positive at every off-support node.  In those strict
 cases any attaining law must be supported on the certified support.
 
+Cancelling the nonzero factors turns the product equalities into
+stronger statements.  A nonzero mass must lie at zero dual slack, and
+a nonzero multiplier must have zero constraint expectation.  Lean's
+`dual_tightness_support` records both implications directly.
+
+`certify_unique_support` adds an exact uniqueness certificate.  In
+the strict-gap case, any attaining law uses only the certified
+support.  Its fixed moments and every constraint with a positive
+dual multiplier are linear equations on the supported weights.  If
+their coefficient matrix has full column rank, the weights are unique,
+so the reported contact law is the only attaining law.  The regression
+checks all 6 strict supports from the two general-polytope cases and
+finds all 6 unique, with full rank on every support.
+
 ## Sharp ratio gaps after an arbitrary chain
 
 Let W(x) be the product of m factors N_i-x with N_i > p², allowing

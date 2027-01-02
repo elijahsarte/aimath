@@ -4861,4 +4861,30 @@ theorem dual_tightness_components (xs : List (K × K)) (cost poly : K → K)
     moment_zero_terms slack xs hw
       (fun z hz => by dsimp [slack]; have := hpoint z hz; grind) hzeroSlack⟩
 
+/-- Under tight dual equality, nonzero mass forces contact and a
+nonzero multiplier forces zero expectation. Cancelling the factors
+from the preceding product identities removes the zero-mass and
+zero-multiplier cases explicitly. -/
+theorem dual_tightness_support (xs : List (K × K)) (cost poly : K → K)
+    (terms : List (K × (K → K)))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hpoint : ∀ z ∈ xs,
+      cost z.1 + constraintSum terms z.1 ≤ poly z.1)
+    (hlam : ∀ t ∈ terms, 0 ≤ t.1)
+    (hmom : ∀ t ∈ terms, 0 ≤ moment t.2 xs)
+    (heq : moment cost xs = moment poly xs) :
+    moment (constraintSum terms) xs = 0 ∧
+      (∀ t ∈ terms, t.1 ≠ 0 → moment t.2 xs = 0) ∧
+      (∀ z ∈ xs, z.2 ≠ 0 →
+        cost z.1 + constraintSum terms z.1 = poly z.1) := by
+  obtain ⟨hsum, hmult, hweight⟩ := dual_tightness_components
+    xs cost poly terms hw hpoint hlam hmom heq
+  refine ⟨hsum, ?_, ?_⟩
+  · intro t ht hne
+    have h := hmult t ht
+    grind
+  · intro z hz hne
+    have h := hweight z hz
+    grind
+
 end Goodman.MomentGap

@@ -57,6 +57,30 @@ def _shift_prefix(roots, row):
     return row
 
 
+def _matrix_rank(rows):
+    """Exact row rank over the rational field."""
+    rows = [list(map(Q, row)) for row in rows]
+    if not rows:
+        return 0
+    m, n = len(rows), len(rows[0])
+    rank = 0
+    for col in range(n):
+        pivot = next((i for i in range(rank, m) if rows[i][col] != 0), None)
+        if pivot is None:
+            continue
+        rows[rank], rows[pivot] = rows[pivot], rows[rank]
+        value = rows[rank][col]
+        rows[rank] = [entry/value for entry in rows[rank]]
+        for i in range(m):
+            if i != rank and rows[i][col] != 0:
+                factor = rows[i][col]
+                rows[i] = [a-factor*b for a, b in zip(rows[i], rows[rank])]
+        rank += 1
+        if rank == m:
+            break
+    return rank
+
+
 def interval_conditional(witness, prefix, next_low, next_high):
     """Sharp common scale with a prefix fixed and the next error in an interval.
 
@@ -835,6 +859,80 @@ def polytope_dual_slack(witness, prefix, ineq, root=None):
                   cost(x)) for x in outside)
 
 
+def certify_unique_support(witness, prefix, ineq, root=None):
+    """Certify unique optimal support and weights from one dual certificate.
+
+    Return (rank, support_size, positive_active) when the dual majorant gap
+    is strictly positive off the contact support and the fixed moments plus
+    positive-multiplier active constraints have full column rank there.
+    Any other attaining law must use only the support and satisfy those
+    equations, so full rank proves it equals the reported contact law.
+    Return None when this sufficient certificate does not apply.
+    """
+    limit, idx, peak, law, envelopes = polytope_conditional(
+        witness, prefix, ineq)
+    if root is not None:
+        if root not in envelopes:
+            raise ValueError("unknown root in envelope map")
+        idx = root
+        _, peak, law = envelopes[root]
+    y, chosen, lam, bound = polytope_dual_certificate(
+        witness, prefix, ineq, root)
+    indices, weights = witness
+    v = tuple(map(Q, weights))
+    roots = tuple(i*i for i in indices)
+    p = len(v)
+    outside = tuple(i*i for i in range(1, p+1) if i*i not in roots)
+    row = tuple(map(Q, prefix))
+    k = len(row)
+    r = len(ineq[0])-1
+    poly = tuple(tuple(map(Q, item)) for item in ineq)
+    signs = {prod(1 if x > a else -1 for a in roots) for x in outside}
+    sign = signs.pop()
+    zeros = (Q(0),)*r
+    row0 = _shift_prefix(roots, row+zeros)
+    base = row0[k:k+r]
+    responses = []
+    for j in range(r):
+        extra = [Q(0)]*r
+        extra[j] = Q(1)
+        shifted = _shift_prefix(roots, row+tuple(extra))
+        responses.append([shifted[k+i]-base[i] for i in range(r)])
+    A = [[responses[j][i] for j in range(r)] for i in range(r)]
+
+    def raw_vec(x):
+        moments = [Q(x)**(k+q) for q in range(r)]
+        return _solve_linear(A, [moments[q]-base[q] for q in range(r)])
+
+    def g_at(j, x):
+        item = poly[j]
+        phi = raw_vec(x)
+        return item[0]+sum(item[q+1]*phi[q] for q in range(r))
+
+    root_value = idx*idx
+    derivative = prod(root_value-b for b in roots if b != root_value)
+    cost = lambda x: Q(sign, (x-root_value)*derivative)
+    support = tuple(Q(x) for x, w in law if w > 0)
+    support_set = set(support)
+    gaps = tuple((Q(x),
+                  sum(y[j]*Q(x)**j for j in range(k)) -
+                  sum(lam[z]*g_at(j, x) for z, j in enumerate(chosen)) -
+                  cost(x)) for x in outside)
+    if any(gap < 0 for _, gap in gaps):
+        raise AssertionError("negative dual gap")
+    if any(gap != 0 for x, gap in gaps if x in support_set):
+        raise AssertionError("positive gap on reported support")
+    if any(gap <= 0 for x, gap in gaps if x not in support_set):
+        return None
+    positive = tuple(j for j, value in zip(chosen, lam) if value > 0)
+    rows = [[x**q for x in support] for q in range(k)]
+    rows += [[g_at(j, x) for x in support] for j in positive]
+    rank = _matrix_rank(rows)
+    if rank != len(support):
+        return None
+    return rank, len(support), len(positive)
+
+
 def verify_cubes():
     """Check the three-moment box solver against point and slice solves."""
     checked = interior = slices = 0
@@ -1055,7 +1153,7 @@ def verify_polytopes():
 
 def verify_general_polytopes():
     """Check arbitrary-dimensional polytope envelopes against cube slices."""
-    checked = slices = budgets = duals = strict_support = 0
+    checked = slices = budgets = duals = strict_support = unique_supports = 0
     cases = [
         ((6,), tuple(Q(1) if i == 6 else Q(0) for i in range(1, 7)),
          (36,), (1, 4, 9, 16, 25)),
@@ -1092,8 +1190,13 @@ def verify_general_polytopes():
             assert all(gap >= 0 for _, gap in slack)
             support = {x for x, w in result[4][root][2] if w > 0}
             assert all(gap == 0 for x, gap in slack if x in support)
+            unique = certify_unique_support(witness, prefix, box, root)
             if all(gap > 0 for x, gap in slack if x not in support):
                 strict_support += 1
+                assert unique is not None and unique[0] == unique[1] == len(support)
+                unique_supports += 1
+            else:
+                assert unique is None
             duals += 1
         checked += len(result[4])
         # Fixing t0 leaves a three-error cube with prefix (1,center[0]).
@@ -1143,8 +1246,13 @@ def verify_general_polytopes():
             assert all(gap >= 0 for _, gap in slack)
             support = {x for x, w in simple[4][root][2] if w > 0}
             assert all(gap == 0 for x, gap in slack if x in support)
+            unique = certify_unique_support(witness, prefix, simplex, root)
             if all(gap > 0 for x, gap in slack if x not in support):
                 strict_support += 1
+                assert unique is not None and unique[0] == unique[1] == len(support)
+                unique_supports += 1
+            else:
+                assert unique is None
             duals += 1
         budgets += 1
     for bad in ((), ((0, 1), (0, 1, 2)), ((-1, 1), (-2, -1))):
@@ -1155,9 +1263,11 @@ def verify_general_polytopes():
         else:
             raise AssertionError("bad general polytope accepted")
     assert checked == 3 and slices == 4 and budgets == 2 and strict_support > 0
+    assert unique_supports == strict_support
     print(f"{checked} general polytope envelopes verified with {slices} cube slices, "
-          f"{budgets} four-moment simplex budgets, {duals} dual certificates "
-          f"and {strict_support} strict zero-gap supports")
+          f"{budgets} four-moment simplex budgets, {duals} dual certificates, "
+          f"{strict_support} strict zero-gap supports and {unique_supports} "
+          f"unique supports")
 
 
 def box_conditional(witness, prefix, low0, high0, low1, high1):

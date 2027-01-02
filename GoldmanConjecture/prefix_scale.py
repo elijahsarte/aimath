@@ -1021,7 +1021,7 @@ def verify_cubes():
 
 def verify_polytopes():
     """Check the general three-moment polytope solver against boxes and slices."""
-    checked = slices = simplex_cases = strict_couplings = duals = 0
+    checked = slices = simplex_cases = strict_couplings = duals = unique_supports = 0
     checked_strict_example = False
     for p in range(4, 8):
         for d in range(1, p-1):
@@ -1058,6 +1058,17 @@ def verify_polytopes():
                     dual = polytope_dual_certificate(
                         witness, prefix, box, root)
                     assert all(lam >= 0 for lam in dual[2])
+                    slack = polytope_dual_slack(witness, prefix, box, root)
+                    support = {x for x, w in poly[4][root][2] if w > 0}
+                    assert all(gap >= 0 for _, gap in slack)
+                    assert all(gap == 0 for x, gap in slack if x in support)
+                    unique = certify_unique_support(
+                        witness, prefix, box, root)
+                    if all(gap > 0 for x, gap in slack if x not in support):
+                        assert unique is not None and unique[0] == unique[1] == len(support)
+                        unique_supports += 1
+                    else:
+                        assert unique is None
                     duals += 1
                 # Fixing t2 exactly must reproduce the cube slice.
                 slice_ineq = box + ((-c2, Q(0), Q(0), Q(1)),
@@ -1100,6 +1111,17 @@ def verify_polytopes():
                     dual = polytope_dual_certificate(
                         witness, prefix, simplex, root)
                     assert all(lam >= 0 for lam in dual[2])
+                    slack = polytope_dual_slack(witness, prefix, simplex, root)
+                    support = {x for x, w in simple[4][root][2] if w > 0}
+                    assert all(gap >= 0 for _, gap in slack)
+                    assert all(gap == 0 for x, gap in slack if x in support)
+                    unique = certify_unique_support(
+                        witness, prefix, simplex, root)
+                    if all(gap > 0 for x, gap in slack if x not in support):
+                        assert unique is not None and unique[0] == unique[1] == len(support)
+                        unique_supports += 1
+                    else:
+                        assert unique is None
                     duals += 1
                 simplex_cases += 1
     # Prefix length two saturates the five-node support with three varying errors.
@@ -1129,6 +1151,8 @@ def verify_polytopes():
         dual = polytope_dual_certificate(witness, prefix, box, root)
         assert all(lam >= 0 for lam in dual[2])
         duals += 1
+        if certify_unique_support(witness, prefix, box, root) is not None:
+            unique_supports += 1
     checked += len(result[4])
     try:
         polytope_dual_certificate(witness, prefix, box, root=99)
@@ -1146,9 +1170,10 @@ def verify_polytopes():
             raise AssertionError("bad three-moment polytope accepted")
     assert checked > 0 and slices > 0 and simplex_cases > 0
     assert strict_couplings >= 1 and checked_strict_example
+    assert unique_supports > 0
     print(f"{checked} polytope envelopes verified with {slices} exact slices, "
-          f"{simplex_cases} simplex budgets, {strict_couplings} strict couplings "
-          f"and {duals} dual certificates")
+          f"{simplex_cases} simplex budgets, {strict_couplings} strict couplings, "
+          f"{duals} dual certificates and {unique_supports} unique supports")
 
 
 def verify_general_polytopes():

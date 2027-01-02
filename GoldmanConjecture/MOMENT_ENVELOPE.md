@@ -632,9 +632,10 @@ the strict-gap case, any attaining law uses only the certified
 support.  Its fixed moments and every constraint with a positive
 dual multiplier are linear equations on the supported weights.  If
 their coefficient matrix has full column rank, the weights are unique,
-so the reported contact law is the only attaining law.  The regression
-checks all 6 strict supports from the two general-polytope cases and
-finds all 6 unique, with full rank on every support.
+so the reported contact law is the only attaining law.  The regression checks all 41
+strict supports from the three-moment polytope cases and all 6 from
+the general-polytope cases. All 47 are unique, with full rank on every
+support.
 
 ## Sharp ratio gaps after an arbitrary chain
 

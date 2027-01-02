@@ -1430,3 +1430,14 @@ if __name__ == "__main__":
 
     deeper_565_bound = Q(47063200260538263718343086, 10**26)
     assert deeper_565_bound > deeper_564_bound
+
+    def deeper_565(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**23), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_565_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_565(12596713674462538394714)
+    assert not deeper_565(12596713674462538394715)
+
+    deeper_566_bound = Q(47063200260538263718400095, 10**26)
+    assert deeper_566_bound > deeper_565_bound

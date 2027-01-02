@@ -2874,3 +2874,38 @@ decoding uniqueness statement: equal scores at the eleventh sample
 force equal rational rates. Python checks every Farey fraction through
 p=120 with four shifts, the p=42 failure, and exact minimality at
 p=43,44,45. Run python -B star_late_checks.py.
+
+## A twelfth separator from a further shifted square
+
+For p >= 50 the batch
+
+    T = (p-6)^2+1 = p^2-12p+37
+
+separates all rates with denominators at most p+1, improving the
+eleventh separator by p-6. The boundary p=49 fails at T=1850, and Python
+verifies that T itself is the first separator at p=50,51,52.
+
+The collision identity again gives dR=T+qS after (p+1)p<2T forces
+Delta=1. The bounds T <= d(q-1) and T <= dR force q,d >= p-11 and
+R >= p-12. From qS=dR-T <= (p+1)p-T and q >= p-11 one gets S <= 15.
+Writing q=p-11+a, d=p-11+b, R=p-12+c leaves a,b,c in {0,...,12},
+c<=a, and S in {0,...,15}. Casting to integers gives
+
+    p*(b+c-S-11) = -95-11S+aS+11c+12b-bc.
+
+The Lean lemma residue_impossible10 enforces c<=a; 2,704 branches
+fix b,c,S, and omega eliminates a and p. Hence twelfth_sample proves
+the twelfth separator. Lean checks the new section in a focused
+Init-only slice because local Mathlib is unbuilt.
+
+The decoder uses twelfth_sample for horizons h >= 51, giving batch
+>= (h-7)^2+1. It uses eleventh_sample for h=44..50, tenth_sample for
+h=38..43, ninth_sample for h=32..37, eighth_sample for h=27..31,
+seventh_sample for h=22..26, sixth_sample for h=18..21, fifth_sample
+for h=14..17, refined_sample for h=11..13, sharper_sample for h=8..10,
+sharp_sample for h=6,7, and the old bound below that. Lean's
+`twelfth_sample_unique` proves the decoding uniqueness statement:
+equal scores at the twelfth sample force equal rational rates. Python
+checks every Farey fraction through p=120 with four shifts, the p=49
+failure, and exact minimality at p=50,51,52. Run
+python -B star_late_checks.py.

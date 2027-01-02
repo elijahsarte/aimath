@@ -3059,3 +3059,14 @@ Refining on the 10^26 grid gives adjacent endpoints
 12596713674462538393575801 (passes) and 12596713674462538393575802
 (fails). The displayed passing endpoint therefore rises to
 0.12596713674462538393575801 at the same fixed parameters.
+
+Two more dual terms raise the exact lower bound to
+
+    L562 = 47063200260538263718132052/10^26.
+
+At order 114 on the 10^23 grid this gives adjacent endpoints
+12596713674462538393803 (passes) and 12596713674462538393804 (fails).
+Thus the displayed passing endpoint rises to
+0.12596713674462538393803 at these fixed parameters, an increase of
+about 2.30*10^-21 over the 561-term endpoint. The failure at the next
+grid point remains specific to this sufficient test.

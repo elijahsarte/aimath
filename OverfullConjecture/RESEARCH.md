@@ -2704,6 +2704,8 @@ section in a focused Init-only slice because local Mathlib is unbuilt.
 The decoder uses sixth_sample for horizons h >= 18, giving batch
 >= (h-4)^2+1. It uses fifth_sample for h=14..17, refined_sample for
 h=11..13, sharper_sample for h=8..10, sharp_sample for h=6,7, and the
-old bound below that. Python checks every Farey fraction through p=120
-with four shifts, the p=16 failure, and exact minimality at
-p=17,18,19. Run python -B star_late_checks.py.
+old bound below that. Lean's `sixth_sample_unique` proves the decoding
+uniqueness statement: equal scores at the sixth sample force equal
+rational rates. Python checks every Farey fraction through p=120 with
+four shifts, the p=16 failure, and exact minimality at p=17,18,19.
+Run python -B star_late_checks.py.

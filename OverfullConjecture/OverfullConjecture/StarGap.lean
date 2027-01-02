@@ -1438,4 +1438,18 @@ theorem sixth_sample {p u v q d : Nat} (hp : 17 ≤ p)
   exact residue_impossible4 hp qu dd (Nat.mod_lt _ hq) hSlt
     (by simpa [T, sixthSample] using hdR_eq)
 
+/-- Equal scores at the sixth sample force equal rational rates when
+both denominators are at most p+1. -/
+theorem sixth_sample_unique {p u v q d : Nat} (hp : 17 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (same : u*sixthSample p/q = v*sixthSample p/d) :
+    u*d = v*q := by
+  rcases Nat.lt_or_ge (v*q) (u*d) with hlt | hge
+  · have h := sixth_sample hp hq hd qu dd hlt
+    omega
+  · rcases Nat.lt_or_eq_of_le hge with hgt | heq
+    · have h := sixth_sample hp hd hq dd qu hgt
+      omega
+    · exact heq
+
 end OverfullConjecture.Quota.Star.CliquePlan

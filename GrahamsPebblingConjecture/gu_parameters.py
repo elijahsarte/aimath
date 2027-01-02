@@ -3,11 +3,11 @@ from fractions import Fraction as Q
 from math import comb
 
 y = 15_525
-n = 721_545_517
+n = 720_153_915
 L, D = 5*n, 10*n
 r = n+y-20
 small, medium = 36*y//100, 64*y//100-21
-rows, cols = 63*y//100, 151*n//305
+rows, cols = 63*y//100, 854*n//1725
 large = 1_774_287
 
 
@@ -21,7 +21,7 @@ def check():
     assert y % 25 == 0
     assert 2*(cols+2*large+1) <= n-21
     # The column cap is tight and n-1 fails it, so n is minimal for this y.
-    prev_cols = 151*(n-1)//305
+    prev_cols = 854*(n-1)//1725
     assert 2*(prev_cols+2*large+1) > n-1-21
     assert cols+2*large+1+3*rows+4*y <= r-1
     assert 4*rows*cols > y*n and 2*rows > y
@@ -30,7 +30,7 @@ def check():
     bits = 2*n+y+(D+base).bit_length()
     assert 2*bits+2 <= L-1 and (8*r).bit_length() <= L
     # Dense rectangle inequalities, tested at the worst endpoints in K.
-    a, b = Q(63, 100), Q(151, 305)
+    a, b = Q(63, 100), Q(854, 1725)
     assert (3*a-1)*n/10 >= 3*y and (3*b-Q(7,5))*n >= 3*y
     assert ((4*a-Q(1,2))*b-1)*7*n/5 >= 3*y
     assert (4*a*(Q(7,5)-(1-b))-b-Q(7,5))*n >= 3*y

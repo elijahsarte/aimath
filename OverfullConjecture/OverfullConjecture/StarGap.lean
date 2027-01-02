@@ -2066,4 +2066,158 @@ theorem tenth_sample_unique {p u v q d : Nat} (hp : 37 ≤ p)
       omega
     · exact heq
 
+/-- An eleventh universal separator for p >= 43. -/
+def eleventhSample (p : Nat) : Nat := (p-5)*(p-6)+1
+
+set_option maxHeartbeats 4000000 in
+private theorem residue_impossible9 {p q d R S : Nat} (hp : 43 ≤ p)
+    (hq : q ≤ p+1) (hd : d ≤ p+1) (hR : R < q) (hS : S < d)
+    (heq : d*R = (p-5)*(p-6)+1 + q*S) : False := by
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt hR
+  have hqlo : p-10 ≤ q := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hqle : q ≤ p-11 := by omega
+    have hq1 : q-1 ≤ p-12 := by omega
+    have hm := Nat.mul_le_mul hd hq1
+    have hltprod : (p+1)*(p-12) < (p-5)*(p-6)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-5)*(p-6)+1 ≤ d*R := by omega
+    have h1 := Nat.mul_le_mul_left d hRle
+    have h2 := Nat.le_trans h1 hm
+    omega
+  have hdlo : p-10 ≤ d := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hdle : d ≤ p-11 := by omega
+    have hRp : R ≤ p := by omega
+    have hm := Nat.mul_le_mul hdle hRp
+    have hltprod : (p-11)*p < (p-5)*(p-6)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-5)*(p-6)+1 ≤ d*R := by omega
+    omega
+  have hRlo : p-11 ≤ R := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hRle' : R ≤ p-12 := by omega
+    have hm := Nat.mul_le_mul hd hRle'
+    have hltprod : (p+1)*(p-12) < (p-5)*(p-6)+1 := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    have hlow : (p-5)*(p-6)+1 ≤ d*R := by omega
+    omega
+  have hSle : S ≤ 14 := by
+    apply Nat.le_of_not_gt
+    intro hlt
+    have hS15 : 15 ≤ S := by omega
+    have hSbound : 15*(p-10) ≤ q*S := by
+      have h1 := Nat.mul_le_mul_right S hqlo
+      have h3 : (p-10)*15 ≤ (p-10)*S := Nat.mul_le_mul_left (p-10) hS15
+      have hcomm : 15*(p-10) = (p-10)*15 := Nat.mul_comm 15 (p-10)
+      rw [hcomm]
+      exact Nat.le_trans h3 h1
+    have hRp : R ≤ p := by omega
+    have hdR : d*R ≤ (p+1)*p := Nat.mul_le_mul hd hRp
+    have hltprod : (p+1)*p < (p-5)*(p-6)+1 + 15*(p-10) := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+      grind
+    omega
+  obtain ⟨a, rfl⟩ : ∃ a, q = (p-10)+a := ⟨q - (p-10), by omega⟩
+  obtain ⟨b, rfl⟩ : ∃ b, d = (p-10)+b := ⟨d - (p-10), by omega⟩
+  obtain ⟨c, rfl⟩ : ∃ c, R = (p-11)+c := ⟨R - (p-11), by omega⟩
+  have ha11 : a ≤ 11 := by omega
+  have hb11 : b ≤ 11 := by omega
+  have hc11 : c ≤ 11 := by omega
+  have hca : c ≤ a := by omega
+  have hcast : (((p-10)+b : Nat) : Int) * (((p-11)+c : Nat) : Int) =
+      (((p-5)*(p-6)+1 : Nat) : Int) + ((((p-10)+a : Nat) : Int)) * (S:Int) := by
+    have hc : ((((p-10)+b)*((p-11)+c) : Nat) : Int) =
+        ((((p-5)*(p-6)+1 + ((p-10)+a)*S) : Nat) : Int) := by rw [heq]
+    simp at hc
+    exact hc
+  have hp5 : ((p-5:Nat):Int) = (p:Int)-5 := by omega
+  have hp6 : ((p-6:Nat):Int) = (p:Int)-6 := by omega
+  have hp10 : ((p-10:Nat):Int) = (p:Int)-10 := by omega
+  have hp11 : ((p-11:Nat):Int) = (p:Int)-11 := by omega
+  simp only [Int.natCast_add] at hcast
+  rw [Int.natCast_mul (p-5) (p-6)] at hcast
+  rw [hp5, hp6, hp10, hp11] at hcast
+  have hlin : (p:Int)*((b:Int)+(c:Int)-(S:Int)-10) =
+      -79-10*(S:Int)+(a:Int)*(S:Int)+10*(c:Int)+11*(b:Int)-(b:Int)*(c:Int) := by
+    grind
+  clear hcast heq hq hd hR hRle hqlo hdlo hRlo
+  have hb : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨
+      b = 7 ∨ b = 8 ∨ b = 9 ∨ b = 10 ∨ b = 11 := by omega
+  have hc : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 ∨ c = 4 ∨ c = 5 ∨ c = 6 ∨
+      c = 7 ∨ c = 8 ∨ c = 9 ∨ c = 10 ∨ c = 11 := by omega
+  have hS15 : S = 0 ∨ S = 1 ∨ S = 2 ∨ S = 3 ∨ S = 4 ∨ S = 5 ∨ S = 6 ∨
+      S = 7 ∨ S = 8 ∨ S = 9 ∨ S = 10 ∨ S = 11 ∨ S = 12 ∨ S = 13 ∨ S = 14 := by omega
+  rcases hb with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hS15 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  omega
+
+theorem eleventh_sample {p u v q d : Nat} (hp : 43 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (rate : v*q < u*d) :
+    v*(eleventhSample p)/d < u*(eleventhSample p)/q := by
+  let T := eleventhSample p
+  have hT : 0 < T := by dsimp [T, eleventhSample]; exact Nat.succ_pos _
+  have hfloor := floor_le_of_rate hq hd hT rate
+  by_contra hnot
+  have hle2 : u*T/q ≤ v*T/d := Nat.le_of_not_gt hnot
+  have hEq : u*T/q = v*T/d := Nat.le_antisymm hle2 hfloor
+  let A := u*T/q
+  let B := v*T/d
+  let R := u*T%q
+  let S := v*T%d
+  have hut : q*A + R = u*T := by dsimp [A, R]; exact Nat.div_add_mod _ _
+  have hvt : d*B + S = v*T := by dsimp [B, S]; exact Nat.div_add_mod _ _
+  have hident : (u*d - v*q)*T + q*S = d*R :=
+    collision_identity rate hut hvt hEq
+  let Delta := u*d - v*q
+  have hDelta1 : 1 ≤ Delta := by
+    have pos : 0 < u*d - v*q := Nat.sub_pos_of_lt rate
+    dsimp [Delta]
+    omega
+  have hRle : R ≤ q-1 := Nat.le_sub_one_of_lt (Nat.mod_lt _ hq)
+  have hRq : R ≤ p := by omega
+  have hSlt : S < d := Nat.mod_lt _ hd
+  have hdR : d*R ≤ (p+1)*p := Nat.mul_le_mul dd hRq
+  have hprod : (p+1)*p < 2*T := by
+    dsimp [T, eleventhSample]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hp
+    grind
+  have hDRlt : d*R < 2*T := Nat.lt_of_le_of_lt hdR hprod
+  have hDeltaT : Delta*T ≤ d*R := by dsimp [Delta]; omega
+  have hlt2T : Delta*T < 2*T := Nat.lt_of_le_of_lt hDeltaT hDRlt
+  have hcomm : T*Delta < T*2 := by
+    rw [Nat.mul_comm T Delta, Nat.mul_comm T 2]
+    exact hlt2T
+  have hDlt : Delta < 2 := Nat.lt_of_mul_lt_mul_left hcomm
+  have hDeq : Delta = 1 := by omega
+  have hdR_eq : d*R = T + q*S := by
+    have h := hident
+    dsimp [Delta] at hDeq
+    rw [hDeq] at h
+    simpa [Nat.one_mul] using h.symm
+  exact residue_impossible9 hp qu dd (Nat.mod_lt _ hq) hSlt
+    (by simpa [T, eleventhSample] using hdR_eq)
+
+/-- Equal scores at the eleventh sample force equal rational rates when
+both denominators are at most p+1. -/
+theorem eleventh_sample_unique {p u v q d : Nat} (hp : 43 ≤ p)
+    (hq : 0 < q) (hd : 0 < d) (qu : q ≤ p+1) (dd : d ≤ p+1)
+    (same : u*eleventhSample p/q = v*eleventhSample p/d) :
+    u*d = v*q := by
+  rcases Nat.lt_or_ge (v*q) (u*d) with hlt | hge
+  · have h := eleventh_sample hp hq hd qu dd hlt
+    omega
+  · rcases Nat.lt_or_eq_of_le hge with hgt | heq
+    · have h := eleventh_sample hp hd hq dd qu hgt
+      omega
+    · exact heq
+
 end OverfullConjecture.Quota.Star.CliquePlan

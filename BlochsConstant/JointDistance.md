@@ -3049,3 +3049,8 @@ Thus the displayed passing endpoint rises to
 0.12596713674462538393575 at these fixed parameters, an increase of
 about 1.40*10^-21 over the previous 560-term endpoint. The failure
 at the next grid point remains specific to this sufficient test.
+
+Refining on the 10^25 grid with the same 561-term bound gives adjacent
+endpoints 1259671367446253839357580 (passes) and
+1259671367446253839357581 (fails). The displayed passing endpoint
+rises to 0.125967136744625383935758 at the same parameters.

@@ -1368,3 +1368,11 @@ if __name__ == "__main__":
 
     assert deeper_561(12596713674462538393575)
     assert not deeper_561(12596713674462538393576)
+
+    def deeper_561_fine(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**25), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_561_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_561_fine(1259671367446253839357580)
+    assert not deeper_561_fine(1259671367446253839357581)

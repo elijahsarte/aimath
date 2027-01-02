@@ -3,7 +3,7 @@
 Source: Qiyuan (Alex) Gu, [A counterexample to Graham's pebbling
 conjecture](https://hexagonmath.org/pdf/2612.02445v1), Sections 2-6.
 The construction, disproof and combinatorial reduction are Gu's.
-Here we reduce the diameter from 10^32 to 8,871,461,270. This is a
+Here we reduce the diameter from 10^32 to 7,215,455,170. This is a
 paper proof using Gu's general lemmas, with exact scalar checks in
 gu_parameters.py. It is not an enumeration of this enormous graph.
 
@@ -11,7 +11,7 @@ gu_parameters.py. It is not an enumeration of this enormous graph.
 
 Use the graph H of Section 3 with
 
-    y=15525, n=887146127, L=5n, D=2L, r=n+y-20, large=1774287.
+    y=15525, n=721545517, L=5n, D=2L, r=n+y-20, large=1774287.
 
 The ground sets P,R,Z have sizes n,y,n-40. Use precisely Gu's
 Section 6 family with these parameters. For clarity, every A contains
@@ -27,7 +27,7 @@ most n+2c1 columns and rows, two II-type at most n-21+y, and a mixed
 pair at most n+c1+c2 or (n-10)+(y-10)-1 by the common column.
 All are at most r-1. There are at most 2^(2n+y) triples. Counting
 the paths gives order at most 2+3n+L(2n+ny)+D 2^(2n+y), below
-2^1774307855, so three times the squared order is below 2^(L-1).
+2^1443106635, so three times the squared order is below 2^(L-1).
 
 The balance identity n+small+medium=r-1 forces 25 | y, since
 floor(9y/25)+floor(16y/25)=y only at multiples of 25. With gamma=793/200,
@@ -37,8 +37,8 @@ of 25 is therefore 15525. The large-set threshold must satisfy
 4(1-y/(large-1))>=793/200, so large-1 >= 800y/7. The least integer is
 large=1774287, and the next smaller choice 1774286 fails the gamma
 inequality.
-For these choices the column cap is tight at n=887146127, and n-1
-fails it. Thus these parameters reduce the diameter to 8871461270
+For these choices the column cap is tight at n=721545517, and n-1
+fails it. Thus these parameters reduce the diameter to 7215455170
 within the same proof family.
 
 Thus Proposition 3.1 gives a failed placement of 2^(D+1) on the
@@ -91,17 +91,17 @@ is at most .35y+74<=c1.
 
 ## Narrow rectangle
 
-For K>=.1n choose at most .63y rows and .496n columns to obtain
-4e minus the column count at least K+3y, where e counts incidences
-in the rectangle. Up to K=1.4n choose the heaviest rows first and
-retain their neighbors up to the cap. The score is at least
-3 min(.63K,.496n). Beyond that breakpoint choose the heaviest
-.496n columns first, of total degree T, then the heaviest rows on
-them. If the selected columns all have degree at least two the
-score is at least 2.02T>=2.02(.496K). Otherwise the omitted columns
-have degree at most one and the score is at least
-2.52(K-.504n)-.496n. Each lower bound suffices at both limiting
-ends of its range by the rational checks.
+Put b=151/305 and b'=1-b. For K>=.1n choose at most .63y rows
+and at most b n columns to obtain 4e minus the column count at
+least K+3y, where e counts incidences in the rectangle. Up to
+K=1.4n choose the heaviest rows first and retain their neighbors
+up to the cap. The score is at least 3 min(.63K,b n). Beyond that
+breakpoint choose the heaviest b n columns first, of total degree
+T, then the heaviest rows on them. If the selected columns all
+have degree at least two the score is at least 2.02T>=2.02(b K).
+Otherwise the omitted columns have degree at most one and the
+score is at least 2.52(K-b' n)-b n. Each lower bound suffices at
+both limiting ends of its range by the rational checks.
 
 ## Applying the rectangles
 
@@ -118,9 +118,9 @@ of Z have the same offsets. In particular its slack of 18 is retained.
   y of at least 1774286 candidates are deleted, so four times retained
   incidences is at least 3.965T. Thus (6.3) has slack at least
   Phi-(K-l)+6, and at least 2y columns remain.
-* Otherwise both sets and the distinguished point fit alongside
-  .496n columns under the II-type bound. If |Y|<2y include Y and
-  use independent uniform .63y rows and .496n columns, adding X,V
+*   Otherwise both sets and the distinguished point fit alongside
+  b n columns under the II-type bound. If |Y|<2y include Y and
+  use independent uniform .63y rows and b n columns, adding X,V
   and the distinguished point. The price cap holds. Each incidence
   contributes at least 4(.63)(.496)>1 in expectation. The other
   contributions cover their costs as well, giving (4.2) in expectation.

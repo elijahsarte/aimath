@@ -6144,4 +6144,108 @@ theorem nonBipartiteCoverNineSharedOuterStep {T U : Type} {E : T → T → Prop}
       · exact rev _ _ drz
       · exact rev _ _ dzw
 
+def ThetaAt {U : Type} (D : U → U → Prop) (i a b c p q r z w : U) : Prop :=
+  [i,a,b,c,p,q,r].Nodup ∧
+  z ∉ [i,a,b,c,p,q,r] ∧ w ∉ [i,a,b,c,p,q,r] ∧ z ≠ w ∧
+  D i a ∧ D i b ∧ D i c ∧
+  D a p ∧ D b q ∧ D c r ∧
+  D p z ∧ D q z ∧ D r w ∧ D z w ∧
+  (∀ v, D p v ↔ v = a ∨ v = z) ∧
+  (∀ v, D q v ↔ v = b ∨ v = z) ∧
+  (∀ v, D r v ↔ v = c ∨ v = w) ∧
+  (∀ v, D z v ↔ v = p ∨ v = q ∨ v = w) ∧
+  (∀ v, D w v ↔ v = r ∨ v = z)
+
+theorem nonBipartiteCoverNineTheta {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r z w,
+        ThetaAt D i j k y p q r z w ∨
+        ThetaAt D i j y k p r q z w ∨
+        ThetaAt D i k y j q r p z w := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,zP,zQ,zR,seven,hzP,hzQ,hzR,len9,jp,kq,yr,dpz,dqz,drz,
+    exactP,exactQ,exactR,hnotall⟩ :=
+    nonBipartiteCoverNineOuterNeighborDistinct one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  by_cases hpq : zP = zQ
+  · have hne : zP ≠ zR := fun e => hnotall ⟨hpq,e⟩
+    have exactQz : ∀ v, D q v ↔ v = k ∨ v = zP := by
+      simpa [hpq.symm] using exactQ
+    have dqzP : D q zP := by
+      simpa [hpq.symm] using dqz
+    obtain ⟨dzw,exactZ,exactW⟩ :=
+      nonBipartiteCoverNineSharedOuterStep one sym loopless rev a f hom onto missing tri noFive bad
+        cover all small i j k y p q r zP zQ zR seven ij ik iy jp kq yr dpz dqz drz
+        hzP hzQ hzR exactP exactQ exactR hpq hne
+    refine ⟨p,q,r,zP,zR,Or.inl ?_⟩
+    unfold ThetaAt
+    exact ⟨seven,hzP,hzR,hne,ij,ik,iy,jp,kq,yr,dpz,dqzP,drz,dzw,
+      exactP,exactQz,exactR,exactZ,exactW⟩
+  · by_cases hpr : zP = zR
+    · have seven2 : [i,j,y,k,p,r,q].Nodup := by
+        have h := seven
+        simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h ⊢
+        grind
+      have hzP2 : zP ∉ [i,j,y,k,p,r,q] := by
+        simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzP
+      have hzR2 : zR ∉ [i,j,y,k,p,r,q] := by
+        simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzR
+      have hzQ2 : zQ ∉ [i,j,y,k,p,r,q] := by
+        simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzQ
+      obtain ⟨dzw,exactZ,exactW⟩ :=
+        nonBipartiteCoverNineSharedOuterStep one sym loopless rev a f hom onto missing tri noFive bad
+          cover all small i j y k p r q zP zR zQ seven2 ij iy ik jp yr kq dpz drz dqz
+          hzP2 hzR2 hzQ2 exactP exactR exactQ hpr hpq
+      have drzP : D r zP := by
+        simpa [hpr] using drz
+      have exactRzP : ∀ v, D r v ↔ v = y ∨ v = zP := by
+        simpa [hpr] using exactR
+      refine ⟨p,q,r,zP,zQ,Or.inr (Or.inl ?_)⟩
+      unfold ThetaAt
+      exact ⟨seven2,hzP2,hzQ2,hpq,ij,iy,ik,jp,yr,kq,dpz,drzP,dqz,dzw,
+        exactP,exactRzP,exactQ,exactZ,exactW⟩
+    · by_cases hqr : zQ = zR
+      · have hne : zQ ≠ zP := fun e => hpq e.symm
+        have seven3 : [i,k,y,j,q,r,p].Nodup := by
+          have h := seven
+          simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h ⊢
+          grind
+        have hzQ3 : zQ ∉ [i,k,y,j,q,r,p] := by
+          simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzQ
+        have hzR3 : zR ∉ [i,k,y,j,q,r,p] := by
+          simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzR
+        have hzP3 : zP ∉ [i,k,y,j,q,r,p] := by
+          simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzP
+        obtain ⟨dzw,exactZ,exactW⟩ :=
+          nonBipartiteCoverNineSharedOuterStep one sym loopless rev a f hom onto missing tri noFive bad
+            cover all small i k y j q r p zQ zR zP seven3 ik iy ij kq yr jp dqz drz dpz
+            hzQ3 hzR3 hzP3 exactQ exactR exactP hqr hne
+        have drzQ : D r zQ := by
+          simpa [hqr] using drz
+        have exactRzQ : ∀ v, D r v ↔ v = y ∨ v = zQ := by
+          simpa [hqr] using exactR
+        refine ⟨p,q,r,zQ,zP,Or.inr (Or.inr ?_)⟩
+        unfold ThetaAt
+        exact ⟨seven3,hzQ3,hzP3,hne,ik,iy,ij,kq,yr,jp,dqz,drzQ,dpz,dzw,
+          exactQ,exactRzQ,exactP,exactZ,exactW⟩
+      · exfalso
+        let L10 := zP :: zQ :: zR :: [i,j,k,y,p,q,r]
+        have Lnd : L10.Nodup := by
+          have h7 := seven
+          simp only [L10, List.nodup_cons, List.mem_cons] at h7 hzP hzQ hzR hpq hpr hqr ⊢
+          grind
+        have bound := Lnd.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+        simp [L10] at bound
+        omega
+
 end Inward23

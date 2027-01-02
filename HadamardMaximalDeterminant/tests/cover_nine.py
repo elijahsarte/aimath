@@ -189,6 +189,7 @@ def check():
         branches = [x for x in range(N) if len(adj[x]) == 3]
         assert I in branches
         other = next(x for x in branches if x != I)
+        assert other == z
         assert sum(1 for x in (P, Q, R) if other in adj[x]) == 2
     print(len(survivors), "labeled theta(3,3,4) completions")
 

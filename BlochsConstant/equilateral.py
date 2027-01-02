@@ -1408,3 +1408,14 @@ if __name__ == "__main__":
     # The 563-term dual strengthens the same certificate.
     deeper_563_bound = Q(47063200260538263718181510, 10**26)
     assert deeper_563_bound > deeper_562_bound
+
+    def deeper_563(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**23), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_563_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_563(12596713674462538394016)
+    assert not deeper_563(12596713674462538394017)
+
+    deeper_564_bound = Q(47063200260538263718254657, 10**26)
+    assert deeper_564_bound > deeper_563_bound

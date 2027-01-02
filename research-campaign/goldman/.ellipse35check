@@ -1,0 +1,61 @@
+def root(x):
+    assert x>=0
+    D = 10**10
+    l = Q(isqrt(int(x*D**2)),D)
+    h = l+Q(1,D)
+    assert l*l <= x <= h*h
+    return l,h
+
+
+def ellipses(a,delta,t,R):
+    R0 = R+delta
+    low, high = (a-delta)**2,(a+delta)**2
+    yield R0**2,Q(1)
+    yield Q(8,3)*(1+t**(-2))-low,Q(0)
+    for j in (1000,997,980,950,900,850,750,600,450,250):
+        # Propose tangents by the midpoint. Only the exact
+        # inequalities on the full cell are used.
+        q = min(R**2,4/t**2)*Q(j,1000)
+        v = round((a*a-q)*1000)*Q(1,1000)
+        h = max(Q(1,100),round(100*root((4-t*t*q)/(4-a*a))[1])*Q(1,100))
+        D = Q(16,3)
+        A = D*(1+h/t**2)+2*v
+        C = D*(1/t**2+1/h)-2*v
+        if C<=0:
+            continue
+        K = 4*D*(1+h/t**2+t**(-4)+1/(h*t*t))+v*v
+        K -= min(A*low,A*high)
+        K += C*2*delta*R0
+        assert K>0
+        yield K/(4*low+C), C/(4*low+C)
+
+
+def ellipse_check(B,M,a,delta,t,R,L):
+    lines = set(ellipses(a,delta,t,R))
+    count = 0
+    for p,m in lines:
+        lo,hi = Q(0),(R+delta)**2
+        if m>0:
+            hi=min(hi,p/m)
+        # p-mX <= u-vX
+        for u,v in lines:
+            if v>m:
+                hi=min(hi,(u-p)/(v-m))
+            elif m>v:
+                lo=max(lo,(p-u)/(m-v))
+            elif p>u:
+                hi=-1
+        if hi<lo:
+            continue
+        l,h=root(lo)[0],root(hi)[1]
+        for left,right in ((-h,-l),(l,h)):
+            x=[left,right-left]
+            w=plus(x,[-a])
+            y=plus(plus(mul(w,w),[p]),scale(mul(x,x),-m))
+            f,s=norm_param(B,y,scale(w,2))
+            k=positive(plus([L**8*M*M],scale(mul(f,s),-1)))
+            if not k:
+                return 0
+            count+=k
+    assert count>0
+    return count

@@ -1,0 +1,137 @@
+{
+  "revision": "Structural13-SignedShearAndPunctureGeometry",
+  "sha256": {
+    "BlochFresh/AffineGeometry.lean": "c712925796a6ae87e7b0ccfa41a78e1141ae8a2ea37cc8089bb8d1d910fdd807",
+    "BlochFresh/ApproximateBarriers.lean": "2498190f8bbe78471210b4f4e56d2cfc3f3f85463094812e4b161e8434388136",
+    "BlochFresh/BarrierTriangles.lean": "1fb5cd5232d5447de9050a2155cb8a50a58e7b908f26c23f2eb46c871c5e96f9",
+    "BlochFresh/Baseline.lean": "b7425340315f22da8f2b6a70f1c67a0fbfdebeb10306de9301d40094fae80e62",
+    "BlochFresh/BranchBarriers.lean": "4a686a144b1973dfc50c941466d17dc9f47ce1ef21e3460e046feb87411081b0",
+    "BlochFresh/CauchyCertificates.lean": "ce1490fbf9bfd9e2f79dc84244eea86dee06665ce3171f9aa8d1106028dfab39",
+    "BlochFresh/CompactDomain.lean": "624041123197b6e757dee0ac2fd0a0aa2b6f6ac5b9b347a6f2883a3ccf36aef4",
+    "BlochFresh/ContourCover.lean": "d7f04ccdcc1072ec81acefeeae3febf5060db68c6a666876a858756311f71dcf",
+    "BlochFresh/ContourInverse.lean": "2d64b0f9aba1a87966e703bbe5452fd05ce5e19e9c784bac1e311765f26d84fe",
+    "BlochFresh/Core.lean": "d725840329a18607d5b5d93fac842437af86f771db566a3143e34bff75f89a23",
+    "BlochFresh/EnergyIntervals.lean": "540615c4be8a19f1b33072f904748c803b8726a5546ec4242040397ad447da58",
+    "BlochFresh/FaceLocalUpper.lean": "f0ea328f0b6e41b7d70d1f1067505dc597d166b5495ad95ec4cc8a33f3b364fc",
+    "BlochFresh/FinitePrototypes.lean": "0b222a8e53f67d63f3a3ebf107241d529da2121e28c8cbb3008e2035f34bd4b2",
+    "BlochFresh/HyperbolicReduction.lean": "be5f4319e5de3615ca1f330ec3db73e94a3846dc5b6dd38a7655b58a1a0f7906",
+    "BlochFresh/InverseStability.lean": "9b42cfc6a55b155975c0a01d9d1b1cdd7963b4851f1d40c817a18e6f13d0675c",
+    "BlochFresh/Lower.lean": "1623e6d20cbe0beb2d5b03a61a6f65c15e73bae6b7a03a71c36ea881eeae46ae",
+    "BlochFresh/ResearchAudit04.lean": "88ae62410aff5241f351b0a7c19e096c6a23a554e452ea162aff6d5b28aad662",
+    "BlochFresh/RobustIsolation.lean": "0ba6e930b4c610868149efd09a667f6898574673f5413af713b5ae6e0189362d",
+    "BlochFresh/ShiftedDiskCertificate.lean": "cedbb05b81010660026014017a844e2a1b9c946b9afbf0b24a833518540937e0",
+    "BlochFresh/StructuralAudit.lean": "f0cce68e39e464861bad64b7f2e73a910293fa2b84d5607f63f52a566b7efaa8",
+    "BlochFresh/StructuralLower.lean": "09230448777e09f12988c34d3436dac33e7b7f18727ae33048110bcfb3fcc4c0",
+    "BlochFresh/StructuralUpper.lean": "838cc764ad85a50abcc4ad4d6a85ffa291abf5b9c9b8af2de0eb543c2c9d6c6a",
+    "BlochFresh/UpperBridge.lean": "697a21fb37dfbf552177e1c720f37bb3266417ac03bc8ff24640e0d50bedf67d",
+    "BlochFresh/UpperConservative.lean": "184bcbd6bde8957c34f9611ffa9935cdb03461245ef6c4f24da6cbd607e98674",
+    "BlochFresh/UpperScalar.lean": "a7890a6b517f4c4a7b528815cb82988965db7156bf2c7d87493cb4e70b56faaf",
+    "BlochFresh/VariationalEnergy.lean": "17cb7e57c4e6cc12fef5e9ec0986b40e3b98ef50198ddddaf8e0fcc6caf16e8d",
+    "BlochFresh/WeightedUpper.lean": "dd317b6e7262749cf0877a619b37cce3aaee2e7a4699b33033f7a0ede299f8b7",
+    "BlochFresh.lean": "ba75b6668cbc416f77b72d90e3272f18891e9620e9314b8586c4d67d0612d6ca",
+    "contour_certificate.py": "ead763261780f19e07af86771e5efce5d1f195dca88f1bad4d2324f92055ef03",
+    "lakefile.toml": "c3918ce6668daf0cf20e7a7cc42e235c555ed146f6f5409d92f821d733f5060f",
+    "lean-toolchain": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7",
+    "regional_certificate09.py": "606f3e064439e2ae9a4a90e38de31fb2db04b5b61964d0879388e8cd40affb1f",
+    "BlochFresh/ExternalRegional09.lean": "5ffa621e2efb529edfe38dd3031372c210983dc523d45189e30c9aed06503781",
+    "verify_build.py": "819021e6addfb8fc4ec668c10ad75567ea43265949c5537740fa0361e14711ec",
+    "BlochFresh/PublishedBounds10.lean": "80a320661b8caf9d8f480ff59d282d93f7828d2b96d730c60871ac72d9fbd9ef",
+    "target_check10.py": "7d687df1c528ba1ccd8e3a37542bb1809e6458a569c18ff7a9d050fe6ed7c6bc",
+    "BlochFresh/FeasiblePrototype11.lean": "8cde5c503bf933ac9a9774856b0810bb967a2fd531c3937b03afbc54eab3bdc3",
+    "feasible11.py": "642879fa2b3d60b192266b47dfb3fcd58d854d95d0ea78ddde0150f555ee81ca",
+    "explore_lower11.py": "d417361d64ea5f46726d9d2afbedf73d85f2dddc19fc60e2e9e773e9a59e5db9",
+    "explore_triangles11.py": "3e7510a2a580d30079a7d2a4a707bd6d45fb7db8542ce133f2b27a632d862054",
+    "BlochFresh/CriticalSlit12.lean": "eae53db481307f639d6340c203747e2f70c1f742bfdd49b8e13aedc138ba782d",
+    "critical_slit12.py": "19c28bdac737701f7162cdf751d3cea37d894adae2d3f02f163e9c2663c94fa4",
+    "test_critical_slit12.py": "2210516d04b81293c5bc0ae19f4c5bba1d860bc7345f1d486ad68b0b384a9e36",
+    "RESEARCH12.md": "f276f16e800a090f48cf76ede65f7444973bd6dad6acc9102190b6304d44c69c",
+    "BlochFresh/PunctureLower13.lean": "058b2cbdc40bd95df18a26bae3e5914cc711916b0513d48f3449e03203f308cc",
+    "BlochFresh/SignedShear13.lean": "3194c88c547e51e2c96cb42cda32904b82318ea030535dedf8a02590120a7ef0",
+    "research13.py": "b76b178c051907876eaf13445666d389d9eff614b58e5481c4e175a1ed647af7",
+    "test_research13.py": "430d9851f22ff8dc72215c67a98229a8e99eb00f90c128b3a709adca85289317",
+    "explore_single_strip13.py": "c3a58c73c365abc1dc0f7f7c5fea8884825f9a268ed7136e48c90b42760620bf",
+    "single_strip_results13.json": "965cb979989f27b48856c085776c9ec65d9f44e2fed8cee7c47538347eace946",
+    "RESEARCH13.md": "36b8b1da0c69c22b4ce4219c74a436cabed7ff25c5a29511a18c66eaebcdb55a",
+    "test_bounds_report.py": "b7f601b894aaf6910b7e870d8dc6e14d0d94565efb0fad35ae3214a69b182709"
+  },
+  "bounds_report": {
+    "literature_lower": {
+      "exact": "sqrt(3)/4 + 0.0153",
+      "decimal_outward": "0.448312701892",
+      "source": "Wikstr\u00f6m, theorem 1.1, arXiv:2608.17660",
+      "url": "https://arxiv.org/abs/2608.17660"
+    },
+    "literature_upper": {
+      "decimal_outward": "0.471861652113",
+      "strict": true,
+      "source": "Zhang, proposition 8.4, arXiv:2610.16808v1",
+      "url": "https://arxiv.org/abs/2610.16808"
+    },
+    "new_unconditional_improvement": null
+  },
+  "external_axioms": {
+    "BlochFresh.regional09_circle_data": {
+      "kind": "external_exact_certificate",
+      "file": "BlochFresh/ExternalRegional09.lean",
+      "checker": "regional_certificate09.py",
+      "basis": "Exact rational arc covering with polynomial and derivative Lipschitz bounds; 415 certified arcs in revision 09",
+      "scope": "Three numerical circle and seed inequalities for relaxedPrototype09 only; not global coverage or a new global bound"
+    },
+    "BlochFresh.wikstrom_published10": {
+      "kind": "published_theorem",
+      "file": "BlochFresh/PublishedBounds10.lean",
+      "basis": "Wikstr\u00f6m arXiv:2608.17660v1 Theorem 1.1, interpreted with positive radii strictly below the supremum",
+      "scope": "Universal lower bound Wik; paper proof not independently reconstructed"
+    },
+    "BlochFresh.zhang_analytic_inputs10": {
+      "kind": "published_theorem",
+      "file": "BlochFresh/PublishedBounds10.lean",
+      "basis": "Zhang arXiv:2610.16808v1 section 8.1, (8.2), (8.3), proof of Prop 8.2 before the uniform t cutoff, Lemma 8.3, Gamma enclosure in Prop 8.4",
+      "scope": "Existence of compact-cylinder normalized map and analytic inequalities at t=199/10000000; no improved bound assumed"
+    },
+    "BlochFresh.feasible11_normalized_data": {
+      "kind": "external_exact_certificate",
+      "file": "BlochFresh/FeasiblePrototype11.lean",
+      "checker": "feasible11.py",
+      "basis": "Exact bivariate Bernstein subdivision on [0,1]^2 for the squared normalized derivative; univariate Bernstein on [0,1]; real odd polynomial with linear coefficient one.",
+      "scope": "This explicit degree-25 polynomial only, radial projection obstruction, not a lower bound for all functions."
+    },
+    "BlochFresh.feasible11_circle_data": {
+      "kind": "external_exact_certificate",
+      "file": "BlochFresh/FeasiblePrototype11.lean",
+      "checker": "feasible11.py",
+      "basis": "Classical disk argument principle and winding homotopy; exact rational arc coverage, source inclusion and winding one.",
+      "scope": "One specific source disk and target center; perturbations within 1/1000 on boundary."
+    },
+    "BlochFresh.locally_univalent_bound12": {
+      "kind": "published_theorem",
+      "file": "BlochFresh/CriticalSlit12.lean",
+      "basis": "Wikstr\u00f6m arXiv:2609.23236v1 theorem 1.1, B_infty > 0.51",
+      "scope": "Normalized maps with nonvanishing derivative only; not a classical global bound"
+    },
+    "BlochFresh.bonk_critical_free12": {
+      "kind": "published_theorem",
+      "file": "BlochFresh/CriticalSlit12.lean",
+      "basis": "Bonk positivity theorem, Wikstr\u00f6m arXiv:2608.17660v1 theorem 2.2; 3*(577/1000)^2 < 1",
+      "scope": "Nonvanishing derivative for BlochNormalized maps at |z| < 577/1000"
+    },
+    "BlochFresh.koebe_slit_charts12": {
+      "kind": "classical_theorem",
+      "file": "BlochFresh/CriticalSlit12.lean",
+      "basis": "Explicit Koebe slit formula and square-root lift; derivation in RESEARCH12.md",
+      "scope": "Conformal charts of one-ray and opposite-ray slit disks; no Bloch bound assumed"
+    },
+    "BlochFresh.punctured_chart13": {
+      "kind": "classical_theorem",
+      "file": "BlochFresh/PunctureLower13.lean",
+      "basis": "Solynin submultiplicativity (Kraus\u2013Roth arXiv:1603.06818 Theorem 1.1), punctured disk metric and universal covering; derivation RESEARCH13.md",
+      "scope": "Derivative of a locally univalent universal cover of a finitely punctured disk; no Bloch bound assumed"
+    },
+    "BlochFresh.signed_shear_inputs13": {
+      "kind": "classical_theorem",
+      "file": "BlochFresh/SignedShear13.lean",
+      "basis": "New externally derived analytic bridge in RESEARCH13.md using Zhang arXiv:2610.16808v1 \u00a7\u00a74,6,8, the published q_C and Gamma enclosures, reflection, Stoilow factorization and Green identity. Not a theorem quoted verbatim from Zhang.",
+      "scope": "Existence of signed-shear normalized map, global radius cap, linear and quadratic Green estimates; final numerical bound not assumed. External argument not independently Lean-formalized."
+    }
+  }
+}

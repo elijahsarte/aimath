@@ -1,0 +1,8 @@
+{
+  "build": "python -X utf8 verify_build.py",
+  "os": "windows-latest",
+  "report": "",
+  "report_on_failure": false,
+  "threads": 2,
+  "timeout": 60
+}

@@ -1,0 +1,12 @@
+# Revision 08: stable inverse charts and approximate ramification barriers
+
+Verified baseline 07b: 24 Lean files, zero errors/warnings, reported axiom audits passed. All 23 previous child modules are unchanged. Root imports two new modules. No new dependencies.
+
+## Lower track: InverseStability.lean
+Given an inverse branch g of p on a target disk D(c,d), use T(z)=g(c+d*z) to transport f into a coordinate chart on which p is exactly affine. On |z|<=t<1, suppose |p(T z)-f(T z)|<=e. For 0<s<t, e<R, R+e<=d*s and e/(t-s)<d, the affine isolation certificate gives a schlicht disk of radius R for f. No secant or derivative lower bound for p on its original preimage region is required. The proof uses the verified Cauchy error theorem and the verified isolating-domain argument. The inverse chart's image of a smaller closed disk is compact inside the unit disk; the norm attains a maximum q<1, so a uniform error on |z|<=q suffices. The new theorem `inverse_radius_stable` provides such q and positive tolerance for every R<d. The explicit scalar parameter selection uses s between R/d and 1, t between s and 1, and e=min(R/2,(d*s-R)/2,d*(t-s)/2). This gives a robust neighborhood for each actual prototype inverse, not a computed covering of the whole normalized family. The original contour approach remains unchanged.
+
+## Upper track: ApproximateBarriers.lean
+A soft barrier at w requires |f'(z)|<=e for EVERY preimage in the unit disk. If an inverse g exists on D(c,r) and r>dist(w,c)+e, choose e<rho<r-dist(w,c). Cauchy's estimate gives |g'(w)|<=1/rho, and the chain rule gives 1=|f'(g(w))| |g'(w)|<=e/rho<1. Thus a soft-barrier net of covering radius U gives RadiusCap f (U+e). A power identity residual bounded by e^n at every preimage supplies the soft barrier. A separate upper theorem uses a Cauchy-certified error on the derivative of an approximate analytic model to lower-bound the true weighted derivative; the actual map must still have an independently justified cap. No assumption that approximate critical values are completely ramified. No competitive analytic map or new global endpoint has been certified.
+
+## Verification
+Four exact scalar regression tests and existing reporting and research07 tests pass locally in Python. The new Lean proofs require the user's kernel check; Lean is unavailable locally. The incremental installer, strict zero-warning gate, and mandatory bounds report are unchanged. Literature bounds remain unchanged. No mathematical methods were removed or replaced because of missing dependencies.

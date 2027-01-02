@@ -1,0 +1,3 @@
+# Revision 56b — explicit polar domain
+
+Revision 56 failed at GreenMeasurableCore56.lean:153:50, with a stuck TopologicalSpace metavariable. The untyped continuous_fst in the projection composition leaves the second product coordinate undetermined. Introduce hunit with explicit domain ℝ × ℝ, reuse it in the radial map and both real coordinate projections, and give both measurability facts explicit types. The mathematical statements, certificates, external registry, and strict verification gate are unchanged. The dependent reference-pair theorem uses the repaired result. No local Lean compiler is available; compilation remains to be checked by the dashboard.

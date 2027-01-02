@@ -1,0 +1,5 @@
+# Revision 35b: explicit integral splitting
+
+The revision 35 host log (2026-12-03 05:57 UTC) reports a rewrite mismatch in `green_self_energy35`: the theorem `integral_add` uses pointwise function addition, but the goal contains an expanded lambda. Use explicit typed intermediate equalities, following the compiled `green_trial_integral27` proof. The `exact`/term elaboration of `integral_add` checks definitional equality before rewriting with the resulting explicitly typed equality. Separate constant multiplication rewrites follow the same compiled pattern. No assumptions or theorem statements change. `factor_green_self_energy35` remains dependent on this repaired lemma.
+
+The revision 35 lower module compiled, but its full gate failed before certificates ran. The 0.4485139 target is not promoted until a clean build, named axiom audit and external replay. The last fully gated lower endpoint is 0.4485138. No new mathematical endpoint is introduced by this repair. Local Lean/Lake unavailable; host compilation pending.

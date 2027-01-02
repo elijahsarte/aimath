@@ -1,0 +1,1 @@
+Revision 13b changes only source inventory discovery. Lake caches are excluded; a nested workspace with both a Lake configuration and lean-toolchain is reported and its duplicate root and namespace excluded, while active project files and hashes remain mandatory. No mathematical changes. No deletion or dependency reinstall.

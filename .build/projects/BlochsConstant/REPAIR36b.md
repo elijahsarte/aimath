@@ -1,0 +1,3 @@
+# Revision 36b — Common determinant cancellation
+
+Host revision 36 compiled AdaptiveMomentCover36 and the three weak-equation/limit theorems, but the pointwise Dirichlet pullback identity failed: `field_simp` left inverse determinant terms after normalization. Combine all three terms into one fraction by a polynomial identity with the common inverse as an atom, then use the already employed `mul_div_cancel_left₀` with the strictly positive determinant. The theorem statement, all other proofs, and all numerical certificates are unchanged. This is a build repair, not a new bound. The full host verification gate must still pass; local Lean/Lake is unavailable.

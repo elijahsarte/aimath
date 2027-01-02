@@ -1,0 +1,3 @@
+# Revision 20b: Lean compilation repair only
+
+The revision 20 user log reported three implicit argument mismatches in `cap_from_raw_faces20` and an unknown identifier `mul_le_mul_right₀` in `quadratic_vertex20`. Construct criticality facts with explicit G, H, K, L and source points before assembling the existential face witness. The quadratic proof uses the existing positive-denominator lemma `le_div_iff₀`, the inequality `(2*k*x+d)^2 >= 0`, and linear arithmetic. No theorem statements, assumptions, numerical data, or prior research are changed. The previous strict warning and error gate is retained. Lean compilation remains to be verified on the user's machine.

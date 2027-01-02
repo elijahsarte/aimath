@@ -2576,23 +2576,25 @@ is not built locally. Run python -B star_late_checks.py to check every
 Farey fraction of order p+1 for 5 <= p <= 120, four integer shifts, the
 p=4 failure, and the first-separator checks at p=5,6.
 
-## Decoding with the sharper separator
+## Exact samples and the decoder guard
 
 For a horizon h >= 6 put p = h-1 and T = (h-2)^2+1. The theorem
 sharp_sample separates every pair of rates with denominators at most
-h, so their floors at T are strictly ordered. Hence a score at batch
-T determines the reduced rate uniquely. Lean's new theorem
-sharp_sample_unique states the equivalent cross-product conclusion:
-equal scores uT/q = vT/d force u*d = v*q. Thus the decoding guard in
-star_late_checks.py drops from batch > (h-1)^2 to batch >= (h-2)^2+1
-for h >= 6. Smaller horizons keep the previous conservative bound.
-The sharper threshold is still sufficient, not the exact minimum; the
-next refinement below lowers the h=8 threshold from 37 to 31.
+h at the exact batch T, so their floors at T are strictly ordered.
+Hence a score at batch T determines the reduced rate uniquely. Lean's
+theorem sharp_sample_unique states the equivalent cross-product
+conclusion: equal scores uT/q = vT/d force u*d = v*q. This is an
+exact-sample statement only. It does not say that larger batches are
+safe: floors are not monotone in the batch. For example horizon 6 and
+batch 25 collide 4/5 and 5/6 at score 20 even though the exact sample
+17 separates all order-6 rates.
 
-The Python check decodes every Farey rate at the sharper threshold with
-four integer shifts for p=5 through 120. It also checks that the guard
-rejects every batch below the proven threshold for h=6 through 29.
-Run python -B star_late_checks.py.
+The decoder keeps the old universal guard batch > (h-1)^2 for every
+later batch, and accepts the exact proven samples only at their own
+horizon. The helper exact_samples(h) lists these exceptions, and the
+added check rejects horizon 6 batch 25. The Python check decodes every
+Farey rate at each exact sample with four integer shifts for p=5
+through 120. Run python -B star_late_checks.py.
 
 ## A third separator and the residue obstruction
 
@@ -2618,9 +2620,9 @@ no collision exists, and the theorem sharper_sample proves the
 separator claim. The Python check tests p=7 through 120 with four
 integer shifts and exhausts the smaller batches at p=7,8,9.
 
-The decoding guard now uses sharper_sample for horizons h >= 8, giving
-batch >= (h-2)(h-3)+1; horizons 6 and 7 retain (h-2)^2+1 and smaller
-horizons keep the old bound. Run python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with the exact sample
+accepted only at its own horizon. Python tests the exact sample and
+exhausts smaller batches at p=7,8,9. Run python -B star_late_checks.py.
 
 ## A fourth separator from a shifted square
 
@@ -2644,11 +2646,10 @@ integers gives
 The Lean lemma residue_impossible2 exhausts these 875 cases. Hence
 refined_sample proves the fourth separator.
 
-The decoder uses refined_sample for horizons h >= 11, giving batch
->= (h-3)^2+1. It uses sharper_sample for h=8,9,10, sharp_sample
-for h=6,7, and the old bound below that. Python checks every Farey
-fraction through p=120 with four shifts and exhausts smaller batches
-at p=10,11,12. Run python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with refined_sample
+accepted only at its own horizon. Python checks every Farey fraction
+through p=120 with four shifts and exhausts smaller batches at
+p=10,11,12. Run python -B star_late_checks.py.
 
 ## A fifth separator from two shifted factors
 
@@ -2672,12 +2673,10 @@ The Lean lemma residue_impossible3 exhausts these 1,728 constant cases.
 Hence fifth_sample proves the fifth separator. Lean checks the new
 section in a focused Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses fifth_sample for horizons h >= 14, giving batch
->= (h-3)(h-4)+1. It uses refined_sample for h=11,12,13, sharper_sample
-for h=8,9,10, sharp_sample for h=6,7, and the old bound below that.
-Python checks every Farey fraction through p=120 with four shifts,
-the p=12 failure, and exact minimality at p=13,14,15. Run
-python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with fifth_sample
+accepted only at its own horizon. Python checks every Farey fraction
+through p=120 with four shifts, the p=12 failure, and exact minimality
+at p=13,14,15. Run python -B star_late_checks.py.
 
 ## A sixth separator from the shifted square again
 
@@ -2701,14 +2700,12 @@ The Lean lemma residue_impossible4 exhausts these 3,430 constant cases.
 Hence sixth_sample proves the sixth separator. Lean checks the new
 section in a focused Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses sixth_sample for horizons h >= 18, giving batch
->= (h-4)^2+1. It uses fifth_sample for h=14..17, refined_sample for
-h=11..13, sharper_sample for h=8..10, sharp_sample for h=6,7, and the
-old bound below that. Lean's `sixth_sample_unique` proves the decoding
-uniqueness statement: equal scores at the sixth sample force equal
-rational rates. Python checks every Farey fraction through p=120 with
-four shifts, the p=16 failure, and exact minimality at p=17,18,19.
-Run python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with sixth_sample
+accepted only at its own horizon. Lean's `sixth_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the sixth
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=16 failure, and exact minimality
+at p=17,18,19. Run python -B star_late_checks.py.
 
 ## A seventh separator from two shifted factors again
 
@@ -2732,15 +2729,12 @@ The Lean lemma residue_impossible5 exhausts these 5,632 constant cases.
 Hence seventh_sample proves the seventh separator. Lean checks the new
 section in a focused Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses seventh_sample for horizons h >= 22, giving batch
->= (h-4)(h-5)+1. It uses sixth_sample for h=18..21, fifth_sample for
-h=14..17, refined_sample for h=11..13, sharper_sample for h=8..10,
-sharp_sample for h=6,7, and the old bound below that. Lean's
-`seventh_sample_unique` proves the decoding uniqueness statement:
-equal scores at the seventh sample force equal rational rates. Python
-checks every Farey fraction through p=120 with four shifts, the p=20
-failure, and exact minimality at p=21,22,23. Run
-python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with seventh_sample
+accepted only at its own horizon. Lean's `seventh_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the seventh
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=20 failure, and exact minimality
+at p=21,22,23. Run python -B star_late_checks.py.
 
 ## An eighth separator from a further shifted square
 
@@ -2764,15 +2758,12 @@ The Lean lemma residue_impossible6 enforces c<=a and exhausts all
 8,748 constant cases. Hence eighth_sample proves the eighth separator. Lean checks the new section
 in a focused Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses eighth_sample for horizons h >= 27, giving batch
->= (h-5)^2+1. It uses seventh_sample for h=22..26, sixth_sample for
-h=18..21, fifth_sample for h=14..17, refined_sample for h=11..13,
-sharper_sample for h=8..10, sharp_sample for h=6,7, and the old bound
-below that. Lean's `eighth_sample_unique` proves the decoding uniqueness
-statement: equal scores at the eighth sample force equal rational rates.
-Python checks every Farey fraction through p=120 with four shifts, the
-p=25 failure, and exact minimality at p=26,27,28. Run
-python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with eighth_sample
+accepted only at its own horizon. Lean's `eighth_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the eighth
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=25 failure, and exact minimality
+at p=26,27,28. Run python -B star_late_checks.py.
 
 ## A ninth separator from two shifted factors again
 
@@ -2798,12 +2789,9 @@ ninth separator.
 Lean checks the new section in a focused Init-only slice because local
 Mathlib is unbuilt.
 
-The decoder uses ninth_sample for horizons h >= 32, giving batch
->= (h-5)(h-6)+1. It uses eighth_sample for h=27..31, seventh_sample for
-h=22..26, sixth_sample for h=18..21, fifth_sample for h=14..17,
-refined_sample for h=11..13, sharper_sample for h=8..10, sharp_sample
-for h=6,7, and the old bound below that. Lean's `ninth_sample_unique`
-proves the decoding uniqueness statement: equal scores at the ninth
+The decoder guard is unchanged: batch > (h-1)^2, with ninth_sample
+accepted only at its own horizon. Lean's `ninth_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the ninth
 sample force equal rational rates. Python checks every Farey fraction
 through p=120 with four shifts, the p=30 failure, and exact minimality
 at p=31,32,33. Run python -B star_late_checks.py.
@@ -2831,15 +2819,12 @@ fix b,c,S, and omega eliminates a and p. Hence tenth_sample proves the
 tenth separator. Lean checks the new section in a focused Init-only
 slice because local Mathlib is unbuilt.
 
-The decoder uses tenth_sample for horizons h >= 38, giving batch
->= (h-6)^2+1. It uses ninth_sample for h=32..37, eighth_sample for
-h=27..31, seventh_sample for h=22..26, sixth_sample for h=18..21,
-fifth_sample for h=14..17, refined_sample for h=11..13, sharper_sample
-for h=8..10, sharp_sample for h=6,7, and the old bound below that. Lean's
-`tenth_sample_unique` proves the decoding uniqueness statement: equal
-scores at the tenth sample force equal rational rates. Python checks
-every Farey fraction through p=120 with four shifts, the p=36 failure,
-and exact minimality at p=37,38,39. Run python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with tenth_sample
+accepted only at its own horizon. Lean's `tenth_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the tenth
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=36 failure, and exact minimality
+at p=37,38,39. Run python -B star_late_checks.py.
 
 ## An eleventh separator from two shifted factors again
 
@@ -2864,16 +2849,12 @@ fix b,c,S, and omega eliminates a and p. Hence eleventh_sample proves
 the eleventh separator. Lean checks the new section in a focused
 Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses eleventh_sample for horizons h >= 44, giving batch
->= (h-6)(h-7)+1. It uses tenth_sample for h=38..43, ninth_sample for
-h=32..37, eighth_sample for h=27..31, seventh_sample for h=22..26,
-sixth_sample for h=18..21, fifth_sample for h=14..17, refined_sample
-for h=11..13, sharper_sample for h=8..10, sharp_sample for h=6,7, and
-the old bound below that. Lean's `eleventh_sample_unique` proves the
-decoding uniqueness statement: equal scores at the eleventh sample
-force equal rational rates. Python checks every Farey fraction through
-p=120 with four shifts, the p=42 failure, and exact minimality at
-p=43,44,45. Run python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with eleventh_sample
+accepted only at its own horizon. Lean's `eleventh_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the eleventh
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=42 failure, and exact minimality
+at p=43,44,45. Run python -B star_late_checks.py.
 
 ## A twelfth separator from a further shifted square
 
@@ -2898,14 +2879,9 @@ fix b,c,S, and omega eliminates a and p. Hence twelfth_sample proves
 the twelfth separator. Lean checks the new section in a focused
 Init-only slice because local Mathlib is unbuilt.
 
-The decoder uses twelfth_sample for horizons h >= 51, giving batch
->= (h-7)^2+1. It uses eleventh_sample for h=44..50, tenth_sample for
-h=38..43, ninth_sample for h=32..37, eighth_sample for h=27..31,
-seventh_sample for h=22..26, sixth_sample for h=18..21, fifth_sample
-for h=14..17, refined_sample for h=11..13, sharper_sample for h=8..10,
-sharp_sample for h=6,7, and the old bound below that. Lean's
-`twelfth_sample_unique` proves the decoding uniqueness statement:
-equal scores at the twelfth sample force equal rational rates. Python
-checks every Farey fraction through p=120 with four shifts, the p=49
-failure, and exact minimality at p=50,51,52. Run
-python -B star_late_checks.py.
+The decoder guard is unchanged: batch > (h-1)^2, with twelfth_sample
+accepted only at its own horizon. Lean's `twelfth_sample_unique` proves
+the exact-sample uniqueness statement: equal scores at the twelfth
+sample force equal rational rates. Python checks every Farey fraction
+through p=120 with four shifts, the p=49 failure, and exact minimality
+at p=50,51,52. Run python -B star_late_checks.py.

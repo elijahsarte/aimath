@@ -1,0 +1,3 @@
+# Revision 08b: build repair only
+
+Revision 08 reported two independent compiler errors and no warnings. InverseStability now derives the strict inequality by contradiction using multiplication monotonicity, avoiding an unavailable lemma spelling. ApproximateBarriers explicitly changes the derivative of a lambda into a composition before rewriting with the chain rule. Neither theorem statement nor any mathematical premise was changed. All other Lean sources, root imports, toolchain, Lake configuration, and verifier are unchanged. No new numerical claim. Local Lean execution unavailable; the strict incremental verification gate must pass before research resumes.

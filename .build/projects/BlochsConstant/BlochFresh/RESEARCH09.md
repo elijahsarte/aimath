@@ -1,0 +1,19 @@
+# Structural09: concrete certificates and face lifts
+
+Verified baseline: Structural08b, 26 sources, zero warnings/errors. No baseline submodule edited.
+
+## Lower track: one actual coefficient-cell certificate
+
+Run `python regional_certificate09.py` from the project directory. It needs only the Python standard library and the existing contour checker. This exact check is deliberately separate from the global bounds report. It verifies a radius 23/50 for a neighborhood of a specified degree-29 polynomial, with complex coefficient errors at most 1/2000 at every degree 3..29, f(0)=0, f'(0)=1, coefficient of z^2=0, and the normalized analytic tail bound. The normalized derivative condition implies that coefficient of z^2 is zero by the interior maximum of (1-|z|²)|f'|; the coefficient estimate follows from Cauchy at sqrt(k/(k+2)) and (1+2/k)^(k/2) <= exp(1) < 2.72. For j>=2 the primitive coefficient bound is (34/25)(1+1/j). The LP relaxation used for discovery is not a membership proof for the normalized family.
+
+Source disk center -.092i, radius .568; target center -.142i. Enclosing radius .66, outer approximation disk .70. Exact error bound < .001, including the entire analytic tail. The rational circle is covered by four parametrized quarter-arcs, with speed at most 2*.568; midpoint Lipschitz bounds verify |p-c| >= .462 and |p'-2| <= 1.93 on all arcs. Maximum modulus extends the derivative disk bound inward. Cauchy gives |f'-p'| <= .025, hence |f'-2| <= 1.955 < 2. Convexity gives injectivity on the shifted disk, and boundary exclusion plus a seed gives a holomorphic right inverse on the target disk. Exact checker verified 415 intervals and rejected two invalid parameter sets. This is a classical regional result, NOT a global numerical improvement, nor proof the cell is occupied. The new Lean `ShiftedDiskCertificate.lean` proves the analytic implication with the exact numerical inequalities still explicit hypotheses; the Python-to-Lean proof transfer and analytic tail coefficient proof are not yet formalized.
+
+`explore_lower09.py` gives the finite LP search; its real/even derivative restriction and tail-relaxed inequalities are discovery assumptions only. Its floating-point objective at r=.581522 was about .442337195, not a proved infimum. A shifted disk improves that specific prototype's certificate, not the current literature bound globally.
+
+## Upper track: actual sheet obstruction and exploratory candidates
+
+`FaceLocalUpper.lean` adds uniqueness of continuous lifts when the selected holomorphic right inverse is regular, convex face obstruction, a triangular face cap using the verified barycentric nearest-vertex lemma, and escape paths to critical points or the source boundary. Unlike the old completely-ramified lattice criterion, these statements allow other sheets to be regular over the same vertex. This matches the local-face geometry in Zhang (arXiv:2610.16808, Proposition 6.3). The actual analytic slit-torus charts and normalization still need independent proofs. No previous barrier theorem has been removed.
+
+`explore_upper09.py` computes a degree-97 Taylor approximation inspired by the AG hypergeometric inverse formula and samples escape paths to candidate critical roots and circle points. It needs numpy and mpmath only if explicitly run. A 25-by-25 source/path sampling at dilation .975 gave .48629817, but at 45-by-45 it increased to .53666105; .97 gave .48645531 and .49180453, respectively. Thus the coarse result is unreliable, and none is competitive with .471861652113. No exact critical-root isolation, tail enclosure, continuous path cover, or upper bound is claimed from these experiments. The optional experiments have no role in the build gate.
+
+All new Lean source is pending local kernel verification. Existing incremental build, strict diagnostic checks, and mandatory literature bounds report remain unchanged.

@@ -1,0 +1,3 @@
+# Revision 37b — Explicit conformal entries
+
+Host revision 37 compiled ModulusCover37 and the first three LocalizedGreen37 theorems. The conformal identity failed because the determinant rewrite was attempted beneath local let bindings, and a closing parenthesis was unmatched. Keep the determinant rewrite in the scalar component proofs only, then assemble the tuple by the same congrArg₂ Prod.mk pattern that compiled in RawTensor32.lean. All mathematical hypotheses, theorem statements, certificates, and other source files remain unchanged. This is a build repair, not a new numerical result. Lean/Lake is unavailable locally, so host compilation is required.

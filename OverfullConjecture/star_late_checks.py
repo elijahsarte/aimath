@@ -6,35 +6,46 @@ from star_pooling_checks import table
 
 
 def proven_separator(horizon):
-    """A batch that separates every rate with denominator at most horizon."""
-    if horizon >= 51:
-        return twelfth_sample(horizon - 1)
-    if horizon >= 44:
-        return eleventh_sample(horizon - 1)
-    if horizon >= 38:
-        return tenth_sample(horizon - 1)
-    if horizon >= 32:
-        return ninth_sample(horizon - 1)
-    if horizon >= 27:
-        return eighth_sample(horizon - 1)
-    if horizon >= 22:
-        return seventh_sample(horizon - 1)
-    if horizon >= 18:
-        return sixth_sample(horizon - 1)
-    if horizon >= 14:
-        return fifth_sample(horizon - 1)
-    if horizon >= 11:
-        return refined_sample(horizon - 1)
-    if horizon >= 8:
-        return sharper_sample(horizon - 1)
-    if horizon >= 6:
-        return sharp_sample(horizon - 1)
+    """First batch above the safe quadratic guard for every later batch."""
     return (horizon - 1)**2 + 1
+
+
+def exact_samples(horizon):
+    """Single-batch separators proved at the exact stated denominator bound."""
+    p = horizon - 1
+    out = []
+    if p >= 3:
+        out.append(sample(p))
+    if p >= 5:
+        out.append(sharp_sample(p))
+    if p >= 7:
+        out.append(sharper_sample(p))
+    if p >= 10:
+        out.append(refined_sample(p))
+    if p >= 13:
+        out.append(fifth_sample(p))
+    if p >= 17:
+        out.append(sixth_sample(p))
+    if p >= 21:
+        out.append(seventh_sample(p))
+    if p >= 26:
+        out.append(eighth_sample(p))
+    if p >= 31:
+        out.append(ninth_sample(p))
+    if p >= 37:
+        out.append(tenth_sample(p))
+    if p >= 43:
+        out.append(eleventh_sample(p))
+    if p >= 50:
+        out.append(twelfth_sample(p))
+    return out
 
 
 def decode(score, batch, horizon):
     """Return the unique compatible rate with denominator at most horizon."""
-    if score < 0 or horizon < 1 or batch < proven_separator(horizon):
+    if score < 0 or horizon < 1:
+        raise ValueError("need a nonnegative score and a sufficiently late batch")
+    if batch < proven_separator(horizon) and batch not in exact_samples(horizon):
         raise ValueError("need a nonnegative score and a sufficiently late batch")
     for q in range(1, horizon + 1):
         u = (score*q + batch - 1)//batch
@@ -499,6 +510,28 @@ def check_twelfth_sample():
           "plus exact first separators at p=50,51,52")
 
 
+def check_decoder_guard():
+    """Check the safe quadratic guard and the exact-sample exception."""
+    assert proven_separator(6) == 26 and 25 < proven_separator(6)
+    # Horizon 6, batch 25: 4/5 and 5/6 both floor to 20. A decoder that
+    # treated a larger batch as safe would return 4/5 for the score of 5/6.
+    assert 4*25//5 == 5*25//6 == 20
+    for score in (0, 20):
+        try:
+            decode(score, 25, 6)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(("horizon 6 batch 25 must be rejected", score))
+    # Exact single-batch samples remain accepted at their own horizon.
+    for h in (6, 8, 11, 14, 18, 22, 27, 32, 38, 44, 51):
+        seq = farey(h)
+        rates = [Fraction(u, q) for u, q in seq]
+        for t in exact_samples(h):
+            assert [decode(u*t//q, t, h) for u, q in seq] == rates
+    print("decoder guard: horizon 6 batch 25 rejected; exact samples accepted")
+
+
 def check():
     rational = optimized = 0
     for h in range(1, 33):
@@ -540,6 +573,7 @@ def check():
     check_tenth_sample()
     check_eleventh_sample()
     check_twelfth_sample()
+    check_decoder_guard()
 
 
 if __name__ == "__main__":

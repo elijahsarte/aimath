@@ -4816,4 +4816,49 @@ theorem constraint_moment_eq_zero (terms : List (K × (K → K)))
     · exact hh
     · exact ih hlam.2 hmom.2 ht u hu
 
+/-- Tightness of a dual majorant forces zero constraint expectation,
+zero multiplier-weighted moment for every constraint, and zero mass
+at every support point with positive majorant slack. -/
+theorem dual_tightness_components (xs : List (K × K)) (cost poly : K → K)
+    (terms : List (K × (K → K)))
+    (hw : ∀ z ∈ xs, 0 ≤ z.2)
+    (hpoint : ∀ z ∈ xs,
+      cost z.1 + constraintSum terms z.1 ≤ poly z.1)
+    (hlam : ∀ t ∈ terms, 0 ≤ t.1)
+    (hmom : ∀ t ∈ terms, 0 ≤ moment t.2 xs)
+    (heq : moment cost xs = moment poly xs) :
+    moment (constraintSum terms) xs = 0 ∧
+      (∀ t ∈ terms, t.1 * moment t.2 xs = 0) ∧
+      (∀ z ∈ xs,
+        z.2 * (poly z.1 - (cost z.1 + constraintSum terms z.1)) = 0) := by
+  let slack : K → K := fun x =>
+    poly x - (cost x + constraintSum terms x)
+  have hnonSlack : 0 ≤ moment slack xs := by
+    have h := moment_nonneg_le (fun _ => 0) slack xs hw
+      (fun z hz => by dsimp [slack]; have := hpoint z hz; grind)
+    rwa [moment_zero] at h
+  have hpoly : poly = fun x =>
+      (cost x + constraintSum terms x) + slack x := by
+    funext x
+    dsimp [slack]
+    grind
+  have hsumEq : moment poly xs =
+      moment (fun x => cost x + constraintSum terms x) xs + moment slack xs := by
+    rw [hpoly, moment_add]
+  have hcomb : moment (fun x => cost x + constraintSum terms x) xs =
+      moment cost xs + moment (constraintSum terms) xs :=
+    moment_add cost (constraintSum terms) xs
+  have hnonSum : 0 ≤ moment (constraintSum terms) xs :=
+    constraint_moment_nonneg terms xs hlam hmom
+  have hzeroSum : moment (constraintSum terms) xs = 0 := by
+    rw [hcomb] at hsumEq
+    grind
+  have hzeroSlack : moment slack xs = 0 := by
+    rw [hcomb] at hsumEq
+    grind
+  exact ⟨hzeroSum,
+    constraint_moment_eq_zero terms xs hlam hmom hzeroSum,
+    moment_zero_terms slack xs hw
+      (fun z hz => by dsimp [slack]; have := hpoint z hz; grind) hzeroSlack⟩
+
 end Goodman.MomentGap

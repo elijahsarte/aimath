@@ -3916,3 +3916,12 @@ minimum degree gives `nonBipartiteCoverNineOuterExactNeighbors`: each of
 p,q,r has degree exactly two, and its neighbor set is exactly its fixed
 partner together with one outside vertex. This removes the earlier
 three-way-neighbor hypothesis from the degree-two conclusion.
+
+One outside vertex cannot serve all three tips.
+Lean proves this as `nonBipartiteCoverNineOuterNeighborDistinct`.
+If z were adjacent to p,q,r, the degree-two facts confine every neighbor
+of any other covered vertex to z, so minimum degree makes the eight named
+vertices cover the whole image. Splitting them as {i,p,q,r} and
+{j,k,y,z} would then give a two-coloring, contradicting non-bipartiteness.
+The Python check records that the three unique outside neighbors occupy
+exactly two of the two remaining vertices.

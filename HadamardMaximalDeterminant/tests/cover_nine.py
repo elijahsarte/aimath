@@ -173,6 +173,8 @@ def check():
         assert not ({I, J, K, Y} & shared)
         # No outside vertex touches all three outer tips.
         assert not ({S, T} & adj[P] & adj[Q] & adj[R])
+        outer = [next(iter({S, T} & adj[x])) for x in (P, Q, R)]
+        assert len(set(outer)) == 2
         assert all(len(adj[x]) == 2 for x in (P, Q, R))
         # Every survivor has exactly two degree-three branch vertices.
         assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2

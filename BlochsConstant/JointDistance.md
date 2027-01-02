@@ -3002,3 +3002,11 @@ passes and endpoint 125967136744625383934500 fails. Thus the certified
 radius rises above 0.125967136744625383934 at these fixed parameters.
 The lower and upper endpoints are exact rational checks for this
 truncated certificate only.
+
+Keeping the 560-term lower bound and the same fitted parameters,
+raising the angular order from 108 to 114 makes endpoint
+125967136744625383934001 pass on the 10^24 grid, while
+125967136744625383934500 still fails. Thus the displayed passing
+endpoint increases by 10^-24 to 0.125967136744625383934001 at these
+fixed parameters. The upper failure remains specific to this
+truncated certificate.

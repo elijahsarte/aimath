@@ -1302,3 +1302,12 @@ if __name__ == "__main__":
 
     assert deeper_560(125967136744625383934000)
     assert not deeper_560(125967136744625383934500)
+
+    # Six more angular orders improve the passing 10^24 endpoint.
+    def deeper_560_114(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**24), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_560_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_560_114(125967136744625383934001)
+    assert not deeper_560_114(125967136744625383934500)

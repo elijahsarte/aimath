@@ -3925,3 +3925,12 @@ vertices cover the whole image. Splitting them as {i,p,q,r} and
 {j,k,y,z} would then give a two-coloring, contradicting non-bipartiteness.
 The Python check records that the three unique outside neighbors occupy
 exactly two of the two remaining vertices.
+
+Suppose p and q share the outside neighbor z and r has the outside neighbor w.
+Then `nonBipartiteCoverNineSharedOuterStep` proves that z is adjacent to w,
+that z has neighbors exactly p,q,w, and that w has neighbors exactly r,z.
+In brief, w needs a second neighbor. It cannot touch i (four neighbors),
+j or k (five-cycles), y (a triangle with r), or p,q (their degree-two sets).
+A new vertex outside the named nine would give ten covered vertices, so the
+second neighbor is z. The same exclusions give the two exact neighbor sets.
+The Python check asserts both sets on every survivor.

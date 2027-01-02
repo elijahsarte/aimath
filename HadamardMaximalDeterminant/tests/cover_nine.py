@@ -175,6 +175,13 @@ def check():
         assert not ({S, T} & adj[P] & adj[Q] & adj[R])
         outer = [next(iter({S, T} & adj[x])) for x in (P, Q, R)]
         assert len(set(outer)) == 2
+        common_pair = common[0]
+        third = next(x for x in (P, Q, R) if x not in common_pair)
+        z = next(iter(shared))
+        w = next(iter({S, T} & adj[third]))
+        assert w in adj[z]
+        assert adj[z] == {common_pair[0], common_pair[1], w}
+        assert adj[w] == {third, z}
         assert all(len(adj[x]) == 2 for x in (P, Q, R))
         # Every survivor has exactly two degree-three branch vertices.
         assert sorted(len(a) for a in adj) == [2] * 7 + [3] * 2

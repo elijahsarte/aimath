@@ -5942,4 +5942,206 @@ theorem nonBipartiteCoverNineOuterNeighborDistinct {T U : Type} {E : T → T →
       exact False.elim (noB x v xB vB hxy)
   exact bad ⟨color, proper⟩
 
+theorem nonBipartiteCoverNineSharedOuterStep {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y p q r zP zQ zR,
+      [i,j,k,y,p,q,r].Nodup →
+      D i j → D i k → D i y →
+      D j p → D k q → D y r → D p zP → D q zQ → D r zR →
+      zP ∉ [i,j,k,y,p,q,r] → zQ ∉ [i,j,k,y,p,q,r] →
+      zR ∉ [i,j,k,y,p,q,r] →
+      (∀ w, D p w ↔ w = j ∨ w = zP) →
+      (∀ w, D q w ↔ w = k ∨ w = zQ) →
+      (∀ w, D r w ↔ w = y ∨ w = zR) →
+      zP = zQ → zP ≠ zR →
+      D zP zR ∧
+      (∀ w, D zP w ↔ w = p ∨ w = q ∨ w = zR) ∧
+      (∀ w, D zR w ↔ w = r ∨ w = zP) := by
+  classical
+  intro missing tri noFive bad cover all small i j k y p q r zP zQ zR
+    seven ij ik iy jp kq yr dpz dqz drz hzP hzQ hzR exactP exactQ exactR hzpzq hne
+  have exactQz : ∀ w, D q w ↔ w = k ∨ w = zP := by
+    simpa [hzpzq.symm] using exactQ
+  have dqzP : D q zP := by
+    simpa [hzpzq.symm] using dqz
+  have two := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing
+  have z_i : ¬ D zP i := by
+    intro h
+    have iz : D i zP := rev _ _ h
+    have nd4 : [j,k,y,zP].Nodup := by
+      have h7 := seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h7 hzP ⊢
+      grind
+    have adj4 : ∀ w ∈ [j,k,y,zP], D i w := by
+      intro w hw
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+      rcases hw with rfl | rfl | rfl | rfl
+      · exact ij
+      · exact ik
+      · exact iy
+      · exact iz
+    have big := nonBipartiteFourNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all i [j,k,y,zP] nd4 adj4 (by simp)
+    simp at big
+    omega
+  have njz : ¬ D j zP := tri j p zP jp dpz
+  have z_j : ¬ D zP j := fun h => njz (rev _ _ h)
+  have nkz : ¬ D k zP := tri k q zP kq dqzP
+  have z_k : ¬ D zP k := fun h => nkz (rev _ _ h)
+  have n_yz : ¬ D y zP := by
+    intro hyz
+    have nd5 : [zP,p,j,i,y].Nodup := by
+      have h7 := seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h7 hzP ⊢
+      grind
+    exact noFive zP p j i y nd5 (rev _ _ dpz) (rev _ _ jp) (rev _ _ ij) iy hyz
+  have z_y : ¬ D zP y := fun h => n_yz (rev _ _ h)
+  have w_i : ¬ D zR i := by
+    intro h
+    have iz : D i zR := rev _ _ h
+    have nd4 : [j,k,y,zR].Nodup := by
+      have h7 := seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h7 hzR ⊢
+      grind
+    have adj4 : ∀ w ∈ [j,k,y,zR], D i w := by
+      intro w hw
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+      rcases hw with rfl | rfl | rfl | rfl
+      · exact ij
+      · exact ik
+      · exact iy
+      · exact iz
+    have big := nonBipartiteFourNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+      cover all i [j,k,y,zR] nd4 adj4 (by simp)
+    simp at big
+    omega
+  have w_y : ¬ D zR y := by
+    have h := tri y r zR yr drz
+    exact fun e => h (rev _ _ e)
+  have w_k : ¬ D zR k := by
+    intro h
+    have nd5 : [k,i,y,r,zR].Nodup := by
+      have h7 := seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h7 hzR ⊢
+      grind
+    exact noFive k i y r zR nd5 (rev _ _ ik) iy yr drz h
+  have w_j : ¬ D zR j := by
+    intro h
+    have nd5 : [j,i,y,r,zR].Nodup := by
+      have h7 := seven
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h7 hzR ⊢
+      grind
+    exact noFive j i y r zR nd5 (rev _ _ ij) iy yr drz h
+  have w_p : ¬ D zR p := by
+    intro h
+    have hp : D p zR := rev _ _ h
+    rcases (exactP zR).mp hp with e | e
+    · exact hzR (by rw [← e]; simp)
+    · exact hne.symm e
+  have w_q : ¬ D zR q := by
+    intro h
+    have hq : D q zR := rev _ _ h
+    rcases (exactQz zR).mp hq with e | e
+    · exact hzR (by rw [← e]; simp)
+    · exact hne.symm e
+  have zr_not_list8 : zR ∉ [i,j,k,y,p,q,r,zP] := by
+    intro h
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with e | e | e | e | e | e | e | e
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hzR (by simp [e])
+    · exact hne.symm e
+  have w_neighbor : ∀ x, D zR x → x = r ∨ x = zP := by
+    intro x hx
+    by_cases hmem : x ∈ [i,j,k,y,p,q,r,zP]
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+      rcases hmem with h | h | h | h | h | h | h | h
+      · subst x; exact False.elim (w_i hx)
+      · subst x; exact False.elim (w_j hx)
+      · subst x; exact False.elim (w_k hx)
+      · subst x; exact False.elim (w_y hx)
+      · subst x; exact False.elim (w_p hx)
+      · subst x; exact False.elim (w_q hx)
+      · subst x; exact Or.inl rfl
+      · subst x; exact Or.inr rfl
+    · exfalso
+      have xw : x ≠ zR := fun e => loopless zR (e ▸ hx)
+      let L10 := x :: zR :: zP :: [i,j,k,y,p,q,r]
+      have Lnd : L10.Nodup := by
+        have h7 := seven
+        simp only [L10, List.nodup_cons, List.mem_cons] at hmem hzP hzR hne xw h7 ⊢
+        grind
+      have bound := Lnd.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+      simp [L10] at bound
+      omega
+  have hxr : ∃ x, D zR x ∧ x ≠ r := by
+    obtain ⟨a,b,wa,wb,ab⟩ := two zR
+    by_cases har : a = r
+    · refine ⟨b, wb, ?_⟩
+      intro hbr
+      exact ab (har.trans hbr.symm)
+    · exact ⟨a, wa, har⟩
+  obtain ⟨x,wx,xr⟩ := hxr
+  have dzw : D zP zR := by
+    rcases w_neighbor x wx with e | e
+    · exact False.elim (xr e)
+    · exact rev _ _ (e ▸ wx)
+  have zrcore : ¬ D zP i ∧ ¬ D zP j ∧ ¬ D zP k ∧ ¬ D zP y :=
+    ⟨z_i, z_j, z_k, z_y⟩
+  have z_neighbor : ∀ x, D zP x → x = p ∨ x = q ∨ x = zR := by
+    intro x hx
+    by_cases hmem : x ∈ [i,j,k,y,p,q,r,zR]
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+      rcases hmem with h | h | h | h | h | h | h | h
+      · subst x; exact False.elim (z_i hx)
+      · subst x; exact False.elim (z_j hx)
+      · subst x; exact False.elim (z_k hx)
+      · subst x; exact False.elim (z_y hx)
+      · subst x; exact Or.inl rfl
+      · subst x; exact Or.inr (Or.inl rfl)
+      · subst x
+        exfalso
+        have rz : D r zP := rev _ _ hx
+        rcases (exactR zP).mp rz with e | e
+        · exact hzP (by rw [← e]; simp)
+        · exact hne e
+      · subst x; exact Or.inr (Or.inr rfl)
+    · exfalso
+      have xz : x ≠ zP := fun e => loopless zP (e ▸ hx)
+      let L10 := x :: zP :: zR :: [i,j,k,y,p,q,r]
+      have Lnd : L10.Nodup := by
+        have h7 := seven
+        simp only [L10, List.nodup_cons, List.mem_cons] at hmem hzP hzR hne xz h7 ⊢
+        grind
+      have bound := Lnd.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+      simp [L10] at bound
+      omega
+  refine ⟨dzw, ?_, ?_⟩
+  · intro w
+    constructor
+    · exact z_neighbor w
+    · rintro (rfl | rfl | rfl)
+      · exact rev _ _ dpz
+      · exact rev _ _ dqzP
+      · exact dzw
+  · intro w
+    constructor
+    · exact w_neighbor w
+    · rintro (rfl | rfl)
+      · exact rev _ _ drz
+      · exact rev _ _ dzw
+
 end Inward23

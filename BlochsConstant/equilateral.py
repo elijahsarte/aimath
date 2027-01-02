@@ -1338,3 +1338,12 @@ if __name__ == "__main__":
 
     assert deeper_560_114_finest(125967136744625383934382206)
     assert not deeper_560_114_finest(125967136744625383934382207)
+
+    # Adjacent endpoints on the 10^28 grid.
+    def deeper_560_114_grid28(endpoint):
+        return joint_check(Q(0), Q(endpoint, 10**28), Q(750467453900486, 10**15),
+                           Q(669584086001629, 10**15), deeper_560_bound,
+                           order=114, tail_terms=16)
+
+    assert deeper_560_114_grid28(1259671367446253839343822065)
+    assert not deeper_560_114_grid28(1259671367446253839343822066)

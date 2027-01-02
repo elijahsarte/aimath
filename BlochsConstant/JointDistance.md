@@ -3027,3 +3027,9 @@ Refining again on the 10^27 grid gives adjacent endpoints
 125967136744625383934382206 (passes) and 125967136744625383934382207
 (fails). The displayed passing endpoint therefore rises to
 0.125967136744625383934382206 at the same fixed parameters.
+
+A final refinement on the 10^28 grid gives adjacent endpoints
+1259671367446253839343822065 (passes) and 1259671367446253839343822066
+(fails). Thus the displayed passing endpoint rises to
+0.1259671367446253839343822065 at the same order-114 parameters and
+560-term lower bound.

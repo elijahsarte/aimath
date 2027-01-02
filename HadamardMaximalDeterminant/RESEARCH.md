@@ -3911,3 +3911,8 @@ the absence of five-cycles, and the core-free condition for z and w. This
 would give a two-coloring of the image, contradicting the hypothesis.
 Lean proves this as `nonBipartiteCoverNineTipUniqueOuter`. The Python
 check asserts that every outer tip has exactly one neighbor in {S,T}.
+Combining the unique outside neighbor with the neighbor restriction and
+minimum degree gives `nonBipartiteCoverNineOuterExactNeighbors`: each of
+p,q,r has degree exactly two, and its neighbor set is exactly its fixed
+partner together with one outside vertex. This removes the earlier
+three-way-neighbor hypothesis from the degree-two conclusion.

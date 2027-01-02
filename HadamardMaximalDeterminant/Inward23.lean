@@ -5563,4 +5563,124 @@ theorem nonBipartiteCoverNineTipUniqueOuter {T U : Type} {E : T → T → Prop} 
       exact False.elim (noB x v xB vB hxy)
   exact bad ⟨color, proper⟩
 
+theorem nonBipartiteCoverNineOuterExactNeighbors {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y, [i,j,k,y].Nodup → D i j → D i k → D i y →
+      ∃ p q r zP zQ zR,
+        [i,j,k,y,p,q,r].Nodup ∧
+        zP ∉ [i,j,k,y,p,q,r] ∧ zQ ∉ [i,j,k,y,p,q,r] ∧
+        zR ∉ [i,j,k,y,p,q,r] ∧
+        cover.length = 9 ∧ D j p ∧ D k q ∧ D y r ∧
+        D p zP ∧ D q zQ ∧ D r zR ∧
+        (∀ w, D p w ↔ w = j ∨ w = zP) ∧
+        (∀ w, D q w ↔ w = k ∨ w = zQ) ∧
+        (∀ w, D r w ↔ w = y ∨ w = zR) := by
+  classical
+  intro missing tri noFive bad cover all small i j k y nd ij ik iy
+  obtain ⟨p,q,r,seven,jp,kq,yr,restrictP,restrictQ,restrictR,len9⟩ :=
+    nonBipartiteCoverNineNeighborRestrictions one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y nd ij ik iy
+  have two := imageMinimumDegreeTwo one sym loopless rev a f hom onto missing
+  have outer (u partner : U) (hup : D u partner)
+      (restrict : ∀ z, D u z → z = partner ∨ z ∉ [i,j,k,y,p,q,r]) :
+      ∃ z, z ∉ [i,j,k,y,p,q,r] ∧ D u z := by
+    obtain ⟨z,w,uz,uw,zw⟩ := two u
+    by_cases hz : z = partner
+    · refine ⟨w, ?_, uw⟩
+      rcases restrict w uw with hwp | out
+      · exact False.elim (zw (hz.trans hwp.symm))
+      · exact out
+    · refine ⟨z, ?_, uz⟩
+      rcases restrict z uz with hzp | out
+      · exact False.elim (hz hzp)
+      · exact out
+  obtain ⟨zP,hzP,dpz⟩ := outer p j (rev _ _ jp) restrictP
+  obtain ⟨zQ,hzQ,dqz⟩ := outer q k (rev _ _ kq) restrictQ
+  obtain ⟨zR,hzR,drz⟩ := outer r y (rev _ _ yr) restrictR
+  have hzQ' : zQ ∉ [i,k,j,y,q,p,r] := by
+    simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzQ
+  have hzR' : zR ∉ [i,y,k,j,r,q,p] := by
+    simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using hzR
+  have tipP : ∀ w, D p w → w = j ∨ w = zP :=
+    nonBipartiteCoverNineTipUniqueOuter one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i j k y p q r zP seven ij ik iy jp kq yr restrictP restrictQ restrictR len9 hzP dpz
+  have restrictP' : ∀ w, D p w → w = j ∨ w ∉ [i,k,j,y,q,p,r] := by
+    intro w h
+    rcases restrictP w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have restrictQ' : ∀ w, D q w → w = k ∨ w ∉ [i,k,j,y,q,p,r] := by
+    intro w h
+    rcases restrictQ w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have restrictR' : ∀ w, D r w → w = y ∨ w ∉ [i,y,k,j,r,q,p] := by
+    intro w h
+    rcases restrictR w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have restrictQ'' : ∀ w, D q w → w = k ∨ w ∉ [i,y,k,j,r,q,p] := by
+    intro w h
+    rcases restrictQ w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have restrictR'' : ∀ w, D r w → w = y ∨ w ∉ [i,k,j,y,q,p,r] := by
+    intro w h
+    rcases restrictR w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have restrictP'' : ∀ w, D p w → w = j ∨ w ∉ [i,y,k,j,r,q,p] := by
+    intro w h
+    rcases restrictP w h with e | out
+    · exact Or.inl e
+    · exact Or.inr (by simpa [List.mem_cons, or_assoc, or_comm, or_left_comm] using out)
+  have tipQ : ∀ w, D q w → w = k ∨ w = zQ :=
+    nonBipartiteCoverNineTipUniqueOuter one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i k j y q p r zQ (by
+        have h := seven
+        simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h ⊢
+        grind (instances := 5000)) ik ij iy kq jp yr restrictQ' restrictP' restrictR'' len9 hzQ' dqz
+  have tipR : ∀ w, D r w → w = y ∨ w = zR :=
+    nonBipartiteCoverNineTipUniqueOuter one sym loopless rev a f hom onto missing tri noFive bad
+      cover all small i y k j r q p zR (by
+        have h := seven
+        simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at h ⊢
+        grind (instances := 5000)) iy ik ij yr kq jp restrictR' restrictQ'' restrictP'' len9 hzR' drz
+  refine ⟨p,q,r,zP,zQ,zR,seven,hzP,hzQ,hzR,len9,jp,kq,yr,dpz,dqz,drz,?_,?_,?_⟩
+  · intro w
+    constructor
+    · intro h
+      rcases tipP w h with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · rintro (rfl | rfl)
+      · exact rev _ _ jp
+      · exact dpz
+  · intro w
+    constructor
+    · intro h
+      rcases tipQ w h with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · rintro (rfl | rfl)
+      · exact rev _ _ kq
+      · exact dqz
+  · intro w
+    constructor
+    · intro h
+      rcases tipR w h with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · rintro (rfl | rfl)
+      · exact rev _ _ yr
+      · exact drz
+
 end Inward23

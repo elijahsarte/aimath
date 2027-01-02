@@ -4784,4 +4784,36 @@ theorem moment_eq_gap_zero (cost poly : K → K) (xs : List (K × K))
   have hzero : moment (fun x => poly x - cost x) xs = 0 := by grind
   exact moment_zero_terms (fun x => poly x - cost x) xs hw hgap hzero
 
+
+/-- Equality in a constraint-combination zero also forces every
+positive-multiplier constraint to have zero expectation. -/
+theorem constraint_moment_eq_zero (terms : List (K × (K → K)))
+    (xs : List (K × K))
+    (hlam : ∀ t ∈ terms, 0 ≤ t.1)
+    (hmom : ∀ t ∈ terms, 0 ≤ moment t.2 xs)
+    (hzero : moment (constraintSum terms) xs = 0) :
+    ∀ t ∈ terms, t.1 * moment t.2 xs = 0 := by
+  induction terms with
+  | nil => simp
+  | cons t ts ih =>
+    obtain ⟨lam, g⟩ := t
+    simp only [List.forall_mem_cons] at hlam hmom
+    have hhead_nonneg : 0 ≤ lam * moment g xs :=
+      OrderedRing.mul_nonneg hlam.1 hmom.1
+    have htail_nonneg : 0 ≤ moment (constraintSum ts) xs :=
+      constraint_moment_nonneg ts xs hlam.2 hmom.2
+    have hfun : constraintSum ((lam, g) :: ts) =
+        fun x => lam * g x + constraintSum ts x := by
+      funext x
+      simp [constraintSum]
+    rw [hfun] at hzero
+    rw [moment_add, moment_scale] at hzero
+    have hsum : lam * moment g xs + moment (constraintSum ts) xs = 0 := hzero
+    have hh : lam * moment g xs = 0 := by grind
+    have ht : moment (constraintSum ts) xs = 0 := by grind
+    intro u hu
+    rcases List.mem_cons.mp hu with rfl | hu
+    · exact hh
+    · exact ih hlam.2 hmom.2 ht u hu
+
 end Goodman.MomentGap

@@ -160,6 +160,10 @@ def check():
         assert adj[Q] - {K} <= {S, T}
         assert adj[R] - {Y} <= {S, T}
         assert ({S, T} & adj[P]) and ({S, T} & adj[Q]) and ({S, T} & adj[R])
+        # An outer tip cannot have both remaining vertices as neighbors.
+        assert len({S, T} & adj[P]) == 1
+        assert len({S, T} & adj[Q]) == 1
+        assert len({S, T} & adj[R]) == 1
         # Two of p,q,r share an outside neighbor (pigeonhole on S,T).
         common = [pair for pair in ((P, Q), (P, R), (Q, R))
                   if ({S, T} & adj[pair[0]]) & ({S, T} & adj[pair[1]])]

@@ -3900,3 +3900,14 @@ and forces cover.length = 9. Lean proves this conditional statement
 as `nonBipartiteCoverNineOuterThreeDegreeTwo`. The Python classification
 confirms that no surviving graph has such a three-way outside neighbor;
 all three tips have degree two.
+
+An outer tip cannot have two distinct neighbors outside the seven fixed
+vertices. If p had two such neighbors z and w, the restriction theorem and
+the degree-two facts would make every edge inside a nine-vertex list L
+either join the core set {i,p,q,r} or stay inside {j,k,y,z,w}. Both parts
+are independent sets: the six core edges follow from triangles and the
+neighborhood restriction, while the other ten edges follow from triangles,
+the absence of five-cycles, and the core-free condition for z and w. This
+would give a two-coloring of the image, contradicting the hypothesis.
+Lean proves this as `nonBipartiteCoverNineTipUniqueOuter`. The Python
+check asserts that every outer tip has exactly one neighbor in {S,T}.

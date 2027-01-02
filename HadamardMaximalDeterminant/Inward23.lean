@@ -5394,4 +5394,173 @@ theorem nonBipartiteCoverNineOuterThreeDegreeTwo {T U : Type} {E : T → T → P
       exact Or.inl e
   exact ⟨degp',degq',degr',len9⟩
 
+theorem nonBipartiteCoverNineTipUniqueOuter {T U : Type} {E : T → T → Prop} {D : U → U → Prop}
+    (one : singleDifference E) (sym : ∀ x y, E x y → E y x)
+    (loopless : ∀ u, ¬ D u u) (rev : ∀ u v, D u v → D v u)
+    (a : T) (f : T → U) (hom : ∀ z w, E z w → D (f z) (f w))
+    (onto : ∀ u, ∃ z, Reach E a z ∧ f z = u) :
+    (∀ u, ∃ v, u ≠ v ∧ ¬ D u v) →
+    (∀ i j k, D i j → D j k → ¬ D i k) →
+    (∀ u v w x y, [u,v,w,x,y].Nodup → D u v → D v w → D w x → D x y → ¬ D y u) →
+    (¬ ∃ color : U → Bool, ∀ i j, D i j → color i ≠ color j) →
+    ∀ cover : List U, (∀ y, y ∈ cover) → cover.length ≤ 9 →
+    ∀ i j k y p q r z,
+      [i,j,k,y,p,q,r].Nodup →
+      D i j → D i k → D i y → D j p → D k q → D y r →
+      (∀ w, D p w → w = j ∨ w ∉ [i,j,k,y,p,q,r]) →
+      (∀ w, D q w → w = k ∨ w ∉ [i,j,k,y,p,q,r]) →
+      (∀ w, D r w → w = y ∨ w ∉ [i,j,k,y,p,q,r]) →
+      cover.length = 9 → z ∉ [i,j,k,y,p,q,r] → D p z →
+      ∀ w, D p w → w = j ∨ w = z := by
+  classical
+  intro missing tri noFive bad cover all small i j k y p q r z seven ij ik iy jp kq yr
+    restrictP restrictQ restrictR len9 hz dpz w dpw
+  let sevenList := [i,j,k,y,p,q,r]
+  have hz7 : z ∉ sevenList := by simpa [sevenList] using hz
+  by_cases hwj : w = j
+  · exact Or.inl hwj
+  right
+  have hw7 : w ∉ sevenList := by
+    rcases restrictP w dpw with e | out
+    · exact False.elim (hwj e)
+    · simpa [sevenList] using out
+  apply Classical.byContradiction
+  intro hwz
+  let L := [i,j,k,y,p,q,r,z,w]
+  have Lnd : L.Nodup := by
+    simp_all [eq_comm, L, sevenList, List.nodup_cons, List.mem_cons]
+  have allNine (u : U) : u ∈ L := by
+    apply Classical.byContradiction
+    intro hu
+    have nd10 : (u :: L).Nodup := List.nodup_cons.mpr ⟨by simpa using hu, Lnd⟩
+    have bound := nd10.length_le_of_subset (l₂ := cover) (fun {_} _ => all _)
+    simp [L] at bound
+    omega
+  have notCore (s : U) (hs : s ∉ sevenList) (dps : D p s) :
+      ¬ D i s ∧ ¬ D j s ∧ ¬ D k s ∧ ¬ D y s := by
+    have nd7 := seven
+    simp only [sevenList, List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd7
+    have nis : ¬ D i s := by
+      intro his
+      have list4 : [j,k,y,s].Nodup := by
+        simp_all [eq_comm, sevenList, List.nodup_cons, List.mem_cons]
+      have adj4 : ∀ u ∈ [j,k,y,s], D i u := by
+        intro u hu
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+        rcases hu with rfl | rfl | rfl | rfl <;> assumption
+      have big := nonBipartiteFourNeighbors one sym loopless rev a f hom onto missing tri noFive bad
+        cover all i [j,k,y,s] list4 adj4 (by simp)
+      simp at big
+      omega
+    have njs : ¬ D j s := fun h => (tri j p s jp dps) h
+    have nks : ¬ D k s := by
+      intro hks
+      have list5 : [i,j,p,s,k].Nodup := by
+        simp_all [eq_comm, sevenList, List.nodup_cons, List.mem_cons]
+      exact (noFive i j p s k list5 ij jp dps (rev _ _ hks)) (rev _ _ ik)
+    have nys : ¬ D y s := by
+      intro hys
+      have list5 : [i,j,p,s,y].Nodup := by
+        simp_all [eq_comm, sevenList, List.nodup_cons, List.mem_cons]
+      exact (noFive i j p s y list5 ij jp dps (rev _ _ hys)) (rev _ _ iy)
+    exact ⟨nis,njs,nks,nys⟩
+  have coreZ := notCore z hz7 dpz
+  have coreW := notCore w hw7 dpw
+  have ne_ij : i ≠ j := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have ne_ik : i ≠ k := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have ne_iy : i ≠ y := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have ne_pk : p ≠ k := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have ne_py : p ≠ y := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have ne_qy : q ≠ y := by
+    have nd := seven
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at nd
+    grind
+  have toSeven (t partner : U)
+      (rest : ∀ w, D t w → w = partner ∨ w ∉ sevenList)
+      {u : U} (hu : u ∈ sevenList) (hne : u ≠ partner) : ¬ D t u := by
+    intro h
+    rcases rest u h with e | out
+    · exact hne e
+    · exact out hu
+  have mem_i : i ∈ sevenList := by simp [sevenList]
+  have mem_p : p ∈ sevenList := by simp [sevenList]
+  have mem_q : q ∈ sevenList := by simp [sevenList]
+  have np_i : ¬ D p i := toSeven p j restrictP mem_i ne_ij
+  have nip : ¬ D i p := fun h => np_i (rev _ _ h)
+  have nq_i : ¬ D q i := toSeven q k restrictQ mem_i ne_ik
+  have niq : ¬ D i q := fun h => nq_i (rev _ _ h)
+  have nr_i : ¬ D r i := toSeven r y restrictR mem_i ne_iy
+  have nir : ¬ D i r := fun h => nr_i (rev _ _ h)
+  have nqp : ¬ D q p := toSeven q k restrictQ mem_p ne_pk
+  have npq : ¬ D p q := fun h => nqp (rev _ _ h)
+  have nrp : ¬ D r p := toSeven r y restrictR mem_p ne_py
+  have npr : ¬ D p r := fun h => nrp (rev _ _ h)
+  have nrq : ¬ D r q := toSeven r y restrictR mem_q ne_qy
+  have nqr : ¬ D q r := fun h => nrq (rev _ _ h)
+  have noA : ∀ u v, (u = i ∨ u = p ∨ u = q ∨ u = r) →
+      (v = i ∨ v = p ∨ v = q ∨ v = r) → ¬ D u v := by
+    intro u v hu hv e
+    rcases hu with rfl | rfl | rfl | rfl <;>
+      rcases hv with rfl | rfl | rfl | rfl
+    all_goals first | exact loopless _ e | grind
+  have njk : ¬ D j k := tri j i k (rev _ _ ij) ik
+  have njy : ¬ D j y := tri j i y (rev _ _ ij) iy
+  have nky : ¬ D k y := tri k i y (rev _ _ ik) iy
+  have nzw : ¬ D z w := fun h => (tri p z w dpz h) dpw
+  have noB : ∀ u v, (u = j ∨ u = k ∨ u = y ∨ u = z ∨ u = w) →
+      (v = j ∨ v = k ∨ v = y ∨ v = z ∨ v = w) → ¬ D u v := by
+    intro u v hu hv e
+    rcases hu with rfl | rfl | rfl | rfl | rfl <;>
+      rcases hv with rfl | rfl | rfl | rfl | rfl
+    all_goals first
+      | exact loopless _ e
+      | exact njk e | exact (fun h => njk (rev _ _ h)) e
+      | exact njy e | exact (fun h => njy (rev _ _ h)) e
+      | exact nky e | exact (fun h => nky (rev _ _ h)) e
+      | exact coreZ.1 e | exact (fun h => coreZ.1 (rev _ _ h)) e
+      | exact coreZ.2.1 e | exact (fun h => coreZ.2.1 (rev _ _ h)) e
+      | exact coreZ.2.2.1 e | exact (fun h => coreZ.2.2.1 (rev _ _ h)) e
+      | exact coreZ.2.2.2 e | exact (fun h => coreZ.2.2.2 (rev _ _ h)) e
+      | exact coreW.1 e | exact (fun h => coreW.1 (rev _ _ h)) e
+      | exact coreW.2.1 e | exact (fun h => coreW.2.1 (rev _ _ h)) e
+      | exact coreW.2.2.1 e | exact (fun h => coreW.2.2.1 (rev _ _ h)) e
+      | exact coreW.2.2.2 e | exact (fun h => coreW.2.2.2 (rev _ _ h)) e
+      | exact nzw e | exact (fun h => nzw (rev _ _ h)) e
+  have casesOf (u : U) (hu : u ∈ L) :
+      (u = i ∨ u = p ∨ u = q ∨ u = r) ∨
+      (u = j ∨ u = k ∨ u = y ∨ u = z ∨ u = w) := by
+    simp only [L, List.mem_cons, List.not_mem_nil, or_false] at hu
+    rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+  let A : U → Prop := fun u => u = i ∨ u = p ∨ u = q ∨ u = r
+  let color : U → Bool := fun u => if A u then false else true
+  have proper : ∀ x y, D x y → color x ≠ color y := by
+    intro x v hxy
+    have hx := casesOf x (allNine x)
+    have hv := casesOf v (allNine v)
+    by_cases xA : A x <;> by_cases vA : A v
+    · exact False.elim (noA x v xA vA hxy)
+    · simp [color, xA, vA]
+    · simp [color, xA, vA]
+    · have xB : x = j ∨ x = k ∨ x = y ∨ x = z ∨ x = w :=
+        hx.resolve_left xA
+      have vB : v = j ∨ v = k ∨ v = y ∨ v = z ∨ v = w :=
+        hv.resolve_left vA
+      exact False.elim (noB x v xB vB hxy)
+  exact bad ⟨color, proper⟩
+
 end Inward23

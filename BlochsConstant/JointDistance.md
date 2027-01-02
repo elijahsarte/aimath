@@ -3016,3 +3016,9 @@ and 1259671367446253839343823 (fails). Thus the displayed passing
 endpoint rises to 0.1259671367446253839343822 at these fixed
 parameters. The failure at the next grid point again applies only to
 this sufficient test and localized certificate.
+
+One more exact refinement on the 10^26 grid gives adjacent endpoints
+12596713674462538393438220 (passes) and 12596713674462538393438221
+(fails). Thus the displayed passing endpoint rises to
+0.12596713674462538393438220 at the same order-114 parameters and
+560-term lower bound.

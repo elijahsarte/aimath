@@ -3070,3 +3070,14 @@ Thus the displayed passing endpoint rises to
 0.12596713674462538393803 at these fixed parameters, an increase of
 about 2.30*10^-21 over the 561-term endpoint. The failure at the next
 grid point remains specific to this sufficient test.
+
+Refining the 562-term endpoint on the 10^25 grid gives adjacent
+endpoints 1259671367446253839380335 (passes) and
+1259671367446253839380336 (fails). The displayed passing endpoint
+rises to 0.1259671367446253839380335 at the same fixed parameters.
+
+Adding one more dual term raises the exact lower bound to
+
+    L563 = 47063200260538263718181510/10^26.
+
+This sets up the next endpoint search at the same order and grid.
